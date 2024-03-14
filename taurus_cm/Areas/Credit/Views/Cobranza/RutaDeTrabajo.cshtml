@@ -1,0 +1,154 @@
+﻿@model List<ListadoRutaDeTrabajoV>
+
+@{
+    ViewData["Title"] = "Reporte para rutas";
+    SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
+    List<DatosGeneralesColaborador> promotores = ViewBag.Promotores;
+}
+
+<style>
+    div.dataTables_wrapper {
+        width: 100%;
+        margin: 0 auto;
+    }
+
+    .cel-selected {
+        background-color: #d3d9e9 !important;
+    }
+</style>
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="card-header form-row">
+        <div class="form-group col-md-3">
+            <h4 class="text-info">
+                Clientes totales: <span class="totales-ruta">@Model.Count.ToString("N")</span>
+            </h4>
+        </div>
+        <div class="form-group col-md-2">
+            <select class="form-control filtro-promotores">
+                <option value="0">**Todos los promotores**</option>
+                @{
+                    foreach (var promo in promotores)
+                    {
+                        <option value="@promo.Id">@(promo.Nombres + " " + promo.Apellidos)</option>
+                    }
+                }
+            </select>
+        </div>
+        <div class="form-group col-md-2">
+            <select class="form-control filtro-estados">
+                <option value="0">**Todos los estados**</option>
+                <option value="1">Del Día</option>
+                <option value="2">En Mora</option>
+                <option value="3">Vencido</option>
+            </select>
+        </div>
+        <div class="form-group col-md-2 text-center">
+            <input type="text" class="form-control filtro-barrio" placeholder="Buscar por barrio" />
+        </div>
+        <div class="form-group col-md-3 text-center">
+            <a href="javascript:void(0);" class="btn btn-success btn-actualizar">Actualizar</a>
+            @{
+                if (securityModel.PermisoPorRecurso.DescargaReportes)
+                {
+                    <span>&nbsp;<a href="@Url.Action("RepRutaTrabajo", "Excel", new { Area = "Reports"})" class="btn btn-info">Descargar</a></span>
+                }
+            }
+        </div>
+    </div>
+    <div class="card">
+        <div class="text-center h-100 p-3 loading" style="display:none;">
+            <div class="spinner-border text-primary mt-2 mb-2" style="height: 2.5rem; width: 2.5rem" role="status">
+                <span class="sr-only">Loading...</span>
+            </div>
+            <h5 class="text-primary mb-0">Cargando reporte...</h5>
+        </div>
+        <div class="contenido-ruta-trabajo">
+            @await Html.PartialAsync("_ListaRutaTrabajo", Model)
+        </div>
+    </div>
+</div>
+
+<div class="modal credit-info modal-top fade" id="modals-top">
+    <div class="modal-dialog">
+        <form class="modal-content" data-id="0">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <span class="client-name">Información de pago</span>
+                </h5>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group col">
+                        <label class="form-label">Cliente</label>
+                        <h4 class="info-cliente text-success"></h4>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col mb-0">
+                        <label class="form-label">Monto pagado</label>
+                        <h4 class="info-monto text-success"></h4>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Styles{
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+}
+
+@section Scripts{
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            $('.filtro-promotores, .filtro-estados').change(function () {
+                const idPromotor = $('.filtro-promotores').val();
+                const idEstado = $('.filtro-estados').val();
+                const barrio = $('.filtro-barrio').val();
+
+                obtenerDatos(idEstado, idPromotor, barrio);
+            });
+
+            $('.btn-actualizar').click(function () {
+                const idPromotor = $('.filtro-promotores').val();
+                const idEstado = $('.filtro-estados').val();
+                const barrio = $('.filtro-barrio').val();
+
+                obtenerDatos(idEstado, idPromotor, barrio);
+            });
+
+            const obtenerDatos = (idEstado, idPromotor, barrio) => {
+
+                $('.contenido-ruta-trabajo').html('');
+                $('.loading').show();
+
+                const xhr = $.ajax({
+                    url: "@Url.Action("RutaDeTrabajoFiltro")",
+                    type: "POST",
+                    data: {
+                        "idPromotor": idPromotor,
+                        "idFiltroEstadoRuta": idEstado,
+                        "barrio": barrio
+                    }
+                });
+                xhr.done(function (response) {
+                    $('.contenido-ruta-trabajo').html(response);
+                });
+                xhr.fail(function (data, textStatus) {
+                    toastr.error("Se produjo un error al recibir los datos");
+                });
+                xhr.always(function () {
+                    $('.loading').hide();
+                });
+            }
+        });
+
+    </script>
+
+}

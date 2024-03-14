@@ -1,0 +1,153 @@
+﻿@model List<ListadoRutaDeTrabajoV>
+
+@{
+    decimal sumCuotaDelDia = 0;
+    int idPuestoUsuario = this.ViewBag.IdPuesto;
+}
+
+<div class="card-body">
+    <div class="row">
+        <div class="col-lg-12">
+            <table class="table table-corriente card-table display nowrap" style="width:100%">
+                <thead>
+                    <tr>
+                        @{
+                            if (idPuestoUsuario != 1)
+                            {
+                                <th>Promotor</th>
+                            }
+                        }
+                        <th>Cliente</th>
+                        <th>Estado</th>
+                        <th>Fecha vencim.</th>
+                        <th>Saldo</th>
+                        <th>Monto a pagar</th>
+                        <th>Municipio</th>
+                        <th>Barrio</th>
+                        <th>Direcc. domicilio</th>
+                        <th>Direcc. negocio</th>
+                        <th>Teléfono</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        foreach (var item in Model)
+                        {
+                            decimal cuotaDelDia = item.TocaPagoHoy.Value ? item.MontoCuota : 0;
+                            sumCuotaDelDia = (sumCuotaDelDia + cuotaDelDia);
+
+                            <tr class="@(item.TotalRecibidoHoy > 0 ? "cel-selected" : "")">
+                                @{
+                                    if (idPuestoUsuario != 1)
+                                    {
+                                        <td>@item.Promotor</td>
+                                    }
+                                }
+                                <td>
+                                    @{
+                                        if (item.TotalRecibidoHoy > 0)
+                                        {
+                                            <a class="ver-pago" data-monto="@item.TotalRecibidoHoy.ToString("N")" data-cliente="@(item.Nombres + " " + item.Apellidos)"
+                                               style="text-decoration:underline;" href="javascript:void(0);">@(item.Nombres + " " + item.Apellidos)</a>
+                                        }
+                                        else
+                                        {
+                                            <span>@(item.Nombres + " " + item.Apellidos)</span>
+                                        }
+                                    }
+                                </td>
+                                <td>
+                                    @{
+                                        if (item.IdEstado == 1)
+                                        {
+                                            <i class="fa fa-check text-success"></i>
+                                        }
+                                        if (item.IdEstado == 2)
+                                        {
+                                            <i class="fas fa-exclamation-triangle" style="color:#ab8e27;"></i>
+                                        }
+                                        if (item.IdEstado == 4)
+                                        {
+                                            <i class="far fa-calendar-times text-danger"></i>
+                                        }
+                                    }
+                                    @item.Estado
+                                </td>
+                                <td>@item.FechaCancelacion.ToString("dd/MM/yyyy")</td>
+                                <td>@item.Saldo.ToString("N")</td>
+                                <td><span>@((cuotaDelDia + item.MontoEnMora)?.ToString("N"))</span></td>
+                                <td>@item.Municipio</td>
+                                <td>@item.BarrioComarca</td>
+                                <td><label>@item.DireccionDomicilio</label></td>
+                                <td><label>@item.DireccionNegocio</label></td>
+                                <td>@item.Celular</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        @{
+                            if (idPuestoUsuario != 1)
+                            {
+                                <td></td>
+                            }
+                        }
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td><b>@Model.Sum(a => a.Saldo).ToString("N")</b></td>
+                        <td><b>@((sumCuotaDelDia + Model.Sum(a => a.MontoEnMora))?.ToString("N"))</b></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    $(document).ready(function () {
+        const languageConfig = {
+            search: "Buscar:",
+            lengthMenu: "Mostrar _MENU_ registros",
+            info: "Mostrando registros del _START_ al _END_ de un total de _TOTAL_",
+            infoEmpty: "Mostrando 0 registros",
+            infoFiltered: "(filtrados de un total de _MAX_ registros)",
+            zeroRecords: "No se encontraron registros",
+            emptyTable: "No existen registros asociados",
+            processing: "Procesando...",
+            loadingRecords: "Obteniendo registros...",
+            paginate: {
+                first: "Primero",
+                previous: "Anterior",
+                next: "Siguiente",
+                last: "Último"
+            }
+        };
+        const table = $(".table-corriente").DataTable({
+            "scrollX": true,
+            "searching": false,
+            //"columnDefs": [ { "searchable": false, "targets": [0, 1, 2, 3, 4, 5, 6, 10] } ],
+            "paging": false,
+            "language": languageConfig
+        });
+
+        $('.totales-ruta').text("@Model.Count");
+        $('.ver-pago').click(function () {
+
+            const cliente = $(this).attr('data-cliente');
+            const montoPagado = $(this).attr('data-monto');
+
+            $('.info-cliente').text(cliente);
+            $('.info-monto').text(montoPagado);
+            $('#modals-top').modal('show');
+        });
+
+    });
+</script>

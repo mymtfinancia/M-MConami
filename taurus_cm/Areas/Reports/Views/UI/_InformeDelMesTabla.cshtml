@@ -1,0 +1,128 @@
+﻿@model List<InformeDelMesResult>
+
+<div>
+    <ul class="nav nav-tabs">
+        <li class="nav-item">
+            <a class="nav-link active" data-toggle="tab" href="#tab-2"><span class="text-success">Nuevos(@Model.Where(a => a.IdGrupo == 2).Count())</span></a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-toggle="tab" href="#tab-3"><span class="text-primary">Cancelados(@Model.Where(a => a.IdGrupo == 3).Count())</span></a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-toggle="tab" href="#tab-4"><span class="text-primary">Renovados(@Model.Where(a => a.IdGrupo == 4).Count())</span></a>
+        </li>
+    </ul>
+    <div class="tab-content">
+        <div class="tab-pane fade active show" id="tab-2">
+            <div class="table-container p-4" style="overflow:scroll;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Cliente</th>
+                            <th>Cédula</th>
+                            <th>Saldo</th>
+                            <th>Fecha desembolso</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            foreach (var item in Model.Where(a => a.IdGrupo == 2).OrderBy(a => a.IdCredito))
+                            {
+                                <tr>
+                                    <td>@item.CodigoCredito</td>
+                                    <td>@(item.Nombres + " " + item.Apellidos)</td>
+                                    <td>@item.Cedula</td>
+                                    <td>@item.Saldo.ToString("N")</td>
+                                    <td>@item.FechaDesembolso.ToString("dd/MM/yyyy")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td><b>@Model.Where(a => a.IdGrupo == 2).Sum(a => a.Saldo).ToString("N")</b></td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+        <div class="tab-pane fade" id="tab-3">
+            <div class="table-container p-4" style="overflow:scroll;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Cliente</th>
+                            <th>Cédula</th>
+                            <th>Fecha de cancelación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            foreach (var item in Model.Where(a => a.IdGrupo == 3).OrderBy(a => a.FechaCancelacion))
+                            {
+                                <tr>
+                                    <td>@item.CodigoCredito</td>
+                                    <td>@(item.Nombres + " " + item.Apellidos)</td>
+                                    <td>@item.Cedula</td>
+                                    <td>@item.CanceladoEn?.ToString("dd/MM/yyyy")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+        <div class="tab-pane fade" id="tab-4">
+            <div class="table-container p-4" style="overflow:scroll;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Cliente</th>
+                            <th>Cédula</th>
+                            <th>Fecha desembolso</th>
+                            <th>Monto desembolsado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            foreach (var item in Model.Where(a => a.IdGrupo == 4).OrderBy(a => a.IdCredito))
+                            {
+                                <tr>
+                                    <td>@item.CodigoCredito</td>
+                                    <td>@(item.Nombres + " " + item.Apellidos)</td>
+                                    <td>@item.Cedula</td>
+                                    <td>@item.FechaDesembolso.ToString("dd/MM/yyyy")</td>
+                                    <td>@item.MontoDesembolsado.ToString("N")</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td><b>@Model.Where(a => a.IdGrupo == 4).Sum(a => a.MontoDesembolsado).ToString("N")</b></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

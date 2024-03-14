@@ -1,0 +1,563 @@
+﻿@using System.Globalization;
+@model Cartera
+@{
+    ViewData["Title"] = "Abonos";
+
+    int idGestion = this.ViewBag.IdGestion;
+    List<PlanDePago> planPago = this.ViewBag.PlanPago;
+    List<Pagos> pagos = this.ViewBag.Historico;
+    bool diaCerrado = this.ViewBag.DiaCerrado;
+
+    //Verificar si al cliente le toca hoy un pago. Independientemente si la cuota esta o no aplicada.
+    PlanDePago pagoDeHoy = planPago.Where(a => a.FechaPago.Date == DateTime.Now.Date).FirstOrDefault();
+
+    decimal cuotaDelDia = 0;
+    decimal montoPagadoHoy = pagos.Where(a => a.CreadoEn.Date == DateTime.Now.Date).Sum(a => a.MontoRecibido);
+    Pagos pagoHechoHoy = pagos.Where(a => a.CreadoEn.Date == DateTime.Now.Date).FirstOrDefault();
+
+    if (pagoDeHoy != null)
+    {
+        cuotaDelDia = pagoDeHoy.Cuota;
+    }
+
+    int porcentajePagado = Convert.ToInt32(Model.PorcentajePagado);
+    decimal? CuotaTotalDelDia = ((cuotaDelDia + Model.MontoEnMora) - Model.SaldoFavor);
+
+    if (pagoHechoHoy != null)
+    {
+        //Si ya tiene algun monto abonado hoy, quiere decir que la cartera ya fue actualizada, por lo tanto
+        //todo lo que el cliente puede que tenga algun pago parcial. En este caso el total de la mora actual se considera
+        //como el monto de la cuota total del dia.
+        CuotaTotalDelDia = Model.MontoEnMora;
+    }
+
+    if (CuotaTotalDelDia > Model.Saldo)
+    {
+        CuotaTotalDelDia = Model.Saldo;
+    }
+
+    if (CuotaTotalDelDia.HasValue && CuotaTotalDelDia < 0)
+    {
+        CuotaTotalDelDia = 0;
+    }
+}
+
+<style>
+    .modal-dialog {
+    width: 90%;
+    max-width: none;
+    height: 90%;
+    margin: auto;
+    }
+
+    .modal-content {
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+    }
+
+    .cuota-pagada {
+    background-color: #094425;
+    color: white;
+    }
+</style>
+
+<div>
+    <div class="container-fluid flex-grow-1 container-p-y bg-white">
+
+        <div class="row align-items-center mb-2">
+            <div class="col-lg-8">
+                <div class="form-row">
+                    <div class="form-group col-8 mb-1">
+                        <div class="form-row" style="font-size:17px;">
+                            <div class="form-group col-12 p-0 mb-2">
+                                <b>@Model.Nombres @Model.Apellidos</b>
+                            </div>
+                            <div class="form-group col-12 p-0 mb-0">
+                                <span class="text-info">Saldo actual: <b>@Model.Saldo.ToString("N")</b></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group col-4 mb-1">
+                        <div class="bg-info p-2" style="width: 70px; border-radius:10px;">
+                            <div class="d-flex align-items-center position-relative text-white" style="height:50px; width: 50px;">
+                                <div class="w-100 position-absolute">
+                                    <canvas id="statistics-chart-1"></canvas>
+                                </div>
+                                <div class="w-100 text-center font-weight-bold">@porcentajePagado%</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4 no-gutters row-bordered row-border-light ui-bordered mt-sm-0 mt-3">
+                <div class="row text-center">
+                    <div class="col-md-6 col-sm-12 col-6 py-1 px-3">
+                        <div class="text-muted">Desembolso: </div>
+                        <div class="font-weight-semibold">@Model.FechaDesembolso.ToString("dd/MM/yyyy")</div>
+                    </div>
+                    <div class="col-md-6 col-sm-12 col-6 py-1 px-3">
+                        <div class="text-muted">Vencimiento:</div>
+                        <div class="font-weight-semibold">@Model.FechaCancelacion.ToString("dd/MM/yyyy")</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card mb-4">
+                    <div class="card-body p-0">
+                        <div class="nav-tabs-top">
+                            <ul class="nav nav-tabs">
+                                <li class="nav-item">
+                                    <a class="nav-link active" data-toggle="tab" href="#abono">Abono</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" data-toggle="tab" href="#info">Resumen</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" data-toggle="tab" href="#historico">Pagos</a>
+                                </li>
+                            </ul>
+                            <div class="tab-content p-4 pb-3">
+                                <div class="tab-pane fade active show" id="abono">
+                                    @{
+                                        if (montoPagadoHoy > 0)
+                                        {
+                                                    <div class="form-row">
+                                                        <div class="form-group col text-center" style="margin-bottom:0;">
+                                                            <div class="alert alert-dark-primary show">
+                                                                <span style="font-size:16px;"><b>Info:</b> Este crédito ya tiene un pago hoy</span>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                        }
+                                    }
+                                    <div class="form-row">
+                                        <div class="form-group col">
+                                            @if (Model.MontoEnMora > 0 && Model.FechaCancelacion < DateTime.Now.Date)
+                                            {
+                                                <div class="alert alert-dark-danger alert-dismissible fade show text-center">
+                                                    <span>ALERTA: CRÉDITO VENCIDO Y EN MORA</span>
+                                                </div>
+                                            }
+                                            @if (Model.MontoEnMora > 0 && Model.FechaCancelacion >= DateTime.Now.Date)
+                                            {
+                                                <div class="alert alert-dark-danger alert-dismissible fade show text-center">
+                                                    <span>ALERTA: CRÉDITO EN MORA</span>
+                                                </div>
+                                            }
+                                            @if (Model.MontoEnMora == 0 && Model.FechaCancelacion < DateTime.Now.Date)
+                                            {
+                                                <div class="alert alert-dark-danger alert-dismissible fade show text-center">
+                                                    <span>ALERTA: CRÉDITO VENCIDO</span>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group col">
+                                            <label class="form-label">Código de crédito</label>
+                                            <input type="text" class="form-control" value="@Model.CodigoCredito" disabled>
+                                        </div>
+                                        <div class="form-group col text-center p-4">
+                                            <a style="font-size:18px; text-decoration:underline;" class="plan-pago"
+                                            href="javascript:void(0);">Plan de pago</a>
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group col">
+                                            <label class="form-label">Fecha de pago</label>
+                                            <input type="text" class="form-control" value="@DateTime.Now.ToString("dd/MM/yyyy")" disabled>
+                                        </div>
+                                        <div class="form-group col">
+                                            <label class="form-label">Día de pago</label>
+                                            <input type="text" class="form-control" value="@Model.DiaPago" disabled>
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group col">
+                                            <label class="form-label">Cuotas totales</label>
+                                            <input type="text" class="form-control" value="@Model.NumeroDeCuotas" disabled>
+                                        </div>
+                                        <div class="form-group col">
+                                            <label class="form-label">Cuotas pagadas</label>
+                                            <input type="text" class="form-control" value="@planPago.Where(a => a.IdEstadoCuota == 2).Count()" disabled>
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group col">
+                                            <label class="form-label">Cuotas en mora</label>
+                                            <input type="text" class="form-control"
+                                            value="@Model.CuotasEnMora" disabled>
+                                        </div>
+                                        <div class="form-group col">
+                                            <label class="form-label">Fecha último pago</label>
+                                            <input type="text" class="form-control" placeholder="Aun no tiene pagos hechos"
+                                            value="@Model.FechaDelUltimoPago?.ToString("dd/MM/yyyy")" disabled>
+                                        </div>
+                                    </div>
+                                    <hr />
+                                    <div class="form-row">
+                                        <div class="form-group col">
+                                            <label class="form-label">Cuota base</label>
+                                            <input type="text" class="form-control" placeholder="" value="@Model.MontoCuota.ToString("N")" disabled>
+                                        </div>
+                                        <div class="form-group col-auto align-items-end pl-0 pr-0 d-sm-flex d-none">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text">
+                                                    <i class="ion ion-md-add align-items-center" style="font-size: 22px"></i>
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group col">
+                                            <label class="form-label text-danger">Monto en mora</label>
+                                            <input type="text" class="form-control" placeholder=""
+                                            value="@Model.MontoEnMora?.ToString("N")" disabled>
+                                        </div>
+                                        <div class="form-group col-auto align-items-end pl-0 pr-0 d-sm-flex d-none">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text">
+                                                    <i class="ion ion-md-remove align-items-center" style="font-size: 22px"></i>
+                                                </span>
+                                            </div>
+                                        </div>
+                                        <div class="form-group col-sm col-12">
+                                            <label class="form-label">Monto a favor</label>
+                                            <input type="text" class="form-control" value="@Model.SaldoFavor?.ToString("N")" disabled>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group col-6">
+                                            <label class="form-label">Cuota del día</label>
+                                            <input type="text" class="form-control" value="@cuotaDelDia.ToString("N")" disabled>
+                                        </div>
+                                        <div class="form-group col-6">
+                                            <label class="form-label">Cuota total del día</label>
+                                            <input inputmode="numeric" value="@(CuotaTotalDelDia?.ToString("N"))" disabled class="form-control">
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row">
+                                        <div class="form-group col-6">
+                                            <label class="form-label">Monto pagado hoy</label>
+                                            <input type="text" class="form-control" value="@montoPagadoHoy.ToString("N")" disabled>
+                                        </div>
+                                        <div class="form-group col-6">
+                                            <label class="form-label">Monto a recibir</label>
+                                            <input inputmode="numeric" value="" class="form-control total-pagar">
+                                        </div>
+                                    </div>
+                                    <hr />
+                                    <div>
+                                        @{
+                                            if (diaCerrado || DateTime.Now.DayOfWeek == DayOfWeek.Sunday)
+                                            {
+                                                        <div class="text-center">
+                                                            <h2><b>ALERTA:</b> No se permite aplicar pagos después de cerrado el día</h2>
+                                                        </div>
+                                            }
+                                            else
+                                            {
+                                                        <button class="btn btn-lg btn-success w-100 btn-pagar">
+                                                            <i class="ion ion-md-cash"></i>&nbsp;Pagar
+                                                        </button>
+                                            }
+                                        }
+                                    </div>
+                                </div>
+                                <div class="tab-pane fade" id="info">
+                                    <div class="form-row">
+                                        <div class="form-group col-sm-6 col">
+                                            <label class="form-label">Monto desembolsado</label>
+                                            <input type="text" class="form-control" value="@Model.MontoDesembolsado.ToString("N")" disabled>
+                                        </div>
+                                        <div class="form-group col-sm-6 col">
+                                            <label class="form-label">Monto de interés</label>
+                                            <input type="text" class="form-control" value="@Model.InteresDelCredito.ToString("N")" disabled>
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group col-sm-6 col">
+                                            <label class="form-label">Seguro</label>
+                                            <input type="text" class="form-control" value="@Model.Seguro.ToString("N")" disabled>
+                                        </div>
+                                        <div class="form-group col-sm-6 col">
+                                            <label class="form-label">Total a pagar</label>
+                                            <input type="text" class="form-control" value="@Model.MontoTotalDelCredito.ToString("N")" disabled>
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group col-6">
+                                            <label class="form-label">Tasa</label>
+                                            <input type="text" class="form-control" value="@Model.Tasa.ToString("N")%" disabled>
+                                        </div>
+                                        <div class="form-group col-6">
+                                            <label class="form-label">Forma de pago</label>
+                                            <input type="text" class="form-control" value="@Model.FormaDePago" disabled>
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group col-6">
+                                            <label class="form-label">Cantidad de cuotas</label>
+                                            <input type="text" class="form-control" value="@Model.NumeroDeCuotas" disabled>
+                                        </div>
+                                        <div class="form-group col-6">
+                                            <label class="form-label">Monto de la cuota</label>
+                                            <input type="text" class="form-control" value="@Model.MontoCuota.ToString("N")" disabled>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="tab-pane fade" id="historico">
+                                    <div style="overflow-x:scroll;">
+                                        <div style="min-width:700px;">
+                                            <table class="table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Fecha pago</th>
+                                                        <th>Monto abonado</th>
+                                                        <th>Monto a favor</th>
+                                                        <th>Mora</th>
+                                                        <th>Saldo</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @{
+                                                        int index = 1;
+                                                        foreach (var it in pagos.OrderBy(a => a.Id))
+                                                        {
+                                                                    <tr>
+                                                                        <td>@index</td>
+                                                                        <td>
+                                                                            @{
+                                                                        if (index == pagos.Count())
+                                                                        {
+                                                                                            <span>@it.CreadoEn.ToString("dd/MM/yyyy")</span>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                                            <span>@it.CreadoEn.ToString("dd/MM/yyyy")</span>
+                                                                        }
+                                                                            }
+                                                                        </td>
+                                                                        <td>@it.MontoRecibido.ToString("N")</td>
+                                                                        <td>@it.MontoFavor?.ToString("N")</td>
+                                                                        <td>@it.MontoMora?.ToString("N")</td>
+                                                                        <td>@it.SaldoActual.ToString("N")</td>
+                                                                    </tr>
+
+                                                            index++;
+                                                        }
+                                                    }
+                                                </tbody>
+                                                <tfoot>
+                                                    <tr>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td><b>@pagos.Sum(a => a.MontoRecibido).ToString("N")</b></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal modal-plan-pago" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h4 nombre-cliente text-success">Plan de pago</h2>
+            </div>
+            <div class="modal-body" style="overflow:scroll; padding:0;">
+                <div class="col-12" style="overflow-x:scroll;">
+                    <div style="min-width:1400px;">
+                        <table class="table display nowrap" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Día de pago</th>
+                                    <th>Fecha de pago</th>
+                                    <th>Principal</th>
+                                    <th>Interés</th>
+                                    <th>Seguro</th>
+                                    <th>Cuota</th>
+                                    <th>Saldo inicial</th>
+                                    <th>Saldo final</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    foreach (var item in planPago)
+                                    {
+                                                <tr class="@(item.IdEstadoCuota == 2 ? "cuota-pagada" : "")">
+                                                    <td>@item.NumeroCuota</td>
+                                                    <td>@item.DiaPago</td>
+                                                    <td>@item.FechaPago.ToString("dd/MM/yyyy")</td>
+                                                    <td>@item.MontoPrincipal.ToString("N")</td>
+                                                    <td>@item.MontoInteres.ToString("N")</td>
+                                                    <td>@item.MontoSeguro.ToString("N")</td>
+                                                    <td>@item.Cuota.ToString("N")</td>
+                                                    <td>@item.SaldoInicial.ToString("N")</td>
+                                                    <td>@item.SaldoFinal.ToString("N")</td>
+                                                    <td>
+                                                        @{
+                                                    if (item.IdEstadoCuota == 1)
+                                                    {
+                                                                        <span>Pendiente</span>
+                                                    }
+                                                    if (item.IdEstadoCuota == 2)
+                                                    {
+                                                                        <span><i class="text-success fa fa-check"></i> Pagada</span>
+                                                    }
+                                                        }
+                                                    </td>
+                                                </tr>
+                                    }
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td><b>@planPago.Sum(a => a.MontoPrincipal).ToString("N")</b></td>
+                                    <td><b>@planPago.Sum(a => a.MontoInteres).ToString("N")</b></td>
+                                    <td><b>@planPago.Sum(a => a.MontoSeguro).ToString("N")</b></td>
+                                    <td><b>@planPago.Sum(a => a.Cuota).ToString("N")</b></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles{ }
+
+@section Scripts{
+
+<script src="~/assets/vendor/libs/chartjs/chartjs.js">
+</script>
+
+<script>
+    $(document).ready(function () {
+
+        $('.btn-pagar').click(function () {
+
+            let totalAPagar = $('.total-pagar').val();
+
+            if (totalAPagar == "" || parseFloat(totalAPagar) <= 0) {
+                toastr.warning("El monto a pagar debe ser mayor a cero");
+                return;
+            }
+
+            $(this).hide();
+            const xhr = $.ajax({
+                url: "@Url.Action("AccionAplicarPago")",
+                type: "POST",
+                data: {
+                    "idCredito": "@Model.IdCredito",
+                    "montoRecibido": totalAPagar,
+                    "idGestion": "@idGestion"
+                }
+            });
+            xhr.done(function (response) {
+                if (response.success) {
+                    //sendWhatsAppMessage(totalAPagar);
+                    const idPago = response.idPago;
+                    location.href = "@Url.Action("ImprimirRecibo")" + "?idPago=" + idPago;
+                }
+                else {
+                    toastr.error("Se produjo un error al guardar");
+                }
+            });
+            xhr.fail(function (data, textStatus) { });
+            xhr.always(function () {
+            });
+        });
+
+        $('.plan-pago').click(function () {
+            $('.modal-plan-pago').modal('show');
+        });
+
+        var perc = parseInt("@porcentajePagado");
+        var chart1 = new Chart(document.getElementById('statistics-chart-1').getContext("2d"), {
+            type: 'doughnut',
+            data: {
+                datasets: [{
+                    data: [perc, 100 - perc],
+                    backgroundColor: ['#fff', 'rgba(255,255,255,0.3)'],
+                    hoverBackgroundColor: ['#fff', 'rgba(255,255,255,0.3)'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                scales: {
+                    xAxes: [{
+                        display: false,
+                    }],
+                    yAxes: [{
+                        display: false
+                    }]
+                },
+                legend: {
+                    display: false
+                },
+                tooltips: {
+                    enabled: false
+                },
+                cutoutPercentage: 94,
+                responsive: false,
+                maintainAspectRatio: false
+            }
+        });
+
+        function sendWhatsAppMessage(montoPagado) {
+                var settings = {
+                    "async": true,
+                    "crossDomain": true,
+                    "url": "https://api.ultramsg.com/instance80679/messages/chat",
+                    "method": "POST",
+                    "headers": {},
+                    "data": {
+                        "token": "puchz1v5wqkjq6b2",
+                        "to": "%B50558474156",
+                        "body": `Se ha recibido un pago por ${montoPagado} córdobas`
+                    }
+                }
+
+                $.ajax(settings).done(function (response) {
+                    console.log(response);
+                });
+        }
+        function resizeCharts() {
+            chart1.resize();
+        }
+
+        resizeCharts();
+    })
+</script>
+}

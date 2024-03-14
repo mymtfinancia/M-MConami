@@ -1,0 +1,48 @@
+﻿@model List<HistorialPagos>
+
+<div>
+
+    <div class="row">
+        <div class="col-4">
+            <h5 class="text-success">Reporte de historial de pagos</h5>
+        </div>
+        <div class="col-4">
+            <span class="text-success">Monto recaudado: </span>
+            <p><b>@Model.Sum(a => a.MontoRecibido).ToString("N")</b></p>
+        </div>
+        <div class="col-4">
+            <span class="text-success">Intereses recaudados: </span>
+            <p><b>@Model.Sum(a => a.DistInteres).Value.ToString("N")</b></p>
+        </div>
+    </div>
+
+    <table class="table table-clientes display nowrap" style="width:100%">
+        <thead>
+            <tr>
+                <th>Cliente</th>
+                <th>Promotor</th>
+                <th>Código crédito</th>
+                <th>Fecha</th>
+                <th>hora</th>
+                <th>Monto pagado</th>
+                <th>Pendiente</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Cliente</td>
+                        <td>@item.Promotor</td>
+                        <td>@item.CodigoCredito</td>
+                        <td>@item.Fecha.ToString("dd/MM/yyyy")</td>
+                        <td>@item.Fecha.ToString("hh:mm tt")</td>
+                        <td>@item.MontoRecibido.ToString("N")</td>
+                        <td>@item.SaldoActual.ToString("N")</td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

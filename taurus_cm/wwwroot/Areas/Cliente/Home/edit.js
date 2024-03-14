@@ -1,0 +1,627 @@
+﻿
+let clienteExiste = false;
+let saldoActual = 0;
+const processInfo = {
+    ProcessId: 1,
+    CreditoId: 0,
+    Id: 0,
+    GuidCreditoId: '',
+    GuidClienteId: '',
+};
+
+let geoLocation = null;
+let previewTemplate =
+    '<div class="dz-preview dz-file-preview">' +
+    '  <div class="dz-details">' +
+    '    <div class="dz-thumbnail">' +
+    '      <img data-dz-thumbnail>' +
+    '      <span class="dz-nopreview">No preview</span>' +
+    '      <div class="dz-success-mark"></div>' +
+    '      <div class="dz-error-mark"></div>' +
+    '      <div class="dz-error-message"><span data-dz-errormessage></span></div>' +
+    '      <div class="progress"><div class="progress-bar progress-bar-primary" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-dz-uploadprogress></div></div>' +
+    '    </div>' +
+    '    <div class="dz-filename" data-dz-name></div>' +
+    '    <div class="dz-size" data-dz-size></div>' +
+    '  </div>' +
+    '</div>';
+let localeDate = {
+    "format": "DD/MM/YYYY",
+    "separator": " - ",
+    "applyLabel": "Aplicar",
+    "cancelLabel": "Cancelar",
+    "weekLabel": "S",
+    "daysOfWeek": [
+        "Do",
+        "Lu",
+        "Ma",
+        "Mi",
+        "Ju",
+        "Vi",
+        "Sa"
+    ],
+    "monthNames": [
+        "Enero",
+        "Febrero",
+        "Marzo",
+        "Abril",
+        "Mayo",
+        "Junio",
+        "Julio",
+        "Agosto",
+        "Septiembre",
+        "Octubre",
+        "Noviembre",
+        "Diciembre"
+    ],
+    "firstDay": 1
+}
+
+$(document).ready(function () {
+
+    toastr.options.preventDuplicates = true;
+
+    //****************************************************
+    processInfo.Id = document.querySelector('#form-datos-generales').attributes['data-id'].value;
+    processInfo.GuidClienteId = document.querySelector('#form-datos-generales').attributes['data-guid'].value;
+
+    if (document.querySelector('#form-solicitud-credito') != null) {
+        processInfo.CreditoId = document.querySelector('#form-solicitud-credito').attributes['data-id'].value;
+        processInfo.GuidCreditoId = document.querySelector('#form-solicitud-credito').attributes['data-guid'].value;
+    }
+    //****************************************************
+
+    /******************************************************************
+     * Inicializacion de elementos
+     *****************************************************************/
+    $('.profesion, .tipo-negocio, .profesion-oficio').select2();
+    $(".cedula-cliente, .cedula-fiador").inputmask({ "mask": "999-999999-9999A" });
+    $(".fecha-solicitud").inputmask({ "mask": "99/99/9999" });
+    $(".telefono, .celular").inputmask({ "mask": "9999-9999" });
+    autosize($('.direccion-negocio, .direccion-domiciliar, .observaciones, .direccion-fiador, .observaciones-credito, .barrio-comarca'));
+    $('.cedula-cliente').change(function () {
+
+        clienteExiste = false;
+        saldoActual = 0;
+        const valorCedula = $(this).val();
+
+        const xhr = $.ajax({
+            url: '../Home/RevisarCreditosActuales',
+            type: "POST",
+            data: {
+                "cedula": valorCedula
+            }
+        });
+        xhr.done(function (response) {
+            if (response.success) {
+                if (response.credito.idSolicitudCredito > 0) {
+                    Swal.fire({
+                        title: 'ESTE CLIENTE YA EXISTE',
+                        text: `Tiene un crédito en estado ${response.credito.estado}`,
+                        footer: 'Debe ingresar el crédito como un représtamo'
+                    });
+
+                    saldoActual = response.credito.saldoActual;
+                    clienteExiste = true;
+                }
+            }
+            else
+                toastr.error("Se produjo un error al obtener la informacion");
+        });
+        xhr.fail(function (data, textStatus) { });
+        xhr.always(function () { });
+    });
+    $('.fec-prim-cuota').daterangepicker({
+        singleDatePicker: true,
+        "locale": localeDate,
+        autoUpdateInput: false,
+        showDropdowns: false,
+        autoApply: false
+    });
+    $('.fec-prim-cuota').on('apply.daterangepicker', function (ev, picker) {
+        $(this).val(picker.startDate.format('DD/MM/YYYY'));
+    });
+
+    if (document.querySelector('#dropzone-cedula') != null) {
+
+        const dropzoneCedula = new Dropzone(document.querySelector('#dropzone-cedula'), {
+            maxFilesize: 10,
+            thumbnailWidth: 80,
+            thumbnailHeight: 80,
+            parallelUploads: 1,
+            resizeWidth: 3000,
+            resizeHeight: 3000,
+            previewTemplate: previewTemplate,
+            autoQueue: true
+        });
+
+        dropzoneCedula.on("sending", function (file, xhr, data) {
+            data.append("belongsToId", processInfo.GuidClienteId);
+            data.append("description", "Cargado desde la creación de nuevo cliente");
+            data.append("sectionId", 1); //Seccion de cedula
+            data.append("processId", processInfo.ProcessId); //CrearCliente
+        });
+        dropzoneCedula.on("success", function (progress) {
+            refreshImageSection(processInfo.GuidCreditoId, processInfo.GuidClienteId);
+            toastr.success("Archivo cargado correctamente");
+        });
+        dropzoneCedula.on("complete", function (file) {
+            dropzoneCedula.removeFile(file);
+        });
+
+    }
+    if (document.querySelector('#dropzone-garantias') != null) {
+        const dropzoneGarantias = new Dropzone(document.querySelector('#dropzone-garantias'), {
+            maxFilesize: 10,
+            thumbnailWidth: 80,
+            thumbnailHeight: 80,
+            parallelUploads: 1,
+            resizeWidth: 3000,
+            resizeHeight: 3000,
+            previewTemplate: previewTemplate,
+            autoQueue: true
+        });
+        dropzoneGarantias.on("sending", function (file, xhr, data) {
+            data.append("belongsToId", processInfo.GuidCreditoId);
+            data.append("description", "Cargado desde la creación de nuevo cliente");
+            data.append("sectionId", 2); //Seccion de garantias
+            data.append("processId", processInfo.ProcessId); //CrearCliente
+        });
+        dropzoneGarantias.on("success", function (progress) {
+            refreshImageSection(processInfo.GuidCreditoId, processInfo.GuidClienteId);
+            toastr.success("Archivo cargado correctamente");
+        });
+        dropzoneGarantias.on("complete", function (file) {
+            dropzoneGarantias.removeFile(file);
+        });
+    }
+
+    /******************************************************************
+     * Eventos
+     *****************************************************************/
+    $('.agregar-producto').click(function () {
+        let rowCounter = $('.tabla-productos tbody tr:visible').length;
+        let row = $('.tabla-productos tbody tr.template').clone();
+
+        $('.tabla-productos tbody').append(row);
+
+        $(row).removeClass("template");
+        $(row).find('.consecutivo-producto').text(rowCounter + 1);
+        $(row).show();
+    });
+    $('.calcular-cuotas').click(function () {
+
+        let modalidad = $('.forma-pago').val();
+        let capital = $('.monto-solicitado').val();
+        let seguro = $('.monto-seguro').val();
+        let interesMensual = $('.tasa-mensual').val();
+        let plazoMeses = $('.plazo-meses').val();
+
+        const xhr = $.ajax({
+            url: "CalcularCuota",
+            type: "POST",
+            data: {
+                "modalidad": modalidad,
+                "capital": capital,
+                "seguro": seguro,
+                "interesMensual": interesMensual,
+                "plazoMeses": plazoMeses
+            }
+        });
+        xhr.done(function (response) {
+            if (response.success) {
+                $('.info-cuotas').html(`<span class="lead"><b>${response.numeroCuotas}</b> cuotas de <b>${response.totalCouta}</b> córdobas</span>`);
+                $('.cuota-calculada').val(response.totalCouta);
+                $('.numero-cuotas').val(response.numeroCuotas);
+            }
+        });
+    });
+    $('.estado-civil').change(function () {
+        let selectedValue = $(this).val();
+        if (parseInt(selectedValue) === 1 || parseInt(selectedValue) === 3) {
+            $('.seccion-conyugue').show();
+        }
+        else {
+            $('.seccion-conyugue').hide();
+        }
+    });
+    $('.requiere-fiador').change(function () {
+        let selectedValue = $(this).val();
+
+        if (parseInt(selectedValue) === 1) {
+            $('.seccion-fiador').show();
+        }
+        else {
+            $('.seccion-fiador').hide();
+        }
+    });
+    $('.required-field').change(function () {
+        if ($(this).val() != "") {
+            $(this).removeClass("required-field");
+        }
+        else {
+            $(this).addClass("required-field");
+        }
+    });
+    $('.btn-guardar-edit').click(function () {
+
+        /*******************************************
+         * Send Request
+         *******************************************/
+        const valorCedula = $('.cedula-cliente').val();
+        let urlValue = "";
+        const modelo = crearObjetoNuevoCliente();
+        const geoData = {
+            Latitud: "",
+            Longitud: "",
+            IdProcesoSistema: "",
+            IdReferencia: "",
+            IdReferenciaEstado: ""
+        }
+
+        if (geoLocation != null) {
+            geoData.Latitud = geoLocation.coords.latitude;
+            geoData.Longitud = geoLocation.coords.longitude;
+            geoData.IdProcesoSistema = processInfo.ProcessId;
+            geoData.IdReferencia = processInfo.Id;
+            geoData.IdReferenciaEstado = null;
+        }
+
+        //Inicio Validaciones.
+        let emptyField = 0;        
+        $('.required-field').each(function () {
+            if ($(this).val() == "") {
+                emptyField = emptyField + 1;
+            }
+        });
+        
+        if (clienteExiste) {
+            Swal.fire({
+                title: 'ALERTA: La cédula del cliente ya existe en sistema',
+                text: 'Debe ingresar el crédito como un représtamo',
+            });
+            return;
+        }
+        if (emptyField > 0) {
+            toastr.warning("Los campos en rojo son obligatorios!");
+            return;
+        }
+        if (!cedulaEsValida(valorCedula)) {
+            toastr.warning("ALERTA: Debe ingresar una cédula válida!");
+            return;
+        }
+        //FIn Validaciones.
+
+        $('.btn-save-indicator').show();
+        $('.btn-guardar-edit, .btn-regresar').hide();
+
+        if (modelo.cliente.Id > 0 && $('#form-solicitud-credito').attr('data-guid') == '00000000-0000-0000-0000-000000000000') {
+            if (pageAction == "u_ficha")
+                urlValue = "/Cliente/Home/ActualizarCliente";
+            else
+                urlValue = "/Cliente/Home/CrearSolicitud";
+        }
+        else {
+            if (modelo.cliente.Id == 0 && modelo.credito.Id == 0) {
+                urlValue = "/Cliente/Home/CrearCliente";
+            }
+            if (modelo.cliente.Id > 0 && modelo.credito.Id > 0) {
+                urlValue = "/Cliente/Home/ActualizarCliente";
+            }
+            if (modelo.cliente.Id > 0 && modelo.credito.Id == 0) {
+                urlValue = "/Cliente/Home/CrearSolicitud";
+            }
+        }
+
+        const xhr = $.ajax({
+            url: urlValue,
+            type: "POST",
+            data: {
+                "cliente": modelo.cliente,
+                "credito": modelo.credito,
+                "accion": pageAction
+            }
+        });
+        xhr.done(function (response) {
+            if (response.success) {
+                toastr.success("Registro guardado correctamente");
+                setTimeout(function () {
+
+                    if (response.idSolicitud > 0) {
+                        location.href = "/Cliente/Home/Edit?Id=" + response.id + "&idSolicitud=" + response.idSolicitud + "&pageAction=" + pageAction;
+                    }
+                    else {
+                        location.reload();
+                    }
+
+                }, 1500);
+            }
+            else {
+                toastr.error("ERROR: " + response.message);
+                $('.btn-save-indicator').hide();
+                $('.btn-guardar-edit, .btn-regresar').show();
+            }
+        });
+        xhr.fail(function (data, textStatus) { });
+        xhr.always(function () { });
+    });
+    $('.btn-regresar').click(function () {
+        history.back();
+    });
+    $('.garantia-add').click(function () {
+        const rowElement = $('.tabla-garantia tbody tr.tr-template').clone();
+
+        $('.tabla-garantia tbody').append(rowElement);
+        $(rowElement).show();
+        $(rowElement).removeClass('tr-template');
+        $(rowElement).addClass('new-row');
+    });
+
+    $('.tabla-garantia tbody').on('click', '.garantia-delete', function () {
+        const item = $(this);
+        if ($('.tabla-garantia tbody tr.new-row').length > 1) {
+            console.log(54645454)
+            $(item).parents('tr').remove();
+        }
+    });
+    $('.required-field').each(function (index, value) {
+        if ($(this).val() != "") {
+            $(this).removeClass("required-field");
+        }
+    });
+
+    setTimeout(function () {
+        refreshImageSection(processInfo.GuidCreditoId, processInfo.GuidClienteId);
+    }, 1500);
+
+});
+
+/******************************************************************
+* Funciones
+*****************************************************************/
+function crearObjetoNuevoCliente() {
+
+    const model = {
+        cliente: {},
+        credito: {}
+    }
+
+    const cliente = {
+        Id: '',
+        Nombres: '',
+        Apellidos: '',
+        Cedula: '',
+        IdEstadoCivil: '',
+        TelefonoCasa: '',
+        Celular: '',
+        IdCompaniaCelular: '',
+        IdProfesionOficio: '',
+        IdTipoCasa: '',
+        TiempoResidir: '',
+        RequiereFiador: '',
+        DireccionDomicilio: '',
+        IdEstado: '',
+        IdCreadoPor: '',
+        CreadoEn: '',
+        IdModificadoPor: '',
+        ModificadoEn: '',
+        IdMunicipio: '',
+        IdPromotor: '',
+        IdSucursal: '',
+        DatosConyugue: []
+    }
+    const credito = {
+        Id: '',
+        DatosDelFiador: [],
+        DatosDelNegocio: [],
+        Garantias: []
+    }
+
+    let cedula = document.querySelector('#form-datos-generales .cedula-cliente').value;
+    cedula = cedula.replaceAll('_', '');
+
+    cliente.Id = document.querySelector('#form-datos-generales').attributes['data-id'].value;
+    cliente.Nombres = document.querySelector('#form-datos-generales .nombres').value;
+    cliente.Apellidos = document.querySelector('#form-datos-generales .apellidos').value;
+    cliente.Cedula = cedula;
+    cliente.IdEstadoCivil = document.querySelector('#form-datos-generales .estado-civil').value;
+    cliente.TelefonoCasa = document.querySelector('#form-datos-generales .telefono').value;
+    cliente.Celular = document.querySelector('#form-datos-generales .celular').value;
+    cliente.IdCompaniaCelular = document.querySelector('#form-datos-generales .compania-celular').value;
+    cliente.IdProfesionOficio = document.querySelector('#form-datos-generales .profesion-oficio').value;
+    cliente.IdTipoCasa = document.querySelector('#form-datos-generales .tipo-casa').value;
+    cliente.TiempoResidir = document.querySelector('#form-datos-generales .tiempo-residir').value;
+    cliente.RequiereFiador = (document.querySelector('#form-datos-generales .requiere-fiador').value == "1" ? true : false);
+    cliente.DireccionDomicilio = document.querySelector('#form-datos-generales .direccion-domiciliar').value;
+    cliente.BarrioComarca = document.querySelector('#form-datos-generales .barrio-comarca').value;
+    cliente.IdEstado = '1';
+    cliente.IdMunicipio = document.querySelector('#form-datos-generales .municipio').value;
+    cliente.IdPromotor = document.querySelector('.promotores').value;
+    //Nuevos campos agregados
+    cliente.IdNacionalidad = document.querySelector('.nacionalidad').value;
+    cliente.IdGenero = document.querySelector('.sexo').value;
+    cliente.IdDepartamento = document.querySelector('.departamento').value;
+    cliente.NumeroDependientes = document.querySelector('.numero-dependientes').value;
+    cliente.ExperienciaCredito = document.querySelector('.experiencia-crediticia').value;
+    //Modelo para los datos del conyugue
+    cliente.DatosConyugue.push({
+        Id: document.querySelector('#form-datos-conyugue').attributes['data-id'].value,
+        IdCliente: cliente.Id,
+        Nombres: document.querySelector('.nombres-conyugue').value,
+        Apellidos: document.querySelector('.apellidos-conyugue').value,
+        LugarTrabajo: document.querySelector('.lugar-trabajo-conyugue').value,
+        IngresosMensuales: document.querySelector('.ingresos-conyugue').value,
+        Puesto: document.querySelector('.puesto-conyugue').value
+    });
+
+    /************************************
+        Informacion del credito 
+    ************************************/
+    if (document.querySelector('.monto-solicitado') != null) {
+        let cedulaFiador = document.querySelector('.cedula-fiador').value;
+        let fechaSolicitud = document.querySelector('.fecha-solicitud').value;
+
+        if (fechaSolicitud.split('/').length == 3) {
+            let fechaSplit = fechaSolicitud.split('/');
+            fechaSolicitud = fechaSplit[2] + '/' + fechaSplit[1] + '/' + fechaSplit[0];
+        }
+
+        cedulaFiador = cedulaFiador.replaceAll('_', '');
+
+        credito.Id = document.querySelector('#form-solicitud-credito').attributes['data-id'].value;
+        credito.FechaSolicitud = fechaSolicitud;
+        credito.IdPromotor = document.querySelector('.promotores').value;
+        //
+        credito.MontoSolicitado = document.querySelector('.monto-solicitado').value;
+        credito.PlazoMeses = document.querySelector('.plazo-meses').value;
+        credito.TasaMensual = document.querySelector('.tasa-mensual').value;
+        credito.MontoDeSeguro = document.querySelector('.monto-seguro').value;
+        credito.IdFormaPago = document.querySelector('.forma-pago').value;
+        credito.CuotaCalculada = document.querySelector('.cuota-calculada').value;
+        credito.NumeroCuotas = document.querySelector('.numero-cuotas').value;
+        credito.Observaciones = document.querySelector('.observaciones-credito').value;
+        credito.FecPrimeraCuotaSolicitada = '';
+        credito.ComentarioAprobador = '';
+
+        credito.FecPrimeraCuotaSolicitada = $('.fec-prim-cuota').val().ToServerStringDate();
+        //credito.FecDesembolsoSolicitada = $('.fec-desemb').val().ToServerStringDate();
+
+        //
+        credito.IdCliente = cliente.Id;
+        credito.IdEstado = "1";
+        credito.CodCredito = "";
+        credito.DatosDelFiador.push({
+            Id: document.querySelector('#form-datos-fiador').attributes['data-id'].value,
+            IdSolicitudCredito: credito.Id,
+            Nombres: document.querySelector('.nombres-fiador').value,
+            Apellidos: document.querySelector('.apellidos-fiador').value,
+            Cedula: cedulaFiador,
+            LugarTrabajo: document.querySelector('.lugar-trabajo-fiador').value,
+            IngresosMensuales: document.querySelector('.ingresos-fiador').value,
+            Puesto: document.querySelector('.puesto-fiador').value,
+            DireccionDomiciliar: document.querySelector('.direccion-fiador').value
+        });
+        credito.DatosDelNegocio.push({
+            Id: document.querySelector('#form-datos-negocio').attributes['data-id'].value,
+            IdSolicitudCredito: credito.Id,
+            IdTipoNegocio: document.querySelector('.tipo-negocio').value,
+            Antiguedad: document.querySelector('.antiguedad-negocio').value,
+            IdActividadEconomica: document.querySelector('.actividad-economica').value,
+            DireccionNegocio: document.querySelector('.direccion-negocio').value
+        });
+
+        $('.tabla-garantia tbody tr.new-row').each(function () {
+
+            const marca = $(this).find('.garantia-marca').val();
+            const descripcion = $(this).find('.garantia-descr').val();
+
+            const modelo = $(this).find('.garantia-modelo').val();
+            const serie = $(this).find('.garantia-serie').val();
+            const color = $(this).find('.garantia-color').val();
+
+            const valorCliente = $(this).find('.garantia-val-cliente').val();
+            const valorInstitucion = $(this).find('.garantia-val-real').val();
+            
+            if (descripcion != "" && marca != "") {
+                credito.Garantias.push({
+                    Id: 0,
+                    IdCredito: processInfo.CreditoId,
+                    Descripcion: descripcion.toUpperCase(),
+                    Marca: marca.toUpperCase(),
+                    Modelo: modelo.toUpperCase(),
+                    Serie: serie.toUpperCase(),
+                    Color: color.toUpperCase(),
+                    ValorCliente: valorCliente.replaceAll(',', ''),
+                    ValorInstitucion: valorInstitucion.replaceAll(',', '')
+                });
+            }            
+        })
+    }
+
+    model.cliente = cliente;
+    model.credito = credito;
+
+    return model;
+}
+function refreshImageSection(guidCredito, guidCliente) {
+    const xhr = $.ajax({
+        url: fileUrl + "?belongsToId=" + guidCredito + "&secondBelongsToId=" + guidCliente,
+        type: "POST",
+        data: {}
+    });
+    xhr.done(function (response) {
+        $('.photo-image-section').html(response);
+    });
+}
+
+function globalRefreshImageSection() {
+    refreshImageSection(processInfo.GuidCreditoId, processInfo.GuidClienteId);
+}
+
+//Manejo de geolocalizacion
+function getLocation() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(showPosition);
+    }
+    else {
+        alert("Geolocation is not supported by this browser");
+    }
+}
+function showPosition(position) {
+    geoLocation = position;
+}
+
+function cedulaEsValida(cedula) {
+
+    var cedulaValida = false;
+
+    var arregloCedula = [
+        { Key: 'A', Val: 0 },
+        { Key: 'B', Val: 1 },
+        { Key: 'C', Val: 2 },
+        { Key: 'D', Val: 3 },
+        { Key: 'E', Val: 4 },
+        { Key: 'F', Val: 5 },
+        { Key: 'G', Val: 6 },
+        { Key: 'H', Val: 7 },
+        { Key: 'J', Val: 8 },
+        { Key: 'K', Val: 9 },
+        { Key: 'L', Val: 10 },
+        { Key: 'M', Val: 11 },
+        { Key: 'N', Val: 12 },
+        { Key: 'P', Val: 13 },
+        { Key: 'Q', Val: 14 },
+        { Key: 'R', Val: 15 },
+        { Key: 'S', Val: 16 },
+        { Key: 'T', Val: 17 },
+        { Key: 'U', Val: 18 },
+        { Key: 'V', Val: 19 },
+        { Key: 'W', Val: 20 },
+        { Key: 'X', Val: 21 },
+        { Key: 'Y', Val: 22 }
+    ];
+
+    //Creamos un arreglo con el valor de la cedula.
+    var numeroCedula = cedula.match(/\d+/g);
+
+    if (numeroCedula == null)
+        return false;
+
+    numeroCedula = numeroCedula.toString().replaceAll(',', '');
+
+    var result = (numeroCedula / arregloCedula.length);
+    var valorEntero = parseInt(result);
+    var numeroPorLetra = numeroCedula - (valorEntero * arregloCedula.length);
+    var letraCedula = "";
+
+    if (cedula.match(/[a-zA-Z]+/g) != null)
+        letraCedula = cedula.match(/[a-zA-Z]+/g).toString();
+
+    $.each(arregloCedula, function (ind, val) {
+
+        if (val.Key == letraCedula.toUpperCase() && val.Val == numeroPorLetra)
+            cedulaValida = true;
+    });
+
+    return cedulaValida;
+}

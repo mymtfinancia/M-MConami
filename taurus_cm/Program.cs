@@ -1,0 +1,108 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Serilog;
+using SixLabors.ImageSharp.Web.Caching;
+using SixLabors.ImageSharp.Web.DependencyInjection;
+using SixLabors.ImageSharp.Web.Processors;
+using SixLabors.ImageSharp.Web.Providers;
+using taurus_cm.Data;
+using taurus_cm.Utils.Injections;
+using taurus_cm.Utils.Services;
+using taurus_data.Interfaces;
+using taurus_data.Models.Database;
+using taurus_data.Repositories.Core;
+using taurus_data.Repositories.Reports;
+using taurus_reports.Service;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+
+builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(connectionString));
+builder.Services.AddSqlServer<credit_managerContext>(connectionString);
+
+builder.Services.AddDatabaseDeveloperPageExceptionFilter();
+
+builder.Services.AddDefaultIdentity<IdentityUser>()
+                .AddRoles<IdentityRole>()
+                .AddEntityFrameworkStores<ApplicationDbContext>();
+
+builder.Services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.FromSeconds(5));
+
+builder.Services.AddDetection();
+builder.Services.AddControllersWithViews()
+    .AddRazorRuntimeCompilation()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
+        options.JsonSerializerOptions.PropertyNamingPolicy = null;
+    });
+builder.Services.AddRazorPages().AddNewtonsoftJson();
+builder.Services.AddHttpClient();
+
+builder.Services.AddAuthorization(options =>
+{
+    options.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+});
+
+#region Custom
+//Loger
+Log.Logger = new LoggerConfiguration().CreateBootstrapLogger();
+builder.Host.UseSerilog(((ctx, lc) => lc
+    .ReadFrom.Configuration(ctx.Configuration)));
+
+//Dependencias personalizadas
+builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped<IReportsRepository, ReportsRepository>();
+
+//Tratamiento de imagenes
+builder.Services.AddScoped<IImageSharpDependency, ImageSharpDependency>();
+builder.Services.AddImageSharp().ConfigureDefaults(builder.Configuration);
+
+//Reportes.
+builder.Services.AddTelerikReporting(builder.Configuration);
+#endregion
+
+var app = builder.Build();
+
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+    app.UseMigrationsEndPoint();
+}
+else
+{
+    app.UseExceptionHandler("/Home/Error");
+    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
+    app.UseHsts();
+}
+
+app.UseHttpsRedirection();
+app.UseStaticFiles();
+
+app.UseDetection();
+app.UseRouting();
+
+app.UseAuthentication();
+app.UseAuthorization();
+
+//Middlewares.
+app.UseMiddleware<ExceptionLoggerMiddleware>();
+
+app.UseImageSharp();
+
+app.UseEndpoints(endpoints =>
+{
+    endpoints.MapControllerRoute(
+      name: "areas",
+      pattern: "{area=Cliente}/{controller=Home}/{action=Wellcome}/{id?}"
+    );
+});
+
+app.MapRazorPages();
+app.MapControllers();
+app.Run();

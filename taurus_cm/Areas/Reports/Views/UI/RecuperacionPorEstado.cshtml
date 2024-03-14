@@ -1,0 +1,152 @@
+﻿@model List<RecuperacionPorEstadoResult>
+
+@{
+    ViewData["Title"] = "Recuperaciones por estado de crédito";
+    List<DatosGeneralesColaborador> promotores = ViewBag.Promotores;
+}
+
+<style>
+    div.dataTables_wrapper {
+        width: 100%;
+        margin: 0 auto;
+    }
+</style>
+
+<div class="container-fluid flex-grow-1 container-p-y">
+
+    <div class="form-section-container">
+
+        <div class="card">
+            <h4 class="card-header text-info">
+                Recuperaciones por estado de crédito
+            </h4>
+            <div class="row card-header text-success">
+                <div class="col-md-2">
+                    <h5>Fecha inicial</h5>
+                    <input type="text" class="form-control" id="date-init" value="@DateTime.Now.ToString("dd/MM/yyyy")">
+                </div>
+                <div class="col-md-2">
+                    <h5>Fecha final</h5>
+                    <input type="text" class="form-control" id="date-end" value="@DateTime.Now.ToString("dd/MM/yyyy")">
+                </div>
+                <div class="col-md-2">
+                    <h5>Oficial de crédito</h5>
+                    <select class="form-control promotor">
+                        <option value="0">**Todos**</option>
+                        @{
+                            foreach (var item in promotores)
+                            {
+                                <option value="@item.Id">@(item.Nombres + " " + item.Apellidos)</option>
+                            }
+                        }
+                    </select>
+                </div>
+                @* <div class="col-md-2">
+                    <h5>Sucursal</h5>
+                    <select class="form-control sucursal">
+                        <option value="0">**Todas**</option>
+                        <option value="3">Chinandega</option>
+                    </select>
+                </div> *@
+                <div class="col-md-4 text-center">
+                    <br />
+                    <a href="javascript:void(0);" class="btn btn-success btn-refrescar">Refrescar</a>
+                    <a href="javascript:void(0);" data-url="@Url.Action("RecPorEstadoCredito", "Excel")" class="btn btn-info descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="text-center h-100 p-3 loading" style="display:none;">
+                    <div class="spinner-border text-primary mt-2 mb-2" style="height: 2.5rem; width: 2.5rem" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                    <h5 class="text-primary mb-0">Cargando reporte...</h5>
+                </div>
+                <div class="table-section" style="overflow-x:scroll;">
+                    @await Html.PartialAsync("_RecPorEstadoTabla", Model)
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Styles{
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+}
+
+@section Scripts{
+
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+    <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            $('#date-init, #date-end').datepicker({
+                format: 'dd/mm/yyyy',
+                autoclose: true
+            });
+
+            $('#date-init, #date-end, .promotor, .sucursal').change(function () {
+
+                const fecInicio = $("#date-init").val().ToServerStringDate();
+                const fecFinal = $("#date-end").val().ToServerStringDate();
+                const idPromotor = $('.promotor').val();
+                const idSucursal = $('.sucursal').val();
+
+                if (fecInicio != "" && fecFinal != "") {
+                    cargarDatos(fecInicio, fecFinal, idPromotor, idSucursal);
+                }
+            });
+
+            $('.btn-refrescar').click(function () {
+                const fecInicio = $("#date-init").val().ToServerStringDate();
+                const fecFinal = $("#date-end").val().ToServerStringDate();
+                const idPromotor = $('.promotor').val();
+                const idSucursal = $('.sucursal').val();
+
+                if (fecInicio != "" && fecFinal != "") {
+                    cargarDatos(fecInicio, fecFinal, idPromotor, idSucursal);
+                }
+            });
+
+            $('.descargar-excel').click(function () {
+                const baseUrl = $(this).attr("data-url");
+
+                const fecInicio = $("#date-init").val().ToServerStringDate();
+                const fecFinal = $("#date-end").val().ToServerStringDate();
+                const idPromotor = $('.promotor').val();
+                const idSucursal = $('.sucursal').val();
+                
+                window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&idAnalista=${idPromotor}&idSucursal=${idSucursal}`);
+            });
+
+            const cargarDatos = (fecInicio, fecFinal, idPromotor, idSucursal) => {
+
+                $('.table-section').html("");
+                $('.loading').show();
+
+                const xhr = $.ajax({
+                    url: '@Url.Action("FiltroRecPorEstado")',
+                    type: "GET",
+                    data: {
+                        "fecInicio": fecInicio,
+                        "fecFinal": fecFinal,
+                        "idAnalista": idPromotor,
+                        "idSucursal": idSucursal
+                    }
+                });
+                xhr.done(function (response) {
+                    $('.table-section').html(response);
+                });
+                xhr.fail(function (data, textStatus) { });
+                xhr.always(function () { $('.loading').hide(); });
+            };
+
+        });
+    </script>
+
+}

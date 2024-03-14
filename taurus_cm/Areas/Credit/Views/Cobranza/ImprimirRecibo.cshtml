@@ -1,0 +1,68 @@
+﻿@model HistorialPagos
+
+@{
+    Layout = "_CleanLayout";
+    SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
+}
+
+<style>
+    /*style sheet for "A4" printing*/
+    @@media print and (width: 21cm) and (height: 29.7cm) {
+        @@page {
+            margin: 3cm;
+        }
+    }
+
+    /*style sheet for "letter" printing */
+    @@media print and (width: 8.5in) and (height: 11in) {
+        @@page {
+            margin: 1in;
+        }
+    }
+
+    /* A4 Landscape*/
+    @@page {
+        size: A3 letter;
+        margin: 2%;
+    }
+</style>
+
+<div style="font-size:26px;" id="printArea">
+    <div>
+        <span>@securityModel.PerfilEmpresa.NombreEmpresa</span>
+    </div>
+    <div style="margin-top:22px;">
+        <span><b>@Model.Cliente.ToUpper()</b></span>
+        <br /><span>Número Recibo: @Model.NumReciboDia</span>
+        <br /><span>Referencia: @Model.Id</span>
+        <br /><span>Fecha: @Model.Fecha.ToString("dd/MM/yyyy hh:mm tt")</span>
+        <br /><span>Código crédito: @Model.CodigoCredito</span>
+        <br /><span>Días mora: @Model.DiasMora</span>
+        <br /><span>Monto atrasado: @Model.MontoEnMora?.ToString("N")</span>
+        <br /><span>Fech vencimiento: @Model.FechaVencimiento.ToString("dd/MM/yyyy")</span>
+        <br /><span>Saldo anterior: @Model.SaldoAnterior?.ToString("N")</span>
+        <br /><span>Monto pagado: @Model.MontoRecibido.ToString("N")</span>
+        <br /><span>Nuevo saldo: @Model.SaldoActual.ToString("N")</span>
+        <br />
+        ------------------------------------------
+        <p>Asesor: @Model.Promotor
+    </div>
+</div>
+
+@section Scripts {
+
+    <script>
+        setTimeout(function () {
+            //window.print();
+            printPageArea("printArea");
+        }, 1000);
+
+        function printPageArea(areaID) {
+            var printContent = document.getElementById(areaID).innerHTML;
+            var originalContent = document.body.innerHTML;
+            document.body.innerHTML = printContent;
+            window.print();
+            document.body.innerHTML = originalContent;
+        }
+    </script>
+}

@@ -1,0 +1,97 @@
+﻿@model List<Clientes>
+
+@{
+    ViewData["Title"] = "Clientes";
+}
+
+<style>
+    div.dataTables_wrapper {
+        width: 100%;
+        margin: 0 auto;
+    }
+</style>
+
+<div class="container-fluid flex-grow-1 container-p-y">
+
+    <div class="form-section-container">
+
+        <div class="card">
+            <div class="row card-header">                
+                <div class="col-md-3">
+                    <h4>Total clientes: <span class="text-info">@Model.Count().ToString("n0")</span></h4>
+                </div>
+                <div class="col-md-4">
+                    <h4>Saldo en cartera: <span class="text-info">@Model.Sum(a => a.Saldo).ToString("N")</span></h4>
+                </div>
+                <div class="col-md-2">
+                    <a href="@Url.Action("RepClientes", "Excel")" class="btn btn-success descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div>
+                    <table class="table table-clientes display nowrap" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th>Cédula</th>
+                                <th>Saldo actual</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>@item.Cliente</td>
+                                        <td>@item.Cedula</td>
+                                        <td>@item.Saldo.ToString("N")</td>
+                                        <td>
+                                            @{
+                                                if (item.Saldo > 0)
+                                                {
+                                                    <span class="text-success"><i class="fa fa-check"></i> @item.EstadoDelCliente</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-danger"><i class="far fa-window-close"></i> @item.EstadoDelCliente</span>
+                                                }
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Styles{
+<link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+<link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
+<link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+}
+
+@section Scripts{
+
+<script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+<script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
+<script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+
+<script>
+    $(document).ready(function(){
+
+        $(".table-clientes").DataTable({
+            scrollX: true
+        });
+
+    });
+</script>
+
+}

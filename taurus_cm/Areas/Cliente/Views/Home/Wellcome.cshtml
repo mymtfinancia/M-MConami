@@ -1,0 +1,153 @@
+﻿@model List<ObtenerEstadisticasResult>
+
+@{
+    ViewData["Title"] = "Inicio";
+    int puestoUsuario = this.ViewBag.PuestoUsuario;
+    int? totalCobrosRealizar = Model.Sum(a => a.CobrosRealizar);
+    int? totalCobrosHechos = Model.Sum(a => a.CobrosHechos);
+
+    decimal? totalMonto = Model.Sum(a => a.TotalRecuperar);
+    decimal? totalRecuperado = Model.Sum(a => a.TotalRecuperado);
+}
+
+<style>
+    .table-reportes td {
+        padding-top: 7px !important;
+        padding-bottom: 7px !important;
+    }
+</style>
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="container-m-nx container-m-ny theme-bg-white container-p-x py-1 mb-0">
+        <div class="row mt-2">
+            <div class="col-sm-12 col-md-12 col-lg-6 col-xl-6">
+                <div class="row">
+                    @{
+                        <div class="col-12 text-center">
+                            <h4 class="text-facebook">Reporte de cuotas</h4>
+                        </div>
+                        <div class="col-12">
+                            <table class="table table-reportes">
+                                <thead>
+                                    <tr>
+                                        <th>Gestor</th>
+                                        <th class="text-center">Meta</th>
+                                        <th class="text-center">Recuperado</th>
+                                        <th class="text-center">%</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.OrderBy(a => a.Usuario))
+                                    {
+                                        <tr>
+                                            <td>
+                                                <span class="text-facebook">@item.Usuario</span>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="text-facebook">@item.CobrosRealizar</span>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="text-facebook">@item.CobrosHechos</span>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="text-vimeo">@item.PorcentajeCobrado%</span>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th>
+                                            Totales
+                                            @{
+                                                if (totalCobrosRealizar > 0)
+                                                {
+                                                    <p class="text-vimeo">Cumplimiento: @(Math.Round(Convert.ToDecimal(totalCobrosHechos) / Convert.ToDecimal(totalCobrosRealizar) * 100, 2))%</p>
+                                                }
+                                            }
+                                        </th>
+                                        <th class="text-center">@Model.Sum(a => a.CobrosRealizar)</th>
+                                        <th class="text-center">@Model.Sum(a => a.CobrosHechos)</th>
+                                        <th></th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    }
+                </div>
+            </div>
+            @{
+                if (puestoUsuario == 2 || puestoUsuario == 4)
+                {
+                    <div class="col-sm-12 col-md-12 col-lg-6 col-xl-6">
+                        <div class="row">
+                            @{
+                                <div class="col-12 text-center">
+                                    <h4 class="text-facebook">Reporte de recuperaciones</h4>
+                                </div>
+                                <div class="col-12">
+                                    <table class="table table-reportes">
+                                        <thead>
+                                            <tr>
+                                                <th>Gestor</th>
+                                                <th class="text-center">Meta</th>
+                                                <th class="text-center">Recuperado</th>
+                                                <th class="text-center">%</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var item in Model.OrderBy(a => a.Usuario))
+                                            {
+
+                                                <tr>
+                                                    <td>
+                                                        <span class="text-facebook">@item.Usuario</span>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <span class="text-facebook">@item.TotalRecuperar.ToString("N")</span>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        <span class="text-facebook">@item.TotalRecuperado?.ToString("N")</span>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        @{
+                                                            if (item.TotalRecuperar > 0)
+                                                            {
+                                                                <span class="text-vimeo">@(Math.Round(item.TotalRecuperado.Value / item.TotalRecuperar * 100, 2))%</span>
+                                                            }
+                                                            else
+                                                            {
+                                                                <span class="text-vimeo">0%</span>
+                                                            }
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <th>
+                                                    Totales
+                                                </th>
+                                                <th class="text-center">@Model.Sum(a => a.TotalRecuperar).ToString("N")</th>
+                                                <th class="text-center">@Model.Sum(a => a.TotalRecuperado).Value.ToString("N")</th>
+                                                <th></th>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+<script src="~/assets/vendor/libs/chartjs/chartjs.js"></script>
+<script>
+    $(document).ready(function () { });
+</script>
+}

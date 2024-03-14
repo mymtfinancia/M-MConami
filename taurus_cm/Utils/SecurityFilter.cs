@@ -1,0 +1,167 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.Data.SqlClient;
+using System.Collections.Generic;
+using System.Security.Claims;
+
+namespace taurus_cm.Utils
+{
+    /// <summary>
+    /// Encapsula la lógica de accesos por usuario y por proceso de sistema.
+    /// </summary>
+    public class SecurityFilter : ActionFilterAttribute
+    {
+        private readonly string _actionName;
+        private string _connString = string.Empty;
+
+        public SecurityFilter(string actionName = "")
+        {
+            _actionName = actionName;
+        }
+        public override void OnActionExecuting(ActionExecutingContext context)
+        {
+            Guid userId = new Guid(context.HttpContext.User.FindFirst(ClaimTypes.NameIdentifier).Value);
+            _connString = context.HttpContext.Request.Headers["ConnString"] + "";
+            var controller = context.Controller as Controller;
+
+            if (controller != null)
+            {
+                string area = context.RouteData.Values["area"] + "";
+                string controlador = context.RouteData.Values["controller"] + "";
+                string accion = (string.IsNullOrEmpty(_actionName) ? context.RouteData.Values["action"] + "" : _actionName);
+
+                SecurityFilterModel menuModel = ObtenerMenu(userId, area, controlador, accion);
+                menuModel.UserLogedId = userId;
+
+                if (controller.ViewData.Keys.Contains("ModeloAcceSistema"))
+                    controller.ViewData.Remove("ModeloAcceSistema");
+
+                controller.ViewData.Add("ModeloAcceSistema", menuModel);
+            }
+
+
+            //_connString = context.HttpContext.Request.Headers["ConnString"] + "";
+
+            //if (!this.UserHasAccess(userId, _processName))
+            //{
+            //    context.Result = new RedirectResult("~/Core/Access/NoAccessView");
+            //}
+
+            base.OnActionExecuting(context);
+        }
+
+        private SecurityFilterModel ObtenerMenu(Guid userId, string area, string controlador, string accion)
+        {
+            SecurityFilterModel model = new SecurityFilterModel();
+
+            try
+            {
+                using (SqlConnection conn = new SqlConnection(_connString))
+                {
+                    conn.Open();
+
+                    using (SqlCommand command = conn.CreateCommand())
+                    {
+                        command.CommandText = @"SELECT  IdProcesoSistema, IdGrupo, GrupoSistema, NombreProceso,
+		                                Area, Controlador, Accion, IdEstadoProceso
+                                FROM Core.[PermisosUsuario_V]
+                                WHERE IdEstadoProceso = 1 AND GuidUserId = @GuidUserId
+                                ORDER BY IdProcesoSistema;
+                                --
+                                SELECT DISTINCT IdGrupo, GrupoSistema, IconoGrupo
+                                FROM [Core].[PermisosUsuario_V] 
+                                WHERE IdEstadoProceso = 1 AND GuidUserId = @GuidUserId
+                                ORDER BY IdGrupo;
+                                --
+                                SELECT col.Id AS IdUsuario, ps.IdGrupo, ps.GrupoSistema, ps.Id AS IdProcesoSistema,
+	                                   ps.NombreProceso, ps.Area, ps.Controlador, ps.Accion,
+	                                   CAST(CASE WHEN u.Id IS NOT NULL THEN 1 ELSE 0 END AS BIT) AS TienePermiso,
+	                                   CAST(ISNULL(u.DescargaReportes, 0) AS BIT) AS DescargaReportes,
+	                                   CAST(ISNULL(u.PuedeEditar, 0) AS BIT) AS PuedeEditar,
+	                                   CAST(ISNULL(u.PuedeEliminar, 0) AS BIT) AS PuedeEliminar
+                                FROM [Core].[ProcesoSistema_V] ps
+                                CROSS JOIN Colaborador.DatosGeneralesColaborador col
+                                LEFT JOIN [Core].[PermisosUsuario] u ON u.IdProcesoSistema = ps.Id AND u.IdUsuario = col.Id
+                                WHERE col.UserId = @GuidUserId
+                                AND ps.Area = @Area
+                                AND ps.Controlador = @Controlador
+                                AND ps.Accion = @Accion;
+                                --
+                                SELECT Nombre, Eslogan FROM Parametros.DatosInstitucion";
+
+                        command.Parameters.AddWithValue("@GuidUserId", userId);
+
+                        command.Parameters.AddWithValue("@Area", area);
+                        command.Parameters.AddWithValue("@Controlador", controlador);
+                        command.Parameters.AddWithValue("@Accion", accion);
+
+                        using (SqlDataReader reader = command.ExecuteReader())
+                        {
+                            while (reader.Read())
+                            {
+                                //Obtiene todos los permisos al menu que tiene el usuario logeado.
+                                model.ListaMenu.Add(new MenuSistema()
+                                {
+                                    IdMenu = (int)reader["IdProcesoSistema"],
+                                    IdGrupo = (int)reader["IdGrupo"],
+                                    GrupoSistema = reader["GrupoSistema"] + "",
+                                    NombreProceso = reader["NombreProceso"] + "",
+                                    Area = reader["Area"] + "",
+                                    Controlador = reader["Controlador"] + "",
+                                    Accion = reader["Accion"] + "",
+                                    IdEstado = (int)reader["IdEstadoProceso"]
+                                });
+                            }
+                            if (reader.NextResult())
+                            {
+                                while (reader.Read())
+                                {
+                                    model.ListaGrupoProcesos.Add(new GrupoProcesos()
+                                    {
+                                        IdGrupo = (int)reader["IdGrupo"],
+                                        NombreGrupo = reader["GrupoSistema"] + "",
+                                        IconoGrupo = reader["IconoGrupo"] + ""
+                                    });
+                                }
+                            }
+                            if (reader.NextResult())
+                            {
+                                while (reader.Read())
+                                {
+                                    model.PermisoPorRecurso.IdUsuario = (int)reader["IdUsuario"];
+                                    model.PermisoPorRecurso.IdGrupo = (int)reader["IdGrupo"];
+                                    model.PermisoPorRecurso.IdProcesoSistema = (int)reader["IdProcesoSistema"];
+
+                                    model.PermisoPorRecurso.NombreProceso = reader["NombreProceso"] + "";
+                                    model.PermisoPorRecurso.GrupoSistema = reader["GrupoSistema"] + "";
+                                    model.PermisoPorRecurso.Area = reader["Area"] + "";
+                                    model.PermisoPorRecurso.Controlador = reader["Controlador"] + "";
+                                    model.PermisoPorRecurso.Accion = reader["Accion"] + "";
+
+                                    model.PermisoPorRecurso.TieneAcceso = (bool)reader["TienePermiso"];
+                                    model.PermisoPorRecurso.DescargaReportes = (bool)reader["DescargaReportes"];
+                                    model.PermisoPorRecurso.PuedeEliminar = (bool)reader["PuedeEliminar"];
+                                    model.PermisoPorRecurso.PuedeEditar = (bool)reader["PuedeEditar"];
+                                }
+                            }
+                            if (reader.NextResult())
+                            {
+                                if (reader.Read())
+                                {
+                                    model.PerfilEmpresa.NombreEmpresa = reader["Nombre"] + "";
+                                    model.PerfilEmpresa.Slogan = reader["Eslogan"] + "";
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception)
+            {
+                throw;
+            }
+
+            return model;
+        }
+    }
+}

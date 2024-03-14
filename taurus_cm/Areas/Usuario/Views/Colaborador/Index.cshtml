@@ -1,0 +1,84 @@
+﻿@model List<DatosGeneralesColaboradorV>
+
+@{
+}
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="card mb-4">
+        <div class="card-header">
+            <div class="row">
+                <div class="col d-flex align-items-center">
+                    <h4 class="mb-0 text-success">Listado de usuarios</h4>
+                </div>
+                <div class="col-auto">
+                    <a class="btn btn-outline-primary" href="@Url.Action("Nuevo")"><i class="ion ion-md-add"></i>&nbsp; Agregar nuevo</a>
+                </div>
+            </div>
+        </div>
+        <div class="p-4">
+            <table class="table datatables-users">
+                <thead>
+                    <tr>
+                        <th>Usuario</th>
+                        <th>Correo</th>
+                        <th>Cedula</th>
+                        <th>Sucursal</th>
+                        <th>Puesto</th>
+                        <th class="text-center">Estado</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="media align-items-center">
+                                    <div class="media-body flex-basis-auto pl-3">
+                                        <a href="@Url.Action("Edit")?Id=@item.Id">@item.Nombres @item.Apellidos</a>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>@item.Correo</td>
+                            <td class="align-middle">@item.Cedula</td>
+                            <td class="align-middle">@item.NombreSucursal</td>
+                            <td class="align-middle">@item.NombrePuesto</td>
+                            <td class="align-middle text-center">
+                                @if (item.Estado.HasValue && item.Estado.Value)
+                                {
+                                    <div class="badge badge-outline-success">Activo</div>
+                                }
+                                else
+                                {
+                                    <div class="badge badge-outline-danger">Inactivo</div>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+@section Styles{
+    <link rel="stylesheet" href="~/assets/vendor/libs/toastr/toastr.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-daterangepicker/bootstrap-daterangepicker.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+}
+
+@section Scripts{
+    <script src="~/assets/vendor/libs/moment/moment.js"></script>
+    <script src="~/assets/vendor/libs/bootstrap-daterangepicker/bootstrap-daterangepicker.js"></script>
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+
+    <script>
+
+        $(document).ready(function () {
+
+            $(".datatables-users").DataTable({ });
+
+        });
+    </script>
+
+}

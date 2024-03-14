@@ -1,0 +1,137 @@
+﻿@model List<InformeDelMesResult>
+
+@{
+    ViewData["Title"] = "Informe Del Mes";
+    int currentYear = DateTime.Now.Year;
+    int currentMonth = DateTime.Now.Month;
+    int lastDay = DateTime.DaysInMonth(currentYear, currentMonth);
+    List<DatosGeneralesColaborador> promotores = ViewBag.Promotores;
+}
+
+<style>
+    div.dataTables_wrapper {
+        width: 100%;
+        margin: 0 auto;
+    }
+</style>
+
+<div class="container-fluid flex-grow-1 container-p-y">
+
+    <div class="form-section-container">
+        <div class="card">
+            <div class="row card-header text-info">
+                <div class="col-md-3">
+                    <h5>Fecha inicial</h5>
+                    <input type="text" class="form-control" id="date-init" readonly
+                           value="@(new DateTime(currentYear, currentMonth, 1).ToString("dd/MM/yyyy"))">
+                </div>
+                <div class="col-md-3">
+                    <h5>Fecha final</h5>
+                    <input type="text" class="form-control" id="date-end" readonly
+                           value="@(new DateTime(currentYear, currentMonth, lastDay).ToString("dd/MM/yyyy"))">
+                </div>
+                <div class="col-md-3">
+                    <h5>Promotor</h5>
+                    <select class="form-control filtro-promotores">
+                        <option value="0">**Todos los promotores**</option>
+                        @{
+                            foreach (var item in promotores)
+                            {
+                                <option value="@item.Id">@(item.Nombres + " " + item.Apellidos)</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3 text-center">
+                    <br />
+                    <a href="javascript:void(0);" class="btn btn-success btn-refrescar">Generar</a>
+                    <a href="javascript:void(0);" data-url="@Url.Action("RepResumenMes", "Excel")" class="btn btn-info descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
+                </div>
+            </div>
+
+            <div class="text-center h-100 p-3 loading" style="display:none;">
+                <div class="spinner-border text-primary mt-2 mb-2" style="height: 2.5rem; width: 2.5rem" role="status">
+                    <span class="sr-only">Loading...</span>
+                </div>
+                <h5 class="text-primary mb-0">Cargando reporte...</h5>
+            </div>
+            <div class="card-body partial-section-1">
+                @await Html.PartialAsync("_InformeDelMesTabla", Model)
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Styles{
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+}
+
+@section Scripts{
+
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+    <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            $('#date-init, #date-end').datepicker({
+                format: 'dd/mm/yyyy',
+                autoclose: true
+            });
+
+            $('.btn-refrescar').click(function () {
+                const fecInicio = $("#date-init").val().ToServerStringDate();
+                const fecFinal = $("#date-end").val().ToServerStringDate();
+                const idOficialCredito = $('.filtro-promotores').val();
+
+                if (fecInicio != "" && fecFinal != "") {
+                    cargarDatos(fecInicio, fecFinal, idOficialCredito);
+                }
+            });
+
+            $('#date-init').change(function () {
+                $("#date-end").val("");
+            });
+
+            $('.descargar-excel').click(function () {
+                const baseUrl = $(this).attr("data-url");
+                const fecInicio = $("#date-init").val().ToServerStringDate();
+                const fecFinal = $("#date-end").val().ToServerStringDate();
+                const idOficialCredito = $('.filtro-promotores').val();
+
+                window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&idOficialCredito=${idOficialCredito}`);
+            });
+
+            const cargarDatos = (fecInicio, fecFinal, idPromotor) => {
+
+                $('.btn-refrescar').hide();
+                $('.partial-section-1').html("");
+                $('.loading').show();
+
+                const xhr = $.ajax({
+                    url: '@Url.Action("InformeDelMesFiltro")',
+                    type: "GET",
+                    data: {
+                        "fecInicio": fecInicio,
+                        "fecFinal": fecFinal,
+                        "idOficialCredito": idPromotor
+                    }
+                });
+                xhr.done(function (response) {
+                    $('.partial-section-1').html(response);
+                });
+                xhr.fail(function (data, textStatus) { });
+                xhr.always(function () {
+                    $('.loading').hide();
+                    $('.btn-refrescar').show();
+                });
+            };
+
+        });
+    </script>
+
+}

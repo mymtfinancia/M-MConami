@@ -1,0 +1,113 @@
+﻿@model List<SolicitudCreditoV>
+@inject Wangkanai.Detection.Services.IDetectionService DetectionService
+
+@{
+    ViewData["Title"] = "Bandeja creditos";
+}
+
+<style>
+    div.dataTables_wrapper {
+        width: 100%;
+        margin: 0 auto;
+    }
+
+    .modal-dialog {
+        width: 100%;
+        max-width: none;
+        height: 100%;
+        margin: 0;
+    }
+
+    .modal-content { 
+        height: 100%;
+        border: 0;
+        border-radius: 0;
+    }
+</style>
+
+
+<div class="container-fluid flex-grow-1 container-p-y">
+
+    <div class="card">
+        <div class="card-datatable" style="overflow-x:scroll; min-height:400px;">
+            <table class="table-creditos table display nowrap" style="width:100%">
+                <thead>
+                    <tr>
+                        <th># Credito</th>
+                        <th>Promotor</th>
+                        <th>Monto solicitado</th>
+                        <th>Plazo</th>
+                        <th>Tasa</th>
+                        <th>Seguro</th>
+                        <th>Forma de pago</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        foreach (var item in Model)
+                        {
+                            <tr>                               
+                                <td>
+                                    <a class="" href="~/Credit/Home/VistaAprobacion?idSolicitud=@item.IdSolicitudCredito&idCliente=@item.IdCliente">@(item.CodCredito + " " + item.Nombres + " " + item.Apellidos)</a>
+                                </td>
+                                <td>
+                                    @item.Promotor
+                                </td>
+                                <td>
+                                    @item.MontoSolicitado?.ToString("N")
+                                </td>
+                                <td>
+                                    @item.PlazoMeses
+                                </td>
+                                <td>
+                                    @item.TasaMensual
+                                </td>
+                                <td>
+                                    @item.MontoDeSeguro
+                                </td>
+                                <td>
+                                    @item.FormaPago
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+@section Styles{
+<link rel="stylesheet" href="~/assets/vendor/libs/toastr/toastr.css">
+<link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-daterangepicker/bootstrap-daterangepicker.css">
+<link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+}
+
+@section Scripts{
+<script src="~/assets/vendor/libs/moment/moment.js"></script>
+<script src="~/assets/vendor/libs/bootstrap-daterangepicker/bootstrap-daterangepicker.js"></script>
+<script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+
+<script>
+
+    $(document).ready(function() {
+        $('#tickets-list-created').daterangepicker({
+            ranges: {
+                'Hoy': [moment(), moment()],
+                'Ayer': [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+                'Últimos 7 dias': [moment().subtract(6, 'days'), moment()],
+                'Últimos 30 dias': [moment().subtract(29, 'days'), moment()],
+                'Este mes': [moment().startOf('month'), moment().endOf('month')],
+                'Mes pasado': [moment().subtract(1, 'month').startOf('month'), moment().subtract(1, 'month').endOf('month')]
+            },
+            opens: ($('body').attr('dir') === 'rtl' || $('html').attr('dir') === 'rtl') ? 'right' : 'left'
+        });
+
+        $(".table-creditos").DataTable({
+            "iDisplayLength": 50
+        });        
+    });
+</script>
+
+}

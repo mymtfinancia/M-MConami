@@ -1,0 +1,723 @@
+﻿@model ModeloCliente
+
+@{
+    ViewData["Title"] = "Cliente";
+
+    //string action = this.ViewBag.PageAction + "";
+    string pageAction = this.ViewBag.PageAction + "";
+    decimal totalSaldoCliente = ViewBag.SaldoTotalCliente;
+    string codCreditoActual = ViewBag.CodCreditoActual;
+}
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    @{
+        if (Model.SolicitudCredito.Devuelta.HasValue && Model.SolicitudCredito.Devuelta.Value)
+        {
+            <div class="callout callout-warning mb-2 gps-message">
+                <h4>Esta solicitud fue devuelta!</h4>
+                <hr>
+                <p style="font-size:16px;">Comentario: @Model.SolicitudCredito.ComentarioAprobador</p>
+            </div>
+        }
+
+        if (totalSaldoCliente > 0)
+        {
+            <div class="callout callout-warning mb-2 gps-message">
+                <h4>Cliente con crédito activo</h4>
+                <hr>
+                <p style="font-size:16px;">Este cliente tiene un crédito activo</p>
+                Codigo: <b>@codCreditoActual</b>
+                <br>Saldo: <b>@totalSaldoCliente.ToString("N")</b>
+            </div>
+        }
+    }
+    <div class="form-section-container">
+        <div class="card mb-2">
+            <div class="card-body">
+                <h4 class="text-success">Formulario de crédito</h4>
+                <hr />
+                <form id="form-solicitud-credito" data-id="@Model.SolicitudCredito.Id" data-guid="@Model.SolicitudCredito.GuidId" autocomplete="off">
+                    <div class="form-row">
+                        <div class="form-group col-md-3">
+                            <label class="form-label">Gestor/Promotor</label>
+                            <select class="form-control promotores required-field">
+                                <option value="">--</option>
+                                @{
+                                    foreach (var item in Model.Colaboradores.OrderBy(a => a.Nombres))
+                                    {
+                                        <option value="@item.Id" @(Model.DatosGeneralesCliente.IdPromotor == item.Id ? "selected" : "")>@(item.Nombres + " " + item.Apellidos)</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="form-group col-md-3">
+                            <label class="form-label">Fecha (Día/Mes/Año)</label>
+                            <input class="form-control fecha-solicitud" inputmode="numeric"
+                                   value="@(Model.SolicitudCredito.Id == 0 ? DateTime.Now.ToString("dd/MM/yyyy") : Model.SolicitudCredito.FechaSolicitud?.ToString("dd/MM/yyyy"))">
+                        </div>
+                        <div class="form-group col-md-3 text-center">
+                            <label class="form-label">Estado del crédito</label>
+                            <h4>
+                                @{
+                                    if (Model.SolicitudCredito.IdEstado == 1)
+                                    {
+                                        <span>Pendiente</span>
+                                    }
+                                    if (Model.SolicitudCredito.IdEstado == 2)
+                                    {
+                                        <span><i class="fa fa-check text-success"></i> Aprobado</span>
+                                    }
+                                    if (Model.SolicitudCredito.IdEstado == 3)
+                                    {
+                                        <span>Desembolsado</span>
+                                    }
+                                    if (Model.SolicitudCredito.IdEstado == 4)
+                                    {
+                                        <span>Activo</span>
+                                    }
+                                    if (Model.SolicitudCredito.IdEstado == 5)
+                                    {
+                                        <span>Rechazado</span>
+                                    }
+                                }
+                            </h4>
+                        </div>
+                        <div class="form-group col-md-3 text-center">
+                            <label class="form-label">Código</label>
+                            <h4><span>@(Model.DatosGeneralesCliente.Id + "_" + Model.SolicitudCredito.Id)</span></h4>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="seccion-datos-generales">
+            <div class="card mb-4">
+                <h5 class="card-header text-info">
+                    <i class="fas fa-user-edit"></i> Datos generales del cliente
+                </h5>
+                <div class="card-body">
+                    <form id="form-datos-generales" data-id="@Model.DatosGeneralesCliente.Id" data-guid="@Model.DatosGeneralesCliente.GuidId" autocomplete="off">
+                        <div class="form-row">
+                            <div class="form-group col-md-3">
+                                <label class="form-label">Nombres</label>
+                                <input type="text" class="form-control nombres required-field" 
+                                    @((pageAction.ToLower().Equals("represtamo") || pageAction.ToLower().Equals("reestructuracion")) ? "disabled" : "")
+                                    maxlength="100" value="@Model.DatosGeneralesCliente.Nombres">
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label class="form-label">Apellidos</label>
+                                <input type="text" class="form-control apellidos required-field" 
+                                    @((pageAction.ToLower().Equals("represtamo") || pageAction.ToLower().Equals("reestructuracion")) ? "disabled" : "")
+                                    maxlength="100" value="@Model.DatosGeneralesCliente.Apellidos">
+                            </div>
+
+                            <div class="form-group col-md-3">
+                                <label class="form-label">Cédula</label>
+                                <input type="text" class="form-control cedula-cliente required-field" 
+                                    @((pageAction.ToLower().Equals("represtamo") || pageAction.ToLower().Equals("reestructuracion")) ? "disabled" : "")
+                                    value="@Model.DatosGeneralesCliente.Cedula">
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label class="form-label">Estado civil</label>
+                                <select class="form-control estado-civil required-field">
+                                    <option value="">--</option>
+                                    <option value="1" @(Model.DatosGeneralesCliente.IdEstadoCivil == 1 ? "selected" : "")>Casado/a</option>
+                                    <option value="2" @(Model.DatosGeneralesCliente.IdEstadoCivil == 2 ? "selected" : "")>Soltero/a</option>
+                                    <option value="3" @(Model.DatosGeneralesCliente.IdEstadoCivil == 3 ? "selected" : "")>Unión de hecho estable</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-2">
+                                <label class="form-label">Teléfono de casa</label>
+                                <input type="text" class="form-control telefono" inputmode="numeric" value="@Model.DatosGeneralesCliente.TelefonoCasa">
+                            </div>
+                            <div class="form-group col-md-2">
+                                <label class="form-label">Celular</label>
+                                <input type="text" class="form-control celular" inputmode="numeric" value="@Model.DatosGeneralesCliente.Celular">
+                            </div>
+                            <div class="form-group col-md-2">
+                                <label class="form-label">Empresa celular</label>
+                                <select class="form-control compania-celular">
+                                    <option value="">--</option>
+                                    <option value="1" @(Model.DatosGeneralesCliente.IdCompaniaCelular == 1 ? "selected" : "")>CLARO</option>
+                                    <option value="2" @(Model.DatosGeneralesCliente.IdCompaniaCelular == 2 ? "selected" : "")>TIGO</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group col-md-2">
+                                <label class="form-label">Nacionalidad</label>
+                                <select class="form-control nacionalidad">
+                                    <option value="">--</option>
+                                    @{
+                                        foreach (var item in Model.Paises)
+                                        {
+                                            <option value="@item.Id" @(item.Id == Model.DatosGeneralesCliente.IdNacionalidad ? "selected" : "")>@item.Nombre</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <div class="form-group col-md-2">
+                                <label class="form-label">Sexo</label>
+                                <select class="form-control sexo">
+                                    <option value="">--</option>
+                                    <option value="1" @(Model.DatosGeneralesCliente.IdGenero == 1 ? "selected" : "")>Hombre</option>
+                                    <option value="2" @(Model.DatosGeneralesCliente.IdGenero == 2 ? "selected" : "")>Mujer</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-2">
+                                <label class="form-label">Profesión u Oficio</label>
+                                <select class="form-control profesion-oficio">
+                                    <option value="">--</option>
+                                    @{
+                                        foreach (var item in Model.Profesiones)
+                                        {
+                                            <option value="@item.Id" @(item.Id == Model.DatosGeneralesCliente.IdProfesionOficio ? "selected" : "")>@item.Nombre</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group col-md-3">
+                                <label class="form-label">Departamento</label>
+                                <select class="form-control departamento">
+                                    <option value="">--</option>
+                                    @{
+                                        foreach (var muni in Model.Departamentos)
+                                        {
+                                            <option value="@muni.Id" @(muni.Id == Model.DatosGeneralesCliente.IdDepartamento ? "selected" : "")>@muni.Nombre</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label class="form-label">Municipio</label>
+                                <select class="form-control municipio">
+                                    <option value="">--</option>
+                                    @{
+                                        foreach (var muni in Model.Municipios)
+                                        {
+                                            <option value="@muni.Id" @(muni.Id == Model.DatosGeneralesCliente.IdMunicipio ? "selected" : "")>@muni.Nombre</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="form-group col-md-3">
+                                <label class="form-label">Dirección de domicilio</label>
+                                <textarea class="form-control direccion-domiciliar required-field" maxlength="400">@Model.DatosGeneralesCliente.DireccionDomicilio</textarea>
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label class="form-label">Barrio/Comarca</label>
+                                <textarea class="form-control barrio-comarca" maxlength="280">@Model.DatosGeneralesCliente.BarrioComarca</textarea>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group col-md-2">
+                                <label class="form-label">Tipo de casa</label>
+                                <select class="form-control tipo-casa">
+                                    <option value="">--</option>
+                                    <option value="1" @(Model.DatosGeneralesCliente.IdTipoCasa == 1 ? "selected" : "")>Propia</option>
+                                    <option value="2" @(Model.DatosGeneralesCliente.IdTipoCasa == 2 ? "selected" : "")>Alquilada</option>
+                                    <option value="3" @(Model.DatosGeneralesCliente.IdTipoCasa == 3 ? "selected" : "")>Familiar</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-2">
+                                <label class="form-label">Meses de residir</label>
+                                <input type="number" inputmode="numeric" class="form-control tiempo-residir" value="@Model.DatosGeneralesCliente.TiempoResidir">
+                            </div>
+                            <div class="form-group col-md-2">
+                                <label class="form-label">Número de dependientes</label>
+                                <input type="number" inputmode="numeric" class="form-control numero-dependientes" value="@Model.DatosGeneralesCliente.NumeroDependientes">
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label class="form-label">Crédito requiere fiador?</label>
+                                <select class="form-control requiere-fiador">
+                                    @{
+                                        if (Model.DatosGeneralesCliente.Id == 0)
+                                        {
+                                            <option value="1">Si</option>
+                                            <option value="0" selected>No</option>
+                                        }
+                                        else
+                                        {
+                                            if (Model.DatosGeneralesCliente.RequiereFiador)
+                                            {
+                                                <option value="1" selected>Si</option>
+                                                <option value="0">No</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="1">Si</option>
+                                                <option value="0" selected>No</option>
+                                            }
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label class="form-label">Experiencia crediticia</label>
+                                <input type="text" class="form-control experiencia-crediticia" value="@Model.DatosGeneralesCliente.ExperienciaCredito">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="seccion-conyugue" style="@(Model.DatosGeneralesCliente.IdEstadoCivil == 2 || Model.DatosGeneralesCliente.IdEstadoCivil == 0 ? "display:none;" : "")">
+            <div class="card mb-4">
+                <h5 class="card-header text-info">
+                    <i class="fas fa-user-friends"></i> Datos del conyugue
+                </h5>
+                <div class="card-body">
+                    <form id="form-datos-conyugue" data-id="@Model.DatosConyugue.Id" autocomplete="off">
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label class="form-label">Nombres</label>
+                                <input type="text" class="form-control nombres-conyugue" maxlength="100" value="@Model.DatosConyugue.Nombres">
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label class="form-label">Apellidos</label>
+                                <input type="text" class="form-control apellidos-conyugue" maxlength="100" value="@Model.DatosConyugue.Apellidos">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label class="form-label">Lugar de trabajo</label>
+                                <input type="text" class="form-control lugar-trabajo-conyugue" maxlength="100" value="@Model.DatosConyugue.LugarTrabajo">
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label class="form-label">Ingresos mensuales</label>
+                                <input type="text" class="form-control ingresos-conyugue" inputmode="numeric"
+                                       value="@(Model.DatosConyugue.IngresosMensuales.HasValue ? Model.DatosConyugue.IngresosMensuales.Value.ToString("N") : "")">
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label class="form-label">Puesto</label>
+                                <input type="text" class="form-control puesto-conyugue" maxlength="100" value="@Model.DatosConyugue.Puesto">
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        @{
+            if (!pageAction.ToLower().Equals("u_ficha"))
+            {
+                <div class="seccion-fiador" style="@(Model.DatosGeneralesCliente.RequiereFiador ? "" : "display:none;")">
+                    <div class="card mb-4">
+                        <h5 class="card-header text-info">
+                            <i class="fas fa-people-arrows"></i> Datos del fiador
+                        </h5>
+                        <div class="card-body">
+
+                            <form id="form-datos-fiador" data-id="@Model.DatosDelFiador.Id" autocomplete="off">
+                                <div class="form-row">
+                                    <div class="form-group col-md-6">
+                                        <label class="form-label">Nombres</label>
+                                        <input type="text" class="form-control nombres-fiador" maxlength="100" value="@Model.DatosDelFiador.Nombres">
+                                    </div>
+                                    <div class="form-group col-md-6">
+                                        <label class="form-label">Apellidos</label>
+                                        <input type="text" class="form-control apellidos-fiador" maxlength="100" value="@Model.DatosDelFiador.Apellidos">
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group col-md-3">
+                                        <label class="form-label">Cédula</label>
+                                        <input type="text" class="form-control cedula-fiador" value="@Model.DatosDelFiador.Cedula">
+                                    </div>
+                                    <div class="form-group col-md-3">
+                                        <label class="form-label">Lugar de trabajo</label>
+                                        <input type="text" class="form-control lugar-trabajo-fiador" maxlength="100" value="@Model.DatosDelFiador.LugarTrabajo">
+                                    </div>
+                                    <div class="form-group col-md-3">
+                                        <label class="form-label">Ingresos mensuales</label>
+                                        <input type="text" class="form-control ingresos-fiador" inputmode="numeric"
+                                           value="@(Model.DatosDelFiador.IngresosMensuales.HasValue ? Model.DatosDelFiador.IngresosMensuales.Value.ToString("N") : "")">
+                                    </div>
+                                    <div class="form-group col-md-3">
+                                        <label class="form-label">Puesto</label>
+                                        <input type="text" class="form-control puesto-fiador" maxlength="100" value="@Model.DatosDelFiador.Puesto">
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group col-md-12">
+                                        <label class="form-label">Dirección de domicilio</label>
+                                        <textarea class="form-control direccion-fiador" maxlength="400">@Model.DatosDelFiador.DireccionDomiciliar</textarea>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="seccion-negocio">
+                    <div class="card mb-4">
+                        <h5 class="card-header text-info">
+                            <i class="far fa-building"></i> Datos del negocio
+                        </h5>
+                        <div class="card-body">
+                            <form id="form-datos-negocio" data-id="@Model.DatosDelNegocio.Id" autocomplete="off">
+                                <div class="form-row">
+                                    <div class="form-group col-md-4">
+                                        <label class="form-label">Actividad económica</label>
+                                        <select class="form-control actividad-economica">
+                                            <option value="0">--</option>
+                                            <option value="1" @(Model.DatosDelNegocio.IdActividadEconomica == 1 ? "selected" : "")>Comerciante</option>
+                                            <option value="2" @(Model.DatosDelNegocio.IdActividadEconomica == 2 ? "selected" : "")>Asalariado</option>
+                                            <option value="3" @(Model.DatosDelNegocio.IdActividadEconomica == 3 ? "selected" : "")>Servicio</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        <label class="form-label">Tipo de negocio</label>
+                                        <select class="form-control tipo-negocio" style="width:100%;">
+                                            <option value="0">--</option>
+                                            @{
+                                                foreach (var item in Model.TipoNegocio)
+                                                {
+                                                    <option value="@item.Id" @(item.Id == Model.DatosDelNegocio.IdTipoNegocio ? "selected" : "")>@item.Nombre</option>
+                                                }
+                                            }
+                                        </select>
+                                    </div>
+                                    <div class="form-group col-md-4">
+                                        <label class="form-label">Antiguedad en meses</label>
+                                        <input inputmode="numeric" type="number" class="form-control antiguedad-negocio"
+                                           value="@Model.DatosDelNegocio.Antiguedad">
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group col-md-12">
+                                        <label class="form-label">Dirección del negocio</label>
+                                        <textarea class="form-control direccion-negocio" maxlength="400">@Model.DatosDelNegocio.DireccionNegocio</textarea>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="seccion-datos-credito">
+                    <div class="card mb-4">
+                        <h5 class="card-header text-info">
+                            <i class="fas fa-user-friends"></i> Datos del crédito / Solicitante
+                        </h5>
+                        <div class="card-body">
+                            <form id="form-datos-credito" data-id="@Model.SolicitudCredito.Id" autocomplete="off">
+                                <div class="form-row">
+                                    <div class="form-group col-md-3">
+                                        <label class="form-label">Monto solicitado</label>
+                                        <input type="text" class="form-control monto-solicitado required-field" inputmode="numeric" 
+                                            @(pageAction.ToLower().Equals("reestructuracion") ? "disabled" : "")
+                                               value="@(pageAction.ToLower().Equals("reestructuracion") ? totalSaldoCliente.ToString("N") : Model.SolicitudCredito.MontoSolicitado?.ToString("N"))">
+                                    </div>
+                                    <div class="form-group col-md-3">
+                                        <label class="form-label">Plazo en meses</label>
+                                        <select class="form-control plazo-meses required-field">
+                                            <option value="">--</option>
+                                            <option value="1" @(Model.SolicitudCredito.PlazoMeses == Convert.ToDecimal(1) ? "selected" : "")>1 mes</option>
+                                            <option value="1.5" @(Model.SolicitudCredito.PlazoMeses == Convert.ToDecimal(1.5) ? "selected" : "")>1.5 - Mes y medio</option>
+                                            <option value="2" @(Model.SolicitudCredito.PlazoMeses == Convert.ToDecimal(2) ? "selected" : "")>2 meses</option>
+                                            <option value="2.5" @(Model.SolicitudCredito.PlazoMeses == Convert.ToDecimal(2.5) ? "selected" : "")>2.5 - Dos meses y medio</option>
+                                            <option value="3" @(Model.SolicitudCredito.PlazoMeses == Convert.ToDecimal(3) ? "selected" : "")>3 meses</option>
+                                            <option value="3.5" @(Model.SolicitudCredito.PlazoMeses == Convert.ToDecimal(3.5) ? "selected" : "")>3.5 - Tres meses y medio</option>
+                                            <option value="4" @(Model.SolicitudCredito.PlazoMeses == Convert.ToDecimal(4) ? "selected" : "")>4 meses</option>
+                                            <option value="4.5" @(Model.SolicitudCredito.PlazoMeses == Convert.ToDecimal(4.5) ? "selected" : "")>4.5 - Cuatro meses y medio</option>
+                                            <option value="5" @(Model.SolicitudCredito.PlazoMeses == Convert.ToDecimal(5) ? "selected" : "")>5 meses</option>
+                                            <option value="5.5" @(Model.SolicitudCredito.PlazoMeses == Convert.ToDecimal(5.5) ? "selected" : "")>5.5 - Cinco meses y medio</option>
+                                            <option value="6" @(Model.SolicitudCredito.PlazoMeses == Convert.ToDecimal(6) ? "selected" : "")>6 meses</option>
+                                            <option value="6.5" @(Model.SolicitudCredito.PlazoMeses == Convert.ToDecimal(6.5) ? "selected" : "")>6.5 - Seis meses y medio</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group col-md-3">
+                                        <label class="form-label">Tasa mensual</label>
+                                        <select class="form-control tasa-mensual required-field">
+                                            <option value="">--</option>
+                                            <option value="20" @(Model.SolicitudCredito.TasaMensual == 20 ? "selected" : "")>20%</option>
+                                            <option value="19" @(Model.SolicitudCredito.TasaMensual == 19 ? "selected" : "")>19%</option>
+                                            <option value="18" @(Model.SolicitudCredito.TasaMensual == 18 ? "selected" : "")>18%</option>
+                                            <option value="17" @(Model.SolicitudCredito.TasaMensual == 17 ? "selected" : "")>17%</option>
+                                            <option value="16" @(Model.SolicitudCredito.TasaMensual == 16 ? "selected" : "")>16%</option>
+                                            <option value="15" @(Model.SolicitudCredito.TasaMensual == 15 ? "selected" : "")>15%</option>
+                                            <option value="14" @(Model.SolicitudCredito.TasaMensual == 14 ? "selected" : "")>14%</option>
+                                            <option value="13" @(Model.SolicitudCredito.TasaMensual == 13 ? "selected" : "")>13%</option>
+                                            <option value="12" @(Model.SolicitudCredito.TasaMensual == 12 ? "selected" : "")>12%</option>
+                                            <option value="11" @(Model.SolicitudCredito.TasaMensual == 11 ? "selected" : "")>11%</option>
+                                            <option value="10" @(Model.SolicitudCredito.TasaMensual == 10 ? "selected" : "")>10%</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group col-md-3">
+                                        <label class="form-label">Otros gastos</label>
+                                        <input type="text" class="form-control monto-seguro required-field" inputmode="numeric"
+                                           value="@(Model.SolicitudCredito.MontoDeSeguro.HasValue ? Model.SolicitudCredito.MontoDeSeguro.Value.ToString("N") : 0)">
+                                    </div>
+                                </div>
+                                <div class="form-row mt-2">
+                                    <div class="form-group col-md-3">
+                                        <label class="form-label">Forma de pago</label>
+                                        <select class="form-control forma-pago required-field">
+                                            <option value="">--</option>
+                                            <option value="1" @(Model.SolicitudCredito.IdFormaPago == 1 ? "selected" : "")>Diario</option>
+                                            <option value="2" @(Model.SolicitudCredito.IdFormaPago == 2 ? "selected" : "")>Semanal</option>
+                                            <option value="3" @(Model.SolicitudCredito.IdFormaPago == 3 ? "selected" : "")>Quincenal</option>
+                                        </select>
+                                    </div>
+                                    @*<div class="form-group col-md-3">
+                                        <label class="form-label">Fecha de desembolso</label>
+                                        <input class="form-control fec-desemb" type="text" readonly
+                                           value="@Model.SolicitudCredito.FecDesembolsoSolicitada?.ToString("dd/MM/yyyy")">
+                                    </div>*@
+                                    <div class="form-group col-md-3">
+                                        <label class="form-label">Fecha de primera cuota</label>
+                                        <input class="form-control fec-prim-cuota" type="text"
+                                           value="@Model.SolicitudCredito.FecPrimeraCuotaSolicitada?.ToString("dd/MM/yyyy")">
+                                    </div>
+                                    <div class="form-group col-md-3">
+                                        <div class="text-center">
+                                            <a class="btn btn-primary calcular-cuotas"><i class="fas fa-calculator"></i> Calcular</a>
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-md-3">
+                                        <div>
+                                            <input type="hidden" value="@Model.SolicitudCredito.CuotaCalculada" class="cuota-calculada">
+                                            <input type="hidden" value="@Model.SolicitudCredito.NumeroCuotas" class="numero-cuotas">
+                                        </div>
+                                        <div class="text-center info-cuotas mt-2">
+                                            @{
+                                                if (Model.SolicitudCredito.Id == 0)
+                                                {
+                                                    <span class="lead">¡El cálculo aparecerá aquí!</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="lead"><b>@Model.SolicitudCredito.NumeroCuotas</b> cuotas de <b>@Model.SolicitudCredito.CuotaCalculada?.ToString("N")</b> córdobas</span>
+                                                }
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-row mt-2">
+                                    <div class="form-group col-md-12">
+                                        <label class="form-label">Observaciones - Recomendaciones</label>
+                                        <textarea class="form-control observaciones-credito" maxlength="500">@Model.SolicitudCredito.Observaciones</textarea>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="seccion-garantias">
+                    <div class="card mb-4">
+                        <h5 class="card-header text-info">
+                            <i class="fas fa-user-friends"></i> Garantías
+                        </h5>
+                        <div class="card-body" style="overflow-x:scroll;">
+                            <div class="tabla-garantias" style="min-width:1700px;">
+                                <table class="table table-borderless tabla-garantia">
+                                    <thead>
+                                        <tr>
+                                            <th>-</th>
+                                            <th>Descripción</th>
+                                            <th>Marca</th>                                            
+                                            <th>Color</th>
+                                            <th>Modelo</th>
+                                            <th>Serie</th>
+                                            <th>Valor cliente</th>
+                                            <th>Valor asignado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="tr-template" style="display:none;">
+                                            <td style="width:40px;"><a href="javascript:void(0);"><i class="garantia-delete text-danger fa fa-trash"></i></a></td>
+                                            <td style="width:400px;"><input type="text" maxlength="280" class="form-control text-uppercase garantia-descr" /></td>
+                                            <td style="width:300px;"><input type="text" maxlength="280" class="form-control text-uppercase garantia-marca" /></td>
+                                            <td style="width:200px;"><input type="text" class="form-control text-uppercase garantia-color" /></td>                                                                                                                                                                                                                
+                                            <td style="width:200px;"><input type="text" class="form-control text-uppercase garantia-modelo" /></td>
+                                            <td style="width:200px;"><input type="text" class="form-control text-uppercase garantia-serie" /></td>
+                                            <td style="width:200px;"><input type="number" class="form-control garantia-val-cliente" /></td>
+                                            <td style="width:200px;"><input type="number" class="form-control garantia-val-real" /></td>
+                                        </tr>
+                                        @{
+                                            if (Model.Garantias.Count > 0)
+                                            {
+                                                foreach (var item in Model.Garantias)
+                                                {
+                                                    <tr class="new-row">
+                                                        <td style="width:40px;"><a href="javascript:void(0);"><i class="garantia-delete text-danger fa fa-trash"></i></a></td>                                                        
+                                                        <td style="width:400px;"><input type="text" maxlength="280" class="form-control text-uppercase garantia-descr" value="@item.Descripcion" /></td>
+                                                        <td style="width:300px;"><input type="text" maxlength="280" class="form-control text-uppercase garantia-marca" value="@item.Marca" /></td>                                                        
+                                                        <td style="width:200px;"><input type="text" class="form-control text-uppercase garantia-color" value="@item.Color" /></td>
+                                                        <td style="width:200px;"><input type="text" class="form-control text-uppercase garantia-modelo" value="@item.Modelo" /></td>
+                                                        <td style="width:200px;"><input type="text" class="form-control text-uppercase garantia-serie" value="@item.Serie" /></td>
+                                                        <td style="width:200px;"><input class="form-control garantia-val-cliente" value="@item.ValorCliente.ToString("N")" /></td>
+                                                        <td style="width:200px;"><input class="form-control garantia-val-real" value="@item.ValorInstitucion.ToString("N")" /></td>
+                                                    </tr>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <tr class="new-row">
+                                                    <td style="width:40px;"><a href="javascript:void(0);"><i class="garantia-delete text-danger fa fa-trash"></i></a></td>
+                                                    <td style="width:400px;"><input type="text" maxlength="280" class="form-control text-uppercase garantia-descr" /></td>
+                                                    <td style="width:300px;"><input type="text" maxlength="280" class="form-control text-uppercase garantia-marca" /></td>
+                                                    <td style="width:200px;"><input type="text" class="form-control text-uppercase garantia-color" /></td>                                                                                                                                                                                                                
+                                                    <td style="width:200px;"><input type="text" class="form-control text-uppercase garantia-modelo" /></td>
+                                                    <td style="width:200px;"><input type="text" class="form-control text-uppercase garantia-serie" /></td>
+                                                    <td style="width:200px;"><input type="number" class="form-control garantia-val-cliente" /></td>
+                                                    <td style="width:200px;"><input type="number" class="form-control garantia-val-real" /></td>
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td>
+                                                <a style="font-size:22px;" href="javascript:void(0);"><i class="garantia-add text-success fa fa-plus"></i></a>
+                                            </td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+
+        <div class="seccion-fotos">
+            <div class="card mb-4">
+                <h5 class="card-header text-info">
+                    <i class="fas fa-photo-video"></i> Fotos
+                </h5>
+                <div>
+                    @{
+                        if (Model.DatosGeneralesCliente.Id == 0)
+                        {
+                            <div class="text-center p-3">
+                                <h3>Esta sección <b style="text-decoration:underline;">se habilitará después</b> de realizar el primer guardado!</h3>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="card-body">
+                                <div class="nav-tabs-top">
+                                    <ul class="nav nav-tabs">
+                                        <li class="nav-item">
+                                            <a class="nav-link active" data-toggle="tab" href="#cargarFoto"><i class="fa fa-plus"></i> Agregar</a>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a class="nav-link" data-toggle="tab" href="#verGaleria"><i class="fas fa-camera"></i> Cargadas</a>
+                                        </li>
+                                    </ul>
+                                    <div class="tab-content">
+                                        <div class="tab-pane fade active show" id="cargarFoto">
+
+                                            <div class="p-3">
+                                                <form action="@Url.Action("UploadFile", "FileData", new { Area = "Core"})" class="dropzone" id="dropzone-cedula">
+                                                    <div class="dz-message needsclick">
+                                                        <i class="ion ion-md-card"></i> Subir fotos de la cédula!
+                                                    </div>
+                                                    <div class="fallback">
+                                                        <input name="file" type="file" multiple>
+                                                    </div>
+                                                </form>
+                                            </div>
+                                            @{
+                                                if (!pageAction.ToLower().Equals("u_ficha"))
+                                                {
+                                                    if (Model.SolicitudCredito.Id > 0)
+                                                    {
+                                                        <div class="p-3">
+                                                            <form action="@Url.Action("UploadFile", "FileData", new { Area = "Core"})" class="dropzone" id="dropzone-garantias">
+                                                                <div class="dz-message needsclick">
+                                                                    <i class="ion ion-md-clipboard"></i> Subir fotos de las garantías!
+                                                                </div>
+                                                                <div class="fallback">
+                                                                    <input name="file" type="file" multiple>
+                                                                </div>
+                                                            </form>
+                                                        </div>
+                                                    }
+                                                    else
+                                                    {
+                                                        <hr />
+                                                        <div class="text-center p-3">
+                                                            <h4>Las fotos de las garantías se suben después de guardar las condiciones del crédito!</h4>
+                                                        </div>
+                                                    }
+                                                }
+                                            }
+
+                                        </div>
+                                        <div class="tab-pane fade" id="verGaleria">
+                                            <div class="p-2">
+                                                <div class="photo-image-section">
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-inner">
+            <a href="javascript:void(0);" class="btn btn-success btn-guardar-edit"><i class="fa fa-save"></i> Guardar registro</a> &nbsp;&nbsp;
+            <a href="@Url.Action("Index", "Home")" class="btn btn-secondary btn-regresar">
+                <i class="ion ion-md-arrow-round-back"></i> Regresar
+            </a>
+            <button class="btn btn-success btn-save-indicator" type="button" disabled="" style="display:none;">
+                <span class="spinner-border" role="status" aria-hidden="true"></span>
+                Trabajando...
+            </button>
+        </div>
+
+    </div>
+
+</div>
+
+@section Styles{
+<link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
+<link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+<link rel="stylesheet" href="~/assets/vendor/libs/dropzone/dropzone.css">
+<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+<link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
+
+<link rel="stylesheet" href="~/Areas/Cliente/Home/home.css?v=1.2">
+}
+
+@section Scripts{
+
+<script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+<script src="~/assets/vendor/libs/input-mask/jquery.inputmask.js"></script>
+<script src="~/assets/vendor/libs/select2/select2.js"></script>
+<script src="~/assets/vendor/libs/autosize/autosize.js"></script>
+<script src="~/assets/vendor/libs/dropzone/dropzone.js"></script>
+<script src="~/assets/vendor/libs/block-ui/block-ui.js"></script>
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+<script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
+
+<script>
+    const fileUrl = "@Url.Action("SimpleFileList", "FileData", new { Area = "Core"})";
+        const pageAction = "@pageAction";
+</script>
+
+<script src="~/Areas/Cliente/Home/edit.js?v=3.3"></script>
+
+}

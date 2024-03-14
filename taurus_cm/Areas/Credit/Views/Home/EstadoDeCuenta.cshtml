@@ -1,0 +1,393 @@
+﻿@model EstadoCuentaCartera
+
+@{
+    ViewData["Title"] = "Informacion de credito";
+
+    List<PlanDePago> planPago = this.ViewBag.PlanPago;
+    List<Pagos> pagos = this.ViewBag.Pagos;
+    List<FileData> files = this.ViewBag.Files;
+}
+
+<div id="app" class="container-fluid flex-grow-1 container-p-y">
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-12">
+                    <h4 class="text-success"><i class="fas fa-clipboard-list"></i> Información del crédito</h4>
+                </div>
+            </div>
+            <div>
+                <ul class="search-nav nav nav-tabs tabs-alt container-m-nx container-p-x mb-4">
+                    <li class="nav-item">
+                        <a class="nav-link active" data-toggle="tab" href="#creditos">General</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-toggle="tab" href="#ecuenta">Saldo</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-toggle="tab" href="#pagos">Pagos</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-toggle="tab" href="#acciones">Otros</a>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade active show" id="creditos">
+                        <div class="row">
+                            <div class="col-lg-12" style="font-size:16px;">
+                                <div class="row">
+                                    <div class="col-lg-3">
+                                        <label class="text-muted">Cliente</label>
+                                        <p class="p-0">@(Model.IdCliente + " - " + Model.Nombres + " " + Model.Apellidos)</p>
+                                    </div>
+                                    <div class="col-lg-3">
+                                        <label class="text-muted">Cédula</label>
+                                        <p class="p-0">@Model.Cedula</p>
+                                    </div>
+                                    <div class="col-lg-3">
+                                        <label class="text-muted">Código del crédito</label>
+                                        <p class="p-0">@Model.CodigoCredito</p>
+                                    </div>
+                                    <div class="col-lg-3">
+                                        <label class="text-muted">Estado del crédito</label>
+                                        @{
+                                            if (Model.IdEstado == 1)
+                                            {
+                                                <p class="p-0"><i class="fa fa-check text-success"></i> @Model.Estado</p>
+                                            }
+                                            else
+                                            {
+                                                <p class="p-0 text-danger"><b>@Model.Estado</b></p>
+                                            }
+                                        }
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-lg-3">
+                                        <label class="text-muted">Tipo de crédito</label>
+                                        <p class="p-0">@Model.TipoCredito</p>
+                                    </div>
+                                    <div class="col-lg-3">
+                                        <label class="text-muted">Promotor</label>
+                                        <p class="p-0">@Model.Promotor</p>
+                                    </div>
+                                    <div class="col-lg-3">
+                                        <label class="text-muted">Municipio</label>
+                                        <p class="p-0">@Model.Municipio</p>
+                                    </div>
+                                    <div class="col-lg-3">
+                                        <label class="text-muted">Barrio/Comarca</label>
+                                        <p class="p-0">@Model.BarrioComarca</p>
+                                    </div>                                    
+                                </div>
+
+                                <hr />
+
+                                <div class="form-row">
+                                    <div class="form-group col-lg-3 mb-1">
+                                        <label class="text-muted">Fecha desembolso</label>
+                                        <p class="p-0">@Model.FechaDesembolso.ToString("dd/MM/yyyy")</p>
+                                    </div>
+                                    <div class="form-group col-lg-3 mb-1">
+                                        <label class="text-muted">Fecha de vencimiento</label>
+                                        <p class="p-0">@Model.FechaCancelacion.ToString("dd/MM/yyyy")</p>
+                                    </div>
+                                    <div class="form-group col-lg-3 mb-1">
+                                        <label class="text-muted">Fecha de primera cuota</label>
+                                        <p class="p-0">@Model.FechaPrimerCuota?.ToString("dd/MM/yyyy")</p>
+                                    </div>
+                                    <div class="form-group col-lg-3 mb-1">
+                                        <label class="text-muted">Fecha de último pago</label>
+                                        <p class="p-0">@Model.FechaDelUltimoPago?.ToString("dd/MM/yyyy")</p>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group col-lg-3 mb-1">
+                                        <label class="text-muted">Monto total del crédito</label>
+                                        <p class="p-0"><b>C$ @Model.MontoTotalDelCredito.ToString("N")</b></p>
+                                    </div>
+                                    <div class="form-group col-lg-3 mb-1">
+                                        <label class="text-muted">Monto desembolsado</label>
+                                        <p class="p-0">@Model.MontoDesembolsado.ToString("N")</p>
+                                    </div>
+                                    <div class="form-group col-lg-3 mb-1">
+                                        <label class="text-muted">Interés del crédito</label>
+                                        <p class="p-0">@Model.InteresDelCredito.ToString("N")</p>
+                                    </div>
+                                    <div class="form-group col-lg-3 mb-1">
+                                        <label class="text-muted">Cuota</label>
+                                        <p class="p-0">@Model.MontoCuota.ToString("N")</p>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group col-lg-3 mb-1">
+                                        <label class="text-muted">Tasa de interés</label>
+                                        <p class="p-0">@Model.Tasa%</p>
+                                    </div>
+                                    <div class="form-group col-lg-3 mb-1">
+                                        <label class="text-muted">Plazo</label>
+                                        <p class="p-0">@Model.Plazo meses</p>
+                                    </div>
+                                    <div class="form-group col-lg-3 mb-1">
+                                        <label class="text-muted">Seguro</label>
+                                        <p class="p-0">@Model.Seguro.ToString("N")</p>
+                                    </div>
+                                    <div class="form-group col-lg-3 mb-1">
+                                        <label class="text-muted">Forma de pago</label>
+                                        <p class="p-0">@Model.FormaDePago</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <hr />
+                        <div>
+                            <h5>Fotos garantías</h5>
+                            <gallery v-if="Fotos.Garantias.length > 0" :thumb-width="300" :files="Fotos.Garantias" class="m-0 p-3"></gallery>
+                            <div v-else class="text-muted mb-5">Sin Archivos</div>
+
+                            <h5>Fotos desembolso</h5>
+                            <gallery v-if="Fotos.Desembolso.length > 0" :thumb-width="300" :files="Fotos.Desembolso" class="m-0 p-3"></gallery>
+                            <div v-else class="text-muted">Sin Archivos</div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="ecuenta">
+                        <div class="row">
+                            <div class="col-lg-12" style="font-size:16px;">
+                                <div class="form-row">
+                                    <div class="form-group col-lg-3 mb-1">
+                                        <label class="text-muted">Saldo actual</label>
+                                        <p class="p-0">@Model.Saldo.ToString("N")</p>
+                                    </div>
+                                    <div class="form-group col-lg-3 mb-1">
+                                        <label class="text-muted">Saldo a favor</label>
+                                        <p class="p-0">@Model.SaldoFavor?.ToString("N")</p>
+                                    </div>
+                                    <div class="form-group col-lg-3 mb-1">
+                                        <label class="text-muted">Mora</label>
+                                        <p class="p-0">@Model.CuotasEnMora cuotas, total: <b>@Model.MontoEnMora?.ToString("N")</b></p>
+                                    </div>
+                                    <div class="form-group col-lg-3 mb-1">
+                                        <label class="text-muted">Porcentaje pagado</label>
+                                        <p class="p-0">@(Model.PorcentajePagado)%</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col d-flex align-items-center">
+                                <h4 class="text-info m-0">Plan de Pago</h4>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12" style="overflow-x:scroll;">
+                                <div style="min-width:1400px;">
+                                    <table class="table display nowrap" style="width:100%">
+                                        <thead>
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Día de pago</th>
+                                                <th>Fecha de pago</th>
+                                                <th>Principal</th>
+                                                <th>Interés</th>
+                                                <th>Seguro</th>
+                                                <th>Cuota</th>
+                                                <th>Saldo inicial</th>
+                                                <th>Saldo final</th>
+                                                <th>Estado</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @{
+                                                foreach (var item in planPago)
+                                                {
+                                                    <tr>
+                                                        <td>@item.NumeroCuota</td>
+                                                        <td>@item.DiaPago</td>
+                                                        <td>@item.FechaPago.ToString("dd/MM/yyyy")</td>
+                                                        <td>@item.MontoPrincipal.ToString("N")</td>
+                                                        <td>@item.MontoInteres.ToString("N")</td>
+                                                        <td>@item.MontoSeguro.ToString("N")</td>
+                                                        <td>@item.Cuota.ToString("N")</td>
+                                                        <td>@item.SaldoInicial.ToString("N")</td>
+                                                        <td>@item.SaldoFinal.ToString("N")</td>
+                                                        <td>
+                                                            @{
+                                                                if (item.IdEstadoCuota == 1)
+                                                                {
+                                                                    <span>Pendiente</span>
+                                                                }
+                                                                if (item.IdEstadoCuota == 2)
+                                                                {
+                                                                    <span><i class="text-success fa fa-check"></i> Pagada</span>
+                                                                }
+                                                            }
+                                                        </td>
+                                                    </tr>
+                                                }
+                                            }
+                                        </tbody>
+                                        <tfoot>
+                                            <tr>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td><b>@planPago.Sum(a => a.MontoPrincipal).ToString("N")</b></td>
+                                                <td><b>@planPago.Sum(a => a.MontoInteres).ToString("N")</b></td>
+                                                <td><b>@planPago.Sum(a => a.MontoSeguro).ToString("N")</b></td>
+                                                <td><b>@planPago.Sum(a => a.Cuota).ToString("N")</b></td>
+                                                <td></td>
+                                                <td></td>
+                                                <td></td>
+                                            </tr>
+                                        </tfoot>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="pagos">
+                        @{
+                            if (pagos != null && pagos.Count() > 0)
+                            {
+                                <div class="row mb-3">
+                                    <div class="col d-flex align-items-center">
+                                        <h4 class="text-info m-0">Pagos</h4>
+                                    </div>
+                                </div>
+
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Monto pagado</th>
+                                            <th>Fecha</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @{
+                                            int index = 1;
+                                            foreach (var it in pagos)
+                                            {
+                                                <tr>
+                                                    <td>@index</td>
+                                                    <td>@it.MontoRecibido.ToString("N")</td>
+                                                    <td>@it.CreadoEn.ToString("dd/MM/yyyy")</td>
+                                                </tr>
+
+                                                index++;
+                                            }
+                                        }
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td></td>
+                                            <td><b>C$ @pagos.Sum(a => a.MontoRecibido).ToString("N")</b></td>
+                                            <td></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            }
+                            else
+                            {
+                                <div class="text-center">
+                                    <h2>Este crédito aún no tienen pagos recibidos</h2>
+                                </div>
+                            }
+                        }
+                    </div>
+                    <div class="tab-pane fade" id="acciones">
+                        <h3>Reportes</h3>
+                        <hr />
+                        <div class="form-row">
+                            <div class="form-group col-md-4">
+                                <a href="@Url.Action("PlanDePago", "Credito", new { area = "Reports", Id = Model.IdCredito})" class="btn btn-success">
+                                    Plan de pago
+                                </a>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <a href="@Url.Action("EstadoDeCuenta", "Credito", new { area = "Reports", Id = Model.IdCredito})" class="btn btn-info">
+                                    Estado de cuenta
+                                </a>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <a href="@Url.Action("EstadoDeCuentaInterno", "Credito", new { area = "Reports", Id = Model.IdCredito})" class="btn btn-secondary">
+                                    Estado de cuenta interno
+                                </a>
+                            </div>
+                        </div>
+                        @{
+                            if (Model.IdEstado != 3 && Model.PorcentajePagado == 0)
+                            {
+                                <h3>Acciones</h3>
+                                <hr />
+                                <div class="form-row">
+                                    <div class="form-group col-md-3">
+                                        <a href="javascript:void(0);"
+                                           class="btn btn-danger btn-ret-desemb">
+                                            <i class="far fa-flag"></i>
+                                            Retornar a pendiente
+                                        </a>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <script type="module">
+        const { createApp, nextTick, ref, onMounted } = Vue;
+        import { Gallery } from '/js/vue-components.js?v=1.0';
+
+        const app = createApp({
+            components: {
+                Gallery
+            },
+            setup() {
+                const Fotos = ref({
+                    Total: @files.Count,
+                    Garantias: @Json.Serialize(files.Where(a => a.SectionId == 2)),
+                    Desembolso: @Json.Serialize(files.Where(a => a.SectionId == 3)),
+                });
+
+                //Inicializaciones varias.
+                onMounted(() => {
+                    initPhotoSwipeFromDOM('.photoswipe-section');
+                    $('.btn-ret-desemb').click(function () {
+                        $('.btn-ret-desemb').addClass("disabled");
+                        const xhr = $.ajax({
+                            url: "@Url.Action("DevolverDesembolso", "Operaciones", new { Area = "Credit" })",
+                            type: "POST",
+                            data: {
+                                "idCredito": "@Model.IdCredito"
+                            }
+                        });
+                        xhr.done(function (response) {
+                            if (response.success) {
+                                toastr.success("Realizado correctamente!");
+                                setTimeout(function () {
+                                    location.href = "@Url.Action("Pendientes", "Bandejas", new { Area = "Credit" })";
+                                }, 1300);
+                            }
+                            else {
+                                toastr.error("Se produjo un error al crear la nota de credito");
+                            }
+                        });
+                        xhr.fail(function (data, textStatus) { });
+                        xhr.always(function () {
+                        });
+                    });
+                });
+
+                return {
+                    Fotos,
+                }
+            }
+        });
+        app.mount('#app');
+    </script>
+}

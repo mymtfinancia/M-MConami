@@ -1,0 +1,161 @@
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Data.SqlClient;
+using taurus_cm.Areas.Core.Controllers;
+using taurus_cm.Utils;
+using taurus_data.Models.Database;
+
+namespace taurus_cm.Areas.Arqueo.Controllers
+{
+    [SecurityFilter]
+    [Area("Arqueo")]
+    public class HomeController : BaseController
+    {
+        private readonly ILogger<HomeController> _logger;
+        private readonly credit_managerContext _context;
+        private readonly UserManager<IdentityUser> _userManager;
+
+        public HomeController(credit_managerContext context, UserManager<IdentityUser> userManager, ILogger<HomeController> logger,
+            IHttpContextAccessor accessor, IConfiguration configuration)
+            : base(accessor, configuration)
+        {
+            _logger = logger;
+            _context = context;
+            _userManager = userManager;
+        }
+
+        public ActionResult Index()
+        {
+            List<DatosGeneralesColaboradorV> colaboradores = _context
+                .DatosGeneralesColaboradorV.Where(a => a.Puesto == 1 && a.Estado.HasValue && a.Estado.Value).ToList();
+
+            return View(colaboradores);
+        }
+
+        public ActionResult Historico()
+        {
+            List<ArqueosV> arqueos = _context.ArqueosV.OrderByDescending(a => a.CreadoEn).ThenByDescending(a => a.Id).ToList();
+            return View(arqueos);
+        }
+
+        public async Task<IActionResult> ObtenerDatosArqueo(int userId)
+        {
+            try
+            {
+                //Obtener el total de pagos recibidos en el dia.
+                decimal pagosDelDia = await _context.PagosV
+                    .Where(a => a.IdPromotor == userId && a.CreadoEn.Date == DateTime.Now.Date && !a.NotaCredito)
+                    .SumAsync(x => x.MontoRecibido);
+
+                return Json(new
+                {
+                    PagosRecibidos = pagosDelDia
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al obtener los montos a arquear.");
+                return Problem();
+            }
+        }
+
+        public async Task<ActionResult> ArqueoPromotor(int userId)
+        {
+            DatosGeneralesColaborador colaborador = _context.DatosGeneralesColaborador.Where(a => a.Id == userId).FirstOrDefault();
+            Arqueos arqueo = _context.Arqueos.Where(a => a.IdPromotor == userId && a.CreadoEn.Date == DateTime.Now.Date).FirstOrDefault();
+            TasaDeCambio tasa = _context.TasaDeCambio.OrderByDescending(a => a.Id).FirstOrDefault();
+
+            if (colaborador == null)
+            {
+                _logger.LogError("El colaborar a arquear no fue encontrado");
+                return NotFound();
+            }
+
+            if (tasa == null)
+            {
+                _logger.LogError("No existe tasa de cambio configurada");
+                return NotFound();
+            }
+
+            //Obtener el total de pagos recibidos en el dia.
+            List<PagosV> pagosDelDia = _context
+                .PagosV
+                .Where(a => a.IdPromotor == colaborador.Id && a.CreadoEn.Date == DateTime.Now.Date && !a.NotaCredito).ToList();
+
+            //Cerrar la sesion en todos los dispositivos para el usuario al que se le hara el arqueo.
+            var userIdentity = await _userManager.FindByNameAsync(colaborador.Correo);
+            await _userManager.UpdateSecurityStampAsync(userIdentity);
+            if(arqueo == null)
+                await _context.Database.ExecuteSqlRawAsync($"UPDATE Colaborador.DatosGeneralesColaborador SET Idestado = 2 WHERE Id = {userId}");
+
+            arqueo ??= new Arqueos
+            {
+                CreadoEn = DateTime.Now,
+                TotalAbonos = (pagosDelDia != null ? pagosDelDia.Sum(a => a.MontoRecibido) : 0),
+                TasaCambio = tasa.Valor,
+                IdPromotor = userId,
+                NombrePromotor = $"{colaborador.Nombres} {colaborador.Apellidos}"
+            };
+
+            return View(arqueo);
+        }
+
+        public ActionResult VerArqueo(int id)
+        {
+            Arqueos arqueo = _context.Arqueos.Where(a => a.Id == id).FirstOrDefault();
+            return View("ArqueoPromotor", arqueo);
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="id">Id del arqueo</param>
+        /// <returns></returns>
+        public ActionResult ImpresionArqueo(int id)
+        {
+            ArqueosV arqueo = _context.ArqueosV.Where(a => a.Id == id).FirstOrDefault();
+            return View(arqueo);
+        }
+
+        public async Task<ActionResult> GuardarArqueo(Arqueos modelo)
+        {
+            try
+            {
+                if (modelo.Id > 0)
+                {
+                    Arqueos temp = _context.Arqueos.Where(a => a.Id == modelo.Id).FirstOrDefault();
+                    if (temp != null)
+                    {
+                        _context.Arqueos.Remove(temp);
+                        await _context.SaveChangesAsync();
+                    }
+                }
+
+                modelo.Id = 0;
+                modelo.IdCreadoPor = this._userLoggedId;
+                modelo.CreadoEn = DateTime.Now;
+
+                await _context.Arqueos.AddAsync(modelo);
+                await _context.SaveChangesAsync();
+
+                //Cambiando el estado del arqueo a "Finalizado"
+                if (modelo.IdEstado == 2)
+                {
+                    //Insertar los pagos cero para el promotor arqueado.
+                    var result = await _context.Database.ExecuteSqlRawAsync($"EXEC Credito.PagoCeroPorPromotor @IdPromotor = {modelo.IdPromotor}");
+                    var resEstado = await _context.Database.ExecuteSqlRawAsync($"UPDATE Colaborador.DatosGeneralesColaborador SET Idestado = 1 WHERE Id = {modelo.IdPromotor}");
+                }
+
+                await _context.DisposeAsync();
+                return Json(new { success = true, message = "OK", id = modelo.Id });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al crear un arqueo");
+                return Json(new { success = false, message = ex.Message, Id = 0 });
+            }
+        }
+    }
+}

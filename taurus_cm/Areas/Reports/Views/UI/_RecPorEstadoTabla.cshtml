@@ -1,0 +1,41 @@
+﻿@model List<RecuperacionPorEstadoResult>
+
+<div style="min-width:1000px;">
+    <table class="table table-clientes display nowrap" style="width:100%">
+        <thead>
+            <tr>
+                <th>Analista</th>
+                <th>Rec. Clientes del día</th>
+                <th>Rec. Clientes en mora</th>
+                <th>Rec. Clientes vencidos</th>
+                <th>Rec. otros</th>
+                <th>Total recuperado</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.OficialCredito</td>
+                        <td>@item.RecDelDia.ToString("N")</td>
+                        <td>@item.RecMora.ToString("N")</td>
+                        <td>@item.RecVencidos.ToString("N")</td>
+                        <td>@item.RecOtros.ToString("N")</td>
+                        <td>@item.TotalRec.ToString("N")</td>
+                    </tr>
+                }
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td></td>
+                <td><b>@Model.Sum(a => a.RecDelDia).ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.RecMora).ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.RecVencidos).ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.RecOtros).ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.TotalRec).ToString("N")</b></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>

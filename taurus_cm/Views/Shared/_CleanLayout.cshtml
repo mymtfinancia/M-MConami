@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+
+@using taurus_cm.Helpers;
+@{
+    Guid userId = new Guid(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier).Value);
+}
+
+<html lang="en" class="light-style layout-navbar-fixed">
+<head>
+    <title>@ViewData["Title"] - SacPro</title>
+
+    <meta charset="utf-8">
+    <meta http-equiv="x-ua-compatible" content="IE=edge,chrome=1">
+    <meta name="description" content="">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+
+    <link href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,500,500i,700,700i,900" rel="stylesheet">
+
+    <!-- Icon fonts -->
+    <link rel="stylesheet" href="~/assets/vendor/fonts/fontawesome.css">
+    <link rel="stylesheet" href="~/assets/vendor/fonts/ionicons.css">
+    <link rel="stylesheet" href="~/assets/vendor/fonts/linearicons.css">
+    <link rel="stylesheet" href="~/assets/vendor/fonts/open-iconic.css">
+    <link rel="stylesheet" href="~/assets/vendor/fonts/pe-icon-7-stroke.css">
+
+    <!-- Core stylesheets -->
+    <link rel="stylesheet" href="~/assets/vendor/css/rtl/bootstrap.css?v=1.1" class="theme-settings-bootstrap-css">
+    <link rel="stylesheet" href="~/assets/vendor/css/rtl/appwork.css" class="theme-settings-appwork-css">
+    <link rel="stylesheet" href="~/assets/vendor/css/rtl/theme-corporate.css" class="theme-settings-theme-css">
+    <link rel="stylesheet" href="~/assets/vendor/css/rtl/colors.css" class="theme-settings-colors-css">
+    <link rel="stylesheet" href="~/assets/vendor/css/rtl/uikit.css">
+    <link rel="stylesheet" href="~/assets/css/demo.css">
+    <link rel="stylesheet" href="~/css/site.css">
+
+    <link rel="stylesheet" href="~/assets/vendor/libs/photoswipe/photoswipe.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/blueimp-gallery/gallery.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/blueimp-gallery/gallery-indicator.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/spinkit/spinkit.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/toastr/toastr.css">
+
+    <!-- Pages customs styles -->
+    @await RenderSectionAsync("Styles", required: false)
+
+    <!-- Load polyfills -->
+    <script src="~/assets/vendor/js/polyfills.js"></script>
+    <script>document['documentMode'] === 10 && document.write('<script src="https://polyfill.io/v3/polyfill.min.js?features=Intl.~locale.en"><\/script>')</script>
+
+    <script src="~/assets/vendor/js/material-ripple.js"></script>
+    <script src="~/assets/vendor/js/layout-helpers.js"></script>
+
+    <!-- Theme settings -->
+    <!-- This file MUST be included after core stylesheets and layout-helpers.js in the <head> section -->
+    <script src="~/assets/vendor/js/theme-settings.js"></script>
+
+    <!-- Core scripts -->
+    <script src="~/assets/vendor/js/pace.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+
+    <!-- Libs -->
+    <link rel="stylesheet" href="~/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css">
+
+    <style>
+        .footer-inner {
+            position: fixed;
+            bottom: 14px;
+            width: 100%;
+            text-align: center;
+        }
+    </style>
+
+</head>
+
+<body>
+    <div class="page-loader">
+        <div class="bg-primary"></div>
+    </div>
+
+    <!-- Layout wrapper -->
+    <div class="layout-wrapper layout-2">
+        <div class="layout-inner">
+
+            <!-- Layout sidenav -->
+            <div id="layout-sidenav" class="layout-sidenav sidenav sidenav-vertical bg-dark">
+
+                <!--************** Version WEB **************-->                
+                <!--*************************** MENU ***************************-->
+                <!--*************************** MENU FIN ***************************-->
+
+            </div>
+
+            <div class="layout-container">
+
+                <nav class="layout-navbar navbar navbar-expand-lg align-items-lg-center container-p-x bg-navbar-theme" id="layout-navbar">
+
+                    <!--************** Version Movil **************-->
+                    <!-- Sidenav toggle (see assets/css/demo/demo.css) -->
+                    <div class="layout-sidenav-toggle navbar-nav d-lg-none align-items-lg-center mr-auto">
+                        <a class="nav-item nav-link px-0 mr-lg-4" href="javascript:void(0)">
+                            <i class="ion ion-md-menu text-large align-middle"></i>
+                        </a>
+                    </div>
+
+                    <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#layout-navbar-collapse">
+                        <span class="navbar-toggler-icon"></span>
+                    </button>
+
+                    <div class="navbar-collapse collapse" id="layout-navbar-collapse">
+                        <!-- Divider -->
+                        <hr class="d-lg-none w-100 my-2">
+
+                        @*<div class="navbar-nav align-items-lg-center">
+                            <!-- Search -->
+                            <label class="nav-item navbar-text navbar-search-box p-0 active">
+                            <i class="ion ion-ios-search navbar-icon align-middle"></i>
+                            <span class="navbar-search-input pl-2">
+                            <input type="text" class="form-control navbar-text mx-2" placeholder="Search..." style="width:200px">
+                            </span>
+                            </label>
+                            </div>*@
+
+                        <div class="navbar-nav align-items-lg-center ml-auto">
+                            <div class="demo-navbar-user nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">
+                                    <span class="d-inline-flex flex-lg-row-reverse align-items-center align-middle">
+                                        @*<img src="assets/img/avatars/1.png" alt="" class="d-block ui-w-30 rounded-circle">*@
+                                        <span class="px-1 mr-lg-2 ml-2 ml-lg-0">@User.Identity.Name</span>
+                                    </span>
+                                </a>
+
+                                <div class="dropdown-menu dropdown-menu-right">
+                                    <a asp-action="Edit" asp-area="Core" asp-controller="UserProfile" asp-route-userProfileId="@userId"
+                                       class="dropdown-item"><i class="ion ion-ios-person text-lightest"></i> &nbsp; Mi Perfil</a>
+                                    <a asp-area="Identity" asp-page="/Account/Manage/ChangePassword" class="dropdown-item ">
+                                        <i class="fa fa-undo text-lightest"></i> &nbsp; Cambiar contraseña
+                                    </a>
+                                    <div class="dropdown-divider"></div>
+                                    <form class="form-inline" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "Cliente" })" method="post">
+                                        <button type="submit" class="dropdown-item"><i class="ion ion-ios-log-out text-danger"></i> &nbsp; Salir</button>
+                                    </form>
+                                </div>
+
+
+
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+
+                <div class="layout-content">
+        @RenderBody()
+                </div>
+
+            </div>
+            <!-- / Layout container -->
+
+        </div>
+
+        <!-- Overlay -->
+        <div class="layout-overlay layout-sidenav-toggle"></div>
+    </div>
+    <!-- / Layout wrapper -->
+    <!-- Core scripts -->
+    <script src="~/assets/vendor/libs/popper/popper.js"></script>
+    <script src="~/assets/vendor/js/bootstrap.js"></script>
+    <script src="~/assets/vendor/js/sidenav.js"></script>
+    <script src="~/assets/vendor/libs/photoswipe/photoswipe.js"></script>
+    <script src="~/assets/vendor/libs/blueimp-gallery/gallery.js"></script>
+    <script src="~/assets/vendor/libs/blueimp-gallery/gallery-fullscreen.js"></script>
+    <script src="~/assets/vendor/libs/blueimp-gallery/gallery-indicator.js"></script>
+
+    <environment include="Production">
+        <script src="~/vendor/js/vue.global.prod.js"></script>
+    </environment>
+    <environment include="Development">
+        <script src="~/vendor/js/vue.global.js"></script>
+    </environment>
+
+    <script src="~/assets/vendor/libs/toastr/toastr.js"></script>
+
+    <!-- Libs -->
+    <script src="~/assets/vendor/libs/moment/moment.js"></script>
+    <!-- Demo -->
+    <script src="~/assets/js/demo.js"></script>
+
+    <!-- Archivo JS global, contiene extensiones y metodos utilitarios -->
+    <script src="~/js/site.js?v=1.0"></script>
+
+    <script>
+        var basePath = "@this.Context.Request.PathBase";
+        basePath = (basePath == "" ? "/" : (basePath + "/"));
+    </script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+
+</html>
