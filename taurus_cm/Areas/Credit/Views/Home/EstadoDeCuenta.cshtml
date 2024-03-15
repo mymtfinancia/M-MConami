@@ -299,21 +299,35 @@
                         <h3>Reportes</h3>
                         <hr />
                         <div class="form-row">
-                            <div class="form-group col-md-4">
-                                <a href="@Url.Action("PlanDePago", "Credito", new { area = "Reports", Id = Model.IdCredito})" class="btn btn-success">
+                            <div class="form-group col-md-3">
+                                <a style="min-width:200px;" href="@Url.Action("PlanDePago", "Credito", new { area = "Reports", Id = Model.IdCredito})" class="btn btn-success">
                                     Plan de pago
                                 </a>
                             </div>
-                            <div class="form-group col-md-4">
-                                <a href="@Url.Action("EstadoDeCuenta", "Credito", new { area = "Reports", Id = Model.IdCredito})" class="btn btn-info">
-                                    Estado de cuenta
+                            <div class="form-group col-md-3">
+                                <a style="min-width:200px;" href="@Url.Action("EstadoDeCuenta", "Credito", new { area = "Reports", Id = Model.IdCredito})" class="btn btn-success">
+                                    Estado de cuenta cliente
                                 </a>
                             </div>
-                            <div class="form-group col-md-4">
-                                <a href="@Url.Action("EstadoDeCuentaInterno", "Credito", new { area = "Reports", Id = Model.IdCredito})" class="btn btn-secondary">
+                            <div class="form-group col-md-3">
+                                <a style="min-width:200px;" href="@Url.Action("EstadoDeCuentaInterno", "Credito", new { area = "Reports", Id = Model.IdCredito})" class="btn btn-success">
                                     Estado de cuenta interno
                                 </a>
                             </div>
+                        </div>
+                        <h3>Contratos</h3>
+                        <hr />
+                        <div class="form-row">
+                            <div class="form-group col-md-3">
+                                <a style="min-width:200px;" href="@Url.Action("GenerarPagare", "Export", new { area = "Reports", idCredito = Model.IdCredito})" class="btn btn-primary">
+                                    Pagare
+                                </a>
+                            </div>
+                            @* <div class="form-group col-md-3">
+                                <a style="min-width:200px;" href="@Url.Action("EstadoDeCuenta", "Credito", new { area = "Reports", idCredito = Model.IdCredito})" class="btn btn-primary">
+                                    Fianza
+                                </a>
+                            </div> *@
                         </div>
                         @{
                             if (Model.IdEstado != 3 && Model.PorcentajePagado == 0)
@@ -322,9 +336,8 @@
                                 <hr />
                                 <div class="form-row">
                                     <div class="form-group col-md-3">
-                                        <a href="javascript:void(0);"
+                                        <a style="min-width:200px;" href="javascript:void(0);"
                                            class="btn btn-danger btn-ret-desemb">
-                                            <i class="far fa-flag"></i>
                                             Retornar a pendiente
                                         </a>
                                     </div>

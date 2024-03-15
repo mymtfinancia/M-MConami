@@ -8,7 +8,7 @@ using Telerik.Reporting.Services.AspNetCore;
 
 namespace taurus_cm.Controllers
 {
-    [SecurityFilter(actionName: "")]
+    [SecurityFilter]
     [Route("api/[controller]")]
     [ApiController]
     public class ReportsController : ReportsControllerBase

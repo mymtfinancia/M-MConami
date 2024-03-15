@@ -1,8 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Spire.Doc;
 using System.Drawing.Printing;
 using System.Globalization;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Utils;
+using taurus_data.Models.Database;
 using taurus_reports.Service;
 using Telerik.Reporting;
 using Telerik.Reporting.Processing;
@@ -16,12 +18,14 @@ namespace taurus_cm.Areas.Reports.Controllers
     {
         private readonly IWebHostEnvironment _env;
         private readonly ILogger _logger;
+        private readonly credit_managerContext _context;
 
         public ExportController(IWebHostEnvironment env, ILogger<ExportController> logger, 
-            IHttpContextAccessor accessor, IConfiguration configuration) : base(accessor, configuration)
+            IHttpContextAccessor accessor, IConfiguration configuration, credit_managerContext context) : base(accessor, configuration)
         {
             _env = env;
             _logger = logger;
+            _context = context;
         }
 
         public IActionResult ToPDF(string report)
@@ -89,6 +93,35 @@ namespace taurus_cm.Areas.Reports.Controllers
             }
         }
 
+        public IActionResult GenerarPagare(int idCredito) 
+        {
+            try
+            {
+                SolicitudCreditoV infoCredito = _context.SolicitudCreditoV.Where(a => a.IdSolicitudCredito == idCredito).FirstOrDefault();
+
+                if(infoCredito == null)
+                    return NotFound();
+
+                Document document = new Document();
+                var newFile = new MemoryStream();
+                string templateFile = Path.Combine(_env.ContentRootPath, "Templates\\Pagare-Plantilla.docx");
+
+                document.LoadFromFile(templateFile);
+                this.ReplaceWordTag(document, infoCredito);
+                document.SaveToStream(newFile, FileFormat.Docx);
+                newFile.Seek(0, SeekOrigin.Begin);
+
+                var fsr = new FileStreamResult(newFile, "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+                fsr.FileDownloadName = $"Pagare_{(infoCredito.Nombres + "" + infoCredito.Apellidos)}.docx";
+                return fsr;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Ha ocurrido un error al exportar el pagare");
+                return Problem();
+            }            
+        }
+
         private RenderingResult GetReport(string format, string report, Parameter[] parameters)
         {
             //Verificando ruta.
@@ -118,6 +151,44 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             var processor = new ReportProcessor();
             return processor.RenderReport(format, reportSource, null);
+        }
+        private void ReplaceWordTag(Document document, SolicitudCreditoV infoCredito)
+        {
+            if (infoCredito != null)
+            {
+                document.Replace("{cliente}", (infoCredito.Nombres + " " + infoCredito.Apellidos), false, true);
+                document.Replace("{cedula}", infoCredito.Cedula, false, true);
+                document.Replace("{municipio}", (infoCredito.MunicipioCliente) + "", false, true);
+                document.Replace("{departamento}", (infoCredito.DepartamentoCliente) + "", false, true);
+
+                document.Replace("{monto}", infoCredito.MontoDesembolsado?.ToString("N"), false, true);
+                document.Replace("{plazo}", infoCredito.PlazoMeses?.ToString(), false, true);
+                document.Replace("{numerocuotas}", infoCredito.NumeroCuotas?.ToString(), false, true);
+                document.Replace("{frecuencia}", this.Frecuencia(infoCredito.FormaPago), false, true);
+                document.Replace("{montocuota}", infoCredito.CuotaCalculada?.ToString("N"), false, true);
+            }            
+        }
+
+        private string Frecuencia(string frecuencia)
+        {
+            string diaSemana = string.Empty;
+            switch (frecuencia)
+            {
+                case "Diario":
+                    diaSemana = "Diarias";
+                    break;
+                case "Semanal":
+                    diaSemana = "Semanales";
+                    break;
+                case "Quincenal":
+                    diaSemana = "Quincenales";
+                    break;
+                case "Mensual":
+                    diaSemana = "Mensuales";
+                    break;
+            }
+
+            return diaSemana;
         }
     }
 }
