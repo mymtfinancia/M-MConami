@@ -216,6 +216,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Reporte].[ReciboPago_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Reporte].[RutaTrabajo]",
          "ObjectType": 3
       },
@@ -276,7 +280,7 @@
          "ObjectType": 1
       }
    ],
-   "UiHint": "win-lv28nnjqqtp\\solidsqlexpress.inverse_desa.dbo",
+   "UiHint": "vmi1715873\\sqlexpress.desa_sacpro.dbo",
    "UncountableWords": null,
    "UseBoolPropertiesWithoutDefaultSql": false,
    "UseDatabaseNames": false,

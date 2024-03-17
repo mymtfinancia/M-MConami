@@ -62,6 +62,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<Profesiones> Profesiones { get; set; }
         public virtual DbSet<PromotoresV> PromotoresV { get; set; }
         public virtual DbSet<Puesto> Puesto { get; set; }
+        public virtual DbSet<ReciboPagoV> ReciboPagoV { get; set; }
         public virtual DbSet<RutaTrabajo> RutaTrabajo { get; set; }
         public virtual DbSet<SituacionCredito> SituacionCredito { get; set; }
         public virtual DbSet<SolicitudCredito> SolicitudCredito { get; set; }
@@ -966,6 +967,10 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.Acronimo)
                     .HasMaxLength(255)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Celular)
+                    .HasMaxLength(10)
                     .IsUnicode(false);
 
                 entity.Property(e => e.Eslogan)
@@ -1908,6 +1913,43 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.Nombre)
                     .HasMaxLength(50)
                     .IsUnicode(false);
+            });
+
+            modelBuilder.Entity<ReciboPagoV>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("ReciboPago_V", "Reporte");
+
+                entity.Property(e => e.Cliente)
+                    .IsRequired()
+                    .HasMaxLength(201)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.CodigoCredito)
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Fecha).HasColumnType("datetime");
+
+                entity.Property(e => e.FechaDesembolso).HasColumnType("datetime");
+
+                entity.Property(e => e.FechaVencimiento).HasColumnType("datetime");
+
+                entity.Property(e => e.Gestor)
+                    .HasMaxLength(511)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.MontoDesembolsado).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.MontoRecibido).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.NuevoSaldo).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.SaldoActual).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.SaldoAnterior).HasColumnType("decimal(12, 0)");
             });
 
             modelBuilder.Entity<RutaTrabajo>(entity =>

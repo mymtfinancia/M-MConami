@@ -31,7 +31,7 @@ namespace taurus_cm.Areas.Core.Controllers
             return View(institucion);
         }
 
-        public async Task<IActionResult> SaveChanges(string nombreEmpresa, string slogan)
+        public async Task<IActionResult> SaveChanges(string nombreEmpresa, string slogan, string celular)
         {
             try
             {
@@ -42,6 +42,7 @@ namespace taurus_cm.Areas.Core.Controllers
                 model.Eslogan = slogan;
                 model.Nombre = nombreEmpresa;
                 model.Acronimo = nombreEmpresa;
+                model.Celular = celular;
 
                 await _context.SaveChangesAsync();
                 await _context.DisposeAsync();
@@ -53,7 +54,6 @@ namespace taurus_cm.Areas.Core.Controllers
                 return Json(new { Success = false, ex.Message });
             }
         }
-
         public async Task<IActionResult> GetLogo()
         {
             var file = await _context.DatosInstitucion.FirstOrDefaultAsync();
@@ -64,7 +64,6 @@ namespace taurus_cm.Areas.Core.Controllers
             byte[] fileBytes = file.Logo;
             return File(fileBytes, "image/png", "slogan");
         }
-
         public async Task<IActionResult> UploadLogo()
         {
             try

@@ -239,7 +239,7 @@ namespace taurus_cm.Areas.Credit.Controllers
 
         public async Task<IActionResult> ImprimirRecibo(int idPago)
         {
-            HistorialPagos historialPago = await _context.HistorialPagos.Where(a => a.Id == idPago).FirstOrDefaultAsync();
+            ReciboPagoV historialPago = await _context.ReciboPagoV.Where(a => a.NumTransaccion == idPago).FirstOrDefaultAsync();
             return View(historialPago);
         }
 

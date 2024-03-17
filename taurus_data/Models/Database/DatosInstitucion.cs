@@ -12,5 +12,6 @@ namespace taurus_data.Models.Database
         public string Acronimo { get; set; }
         public string Eslogan { get; set; }
         public byte[] Logo { get; set; }
+        public string Celular { get; set; }
     }
 }

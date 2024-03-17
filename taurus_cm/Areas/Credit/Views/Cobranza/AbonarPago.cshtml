@@ -253,17 +253,20 @@
                                     <hr />
                                     <div>
                                         @{
-                                            if (diaCerrado || DateTime.Now.DayOfWeek == DayOfWeek.Sunday)
+                                            //Si hay un arqueo del dia de hoy, en estado COMPLETADO para el promotor dueño del credito que se esta intentando pagar
+                                            //No dejar realizar el pago. 
+                                            // Porque significa que el (promotor/oficial de credito) ya fue arqueado (Cerrado el dia para el)
+                                            if (diaCerrado)
                                             {
-                                                        <div class="text-center">
-                                                            <h2><b>ALERTA:</b> No se permite aplicar pagos después de cerrado el día</h2>
-                                                        </div>
+                                                <div class="text-center">
+                                                    <h2><b>ALERTA:</b> No se permite aplicar pagos después de cerrado el día</h2>
+                                                </div>
                                             }
                                             else
                                             {
-                                                        <button class="btn btn-lg btn-success w-100 btn-pagar">
-                                                            <i class="ion ion-md-cash"></i>&nbsp;Pagar
-                                                        </button>
+                                                <button class="btn btn-lg btn-success w-100 btn-pagar">
+                                                    <i class="ion ion-md-cash"></i>&nbsp;Pagar
+                                                </button>
                                             }
                                         }
                                     </div>

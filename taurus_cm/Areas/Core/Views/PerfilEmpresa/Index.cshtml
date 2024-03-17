@@ -12,13 +12,17 @@
         <div class="card-body">
             <form>
                 <div class="form-row">
-                    <div class="form-group col-md-6">
+                    <div class="form-group col-md-3">
                         <label class="form-label">Nombre de la empresa</label>
                         <input maxlength="25" type="text" class="form-control nombre-empresa" value="@Model.Nombre" />
                     </div>
                     <div class="form-group col-md-3">
                         <label class="form-label">Slogan</label>
                         <input maxlength="40" type="text" class="form-control slogan-empresa" value="@Model.Eslogan" />
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label class="form-label">Celular</label>
+                        <input maxlength="8" type="text" class="form-control celular-empresa" value="@Model.Celular" />
                     </div>
                     <div class="form-group col-md-3 text-center">
                         <a class="btn btn-success btn-guardar" href="javascript:void(0);"><i class="fa fa-save"></i> Guardar</a>
@@ -94,6 +98,7 @@
             
             const nombreEmpresa = $('.nombre-empresa').val();
             const slogan = $('.slogan-empresa').val();
+            const celular = $('.celular-empresa').val();
 
             if (nombreEmpresa == '' || slogan == '') {
                 toastr.warning("Todos los campos son requeridos");
@@ -107,6 +112,7 @@
                 data: {
                     "nombreEmpresa": nombreEmpresa,
                     "slogan": slogan,
+                    "celular": celular
                 }
             });
             xhr.done(function (response) {
