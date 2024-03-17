@@ -23,5 +23,7 @@ namespace taurus_data.Models.Database
         public DateTime FechaDesembolso { get; set; }
         public DateTime FechaVencimiento { get; set; }
         public decimal MontoDesembolsado { get; set; }
+        public int NumeroDeCuotas { get; set; }
+        public int CuotasPagadas { get; set; }
     }
 }
