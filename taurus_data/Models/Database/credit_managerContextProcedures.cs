@@ -457,7 +457,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<List<SP_CalcularCuotaResult>> SP_CalcularCuotaAsync(int? Modalidad, decimal? Capital, decimal? Seguro, decimal? InteresMensual, decimal? PlazoMeses, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<SP_CalcularCuotaResult>> SP_CalcularCuotaAsync(int? Modalidad, decimal? Capital, decimal? Seguro, decimal? InteresMensual, decimal? PlazoMeses, decimal? CuotaDigitada, int? DiasDeCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -494,7 +494,7 @@ namespace taurus_data.Models.Database
                 {
                     ParameterName = "InteresMensual",
                     Precision = 12,
-                    Scale = 2,
+                    Scale = 4,
                     Value = InteresMensual ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Decimal,
                 },
@@ -506,9 +506,23 @@ namespace taurus_data.Models.Database
                     Value = PlazoMeses ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Decimal,
                 },
+                new SqlParameter
+                {
+                    ParameterName = "CuotaDigitada",
+                    Precision = 12,
+                    Scale = 2,
+                    Value = CuotaDigitada ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Decimal,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "DiasDeCredito",
+                    Value = DiasDeCredito ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
                 parameterreturnValue,
             };
-            var _ = await _context.SqlQueryAsync<SP_CalcularCuotaResult>("EXEC @returnValue = [Credito].[SP_CalcularCuota] @Modalidad, @Capital, @Seguro, @InteresMensual, @PlazoMeses", sqlParameters, cancellationToken);
+            var _ = await _context.SqlQueryAsync<SP_CalcularCuotaResult>("EXEC @returnValue = [Credito].[SP_CalcularCuota] @Modalidad, @Capital, @Seguro, @InteresMensual, @PlazoMeses, @CuotaDigitada, @DiasDeCredito", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 

@@ -467,22 +467,20 @@
                                             <option value="3" @(Model.SolicitudCredito.IdFormaPago == 3 ? "selected" : "")>Quincenal</option>
                                         </select>
                                     </div>
-                                    @*<div class="form-group col-md-3">
-                                        <label class="form-label">Fecha de desembolso</label>
-                                        <input class="form-control fec-desemb" type="text" readonly
-                                           value="@Model.SolicitudCredito.FecDesembolsoSolicitada?.ToString("dd/MM/yyyy")">
-                                    </div>*@
+                                    <div class="form-group col-md-3">
+                                        <label class="form-label">Base de días</label>
+                                        <input type="text" class="form-control dias-credito" inputmode="numeric"
+                                               value="@(Model.SolicitudCredito.DiasCredito > 0 ? Model.SolicitudCredito.DiasCredito : 20)">
+                                    </div>
                                     <div class="form-group col-md-3">
                                         <label class="form-label">Fecha de primera cuota</label>
-                                        <input class="form-control fec-prim-cuota" type="text"
+                                        <input class="form-control fec-prim-cuota" type="text" readonly
                                            value="@Model.SolicitudCredito.FecPrimeraCuotaSolicitada?.ToString("dd/MM/yyyy")">
                                     </div>
                                     <div class="form-group col-md-3">
                                         <div class="text-center">
                                             <a class="btn btn-primary calcular-cuotas"><i class="fas fa-calculator"></i> Calcular</a>
                                         </div>
-                                    </div>
-                                    <div class="form-group col-md-3">
                                         <div>
                                             <input type="hidden" value="@Model.SolicitudCredito.CuotaCalculada" class="cuota-calculada">
                                             <input type="hidden" value="@Model.SolicitudCredito.NumeroCuotas" class="numero-cuotas">
@@ -495,7 +493,7 @@
                                                 }
                                                 else
                                                 {
-                                                    <span class="lead"><b>@Model.SolicitudCredito.NumeroCuotas</b> cuotas de <b>@Model.SolicitudCredito.CuotaCalculada?.ToString("N")</b> córdobas</span>
+                                                    <span class="lead text-success"><b>@Model.SolicitudCredito.NumeroCuotas</b> cuotas de <b>@Model.SolicitudCredito.CuotaCalculada?.ToString("N")</b> córdobas</span>
                                                 }
                                             }
                                         </div>
@@ -718,6 +716,6 @@
         const pageAction = "@pageAction";
 </script>
 
-<script src="~/Areas/Cliente/Home/edit.js?v=3.3"></script>
+<script src="~/Areas/Cliente/Home/edit.js?v=3.4"></script>
 
 }

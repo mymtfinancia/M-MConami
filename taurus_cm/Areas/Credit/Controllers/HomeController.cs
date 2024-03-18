@@ -206,12 +206,7 @@ namespace taurus_cm.Areas.Credit.Controllers
 
                 //Recalcular la informacion de las cuotas.
                 SP_CalcularCuotaResult modelCuota = await _unitOfWork.DatosGeneralesCliente.CalcularCuota(credito.IdFormaPago.Value, credito.MontoSolicitado.Value, 
-                    credito.MontoDeSeguro.Value, credito.TasaMensual.Value, credito.PlazoMeses.Value);
-
-                //if (credito.IdFormaPago != 3)
-                //{
-                //    credito.FecPrimeraCuotaSolicitada = null;
-                //}
+                    credito.MontoDeSeguro.Value, credito.TasaMensual.Value, credito.PlazoMeses.Value, 0, credito.DiasCredito);
 
                 dCredito.ModificadoEn = DateTime.Now;
                 dCredito.IdModificadoPor = this._userLoggedId;
@@ -226,6 +221,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                 dCredito.CuotaCalculada = modelCuota.Cuota.Value;
                 dCredito.FecPrimeraCuotaSolicitada = credito.FecPrimeraCuotaSolicitada;
                 dCredito.FecDesembolsoSolicitada = credito.FecDesembolsoSolicitada;
+                dCredito.DiasCredito = credito.DiasCredito;
 
                 await _context.SaveChangesAsync();
                 await _context.DisposeAsync();

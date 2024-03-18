@@ -196,6 +196,7 @@ $(document).ready(function () {
         let seguro = $('.monto-seguro').val();
         let interesMensual = $('.tasa-mensual').val();
         let plazoMeses = $('.plazo-meses').val();
+        let diasDeCredito = $('.dias-credito').val();
 
         const xhr = $.ajax({
             url: "CalcularCuota",
@@ -205,12 +206,14 @@ $(document).ready(function () {
                 "capital": capital,
                 "seguro": seguro,
                 "interesMensual": interesMensual,
-                "plazoMeses": plazoMeses
+                "plazoMeses": plazoMeses,
+                "cuotaDigitada": 0,
+                "diasDeCredito": diasDeCredito
             }
         });
         xhr.done(function (response) {
             if (response.success) {
-                $('.info-cuotas').html(`<span class="lead"><b>${response.numeroCuotas}</b> cuotas de <b>${response.totalCouta}</b> córdobas</span>`);
+                $('.info-cuotas').html(`<span class="lead text-success"><b>${response.numeroCuotas}</b> cuotas de <b>${response.totalCouta}</b> córdobas</span>`);
                 $('.cuota-calculada').val(response.totalCouta);
                 $('.numero-cuotas').val(response.numeroCuotas);
             }
@@ -474,6 +477,7 @@ function crearObjetoNuevoCliente() {
         //
         credito.MontoSolicitado = document.querySelector('.monto-solicitado').value;
         credito.PlazoMeses = document.querySelector('.plazo-meses').value;
+        credito.DiasCredito = document.querySelector('.dias-credito').value;
         credito.TasaMensual = document.querySelector('.tasa-mensual').value;
         credito.MontoDeSeguro = document.querySelector('.monto-seguro').value;
         credito.IdFormaPago = document.querySelector('.forma-pago').value;
@@ -482,10 +486,7 @@ function crearObjetoNuevoCliente() {
         credito.Observaciones = document.querySelector('.observaciones-credito').value;
         credito.FecPrimeraCuotaSolicitada = '';
         credito.ComentarioAprobador = '';
-
         credito.FecPrimeraCuotaSolicitada = $('.fec-prim-cuota').val().ToServerStringDate();
-        //credito.FecDesembolsoSolicitada = $('.fec-desemb').val().ToServerStringDate();
-
         //
         credito.IdCliente = cliente.Id;
         credito.IdEstado = "1";

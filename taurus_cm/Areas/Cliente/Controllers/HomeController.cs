@@ -298,11 +298,15 @@ namespace taurus_cm.Areas.Cliente.Controllers
             }
         }
 
-        public async Task<IActionResult> CalcularCuota(int modalidad, decimal capital, decimal seguro, decimal interesMensual, decimal plazoMeses)
+        public async Task<IActionResult> CalcularCuota(int modalidad, decimal capital, decimal seguro, decimal interesMensual, decimal plazoMeses, 
+            decimal cuotaDigitada, int diasDeCredito)
         {
             try
             {
-                SP_CalcularCuotaResult model = await _unitOfWork.DatosGeneralesCliente.CalcularCuota(modalidad, capital, seguro, interesMensual, plazoMeses);
+                SP_CalcularCuotaResult model = await _unitOfWork
+                    .DatosGeneralesCliente
+                    .CalcularCuota(modalidad, capital, seguro, interesMensual, plazoMeses, cuotaDigitada, diasDeCredito);
+                
                 return Json(new { Success = true, Message = "OK", NumeroCuotas = model.NumeroCuotas, TotalCouta = model.Cuota.Value.ToString("N") });
             }
             catch (Exception ex)

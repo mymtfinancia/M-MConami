@@ -135,6 +135,10 @@
                                                 <option value="3" @(Model.IdFormaPago == 3 ? "selected" : "")>Quincenal</option>
                                             </select>
                                         </div>
+                                        <div class="form-group col-lg-12">
+                                            <label class="text-muted">Base de días</label>
+                                            <input class="form-control dias-credito" type="text" inputmode="numeric" value="@Model.DiasCredito" />
+                                        </div>
                                     </div>
 
                                     <div class="form-row mt-2">
@@ -322,15 +326,7 @@
                 showDropdowns: false,
                 autoApply: false
             });
-            //$('.fecha-desembolso').on('apply.daterangepicker', function (ev, picker) {
 
-            //    $(this).val(picker.startDate.format('DD/MM/YYYY'));
-
-            //    $('.fecha-primer-cuota').val('');
-            //    $('.fecha-primer-cuota').data('daterangepicker').minDate = picker.startDate;
-            //    $('.fecha-primer-cuota').data('daterangepicker').startDate = picker.startDate;
-            //    $('.fecha-primer-cuota').data('daterangepicker').endDate = picker.startDate;
-            //});
             $('.fecha-primer-cuota').on('apply.daterangepicker', function (ev, picker) {
                 $(this).val(picker.startDate.format('DD/MM/YYYY'));
             });
@@ -410,7 +406,6 @@
                 $('.loading-section').show();
 
                 let fechaCuota = $('.fecha-primer-cuota').val().ToServerStringDate();
-                //let fechaDesem = $('.fecha-desembolso').val().ToServerStringDate();
 
                 const modelo = {
                     Id: '@Model.IdSolicitudCredito',
@@ -423,7 +418,8 @@
                     NumeroCuotas: '0',
                     FecPrimeraCuotaSolicitada: fechaCuota,
                     FecDesembolsoSolicitada: null,
-                    ComentarioAprobador: $('.comentario-aprobador').val().toUpperCase()
+                    ComentarioAprobador: $('.comentario-aprobador').val().toUpperCase(),
+                    DiasCredito: $('.dias-credito').val()
                 }
 
                 const xhr = $.ajax({

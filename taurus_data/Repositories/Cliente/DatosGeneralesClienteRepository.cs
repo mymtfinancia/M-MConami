@@ -232,11 +232,6 @@ namespace taurus_data.Repositories
 
                     if (temSolicitudCredito != null)
                     {
-                        //if (credito.IdFormaPago != 3)
-                        //{
-                        //    credito.FecPrimeraCuotaSolicitada = null;
-                        //}
-
                         //Obtener la sucursal del oficial de credito dueño de la solicitud.
                         int? idSucursal = _dbContext
                             .DatosGeneralesColaboradorV
@@ -261,6 +256,7 @@ namespace taurus_data.Repositories
                         temSolicitudCredito.ComentarioFinal = credito.ComentarioFinal;
                         temSolicitudCredito.IdSucursal = idSucursal;
                         temSolicitudCredito.Devuelta = false;
+                        temSolicitudCredito.DiasCredito = credito.DiasCredito;
 
                         temSolicitudCredito.ModificadoEn = DateTime.Now;
                         temSolicitudCredito.IdModificadoPor = _userId;
@@ -370,7 +366,8 @@ namespace taurus_data.Repositories
             return modelo;
         }
 
-        public async Task<SP_CalcularCuotaResult> CalcularCuota(int modalidad, decimal capital, decimal seguro, decimal interesMensual, decimal plazoMeses)
+        public async Task<SP_CalcularCuotaResult> CalcularCuota(int modalidad, decimal capital, decimal seguro, decimal interesMensual, 
+            decimal plazoMeses, decimal cuotaDigitada, int diasDeCredito)
         {
             SP_CalcularCuotaResult model = new();
 
@@ -388,11 +385,14 @@ namespace taurus_data.Repositories
                 command.Parameters.AddWithValue("@Seguro", seguro);
                 command.Parameters.AddWithValue("@InteresMensual", interesMensual);
                 command.Parameters.AddWithValue("@PlazoMeses", plazoMeses);
+                command.Parameters.AddWithValue("@CuotaDigitada", cuotaDigitada);
+                command.Parameters.AddWithValue("@DiasDeCredito", diasDeCredito);
 
                 using SqlDataReader reader = await command.ExecuteReaderAsync();
                 while (await reader.ReadAsync())
                 {
                     model.NumeroCuotas = (int)reader["NumeroCuotas"];
+                    model.InteresMensual = (decimal)reader["InteresMensual"];
                     model.Cuota = (decimal)reader["Cuota"];
                     model.Modalidad = reader["Modalidad"] + "";
                 }

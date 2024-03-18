@@ -84,7 +84,7 @@
                                                 <table class="table borderless">
                                                     <tbody>
                                                         <tr>
-                                                            <td class="text-muted">Tipo de credito:</td>
+                                                            <td class="text-muted">Tipo de crédito:</td>
                                                             <td>
                                                                 @{
                                                                     if (string.IsNullOrEmpty(Model.TipoCredito))
@@ -118,6 +118,15 @@
                                                             <td class="text-muted">Forma de pago:</td>
                                                             <td>@Model.FormaPago</td>
                                                         </tr>
+                                                        @{
+                                                            if (Model.IdFormaPago == 1)
+                                                            {
+                                                                <tr>
+                                                                    <td class="text-muted">Base de días:</td>
+                                                                    <td>@Model.DiasCredito días</td>
+                                                                </tr>
+                                                            }
+                                                        }                                                        
                                                         <tr>
                                                             <td class="text-muted">Número de cuotas</td>
                                                             <td>@Model.NumeroCuotas</td>
