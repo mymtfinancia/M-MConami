@@ -135,7 +135,7 @@
                                                 <option value="3" @(Model.IdFormaPago == 3 ? "selected" : "")>Quincenal</option>
                                             </select>
                                         </div>
-                                        <div class="form-group col-lg-12">
+                                        <div class="form-group col-lg-12 div-base-dias" style="display:@(Model.IdFormaPago == 1 ? "" : "none");">
                                             <label class="text-muted">Base de días</label>
                                             <input class="form-control dias-credito" type="text" inputmode="numeric" value="@Model.DiasCredito" />
                                         </div>
@@ -326,9 +326,21 @@
                 showDropdowns: false,
                 autoApply: false
             });
-
             $('.fecha-primer-cuota').on('apply.daterangepicker', function (ev, picker) {
                 $(this).val(picker.startDate.format('DD/MM/YYYY'));
+            });
+            $('.forma-pago').change(function () {
+
+                const selectedValue = $(this).val();
+                if (selectedValue == 1) {
+                    $('.div-base-dias').show();
+                    $('.dias-credito').val(20);
+                }
+                else {
+                    $('.div-base-dias').hide();
+                    $('.dias-credito').val(0);
+                }
+
             });
 
             $('.btn-aprobar').click(function () {

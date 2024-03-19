@@ -467,7 +467,7 @@
                                             <option value="3" @(Model.SolicitudCredito.IdFormaPago == 3 ? "selected" : "")>Quincenal</option>
                                         </select>
                                     </div>
-                                    <div class="form-group col-md-3">
+                                    <div class="form-group col-md-3 div-base-dias" style="display:@(Model.SolicitudCredito.IdFormaPago == 1 ? "" : "none");">
                                         <label class="form-label">Base de días</label>
                                         <input type="text" class="form-control dias-credito" inputmode="numeric"
                                                value="@(Model.SolicitudCredito.DiasCredito > 0 ? Model.SolicitudCredito.DiasCredito : 20)">

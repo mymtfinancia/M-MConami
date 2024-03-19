@@ -359,6 +359,19 @@ $(document).ready(function () {
         $(rowElement).removeClass('tr-template');
         $(rowElement).addClass('new-row');
     });
+    $('.forma-pago').change(function () {
+
+        const selectedValue = $(this).val();
+        if (selectedValue == 1) {
+            $('.div-base-dias').show();
+            $('.dias-credito').val(20);
+        }
+        else {
+            $('.div-base-dias').hide();
+            $('.dias-credito').val(0);
+        }
+
+    });
 
     $('.tabla-garantia tbody').on('click', '.garantia-delete', function () {
         const item = $(this);
