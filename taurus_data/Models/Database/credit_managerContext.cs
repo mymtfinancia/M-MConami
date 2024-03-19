@@ -44,6 +44,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<Garantias> Garantias { get; set; }
         public virtual DbSet<GeoData> GeoData { get; set; }
         public virtual DbSet<GrupoProcesoSistema> GrupoProcesoSistema { get; set; }
+        public virtual DbSet<HistAnulacionPagoV> HistAnulacionPagoV { get; set; }
         public virtual DbSet<HistorialPagos> HistorialPagos { get; set; }
         public virtual DbSet<InformacionClienteV> InformacionClienteV { get; set; }
         public virtual DbSet<ListadoRutaDeTrabajoV> ListadoRutaDeTrabajoV { get; set; }
@@ -1344,6 +1345,48 @@ namespace taurus_data.Models.Database
                     .IsRequired()
                     .HasMaxLength(100)
                     .IsUnicode(false);
+            });
+
+            modelBuilder.Entity<HistAnulacionPagoV>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("HistAnulacionPago_V");
+
+                entity.Property(e => e.CreadoEn).HasColumnType("datetime");
+
+                entity.Property(e => e.CuotaProyectada).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.DistInteres).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.DistPrincipal).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.DistSeguro).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.FechaAnulacion).HasColumnType("datetime");
+
+                entity.Property(e => e.MontoFavor).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.MontoMora).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.MontoRecibido).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.NombreCliente)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.NombreUsuario)
+                    .HasMaxLength(510)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.RazonAnulacion)
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.SaldoActual).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.SaldoAnterior).HasColumnType("decimal(12, 0)");
             });
 
             modelBuilder.Entity<HistorialPagos>(entity =>

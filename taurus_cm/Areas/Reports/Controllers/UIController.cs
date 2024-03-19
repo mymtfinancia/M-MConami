@@ -36,10 +36,10 @@ namespace taurus_cm.Areas.Reports.Controllers
         public IActionResult RepHistorialPagos()
         {
             List<HistorialPagos> model = _context.HistorialPagos
-                .Where(a => a.Fecha.Date == DateTime.Now.Date)                
+                .Where(a => a.Fecha.Date == DateTime.Now.Date)
                 .OrderBy(a => a.Id)
                 .ToList();
-            
+
             return View(model);
         }
 
@@ -77,7 +77,7 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             await _context.DisposeAsync();
 
-            this.ViewBag.Promotores = promotores;            
+            this.ViewBag.Promotores = promotores;
             return View(model);
         }
         public async Task<IActionResult> FiltroRecPorEstado(DateTime fecInicio, DateTime fecFinal, int idAnalista = 0, int idSucursal = 0)
@@ -140,6 +140,22 @@ namespace taurus_cm.Areas.Reports.Controllers
                 result = result.Where(a => a.IdPromotor == idOficialCredito).ToList();
 
             return PartialView("_InformeDelMesTabla", result);
+        }
+
+        public IActionResult ReportePagosAnulados()
+        {
+            List<HistAnulacionPagoV> model = _context.HistAnulacionPagoV.
+                Where(a => a.CreadoEn == DateTime.Now.Date).
+                OrderBy(a => a.Id).ToList();
+            return View(model);
+        }
+        public IActionResult ObtenerPagosAnulados(DateTime fechaInicio, DateTime fechaFinal)
+        {
+            List<HistAnulacionPagoV> model = _context.HistAnulacionPagoV.
+                Where(a => a.FechaAnulacion.Date >= fechaInicio.Date && a.FechaAnulacion.Date <= fechaFinal.Date)
+                .OrderBy(a => a.Id)
+                .ToList();
+            return PartialView("_TablaHistorialPagosAnulados", model);
         }
     }
 }

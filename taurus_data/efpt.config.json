@@ -188,6 +188,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[dbo].[HistAnulacionPago_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Gestiones].[CobrosDelDia_V]",
          "ObjectType": 3
       },
@@ -298,6 +302,7 @@
    "UseNoObjectFilter": false,
    "UseNodaTime": false,
    "UseNullableReferences": false,
+   "UsePrefixNavigationNaming": false,
    "UseSchemaFolders": false,
    "UseSchemaNamespaces": false,
    "UseSpatial": false,

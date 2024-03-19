@@ -1,0 +1,32 @@
+﻿@model List<HistAnulacionPagoV>
+
+<div>
+    <table class="table table-pagos-anulados display nowrap" style="width:100%">
+        <thead>
+            <tr>
+                <th>Cliente</th>
+                <th>Id Crédito</th>
+                <th>Id Gestión</th>
+                <th>Monto Anulado</th>
+                <th>Anulado por</th>
+                <th>Comentario Anulación</th>
+                <th>Fecha de Anulación</th>               
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.NombreCliente</td>
+                        <td>@item.IdGestion</td>
+                        <td>@item.MontoRecibido</td>
+                        <td>@item.NombreUsuario</td>
+                        <td>@item.RazonAnulacion</td>
+                        <td>@item.FechaAnulacion.ToString("dd-mm-yyyy")</td>                       
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>
