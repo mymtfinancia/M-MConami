@@ -28,7 +28,7 @@
                 <div class="col-md-4 text-center">
                     <br />
                     <a href="javascript:void(0);" class="btn btn-success btn-refrescar">Refrescar</a>
-                    <a href="javascript:void(0);" data-url="" class="btn btn-info"><i class="far fa-file-excel"></i> Descargar</a>
+                    <a href="javascript:void(0);" data-url="@Url.Action("RepPagosAnulados", "Excel")" class="btn btn-info btn-excel"><i class="far fa-file-excel"></i> Descargar</a>
                 </div>
             </div>
             <div class="card-body">
@@ -71,28 +71,42 @@
         $("#fecha-inicio, #fecha-final").on("change", function () {
             fecha_inicio = $("#fecha-inicio").val().ToServerStringDate();
             fecha_final = $("#fecha-final").val().ToServerStringDate();
-            if (comprueba_fechas(fecha_inicio, fecha_final)) {
+            if (validarFechas(fecha_inicio, fecha_final)) {
                 cargar_datos(fecha_inicio, fecha_final);
             }
         });
         $(".btn-refrescar").on("click", function () {
-            if (comprueba_fechas(fecha_inicio, fecha_final)) {
+            fecha_inicio = $("#fecha-inicio").val().ToServerStringDate();
+            fecha_final = $("#fecha-final").val().ToServerStringDate();
+            if (validarFechas(fecha_inicio, fecha_final)) {
                 cargar_datos(fecha_inicio, fecha_final);
             }
         });
-        function comprueba_fechas(fecha_inicio, fecha_final) {
-            if (fecha_inicio != "" && fecha_final != "") {
-                if (fecha_final < fecha_inicio) {
-                    Swal.fire({
-                        title: "Info",
-                        text: "La fecha inicial no debe ser mayor que la fecha final",
-                        icon: "warning"
-                    });
-                    return false;
-                }
-                return true;
+
+        function validarFechas(fechaInicio, fechaFinal) {
+            if (!fechaInicio || !fechaFinal) {
+                mostrarAlerta("Debes seleccionar ambas fechas!", "warning");
+                return false;
             }
+
+            const fechaInicioObj = new Date(fechaInicio);
+            const fechaFinalObj = new Date(fechaFinal);
+
+            if (fechaFinalObj < fechaInicioObj) {
+                mostrarAlerta("La fecha inicial no debe ser mayor que la fecha final", "warning");
+                return false;
+            }
+
+            return true;
         }
+        function mostrarAlerta(mensaje, icono) {
+            Swal.fire({
+                title: "Info",
+                text: mensaje,
+                icon: icono
+            });
+        }
+
         function cargar_datos(fecha_inicio, fecha_final) {
             console.log(fecha_inicio, fecha_final);
             $('.table-section').html("");
@@ -118,6 +132,15 @@
                 $('.loading').hide();
             });
         }
+        $('.btn-excel').on("click", function () {
+            fecha_inicio = $("#fecha-inicio").val().ToServerStringDate();
+            fecha_final = $("#fecha-final").val().ToServerStringDate();
+            const baseUrl = $(this).attr("data-url");
+            if (validarFechas(fecha_inicio, fecha_final)) {
+                window.open(`${baseUrl}?fecInicio=${fecha_inicio}&fecFinal=${fecha_final}`);
+            }
+
+        });
     </script>
 
 }

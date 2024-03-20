@@ -87,7 +87,7 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         }
 
-        
+
         public async Task<IActionResult> Desembolsos(DateTime start, DateTime end, int? promotorId, [FromServices] IReportsRepository _reports)
         {
             //Get data from view Desembolsos and return excel file
@@ -104,7 +104,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             var table = sheet.Tables.FirstOrDefault();
 
             //Columnas.
-            int[] numberColumns = new[] {5, 6, 7, 9};
+            int[] numberColumns = new[] { 5, 6, 7, 9 };
             int[] dateColumns = new[] { 11, 12 };
 
             //Formato de columnas de tabla.
@@ -139,7 +139,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             //Cargando tabla.
             var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
             var table = sheet.Tables.FirstOrDefault();
-            
+
             //Formato de columnas de tabla.
             if (table is not null)
             {
@@ -178,7 +178,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             if (table is not null)
             {
                 //Columnas para sumatoria
-                int[] numberColumns = new[] { 14, 15, 16, 17, 18, 19, 20, 22 };                
+                int[] numberColumns = new[] { 14, 15, 16, 17, 18, 19, 20, 22 };
                 int[] dateColumns = new[] { 10, 23 };
                 int[] hourColumns = new[] { 11 };
                 table.ShowTotal = true;
@@ -196,7 +196,7 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> RepClientes()
         {
-            List<Clientes> data = await _context.Clientes                
+            List<Clientes> data = await _context.Clientes
                 .OrderBy(a => a.Cliente)
                 .ToListAsync();
 
@@ -204,7 +204,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Clientes");
 
             sheet.Cells["B2"].Value = $"REPORTE DE CLIENTES - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
-            
+
             //Cargando tabla.
             var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
             var table = sheet.Tables.FirstOrDefault();
@@ -373,6 +373,54 @@ namespace taurus_cm.Areas.Reports.Controllers
             range4.AutoFitColumns();
 
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Resumen_Cartera {DateTime.Now}.xlsx");
+        }
+        public async Task<IActionResult> RepPagosAnulados(DateTime fecInicio, DateTime fecFinal)
+        {
+            var data = await _context.HistAnulacionPagoV
+                             .Where(a => a.FechaAnulacion.Date >= fecInicio && a.FechaAnulacion.Date <= fecFinal.Date)
+                             .OrderBy(a => a.Id)
+                             .Select(a => new
+                             {
+                                 a.IdGestion,
+                                 a.IdCredito,
+                                 a.NombreCliente,
+                                 a.MontoRecibido,
+                                 a.SaldoActual,
+                                 a.MontoFavor,
+                                 a.MontoMora,
+                                 a.DistPrincipal,
+                                 a.DistInteres,
+                                 a.DistSeguro,
+                                 a.CreadoEn,
+                                 AnuladoPor = a.NombreUsuario,
+                                 a.SaldoAnterior,
+                                 a.FechaAnulacion,
+                                 a.RazonAnulacion
+                             })
+                             .ToListAsync();
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Pagos_Anulados");
+            sheet.Cells["A2"].Value = "PAGOS ANULADOS";
+            sheet.Cells["C1"].Value = "Rango seleccionado";
+            sheet.Cells["C2"].Value = $"{fecInicio:dd/MM/yyyy} - {fecFinal:dd/MM/yyyy}";
+
+            var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            if (table is not null)
+            {
+                //Columnas para sumatoria
+                int[] numberColumns = new[] { 4,5,6,7,8,9,10,13 };
+                int[] dateColumns = new[] { 11,14 };
+                table.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+
+            //Ajustando todas las columnas.
+            range.AutoFitColumns();
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Pagos_Anulados {DateTime.Now}.xlsx");
         }
     }
 }
