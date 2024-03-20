@@ -38,14 +38,35 @@
                     </div>
                     <h5 class="text-primary mb-0">Cargando reporte...</h5>
                 </div>
-                <div class="table-section">
+                <div class="table-section table-responsive">
                     @await Html.PartialAsync("_TablaHistorialPagosAnulados", Model)
                 </div>
             </div>
         </div>
     </div>
 </div>
-
+<div class="modal fade" id="modal-comentario">
+    <div class="modal-dialog">
+        <form class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    Comentario de Anulación
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group col">
+                        <textarea class="form-control" id="comentario-anulacion" rows="4" readonly></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
+            </div>
+        </form>
+    </div>
+</div>
 
 @section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
@@ -66,7 +87,7 @@
             $('#fecha-inicio, #fecha-final').datepicker({
                 format: 'dd/mm/yyyy',
                 autoclose: true
-            });
+            });           
         });
         $("#fecha-inicio, #fecha-final").on("change", function () {
             fecha_inicio = $("#fecha-inicio").val().ToServerStringDate();

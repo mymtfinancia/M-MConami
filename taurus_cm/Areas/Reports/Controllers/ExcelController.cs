@@ -382,7 +382,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                              .Select(a => new
                              {
                                  a.IdGestion,
-                                 a.IdCredito,
+                                 a.CodigoCredito,
                                  a.NombreCliente,
                                  a.MontoRecibido,
                                  a.SaldoActual,

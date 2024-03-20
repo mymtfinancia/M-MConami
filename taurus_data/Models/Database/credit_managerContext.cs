@@ -1091,6 +1091,10 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(50)
                     .IsUnicode(false);
 
+                entity.Property(e => e.CedulaFiador)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.CodigoCredito)
                     .IsRequired()
                     .HasMaxLength(20)
@@ -1143,6 +1147,10 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.Municipio)
                     .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.NombreFiador)
+                    .HasMaxLength(201)
                     .IsUnicode(false);
 
                 entity.Property(e => e.Nombres)
@@ -1353,6 +1361,10 @@ namespace taurus_data.Models.Database
 
                 entity.ToView("HistAnulacionPago_V");
 
+                entity.Property(e => e.CodigoCredito)
+                    .HasMaxLength(20)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.CreadoEn).HasColumnType("datetime");
 
                 entity.Property(e => e.CuotaProyectada).HasColumnType("decimal(12, 2)");
@@ -1376,7 +1388,7 @@ namespace taurus_data.Models.Database
                     .IsUnicode(false);
 
                 entity.Property(e => e.NombreUsuario)
-                    .HasMaxLength(510)
+                    .HasMaxLength(511)
                     .IsUnicode(false);
 
                 entity.Property(e => e.RazonAnulacion)

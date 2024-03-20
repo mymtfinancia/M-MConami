@@ -52,5 +52,8 @@ namespace taurus_data.Models.Database
         public decimal PorcentajePagado { get; set; }
         public Guid? DesembolsadoPor { get; set; }
         public DateTime? CanceladoEn { get; set; }
+        public int? IdFiador { get; set; }
+        public string NombreFiador { get; set; }
+        public string CedulaFiador { get; set; }
     }
 }

@@ -1,16 +1,15 @@
 ﻿@model List<HistAnulacionPagoV>
 
 <div>
-    <table class="table table-pagos-anulados display nowrap" style="width:100%">
+    <table class="table table-pagos-anulados">
         <thead>
             <tr>
                 <th>Cliente</th>
-                <th>Id Crédito</th>
-                <th>Id Gestión</th>
+                <th>Codigo crédito</th>
                 <th>Monto Anulado</th>
                 <th>Anulado por</th>
-                <th>Comentario Anulación</th>
-                <th>Fecha de Anulación</th>               
+                <th>Fecha de Anulación</th>
+                <th>Hora Anulación</th>
             </tr>
         </thead>
         <tbody>
@@ -19,15 +18,23 @@
                 {
                     <tr>
                         <td>@item.NombreCliente</td>
-                        <td>@item.IdCredito</td>
-                        <td>@item.IdGestion</td>
+                        <td><a class="ver-comentario" style="cursor:pointer" data-toggle="tooltip" data-placement="top" title="Ver Comentario" data-comentario="@item.RazonAnulacion">@item.CodigoCredito</a></td>
                         <td>@item.MontoRecibido</td>
                         <td>@item.NombreUsuario</td>
-                        <td>@item.RazonAnulacion</td>
-                        <td>@item.FechaAnulacion.ToString("dd-mm-yyyy")</td>                       
+                        <td>@item.FechaAnulacion.ToString("dd/MM/yyyy")</td>
+                        <td>@item.FechaAnulacion.ToString("hh:mm tt")</td>
                     </tr>
                 }
             }
         </tbody>
     </table>
 </div>
+
+
+<script>
+    $('.ver-comentario').on("click", function () {
+        var comentario = $(this).data("comentario");
+        $("#modal-comentario").modal("show");
+        $("#comentario-anulacion").text(comentario);
+    });
+</script>
