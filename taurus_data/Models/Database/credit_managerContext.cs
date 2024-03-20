@@ -1090,6 +1090,10 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(50)
                     .IsUnicode(false);
 
+                entity.Property(e => e.CedulaFiador)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.CodigoCredito)
                     .IsRequired()
                     .HasMaxLength(20)
@@ -1142,6 +1146,10 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.Municipio)
                     .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.NombreFiador)
+                    .HasMaxLength(201)
                     .IsUnicode(false);
 
                 entity.Property(e => e.Nombres)

@@ -107,7 +107,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                 string templateFile = Path.Combine(_env.ContentRootPath, "Templates\\Pagare-Plantilla.docx");
 
                 document.LoadFromFile(templateFile);
-                this.ReplaceWordTag(document, infoCredito);
+                this.ReplaceTagPagare(document, infoCredito);
                 document.SaveToStream(newFile, FileFormat.Docx);
                 newFile.Seek(0, SeekOrigin.Begin);
 
@@ -120,6 +120,35 @@ namespace taurus_cm.Areas.Reports.Controllers
                 _logger.LogError(ex, "Ha ocurrido un error al exportar el pagare");
                 return Problem();
             }            
+        }
+        public IActionResult GenerarFianza(int idCredito)
+        {
+            try
+            {   
+                SolicitudCreditoV infoCredito = _context.SolicitudCreditoV.Where(a => a.IdSolicitudCredito == idCredito).FirstOrDefault();
+                DatosDelFiador fiador = _context.DatosDelFiador.Where(a => a.IdSolicitudCredito == idCredito).FirstOrDefault();
+
+                if (infoCredito == null || fiador == null)
+                    return NotFound();
+
+                Document document = new Document();
+                var newFile = new MemoryStream();
+                string templateFile = Path.Combine(_env.ContentRootPath, "Templates\\Formato-Fianza.docx");
+
+                document.LoadFromFile(templateFile);
+                this.ReplaceTagFianza(document, infoCredito, fiador);
+                document.SaveToStream(newFile, FileFormat.Docx);
+                newFile.Seek(0, SeekOrigin.Begin);
+
+                var fsr = new FileStreamResult(newFile, "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
+                fsr.FileDownloadName = $"Fianza_{(infoCredito.Nombres + "" + infoCredito.Apellidos)}.docx";
+                return fsr;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Ha ocurrido un error al exportar el pagare");
+                return Problem();
+            }
         }
 
         private RenderingResult GetReport(string format, string report, Parameter[] parameters)
@@ -152,7 +181,9 @@ namespace taurus_cm.Areas.Reports.Controllers
             var processor = new ReportProcessor();
             return processor.RenderReport(format, reportSource, null);
         }
-        private void ReplaceWordTag(Document document, SolicitudCreditoV infoCredito)
+
+
+        private void ReplaceTagPagare(Document document, SolicitudCreditoV infoCredito)
         {
             if (infoCredito != null)
             {
@@ -161,14 +192,24 @@ namespace taurus_cm.Areas.Reports.Controllers
                 document.Replace("{municipio}", (infoCredito.MunicipioCliente) + "", false, true);
                 document.Replace("{departamento}", (infoCredito.DepartamentoCliente) + "", false, true);
 
-                document.Replace("{monto}", infoCredito.MontoDesembolsado?.ToString("N"), false, true);
+                document.Replace("{monto}", infoCredito.MontoTotalDelCredito?.ToString("N"), false, true);
                 document.Replace("{plazo}", infoCredito.PlazoMeses?.ToString(), false, true);
                 document.Replace("{numerocuotas}", infoCredito.NumeroCuotas?.ToString(), false, true);
                 document.Replace("{frecuencia}", this.Frecuencia(infoCredito.FormaPago), false, true);
                 document.Replace("{montocuota}", infoCredito.CuotaCalculada?.ToString("N"), false, true);
             }            
         }
-
+        private void ReplaceTagFianza(Document document, SolicitudCreditoV infoCredito, DatosDelFiador fiador)
+        {
+            if (infoCredito != null && fiador != null)
+            {
+                document.Replace("{cliente}", (infoCredito.Nombres + " " + infoCredito.Apellidos), false, true);
+                document.Replace("{fiador}", (fiador.Nombres + " " + fiador.Apellidos), false, true);
+                document.Replace("{cedulafiador}", (fiador.Cedula + ""), false, true);
+                document.Replace("{monto}", infoCredito.MontoTotalDelCredito?.ToString("N"), false, true);
+                document.Replace("{numeroletras}", WordFromNumber.ConvertirMontoALetras(infoCredito.MontoTotalDelCredito.Value), false, true);
+            }            
+        }
         private string Frecuencia(string frecuencia)
         {
             string diaSemana = string.Empty;
@@ -189,6 +230,6 @@ namespace taurus_cm.Areas.Reports.Controllers
             }
 
             return diaSemana;
-        }
+        }        
     }
 }

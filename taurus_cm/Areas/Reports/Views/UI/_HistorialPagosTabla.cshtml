@@ -1,10 +1,11 @@
 ﻿@model List<HistorialPagos>
 
-<div>
+<div style="min-width:1200px;">
 
     <div class="row">
         <div class="col-4">
-            <h5 class="text-success">Reporte de historial de pagos</h5>
+            <span class="text-success">Historial de pagos </span>
+            <p><b>Totales: @Model.Count()</b></p>
         </div>
         <div class="col-4">
             <span class="text-success">Monto recaudado: </span>
