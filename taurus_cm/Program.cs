@@ -99,7 +99,7 @@ app.UseEndpoints(endpoints =>
 {
     endpoints.MapControllerRoute(
       name: "areas",
-      pattern: "{area=Cliente}/{controller=Home}/{action=Wellcome}/{id?}"
+      pattern: "{area=Cliente}/{controller=Home}/{action=AppHome}/{id?}"
     );
 });
 

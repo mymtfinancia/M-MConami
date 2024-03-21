@@ -27,6 +27,18 @@ namespace taurus_cm.Areas.Cliente.Controllers
             _context = context;
         }
 
+        public async Task<IActionResult> AppHome()
+        {
+            DatosGeneralesColaborador usuarioLogeado = await _context.DatosGeneralesColaborador
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+            if (usuarioLogeado.Puesto == (int)EnumPuestos.OficialDeCredito)
+            {
+                return RedirectToAction("RutaDeTrabajo", "Cobranza", new { Area = "Credit" });
+            }
+
+            return RedirectToAction("Wellcome");
+        }
+
         [HttpGet]
         public async Task<IActionResult> Wellcome()
         {
@@ -40,7 +52,6 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 _logger.LogError("No existe el usuario logeado en la base de datos!");
                 return NotFound();
             }                
-
 
             if (usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador)
             {

@@ -1765,6 +1765,8 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.CreadoEn).HasColumnType("datetime");
 
+                entity.Property(e => e.DeudaActual).HasColumnType("decimal(12, 2)");
+
                 entity.Property(e => e.FechaAnulacion).HasColumnType("datetime");
 
                 entity.Property(e => e.MontoFavor).HasColumnType("decimal(12, 2)");

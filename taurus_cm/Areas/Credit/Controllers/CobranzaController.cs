@@ -13,7 +13,7 @@ using taurus_data.Models.Vendor;
 
 namespace taurus_cm.Areas.Credit.Controllers
 {
-    [SecurityFilter(actionName: "")]
+    [SecurityFilter]
     [Area("Credit")]
     public class CobranzaController : BaseController
     {
@@ -74,13 +74,13 @@ namespace taurus_cm.Areas.Credit.Controllers
             if (usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador)
             {
                 cartera = await _context.CobrosDelDiaV
-                    .Where(a => a.FechaDeCobro == DateTime.Now.Date && a.Saldo > 0)
+                    .Where(a => a.FechaDeCobro == DateTime.Now.Date && a.Saldo > 0 && a.IdEstadoCobro == 1)
                     .OrderBy(a => a.Cliente).ToListAsync();
             }
             else
             {
                 cartera = await _context.CobrosDelDiaV
-                    .Where(a => a.FechaDeCobro == DateTime.Now.Date && a.Saldo > 0 && a.PromotorUserId == this._userLoggedId)
+                    .Where(a => a.FechaDeCobro == DateTime.Now.Date && a.Saldo > 0 && a.IdEstadoCobro == 1 && a.PromotorUserId == this._userLoggedId)
                     .OrderBy(a => a.Cliente)
                     .ToListAsync();
             }

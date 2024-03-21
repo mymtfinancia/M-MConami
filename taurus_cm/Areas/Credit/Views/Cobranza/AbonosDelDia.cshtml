@@ -23,39 +23,53 @@
                 <table class="table display nowrap" style="width:100%">
                     <thead>
                         <tr>
-                            <th>-</th>
+                            <th>#</th>
                             <th>Código</th>
                             <th>Cliente</th>
                             <th>Monto pagado</th>
                             <th>Hora</th>
+                            <th>-</th>
+                            <th>-</th>
                         </tr>
                     </thead>
                     <tbody>
                         @{
                             int index = 1;
-
                             foreach (var item in Model.OrderBy(a => a.CreadoEn))
                             {
-                                    <tr>
-                                        <td>@index</td>
-                                        <td>
-                                            @{
+                                <tr>
+                                    <td>@index</td>
+                                    <td>
+                                        @{
                                             if (securityModel.PermisoPorRecurso.PuedeEliminar && !item.NotaCredito)
                                             {
-                                                        <a data-id="@item.Id" data-hora="@item.CreadoEn.ToString("hh:mm tt")" data-monto="@item.MontoRecibido.ToString("N")"
-                                                           data-promotor="@item.Promotor" data-name="@(item.CodigoCredito + " / " + item.Cliente)"
-                                                           class="more-info" href="javascript:void(0);">@item.CodigoCredito</a>
+                                                <a data-id="@item.Id" data-hora="@item.CreadoEn.ToString("hh:mm tt")" data-monto="@item.MontoRecibido.ToString("N")"
+                                                   data-promotor="@item.Promotor" data-name="@(item.CodigoCredito + " / " + item.Cliente)"
+                                                   class="more-info" href="javascript:void(0);">@item.CodigoCredito</a>
                                             }
                                             else
                                             {
-                                                        <span>@item.CodigoCredito</span>
+                                                <span>@item.CodigoCredito</span>
                                             }
+                                        }
+                                    </td>
+                                    <td>@(item.Cliente)</td>
+                                    <td>@item.MontoRecibido.ToString("N")</td>
+                                    <td>@item.CreadoEn.ToString("hh:mm tt")</td>
+                                    <td>
+                                        @{
+                                            @if (item.DeudaActual > 0)
+                                            {
+                                                <a style="text-decoration:underline;" class="text-primary" href="~/Credit/Cobranza/AbonarPago?idCartera=@item.IdCartera&idGestion=@item.IdGestion">Nuevo abono</a>
                                             }
-                                        </td>
-                                        <td>@(item.Cliente)</td>
-                                        <td>@item.MontoRecibido.ToString("N")</td>
-                                        <td>@item.CreadoEn.ToString("hh:mm tt")</td>
-                                    </tr>
+                                            else
+                                            {
+                                                <span class="text-success">**Cancelado**</span>
+                                            }
+                                        }                                        
+                                    </td>
+                                    <td><a style="text-decoration:underline;" href="~/Credit/Cobranza/ImprimirRecibo?idPago=@item.Id">Reimprimir</a></td>
+                                </tr>
 
                                 index = index + 1;
                             }
@@ -66,7 +80,9 @@
                             <td></td>
                             <td></td>
                             <td></td>
-                            <td><b>Total: @Model.Sum(a => a.MontoRecibido).ToString("N")</b></td>
+                            <td><b>@Model.Sum(a => a.MontoRecibido).ToString("N")</b></td>
+                            <td></td>
+                            <td></td>
                             <td></td>
                         </tr>
                     </tfoot>
@@ -111,7 +127,7 @@
                 @{
                     if (securityModel.PermisoPorRecurso.PuedeEliminar)
                     {
-                            <button type="button" class="btn btn-danger eliminar-cuota"><i class="fa fa-delete"></i> Eliminar pago</button>
+                        <button type="button" class="btn btn-danger eliminar-cuota"><i class="fa fa-delete"></i> Eliminar pago</button>
                     }
                 }
             </div>
@@ -148,9 +164,8 @@
                 $('.modal-content').attr('data-id', idPago);
                 $('.credit-info').modal("show");
             });
-
             $('.eliminar-cuota').click(function () {
-                
+
                 const idPago = $('.modal-content').attr('data-id');
                 const justificacion = $('.justificacion').val();
 
@@ -159,7 +174,7 @@
                     return;
                 }
 
-                $('.eliminar-cuota').hide();                
+                $('.eliminar-cuota').hide();
                 const xhr = $.ajax({
                     url: "@Url.Action("EliminarPago")",
                     type: "POST",
