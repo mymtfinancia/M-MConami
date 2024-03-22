@@ -305,5 +305,9 @@ namespace taurus_cm.Areas.Credit.Controllers
 
             return concepto;
         }
+        public IActionResult SaneamientoCredito()
+        {
+            return View(); 
+        }
     }
 }

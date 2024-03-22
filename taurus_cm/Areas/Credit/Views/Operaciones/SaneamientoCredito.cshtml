@@ -1,0 +1,121 @@
+﻿@{
+    ViewData["Title"] = "Saneamiento de Crédito";
+}
+
+<div id="app" class="container-fluid flex-grow-1 container-p-y">
+    <div class="card">
+        <div class="card-body p-0">
+            <form>
+                <div class="input-group">
+                    <input ref="inputQuery" type="text" class="form-control" placeholder="Ingrese el nombre o la cédula de un cliente" v-on:keyup="changeQuery" v-model="query">
+                    <div class="input-group-append">
+                        <button type="submit" class="btn btn-primary" v-on:click.prevent="loadClient"><i class="ion ion-ios-search"></i>&nbsp; Buscar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div v-if="!searched || loading || query.trim() == ''" class="mt-3">
+        <div class="card">
+            <div class="card-body  text-center">
+                <div v-if="!searched || query.trim() == ''">
+                    <h2 class="text-info">Crear Saneamiento de </h2>
+                    <i class="ion ion-ios-people" style="font-size: 64px"></i>
+                    <h3 class="m-0 mb-1">Aquí aparecerán los datos de los clientes que coincidan con la búsqueda.</h3>
+                </div>
+
+                <div v-else-if="loading" class="text-center h-100">
+                    <div class="spinner-border text-primary mt-2 mb-2" style="height: 3rem; width: 3rem" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                    <h5 class="text-primary mt-1 mb-1" style="font-size: 1.2rem">Buscando clientes...</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+
+   <!-- <div v-else class="row mt-4">
+
+        <div v-for="item in items" :key="item.id" class="col-md-6 col-xl-4">
+            <div class="card card-condenced mb-4">
+                <div class="card-body media align-items-center">
+                    @*<img src="assets/img/avatars/1-small.png" alt="" class="ui-w-40 rounded-circle">*@
+                    <div class="media-body ml-3" style="font-size:18px;">
+                        <a href="javascript:void(0)" class="d-block text-body font-weight-semibold">
+                            {{item.nombres}} {{item.apellidos}}
+                        </a>
+                        <div class="text-muted small">{{item.cedula}}</div>
+                        <div class="badge badge-outline-info">Créditos activos: {{item.cantidadDeCreditos}}</div>
+                    </div>
+                    <a :href="'@Url.Action("Edit", "Home", new {area="Cliente"})' + `?Id=${item.id}&idSolicitud=0&pageAction=represtamo`"
+                       class="btn btn-success rounded-pill md-btn-flat d-block">
+                        <i class="ion ion-md-cash"></i>&nbsp; Represtar
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div> -->
+</div>
+
+
+@section Scripts {
+    <script type="module">
+        const { createApp, nextTick, ref, onMounted } = Vue;
+
+        createApp({
+            setup() {
+                const searched = ref(false);
+                const loading = ref(false);
+                const query = ref('');
+                const items = ref([]);
+
+                function changeQuery() {
+                    if (query.value.trim() == "") {
+                        searched.value = false;
+                        return;
+                    }
+                }
+
+                function loadClient() {
+                    if (query.value.trim() == "") {
+                        if (inputQuery.value.value.trim() != "")
+                            query.value = inputQuery.value.value.trim();
+                        else {
+                            searched.value = false;
+                            return;
+                        }
+                    }
+
+                    searched.value = true;
+                    loading.value = true;
+
+                    fetch("@Url.Action("BuscarClientes", "Datos", new { area = "Credit" })?query=" + query.value.trim())
+                        .then(response => response.json())
+                        .then(function (json) {
+                            items.value = json;
+                        })
+                        .catch(function (error) {
+                            searched.value = false;
+                            toastr.error("Error al obtener clientes.");
+                        })
+                        .finally(function () {
+                            loading.value = false;
+                        });
+                }
+
+                const inputQuery = ref(null);
+
+                return {
+                    searched,
+                    loading,
+                    query,
+                    items,
+                    changeQuery,
+                    loadClient,
+                    inputQuery,
+                };
+            }
+        }).mount('#app');
+    </script>
+}
