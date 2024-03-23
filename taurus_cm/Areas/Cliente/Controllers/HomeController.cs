@@ -64,8 +64,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 colaboradores = _context.DatosGeneralesColaborador.Where(a => a.Id == usuarioLogeado.Id).ToList();
             }
 
-
-            foreach (var item in colaboradores)
+            foreach (var item in colaboradores.Where(a => a.Estado.Value))
             {
                 var sqlParameters = new[]
                 {

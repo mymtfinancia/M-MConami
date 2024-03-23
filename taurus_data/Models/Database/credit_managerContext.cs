@@ -1362,6 +1362,7 @@ namespace taurus_data.Models.Database
                 entity.ToView("HistAnulacionPago_V");
 
                 entity.Property(e => e.CodigoCredito)
+                    .IsRequired()
                     .HasMaxLength(20)
                     .IsUnicode(false);
 
@@ -1384,7 +1385,8 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.MontoRecibido).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.NombreCliente)
-                    .HasMaxLength(100)
+                    .IsRequired()
+                    .HasMaxLength(201)
                     .IsUnicode(false);
 
                 entity.Property(e => e.NombreUsuario)

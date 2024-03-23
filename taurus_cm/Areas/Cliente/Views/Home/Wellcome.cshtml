@@ -15,139 +15,120 @@
         padding-top: 7px !important;
         padding-bottom: 7px !important;
     }
+
+    .card-body{
+        padding: 1rem !important;
+    }
 </style>
 
 <div class="container-fluid flex-grow-1 container-p-y">
     <div class="container-m-nx container-m-ny theme-bg-white container-p-x py-1 mb-0">
         <div class="row mt-2">
-            <div class="col-sm-12 col-md-12 col-lg-6 col-xl-6">
+            <div class="col-lg-5">
+                <h3 class="text-linkedin">Solicitudes de Crédito</h3>
                 <div class="row">
-                    @{
-                        <div class="col-12 text-center">
-                            <h4 class="text-facebook">Reporte de cuotas</h4>
-                        </div>
-                        <div class="col-12">
-                            <table class="table table-reportes">
-                                <thead>
-                                    <tr>
-                                        <th>Gestor</th>
-                                        <th class="text-center">Meta</th>
-                                        <th class="text-center">Recuperado</th>
-                                        <th class="text-center">%</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach (var item in Model.OrderBy(a => a.Usuario))
-                                    {
-                                        <tr>
-                                            <td>
-                                                <span class="text-facebook">@item.Usuario</span>
-                                            </td>
-                                            <td class="text-center">
-                                                <span class="text-facebook">@item.CobrosRealizar</span>
-                                            </td>
-                                            <td class="text-center">
-                                                <span class="text-facebook">@item.CobrosHechos</span>
-                                            </td>
-                                            <td class="text-center">
-                                                <span class="text-vimeo">@item.PorcentajeCobrado%</span>
-                                            </td>
-                                        </tr>
-                                    }
-                                </tbody>
-                                <tfoot>
-                                    <tr>
-                                        <th>
-                                            Totales
-                                            @{
-                                                if (totalCobrosRealizar > 0)
-                                                {
-                                                    <p class="text-vimeo">Cumplimiento: @(Math.Round(Convert.ToDecimal(totalCobrosHechos) / Convert.ToDecimal(totalCobrosRealizar) * 100, 2))%</p>
-                                                }
-                                            }
-                                        </th>
-                                        <th class="text-center">@Model.Sum(a => a.CobrosRealizar)</th>
-                                        <th class="text-center">@Model.Sum(a => a.CobrosHechos)</th>
-                                        <th></th>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
-                    }
-                </div>
-            </div>
-            @{
-                if (puestoUsuario == 2 || puestoUsuario == 4)
-                {
-                    <div class="col-sm-12 col-md-12 col-lg-6 col-xl-6">
-                        <div class="row">
-                            @{
-                                <div class="col-12 text-center">
-                                    <h4 class="text-facebook">Reporte de recuperaciones</h4>
-                                </div>
-                                <div class="col-12">
-                                    <table class="table table-reportes">
-                                        <thead>
-                                            <tr>
-                                                <th>Gestor</th>
-                                                <th class="text-center">Meta</th>
-                                                <th class="text-center">Recuperado</th>
-                                                <th class="text-center">%</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach (var item in Model.OrderBy(a => a.Usuario))
-                                            {
+                    <div class="col-12">
+                        <div class="d-flex align-items-stretch">
 
-                                                <tr>
-                                                    <td>
-                                                        <span class="text-facebook">@item.Usuario</span>
-                                                    </td>
-                                                    <td class="text-center">
-                                                        <span class="text-facebook">@item.TotalRecuperar.ToString("N")</span>
-                                                    </td>
-                                                    <td class="text-center">
-                                                        <span class="text-facebook">@item.TotalRecuperado?.ToString("N")</span>
-                                                    </td>
-                                                    <td class="text-center">
-                                                        @{
-                                                            if (item.TotalRecuperar > 0)
-                                                            {
-                                                                <span class="text-vimeo">@(Math.Round(item.TotalRecuperado.Value / item.TotalRecuperar * 100, 2))%</span>
-                                                            }
-                                                            else
-                                                            {
-                                                                <span class="text-vimeo">0%</span>
-                                                            }
-                                                        }
-                                                    </td>
-                                                </tr>
-                                            }
-                                        </tbody>
-                                        <tfoot>
-                                            <tr>
-                                                <th>
-                                                    Totales
-                                                </th>
-                                                <th class="text-center">@Model.Sum(a => a.TotalRecuperar).ToString("N")</th>
-                                                <th class="text-center">@Model.Sum(a => a.TotalRecuperado).Value.ToString("N")</th>
-                                                <th></th>
-                                            </tr>
-                                        </tfoot>
-                                    </table>
+                            <div class="card d-flex w-100 mb-4">
+                                <div class="row no-gutters row-bordered h-100">
+                                    <div class="d-flex col-sm-6 col-md-4 col-lg-6 align-items-center">
+                                        <a href="~/Credit/Bandejas/Pendientes" class="card-body media align-items-center text-body">
+                                            <i style="font-size:20px;" class="far fa-edit text-danger"></i>
+                                            <span class="media-body d-block ml-3">
+                                                <span class="text-big"><span class="font-weight-bolder">@Model[0].SolPendientes</span> Pendientes</span><br>
+                                                <small class="text-muted">Pendientes de analizar</small>
+                                            </span>
+                                        </a>
+                                    </div>
+                                    <div class="d-flex col-sm-6 col-md-4 col-lg-6 align-items-center">
+                                        <a href="~/Credit/Bandejas/Aprobados" class="card-body media align-items-center text-body">
+                                            <i style="font-size:20px;"  class="fa fa-check text-info"></i>
+                                            <span class="media-body d-block ml-3">
+                                                <span class="text-big"><span class="font-weight-bolder">@Model[0].SolAprobadas</span> Aprobadas</span><br>
+                                                <small class="text-muted">En espera de desembolso</small>
+                                            </span>
+                                        </a>
+                                    </div>
+                                    <div class="d-flex col-sm-6 col-md-4 col-lg-6 align-items-center">
+                                        <a href="~/Reports/UI/Desembolsos" class="card-body media align-items-center text-body">
+                                            <i style="font-size:20px;" class="fas fa-check-double text-success"></i>
+                                            <span class="media-body d-block ml-3">
+                                                <span class="text-big"><span class="font-weight-bolder">@Model[0].CantidadDesembolsadaHoy</span></span><br>
+                                                <small class="text-muted">Desembolsos de hoy</small>
+                                            </span>
+                                        </a>
+                                    </div>
+                                    <div class="d-flex col-sm-6 col-md-4 col-lg-6">
+                                        <a href="~/Reports/UI/Desembolsos" class="card-body media align-items-center text-body">
+                                            <i style="font-size:20px;" class="far fa-money-bill-alt text-success"></i>
+                                            <span class="media-body d-block ml-3">
+                                                <span class="text-big"><span class="font-weight-bolder">@Model[0].MontoDesembolsadoHoy?.ToString("N")</span></span><br>
+                                                <small class="text-muted">Total desembolsado hoy</small>
+                                            </span>
+                                        </a>
+                                    </div>
                                 </div>
-                            }
+                            </div>
+                            <!-- / Stats + Links -->
+
                         </div>
                     </div>
-                }
-            }
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <h3 class="text-linkedin">Metas</h3>
+                <div class="row">
+                    <div class="col-12 table-responsive">
+                        <table class="table table-reportes" style="min-width:420px;">
+                            <thead>
+                                <tr>
+                                    <th>Gestor</th>
+                                    <th>Meta</th>
+                                    <th>Recuperado</th>
+                                    <th>%</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.OrderBy(a => a.Usuario))
+                                {
+                                    <tr>
+                                        <td>
+                                            <span class="text-facebook">@item.Usuario</span>
+                                        </td>
+                                        <td class="">
+                                            <span class="text-facebook">@item.CobrosRealizar &nbsp;<b>(@item.TotalRecuperar.ToString("N"))</b></span>
+                                        </td>
+                                        <td class="">
+                                            <span class="text-facebook">@item.CobrosHechos &nbsp;<b>(@item.TotalRecuperado?.ToString("N"))</b></span>
+                                        </td>
+                                        <td class="">
+                                            <span class="text-vimeo">@item.PorcentajeCobrado%</span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th>
+                                        Totales
+                                    </th>
+                                    <th>@Model.Sum(a => a.CobrosRealizar) &nbsp;<b>(@Model.Sum(a => a.TotalRecuperar).ToString("N"))</b></th>
+                                    <th>@Model.Sum(a => a.CobrosHechos) &nbsp;<b>(@Model.Sum(a => a.TotalRecuperado).Value.ToString("N"))</b></th>
+                                    <th></th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>            
         </div>
     </div>
 </div>
 
 @section Scripts{
-<script src="~/assets/vendor/libs/chartjs/chartjs.js"></script>
-<script>
-    $(document).ready(function () { });
-</script>
+    <script src="~/assets/vendor/libs/chartjs/chartjs.js"></script>
+    <script>
+        $(document).ready(function () { });
+    </script>
 }

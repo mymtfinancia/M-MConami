@@ -17,6 +17,9 @@ namespace taurus_data.Models.Database
         public int? SolAprobadas { get; set; }
         public int? SolRechazadas { get; set; }
         public int? SolDevueltas { get; set; }
+        [Column("MontoDesembolsadoHoy", TypeName = "decimal(12,2)")]
+        public decimal? MontoDesembolsadoHoy { get; set; }
+        public int? CantidadDesembolsadaHoy { get; set; }
         public int? PorcentajeCobrado { get; set; }
         public string Usuario { get; set; }
     }
