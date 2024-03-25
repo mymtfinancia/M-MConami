@@ -307,7 +307,11 @@ namespace taurus_cm.Areas.Credit.Controllers
         }
         public IActionResult SaneamientoCredito()
         {
+
             return View(); 
+        }
+        public IActionResult SanearCredito(string Id) {
+            return View();
         }
     }
 }

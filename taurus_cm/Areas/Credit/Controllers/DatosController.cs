@@ -44,5 +44,21 @@ namespace taurus_cm.Areas.Credit.Controllers
 
             return Json(cartera);
         }
+        public async Task<IActionResult> BuscarCodigoSaneado(string term)
+        {
+            if (!string.IsNullOrEmpty(term))
+            {
+                var data = await _context.Cartera
+                    .Where(x => x.CodigoCredito.ToUpper().Contains(term.ToUpper()))
+                    .ToListAsync();
+                data = data.Where(x => x.Saldo > 0).ToList();
+
+                return Ok(data);
+            }
+            else
+            {
+                return Ok();
+            }
+        }       
     }
 }
