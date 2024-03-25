@@ -299,5 +299,16 @@ namespace taurus_cm.Areas.Credit.Controllers
             this.ViewBag.IdPuesto = usuarioLogeado.Puesto;
             return PartialView("_ListaRutaTrabajo", model);
         }
+
+        public IActionResult BuscarGestion(int idCredito)
+        {
+            CobrosDelDiaV gestion = _context.CobrosDelDiaV
+                .Where(a => a.FechaDeCobro == DateTime.Now.Date && a.IdCredito == idCredito).FirstOrDefault();
+
+            if (gestion == null)
+                return NotFound();
+
+            return RedirectToAction("AbonarPago", new { idCartera = gestion.IdCartera, idGestion = gestion.Id });
+        }
     }
 }

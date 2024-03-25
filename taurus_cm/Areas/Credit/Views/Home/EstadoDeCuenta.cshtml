@@ -129,7 +129,7 @@
                                         <p class="p-0">@Model.Plazo meses</p>
                                     </div>
                                     <div class="form-group col-lg-3 mb-1">
-                                        <label class="text-muted">Seguro</label>
+                                        <label class="text-muted">Otros gastos</label>
                                         <p class="p-0">@Model.Seguro.ToString("N")</p>
                                     </div>
                                     <div class="form-group col-lg-3 mb-1">
@@ -139,7 +139,7 @@
                                 </div>
                             </div>
                         </div>
-                        <hr />
+                        @* <hr />
                         <div>
                             <h5>Fotos garantías</h5>
                             <gallery v-if="Fotos.Garantias.length > 0" :thumb-width="300" :files="Fotos.Garantias" class="m-0 p-3"></gallery>
@@ -148,7 +148,7 @@
                             <h5>Fotos desembolso</h5>
                             <gallery v-if="Fotos.Desembolso.length > 0" :thumb-width="300" :files="Fotos.Desembolso" class="m-0 p-3"></gallery>
                             <div v-else class="text-muted">Sin Archivos</div>
-                        </div>
+                        </div> *@
                     </div>
                     <div class="tab-pane fade" id="ecuenta">
                         <div class="row">
@@ -163,8 +163,8 @@
                                         <p class="p-0">@Model.SaldoFavor?.ToString("N")</p>
                                     </div>
                                     <div class="form-group col-lg-3 mb-1">
-                                        <label class="text-muted">Mora</label>
-                                        <p class="p-0">@Model.CuotasEnMora cuotas, total: <b>@Model.MontoEnMora?.ToString("N")</b></p>
+                                        <label class="text-muted">Monto en mora</label>
+                                        <p class="p-0">@Model.MontoEnMora?.ToString("N")</b></p>
                                     </div>
                                     <div class="form-group col-lg-3 mb-1">
                                         <label class="text-muted">Porcentaje pagado</label>
@@ -189,7 +189,7 @@
                                                 <th>Fecha de pago</th>
                                                 <th>Principal</th>
                                                 <th>Interés</th>
-                                                <th>Seguro</th>
+                                                <th>Otros gastos</th>
                                                 <th>Cuota</th>
                                                 <th>Saldo inicial</th>
                                                 <th>Saldo final</th>
@@ -251,7 +251,7 @@
                             {
                                 <div class="row mb-3">
                                     <div class="col d-flex align-items-center">
-                                        <h4 class="text-info m-0">Pagos</h4>
+                                        <h4 class="text-info m-0">Historial de pagos</h4>
                                     </div>
                                 </div>
 
@@ -261,6 +261,7 @@
                                             <th>#</th>
                                             <th>Monto pagado</th>
                                             <th>Fecha</th>
+                                            <th>Hora</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -272,6 +273,7 @@
                                                     <td>@index</td>
                                                     <td>@it.MontoRecibido.ToString("N")</td>
                                                     <td>@it.CreadoEn.ToString("dd/MM/yyyy")</td>
+                                                    <td>@it.CreadoEn.ToString("hh:mm tt")</td>
                                                 </tr>
 
                                                 index++;
@@ -281,7 +283,8 @@
                                     <tfoot>
                                         <tr>
                                             <td></td>
-                                            <td><b>C$ @pagos.Sum(a => a.MontoRecibido).ToString("N")</b></td>
+                                            <td><b>@pagos.Sum(a => a.MontoRecibido).ToString("N")</b></td>
+                                            <td></td>
                                             <td></td>
                                         </tr>
                                     </tfoot>

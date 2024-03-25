@@ -16,10 +16,9 @@ namespace taurus_cm.Controllers
         public ReportsController(IReportServiceConfiguration reportServiceConfiguration, IHttpContextAccessor accessor, IConfiguration configuration) : base(reportServiceConfiguration)
         {
             // Configurar el formato de fecha
-            CultureInfo culture = new("es-ES"); // Utilizar la cultura española para el formato de fecha
-            culture.DateTimeFormat.ShortDatePattern = "dd/MM/yyyy";
-            Thread.CurrentThread.CurrentCulture = culture;
-
+            //CultureInfo culture = new("es-ES"); // Utilizar la cultura española para el formato de fecha
+            //culture.DateTimeFormat.ShortDatePattern = "dd/MM/yyyy";
+            //Thread.CurrentThread.CurrentCulture = culture;
             if (accessor.HttpContext != null)
             {
                 accessor.HttpContext.Request.Headers.Add("ConnString", configuration.GetConnectionString("DefaultConnection"));
