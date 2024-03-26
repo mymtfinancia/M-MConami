@@ -52,6 +52,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                     .Where(x => x.CodigoCredito.ToUpper().Contains(term.ToUpper()))
                     .ToListAsync();
                 data = data.Where(x => x.Saldo > 0).ToList();
+                data = data.Where(x=> x.IdEstado != 5).ToList();
 
                 return Ok(data);
             }

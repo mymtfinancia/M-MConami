@@ -89,6 +89,7 @@
                 ajax: {
                     url: "@Url.Action("BuscarCodigoSaneado", "Datos", new { area = "Credit" })",
                     contentType: "application/json; charset=utf-8",
+                    dataType: 'json',
                     data: function (params) {
                         var query = {
                             term: params.term,
@@ -96,14 +97,19 @@
                         return query;
                     },
                     processResults: function (data) {
-                        return {
-                            results: data.map(function (item) {
-                                return {
-                                    id: item.codigoCredito,
-                                    text: item.codigoCredito
-                                };
-                            })
-                        };
+                        if (Array.isArray(data) && data.length > 0) {
+                            return {
+                                results: data.map(function (item) {
+                                    return {
+                                        id: item.idCredito,
+                                        text: item.codigoCredito
+                                    };
+                                })
+                            };
+                        } else {
+                            // Handle empty data (e.g., return an empty array or a message)
+                            return { results: [] };
+                        }
                     },
                     pagination: {
                         more: true
@@ -129,41 +135,43 @@
                             var clientList = $('#clientList');
                             clientList.empty();
                             $.each(data, function (index, item) {
+                                var badge = obtenerColor(item.estado);
                                 var clientCard = `
-                                                <div class="col-md-8 col-xl-6 mb-4">
-                                                  <div class="card shadow-sm">
-                                                    <div class="card-header d-flex justify-content-between align-items-center">
-                                                      <h5 class="card-title mb-0">${item.nombres} ${item.apellidos}</h5>
-                                                      <div class="text-muted small">Cédula: ${item.cedula}</div>
-                                                    </div>
-                                                    <div class="card-body">
-                                                      <div class="row">
-                                                        <div class="col-md-6">
-                                                                          <strong>Monto desembolsado:</strong> ${new Intl.NumberFormat('es-NI', { style: 'currency', currency: 'NIO' }).format(item.montoDesembolsado)}
-                                                        </div>
-                                                        <div class="col-md-6 text-end">
-                                                          <ul class="list-group list-group-flush mt-md-0 mt-2">
-                                                                            <li class="list-group-item">Estado:<div class="badge badge-outline-{{ obtenerColor(item.estado) }}">${item.estado} </div> </li>
-                                                            <li class="list-group-item">Saldo: ${new Intl.NumberFormat('es-NI', { style: 'currency', currency: 'NIO' }).format(item.saldo)}</li>
-                                                          </ul>
-                                                        </div>
-                                                      </div>
-                                                      <div class="row mt-1">
-                                                        <div class="col-md-6">
-                                                          <ul class="list-group list-group-flush">
-                                                                    <li class="group-item" style="list-style-type:none;">Días Mora: ${item.diasMora}</li>
-                                                            <li class="group-item" style="list-style-type:none;">Monto en Mora: ${new Intl.NumberFormat('es-NI', { style: 'currency', currency: 'NIO' }).format(item.montoEnMora)}</li>
-                                                          </ul>
-                                                        </div>
-                                                        <div class="col-md-6 text-end">
-                                                          <li class="list-group-item">Fecha último pago: ${new Date(item.fechaDelUltimoPago).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' })}</li>
-                                                        </div>
-                                                      </div>
-                                                      <a href="@Url.Action("SanearCredito", "Operaciones", new { area = "Credit" })?Id=${item.codigoCredito}" class="btn btn-success mt-3 float-end">Sanear</a>
-                                                    </div>
-                                                  </div>
-                                                </div>
-                                                `;
+                                                                                <div class="col-md-8 col-xl-6 mb-4">
+                                                                                    <div class="card shadow-sm">
+                                                                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                                                                        <h5 class="card-title mb-0">${item.nombres} ${item.apellidos}</h5>
+                                                                                        <div class="text-muted small">Cédula: ${item.cedula}</div>
+                                                                                    </div>
+                                                                                    <div class="card-body">
+                                                                                        <div class="row">
+                                                                                        <div class="col-md-6">
+                                                                                                            <strong>Monto desembolsado:</strong> ${new Intl.NumberFormat('es-NI', { style: 'currency', currency: 'NIO' }).format(item.montoDesembolsado)}
+                                                                                        </div>
+                                                                                        <div class="col-md-6 text-end">
+                                                                                            <ul class="list-group list-group-flush mt-md-0 mt-2">
+                                                                                                            <li class="list-group-item">Estado: <div class="badge badge-outline-${badge}">${item.estado} </div> </li>
+                                                                                            <li class="list-group-item">Saldo: ${new Intl.NumberFormat('es-NI', { style: 'currency', currency: 'NIO' }).format(item.saldo)}</li>
+                                                                                            </ul>
+                                                                                        </div>
+                                                                                        </div>
+                                                                                        <div class="row mt-1">
+                                                                                        <div class="col-md-6">
+                                                                                            <ul class="list-group list-group-flush">
+                                                                                                    <li class="group-item" style="list-style-type:none;">Días Mora: ${item.diasMora}</li>
+                                                                                            <li class="group-item" style="list-style-type:none;">Monto en Mora: ${new Intl.NumberFormat('es-NI', { style: 'currency', currency: 'NIO' }).format(item.montoEnMora)}</li>
+                                                                                            </ul>
+                                                                                        </div>
+                                                                                        <div class="col-md-6 text-end">
+                                                                                            <li class="list-group-item">Fecha último pago: ${new Date(item.fechaDelUltimoPago).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' })}</li>
+                                                                                        </div>
+                                                                                        </div>
+                                                                                        <input type="hidden" value="${item.codigoCredito}" id="idCredito"/>
+                                                                                                <button class="btn btn-success mt-3 float-end btn-sanear" id="btn-sanear">Sanear</button>
+                                                                                    </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                                `;
                                 clientList.append(clientCard);
                             });
                             $('#searchResults').hide();
@@ -179,19 +187,64 @@
                     });
                 }
             });
-            //TODO HACER QUE EL COLOR CAMBIE DEPENDIENDO EL ESTADO Y MOSTRAR LOS DATOS AL SELECCIONAR EL SELECT2
+
+            $(document).on("click", ".btn-sanear", function () {
+                var idCredito = $("#idCredito").val();
+                Swal.fire({
+                    title: "¿Estás seguro?",
+                    text: "¿Está seguro que desea sanear el crédito?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#f8bb86",
+                    cancelButtonColor: "#d33",
+                    confirmButtonText: "Si, sanear!"
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        const jqxhr = $.ajax({
+                            url: '@Url.Action("SanearCredito", "Operaciones", new { area = "Credit" })',
+                            method: 'POST',
+                            data: { idCredito: idCredito }
+                        });
+                        jqxhr.done(function (data) {
+                            if (data.success) {
+                                Swal.fire({
+                                    title: "Saneado!",
+                                    text: "El crédito ha sido saneado satisfactoriamente.",
+                                    icon: "success"
+                                }).then(() => {
+                                    location.reload();
+                                } );
+                            } else {
+                                Swal.fire({
+                                    title: "Error!",
+                                    text: "Ha ocurrido un error procesando la solicitud.",
+                                    icon: "error"
+                                });
+                            }
+                        });
+                        jqxhr.fail(function () {
+                            Swal.fire({
+                                title: "Error!",
+                                text: "Ha ocurrido un error procesando la solicitud.",
+                                icon: "error"
+                            });
+                        });
+
+                    }
+                });
+            });
             function obtenerColor(estado) {
                 switch (estado) {
                     case "Al Dia":
                         return "success";
                     case "Cancelado":
-                        return "danger";
+                        return "secondary";
                     case "En Mora":
                         return "warning";
                     case "Vencido":
-                        return "secondary";
+                        return "warning";
                     case "Saneado":
-                        return "primary";
+                        return "danger";
                     default:
                         return "light";
                 }
