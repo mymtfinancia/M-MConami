@@ -87,7 +87,12 @@
             $('#fecha-inicio, #fecha-final').datepicker({
                 format: 'dd/mm/yyyy',
                 autoclose: true
-            });           
+            });
+            fecha_inicio = $("#fecha-inicio").val().ToServerStringDate();
+            fecha_final = $("#fecha-final").val().ToServerStringDate();
+            if (validarFechas(fecha_inicio, fecha_final)) {
+                cargar_datos(fecha_inicio, fecha_final);
+            }
         });
         $("#fecha-inicio, #fecha-final").on("change", function () {
             fecha_inicio = $("#fecha-inicio").val().ToServerStringDate();

@@ -1,10 +1,12 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Data.SqlClient;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Utils;
 using taurus_data.Interfaces;
 using taurus_data.Models.Credito;
 using taurus_data.Models.Database;
+using Microsoft.Data.SqlClient;
 
 namespace taurus_cm.Areas.Credit.Controllers
 {
@@ -50,7 +52,7 @@ namespace taurus_cm.Areas.Credit.Controllers
         {
             try
             {
-                SolicitudCredito credito = _context.SolicitudCredito.Where(a => a.Id == idSolicitud).FirstOrDefault();                
+                SolicitudCredito credito = _context.SolicitudCredito.Where(a => a.Id == idSolicitud).FirstOrDefault();
 
                 if (credito == null)
                 {
@@ -221,7 +223,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             {
                 _logger.LogError(ex, "Error al cambiar de cartera");
                 return Json(new { success = false, message = ex.Message });
-            }            
+            }
         }
 
         public async Task<IActionResult> DevolverDesembolso(int idCredito)
@@ -304,6 +306,32 @@ namespace taurus_cm.Areas.Credit.Controllers
             }
 
             return concepto;
+        }
+        public IActionResult SaneamientoCredito()
+        {
+
+            return View();
+        }
+        public IActionResult SanearCredito(string idCredito)
+        {
+            bool success = false;
+            try
+            {
+                var credito = _context.Cartera
+                              .Where(c => c.CodigoCredito == idCredito)
+                              .Select(c => c.IdCredito)
+                              .FirstOrDefault();
+                if (credito != null)
+                {
+                    _context.Database.ExecuteSqlRaw("EXEC Credito.SanearCredito @IdCredito", new Microsoft.Data.SqlClient.SqlParameter("@IdCredito", credito));
+                    success = true;
+                }
+            }
+            catch (Exception)
+            {
+                return StatusCode(500);
+            }
+            return Json(new { success = success });
         }
     }
 }

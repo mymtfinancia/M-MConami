@@ -1,0 +1,255 @@
+﻿@{
+    ViewData["Title"] = "Saneamiento de Crédito";
+}
+<div id="app" class="container-fluid flex-grow-1 container-p-y">
+    <div class="card">
+        <div class="card-body p-0">
+            <form id="searchForm">
+                <div class="input-group">
+                    <select name="ajaxSelect2" class="form-control" id="ajaxSelect2">
+                    </select>
+                    <div class="input-group-append">
+                        <button type="submit" class="btn btn-primary"><i class="ion ion-ios-search"></i>&nbsp; Buscar</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="searchResults" class="mt-3">
+        <div class="card">
+            <div class="card-body text-center">
+                <h2 class="text-info">Crear Saneamiento de </h2>
+                <i class="ion ion-ios-people" style="font-size: 64px"></i>
+                <h3 class="m-0 mb-1">Aquí aparecerán los datos de los clientes que coincidan con la búsqueda.</h3>
+                <div id="loading" class="text-center h-100" style="display: none;">
+                    <div class="spinner-border text-primary mt-2 mb-2" style="height: 3rem; width: 3rem" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                    <h5 class="text-primary mt-1 mb-1" style="font-size: 1.2rem">Buscando clientes...</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="clientList" class="row mt-4" style="display: none;">
+        <div class="col-md-6 col-xl-4">
+            <div class="card card-condenced mb-4">
+                <div class="card-body media align-items-center">
+                    <div class="media-body media align-items-center">
+                        <div class="media-body ml-3" style="font-size:18px;">
+                            <a href="javascript:void(0)" class="d-block text-body font-weight-semibold">
+                                Eduardo Urbina
+                            </a>
+                            <div class="text-muted small">' + item.cedula + '</div>' +
+                            <div class="badge badge-outline-info">Monto desembolsado: </div>
+                            <div class="badge badge-outline-info">Monto desembolsado: </div>
+                            <div class="badge badge-outline-info">Monto desembolsado: </div>
+                            <div class="badge badge-outline-info">Monto desembolsado: </div>
+                            <div class="badge badge-outline-info">Monto desembolsado: </div>
+                            <div class="badge badge-outline-info">Monto desembolsado: </div>
+                        </div>
+                        <a href="" class="btn btn-success rounded-pill md-btn-flat d-block"><i class="ion ion-md-cash"></i>&nbsp; Sanear</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="clientList2" class="row mt-4" style="display: none;">
+    <div class="col-md-6 col-xl-4">
+        <div class="card card-condenced mb-4">
+            <div class="card-body media align-items-center">
+                <div class="media-body media align-items-center">
+                    <div class="media-body ml-3" style="font-size:18px;">
+                        <a href="javascript:void(0)" class="d-block text-body font-weight-semibold">
+                            Eduardo Urbina
+                        </a>
+                        <div class="text-muted small">' + item.cedula + '</div>' +
+                        <div class="badge badge-outline-info">Monto desembolsado: </div>
+                        <div class="badge badge-outline-info">Monto desembolsado: </div>
+                        <div class="badge badge-outline-info">Monto desembolsado: </div>
+                        <div class="badge badge-outline-info">Monto desembolsado: </div>
+                        <div class="badge badge-outline-info">Monto desembolsado: </div>
+                        <div class="badge badge-outline-info">Monto desembolsado: </div>
+                    </div>
+                    <a href="" class="btn btn-success rounded-pill md-btn-flat d-block"><i class="ion ion-md-cash"></i>&nbsp; Sanear</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $("#ajaxSelect2").select2({
+                placeholder: "Buscar por código de crédito",
+                allowClear: true,
+                ajax: {
+                    url: "@Url.Action("BuscarCodigoSaneado", "Datos", new { area = "Credit" })",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: 'json',
+                    data: function (params) {
+                        var query = {
+                            term: params.term,
+                        };
+                        return query;
+                    },
+                    processResults: function (data) {
+                        if (Array.isArray(data) && data.length > 0) {
+                            return {
+                                results: data.map(function (item) {
+                                    return {
+                                        id: item.idCredito,
+                                        text: item.codigoCredito
+                                    };
+                                })
+                            };
+                        } else {
+                            // Handle empty data (e.g., return an empty array or a message)
+                            return { results: [] };
+                        }
+                    },
+                    pagination: {
+                        more: true
+                    }
+                }
+            });
+            $('#searchForm').submit(function (event) {
+                event.preventDefault();
+                var term = $('#ajaxSelect2').val().trim();
+                if (term == '') {
+                    $('#searchResults').html('<div class="card"><div class="card-body text-center"><h2 class="text-info">Crear Saneamiento de crédito </h2><i class="ion ion-ios-people" style="font-size: 64px"></i><h3 class="m-0 mb-1">Aquí aparecerán los datos de los clientes que coincidan con la búsqueda.</h3></div></div>');
+                    $('#searchResults').show();
+                    $('#clientList').hide();
+                } else {
+                    $('#searchResults').show();
+                    $('#loading').show();
+                    $.ajax({
+                        url: '@Url.Action("BuscarCodigoSaneado", "Datos", new { area = "Credit" })',
+                        method: 'GET',
+                        data: { term: term },
+                        success: function (data) {
+                            var items = JSON.stringify(data);
+                            var clientList = $('#clientList');
+                            clientList.empty();
+                            $.each(data, function (index, item) {
+                                var badge = obtenerColor(item.estado);
+                                var clientCard = `
+                                                                                <div class="col-md-8 col-xl-6 mb-4">
+                                                                                    <div class="card shadow-sm">
+                                                                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                                                                        <h5 class="card-title mb-0">${item.nombres} ${item.apellidos}</h5>
+                                                                                        <div class="text-muted small">Cédula: ${item.cedula}</div>
+                                                                                    </div>
+                                                                                    <div class="card-body">
+                                                                                        <div class="row">
+                                                                                        <div class="col-md-6">
+                                                                                                            <strong>Monto desembolsado:</strong> ${new Intl.NumberFormat('es-NI', { style: 'currency', currency: 'NIO' }).format(item.montoDesembolsado)}
+                                                                                        </div>
+                                                                                        <div class="col-md-6 text-end">
+                                                                                            <ul class="list-group list-group-flush mt-md-0 mt-2">
+                                                                                                            <li class="list-group-item">Estado: <div class="badge badge-outline-${badge}">${item.estado} </div> </li>
+                                                                                            <li class="list-group-item">Saldo: ${new Intl.NumberFormat('es-NI', { style: 'currency', currency: 'NIO' }).format(item.saldo)}</li>
+                                                                                            </ul>
+                                                                                        </div>
+                                                                                        </div>
+                                                                                        <div class="row mt-1">
+                                                                                        <div class="col-md-6">
+                                                                                            <ul class="list-group list-group-flush">
+                                                                                                    <li class="group-item" style="list-style-type:none;">Días Mora: ${item.diasMora}</li>
+                                                                                            <li class="group-item" style="list-style-type:none;">Monto en Mora: ${new Intl.NumberFormat('es-NI', { style: 'currency', currency: 'NIO' }).format(item.montoEnMora)}</li>
+                                                                                            </ul>
+                                                                                        </div>
+                                                                                        <div class="col-md-6 text-end">
+                                                                                            <li class="list-group-item">Fecha último pago: ${new Date(item.fechaDelUltimoPago).toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' })}</li>
+                                                                                        </div>
+                                                                                        </div>
+                                                                                        <input type="hidden" value="${item.codigoCredito}" id="idCredito"/>
+                                                                                                <button class="btn btn-success mt-3 float-end btn-sanear" id="btn-sanear">Sanear</button>
+                                                                                    </div>
+                                                                                    </div>
+                                                                                </div>
+                                                                                `;
+                                clientList.append(clientCard);
+                            });
+                            $('#searchResults').hide();
+                            $('#clientList').show();
+                        },
+                        error: function () {
+                            toastr.error("Error al obtener clientes.");
+                            $('#loading').hide();
+                        },
+                        complete: function () {
+                            $('#loading').hide();
+                        }
+                    });
+                }
+            });
+
+            $(document).on("click", ".btn-sanear", function () {
+                var idCredito = $("#idCredito").val();
+                Swal.fire({
+                    title: "¿Estás seguro?",
+                    text: "¿Está seguro que desea sanear el crédito?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#f8bb86",
+                    cancelButtonColor: "#d33",
+                    confirmButtonText: "Si, sanear!"
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        const jqxhr = $.ajax({
+                            url: '@Url.Action("SanearCredito", "Operaciones", new { area = "Credit" })',
+                            method: 'POST',
+                            data: { idCredito: idCredito }
+                        });
+                        jqxhr.done(function (data) {
+                            if (data.success) {
+                                Swal.fire({
+                                    title: "Saneado!",
+                                    text: "El crédito ha sido saneado satisfactoriamente.",
+                                    icon: "success"
+                                }).then(() => {
+                                    location.reload();
+                                } );
+                            } else {
+                                Swal.fire({
+                                    title: "Error!",
+                                    text: "Ha ocurrido un error procesando la solicitud.",
+                                    icon: "error"
+                                });
+                            }
+                        });
+                        jqxhr.fail(function () {
+                            Swal.fire({
+                                title: "Error!",
+                                text: "Ha ocurrido un error procesando la solicitud.",
+                                icon: "error"
+                            });
+                        });
+
+                    }
+                });
+            });
+            function obtenerColor(estado) {
+                switch (estado) {
+                    case "Al Dia":
+                        return "success";
+                    case "Cancelado":
+                        return "secondary";
+                    case "En Mora":
+                        return "warning";
+                    case "Vencido":
+                        return "warning";
+                    case "Saneado":
+                        return "danger";
+                    default:
+                        return "light";
+                }
+            }
+
+        });
+    </script>
+}
