@@ -1,4 +1,4 @@
-﻿@model List<DatosGeneralesColaborador>
+﻿@model List<DatosGeneralesColaboradorV>
 
 @{
     ViewData["Title"] = "Cambio de cartera";
@@ -7,43 +7,48 @@
 <div class="container-fluid flex-grow-1 container-p-y">
 
     <div class="card">
-        <h4 class="card-header text-info">
-            Cambio de cartera
-        </h4>
         <div class="card-body">
             <form autocomplete="off">
                 <div class="form-row">
                     <div class="form-group col-md-4">
-                        <label class="form-label">Cartera actual</label>
+                        <h5>Cartera actual</h5>
                         <select class="form-control viejo-promotor">
                             <option value="">** Seleccione al oficial de crédito **</option>
                             @{
                                 foreach (var item in Model)
                                 {
-                                    <option value="@item.Id">@(item.Nombres + " " + item.Apellidos)</option>
+                                    <option data-sucursal="@item.NombreSucursal" value="@item.Id">@(item.Nombres + " " + item.Apellidos)</option>
                                 }
                             }
                         </select>
+                        <b class="text-success suc-viejo text-big"></b>
                     </div>
-                    <div class="form-group col-md-2">
-                        <div class="text-center">
-                            <i style="font-size:30px; margin-top:20px;" class="fas fa-arrow-right text-success"></i>
+                    <div class="form-group col-md-4">
+                        <div class="mt-2 text-center text-message">
+                            <h4 style="margin-bottom:4px;" class="text-info"><i>Seleccione la cartera actual y la cartera destino</i></h4>
+                            <i style="font-size:30px;" class="fas fa-arrows-alt-h text-success"></i>
                         </div>
                     </div>
                     <div class="form-group col-md-4">
-                        <label class="form-label">Cartera destino</label>
+                        <h5>Cartera destino</h5>
                         <select class="form-control nuevo-promotor">
                             <option value="">** Nuevo oficial de crédito **</option>
                             @{
                                 foreach (var item in Model)
                                 {
-                                    <option value="@item.Id">@(item.Nombres + " " + item.Apellidos)</option>
+                                    <option data-sucursal="@item.NombreSucursal" value="@item.Id">@(item.Nombres + " " + item.Apellidos)</option>
                                 }
                             }
                         </select>
+                        <b class="text-success suc-nuevo text-big"></b>
                     </div>
-                    <div class="form-group col-md-2 text-center">
-                        <a style="margin-top:20px;" class="btn btn-success btn-confirmar" href="javascript:void(0);">Confirmar</a>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col-12">
+                        <hr />
+                        <div class="mt-2 text-center">
+                            <a class="btn btn-success btn-confirmar" href="javascript:void(0);">Confirmar traslado</a>
+                        </div>
                     </div>
                 </div>
             </form>
@@ -52,36 +57,48 @@
 
 </div>
 
-
 @section Scripts{
 
     <script>
-    
-        $(document).ready(function(){
 
-            $('.btn-confirmar').click(function(){
+        $(document).ready(function () {
 
+            $('.btn-confirmar').click(function () {
+
+                const sucViejo = $('.viejo-promotor :selected').attr('data-sucursal');
+                const sucNuevo = $('.nuevo-promotor :selected').attr('data-sucursal');
                 const idViejoPromotor = $('.viejo-promotor').val();
                 const idNuevoPromotor = $('.nuevo-promotor').val();
 
-                if(idViejoPromotor == idNuevoPromotor){
+                if (idViejoPromotor == 0 || idNuevoPromotor == 0) {
+                    toastr.warning("Seleccione un oficial de credito en ambos lados!");
+                    return;
+                }
+                if (idViejoPromotor == idNuevoPromotor) {
                     toastr.warning("Los oficiales de crédito seleccionados no pueden ser los mismos!");
                     return;
+                }
+                //Valiadar que las sucursales sean las mismas para los dos oficiales de credito seleccionados.
+                if ((sucViejo != undefined && sucViejo.length > 0) && (sucNuevo != undefined && sucNuevo.length > 0)) {
+                    if (sucViejo != sucNuevo) {
+                        toastr.warning("No se puede hacer traslado entre diferentes sucursales!");
+                        return;
+                    }
                 }
 
                 $('.btn-confirmar').hide();
 
                 const xhr = $.ajax({
-                url: "@Url.Action("CrearCambioCartera")",
-                type: "POST",
-                data: {
-                    "idViejoPromotor": idViejoPromotor,
-                    "idNuevoPromotor": idNuevoPromotor
-                }
+                    url: "@Url.Action("CrearCambioCartera")",
+                    type: "POST",
+                    data: {
+                        "idViejoPromotor": idViejoPromotor,
+                        "idNuevoPromotor": idNuevoPromotor
+                    }
                 });
                 xhr.done(function (response) {
-                    if(response.success)
-                        toastr.success("Cartera cambiada correctamente");
+                    if (response.success)
+                        toastr.success("Traslado de cartera ejecutado correctamente");
                     else
                         toastr.error("Se produjo un error al procesar los datos");
                 });
@@ -94,8 +111,16 @@
 
             });
 
+            $('.viejo-promotor, .nuevo-promotor').change(function () {
+
+                const sucViejo = $('.viejo-promotor :selected').attr('data-sucursal');
+                const sucNuevo = $('.nuevo-promotor :selected').attr('data-sucursal');
+
+                $('.suc-nuevo').text(sucNuevo);
+                $('.suc-viejo').text(sucViejo);
+            });
         });
-    
+
     </script>
 
 }

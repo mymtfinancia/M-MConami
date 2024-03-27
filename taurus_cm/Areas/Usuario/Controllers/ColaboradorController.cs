@@ -135,6 +135,13 @@ namespace taurus_cm.Areas.Usuario.Controllers
                     Estado = entry.Estado == 1
                 }))
                 {
+                    if (entry.Estado == 0)
+                    {
+                        //Cerrar la sesion del usuario que se esta inactivando.
+                        var userIdentity = await _userManager.FindByNameAsync(entry.Correo);
+                        await _userManager.UpdateSecurityStampAsync(userIdentity);
+                    }
+
                     return Json(new { Success = true });
                 }
                 else

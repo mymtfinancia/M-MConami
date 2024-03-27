@@ -129,8 +129,8 @@ namespace taurus_cm.Areas.Credit.Controllers
 
         public IActionResult CambioCartera()
         {
-            List<DatosGeneralesColaborador> colaboradores = _context
-                .DatosGeneralesColaborador
+            List<DatosGeneralesColaboradorV> colaboradores = _context
+                .DatosGeneralesColaboradorV
                 .Where(a => a.Puesto == 1)
                 .OrderBy(a => a.Nombres)
                 .ToList();
