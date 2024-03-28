@@ -41,6 +41,7 @@ namespace taurus_data.Models.Database
             modelBuilder.Entity<InformeDelMesResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<ObtenerDatosParaAbonoPagoResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<ObtenerEstadisticasResult>().HasNoKey().ToView(null);
+            modelBuilder.Entity<ObtenerUsuariosResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<RecuperacionPorEstadoResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<ReporteMoraResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<SP_CalcularCuotaResult>().HasNoKey().ToView(null);
@@ -309,6 +310,32 @@ namespace taurus_data.Models.Database
                 parameterreturnValue,
             };
             var _ = await _context.SqlQueryAsync<ObtenerEstadisticasResult>("EXEC @returnValue = [Core].[ObtenerEstadisticas] @UserId", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
+        public virtual async Task<List<ObtenerUsuariosResult>> ObtenerUsuariosAsync(Guid? UserId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "UserId",
+                    Value = UserId ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.UniqueIdentifier,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.SqlQueryAsync<ObtenerUsuariosResult>("EXEC @returnValue = [Core].[ObtenerUsuarios] @UserId", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 

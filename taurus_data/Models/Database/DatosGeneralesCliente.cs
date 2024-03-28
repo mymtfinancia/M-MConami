@@ -46,6 +46,7 @@ namespace taurus_data.Models.Database
         public int? NumeroDependientes { get; set; }
         public int? IdAnterior { get; set; }
         public string DireccionNegocio { get; set; }
+        public int? IdPromotorOriginal { get; set; }
 
         public virtual ICollection<DatosConyugue> DatosConyugue { get; set; }
         public virtual ICollection<SolicitudCredito> SolicitudCredito { get; set; }

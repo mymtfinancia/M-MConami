@@ -43,6 +43,8 @@ namespace taurus_data.Models.Database
         public decimal? PorcentajePagado { get; set; }
         public int IdPromotor { get; set; }
         public string Promotor { get; set; }
+        public int? IdPromotorOriginal { get; set; }
+        public string PromotorOriginal { get; set; }
         public DateTime? FechaSolicitud { get; set; }
         public DateTime? FechaDesembolso { get; set; }
         public int IdEstado { get; set; }

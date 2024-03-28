@@ -2234,6 +2234,10 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(511)
                     .IsUnicode(false);
 
+                entity.Property(e => e.PromotorOriginal)
+                    .HasMaxLength(511)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.SaldoActual).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.SaldoPorCliente).HasColumnType("decimal(38, 2)");

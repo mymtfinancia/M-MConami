@@ -16,7 +16,7 @@ namespace taurus_data.Models.Cliente
             Departamentos = new List<Departamentos>();
             Profesiones = new List<Profesiones>();
             TipoNegocio = new List<TipoNegocio>();
-            Colaboradores = new List<DatosGeneralesColaboradorV>();
+            Colaboradores = new List<ObtenerUsuariosResult>();
         }
 
         public DatosGeneralesCliente DatosGeneralesCliente { get; set; }
@@ -32,7 +32,7 @@ namespace taurus_data.Models.Cliente
         public List<Profesiones> Profesiones { get; set; }
         public List<TipoNegocio> TipoNegocio { get; set; }
         public List<Pais> Paises { get; set; } = new List<Pais>();
-        public List<DatosGeneralesColaboradorV> Colaboradores { get; set; }
+        public List<ObtenerUsuariosResult> Colaboradores { get; set; }
         public List<ProductoGarantia> Productos { get; set; } = new List<ProductoGarantia>();
         public List<MarcaGarantia> MarcaGarantia { get; set; } = new List<MarcaGarantia>();
         public int? IdSucursal { get; set; }

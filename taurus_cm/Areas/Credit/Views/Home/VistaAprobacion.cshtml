@@ -5,6 +5,7 @@
     List<FileData> files = this.ViewBag.Files;
     InformacionClienteV cliente = this.ViewBag.Cliente;
     List<Garantias> garantias = this.ViewBag.Garantias;
+    List<ObtenerUsuariosResult> colaboradores = this.ViewBag.Colaboradores;
 }
 
 <style>
@@ -30,14 +31,28 @@
                         <div class="card mb-4">
                             <div class="card-body">
                                 <div class="text-center">
-                                    <h4><b class="text-info">@(Model.Nombres + " " + @Model.Apellidos)</b></h4>
+                                    <h4>Cliente: <b class="text-success">@(Model.Nombres + " " + @Model.Apellidos)</b></h4>
                                 </div>
                                 <div class="mt-2" style="font-size:15px; min-height:460px;">
                                     <table class="table borderless">
                                         <tbody>
                                             <tr>
+                                                <td class="text-muted">Oficial de crédito:</td>
+                                                <td>
+                                                    <select class="form-control oficiales-credito required-field">
+                                                        <option value="0">--</option>
+                                                        @{
+                                                            foreach (var item in colaboradores)
+                                                            {
+                                                                <option value="@item.Id" @(Model.IdPromotor == item.Id ? "selected" : "")>@(item.Nombre + " " + item.Apellido)</option>
+                                                            }
+                                                        }
+                                                    </select>
+                                                </td>
+                                            </tr>
+                                            <tr>
                                                 <td class="text-muted">Promotor:</td>
-                                                <td>@cliente.Promotor</td>
+                                                <td>@Model.PromotorOriginal</td>
                                             </tr>
                                             <tr>
                                                 <td class="text-muted">Cédula:</td>
@@ -100,8 +115,8 @@
                         <div class="card mb-4">
                             <div class="card-body">
                                 <div class="text-center">
-                                    <h4 class="text-info">
-                                        Código de solicitud: @Model.CodCredito
+                                    <h4>
+                                        Código solicitud: <span class="text-success">@Model.CodCredito</span>
                                     </h4>
                                 </div>
                                 <div style="font-size:15px; min-height:460px;">
@@ -112,7 +127,7 @@
                                         </div>
                                         <div class="form-group col-lg-6">
                                             <label class="text-muted">Tipo de crédito</label>
-                                            <p>@Model.TipoCredito</p>
+                                            <p class="text-info">@Model.TipoCredito</p>
                                         </div>
                                         <div class="form-group col-lg-6">
                                             <label class="text-muted">Monto solicitado</label>
@@ -171,7 +186,6 @@
                                             <a class="btn btn-info btn-guardar" href="javascript:void(0)"><i class="fa fa-save"></i> Guardar</a>
                                         </div>
                                         <div class="form-group col-lg-12">
-                                            <label class="text-muted">Comentario del aprobador</label>
                                             <textarea maxlength="450" class="form-control comentario-aprobador text-uppercase" placeholder="Ingrese su comentario...">@Model.ComentarioAprobador</textarea>
                                         </div>
                                     </div>
@@ -285,6 +299,7 @@
     <script>
 
         initPhotoSwipeFromDOM('#photoswipe-section, #photoswipe-section-cedula');
+        let cambioOficialCredito = false;
         const localeDate = {
             "format": "DD/MM/YYYY",
             "separator": " - ",
@@ -319,6 +334,9 @@
 
         $(document).ready(function () {
 
+            $('.oficiales-credito').change(function () {
+                cambioOficialCredito = true;
+            })
             $('.fecha-primer-cuota').daterangepicker({
                 singleDatePicker: true,
                 "locale": localeDate,
@@ -344,6 +362,17 @@
             });
 
             $('.btn-aprobar').click(function () {
+
+                const idOficialCredito = $('.oficiales-credito').val();
+
+                if (idOficialCredito == "0") {
+                    toastr.warning("Antes de aprobar, debe seleccionar el oficial de crédito y guardar los cambios");
+                    return;
+                }
+                if (cambioOficialCredito) {
+                    toastr.warning("Antes de aprobar, debe guardar los cambios");
+                    return;
+                }
 
                 $('.actions-section').hide();
                 $('.loading-section').show();
@@ -413,11 +442,18 @@
             });
             $('.btn-guardar').click(function () {
 
+                let fechaCuota = $('.fecha-primer-cuota').val().ToServerStringDate();
+                const idOficialCredito = $('.oficiales-credito').val();
+
+                if (idOficialCredito == "0") {
+                    toastr.warning("Primero debe seleccionar el oficial de crédito");
+                    return;
+                }
+
+
                 $('.btn-guardar').addClass('disabled');
                 $('.actions-section').hide();
                 $('.loading-section').show();
-
-                let fechaCuota = $('.fecha-primer-cuota').val().ToServerStringDate();
 
                 const modelo = {
                     Id: '@Model.IdSolicitudCredito',
@@ -431,7 +467,9 @@
                     FecPrimeraCuotaSolicitada: fechaCuota,
                     FecDesembolsoSolicitada: null,
                     ComentarioAprobador: $('.comentario-aprobador').val().toUpperCase(),
-                    DiasCredito: $('.dias-credito').val()
+                    DiasCredito: $('.dias-credito').val(),
+                    IdPromotor: idOficialCredito,
+                    IdCliente: "@Model.IdCliente"
                 }
 
                 const xhr = $.ajax({

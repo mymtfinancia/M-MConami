@@ -39,6 +39,7 @@
                                 <th>Cédula</th>
                                 <th>Tipo de crédito</th>
                                 <th>Promotor</th>
+                                <th>Oficial de crédito</th>
                                 <th>Monto aprobado</th>
                                 <th>Forma de pago</th>
                                 <th>Fecha aprobación</th>                                
@@ -65,6 +66,7 @@
             { "data": "nombres", "autoWidth": true, render: RenderNombre },
             { "data": "cedula", "autoWidth": true },
             { "data": "tipoCredito", "autoWidth": true },
+            { "data": "promotorOriginal", "autoWidth": true },
             { "data": "promotor", "autoWidth": true },
             { "data": "montoSolicitado", render: $.fn.dataTable.render.number(',', '.', 0, '') },
             { "data": "formaPago", "autoWidth": true },

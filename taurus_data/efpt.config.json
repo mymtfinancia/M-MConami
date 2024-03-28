@@ -232,6 +232,10 @@
          "ObjectType": 1
       },
       {
+         "Name": "[Core].[ObtenerUsuarios]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Credito].[ActualizarCartera]",
          "ObjectType": 1
       },

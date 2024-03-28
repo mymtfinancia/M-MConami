@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Utils;
+using taurus_data.Constants;
 using taurus_data.Interfaces;
 using taurus_data.Models.Database;
 
@@ -64,6 +65,9 @@ namespace taurus_cm.Areas.Credit.Controllers
         public async Task<IActionResult> VistaAprobacion(int idCliente, int idSolicitud)
         {
             SolicitudCreditoV credito = _context.SolicitudCreditoV.Where(a => a.IdSolicitudCredito == idSolicitud).FirstOrDefault();
+            var colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+            colaboradores = colaboradores.Where(a => a.IdPuesto == (int)EnumPuestos.OficialDeCredito).ToList();
+
 
             if (credito == null)
             {
@@ -81,6 +85,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             this.ViewBag.Files = totalFileData;
             this.ViewBag.Cliente = cliente;
             this.ViewBag.Garantias = garantias;
+            this.ViewBag.Colaboradores = colaboradores;
 
             return View(credito);
         }
@@ -197,8 +202,9 @@ namespace taurus_cm.Areas.Credit.Controllers
             try
             {
                 SolicitudCredito dCredito = _context.SolicitudCredito.Where(a => a.Id == credito.Id).FirstOrDefault();
+                DatosGeneralesCliente cliente = _context.DatosGeneralesCliente.Where(a => a.Id == credito.IdCliente).FirstOrDefault();
 
-                if (dCredito == null)
+                if (dCredito == null || cliente == null)
                 {
                     _logger.LogError("No se encontro la solicitud de credito #{Id}", credito.Id);
                     return BadRequest();
@@ -222,6 +228,10 @@ namespace taurus_cm.Areas.Credit.Controllers
                 dCredito.FecPrimeraCuotaSolicitada = credito.FecPrimeraCuotaSolicitada;
                 dCredito.FecDesembolsoSolicitada = credito.FecDesembolsoSolicitada;
                 dCredito.DiasCredito = credito.DiasCredito;
+                dCredito.IdPromotor = credito.IdPromotor;
+
+                //Las tablas de cliente y credito siempre deben tener el mismo oficial de credito asignado.
+                cliente.IdPromotor = credito.IdPromotor;
 
                 await _context.SaveChangesAsync();
                 await _context.DisposeAsync();

@@ -31,9 +31,14 @@ namespace taurus_cm.Areas.Cliente.Controllers
         {
             DatosGeneralesColaborador usuarioLogeado = await _context.DatosGeneralesColaborador
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
             if (usuarioLogeado.Puesto == (int)EnumPuestos.OficialDeCredito)
             {
                 return RedirectToAction("RutaDeTrabajo", "Cobranza", new { Area = "Credit" });
+            }
+            if (usuarioLogeado.Puesto == (int)EnumPuestos.Promotor)
+            {
+                return RedirectToAction("Index");
             }
 
             return RedirectToAction("Wellcome");
@@ -91,7 +96,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 .Where(a => a.UserId.ToLower().Equals(this._userLoggedId + "".ToLower())).FirstOrDefault();
             List<InformacionClienteV> infoClienteResult = await _context.InformacionClienteV.OrderByDescending(a => a.Id).Take(25).ToListAsync();
 
-            if (col != null && col.Puesto == (int)EnumPuestos.OficialDeCredito)
+            if (!(col.Puesto == (int)EnumPuestos.GerenteGeneral || col.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
                 infoClienteResult = infoClienteResult.Where(a => a.IdPromotor == col.Id).ToList();
             }
@@ -136,14 +141,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
         public async Task<IActionResult> Edit(int id = 0, int idSolicitud = 0, string pageAction = "")
         {
             ModeloCliente model = new();
-
-            DatosGeneralesColaborador usuarioLogeado = await _context.DatosGeneralesColaborador
-                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
-            IEnumerable<DatosGeneralesColaboradorV> colaboradores = await _unitOfWork.DatosGeneralesCliente.ObtenerColaboradores();
-            colaboradores = colaboradores.Where(a => a.Estado.Value && a.Puesto == (int)EnumPuestos.OficialDeCredito).ToList();
-
-            if (usuarioLogeado != null && usuarioLogeado.Puesto == (int)EnumPuestos.OficialDeCredito)
-                colaboradores = colaboradores.Where(a => a.Id == usuarioLogeado.Id).ToList();
+            var colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
 
             if (id > 0 && idSolicitud == 0)
             {
@@ -164,11 +162,8 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 model.Municipios = _context.Municipios.OrderBy(a => a.Nombre).ToList();
                 model.Profesiones = _context.Profesiones.OrderBy(a => a.Nombre).ToList();
                 model.TipoNegocio = _context.TipoNegocio.OrderBy(a => a.Nombre).ToList();
-                model.Colaboradores = colaboradores.ToList();
+                model.Colaboradores = colaboradores;
                 model.Departamentos = _context.Departamentos.OrderBy(a => a.Nombre).ToList();
-                model.Paises = _context.Pais.OrderBy(a => a.Nombre).ToList();
-                model.MarcaGarantia = _context.MarcaGarantia.OrderBy(a => a.Nombre).ToList();
-                model.Productos = _context.ProductoGarantia.OrderBy(a => a.Nombre).ToList();
             }
 
             ViewBag.PageAction = pageAction;
@@ -221,6 +216,12 @@ namespace taurus_cm.Areas.Cliente.Controllers
 
         #region CRUD
 
+        /// <summary>
+        /// Actualiza la informacion de una solicitus de credito y la informacion del cliente.
+        /// </summary>
+        /// <param name="cliente"></param>
+        /// <param name="credito"></param>
+        /// <returns></returns>
         [HttpPost]
         public async Task<IActionResult> ActualizarCliente(DatosGeneralesCliente cliente, SolicitudCredito credito)
         {
@@ -237,6 +238,13 @@ namespace taurus_cm.Areas.Cliente.Controllers
             }
         }
 
+        /// <summary>
+        /// Crea una nueva solicitud de credito para un cliente nuevo.
+        /// </summary>
+        /// <param name="cliente">Objeto cliente</param>
+        /// <param name="credito">Objeto credito</param>
+        /// <param name="geoData">Objeto con datos de geolocalizacion</param>
+        /// <returns></returns>
         [HttpPost]
         public async Task<IActionResult> CrearCliente(DatosGeneralesCliente cliente, SolicitudCredito credito, GeoData geoData)
         {
@@ -280,6 +288,13 @@ namespace taurus_cm.Areas.Cliente.Controllers
             }
         }
 
+        /// <summary>
+        /// Crea una nueva solicitud de credito para un cliente existente.
+        /// </summary>
+        /// <param name="cliente"></param>
+        /// <param name="credito"></param>
+        /// <param name="accion"></param>
+        /// <returns></returns>
         [HttpPost]
         public async Task<IActionResult> CrearSolicitud(DatosGeneralesCliente cliente, SolicitudCredito credito, string accion)
         {
