@@ -134,7 +134,6 @@
         }
 
         function cargar_datos(fecha_inicio, fecha_final) {
-            console.log(fecha_inicio, fecha_final);
             $('.table-section').html("");
             $('.loading').show();
             $.ajax({
@@ -159,9 +158,12 @@
             });
         }
         $('.btn-excel').on("click", function () {
+
+            const baseUrl = $(this).attr("data-url");
+
             fecha_inicio = $("#fecha-inicio").val().ToServerStringDate();
             fecha_final = $("#fecha-final").val().ToServerStringDate();
-            const baseUrl = $(this).attr("data-url");
+                        
             if (validarFechas(fecha_inicio, fecha_final)) {
                 window.open(`${baseUrl}?fecInicio=${fecha_inicio}&fecFinal=${fecha_final}`);
             }

@@ -32,7 +32,7 @@ namespace taurus_cm.Areas.Catalogo.Controllers
 
         public IActionResult TipoNegocio()
         {
-            return View("Lista", new CatalogViewModel("Tipo de negocio",
+            return View("Lista", new CatalogViewModel("Tipos de negocios",
                            Url.Action("TipoNegocio", "DataTable", new { area = "Catalogo" }),
                            Url.Action("EditarTipoNegocio")
                        ));
@@ -48,7 +48,7 @@ namespace taurus_cm.Areas.Catalogo.Controllers
 
         public IActionResult DiasFeriados()
         {
-            return View(new CatalogViewModel("Dias Feriados",
+            return View(new CatalogViewModel("Días Feriados",
                            Url.Action("DiasFeriados", "DataTable", new { area = "Catalogo" }),
                            Url.Action("EditarDiasFeriados")
                        ));

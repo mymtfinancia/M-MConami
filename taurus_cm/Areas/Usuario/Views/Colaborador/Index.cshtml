@@ -7,8 +7,8 @@
     <div class="card mb-4">
         <div class="card-header">
             <div class="row">
-                <div class="col d-flex align-items-center">
-                    <h4 class="mb-0 text-success">Listado de usuarios</h4>
+                <div class="col-md-6">
+                    <h4 class="text-success">Listado de usuarios</h4>
                 </div>
                 <div class="col-auto">
                     <a class="btn btn-outline-primary" href="@Url.Action("Nuevo")"><i class="ion ion-md-add"></i>&nbsp; Agregar nuevo</a>
@@ -16,22 +16,24 @@
             </div>
         </div>
         <div class="p-4 table-responsive">
-            <div style="min-width:1000px;">
+            <div style="min-width:1200px;">
                 <table class="table datatables-users">
                     <thead>
                         <tr>
-                            <th>Usuario</th>
+                            <th>Id</th>
+                            <th>Nombre</th>
                             <th>Correo</th>
                             <th>Cedula</th>
                             <th>Sucursal</th>
                             <th>Puesto</th>
-                            <th class="text-center">Estado</th>
+                            <th class="text-center">Activo/Inactivo</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach (var item in Model)
                         {
                             <tr>
+                                <td>@item.Id</td>
                                 <td>
                                     <div class="media align-items-center">
                                         <div class="media-body flex-basis-auto pl-3">

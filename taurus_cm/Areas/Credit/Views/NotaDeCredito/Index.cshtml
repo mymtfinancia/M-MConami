@@ -1,20 +1,31 @@
 ﻿@model List<NotaCredito>
 
+<style>
+    div.dataTables_wrapper {
+        width: 90%;
+        margin: 0 auto;
+    }
+
+    .nav-link{
+        padding:14px !important;
+    }
+</style>
+
 <div class="container-fluid flex-grow-1 container-p-y">
 
     <div class="card">
-        <h4 class="card-header text-info">
+        <h4 class="card-header text-primary">
             Notas de crédito
         </h4>
-        <div class="card-body">
+        <div class="p-2">
 
             <div class="nav-tabs-top mb-4">
                 <ul class="nav nav-tabs">
                     <li class="nav-item">
-                        <a class="nav-link active" data-toggle="tab" href="#tab-lista"><span class="text-info"><i class="fa fa-calendar"></i> Confirmadas</span></a>
+                        <a class="nav-link active" data-toggle="tab" href="#tab-lista"><span class="text-info">Confirmadas</span></a>
                     </li>
                     <li class="nav-item">
-                        <a class="nav-link" data-toggle="tab" href="#tab-pendientes"><span class="text-success"><i class="fas fa-book"></i> Pendientes</span></a>
+                        <a class="nav-link" data-toggle="tab" href="#tab-pendientes"><span class="text-success">Pendientes</span></a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link" data-toggle="tab" href="#tab-nueva"><span class="text-primary"><i class="fa fa-plus"></i> Nueva</span></a>
@@ -22,8 +33,8 @@
                 </ul>
                 <div class="tab-content">
                     <div class="tab-pane fade active show" id="tab-lista">
-                        <div class="table-container p-4">
-                            <table class="table card-table">
+                        <div class="table-container p-4" style="overflow-x:scroll;">
+                            <table class="table card-table display nowrap" style="width:90%">
                                 <thead>
                                     <tr>
                                         <th>Código</th>
@@ -63,11 +74,11 @@
                         </div>
                     </div>
                     <div class="tab-pane fade" id="tab-pendientes">
-                        <div class="p-4">
+                        <div class="p-4" style="overflow-x:scroll;">
                             <div class="text-center">
                                 <h3>Pendientes de confirmar</h3>
                             </div>
-                            <table class="table">
+                            <table class="table card-table display nowrap" style="width:90%">
                                 <thead>
                                     <tr>
                                         <th>Código</th>
@@ -161,9 +172,7 @@
                     last: "Último"
                 }
             };
-
             const table = $(".card-table").DataTable({
-                "scrollX": true,
                 language: languageConfig
             });
 

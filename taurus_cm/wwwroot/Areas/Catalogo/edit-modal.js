@@ -6,8 +6,8 @@ const template = `<div class="modal fade" id="catalog-modal">
             <div class="modal-header">
               <h5 class="modal-title">
                 {{name}}<br>
-                <small v-if="data.id" class="text-muted">Editar elemento del catalogo</small>
-                <small v-else class="text-muted">Añadir elemento al catalogo</small>
+                <small v-if="data.id" class="text-muted">Editar elemento del catálogo</small>
+                <small v-else class="text-muted">Añadir elemento al catálogo</small>
               </h5>
               <button type="button" class="close" data-dismiss="modal" aria-label="Close">&times;</button>
             </div>

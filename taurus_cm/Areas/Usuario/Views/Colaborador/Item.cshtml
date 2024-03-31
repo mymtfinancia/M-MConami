@@ -379,12 +379,15 @@
                         .then(response => response.json())
                         .then((json) => {
                             if (json.success) {
-                                vue.Colaborador.Id = json.id;
-                                vue.Colaborador.NuevaContraseña = '';
-                                vue.Colaborador.ConfirmarContraseña = '';
-                                vue.Colaborador.ContraseñaGenerada = '';
-                                $(vue.$refs.btnTabGeneral).tab('show');
-                                toastr.success("Guardado correctamente.");
+                                // vue.Colaborador.Id = json.id;
+                                // vue.Colaborador.NuevaContraseña = '';
+                                // vue.Colaborador.ConfirmarContraseña = '';
+                                // vue.Colaborador.ContraseñaGenerada = '';
+                                // $(vue.$refs.btnTabGeneral).tab('show');
+                                toastr.success("Usuario creado correctamente");
+                                setTimeout(function () {
+                                    location.href = "@Url.Action("Edit")" + "?id=" + json.id;
+                                }, 1500);
                             } else if (json.statusCode == 400) {
                                 toastr.warning(json.message);
                             }
@@ -426,12 +429,9 @@
                 CambiarContraseña() {
                     //CambiarContraseñaPropia
                     const vue = this;
-
-                    if (!VerificarContrasenia(this, this.Colaborador, true))
-                        return;
-
                     this.UI.EnableChangePassword = false;
                     const action = vue.User.IsLogged ? "@Url.Action("CambiarContraseñaPropia")" : "CambiarContraseña";
+
                     fetch(action, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
@@ -470,17 +470,17 @@
                         }
                     }).then(response => response.json()).then((json) => {
 
-                            const resultGroup = Object.groupBy(json, ({ idGrupo }) => idGrupo);
-                            vue.UI.LoadingPermissions = false;
-                            vue.Permisos = resultGroup;
+                        const resultGroup = Object.groupBy(json, ({ idGrupo }) => idGrupo);
+                        vue.UI.LoadingPermissions = false;
+                        vue.Permisos = resultGroup;
 
-                        }).catch(response => toastr.error("Error al obtener permisos."));
+                    }).catch(response => toastr.error("Error al obtener permisos."));
                 },
                 CambiarPermisoReporte() {
                     alert(545);
                 },
                 CambiarPermiso(idProceso) {
-                   
+
                     const listaProcesos = [];
 
                     $('.sw-usuario:checked').each(function () {
@@ -575,9 +575,8 @@
                     $(this).addClass("border-danger");
             });
 
-            return VerificarDatosBasicos(vue, item) && VerificarContrasenia(vue, item);
+            return VerificarDatosBasicos(vue, item);
         }
-
         function VerificarDatosBasicos(vue, item) {
             if (!item.Nombres.trim() || !item.Apellidos.trim()) {
                 toastr.warning("Debe especificar al menos un nombre y un apellido.");
@@ -609,31 +608,5 @@
             return true;
         }
 
-        function VerificarContrasenia(vue, item, esPropia) {
-
-            //if (esPropia && !item.Contraseña.trim() || !item.Contraseña.trim()) {
-            //    toastr.warning("Debe especificar la contraseña actual.");
-            //    $(vue.$refs.btnTabPassword).tab('show');
-            //    return false;
-            //}
-
-            //if (!item.NuevaContraseña.trim() || !item.ConfirmarContraseña.trim()) {
-            //    toastr.warning("Debe especificar la contraseña para este usuario y su confirmación.");
-            //    $(vue.$refs.btnTabPassword).tab('show');
-            //    return false;
-            //}
-
-            //if (item.NuevaContraseña.trim() != item.ConfirmarContraseña.trim()) {
-            //    toastr.warning("Las contraseñas especificadas no coinciden.");
-            //    $(vue.$refs.btnTabPassword).tab('show');
-            //    return false;
-            //}
-
-            return true;
-        }
-
-        function MensajesNoEsContraseñaValida() {
-
-        }
     </script>
-            }
+}

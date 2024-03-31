@@ -13,10 +13,13 @@
         width: 100%;
         margin: 0 auto;
     }
+
+    .nav-link {
+        padding: 14px !important;
+    }
 </style>
 
 <div class="container-fluid flex-grow-1 container-p-y">
-
     <div class="form-section-container">
         <div class="card">
             <div class="row card-header text-info">
@@ -31,9 +34,9 @@
                            value="@(new DateTime(currentYear, currentMonth, lastDay).ToString("dd/MM/yyyy"))">
                 </div>
                 <div class="col-md-3">
-                    <h5>Promotor</h5>
+                    <h5>Oficial de crédito</h5>
                     <select class="form-control filtro-promotores">
-                        <option value="0">**Todos los promotores**</option>
+                        <option value="0">**Todos los oficiales**</option>
                         @{
                             foreach (var item in promotores)
                             {
@@ -48,7 +51,6 @@
                     <a href="javascript:void(0);" data-url="@Url.Action("RepResumenMes", "Excel")" class="btn btn-info descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
                 </div>
             </div>
-
             <div class="text-center h-100 p-3 loading" style="display:none;">
                 <div class="spinner-border text-primary mt-2 mb-2" style="height: 2.5rem; width: 2.5rem" role="status">
                     <span class="sr-only">Loading...</span>

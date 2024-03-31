@@ -1,15 +1,15 @@
 ﻿@model List<HistAnulacionPagoV>
 
-<div>
+<div style="min-width:1200px;">
     <table class="table table-pagos-anulados">
         <thead>
             <tr>
                 <th>Cliente</th>
                 <th>Codigo crédito</th>
-                <th>Monto Anulado</th>
+                <th>Monto anulado</th>
                 <th>Anulado por</th>
-                <th>Fecha de Anulación</th>
-                <th>Hora Anulación</th>
+                <th>Fecha de anulación</th>
+                <th>Hora anulación</th>
             </tr>
         </thead>
         <tbody>
@@ -19,7 +19,7 @@
                     <tr>
                         <td>@item.NombreCliente</td>
                         <td><a class="ver-comentario" style="cursor:pointer" data-toggle="tooltip" data-placement="top" title="Ver Comentario" data-comentario="@item.RazonAnulacion">@item.CodigoCredito</a></td>
-                        <td>@item.MontoRecibido</td>
+                        <td>@item.MontoRecibido.ToString("N")</td>
                         <td>@item.NombreUsuario</td>
                         <td>@item.FechaAnulacion.ToString("dd/MM/yyyy")</td>
                         <td>@item.FechaAnulacion.ToString("hh:mm tt")</td>
