@@ -2002,6 +2002,8 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.MontoDesembolsado).HasColumnType("decimal(12, 2)");
 
+                entity.Property(e => e.MontoEnMora).HasColumnType("decimal(12, 2)");
+
                 entity.Property(e => e.MontoRecibido).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.NuevoSaldo).HasColumnType("decimal(12, 2)");

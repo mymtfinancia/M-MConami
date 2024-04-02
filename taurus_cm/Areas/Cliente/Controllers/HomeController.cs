@@ -32,42 +32,20 @@ namespace taurus_cm.Areas.Cliente.Controllers
             DatosGeneralesColaborador usuarioLogeado = await _context.DatosGeneralesColaborador
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
-            if (usuarioLogeado.Puesto == (int)EnumPuestos.OficialDeCredito)
+            if (usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral)
             {
+                return RedirectToAction("Wellcome");
+            }
+            else
                 return RedirectToAction("RutaDeTrabajo", "Cobranza", new { Area = "Credit" });
-            }
-            if (usuarioLogeado.Puesto == (int)EnumPuestos.Promotor)
-            {
-                return RedirectToAction("Index");
-            }
-
-            return RedirectToAction("Wellcome");
         }
 
         [HttpGet]
         public async Task<IActionResult> Wellcome()
         {
             List<ObtenerEstadisticasResult> model = new List<ObtenerEstadisticasResult>();
-            List<DatosGeneralesColaborador> colaboradores = new List<DatosGeneralesColaborador>();
-            DatosGeneralesColaborador usuarioLogeado = await _context.DatosGeneralesColaborador
-                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
-
-            if (usuarioLogeado == null)
-            {
-                _logger.LogError("No existe el usuario logeado en la base de datos!");
-                return NotFound();
-            }                
-
-            if (usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador)
-            {
-                //Traer todos a todos los promotores
-                colaboradores = _context.DatosGeneralesColaborador.Where(a => a.Puesto == (int)EnumPuestos.OficialDeCredito).ToList();
-            }
-            if (usuarioLogeado.Puesto == (int)EnumPuestos.OficialDeCredito)
-            {
-                //Unicamente su indicador
-                colaboradores = _context.DatosGeneralesColaborador.Where(a => a.Id == usuarioLogeado.Id).ToList();
-            }
+            List<DatosGeneralesColaborador> colaboradores = _context.DatosGeneralesColaborador
+                .Where(a => a.Puesto == (int)EnumPuestos.OficialDeCredito).ToList();
 
             foreach (var item in colaboradores.Where(a => a.Estado.Value))
             {
@@ -82,10 +60,12 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 };
 
                 List<ObtenerEstadisticasResult> result = await _context.SqlQueryAsync<ObtenerEstadisticasResult>("EXEC Core.ObtenerEstadisticas @UserId", sqlParameters);
-                model.Add(result.FirstOrDefault());
+                
+                if(result != null)
+                    model.Add(result.FirstOrDefault());
             }
 
-            this.ViewBag.PuestoUsuario = usuarioLogeado.Puesto;
+            //this.ViewBag.PuestoUsuario = usuarioLogeado.Puesto;
             return View(model);
         }
 
@@ -154,8 +134,9 @@ namespace taurus_cm.Areas.Cliente.Controllers
             if (model != null && model.DatosGeneralesCliente == null)
                 model = new ModeloCliente();
 
-            decimal totalClienteSaldo = _context.Cartera.Where(a => a.IdCliente == id && a.Saldo > 0).Sum(a => a.Saldo);
-            Cartera carteraActual = _context.Cartera.Where(a => a.IdCliente == id && a.Saldo > 0).FirstOrDefault();
+            List<Cartera> credActivos = _context.Cartera.Where(a => a.IdCliente == id && a.Saldo > 0).ToList();
+            //decimal totalClienteSaldo = _context.Cartera.Where(a => a.IdCliente == id && a.Saldo > 0).Sum(a => a.Saldo);
+            //Cartera carteraActual = _context.Cartera.Where(a => a.IdCliente == id && a.Saldo > 0).FirstOrDefault();
 
             if (model != null)
             {
@@ -167,8 +148,8 @@ namespace taurus_cm.Areas.Cliente.Controllers
             }
 
             ViewBag.PageAction = pageAction;
-            ViewBag.SaldoTotalCliente = totalClienteSaldo;
-            ViewBag.CodCreditoActual = (carteraActual != null ? carteraActual.CodigoCredito : "");
+            ViewBag.CreditosActivos = credActivos;
+            //ViewBag.CodCreditoActual = (carteraActual != null ? carteraActual.CodigoCredito : "");
 
             return View(model);
         }

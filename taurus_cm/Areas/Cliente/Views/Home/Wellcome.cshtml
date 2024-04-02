@@ -2,12 +2,6 @@
 
 @{
     ViewData["Title"] = "Inicio";
-    int puestoUsuario = this.ViewBag.PuestoUsuario;
-    int? totalCobrosRealizar = Model.Sum(a => a.CobrosRealizar);
-    int? totalCobrosHechos = Model.Sum(a => a.CobrosHechos);
-
-    decimal? totalMonto = Model.Sum(a => a.TotalRecuperar);
-    decimal? totalRecuperado = Model.Sum(a => a.TotalRecuperado);
 }
 
 <style>

@@ -4,12 +4,6 @@
     border-color:red;
 }
 
-.callout-warning {
-    border-color: #7da0b5 !important;
-    background-color: #d9e5eb !important;
-    color: #285775 !important;
-}
-
 @media screen and (max-width: 960px) {
     .btn-regresar {
         display: none !important;

@@ -122,6 +122,10 @@
                     <td>@Model.CuotEnMoraActual</td>
                 </tr>
                 <tr>
+                    <td>Monto en mora:</td>
+                    <td>@Model.MontoEnMora?.ToString("N")</td>
+                </tr>
+                <tr>
                     <td>Deuda actual:</td>
                     <td>@Model.SaldoActual.ToString("N")</td>
                 </tr>
@@ -140,7 +144,6 @@
 </div>
 
 @section Scripts {
-
     <script>
         setTimeout(function () {
             window.print();

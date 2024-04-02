@@ -261,7 +261,10 @@ namespace taurus_cm.Areas.Credit.Controllers
 
             //Aplicar seguridad por datos.
             if (usuarioLogeado.Puesto == (int)EnumPuestos.OficialDeCredito)
+            {
                 model = model.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
+                promotores = promotores.Where(a => a.Id == usuarioLogeado.Id).ToList();
+            }
 
             this.ViewBag.IdPuesto = usuarioLogeado.Puesto;
             this.ViewBag.Promotores = promotores;

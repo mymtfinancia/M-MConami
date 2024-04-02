@@ -9,6 +9,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
+using taurus_data.Constants;
 using taurus_data.Extensions;
 using taurus_data.Models.Credito;
 using taurus_data.Models.Database;
@@ -39,7 +40,7 @@ namespace taurus_data.Repositories.Credito
             var query = _dbContext.SolicitudCreditoV.Where(x => x.IdEstado == state && x.Devuelta == false);
 
             //Aplicando seguridad por puestos.
-            if (colaborador != null && colaborador.Puesto == 1)
+            if (colaborador != null && colaborador.Puesto == (int)EnumPuestos.OficialDeCredito)
                 query = query.Where(a => a.IdPromotor == colaborador.Id);
 
             //Devolviendo modelo para DataTable.
@@ -48,8 +49,17 @@ namespace taurus_data.Repositories.Credito
 
         public async Task<DataTableAjaxResult<SolicitudCreditoV>> ObtenerCreditosDevueltosForDataTable(DataTableAjaxRequest dataTableRequest)
         {
+            DatosGeneralesColaborador colaborador = _dbContext.DatosGeneralesColaborador
+                .Where(a => a.UserId.ToLower().Equals(this._userId + "".ToLower())).FirstOrDefault();
+
             //Consulta completa.
             var query = _dbContext.SolicitudCreditoV.Where(a => a.Devuelta == true);
+
+
+            //Aplicando seguridad por puestos.
+            if (colaborador != null && colaborador.Puesto == (int)EnumPuestos.OficialDeCredito)
+                query = query.Where(a => a.IdPromotor == colaborador.Id);
+
 
             //Devolviendo modelo para DataTable.
             return await ObtenerCreditosForDataTableComun(query, dataTableRequest);
@@ -57,7 +67,15 @@ namespace taurus_data.Repositories.Credito
 
         public async Task<DataTableAjaxResult<SolicitudCreditoV>> ObtenerCreditosForDataTable(DataTableAjaxRequest dataTableRequest)
         {
+            DatosGeneralesColaborador colaborador = _dbContext.DatosGeneralesColaborador
+                .Where(a => a.UserId.ToLower().Equals(this._userId + "".ToLower())).FirstOrDefault();
+
             var query = _dbContext.SolicitudCreditoV.Where(a => a.IdEstado == dataTableRequest.IdEstado);
+
+            //Aplicando seguridad por puestos.
+            if (colaborador != null && colaborador.Puesto == (int)EnumPuestos.OficialDeCredito)
+                query = query.Where(a => a.IdPromotor == colaborador.Id);
+
             return await ObtenerCreditosForDataTableComun(query, dataTableRequest);
         }
 

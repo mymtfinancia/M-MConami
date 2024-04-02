@@ -3,10 +3,14 @@
 @{
     ViewData["Title"] = "Cliente";
 
-    //string action = this.ViewBag.PageAction + "";
+    decimal totalSaldoCliente = 0;
     string pageAction = this.ViewBag.PageAction + "";
-    decimal totalSaldoCliente = ViewBag.SaldoTotalCliente;
-    string codCreditoActual = ViewBag.CodCreditoActual;
+    List<Cartera> credActuales = this.ViewBag.CreditosActivos;
+
+    if (credActuales != null && credActuales.Count() > 0)
+    {
+        totalSaldoCliente = credActuales.Sum(a => a.Saldo);
+    }
 }
 
 <div class="container-fluid flex-grow-1 container-p-y">
@@ -20,14 +24,31 @@
             </div>
         }
 
-        if (totalSaldoCliente > 0)
+        if (credActuales != null && credActuales.Count() > 0)
         {
-            <div class="callout callout-warning mb-2 gps-message">
-                <h4>Cliente con crédito activo</h4>
-                <hr>
-                <p style="font-size:16px;">Este cliente tiene un crédito activo</p>
-                Codigo: <b>@codCreditoActual</b>
-                <br>Saldo: <b>@totalSaldoCliente.ToString("N")</b>
+            <div class="callout callout-warning mb-2">
+                <h4>Cliente con crédito(s) activo(s)</h4>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Saldo</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            foreach (var cred in credActuales)
+                            {
+                                <tr>
+                                    <td>@cred.CodigoCredito</td>
+                                    <td>@cred.Saldo.ToString("N")</td>
+                                    <td>@cred.Estado</td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
             </div>
         }
     }
@@ -100,22 +121,22 @@
                         <div class="form-row">
                             <div class="form-group col-md-3">
                                 <label class="form-label">Nombres</label>
-                                <input type="text" class="form-control nombres required-field" 
-                                    @((pageAction.ToLower().Equals("represtamo") || pageAction.ToLower().Equals("reestructuracion")) ? "disabled" : "")
-                                    maxlength="100" value="@Model.DatosGeneralesCliente.Nombres">
+                                <input type="text" class="form-control nombres required-field"
+                                @((pageAction.ToLower().Equals("represtamo") || pageAction.ToLower().Equals("reestructuracion")) ? "disabled" : "")
+                                       maxlength="100" value="@Model.DatosGeneralesCliente.Nombres">
                             </div>
                             <div class="form-group col-md-3">
                                 <label class="form-label">Apellidos</label>
-                                <input type="text" class="form-control apellidos required-field" 
-                                    @((pageAction.ToLower().Equals("represtamo") || pageAction.ToLower().Equals("reestructuracion")) ? "disabled" : "")
-                                    maxlength="100" value="@Model.DatosGeneralesCliente.Apellidos">
+                                <input type="text" class="form-control apellidos required-field"
+                                @((pageAction.ToLower().Equals("represtamo") || pageAction.ToLower().Equals("reestructuracion")) ? "disabled" : "")
+                                       maxlength="100" value="@Model.DatosGeneralesCliente.Apellidos">
                             </div>
 
                             <div class="form-group col-md-3">
                                 <label class="form-label">Cédula</label>
-                                <input type="text" class="form-control cedula-cliente required-field" 
-                                    @((pageAction.ToLower().Equals("represtamo") || pageAction.ToLower().Equals("reestructuracion")) ? "disabled" : "")
-                                    value="@Model.DatosGeneralesCliente.Cedula">
+                                <input type="text" class="form-control cedula-cliente required-field"
+                                @((pageAction.ToLower().Equals("represtamo") || pageAction.ToLower().Equals("reestructuracion")) ? "disabled" : "")
+                                       value="@Model.DatosGeneralesCliente.Cedula">
                             </div>
                             <div class="form-group col-md-3">
                                 <label class="form-label">Estado civil</label>
@@ -332,7 +353,7 @@
                                     <div class="form-group col-md-3">
                                         <label class="form-label">Ingresos mensuales</label>
                                         <input type="text" class="form-control ingresos-fiador" inputmode="numeric"
-                                           value="@(Model.DatosDelFiador.IngresosMensuales.HasValue ? Model.DatosDelFiador.IngresosMensuales.Value.ToString("N") : "")">
+                                               value="@(Model.DatosDelFiador.IngresosMensuales.HasValue ? Model.DatosDelFiador.IngresosMensuales.Value.ToString("N") : "")">
                                     </div>
                                     <div class="form-group col-md-3">
                                         <label class="form-label">Puesto</label>
@@ -382,7 +403,7 @@
                                     <div class="form-group col-md-4">
                                         <label class="form-label">Antiguedad en meses</label>
                                         <input inputmode="numeric" type="number" class="form-control antiguedad-negocio"
-                                           value="@Model.DatosDelNegocio.Antiguedad">
+                                               value="@Model.DatosDelNegocio.Antiguedad">
                                     </div>
                                 </div>
 
@@ -406,8 +427,8 @@
                                 <div class="form-row">
                                     <div class="form-group col-md-3">
                                         <label class="form-label">Monto solicitado</label>
-                                        <input type="text" class="form-control monto-solicitado required-field" inputmode="numeric" 
-                                            @(pageAction.ToLower().Equals("reestructuracion") ? "disabled" : "")
+                                        <input type="text" class="form-control monto-solicitado required-field" inputmode="numeric"
+                                        @(pageAction.ToLower().Equals("reestructuracion") ? "disabled" : "")
                                                value="@(pageAction.ToLower().Equals("reestructuracion") ? totalSaldoCliente.ToString("N") : Model.SolicitudCredito.MontoSolicitado?.ToString("N"))">
                                     </div>
                                     <div class="form-group col-md-3">
@@ -448,7 +469,7 @@
                                     <div class="form-group col-md-3">
                                         <label class="form-label">Otros gastos</label>
                                         <input type="text" class="form-control monto-seguro required-field" inputmode="numeric"
-                                           value="@(Model.SolicitudCredito.MontoDeSeguro.HasValue ? Model.SolicitudCredito.MontoDeSeguro.Value.ToString("N") : 0)">
+                                               value="@(Model.SolicitudCredito.MontoDeSeguro.HasValue ? Model.SolicitudCredito.MontoDeSeguro.Value.ToString("N") : 0)">
                                     </div>
                                 </div>
                                 <div class="form-row mt-2">
@@ -469,7 +490,7 @@
                                     <div class="form-group col-md-3">
                                         <label class="form-label">Fecha de primera cuota</label>
                                         <input class="form-control fec-prim-cuota" type="text" readonly
-                                           value="@Model.SolicitudCredito.FecPrimeraCuotaSolicitada?.ToString("dd/MM/yyyy")">
+                                               value="@Model.SolicitudCredito.FecPrimeraCuotaSolicitada?.ToString("dd/MM/yyyy")">
                                     </div>
                                     <div class="form-group col-md-3">
                                         <div class="text-center">
@@ -515,7 +536,7 @@
                                         <tr>
                                             <th>-</th>
                                             <th>Descripción</th>
-                                            <th>Marca</th>                                            
+                                            <th>Marca</th>
                                             <th>Color</th>
                                             <th>Modelo</th>
                                             <th>Serie</th>
@@ -528,7 +549,7 @@
                                             <td style="width:40px;"><a href="javascript:void(0);"><i class="garantia-delete text-danger fa fa-trash"></i></a></td>
                                             <td style="width:400px;"><input type="text" maxlength="280" class="form-control text-uppercase garantia-descr" /></td>
                                             <td style="width:300px;"><input type="text" maxlength="280" class="form-control text-uppercase garantia-marca" /></td>
-                                            <td style="width:200px;"><input type="text" class="form-control text-uppercase garantia-color" /></td>                                                                                                                                                                                                                
+                                            <td style="width:200px;"><input type="text" class="form-control text-uppercase garantia-color" /></td>
                                             <td style="width:200px;"><input type="text" class="form-control text-uppercase garantia-modelo" /></td>
                                             <td style="width:200px;"><input type="text" class="form-control text-uppercase garantia-serie" /></td>
                                             <td style="width:200px;"><input type="number" class="form-control garantia-val-cliente" /></td>
@@ -540,9 +561,9 @@
                                                 foreach (var item in Model.Garantias)
                                                 {
                                                     <tr class="new-row">
-                                                        <td style="width:40px;"><a href="javascript:void(0);"><i class="garantia-delete text-danger fa fa-trash"></i></a></td>                                                        
+                                                        <td style="width:40px;"><a href="javascript:void(0);"><i class="garantia-delete text-danger fa fa-trash"></i></a></td>
                                                         <td style="width:400px;"><input type="text" maxlength="280" class="form-control text-uppercase garantia-descr" value="@item.Descripcion" /></td>
-                                                        <td style="width:300px;"><input type="text" maxlength="280" class="form-control text-uppercase garantia-marca" value="@item.Marca" /></td>                                                        
+                                                        <td style="width:300px;"><input type="text" maxlength="280" class="form-control text-uppercase garantia-marca" value="@item.Marca" /></td>
                                                         <td style="width:200px;"><input type="text" class="form-control text-uppercase garantia-color" value="@item.Color" /></td>
                                                         <td style="width:200px;"><input type="text" class="form-control text-uppercase garantia-modelo" value="@item.Modelo" /></td>
                                                         <td style="width:200px;"><input type="text" class="form-control text-uppercase garantia-serie" value="@item.Serie" /></td>
@@ -557,7 +578,7 @@
                                                     <td style="width:40px;"><a href="javascript:void(0);"><i class="garantia-delete text-danger fa fa-trash"></i></a></td>
                                                     <td style="width:400px;"><input type="text" maxlength="280" class="form-control text-uppercase garantia-descr" /></td>
                                                     <td style="width:300px;"><input type="text" maxlength="280" class="form-control text-uppercase garantia-marca" /></td>
-                                                    <td style="width:200px;"><input type="text" class="form-control text-uppercase garantia-color" /></td>                                                                                                                                                                                                                
+                                                    <td style="width:200px;"><input type="text" class="form-control text-uppercase garantia-color" /></td>
                                                     <td style="width:200px;"><input type="text" class="form-control text-uppercase garantia-modelo" /></td>
                                                     <td style="width:200px;"><input type="text" class="form-control text-uppercase garantia-serie" /></td>
                                                     <td style="width:200px;"><input type="number" class="form-control garantia-val-cliente" /></td>
@@ -685,31 +706,31 @@
 </div>
 
 @section Styles{
-<link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
-<link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
-<link rel="stylesheet" href="~/assets/vendor/libs/dropzone/dropzone.css">
-<link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
-<link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/dropzone/dropzone.css">
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
+    <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
 
-<link rel="stylesheet" href="~/Areas/Cliente/Home/home.css?v=1.2">
+    <link rel="stylesheet" href="~/Areas/Cliente/Home/home.css?v=2.0">
 }
 
 @section Scripts{
 
-<script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
-<script src="~/assets/vendor/libs/input-mask/jquery.inputmask.js"></script>
-<script src="~/assets/vendor/libs/select2/select2.js"></script>
-<script src="~/assets/vendor/libs/autosize/autosize.js"></script>
-<script src="~/assets/vendor/libs/dropzone/dropzone.js"></script>
-<script src="~/assets/vendor/libs/block-ui/block-ui.js"></script>
-<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
-<script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+    <script src="~/assets/vendor/libs/input-mask/jquery.inputmask.js"></script>
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
+    <script src="~/assets/vendor/libs/autosize/autosize.js"></script>
+    <script src="~/assets/vendor/libs/dropzone/dropzone.js"></script>
+    <script src="~/assets/vendor/libs/block-ui/block-ui.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+    <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
 
-<script>
-    const fileUrl = "@Url.Action("SimpleFileList", "FileData", new { Area = "Core"})";
+    <script>
+        const fileUrl = "@Url.Action("SimpleFileList", "FileData", new { Area = "Core"})";
         const pageAction = "@pageAction";
-</script>
+    </script>
 
-<script src="~/Areas/Cliente/Home/edit.js?v=3.4"></script>
+    <script src="~/Areas/Cliente/Home/edit.js?v=3.4"></script>
 
 }
