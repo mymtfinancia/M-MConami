@@ -886,6 +886,8 @@ namespace taurus_data.Models.Database
             {
                 entity.ToTable("DatosGeneralesColaborador", "Colaborador");
 
+                entity.Property(e => e.AccesoDomingo).HasDefaultValueSql("((0))");
+
                 entity.Property(e => e.Apellidos)
                     .HasMaxLength(255)
                     .IsUnicode(false);
@@ -981,6 +983,8 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.Nombre)
                     .HasMaxLength(255)
                     .IsUnicode(false);
+
+                entity.Property(e => e.SinRiesgo).HasDefaultValueSql("((0))");
             });
 
             modelBuilder.Entity<Departamentos>(entity =>

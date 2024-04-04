@@ -17,6 +17,7 @@ namespace taurus_data.Models.Database
         public int Puesto { get; set; }
         public bool? Estado { get; set; }
         public int IdEstado { get; set; }
+        public bool? AccesoDomingo { get; set; }
 
         public virtual Puesto PuestoNavigation { get; set; }
         public virtual Sucursal SucursalNavigation { get; set; }

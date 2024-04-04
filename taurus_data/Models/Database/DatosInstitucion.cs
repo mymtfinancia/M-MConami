@@ -13,5 +13,6 @@ namespace taurus_data.Models.Database
         public string Eslogan { get; set; }
         public byte[] Logo { get; set; }
         public string Celular { get; set; }
+        public bool? SinRiesgo { get; set; }
     }
 }
