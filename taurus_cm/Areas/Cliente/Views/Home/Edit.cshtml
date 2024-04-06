@@ -528,9 +528,10 @@
                         <h5 class="card-header text-info">
                             <i class="fas fa-user-friends"></i> Consulta crediticia
                         </h5>
-                        <div class="card-body" style="min-width:1800px;">
+                        <div class="card-body" style="min-width:2200px;">
                             <div class="mb-4">
                                 <a class="btn btn-primary btn-consultar-cdr">Hacer consulta</a>
+                                <h4 style="display:none;" class="cdr-message-request">Consultando central de riesgo...</h4>
                             </div>
                             <table class="table tabla-cdr">
                                 <thead>
@@ -557,19 +558,35 @@
                                                 <td>@cred.Entidad</td>
                                                 <td>@cred.Departamento</td>
                                                 <td>@cred.TipoDeCredito</td>
-                                                <td>@cred.FechaDesembolso</td>
-                                                <td>@cred.MontoAprobado</td>
+                                                <td>@cred.FechaDesembolso?.ToString("dd/MM/yyyy")</td>
+                                                <td>@cred.MontoAprobado?.ToString("N")</td>
                                                 <td>@cred.PlazoEnMeses</td>
                                                 <td>@cred.FormaDePago</td>
-                                                <td>@cred.SaldoActual</td>
+                                                <td>@cred.SaldoActual?.ToString("N")</td>
                                                 <td>@cred.EstadoDelCredito</td>
                                                 <td>@cred.TipoDeObligacion</td>
-                                                <td>@cred.MontoVencido</td>
+                                                <td>@cred.MontoVencido?.ToString("N")</td>
                                                 <td>@cred.DiasMora</td>
                                             </tr>
                                         }
                                     }
                                 </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td><b class="cdr-sum-aprobado">@Model.ConsultaCrediticia.Sum(a => a.MontoAprobado)?.ToString("N")</b></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td><b class="cdr-sum-saldo">@Model.ConsultaCrediticia.Sum(a => a.SaldoActual)?.ToString("N")</b></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td><b class="cdr-sum-vencido">@Model.ConsultaCrediticia.Sum(a => a.MontoVencido)?.ToString("N")</b></td>
+                                        <td><b class="cdr-sum-diasmora">@Model.ConsultaCrediticia.Sum(a => a.DiasMora)</b></td>
+                                    </tr>
+                                </tfoot>
                             </table>
                         </div>
                     </div>

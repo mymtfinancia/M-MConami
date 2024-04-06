@@ -381,6 +381,8 @@ $(document).ready(function () {
             return;
         }
 
+        $('.cdr-message-request').show();
+        $(this).hide();
 
         const xhr = $.ajax({
             url: cdrUrl,
@@ -392,26 +394,47 @@ $(document).ready(function () {
         xhr.done(function (response) {
 
             if (response.success && response.creditos != null) {
+
+                let totalAprobado = 0;
+                let totalSaldoActual = 0;
+                let totalMontoVencido = 0;
+                let totalDiasMora = 0;
+                $('.tabla-cdr tbody').html('');
+
                 $.each(response.creditos, function (index, val) {
+
+                    totalAprobado += val.montoAutorizado;
+                    totalSaldoActual += val.saldoDeuda;
+                    totalMontoVencido += val.montoVencido;
+                    totalDiasMora += val.antiguedadMoraEnDias;
+
                     let rowResponse = `<tr>
                             <td><span class="cdr-enditad">${val.entidad}</span></td>
                             <th><span class="cdr-departamento">${val.departamento}</span></th>
                             <td><span class="cdr-tipocredito">${val.tipoCredito}</span></td>
                             <td><span class="cdr-fechadesembolso">${val.fechaDesembolso}</span></td>
-                            <td><span class="cdr-montoautorizado">${val.montoAutorizado}</span></td>
+                            <td><span class="cdr-montoautorizado">${formatNumer(val.montoAutorizado)}</span></td>
                             <td><span class="cdr-plazomeses">${val.plazoMeses}</span></td>
                             <td><span class="cdr-formapago">${val.formaDePago}</span></td>
-                            <td><span class="cdr-saldo">${val.saldoDeuda}</span></td>
+                            <td><span class="cdr-saldo">${formatNumer(val.saldoDeuda)}</span></td>
                             <td><span class="cdr-estado">${val.estadoOP}</span></td>
                             <td><span class="cdr-tipoobligacion">${val.tipoObligacion}</span></td>
-                            <td><span class="cdr-montovencido">${val.montoVencido}</span></td>
+                            <td><span class="cdr-montovencido">${formatNumer(val.montoVencido)}</span></td>
                             <td><span class="cdr-diasmora">${val.antiguedadMoraEnDias}</span></td>
                         </tr>`;
-
-                    $('.tabla-cdr').append(rowResponse);
+                    $('.tabla-cdr tbody').append(rowResponse);
 
                 });
+
+                $('.cdr-sum-aprobado').text(formatNumer(totalAprobado.toFixed(2)));
+                $('.cdr-sum-saldo').text(formatNumer(totalSaldoActual.toFixed(2)));
+                $('.cdr-sum-vencido').text(formatNumer(totalMontoVencido.toFixed(2)));
+                $('.cdr-sum-diasmora').text(formatNumer(totalDiasMora.toFixed(2)));
             }
+        });
+        xhr.always(function () {
+            $('.btn-consultar-cdr').show();
+            $('.cdr-message-request').hide();
         });
 
     });
