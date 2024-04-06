@@ -9,6 +9,7 @@ namespace taurus_data.Models.Database
     {
         public SolicitudCredito()
         {
+            ConsultaCrediticia = new HashSet<ConsultaCrediticia>();
             DatosDelFiador = new HashSet<DatosDelFiador>();
             DatosDelNegocio = new HashSet<DatosDelNegocio>();
             Garantias = new HashSet<Garantias>();
@@ -47,6 +48,7 @@ namespace taurus_data.Models.Database
         public int? IdPromotorOriginal { get; set; }
 
         public virtual DatosGeneralesCliente IdClienteNavigation { get; set; }
+        public virtual ICollection<ConsultaCrediticia> ConsultaCrediticia { get; set; }
         public virtual ICollection<DatosDelFiador> DatosDelFiador { get; set; }
         public virtual ICollection<DatosDelNegocio> DatosDelNegocio { get; set; }
         public virtual ICollection<Garantias> Garantias { get; set; }

@@ -23,7 +23,6 @@
                 <p style="font-size:16px;">Comentario: @Model.SolicitudCredito.ComentarioAprobador</p>
             </div>
         }
-
         if (credActuales != null && credActuales.Count() > 0)
         {
             <div class="callout callout-warning mb-2">
@@ -524,6 +523,57 @@
                         </div>
                     </div>
                 </div>
+                <div class="seccion-crd">
+                    <div class="card mb-4" style="overflow-x:scroll;">
+                        <h5 class="card-header text-info">
+                            <i class="fas fa-user-friends"></i> Consulta crediticia
+                        </h5>
+                        <div class="card-body" style="min-width:1800px;">
+                            <div class="mb-4">
+                                <a class="btn btn-primary btn-consultar-cdr">Hacer consulta</a>
+                            </div>
+                            <table class="table tabla-cdr">
+                                <thead>
+                                    <tr>
+                                        <th>Entidad</th>
+                                        <th>Departamento</th>
+                                        <th>Tipo de crédito</th>
+                                        <th>Fecha desembolso</th>
+                                        <th>Monto aprobado</th>
+                                        <th>Plazo en meses</th>
+                                        <th>Forma de pago</th>
+                                        <th>Saldo actual</th>
+                                        <th>Estado del crédito</th>
+                                        <th>Tipo obligación</th>
+                                        <th>Monto vencido</th>
+                                        <th>Días mora</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @{
+                                        foreach (var cred in Model.ConsultaCrediticia)
+                                        {
+                                            <tr>
+                                                <td>@cred.Entidad</td>
+                                                <td>@cred.Departamento</td>
+                                                <td>@cred.TipoDeCredito</td>
+                                                <td>@cred.FechaDesembolso</td>
+                                                <td>@cred.MontoAprobado</td>
+                                                <td>@cred.PlazoEnMeses</td>
+                                                <td>@cred.FormaDePago</td>
+                                                <td>@cred.SaldoActual</td>
+                                                <td>@cred.EstadoDelCredito</td>
+                                                <td>@cred.TipoDeObligacion</td>
+                                                <td>@cred.MontoVencido</td>
+                                                <td>@cred.DiasMora</td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
                 <div class="seccion-garantias">
                     <div class="card mb-4">
                         <h5 class="card-header text-info">
@@ -728,9 +778,10 @@
 
     <script>
         const fileUrl = "@Url.Action("SimpleFileList", "FileData", new { Area = "Core"})";
+        const cdrUrl = "@Url.Action("ConsultarCliente", "Home", new { Area = "Cdr"})";
         const pageAction = "@pageAction";
     </script>
 
-    <script src="~/Areas/Cliente/Home/edit.js?v=3.4"></script>
+    <script src="~/Areas/Cliente/Home/edit.js?v=3.5"></script>
 
 }

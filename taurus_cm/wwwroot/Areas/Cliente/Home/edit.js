@@ -372,6 +372,49 @@ $(document).ready(function () {
         }
 
     });
+    $('.btn-consultar-cdr').click(function () {
+
+        const cedulaCliente = $('.cedula-cliente').val();
+
+        if (!cedulaEsValida(cedulaCliente)) {
+            toastr.warning("La cedula ingresada no es válida!");
+            return;
+        }
+
+
+        const xhr = $.ajax({
+            url: cdrUrl,
+            type: "POST",
+            data: {
+                "cedula": cedulaCliente
+            }
+        });
+        xhr.done(function (response) {
+
+            if (response.success && response.creditos != null) {
+                $.each(response.creditos, function (index, val) {
+                    let rowResponse = `<tr>
+                            <td><span class="cdr-enditad">${val.entidad}</span></td>
+                            <th><span class="cdr-departamento">${val.departamento}</span></th>
+                            <td><span class="cdr-tipocredito">${val.tipoCredito}</span></td>
+                            <td><span class="cdr-fechadesembolso">${val.fechaDesembolso}</span></td>
+                            <td><span class="cdr-montoautorizado">${val.montoAutorizado}</span></td>
+                            <td><span class="cdr-plazomeses">${val.plazoMeses}</span></td>
+                            <td><span class="cdr-formapago">${val.formaDePago}</span></td>
+                            <td><span class="cdr-saldo">${val.saldoDeuda}</span></td>
+                            <td><span class="cdr-estado">${val.estadoOP}</span></td>
+                            <td><span class="cdr-tipoobligacion">${val.tipoObligacion}</span></td>
+                            <td><span class="cdr-montovencido">${val.montoVencido}</span></td>
+                            <td><span class="cdr-diasmora">${val.antiguedadMoraEnDias}</span></td>
+                        </tr>`;
+
+                    $('.tabla-cdr').append(rowResponse);
+
+                });
+            }
+        });
+
+    });
 
     $('.tabla-garantia tbody').on('click', '.garantia-delete', function () {
         const item = $(this);
@@ -430,7 +473,8 @@ function crearObjetoNuevoCliente() {
         Id: '',
         DatosDelFiador: [],
         DatosDelNegocio: [],
-        Garantias: []
+        Garantias: [],
+        ConsultaCrediticia: []
     }
 
     let cedula = document.querySelector('#form-datos-generales .cedula-cliente').value;
@@ -524,6 +568,24 @@ function crearObjetoNuevoCliente() {
             DireccionNegocio: document.querySelector('.direccion-negocio').value
         });
 
+        $('.tabla-cdr tbody tr').each(function () {
+            console.log($(this));
+            credito.ConsultaCrediticia.push({
+                Entidad: $(this).find('span.cdr-enditad').text(),
+                Departamento: $(this).find('span.cdr-departamento').text(),
+                TipoDeCredito: $(this).find('span.cdr-tipocredito').text(),
+                FechaDesembolso: $(this).find('span.cdr-fechadesembolso').text(),
+                MontoAprobado: $(this).find('span.cdr-montoautorizado').text(),
+                PlazoEnMeses: $(this).find('span.cdr-plazomeses').text(),
+                FormaDePago: $(this).find('span.cdr-formapago').text(),
+                SaldoActual: $(this).find('span.cdr-saldo').text(),
+                EstadoDelCredito: $(this).find('span.cdr-estado').text(),
+                TipoDeObligacion: $(this).find('span.cdr-tipoobligacion').text(),
+                MontoVencido: $(this).find('span.cdr-montovencido').text(),
+                DiasMora: $(this).find('span.cdr-diasmora').text()
+            });
+        });
+        
         $('.tabla-garantia tbody tr.new-row').each(function () {
 
             const marca = $(this).find('.garantia-marca').val();

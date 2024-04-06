@@ -141,17 +141,29 @@ namespace taurus_data.Repositories
                             await this._dbContext.DatosDelNegocio.AddAsync(item);
                         }
                     }
-                    if (credito.Garantias != null)
+                    if (credito.Garantias != null && credito.Garantias.Count() > 0)
                     {
                         foreach (var item in credito.Garantias)
                         {
                             item.Id = 0;
                             item.IdCredito = credito.Id;
-                            item.CreadoEn = DateTime.Now;                            
-                            await this._dbContext.Garantias.AddAsync(item);
+                            item.CreadoEn = DateTime.Now;                              
                         }
-                    }
 
+                        await this._dbContext.Garantias.AddRangeAsync(credito.Garantias);
+                    }
+                    if (credito.ConsultaCrediticia != null && credito.ConsultaCrediticia.Count() > 0)
+                    {
+                        foreach (var item in credito.ConsultaCrediticia)
+                        {
+                            item.Id = 0;
+                            item.IdCredito = credito.Id;                            
+                            item.CreadoEn = DateTime.Now;                            
+                        }
+
+                        await this._dbContext.ConsultaCrediticia.AddRangeAsync(credito.ConsultaCrediticia);
+                    }
+                    
                     await _dbContext.SaveChangesAsync();
                 }
             }
@@ -298,7 +310,7 @@ namespace taurus_data.Repositories
                             await _dbContext.SaveChangesAsync();
                         }
                     }
-                    if (credito.Garantias != null)
+                    if (credito.Garantias != null && credito.Garantias.Count() > 0)
                     {
                         List<Garantias> garantiasDel = _dbContext.Garantias.Where(a => a.IdCredito == credito.Id).ToList();
                         _dbContext.Garantias.RemoveRange(garantiasDel);
@@ -308,10 +320,30 @@ namespace taurus_data.Repositories
                         {
                             item.Id = 0;
                             item.IdCredito = credito.Id;
-                            item.CreadoEn = DateTime.Now;
-                            await this._dbContext.Garantias.AddAsync(item);
-                            await _dbContext.SaveChangesAsync();
+                            item.CreadoEn = DateTime.Now;                            
                         }
+
+                        await this._dbContext.Garantias.AddRangeAsync(credito.Garantias);
+                        await _dbContext.SaveChangesAsync();
+                    }
+                    if (credito.ConsultaCrediticia != null && credito.ConsultaCrediticia.Count() > 0)
+                    {
+                        List<ConsultaCrediticia> consultasCred = _dbContext.ConsultaCrediticia.Where(a => a.IdCredito == credito.Id).ToList();
+                        if (consultasCred != null && consultasCred.Count() > 0)
+                        {
+                            _dbContext.ConsultaCrediticia.RemoveRange(consultasCred);
+                            await _dbContext.SaveChangesAsync();
+                        }                        
+
+                        foreach (var item in credito.ConsultaCrediticia)
+                        {
+                            item.Id = 0;
+                            item.IdCredito = credito.Id;
+                            item.CreadoEn = DateTime.Now;                            
+                        }
+
+                        await this._dbContext.ConsultaCrediticia.AddRangeAsync(credito.ConsultaCrediticia);
+                        await _dbContext.SaveChangesAsync();
                     }
                 }
 
@@ -348,6 +380,7 @@ namespace taurus_data.Repositories
                 modelo.DatosDelNegocio = await _dbContext.DatosDelNegocio.Where(a => a.IdCliente == id && a.IdSolicitudCredito == idSolicitud).FirstOrDefaultAsync();
                 modelo.DatosDelFiador = await _dbContext.DatosDelFiador.Where(a => a.IdCliente == id && a.IdSolicitudCredito == idSolicitud).FirstOrDefaultAsync();
                 modelo.Garantias = await _dbContext.Garantias.Where(a => a.IdCredito == idSolicitud).ToListAsync();
+                modelo.ConsultaCrediticia = await _dbContext.ConsultaCrediticia.Where(a => a.IdCredito == idSolicitud).ToListAsync();
 
                 modelo.DatosConyugue ??= new DatosConyugue();
                 modelo.DatosDelNegocio ??= new DatosDelNegocio();
