@@ -1,6 +1,8 @@
 ﻿
 let clienteExiste = false;
 let saldoActual = 0;
+let idCdrConsultada = 0;
+
 const processInfo = {
     ProcessId: 1,
     CreditoId: 0,
@@ -64,6 +66,7 @@ $(document).ready(function () {
     //****************************************************
     processInfo.Id = document.querySelector('#form-datos-generales').attributes['data-id'].value;
     processInfo.GuidClienteId = document.querySelector('#form-datos-generales').attributes['data-guid'].value;
+    idCdrConsultada = $('#form-solicitud-credito').attr('data-idcdr');
 
     if (document.querySelector('#form-solicitud-credito') != null) {
         processInfo.CreditoId = document.querySelector('#form-solicitud-credito').attributes['data-id'].value;
@@ -395,10 +398,12 @@ $(document).ready(function () {
 
             if (response.success && response.creditos != null) {
 
+                idCdrConsultada = response.idCdr;
                 let totalAprobado = 0;
                 let totalSaldoActual = 0;
                 let totalMontoVencido = 0;
                 let totalDiasMora = 0;
+
                 $('.tabla-cdr tbody').html('');
 
                 $.each(response.creditos, function (index, val) {
@@ -407,12 +412,13 @@ $(document).ready(function () {
                     totalSaldoActual += val.saldoDeuda;
                     totalMontoVencido += val.montoVencido;
                     totalDiasMora += val.antiguedadMoraEnDias;
+                    let fechaDesembolso = new Date(val.fechaDesembolso).toLocaleDateString('es-US');
 
                     let rowResponse = `<tr>
                             <td><span class="cdr-enditad">${val.entidad}</span></td>
                             <th><span class="cdr-departamento">${val.departamento}</span></th>
                             <td><span class="cdr-tipocredito">${val.tipoCredito}</span></td>
-                            <td><span class="cdr-fechadesembolso">${val.fechaDesembolso}</span></td>
+                            <td><span class="cdr-fechadesembolso">${fechaDesembolso}</span></td>
                             <td><span class="cdr-montoautorizado">${formatNumer(val.montoAutorizado)}</span></td>
                             <td><span class="cdr-plazomeses">${val.plazoMeses}</span></td>
                             <td><span class="cdr-formapago">${val.formaDePago}</span></td>
@@ -571,6 +577,7 @@ function crearObjetoNuevoCliente() {
         credito.IdCliente = cliente.Id;
         credito.IdEstado = "1";
         credito.CodCredito = "";
+        credito.IdConsultaCdr = idCdrConsultada;
         credito.DatosDelFiador.push({
             Id: document.querySelector('#form-datos-fiador').attributes['data-id'].value,
             IdSolicitudCredito: credito.Id,
@@ -592,12 +599,11 @@ function crearObjetoNuevoCliente() {
         });
 
         $('.tabla-cdr tbody tr').each(function () {
-            console.log($(this));
             credito.ConsultaCrediticia.push({
                 Entidad: $(this).find('span.cdr-enditad').text(),
                 Departamento: $(this).find('span.cdr-departamento').text(),
                 TipoDeCredito: $(this).find('span.cdr-tipocredito').text(),
-                FechaDesembolso: $(this).find('span.cdr-fechadesembolso').text(),
+                FechaDesembolso: $(this).find('span.cdr-fechadesembolso').text().ToServerStringDate(),
                 MontoAprobado: $(this).find('span.cdr-montoautorizado').text(),
                 PlazoEnMeses: $(this).find('span.cdr-plazomeses').text(),
                 FormaDePago: $(this).find('span.cdr-formapago').text(),

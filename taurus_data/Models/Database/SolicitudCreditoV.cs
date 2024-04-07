@@ -59,5 +59,6 @@ namespace taurus_data.Models.Database
         public int CredTotalesPorClient { get; set; }
         public string TipoCredito { get; set; }
         public int DiasCredito { get; set; }
+        public int? IdConsultaCdr { get; set; }
     }
 }

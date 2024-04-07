@@ -70,7 +70,11 @@ namespace taurus_cm.Areas.Cdr.Controllers
                 await _context.SaveChangesAsync();
                 await _context.DisposeAsync();
 
-                return Json(new { success = true, creditos = soapResponse.Body.ObtenerRecordCrediticioResult.CreditosVigentes });
+                return Json(new {
+                    success = true,
+                    idCdr = historico.Id,
+                    creditos = soapResponse.Body.ObtenerRecordCrediticioResult.CreditosVigentes
+                });
             }
             catch (Exception ex)
             {

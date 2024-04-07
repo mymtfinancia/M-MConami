@@ -56,7 +56,8 @@
             <div class="card-body">
                 <h4 class="text-success">Formulario de crédito</h4>
                 <hr />
-                <form id="form-solicitud-credito" data-id="@Model.SolicitudCredito.Id" data-guid="@Model.SolicitudCredito.GuidId" autocomplete="off">
+                <form id="form-solicitud-credito" data-id="@Model.SolicitudCredito.Id" data-guid="@Model.SolicitudCredito.GuidId" 
+                        data-idcdr="@Model.SolicitudCredito.IdConsultaCdr" autocomplete="off">
                     <div class="form-row">
                         <div class="form-group col-md-3">
                             <label class="form-label">Promotor/Oficial de crédito</label>
@@ -546,7 +547,7 @@
                                         <th>Saldo actual</th>
                                         <th>Estado del crédito</th>
                                         <th>Tipo obligación</th>
-                                        <th>Monto vencido</th>
+                                        <th>Monto en atraso</th>
                                         <th>Días mora</th>
                                     </tr>
                                 </thead>
@@ -555,18 +556,18 @@
                                         foreach (var cred in Model.ConsultaCrediticia)
                                         {
                                             <tr>
-                                                <td>@cred.Entidad</td>
-                                                <td>@cred.Departamento</td>
-                                                <td>@cred.TipoDeCredito</td>
-                                                <td>@cred.FechaDesembolso?.ToString("dd/MM/yyyy")</td>
-                                                <td>@cred.MontoAprobado?.ToString("N")</td>
-                                                <td>@cred.PlazoEnMeses</td>
-                                                <td>@cred.FormaDePago</td>
-                                                <td>@cred.SaldoActual?.ToString("N")</td>
-                                                <td>@cred.EstadoDelCredito</td>
-                                                <td>@cred.TipoDeObligacion</td>
-                                                <td>@cred.MontoVencido?.ToString("N")</td>
-                                                <td>@cred.DiasMora</td>
+                                                <td><span class="cdr-enditad">@cred.Entidad</span></td>
+                                                <td><span class="cdr-departamento">@cred.Departamento</span></td>
+                                                <td><span class="cdr-tipocredito">@cred.TipoDeCredito</span></td>
+                                                <td><span class="cdr-fechadesembolso">@cred.FechaDesembolso?.ToString("dd/MM/yyyy")</span></td>
+                                                <td><span class="cdr-montoautorizado">@cred.MontoAprobado?.ToString("N")</span></td>
+                                                <td><span class="cdr-plazomeses">@cred.PlazoEnMeses</span></td>
+                                                <td><span class="cdr-formapago">@cred.FormaDePago</span></td>
+                                                <td><span class="cdr-saldo">@cred.SaldoActual?.ToString("N")</span></td>
+                                                <td><span class="cdr-estado">@cred.EstadoDelCredito</span></td>
+                                                <td><span class="cdr-tipoobligacion">@cred.TipoDeObligacion</span></td>
+                                                <td><span class="cdr-montovencido">@cred.MontoVencido?.ToString("N")</span></td>
+                                                <td><span class="cdr-diasmora">@cred.DiasMora</span></td>
                                             </tr>
                                         }
                                     }
@@ -756,7 +757,6 @@
                 </div>
             </div>
         </div>
-
         <div class="footer-inner">
             <a href="javascript:void(0);" class="btn btn-success btn-guardar-edit"><i class="fa fa-save"></i> Guardar registro</a> &nbsp;&nbsp;
             <a href="@Url.Action("Index", "Home")" class="btn btn-secondary btn-regresar">

@@ -269,6 +269,7 @@ namespace taurus_data.Repositories
                         temSolicitudCredito.IdSucursal = idSucursal;
                         temSolicitudCredito.Devuelta = false;
                         temSolicitudCredito.DiasCredito = credito.DiasCredito;
+                        temSolicitudCredito.IdConsultaCdr = credito.IdConsultaCdr;
 
                         temSolicitudCredito.ModificadoEn = DateTime.Now;
                         temSolicitudCredito.IdModificadoPor = _userId;
@@ -349,6 +350,8 @@ namespace taurus_data.Repositories
 
                 if (temCliente != null)
                 {
+                    //Verifica si el promotor del credito cambio. Si es asi, se hace reasignacion de los valores en la cartera
+                    //para los creditos de ciclos anteriores pertenecientes al cliente
                     var sqlParameters = new[]
                     {
                         new SqlParameter
