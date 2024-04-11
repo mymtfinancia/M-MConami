@@ -405,11 +405,6 @@
                         .then(response => response.json())
                         .then((json) => {
                             if (json.success) {
-                                // vue.Colaborador.Id = json.id;
-                                // vue.Colaborador.NuevaContraseña = '';
-                                // vue.Colaborador.ConfirmarContraseña = '';
-                                // vue.Colaborador.ContraseñaGenerada = '';
-                                // $(vue.$refs.btnTabGeneral).tab('show');
                                 toastr.success("Usuario creado correctamente");
                                 setTimeout(function () {
                                     location.href = "@Url.Action("Edit")" + "?id=" + json.id;
@@ -441,8 +436,10 @@
                     }).then(response => response.json())
                         .then((json) => {
                             if (json.success) {
-                                $(vue.$refs.btnTabGeneral).tab('show');
                                 toastr.success("Guardado correctamente.");
+                                setTimeout(function () { 
+                                    location.reload();
+                                }, 1500)
                             } else if (json.statusCode == 404) {
                                 toastr.warning("No se encontro el colaborador.");
                             }
