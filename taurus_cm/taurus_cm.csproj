@@ -106,12 +106,19 @@
     <PackageReference Include="SixLabors.ImageSharp" Version="3.0.1" />
     <PackageReference Include="SixLabors.ImageSharp.Web" Version="3.0.1" />
     <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
+    <PackageReference Include="System.ServiceModel.Duplex" Version="4.10.*" />
+    <PackageReference Include="System.ServiceModel.Federation" Version="4.10.*" />
+    <PackageReference Include="System.ServiceModel.Http" Version="4.10.*" />
+    <PackageReference Include="System.ServiceModel.NetTcp" Version="4.10.*" />
+    <PackageReference Include="System.ServiceModel.Security" Version="4.10.*" />
     <PackageReference Include="Wangkanai.Detection" Version="7.1.1" />
   </ItemGroup>
 
   <ItemGroup>
     <Folder Include="Areas\Arqueo\Data\" />
     <Folder Include="Areas\Arqueo\Models\" />
+    <Folder Include="Areas\Cdr\Data\" />
+    <Folder Include="Areas\Cdr\Models\" />
     <Folder Include="wwwroot\Areas\Credito\Bandeja\" />
 	  
     <None Include="..\.editorconfig" Link=".editorconfig" />

@@ -27,11 +27,12 @@ namespace taurus_cm.Areas.Core.Controllers
         {
             DatosInstitucion institucion = await _context.DatosInstitucion.FirstOrDefaultAsync();
             await _context.DisposeAsync();
-
+            bool sinRiesgo = institucion != null && (institucion.SinRiesgo ?? false);
+            ViewBag.SinRiesgo = sinRiesgo;
             return View(institucion);
         }
 
-        public async Task<IActionResult> SaveChanges(string nombreEmpresa, string slogan, string celular)
+        public async Task<IActionResult> SaveChanges(string nombreEmpresa, string slogan, string celular, bool sinRiesgo)
         {
             try
             {
@@ -43,6 +44,7 @@ namespace taurus_cm.Areas.Core.Controllers
                 model.Nombre = nombreEmpresa;
                 model.Acronimo = nombreEmpresa;
                 model.Celular = celular;
+                model.SinRiesgo = sinRiesgo;
 
                 await _context.SaveChangesAsync();
                 await _context.DisposeAsync();

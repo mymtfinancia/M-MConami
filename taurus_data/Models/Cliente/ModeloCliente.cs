@@ -25,6 +25,7 @@ namespace taurus_data.Models.Cliente
         public DatosDelNegocio DatosDelNegocio { get; set; }
         public SolicitudCredito SolicitudCredito { get; set; }
         public List<Garantias> Garantias { get; set; } = new List<Garantias>();
+        public List<ConsultaCrediticia> ConsultaCrediticia { get; set; } = new List<ConsultaCrediticia>();
 
         //Catalogos
         public List<Municipios> Municipios { get; set; }

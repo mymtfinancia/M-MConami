@@ -68,24 +68,27 @@ namespace taurus_cm.Areas.Credit.Controllers
             var colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
             colaboradores = colaboradores.Where(a => a.IdPuesto == (int)EnumPuestos.OficialDeCredito).ToList();
 
-
             if (credito == null)
             {
                 _logger.LogError("No existe el credito", idSolicitud);
                 return BadRequest();
             }
                 
-            InformacionClienteV cliente = _context.InformacionClienteV.Where(a => a.Id == idCliente).FirstOrDefault();
+            InformacionClienteV cliente = await _context.InformacionClienteV.Where(a => a.Id == idCliente).FirstOrDefaultAsync();
             List<FileData> totalFileData = new();
-            List<Garantias> garantias = _context.Garantias.Where(a => a.IdCredito == idSolicitud).ToList();
+            List<Garantias> garantias = await _context.Garantias.Where(a => a.IdCredito == idSolicitud).ToListAsync();
+            List<ConsultaCrediticia> cdr = await _context.ConsultaCrediticia.Where(a => a.IdCredito == idSolicitud).ToListAsync();
 
             totalFileData.AddRange(await _unitOfWork.FileData.RetriveMultipleFileData(credito.GuidId));
             totalFileData.AddRange(await _unitOfWork.FileData.RetriveMultipleFileData(cliente.GuidId));
+
+            await _context.DisposeAsync();
 
             this.ViewBag.Files = totalFileData;
             this.ViewBag.Cliente = cliente;
             this.ViewBag.Garantias = garantias;
             this.ViewBag.Colaboradores = colaboradores;
+            this.ViewBag.CDR = cdr;
 
             return View(credito);
         }

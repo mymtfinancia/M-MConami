@@ -108,6 +108,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Credito].[ConsultaCrediticia]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Credito].[DatosDelFiador]",
          "ObjectType": 0
       },
@@ -145,6 +149,10 @@
       },
       {
          "Name": "[Parametros].[DatosInstitucion]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Reporte].[HistoricoConsultasCdr]",
          "ObjectType": 0
       },
       {
@@ -306,6 +314,7 @@
    "UseNoObjectFilter": false,
    "UseNodaTime": false,
    "UseNullableReferences": false,
+   "UsePrefixNavigationNaming": false,
    "UseSchemaFolders": false,
    "UseSchemaNamespaces": false,
    "UseSpatial": false,

@@ -5,6 +5,7 @@
     List<FileData> files = this.ViewBag.Files;
     InformacionClienteV cliente = this.ViewBag.Cliente;
     List<Garantias> garantias = this.ViewBag.Garantias;
+    List<ConsultaCrediticia> cdr = this.ViewBag.CDR;
     List<ObtenerUsuariosResult> colaboradores = this.ViewBag.Colaboradores;
 }
 
@@ -13,18 +14,24 @@
         width: 100%;
         margin: 0 auto;
     }
+    .alert-text{
+        color: red;
+    }
 </style>
 <div class="container-fluid flex-grow-1 container-p-y">
     <ul class="search-nav nav nav-tabs tabs-alt container-m-nx container-p-x mb-4">
         <li class="nav-item">
-            <a class="nav-link active" data-toggle="tab" href="#search-pages"><i class="ion ion-ios-list"></i>&nbsp; Crédito</a>
+            <a class="nav-link active" data-toggle="tab" href="#credito"><i class="ion ion-ios-list"></i>&nbsp; Crédito</a>
         </li>
         <li class="nav-item">
-            <a class="nav-link" data-toggle="tab" href="#search-people"><i class="ion ion-ios-images"></i>&nbsp; Garantías (@garantias.Count())</a>
+            <a class="nav-link" data-toggle="tab" href="#garantias"><i class="ion ion-ios-images"></i>&nbsp; Garantías (@garantias.Count())</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-toggle="tab" href="#cdr"><i class="fas fa-user-shield"></i>&nbsp; CDR (@cdr.Count())</a>
         </li>
     </ul>
     <div class="tab-content">
-        <div class="tab-pane fade active show" id="search-pages">
+        <div class="tab-pane fade active show" id="credito">
             <div class="">
                 <div class="row">
                     <div class="col-lg-6">
@@ -226,41 +233,52 @@
                 </div>
             </div>
         </div>
-        <div class="tab-pane fade" id="search-people">
+        <div class="tab-pane fade" id="garantias">
             <div>
-                <div style="overflow:scroll;" class="card">
-                    <div style="min-width:1700px;">
-                        <table class="table table-hover">
-                            <thead>
-                                <tr>
-                                    <th>Descripción</th>
-                                    <th>Marca</th>
-                                    <th>Color</th>
-                                    <th>Modelo</th>
-                                    <th>Serie</th>
-                                    <th>Valor cliente</th>
-                                    <th>Valor asignado</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @{
-                                    foreach (var item in garantias)
-                                    {
-                                        <tr class="new-row">
-                                            <td style="width:400px;"><span>@item.Descripcion</span></td>
-                                            <td style="width:200px;"><span>@item.Marca</span></td>
-                                            <td style="width:200px;"><span>@item.Color</span></td>
-                                            <td style="width:200px;"><span>@item.Modelo</span></td>
-                                            <td style="width:200px;"><span>@item.Serie</span></td>
-                                            <td style="width:200px;"><span>@item.ValorCliente.ToString("N")</span></td>
-                                            <td style="width:200px;"><span>@item.ValorInstitucion.ToString("N")</span></td>
+                @{
+                    if (garantias != null && garantias.Count > 0)
+                    {
+                        <div style="overflow:scroll;" class="card">
+                            <div style="min-width:1700px;">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Descripción</th>
+                                            <th>Marca</th>
+                                            <th>Color</th>
+                                            <th>Modelo</th>
+                                            <th>Serie</th>
+                                            <th>Valor cliente</th>
+                                            <th>Valor asignado</th>
                                         </tr>
-                                    }
-                                }
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
+                                    </thead>
+                                    <tbody>
+                                        @{
+                                            foreach (var item in garantias)
+                                            {
+                                                <tr class="new-row">
+                                                    <td style="width:400px;"><span>@item.Descripcion</span></td>
+                                                    <td style="width:200px;"><span>@item.Marca</span></td>
+                                                    <td style="width:200px;"><span>@item.Color</span></td>
+                                                    <td style="width:200px;"><span>@item.Modelo</span></td>
+                                                    <td style="width:200px;"><span>@item.Serie</span></td>
+                                                    <td style="width:200px;"><span>@item.ValorCliente.ToString("N")</span></td>
+                                                    <td style="width:200px;"><span>@item.ValorInstitucion.ToString("N")</span></td>
+                                                </tr>
+                                            }
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center">
+                        <h4>No se cargaron garantías para este crédito</h4>
+                        </div>
+                    }
+                }                
                 <hr />
                 <div id="photoswipe-section" class="row mt-2" itemscope itemtype="http://schema.org/ImageGallery">
                     @{
@@ -275,6 +293,146 @@
                     }
                 </div>
             </div>
+        </div>
+        <div class="tab-pane fade" id="cdr">
+            @{
+                if (Model.IdConsultaCdr.HasValue && Model.IdConsultaCdr.Value > 0)
+                {
+                    <div class="row">
+                        <div class="col-sm-6 col-xl-3">
+
+                            <div class="card mb-4">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="lnr lnr-checkmark-circle display-4 text-success"></div>
+                                        <div class="ml-3">
+                                            <div class="text-muted">Creditos vigentes</div>
+                                            <div class="text-large">@cdr.Count()</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="col-sm-6 col-xl-3">
+
+                            <div class="card mb-4">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="lnr lnr-pie-chart display-4 text-info"></div>
+                                        <div class="ml-3">
+                                            <div class="text-muted">Saldo actual total</div>
+                                            <div class="text-large">@cdr.Sum(a => a.SaldoActual)?.ToString("N")</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="col-sm-6 col-xl-3">
+
+                            <div class="card mb-4">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="lnr lnr-warning display-4 text-danger"></div>
+                                        <div class="ml-3">
+                                            <div class="text-muted">Creditos con atraso</div>
+                                            <div class="text-large">@cdr.Where(a => a.MontoVencido > 0).Count()</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="col-sm-6 col-xl-3">
+
+                            <div class="card mb-4">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-center">
+                                        <div class="lnr lnr-chart-bars display-4 text-danger"></div>
+                                        <div class="ml-3">
+                                            <div class="text-muted">Monto total en atraso</div>
+                                            <div class="text-large">@cdr.Sum(a => a.MontoVencido)?.ToString("N")</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                    <div style="overflow:scroll;" class="card">
+                        <div style="min-width:2200px;">
+                            <table class="table tabla-cdr">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Entidad</th>
+                                        <th>Departamento</th>
+                                        <th>Tipo de crédito</th>
+                                        <th>Fecha desembolso</th>
+                                        <th>Monto aprobado</th>
+                                        <th>Plazo en meses</th>
+                                        <th>Forma de pago</th>
+                                        <th>Saldo actual</th>
+                                        <th>Estado del crédito</th>
+                                        <th>Tipo obligación</th>
+                                        <th>Monto en atraso</th>
+                                        <th>Días mora</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @{
+                                        int index = 1;
+                                        foreach (var cred in cdr)
+                                        {
+                                            <tr class="@(cred.MontoVencido > 0 ? "text-danger" : "")">
+                                                <td>@index</td>
+                                                <td>@cred.Entidad</td>
+                                                <td>@cred.Departamento</td>
+                                                <td>@cred.TipoDeCredito</td>
+                                                <td>@cred.FechaDesembolso?.ToString("dd/MM/yyyy")</td>
+                                                <td>@cred.MontoAprobado?.ToString("N")</td>
+                                                <td>@cred.PlazoEnMeses</td>
+                                                <td>@cred.FormaDePago</td>
+                                                <td>@cred.SaldoActual?.ToString("N")</td>
+                                                <td>@cred.EstadoDelCredito</td>
+                                                <td>@cred.TipoDeObligacion</td>
+                                                <td>@cred.MontoVencido?.ToString("N")</td>
+                                                <td>@cred.DiasMora</td>
+                                            </tr>
+
+                                            index++;
+                                        }
+                                    }
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td><b class="cdr-sum-aprobado">@cdr.Sum(a => a.MontoAprobado)?.ToString("N")</b></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td><b class="cdr-sum-saldo">@cdr.Sum(a => a.SaldoActual)?.ToString("N")</b></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td><b class="cdr-sum-vencido">@cdr.Sum(a => a.MontoVencido)?.ToString("N")</b></td>
+                                        <td><b class="cdr-sum-diasmora">@cdr.Sum(a => a.DiasMora)</b></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center">
+                        <h4>Este crédito no fue consultado en la central de riesgo</h4>
+                    </div>
+                }
+            }            
         </div>
     </div>
 </div>

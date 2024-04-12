@@ -135,8 +135,6 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 model = new ModeloCliente();
 
             List<Cartera> credActivos = _context.Cartera.Where(a => a.IdCliente == id && a.Saldo > 0).ToList();
-            //decimal totalClienteSaldo = _context.Cartera.Where(a => a.IdCliente == id && a.Saldo > 0).Sum(a => a.Saldo);
-            //Cartera carteraActual = _context.Cartera.Where(a => a.IdCliente == id && a.Saldo > 0).FirstOrDefault();
 
             if (model != null)
             {
@@ -147,9 +145,10 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 model.Departamentos = _context.Departamentos.OrderBy(a => a.Nombre).ToList();
             }
 
+            await _context.DisposeAsync();
+
             ViewBag.PageAction = pageAction;
             ViewBag.CreditosActivos = credActivos;
-            //ViewBag.CodCreditoActual = (carteraActual != null ? carteraActual.CodigoCredito : "");
 
             return View(model);
         }

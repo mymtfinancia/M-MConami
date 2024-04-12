@@ -15,5 +15,6 @@ namespace taurus_data.Repositories.Colaborador
         public Task<bool> ModificarColaboradorAsync(DatosGeneralesColaborador entry);
         public Task<List<DatosGeneralesColaboradorV>> ObtenerTodos();
         public Task<DatosGeneralesColaboradorV?> ObtenerDeVista(int id);
+        public Task<bool> LiberarUsuario(DatosGeneralesColaborador entry);
     }
 }

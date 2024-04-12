@@ -5,6 +5,7 @@ using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.WebSockets;
 using System.Text;
 using System.Threading.Tasks;
 using taurus_data.Models.Database;
@@ -84,7 +85,7 @@ namespace taurus_data.Repositories.Colaborador
                     item.Puesto = entry.Puesto;
                     item.Sucursal = entry.Sucursal;
                     item.Estado = entry.Estado;
-
+                    item.AccesoDomingo = entry.AccesoDomingo;
                     await _dbContext.SaveChangesAsync();
                 }
 
@@ -118,6 +119,23 @@ namespace taurus_data.Repositories.Colaborador
                 throw new InvalidOperationException($"Can't create an instance of '{nameof(IdentityUser)}'. " +
                     $"Ensure that '{nameof(IdentityUser)}' is not an abstract class and has a parameterless constructor, or alternatively " +
                     $"override the register page in /Areas/Identity/Pages/Account/Register.cshtml");
+            }
+        }
+        public async Task<bool> LiberarUsuario(DatosGeneralesColaborador entry) {
+            try
+            {
+                var item = await _dbContext.DatosGeneralesColaborador.FindAsync(entry.Id);
+                if (item is not null)
+                {
+                    item.IdEstado = 1;
+                    await _dbContext.SaveChangesAsync();
+                }
+                return item is not null;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al liberar al colaborador");
+                throw;
             }
         }
     }

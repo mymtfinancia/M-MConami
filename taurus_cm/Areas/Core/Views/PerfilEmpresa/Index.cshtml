@@ -24,7 +24,26 @@
                         <label class="form-label">Celular</label>
                         <input maxlength="8" type="text" class="form-control celular-empresa" value="@Model.Celular" />
                     </div>
-                    <div class="form-group col-md-3 text-center">
+                    <div class="form-group col-md-3">
+                        <label class="form-label">¿Consultas a central de riesgo?</label><br />
+                        <label class="form-check form-check-inline">
+                            <input class="form-check-input" id="sr-si" type="checkbox" @(ViewBag.SinRiesgo ? "checked" : "")>
+                            <span class="form-check-label">
+                                SI
+                            </span>
+                        </label>
+                        <label class="form-check form-check-inline">
+                            <input class="form-check-input" id="sr-no" type="checkbox" @(ViewBag.SinRiesgo ? "" : "checked")>
+                            <span class="form-check-label">
+                                NO
+                            </span>
+                        </label>
+                    </div>
+
+
+                </div>
+                <div class="form-row">
+                    <div class="form-group col-md-3">
                         <a class="btn btn-success btn-guardar" href="javascript:void(0);"><i class="fa fa-save"></i> Guardar</a>
                     </div>
                 </div>
@@ -47,22 +66,26 @@
                         <img src="@Url.Action("GetLogo")" width="210" height="174" />
                     </div>
                 </div>
-            </div>            
+            </div>
         </div>
     </div>
 </div>
 
 
-@section Styles{
+@section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/dropzone/dropzone.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
 }
 
-@section Scripts{
+@section Scripts {
     <script src="~/assets/vendor/libs/dropzone/dropzone.js"></script>
     <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
 
     <script>
+        $(document).ready(function () {
+            $("#sr-si").on("change", function () { $("#sr-no").prop("checked", false); });
+            $("#sr-no").on("change", function () { $("#sr-si").prop("checked", false); });
+        });
         let previewTemplate =
             '<div class="dz-preview dz-file-preview">' +
             '  <div class="dz-details">' +
@@ -95,35 +118,35 @@
         });
 
         $('.btn-guardar').click(function () {
-            
             const nombreEmpresa = $('.nombre-empresa').val();
             const slogan = $('.slogan-empresa').val();
             const celular = $('.celular-empresa').val();
-
+            const sinRiesgo = $("#sr-si").prop("checked") ? true : false;
             if (nombreEmpresa == '' || slogan == '') {
-                toastr.warning("Todos los campos son requeridos");
-                return;
-            }
+                 toastr.warning("Todos los campos son requeridos");
+                 return;
+             }
 
-            $(this).addClass('disabled');
-            const xhr = $.ajax({
-                url: '@Url.Action("SaveChanges")',
-                type: "POST",
-                data: {
-                    "nombreEmpresa": nombreEmpresa,
-                    "slogan": slogan,
-                    "celular": celular
-                }
-            });
-            xhr.done(function (response) {
-                if (response.success) {
-                    toastr.success("Perfil actualizado correctamente");
-                }
-                else
-                    toastr.error("Se produjo un error al obtener la informacion");
-            });
-            xhr.fail(function (data, textStatus) { });
-            xhr.always(function () { $('.btn-guardar').removeClass('disabled'); });
+             $(this).addClass('disabled');
+             const xhr = $.ajax({
+                 url: '@Url.Action("SaveChanges")',
+                 type: "POST",
+                 data: {
+                     "nombreEmpresa": nombreEmpresa,
+                     "slogan": slogan,
+                     "celular": celular, 
+                     "sinRiesgo": sinRiesgo
+                 }
+             });
+             xhr.done(function (response) {
+                 if (response.success) {
+                     toastr.success("Perfil actualizado correctamente");
+                 }
+                 else
+                     toastr.error("Se produjo un error al obtener la informacion");
+             });
+             xhr.fail(function (data, textStatus) { });
+             xhr.always(function () { $('.btn-guardar').removeClass('disabled'); });
         });
 
     </script>

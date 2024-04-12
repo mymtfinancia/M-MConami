@@ -69,6 +69,10 @@
                                 <label class="form-label">Correo electronico</label>
                                 <input type="email" class="form-control mb-1" v-model="Colaborador.Correo" required :disabled="Colaborador.Id">
                             </div>
+                            <div v-if="Colaborador.Id" class="form-group">
+                                <label class="form-label">Liberar Usuario</label><br />
+                                <button type="submit" class="btn btn-info btn-sm" v-on:click.prevent="LiberarUsuario()">Liberar</button>
+                            </div>
                         </div>
                     </form>
                 </div>
@@ -114,6 +118,21 @@
                                             <option value="1">Activo</option>
                                             <option value="0">Inactivo</option>
                                         </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Acceso en domingo</label><br />
+                                        <label class="form-check form-check-inline">
+                                            <input class="form-check-input" id="domingo-si" type="checkbox" name="accesoDomingo" v-model="Colaborador.AccesoDomingoSi" v-on:change="uncheckDomingoSi()">
+                                            <span class="form-check-label">
+                                                Si
+                                            </span>
+                                        </label>
+                                        <label class="form-check form-check-inline">
+                                            <input class="form-check-input" id="domingo-no" type="checkbox" name="accesoDomingo" v-model="Colaborador.AccesoDomingoNo" v-on:change="uncheckDomingoNo()">
+                                            <span class="form-check-label">
+                                                No
+                                            </span>
+                                        </label>
                                     </div>
                                 </div>
                             </div>
@@ -314,7 +333,6 @@
     <script type="module">
         const { createApp, nextTick, defineAsyncComponent } = Vue;
         import { TomSelectAjax } from '/js/vue-components.js?v=1.0';
-
         const app = createApp({
             components: {
                 TomSelectAjax
@@ -343,12 +361,20 @@
                         Contraseña: '',
                         NuevaContraseña: '',
                         ConfirmarContraseña: '',
-                        ContraseñaGenerada: ''
+                        ContraseñaGenerada: '',
+                        AccesoDomingoSi: @(Model.AccesoDomingo.HasValue && Model.AccesoDomingo.Value ? "true" : "false"),
+                        AccesoDomingoNo: @(Model.AccesoDomingo.HasValue && !Model.AccesoDomingo.Value ? "true" : "false"),
                     },
                     Permisos: []
                 }
             },
             methods: {
+                uncheckDomingoSi() {
+                    this.Colaborador.AccesoDomingoNo = false;
+                },
+                uncheckDomingoNo() {
+                    this.Colaborador.AccesoDomingoSi = false;
+                },
                 GenerarContraseña() {
                     const lower = Math.random().toString(36).slice(2);
                     const upper = Math.random().toString(36).toUpperCase().slice(2);
@@ -379,11 +405,6 @@
                         .then(response => response.json())
                         .then((json) => {
                             if (json.success) {
-                                // vue.Colaborador.Id = json.id;
-                                // vue.Colaborador.NuevaContraseña = '';
-                                // vue.Colaborador.ConfirmarContraseña = '';
-                                // vue.Colaborador.ContraseñaGenerada = '';
-                                // $(vue.$refs.btnTabGeneral).tab('show');
                                 toastr.success("Usuario creado correctamente");
                                 setTimeout(function () {
                                     location.href = "@Url.Action("Edit")" + "?id=" + json.id;
@@ -399,7 +420,8 @@
                         .finally(() => vue.UI.EnableSave = true)
                 },
                 ModificarUsuario() {
-                    const vue = this;
+                    console.log(this.Colaborador);
+                   const vue = this;
 
                     //Verificando formulario.
                     if (!VerificarDatosBasicos(this, this.Colaborador))
@@ -414,8 +436,10 @@
                     }).then(response => response.json())
                         .then((json) => {
                             if (json.success) {
-                                $(vue.$refs.btnTabGeneral).tab('show');
                                 toastr.success("Guardado correctamente.");
+                                setTimeout(function () { 
+                                    location.reload();
+                                }, 1500)
                             } else if (json.statusCode == 404) {
                                 toastr.warning("No se encontro el colaborador.");
                             }
@@ -510,7 +534,27 @@
                     xhr.fail(function (data, textStatus) { });
                     xhr.always(function () {
                     });
+                },
+                LiberarUsuario() {
+                    const jqxhr = $.ajax({
+                        url: "@Url.Action("LiberarUsuario")",
+                        type: "POST",
+                        data: JSON.stringify(this.Colaborador),
+                        contentType: "application/json;charset=UTF-8",
+                    });
+                    jqxhr.done(function (response) {
+                        if (response.success) {
+                            toastr.success("Liberado correctamente.");
+                        }
+                        else {
+                            toastr.error("Se produjo un error al liberar");
+                        }
+                    });
+                    jqxhr.fail(function (data, textStatus) { });
+                    jqxhr.always(function () {
+                    });
                 }
+
             },
             mounted: function () {
                 const vue = this;

@@ -63,7 +63,6 @@ namespace taurus_cm.Areas.Usuario.Controllers
             var model = await _unitOfWork.DatosGeneralesColaborador.ObtenerDeVista(Id);
             if (model == null)
                 return NotFound();
-            
             return View("Item", model);
         }
 
@@ -92,9 +91,10 @@ namespace taurus_cm.Areas.Usuario.Controllers
                         Sucursal = entry.Sucursal,
                         Puesto = entry.Puesto,
                         Correo = entry.Correo.ToLower(),
-                        IdEstado = 1
+                        IdEstado = 1,
+                        AccesoDomingo = entry.AccesoDomingoSi ? true : false
                     },
-                    entry.NuevaContraseña, _userManager, _userStore, _emailStore);
+                    entry.NuevaContraseña, _userManager, _userStore, _emailStore); ;
 
                 //Guardando cambios.
                 if (result is not null)
@@ -132,7 +132,8 @@ namespace taurus_cm.Areas.Usuario.Controllers
                     Cedula = entry.Cedula,
                     Puesto = entry.Puesto,
                     Sucursal = entry.Sucursal,
-                    Estado = entry.Estado == 1
+                    Estado = entry.Estado == 1,
+                    AccesoDomingo = entry.AccesoDomingoSi == true ? true : false,
                 }))
                 {
                     if (entry.Estado == 0)
@@ -177,7 +178,7 @@ namespace taurus_cm.Areas.Usuario.Controllers
                     {
                         ModelState.AddModelError(string.Empty, error.Description);
                     }
-                    return Json(new { Success = false, Code = changePasswordResult.Errors.Select(x => x.Code).FirstOrDefault(),  Message = changePasswordResult.Errors.Select(x => x.Description).FirstOrDefault()});
+                    return Json(new { Success = false, Code = changePasswordResult.Errors.Select(x => x.Code).FirstOrDefault(), Message = changePasswordResult.Errors.Select(x => x.Description).FirstOrDefault() });
                 }
 
                 await _signInManager.RefreshSignInAsync(user);
@@ -238,6 +239,26 @@ namespace taurus_cm.Areas.Usuario.Controllers
                 throw new NotSupportedException("The default UI requires a user store with email support.");
             }
             return (IUserEmailStore<IdentityUser>)_userStore;
+        }
+        public async Task<IActionResult> LiberarUsuario([FromBody] ColaboradorRequest entry)
+        {
+            try { 
+                if(!ModelState.IsValid) 
+                    return Json(new { Success = false, Message = "Datos no validos.", ModelState.Values });
+
+                if (await _unitOfWork.DatosGeneralesColaborador.LiberarUsuario(new DatosGeneralesColaborador() {
+                    Id = entry.Id 
+                })){
+                    return Json(new { Success = true });
+                }
+                else
+                {
+                    return NotFound();
+                }
+            }catch(Exception ex)
+            {
+                return StatusCode((int)HttpStatusCode.InternalServerError, new { Success = false, ex.Message });
+            }
         }
     }
 }
