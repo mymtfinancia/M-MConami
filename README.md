@@ -1,2 +1,2 @@
-# Taurus Credit Manager
-Repositorio para proyecto WEB de administración de créditos.
+# SACPRO
+Repositorio base para el sistema de gestión de cartera de créditos
