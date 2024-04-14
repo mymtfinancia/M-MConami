@@ -194,6 +194,21 @@ namespace taurus_cm.Areas.Cliente.Controllers
             }
         }
 
+        public async Task<IActionResult> CargarMunicipios(int idDepartamento)
+        {
+            List<dynamic> result = new List<dynamic>();
+            List<Municipios> municipios = await _context.Municipios
+                .Where(a => a.IdDepartamento == idDepartamento)
+                .ToListAsync();
+
+            foreach (var item in municipios)
+            {
+                result.Add(new { id = item.Id, text = item.Nombre });
+            }
+
+            return Json(result);
+        }
+
         #region CRUD
 
         /// <summary>
