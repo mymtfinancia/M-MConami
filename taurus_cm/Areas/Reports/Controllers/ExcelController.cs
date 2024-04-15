@@ -71,6 +71,7 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             //Columnas.
             int[] numberColumns = new[] { 12, 13, 14, 15, 16, 17, 18, 19 };
+            int[] dateColumns = new[] { 9, 10 };
 
             //Formato de columnas de tabla.
             if (table is not null)
@@ -78,6 +79,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                 table.ShowTotal = true;
 
                 ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
             }
 
             //Ajustando todas las columnas.
