@@ -208,6 +208,14 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Reporte].[Clientes2_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[CreditosPorCliente_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Reporte].[CreditosProximosVencer]",
          "ObjectType": 3
       },
@@ -314,7 +322,6 @@
    "UseNoObjectFilter": false,
    "UseNodaTime": false,
    "UseNullableReferences": false,
-   "UsePrefixNavigationNaming": false,
    "UseSchemaFolders": false,
    "UseSchemaNamespaces": false,
    "UseSpatial": false,

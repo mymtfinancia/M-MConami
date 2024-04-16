@@ -24,9 +24,11 @@ namespace taurus_data.Models.Database
         public virtual DbSet<Cartera> Cartera { get; set; }
         public virtual DbSet<CarteraPromotoresV> CarteraPromotoresV { get; set; }
         public virtual DbSet<Clientes> Clientes { get; set; }
+        public virtual DbSet<Clientes2V> Clientes2V { get; set; }
         public virtual DbSet<Cobros> Cobros { get; set; }
         public virtual DbSet<CobrosDelDiaV> CobrosDelDiaV { get; set; }
         public virtual DbSet<ConsultaCrediticia> ConsultaCrediticia { get; set; }
+        public virtual DbSet<CreditosPorClienteV> CreditosPorClienteV { get; set; }
         public virtual DbSet<CreditosProximosVencer> CreditosProximosVencer { get; set; }
         public virtual DbSet<DatosConyugue> DatosConyugue { get; set; }
         public virtual DbSet<DatosDelFiador> DatosDelFiador { get; set; }
@@ -552,6 +554,52 @@ namespace taurus_data.Models.Database
                     .IsUnicode(false);
             });
 
+            modelBuilder.Entity<Clientes2V>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("Clientes2_V", "Reporte");
+
+                entity.Property(e => e.Apellidos)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Cedula)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Celular)
+                    .HasMaxLength(16)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.DireccionDomicilio)
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Estado)
+                    .IsRequired()
+                    .HasMaxLength(8)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Municipio)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Nombres)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Promotor)
+                    .HasMaxLength(511)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.SaldoTotalActual).HasColumnType("decimal(38, 2)");
+            });
+
             modelBuilder.Entity<Cobros>(entity =>
             {
                 entity.ToTable("Cobros", "Gestiones");
@@ -712,6 +760,76 @@ namespace taurus_data.Models.Database
                     .HasForeignKey(d => d.IdCredito)
                     .OnDelete(DeleteBehavior.ClientSetNull)
                     .HasConstraintName("FK_ConsultaCrediticia_SolicitudCredito");
+            });
+
+            modelBuilder.Entity<CreditosPorClienteV>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("CreditosPorCliente_V", "Reporte");
+
+                entity.Property(e => e.Apellidos)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Capital).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Cedula)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.CodigoDeCredito)
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.CreditoTotal).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Cuota).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Departamento)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Estado)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.FechaDeCancelacion).HasColumnType("date");
+
+                entity.Property(e => e.FechaDeDesembolso).HasColumnType("date");
+
+                entity.Property(e => e.FechaDeVencimiento).HasColumnType("date");
+
+                entity.Property(e => e.FormaDePago)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.MontoDeInteres).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Municipio)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Nombres)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Plazo).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Promotor)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Saldo).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Tasa).HasColumnType("decimal(12, 2)");
             });
 
             modelBuilder.Entity<CreditosProximosVencer>(entity =>
@@ -1037,6 +1155,11 @@ namespace taurus_data.Models.Database
             modelBuilder.Entity<Departamentos>(entity =>
             {
                 entity.ToTable("Departamentos", "Catalogo");
+
+                entity.Property(e => e.CodSinRiesgo)
+                    .HasMaxLength(5)
+                    .IsUnicode(false)
+                    .IsFixedLength();
 
                 entity.Property(e => e.IdEstado)
                     .IsRequired()
@@ -1565,6 +1688,10 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.CreadoEn).HasColumnType("datetime");
 
+                entity.Property(e => e.Departamento)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.DireccionDomicilio)
                     .IsRequired()
                     .HasMaxLength(500)
@@ -1588,6 +1715,10 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.Nombres)
                     .IsRequired()
                     .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Profesion)
+                    .HasMaxLength(50)
                     .IsUnicode(false);
 
                 entity.Property(e => e.Promotor)
@@ -2297,6 +2428,10 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.PlazoMeses).HasColumnType("decimal(6, 2)");
 
                 entity.Property(e => e.PorcentajePagado).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Profesion)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
 
                 entity.Property(e => e.Promotor)
                     .HasMaxLength(511)

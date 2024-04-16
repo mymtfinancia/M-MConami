@@ -20,11 +20,16 @@ namespace taurus_data.Models.Database
         public int? IdCompaniaCelular { get; set; }
         public string CompaniaCelular { get; set; }
         public int? IdProfesionOficio { get; set; }
+        public string Profesion { get; set; }
         public int? IdTipoCasa { get; set; }
         public string TipoCasa { get; set; }
         public string TiempoResidir { get; set; }
         public int? IdMunicipio { get; set; }
         public string Municipio { get; set; }
+        public int? IdDepartamento { get; set; }
+        public string Departamento { get; set; }
+        public int? IdNacionalidad { get; set; }
+        public int? IdGenero { get; set; }
         public string BarrioComarca { get; set; }
         public int IdPromotor { get; set; }
         public string Promotor { get; set; }
