@@ -33,7 +33,7 @@
                                         if (item.TotalRecibidoHoy > 0)
                                         {
                                             <span>
-                                                <i data-common="@commonData" style="font-size:18px; cursor:pointer;" class="fa fa-plus text-success more-info"></i>
+                                                <i data-common="@commonData" style="font-size:22px; cursor:pointer;" class="fa fa-plus text-success more-info"></i>
                                                 &nbsp;&nbsp;&nbsp;
                                                 <a class="ver-pago" data-monto="@item.TotalRecibidoHoy.ToString("N")" data-cliente="@(item.Nombres + " " + item.Apellidos)"
                                                    style="text-decoration:underline;" href="javascript:void(0);">
@@ -44,7 +44,7 @@
                                         else
                                         {
                                             <span>
-                                                <i data-common="@commonData" style="font-size:18px; cursor:pointer;" class="fa fa-plus text-success more-info"></i>
+                                                <i data-common="@commonData" style="font-size:22px; cursor:pointer;" class="fa fa-plus text-success more-info"></i>
                                                 &nbsp;&nbsp;&nbsp;@(item.Nombres + " " + item.Apellidos)
                                             </span>
                                         }

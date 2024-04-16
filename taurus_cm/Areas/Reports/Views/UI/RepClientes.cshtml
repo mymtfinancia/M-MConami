@@ -1,4 +1,4 @@
-﻿@model List<Clientes>
+﻿@model List<Clientes2V>
 
 @{
     ViewData["Title"] = "Clientes";
@@ -21,7 +21,7 @@
                     <h4>Total clientes: <span class="text-info">@Model.Count().ToString("n0")</span></h4>
                 </div>
                 <div class="col-md-4">
-                    <h4>Saldo en cartera: <span class="text-info">@Model.Sum(a => a.Saldo).ToString("N")</span></h4>
+                    <h4>Saldo en cartera: <span class="text-info">@Model.Sum(a => a.SaldoTotalActual)?.ToString("N")</span></h4>
                 </div>
                 <div class="col-md-2">
                     <a href="@Url.Action("RepClientes", "Excel")" class="btn btn-success descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
@@ -34,6 +34,9 @@
                             <tr>
                                 <th>Cliente</th>
                                 <th>Cédula</th>
+                                <th>Promotor</th>
+                                <th>Municipio</th>
+                                <th>Cantidad de ciclos</th>
                                 <th>Saldo actual</th>
                                 <th>Estado</th>
                             </tr>
@@ -43,18 +46,21 @@
                                 foreach (var item in Model)
                                 {
                                     <tr>
-                                        <td>@item.Cliente</td>
+                                        <td>@(item.Nombres + " " + item.Apellidos)</td>
                                         <td>@item.Cedula</td>
-                                        <td>@item.Saldo.ToString("N")</td>
+                                        <td>@item.Promotor</td>
+                                        <td>@item.Municipio</td>
+                                        <td>@item.CiclosDeCredito</td>
+                                        <td>@item.SaldoTotalActual?.ToString("N")</td>
                                         <td>
                                             @{
-                                                if (item.Saldo > 0)
+                                                if (item.SaldoTotalActual > 0)
                                                 {
-                                                    <span class="text-success"><i class="fa fa-check"></i> @item.EstadoDelCliente</span>
+                                                    <span class="text-success"><i class="fa fa-check"></i> @item.Estado</span>
                                                 }
                                                 else
                                                 {
-                                                    <span class="text-danger"><i class="far fa-window-close"></i> @item.EstadoDelCliente</span>
+                                                    <span class="text-danger"><i class="far fa-window-close"></i> @item.Estado</span>
                                                 }
                                             }
                                         </td>

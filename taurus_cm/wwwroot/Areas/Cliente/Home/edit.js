@@ -124,6 +124,28 @@ $(document).ready(function () {
     $('.fec-prim-cuota').on('apply.daterangepicker', function (ev, picker) {
         $(this).val(picker.startDate.format('DD/MM/YYYY'));
     });
+    $('.departamento-cliente').change(function () {
+        $('.municipio-cliente').val(null).trigger('change');
+    })
+    $('.municipio-cliente').select2({
+        placeholder: 'Seleccione un municipio',
+        minimumResultsForSearch: Infinity,
+        ajax: {            
+            url: 'CargarMunicipios',            
+            data: function (params) {
+                var query = {
+                    search: params.term,
+                    idDepartamento: $('.departamento-cliente').val()
+                }
+                return query;
+            },
+            processResults: function (data) {
+                return {
+                    results: data
+                };
+            }
+        }
+    });
 
     if (document.querySelector('#dropzone-cedula') != null) {
 
@@ -524,12 +546,12 @@ function crearObjetoNuevoCliente() {
     cliente.DireccionDomicilio = document.querySelector('#form-datos-generales .direccion-domiciliar').value;
     cliente.BarrioComarca = document.querySelector('#form-datos-generales .barrio-comarca').value;
     cliente.IdEstado = '1';
-    cliente.IdMunicipio = document.querySelector('#form-datos-generales .municipio').value;
+    cliente.IdMunicipio = document.querySelector('#form-datos-generales .municipio-cliente').value;
     cliente.IdPromotor = document.querySelector('.promotores').value;
     //Nuevos campos agregados
     cliente.IdNacionalidad = document.querySelector('.nacionalidad').value;
     cliente.IdGenero = document.querySelector('.sexo').value;
-    cliente.IdDepartamento = document.querySelector('.departamento').value;
+    cliente.IdDepartamento = document.querySelector('.departamento-cliente').value;
     cliente.NumeroDependientes = document.querySelector('.numero-dependientes').value;
     cliente.ExperienciaCredito = document.querySelector('.experiencia-crediticia').value;
     //Modelo para los datos del conyugue

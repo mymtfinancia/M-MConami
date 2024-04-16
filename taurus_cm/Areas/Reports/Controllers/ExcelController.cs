@@ -71,6 +71,7 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             //Columnas.
             int[] numberColumns = new[] { 12, 13, 14, 15, 16, 17, 18, 19 };
+            int[] dateColumns = new[] { 9, 10 };
 
             //Formato de columnas de tabla.
             if (table is not null)
@@ -78,6 +79,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                 table.ShowTotal = true;
 
                 ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
             }
 
             //Ajustando todas las columnas.
@@ -196,8 +198,9 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> RepClientes()
         {
-            List<Clientes> data = await _context.Clientes
-                .OrderBy(a => a.Cliente)
+            List<CreditosPorClienteV> data = await _context.CreditosPorClienteV
+                .OrderBy(a => a.Nombres)
+                .ThenBy(a => a.FechaDeDesembolso)
                 .ToListAsync();
 
             using var package = new ExcelPackage();
@@ -213,16 +216,13 @@ namespace taurus_cm.Areas.Reports.Controllers
             if (table is not null)
             {
                 //Columnas para sumatoria
-                int[] numberColumns = new[] { 6, 10, 11 };
-                //int[] dateColumns = new[] { 8 };
-                //int[] hourColumns = new[] { 9 };
+                int[] numberColumns = new[] { 8, 9, 10, 14, 15};
+                int[] dateColumns = new[] { 16, 17, 18 };
                 table.ShowTotal = true;
 
                 ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
-                //ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
-                //ExcelHelper.SetColumnsFormat(sheet, table, hourColumns, ExcelHelper.HOURS_FORMAT, RowFunctions.None);
+                ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
             }
-
 
             //Ajustando todas las columnas.
             range.AutoFitColumns();

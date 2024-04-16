@@ -29,7 +29,7 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public IActionResult RepClientes()
         {
-            List<Clientes> model = _context.Clientes.OrderBy(a => a.Cliente).ToList();
+            List<Clientes2V> model = _context.Clientes2V.OrderBy(a => a.Nombres).ToList();
             return View(model);
         }
 
