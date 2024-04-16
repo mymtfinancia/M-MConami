@@ -216,8 +216,8 @@ namespace taurus_cm.Areas.Reports.Controllers
             if (table is not null)
             {
                 //Columnas para sumatoria
-                int[] numberColumns = new[] { 8, 9, 10, 14, 15};
-                int[] dateColumns = new[] { 16, 17, 18 };
+                int[] numberColumns = new[] { 8, 9, 10, 14, 15, 16};
+                int[] dateColumns = new[] { 17, 18, 19 };
                 table.ShowTotal = true;
 
                 ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);

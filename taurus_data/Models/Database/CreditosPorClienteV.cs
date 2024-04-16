@@ -22,6 +22,7 @@ namespace taurus_data.Models.Database
         public string FormaDePago { get; set; }
         public decimal Cuota { get; set; }
         public decimal Saldo { get; set; }
+        public decimal? SaldoCapital { get; set; }
         public DateTime? FechaDeDesembolso { get; set; }
         public DateTime? FechaDeVencimiento { get; set; }
         public DateTime? FechaDeCancelacion { get; set; }

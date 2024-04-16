@@ -829,6 +829,8 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.Saldo).HasColumnType("decimal(12, 2)");
 
+                entity.Property(e => e.SaldoCapital).HasColumnType("decimal(38, 2)");
+
                 entity.Property(e => e.Tasa).HasColumnType("decimal(12, 2)");
             });
 
