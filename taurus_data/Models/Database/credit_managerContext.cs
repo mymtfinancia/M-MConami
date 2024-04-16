@@ -829,6 +829,8 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.Saldo).HasColumnType("decimal(12, 2)");
 
+                entity.Property(e => e.SaldoCapital).HasColumnType("decimal(38, 2)");
+
                 entity.Property(e => e.Tasa).HasColumnType("decimal(12, 2)");
             });
 
@@ -2176,6 +2178,11 @@ namespace taurus_data.Models.Database
                 entity.HasNoKey();
 
                 entity.ToView("ReciboPago_V", "Reporte");
+
+                entity.Property(e => e.Cedula)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
 
                 entity.Property(e => e.Cliente)
                     .IsRequired()
