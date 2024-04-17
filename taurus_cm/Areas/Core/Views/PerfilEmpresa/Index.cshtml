@@ -39,8 +39,23 @@
                             </span>
                         </label>
                     </div>
-
-
+                </div>
+                <h4 class="card-header text-info">
+                    Información Sin Riesgo
+                </h4>
+                <div class="form-row">
+                    <div class="form-group col-md-3">
+                        <label class="form-label">Tipo de entidad</label>
+                        <input class="form-control" id="tipo-entidad" type="text" placeholder="Ej: 08" value="@Model.TipoEntidad" />
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label class="form-label">Número de correlativo</label>
+                        <input class="form-control" id="numero-correlativo" type="text" placeholder="Ej: 320" value="@Model.NumeroCorrelativo" />
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label class="form-label">Número de entidad</label>
+                        <input class="form-control" id="numero-entidad" type="text" placeholder="Ej: 31" value="@Model.NumeroEntidad" />
+                    </div>
                 </div>
                 <div class="form-row">
                     <div class="form-group col-md-3">
@@ -49,7 +64,7 @@
                 </div>
             </form>
             <hr />
-            <div class="form-row">
+            <div class="form-row mt-3">
                 <div class="form-group col-md-6">
                     <form action="@Url.Action("UploadLogo", "PerfilEmpresa", new { Area = "Core"})" class="dropzone" id="dropzoneArea">
                         <div class="dz-message needsclick">
@@ -122,31 +137,37 @@
             const slogan = $('.slogan-empresa').val();
             const celular = $('.celular-empresa').val();
             const sinRiesgo = $("#sr-si").prop("checked") ? true : false;
+            const tipoEntidad = $("#tipo-entidad").val();
+            const numCorrelativo = $("#numero-correlativo").val();
+            const numEntidad = $("#numero-entidad").val();
             if (nombreEmpresa == '' || slogan == '') {
-                 toastr.warning("Todos los campos son requeridos");
-                 return;
-             }
+                toastr.warning("Todos los campos son requeridos");
+                return;
+            }
 
-             $(this).addClass('disabled');
-             const xhr = $.ajax({
-                 url: '@Url.Action("SaveChanges")',
-                 type: "POST",
-                 data: {
-                     "nombreEmpresa": nombreEmpresa,
-                     "slogan": slogan,
-                     "celular": celular, 
-                     "sinRiesgo": sinRiesgo
-                 }
-             });
-             xhr.done(function (response) {
-                 if (response.success) {
-                     toastr.success("Perfil actualizado correctamente");
-                 }
-                 else
-                     toastr.error("Se produjo un error al obtener la informacion");
-             });
-             xhr.fail(function (data, textStatus) { });
-             xhr.always(function () { $('.btn-guardar').removeClass('disabled'); });
+            $(this).addClass('disabled');
+            const xhr = $.ajax({
+                url: '@Url.Action("SaveChanges")',
+                type: "POST",
+                data: {
+                    "nombreEmpresa": nombreEmpresa,
+                    "slogan": slogan,
+                    "celular": celular,
+                    "sinRiesgo": sinRiesgo,
+                    "tipoEntidad": tipoEntidad,
+                    "numCorrelativo": numCorrelativo,
+                    "numEntidad": numEntidad
+                }
+            });
+            xhr.done(function (response) {
+                if (response.success) {
+                    toastr.success("Perfil actualizado correctamente");
+                }
+                else
+                    toastr.error("Se produjo un error al obtener la informacion");
+            });
+            xhr.fail(function (data, textStatus) { });
+            xhr.always(function () { $('.btn-guardar').removeClass('disabled'); });
         });
 
     </script>

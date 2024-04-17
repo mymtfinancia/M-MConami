@@ -14,5 +14,8 @@ namespace taurus_data.Models.Database
         public byte[] Logo { get; set; }
         public string Celular { get; set; }
         public bool? SinRiesgo { get; set; }
+        public string TipoEntidad { get; set; }
+        public string NumeroCorrelativo { get; set; }
+        public string NumeroEntidad { get; set; }
     }
 }

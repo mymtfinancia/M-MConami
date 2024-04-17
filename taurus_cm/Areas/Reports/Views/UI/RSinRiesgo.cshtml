@@ -1,0 +1,51 @@
+﻿@{
+    ViewData["Title"] = "Reporte Sin Riesgo";
+}
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="form-section-container">
+
+        <div class="card">
+            <h4 class="card-header text-info">
+                Reporte de Sin Riesgo
+            </h4>
+            <div class="row card-header text-info">
+                <div class="col-md-4">
+                    <label class="form-label">Seleccione fecha de reporte</label>
+                    <input type="text" class="form-control" id="mes-generar" value="@DateTime.Now.ToString("MM/yyyy")">
+                </div>
+                <div class="col-md-4 text-center">
+                    <br />
+                    <a href="javascript:void(0);" data-url="@Url.Action("ObtenerExcelSinRiesgo", "UI")" class="btn btn-info btn-excel"><i class="far fa-file-excel"></i> Descargar</a>
+                </div>
+            </div>
+            <div class="card-body">
+            </div>
+        </div>
+    </div>
+</div>
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+}
+@section Scripts {
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+    <script>
+
+        $(document).ready(function () {
+            $("#mes-generar").datepicker({
+                format: 'mm/yyyy',
+                minViewMode: 1,
+                autoclose: true,
+                maxDate: '@DateTime.Now.ToString("dd/MM/yyyy")'
+            });
+            $(".btn-excel").on("click", function () {
+                const baseUrl = $(this).attr("data-url");
+                var mes_generar = $("#mes-generar").val();
+                mes_generar = mes_generar.split("/");
+                if (mes_generar[0]) {
+                    window.open(`${baseUrl}?mesAnyo=${mes_generar[0]}`);
+                }
+            });
+        });
+    </script>
+}

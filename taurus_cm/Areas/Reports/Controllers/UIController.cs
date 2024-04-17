@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using OfficeOpenXml;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Utils;
 using taurus_data.Models.Database;
@@ -11,7 +12,6 @@ namespace taurus_cm.Areas.Reports.Controllers
     public class UIController : BaseController
     {
         private readonly credit_managerContext _context;
-
         public UIController(credit_managerContext context, IHttpContextAccessor accessor, IConfiguration configuration) : base(accessor, configuration)
         {
             _context = context;
@@ -156,6 +156,117 @@ namespace taurus_cm.Areas.Reports.Controllers
                 .OrderBy(a => a.Id)
                 .ToList();
             return PartialView("_TablaHistorialPagosAnulados", model);
+        }
+        public IActionResult RSinRiesgo()
+        {
+            return View();
+        }
+        public async Task<IActionResult> ObtenerExcelSinRiesgo(int mesAnyo)
+        {
+            List<Hoja1Result> hoja1Results = await _context.Procedures.Hoja1Async(mesAnyo);
+            List<Hoja2Result> hoja2Results = await _context.Procedures.Hoja2Async();
+            using (var package = new ExcelPackage())
+            {
+                var hoja1Worksheet = package.Workbook.Worksheets.Add("Hoja1");
+                var hoja2Worksheet = package.Workbook.Worksheets.Add("Hoja2");
+
+                hoja1Worksheet.Cells[1, 1].Value = "tipo_ent";
+                hoja1Worksheet.Cells[1, 2].Value = "num_corre";
+                hoja1Worksheet.Cells[1, 3].Value = "fec_rep";
+                hoja1Worksheet.Cells[1, 4].Value = "depart";
+                hoja1Worksheet.Cells[1, 5].Value = "cedula";
+                hoja1Worksheet.Cells[1, 6].Value = "Nombre";
+                hoja1Worksheet.Cells[1, 7].Value = "tip_cre";
+                hoja1Worksheet.Cells[1, 8].Value = "fec_desem";
+                hoja1Worksheet.Cells[1, 9].Value = "tip_obli";
+                hoja1Worksheet.Cells[1, 10].Value = "mont_auto";
+                hoja1Worksheet.Cells[1, 11].Value = "plazo";
+                hoja1Worksheet.Cells[1, 12].Value = "frec_pago";
+                hoja1Worksheet.Cells[1, 13].Value = "Saldo";
+                hoja1Worksheet.Cells[1, 14].Value = "estado";
+                hoja1Worksheet.Cells[1, 15].Value = "mont_venci";
+                hoja1Worksheet.Cells[1, 16].Value = "antig_mora";
+                hoja1Worksheet.Cells[1, 17].Value = "tip_gara";
+                hoja1Worksheet.Cells[1, 18].Value = "for_recup";
+                hoja1Worksheet.Cells[1, 19].Value = "NumCredito";
+                hoja1Worksheet.Cells[1, 20].Value = "MontoCuota";
+                for (int i = 0; i < hoja1Results.Count; i++)
+                {
+                    hoja1Worksheet.Cells[i + 2, 1].Value = hoja1Results[i].tipo_ent;
+                    hoja1Worksheet.Cells[i + 2, 2].Value = hoja1Results[i].num_corre;
+                    hoja1Worksheet.Cells[i + 2, 3].Value = hoja1Results[i].fec_rep;
+                    hoja1Worksheet.Cells[i + 2, 4].Value = hoja1Results[i].depart;
+                    hoja1Worksheet.Cells[i + 2, 5].Value = hoja1Results[i].cedula;
+                    hoja1Worksheet.Cells[i + 2, 6].Value = hoja1Results[i].Nombre;
+                    hoja1Worksheet.Cells[i + 2, 7].Value = hoja1Results[i].tip_cre;
+                    hoja1Worksheet.Cells[i + 2, 8].Value = hoja1Results[i].fec_desem;
+                    hoja1Worksheet.Cells[i + 2, 9].Value = hoja1Results[i].tip_obli;
+                    hoja1Worksheet.Cells[i + 2, 10].Value = hoja1Results[i].mont_auto;
+                    hoja1Worksheet.Cells[i + 2, 11].Value = hoja1Results[i].plazo;
+                    hoja1Worksheet.Cells[i + 2, 12].Value = hoja1Results[i].frec_pago;
+                    hoja1Worksheet.Cells[i + 2, 13].Value = hoja1Results[i].Saldo;
+                    hoja1Worksheet.Cells[i + 2, 14].Value = hoja1Results[i].estado;
+                    hoja1Worksheet.Cells[i + 2, 15].Value = hoja1Results[i].mont_venci;
+                    hoja1Worksheet.Cells[i + 2, 16].Value = hoja1Results[i].antig_mora;
+                    hoja1Worksheet.Cells[i + 2, 17].Value = hoja1Results[i].tip_gara;
+                    hoja1Worksheet.Cells[i + 2, 18].Value = hoja1Results[i].for_recup;
+                    hoja1Worksheet.Cells[i + 2, 19].Value = hoja1Results[i].NumCredito;
+                    hoja1Worksheet.Cells[i + 2, 20].Value = hoja1Results[i].MontoCuota;
+                }
+
+                hoja2Worksheet.Cells[1, 1].Value = "ENTIDAD";
+                hoja2Worksheet.Cells[1, 2].Value = "FECHA DE REPORTE";
+                hoja2Worksheet.Cells[1, 3].Value = "IDENTIFICACION";
+                hoja2Worksheet.Cells[1, 4].Value = "TIPO DE PERSONA";
+                hoja2Worksheet.Cells[1, 5].Value = "NACIONALIDAD";
+                hoja2Worksheet.Cells[1, 6].Value = "SEXO";
+                hoja2Worksheet.Cells[1, 7].Value = "FECHA DE NACIMIENTO";
+                hoja2Worksheet.Cells[1, 8].Value = "ESTADO CIVIL";
+                hoja2Worksheet.Cells[1, 9].Value = "DIRECCION DOMICILIO";
+                hoja2Worksheet.Cells[1, 10].Value = "DEPARTAMENTO DOMICILIO";
+                hoja2Worksheet.Cells[1, 11].Value = "MUNICIPIO DOMICILIO";
+                hoja2Worksheet.Cells[1, 12].Value = "DIRECCION TRABAJO";
+                hoja2Worksheet.Cells[1, 13].Value = "DEPARTAMENTO TRABAJO";
+                hoja2Worksheet.Cells[1, 14].Value = "MUNICIPIO TRABAJO";
+                hoja2Worksheet.Cells[1, 15].Value = "TELEFONO DOMICILIAR";
+                hoja2Worksheet.Cells[1, 16].Value = "TELEFONO TRABAJO";
+                hoja2Worksheet.Cells[1, 17].Value = "CELULAR";
+                hoja2Worksheet.Cells[1, 18].Value = "CORREO ELECTRONICO";
+                hoja2Worksheet.Cells[1, 19].Value = "OCUPACION";
+                hoja2Worksheet.Cells[1, 20].Value = "ACTIVIDAD ECONOMICA";
+                hoja2Worksheet.Cells[1, 21].Value = "SECTOR";
+
+                for (int i = 0; i < hoja2Results.Count; i++)
+                {
+                    hoja2Worksheet.Cells[i + 2, 1].Value = hoja2Results[i].ENTIDAD;
+                    hoja2Worksheet.Cells[i + 2, 2].Value = hoja2Results[i].fec_rep;
+                    hoja2Worksheet.Cells[i + 2, 3].Value = hoja2Results[i].IDENTIFICACION;
+                    hoja2Worksheet.Cells[i + 2, 4].Value = hoja2Results[i].TIPODEPERSONA;
+                    hoja2Worksheet.Cells[i + 2, 5].Value = hoja2Results[i].NACIONALIDAD;
+                    hoja2Worksheet.Cells[i + 2, 6].Value = hoja2Results[i].SEXO;
+                    hoja2Worksheet.Cells[i + 2, 7].Value = hoja2Results[i].FECHADENACIMIENTO;
+                    hoja2Worksheet.Cells[i + 2, 8].Value = hoja2Results[i].ESTADOCIVIL;
+                    hoja2Worksheet.Cells[i + 2, 9].Value = hoja2Results[i].DIRECCIONDOMICILIO;
+                    hoja2Worksheet.Cells[i + 2, 10].Value = hoja2Results[i].DEPARTAMENTODOMICILIO;
+                    hoja2Worksheet.Cells[i + 2, 11].Value = hoja2Results[i].MUNICIPIODOMICILIO;
+                    hoja2Worksheet.Cells[i + 2, 12].Value = hoja2Results[i].DIRECCIONTRABAJO;
+                    hoja2Worksheet.Cells[i + 2, 13].Value = hoja2Results[i].DEPARTAMENTOTRABAJO;
+                    hoja2Worksheet.Cells[i + 2, 14].Value = hoja2Results[i].MUNICIPIOTRABAJO;
+                    hoja2Worksheet.Cells[i + 2, 15].Value = hoja2Results[i].TELEFONODOMICILIAR;
+                    hoja2Worksheet.Cells[i + 2, 16].Value = hoja2Results[i].TELEFONOTRABAJO;
+                    hoja2Worksheet.Cells[i + 2, 17].Value = hoja2Results[i].CELULAR;
+                    hoja2Worksheet.Cells[i + 2, 18].Value = hoja2Results[i].CORREOELECTRONICO;
+                    hoja2Worksheet.Cells[i + 2, 19].Value = hoja2Results[i].OCUPACION;
+                    hoja2Worksheet.Cells[i + 2, 20].Value = hoja2Results[i].ACTIVIDADECONOMICA;
+                    hoja2Worksheet.Cells[i + 2, 21].Value = hoja2Results[i].SECTOR;
+                }
+                MemoryStream stream = new MemoryStream();
+                package.SaveAs(stream);
+                stream.Position = 0;
+                DateTime fechaActual = DateTime.Now;
+                string nombreArchivo = $"MP{fechaActual.ToString("yyyyMMdd")}.OFL.xlsx";
+                return File(stream, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", nombreArchivo);
+            }
         }
     }
 }

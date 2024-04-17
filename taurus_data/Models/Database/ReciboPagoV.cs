@@ -13,6 +13,7 @@ namespace taurus_data.Models.Database
         public string Gestor { get; set; }
         public string CodigoCredito { get; set; }
         public string Cliente { get; set; }
+        public string Cedula { get; set; }
         public decimal MontoRecibido { get; set; }
         public decimal? SaldoAnterior { get; set; }
         public decimal NuevoSaldo { get; set; }

@@ -10,5 +10,6 @@ namespace taurus_data.Models.Database
         public int Id { get; set; }
         public string Nombre { get; set; }
         public string IdEstado { get; set; }
+        public string CodSinRiesgo { get; set; }
     }
 }
