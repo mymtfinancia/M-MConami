@@ -28,9 +28,7 @@ namespace taurus_cm.Areas.Arqueo.Controllers
 
         public ActionResult Index()
         {
-            List<DatosGeneralesColaboradorV> colaboradores = _context
-                .DatosGeneralesColaboradorV.Where(a => a.Puesto == 1 && a.Estado.HasValue && a.Estado.Value).ToList();
-
+            List<InfoArqueosPromotorV> colaboradores = _context.InfoArqueosPromotorV.OrderBy(a => a.Nombres).ToList();
             return View(colaboradores);
         }
 

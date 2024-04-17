@@ -50,6 +50,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<HistAnulacionPagoV> HistAnulacionPagoV { get; set; }
         public virtual DbSet<HistorialPagos> HistorialPagos { get; set; }
         public virtual DbSet<HistoricoConsultasCdr> HistoricoConsultasCdr { get; set; }
+        public virtual DbSet<InfoArqueosPromotorV> InfoArqueosPromotorV { get; set; }
         public virtual DbSet<InformacionClienteV> InformacionClienteV { get; set; }
         public virtual DbSet<ListadoRutaDeTrabajoV> ListadoRutaDeTrabajoV { get; set; }
         public virtual DbSet<Logs> Logs { get; set; }
@@ -1151,7 +1152,22 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(255)
                     .IsUnicode(false);
 
+                entity.Property(e => e.NumeroCorrelativo)
+                    .HasMaxLength(10)
+                    .IsUnicode(false)
+                    .IsFixedLength();
+
+                entity.Property(e => e.NumeroEntidad)
+                    .HasMaxLength(10)
+                    .IsUnicode(false)
+                    .IsFixedLength();
+
                 entity.Property(e => e.SinRiesgo).HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.TipoEntidad)
+                    .HasMaxLength(10)
+                    .IsUnicode(false)
+                    .IsFixedLength();
             });
 
             modelBuilder.Entity<Departamentos>(entity =>
@@ -1649,6 +1665,36 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.Respuesta)
                     .IsRequired()
                     .IsUnicode(false);
+            });
+
+            modelBuilder.Entity<InfoArqueosPromotorV>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("InfoArqueosPromotor_V", "Credito");
+
+                entity.Property(e => e.Apellidos)
+                    .HasMaxLength(255)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Cedula)
+                    .HasMaxLength(16)
+                    .IsUnicode(false)
+                    .IsFixedLength();
+
+                entity.Property(e => e.Correo)
+                    .HasMaxLength(255)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Nombres)
+                    .HasMaxLength(255)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.UltimoArqueo).HasColumnType("date");
+
+                entity.Property(e => e.UserId)
+                    .IsRequired()
+                    .HasMaxLength(450);
             });
 
             modelBuilder.Entity<InformacionClienteV>(entity =>

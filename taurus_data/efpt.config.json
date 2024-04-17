@@ -188,6 +188,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Credito].[InfoArqueosPromotor_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Credito].[Pagos_V]",
          "ObjectType": 3
       },
