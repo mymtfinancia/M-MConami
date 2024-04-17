@@ -1,4 +1,4 @@
-﻿@model List<DatosGeneralesColaboradorV>
+﻿@model List<InfoArqueosPromotorV>
 
 @{
     ViewData["Title"] = "Crear arqueo";
@@ -7,17 +7,47 @@
 <div class="container-fluid flex-grow-1 container-p-y">
     <div class="card">
         <div class="card-header">
-            <h3 class="text-info">Seleccione al oficial de crédito</h3>
+            <h4 class="text-info">Crear nuevo arqueo</h4>
         </div>
-        <div class="card-body">
+        <div class="card-body" style="overflow-x:scroll;">
             <table class="table">
                 <tbody>
                     @{
                         foreach (var item in Model.OrderBy(a => a.Nombres))
                         {
                             <tr>
-                                <td>@(item.Nombres + " " + item.Apellidos)</td>
-                                <td><a href="@Url.Action("ArqueoPromotor", new { userId = item.Id})" class="btn btn-success">Iniciar arqueo</a></td>
+                                <td>
+                                    <div style="min-width:700px;">
+                                        <div>
+                                            <h5>@(item.Nombres + " " + item.Apellidos)</h5>
+                                        </div>
+                                        <div class="mt-2">
+                                            <table class="table-borderless">
+                                                <tbody>
+                                                    <tr>
+                                                        <td style="">
+                                                            <span class="text-muted">Último arqueo</span><br>
+                                                            <span>@item.UltimoArqueo?.ToString("dd/MM/yyyy")</span>
+                                                        </td>
+                                                        <td style="">
+                                                            <span class="text-muted">Acciones</span><br>
+                                                            @{
+                                                                if (item.ArqueadoHoy.HasValue && item.ArqueadoHoy.Value)
+                                                                {
+                                                                    <span>Arqueo de hoy finalizado <i class="fa fa-check text-success"></i></span>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <a href="@Url.Action("ArqueoPromotor", new { userId = item.Id})" class="btn btn-success">Iniciar arqueo</a>
+                                                                }
+                                                            }                                                            
+                                                        </td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </td>
                             </tr>
                         }
                     }
