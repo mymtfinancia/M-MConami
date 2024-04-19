@@ -17,6 +17,10 @@
 
   <ItemGroup>
 	  
+    <Compile Remove="Areas\Arqueo\Data\**" />
+	  
+    <Compile Remove="Areas\Arqueo\Models\**" />
+	  
     <Compile Remove="Areas\Cliente\Data\**" />
 	  
     <Compile Remove="Areas\Cliente\Models\**" />
@@ -33,6 +37,8 @@
     <Compile Remove="Areas\Usuario\Data\**" />
     <Compile Remove="Areas\Usuario\Models\**" />
     <Compile Remove="wwwroot\Areas\Usuario\**" />
+    <Content Remove="Areas\Arqueo\Data\**" />
+    <Content Remove="Areas\Arqueo\Models\**" />
     <Content Remove="Areas\Cliente\Data\**" />
     <Content Remove="Areas\Cliente\Models\**" />
     <Content Remove="Areas\Core\Data\**" />
@@ -43,6 +49,8 @@
     <Content Remove="Areas\Usuario\Data\**" />
     <Content Remove="Areas\Usuario\Models\**" />
     <Content Remove="wwwroot\Areas\Usuario\**" />
+    <EmbeddedResource Remove="Areas\Arqueo\Data\**" />
+    <EmbeddedResource Remove="Areas\Arqueo\Models\**" />
     <EmbeddedResource Remove="Areas\Cliente\Data\**" />
 	  
     <EmbeddedResource Remove="Areas\Cliente\Models\**" />
@@ -59,6 +67,8 @@
     <EmbeddedResource Remove="Areas\Usuario\Data\**" />
     <EmbeddedResource Remove="Areas\Usuario\Models\**" />
     <EmbeddedResource Remove="wwwroot\Areas\Usuario\**" />
+    <None Remove="Areas\Arqueo\Data\**" />
+    <None Remove="Areas\Arqueo\Models\**" />
     <None Remove="Areas\Cliente\Data\**" />
 	  
     <None Remove="Areas\Cliente\Models\**" />
@@ -115,8 +125,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Areas\Arqueo\Data\" />
-    <Folder Include="Areas\Arqueo\Models\" />
     <Folder Include="Areas\Cdr\Data\" />
     <Folder Include="Areas\Cdr\Models\" />
     <Folder Include="wwwroot\Areas\Credito\Bandeja\" />
