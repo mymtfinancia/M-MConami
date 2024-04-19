@@ -302,6 +302,14 @@
       {
          "Name": "[Reporte].[ReporteMora]",
          "ObjectType": 1
+      },
+      {
+         "Name": "[SinRiesgo].[Hoja1]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[SinRiesgo].[Hoja2]",
+         "ObjectType": 1
       }
    ],
    "UiHint": "vmi1715873\\sqlexpress.desa_sacpro.dbo",

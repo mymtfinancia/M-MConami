@@ -32,7 +32,7 @@ namespace taurus_cm.Areas.Core.Controllers
             return View(institucion);
         }
 
-        public async Task<IActionResult> SaveChanges(string nombreEmpresa, string slogan, string celular, bool sinRiesgo)
+        public async Task<IActionResult> SaveChanges(string nombreEmpresa, string slogan, string celular, bool sinRiesgo, string tipoEntidad, string numCorrelativo, string numEntidad)
         {
             try
             {
@@ -45,7 +45,9 @@ namespace taurus_cm.Areas.Core.Controllers
                 model.Acronimo = nombreEmpresa;
                 model.Celular = celular;
                 model.SinRiesgo = sinRiesgo;
-
+                model.TipoEntidad = tipoEntidad;
+                model.NumeroEntidad = numEntidad;
+                model.NumeroCorrelativo = numCorrelativo;
                 await _context.SaveChangesAsync();
                 await _context.DisposeAsync();
                 return Json(new { Success = true, Message = "OK" });

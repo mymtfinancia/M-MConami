@@ -1149,7 +1149,22 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(255)
                     .IsUnicode(false);
 
+                entity.Property(e => e.NumeroCorrelativo)
+                    .HasMaxLength(10)
+                    .IsUnicode(false)
+                    .IsFixedLength();
+
+                entity.Property(e => e.NumeroEntidad)
+                    .HasMaxLength(10)
+                    .IsUnicode(false)
+                    .IsFixedLength();
+
                 entity.Property(e => e.SinRiesgo).HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.TipoEntidad)
+                    .HasMaxLength(10)
+                    .IsUnicode(false)
+                    .IsFixedLength();
             });
 
             modelBuilder.Entity<Departamentos>(entity =>
@@ -2176,6 +2191,11 @@ namespace taurus_data.Models.Database
                 entity.HasNoKey();
 
                 entity.ToView("ReciboPago_V", "Reporte");
+
+                entity.Property(e => e.Cedula)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
 
                 entity.Property(e => e.Cliente)
                     .IsRequired()
