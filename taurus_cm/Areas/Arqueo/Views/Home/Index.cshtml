@@ -7,7 +7,7 @@
 <div class="container-fluid flex-grow-1 container-p-y">
     <div class="card">
         <div class="card-header">
-            <h4 class="text-info">Crear nuevo arqueo</h4>
+            <h3 class="text-info">Crear nuevo arqueo</h3>
         </div>
         <div class="card-body" style="overflow-x:scroll;">
             <table class="table">
@@ -19,18 +19,18 @@
                                 <td>
                                     <div style="min-width:700px;">
                                         <div>
-                                            <h5>@(item.Nombres + " " + item.Apellidos)</h5>
+                                            <h4>@(item.Nombres + " " + item.Apellidos)</h4>
                                         </div>
                                         <div class="mt-2">
                                             <table class="table-borderless">
                                                 <tbody>
                                                     <tr>
-                                                        <td style="">
-                                                            <span class="text-muted">Último arqueo</span><br>
-                                                            <span>@item.UltimoArqueo?.ToString("dd/MM/yyyy")</span>
+                                                        <td>
+                                                            <span class="text-muted text-big">Último arqueo</span><br>
+                                                            <span>@(item.UltimoArqueo.HasValue ? item.UltimoArqueo.Value.ToString("dd/MM/yyyy") : "Nunca arqueado")</span>
                                                         </td>
-                                                        <td style="">
-                                                            <span class="text-muted">Acciones</span><br>
+                                                        <td class="text-center">
+                                                            <span class="text-muted text-big">Acciones</span><br>
                                                             @{
                                                                 if (item.ArqueadoHoy.HasValue && item.ArqueadoHoy.Value)
                                                                 {
@@ -38,9 +38,12 @@
                                                                 }
                                                                 else
                                                                 {
-                                                                    <a href="@Url.Action("ArqueoPromotor", new { userId = item.Id})" class="btn btn-success">Iniciar arqueo</a>
+                                                                    <a href="@Url.Action("ArqueoPromotor", new { userId = item.Id})" class="btn btn-sm btn-success"><i class="fas fa-check"></i> Iniciar arqueo</a>
+                                                                    <a href="javascript:void(0);" data-id="@item.Id" class="liberar-usuario btn btn-sm btn-primary">
+                                                                        <i class="fas fa-unlock"></i> Liberar usuario
+                                                                    </a>
                                                                 }
-                                                            }                                                            
+                                                            }
                                                         </td>
                                                     </tr>
                                                 </tbody>
@@ -56,3 +59,36 @@
         </div>
     </div>
 </div>
+
+@section Scripts{
+    <script src="~/assets/vendor/libs/moment/moment.js"></script>
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+
+    <script>
+
+        $(document).ready(function () {
+
+            $('.liberar-usuario').click(function () {
+                const idUsuario = $(this).attr('data-id');
+                const xhr = $.ajax({
+                    url: "@Url.Action("LiberarUsuario")",
+                    type: "POST",
+                    data: {
+                        "idUsuario": idUsuario
+                    }
+                });
+                xhr.done(function (response) {
+                    if (response.success) {
+                        toastr.success("Usuario liberado correctamente!");
+                    }
+                    else {
+                        toastr.error("Se produjo un error al liberar al usuario");
+                    }
+                });
+                xhr.fail(function (data, textStatus) { });
+                xhr.always(function () { });
+            });
+
+        });
+    </script>
+}

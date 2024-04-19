@@ -61,10 +61,19 @@ namespace taurus_cm.Areas.Arqueo.Controllers
 
         public async Task<ActionResult> ArqueoPromotor(int userId)
         {
+            DateTime ultimaFechaArqueada = DateTime.Now;
             DatosGeneralesColaborador colaborador = _context.DatosGeneralesColaborador.Where(a => a.Id == userId).FirstOrDefault();
-            Arqueos arqueo = _context.Arqueos.Where(a => a.IdPromotor == userId && a.CreadoEn.Date == DateTime.Now.Date).FirstOrDefault();
             TasaDeCambio tasa = _context.TasaDeCambio.OrderByDescending(a => a.Id).FirstOrDefault();
 
+            Arqueos arqueoDeHoy = _context.Arqueos.Where(a => a.IdPromotor == userId && a.CreadoEn.Date == DateTime.Now.Date).FirstOrDefault();
+            Arqueos ultimoArqueoHecho = _context.Arqueos
+                .Where(a => a.IdPromotor == userId && a.IdEstado == 2)
+                .OrderByDescending(a => a.Id).FirstOrDefault();
+
+            if (ultimoArqueoHecho != null)
+            {
+                ultimaFechaArqueada = ultimoArqueoHecho.CreadoEn;
+            }
             if (colaborador == null)
             {
                 _logger.LogError("El colaborar a arquear no fue encontrado");
@@ -78,17 +87,19 @@ namespace taurus_cm.Areas.Arqueo.Controllers
             }
 
             //Obtener el total de pagos recibidos en el dia.
-            List<PagosV> pagosDelDia = _context
-                .PagosV
-                .Where(a => a.IdPromotor == colaborador.Id && a.CreadoEn.Date == DateTime.Now.Date && !a.NotaCredito).ToList();
+            List<PagosV> pagosDelDia = await _context.PagosV
+                .Where(a => a.IdPromotor == colaborador.Id && a.CreadoEn.Date > ultimaFechaArqueada.Date && !a.NotaCredito)
+                .ToListAsync();
 
-            //Cerrar la sesion en todos los dispositivos para el usuario al que se le hara el arqueo.
-            var userIdentity = await _userManager.FindByNameAsync(colaborador.Correo);
-            await _userManager.UpdateSecurityStampAsync(userIdentity);
-            if(arqueo == null)
+            if (arqueoDeHoy == null)
+            {
+                //Cerrar la sesion en todos los dispositivos para el usuario al que se le hara el arqueo.
+                var userIdentity = await _userManager.FindByNameAsync(colaborador.Correo);
+                await _userManager.UpdateSecurityStampAsync(userIdentity);
                 await _context.Database.ExecuteSqlRawAsync($"UPDATE Colaborador.DatosGeneralesColaborador SET Idestado = 2 WHERE Id = {userId}");
+            }
 
-            arqueo ??= new Arqueos
+            arqueoDeHoy ??= new Arqueos
             {
                 CreadoEn = DateTime.Now,
                 TotalAbonos = (pagosDelDia != null ? pagosDelDia.Sum(a => a.MontoRecibido) : 0),
@@ -97,12 +108,16 @@ namespace taurus_cm.Areas.Arqueo.Controllers
                 NombrePromotor = $"{colaborador.Nombres} {colaborador.Apellidos}"
             };
 
-            return View(arqueo);
+            await _context.DisposeAsync();
+            this.ViewBag.UltimoArqueo = ultimaFechaArqueada;
+
+            return View(arqueoDeHoy);
         }
 
         public ActionResult VerArqueo(int id)
         {
             Arqueos arqueo = _context.Arqueos.Where(a => a.Id == id).FirstOrDefault();
+            ViewBag.UltimoArqueo = DateTime.MinValue;
             return View("ArqueoPromotor", arqueo);
         }
 
@@ -153,6 +168,22 @@ namespace taurus_cm.Areas.Arqueo.Controllers
             {
                 _logger.LogError(ex, "Error al crear un arqueo");
                 return Json(new { success = false, message = ex.Message, Id = 0 });
+            }
+        }
+
+        public async Task<ActionResult> LiberarUsuario(int idUsuario)
+        {
+            try
+            {
+                await _context.Database.ExecuteSqlRawAsync($"UPDATE Colaborador.DatosGeneralesColaborador SET Idestado = 1 WHERE Id = {idUsuario}");
+                await _context.DisposeAsync();
+
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al liberar al usuario");
+                return Json(new { success = false });
             }
         }
     }

@@ -1,6 +1,7 @@
 ﻿@model Arqueos
 
 @{
+    DateTime ultimoArqueo = ViewBag.UltimoArqueo;
     ViewData["Title"] = "Arqueo promotores";
 }
 
@@ -37,23 +38,36 @@
                 <div class="col-lg-12">
                     <div class="form-row" style="font-size:18px;">
                         <div class="form-group col-lg-4">
-                            <label class="form-label">Oficial de créito</label>
+                            <label class="form-label">Oficial de crédito</label>
                             <p class="text-info">@Model.NombrePromotor</p>
                         </div>
-                        <div class="form-group col-lg-4">
-                            <label class="form-label">Fecha arqueo</label>
+                        @{
+                            if (ultimoArqueo != DateTime.MinValue)
+                            {
+                                <div class="form-group col-lg-3">
+                                    <label class="form-label">Último arqueo hecho</label>
+                                    <p>@ultimoArqueo.ToString("dd/MM/yyyy")</p>
+                                </div>
+                            }
+                        }
+                        <div class="form-group col-lg-2">
+                            <label class="form-label">Fecha de arqueo</label>
                             <p>@Model.CreadoEn.ToString("dd/MM/yyyy")</p>
                         </div>
-                        <div class="form-group col-lg-4 text-center">
+                        <div class="form-group col-lg-3">
                             <label class="form-label">Estado</label>
                             @{
+                                if (Model.IdEstado == 0)
+                                {
+                                    <h4>Pendiente</h4>
+                                }
                                 if (Model.IdEstado == 1)
                                 {
-                                    <h3>Arqueo en procceso</h3>
+                                    <h4>En procceso</h4>
                                 }
                                 if (Model.IdEstado == 2)
                                 {
-                                    <h4 class="text-success">Arqueo finalizado <i class="fa fa-check"></i></h4>
+                                    <h4 class="text-success">Finalizado <i class="fa fa-check"></i></h4>
                                 }
                             }
                         </div>
@@ -188,7 +202,7 @@
 
                         </div>
                         <div class="form-group col-lg-6 desgloce-dolares">
-                            <h4 class="text-success">Dólares . Tasa de cambio: <b>@Model.TasaCambio</b></h4>
+                            <h4 class="text-success">Dólares . Tasa cambio: <b>@Model.TasaCambio</b></h4>
                             <div class="input-group mb-2">
                                 <div class="input-group-prepend">
                                     <span class="input-group-text">$ 100</span>
@@ -310,8 +324,8 @@
                                     if (Model.IdEstado != 2)
                                     {
                                         <a href="javascript:void(0);" class="btn btn-success btn-completar"><i class="fa fa-check"></i> Completar</a>
-                                        <a href="javascript:void(0);" class="btn btn-info btn-liberar"><i class="fas fa-unlock"></i> Liberar</a>
-                                        <a href="javascript:void(0);" class="btn btn-default btn-refrescar"><i class="ion ion-md-refresh"></i> Refrescar</a>
+                                        // <a href="javascript:void(0);" class="btn btn-info btn-liberar"><i class="fas fa-unlock"></i> Liberar</a>
+                                        // <a href="javascript:void(0);" class="btn btn-default btn-refrescar"><i class="ion ion-md-refresh"></i> Refrescar</a>
                                     }
                                     if (Model.IdEstado == 2)
                                     {
