@@ -41,9 +41,10 @@
             $(".btn-excel").on("click", function () {
                 const baseUrl = $(this).attr("data-url");
                 var mes_generar = $("#mes-generar").val();
+                console.log(mes_generar);
                 mes_generar = mes_generar.split("/");
                 if (mes_generar[0]) {
-                    window.open(`${baseUrl}?mesAnyo=${mes_generar[0]}`);
+                    window.open(`${baseUrl}?mes=${mes_generar[0]}&anyo=${mes_generar[1]}`);
                 }
             });
         });

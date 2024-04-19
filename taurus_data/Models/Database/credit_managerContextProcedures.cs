@@ -214,7 +214,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<List<Hoja1Result>> Hoja1Async(int? mes_reporte, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<Hoja1Result>> Hoja1Async(int? mes_reporte, int? anyo_reporte, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -231,16 +231,22 @@ namespace taurus_data.Models.Database
                     Value = mes_reporte ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
+                new SqlParameter
+                {
+                    ParameterName = "anyo_reporte",
+                    Value = anyo_reporte ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
                 parameterreturnValue,
             };
-            var _ = await _context.SqlQueryAsync<Hoja1Result>("EXEC @returnValue = [SinRiesgo].[Hoja1] @mes_reporte", sqlParameters, cancellationToken);
+            var _ = await _context.SqlQueryAsync<Hoja1Result>("EXEC @returnValue = [SinRiesgo].[Hoja1] @mes_reporte, @anyo_reporte", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
             return _;
         }
 
-        public virtual async Task<List<Hoja2Result>> Hoja2Async(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<Hoja2Result>> Hoja2Async(int? mes_cierre, int? anyo_cierre, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -251,9 +257,21 @@ namespace taurus_data.Models.Database
 
             var sqlParameters = new []
             {
+                new SqlParameter
+                {
+                    ParameterName = "mes_cierre",
+                    Value = mes_cierre ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "anyo_cierre",
+                    Value = anyo_cierre ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
                 parameterreturnValue,
             };
-            var _ = await _context.SqlQueryAsync<Hoja2Result>("EXEC @returnValue = [SinRiesgo].[Hoja2]", sqlParameters, cancellationToken);
+            var _ = await _context.SqlQueryAsync<Hoja2Result>("EXEC @returnValue = [SinRiesgo].[Hoja2] @mes_cierre, @anyo_cierre", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 

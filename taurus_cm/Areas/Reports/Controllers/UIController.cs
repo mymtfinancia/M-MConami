@@ -161,10 +161,10 @@ namespace taurus_cm.Areas.Reports.Controllers
         {
             return View();
         }
-        public async Task<IActionResult> ObtenerExcelSinRiesgo(int mesAnyo)
+        public async Task<IActionResult> ObtenerExcelSinRiesgo(int mes, int anyo)
         {
-            List<Hoja1Result> hoja1Results = await _context.Procedures.Hoja1Async(mesAnyo);
-            List<Hoja2Result> hoja2Results = await _context.Procedures.Hoja2Async();
+            List<Hoja1Result> hoja1Results = await _context.Procedures.Hoja1Async(mes, anyo);
+            List<Hoja2Result> hoja2Results = await _context.Procedures.Hoja2Async(mes,anyo);
             using (var package = new ExcelPackage())
             {
                 var hoja1Worksheet = package.Workbook.Worksheets.Add("Hoja1");
