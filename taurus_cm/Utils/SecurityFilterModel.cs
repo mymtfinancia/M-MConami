@@ -66,5 +66,6 @@
         public string NombreEmpresa { get; set; } = string.Empty;
         public string Slogan { get; set; } = string.Empty;
         public string Celular { get; set; } = string.Empty;
+        public bool SinRiesgo { get; set; }
     }
 }

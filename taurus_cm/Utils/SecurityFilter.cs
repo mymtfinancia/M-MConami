@@ -87,7 +87,7 @@ namespace taurus_cm.Utils
                                 AND ps.Controlador = @Controlador
                                 AND ps.Accion = @Accion;
                                 --
-                                SELECT Nombre, Eslogan, Celular FROM Parametros.DatosInstitucion";
+                                SELECT Nombre, Eslogan, Celular, SinRiesgo FROM Parametros.DatosInstitucion";
 
                         command.Parameters.AddWithValue("@GuidUserId", userId);
 
@@ -151,6 +151,7 @@ namespace taurus_cm.Utils
                                     model.PerfilEmpresa.NombreEmpresa = reader["Nombre"] + "";
                                     model.PerfilEmpresa.Slogan = reader["Eslogan"] + "";
                                     model.PerfilEmpresa.Celular = reader["Celular"] + "";
+                                    model.PerfilEmpresa.SinRiesgo = (bool)reader["SinRiesgo"];
                                 }
                             }
                         }
