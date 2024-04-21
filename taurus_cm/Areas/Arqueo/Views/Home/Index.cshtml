@@ -26,24 +26,37 @@
                                                 <tbody>
                                                     <tr>
                                                         <td>
-                                                            <span class="text-muted text-big">Último arqueo</span><br>
-                                                            <span>@(item.UltimoArqueo.HasValue ? item.UltimoArqueo.Value.ToString("dd/MM/yyyy") : "Nunca arqueado")</span>
+                                                            <span class="text-muted text-big">Último arqueo</span>
+                                                            <div style="min-width:200px;">
+                                                                @{
+                                                                    if (item.UltimoArqueo.HasValue)
+                                                                    {
+                                                                        <span>@item.UltimoArqueo.Value.ToString("dd/MM/yyyy") . @item.UltimoArqueo.Value.ToString("hh:mm tt")</span>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <span>Nunca arqueado</span>
+                                                                    }
+                                                                }
+                                                            </div>
                                                         </td>
                                                         <td class="text-center">
-                                                            <span class="text-muted text-big">Acciones</span><br>
-                                                            @{
-                                                                if (item.ArqueadoHoy.HasValue && item.ArqueadoHoy.Value)
-                                                                {
-                                                                    <span>Arqueo de hoy finalizado <i class="fa fa-check text-success"></i></span>
+                                                            <span class="text-muted text-big">Acciones</span>
+                                                            <div>
+                                                                @{
+                                                                    if (item.ArqueadoHoy.HasValue && item.ArqueadoHoy.Value)
+                                                                    {
+                                                                        <span>Arqueo de hoy finalizado <i class="fa fa-check text-success"></i></span>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                        <a href="@Url.Action("ArqueoPromotor", new { userId = item.Id})" class="btn btn-sm btn-success"><i class="fas fa-check"></i> Iniciar arqueo</a>
+                                                                        <a href="javascript:void(0);" data-id="@item.Id" class="liberar-usuario btn btn-sm btn-primary">
+                                                                            <i class="fas fa-unlock"></i> Liberar usuario
+                                                                        </a>
+                                                                    }
                                                                 }
-                                                                else
-                                                                {
-                                                                    <a href="@Url.Action("ArqueoPromotor", new { userId = item.Id})" class="btn btn-sm btn-success"><i class="fas fa-check"></i> Iniciar arqueo</a>
-                                                                    <a href="javascript:void(0);" data-id="@item.Id" class="liberar-usuario btn btn-sm btn-primary">
-                                                                        <i class="fas fa-unlock"></i> Liberar usuario
-                                                                    </a>
-                                                                }
-                                                            }
+                                                            </div>
                                                         </td>
                                                     </tr>
                                                 </tbody>
