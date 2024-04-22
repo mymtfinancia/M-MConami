@@ -127,6 +127,9 @@
   <ItemGroup>
     <Folder Include="Areas\Cdr\Data\" />
     <Folder Include="Areas\Cdr\Models\" />
+    <Folder Include="Areas\Notificaciones\Data\" />
+    <Folder Include="Areas\Notificaciones\Models\" />
+    <Folder Include="Areas\Notificaciones\Views\" />
     <Folder Include="wwwroot\Areas\Credito\Bandeja\" />
 	  
     <None Include="..\.editorconfig" Link=".editorconfig" />

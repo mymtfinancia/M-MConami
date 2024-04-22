@@ -241,10 +241,12 @@
     <script src="~/assets/js/demo.js"></script>
 
     <!-- Archivo JS global, contiene extensiones y metodos utilitarios -->
-    <script src="~/js/site.js?v=1.0"></script>
+    <script src="~/js/site.js?v=1.2"></script>
 
     <script>
         const globalSecurityModel = @Html.Raw(Json.Serialize(@globalSecurityModel.PermisoPorRecurso));
+        const perfilEmpresa = @Html.Raw(Json.Serialize(@globalSecurityModel.PerfilEmpresa));
+
         let basePath = "@this.Context.Request.PathBase";
         basePath = (basePath == "" ? "/" : (basePath + "/"));
     </script>

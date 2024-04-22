@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using System.Net.Http;
 using System.Threading;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Utils;
@@ -158,7 +159,7 @@ namespace taurus_cm.Areas.Credit.Controllers
 
                 if (pagoRealizado != null)
                     idPagoRealizado = pagoRealizado.Id;
-
+                
                 return Json(new
                 {
                     success = true,
@@ -167,10 +168,11 @@ namespace taurus_cm.Areas.Credit.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error al realizar el pago");
                 return Json(new
                 {
                     Success = false,
-                    Message = ex.Message
+                    ex.Message
                 });
             }
         }

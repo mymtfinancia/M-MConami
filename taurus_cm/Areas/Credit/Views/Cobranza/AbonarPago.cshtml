@@ -483,7 +483,14 @@
                 });
                 xhr.done(function (response) {
                     if (response.success) {
-                        //sendWhatsAppMessage(totalAPagar);
+
+                        const nombreCliente = "@Model.Nombres";
+                        const apellidoCliente = "@Model.Apellidos";
+                        const fechaHora = "@DateTime.Now.ToString("dd/MM/yyyy hh:mm tt")";
+
+                        const mensajePago = `Sr(a) ${(nombreCliente + " " + apellidoCliente)}, ${perfilEmpresa.nombreEmpresa}le informa que ha recibido su pago por ${totalAPagar}. Fecha:${fechaHora}`;
+
+                        sendTextMessage('86246725', mensajePago);
                         const idPago = response.idPago;
                         location.href = "@Url.Action("ImprimirRecibo")" + "?idPago=" + idPago;
                     }
@@ -531,24 +538,6 @@
                 }
             });
 
-            function sendWhatsAppMessage(montoPagado) {
-                var settings = {
-                    "async": true,
-                    "crossDomain": true,
-                    "url": "https://api.ultramsg.com/instance80679/messages/chat",
-                    "method": "POST",
-                    "headers": {},
-                    "data": {
-                        "token": "puchz1v5wqkjq6b2",
-                        "to": "%B50558474156",
-                        "body": `Se ha recibido un pago por ${montoPagado} córdobas`
-                    }
-                }
-
-                $.ajax(settings).done(function (response) {
-                    console.log(response);
-                });
-            }
             function resizeCharts() {
                 chart1.resize();
             }
