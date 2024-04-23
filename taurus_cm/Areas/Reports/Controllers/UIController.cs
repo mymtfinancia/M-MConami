@@ -1,9 +1,13 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using OfficeOpenXml;
 using taurus_cm.Areas.Core.Controllers;
+using taurus_cm.Helpers;
 using taurus_cm.Utils;
 using taurus_data.Models.Database;
+using OfficeOpenXml;
+using OfficeOpenXml.Table;
+using DocumentFormat.OpenXml.Spreadsheet;
+
 
 namespace taurus_cm.Areas.Reports.Controllers
 {
@@ -164,7 +168,7 @@ namespace taurus_cm.Areas.Reports.Controllers
         public async Task<IActionResult> ObtenerExcelSinRiesgo(int mes, int anyo)
         {
             List<Hoja1Result> hoja1Results = await _context.Procedures.Hoja1Async(mes, anyo);
-            List<Hoja2Result> hoja2Results = await _context.Procedures.Hoja2Async(mes,anyo);
+            List<Hoja2Result> hoja2Results = await _context.Procedures.Hoja2Async(mes, anyo);
             using (var package = new ExcelPackage())
             {
                 var hoja1Worksheet = package.Workbook.Worksheets.Add("Hoja1");
@@ -212,8 +216,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                     hoja1Worksheet.Cells[i + 2, 18].Value = hoja1Results[i].for_recup;
                     hoja1Worksheet.Cells[i + 2, 19].Value = hoja1Results[i].NumCredito;
                     hoja1Worksheet.Cells[i + 2, 20].Value = hoja1Results[i].MontoCuota;
-                }
-
+                }                
                 hoja2Worksheet.Cells[1, 1].Value = "ENTIDAD";
                 hoja2Worksheet.Cells[1, 2].Value = "FECHA DE REPORTE";
                 hoja2Worksheet.Cells[1, 3].Value = "IDENTIFICACION";
@@ -259,6 +262,12 @@ namespace taurus_cm.Areas.Reports.Controllers
                     hoja2Worksheet.Cells[i + 2, 19].Value = hoja2Results[i].OCUPACION;
                     hoja2Worksheet.Cells[i + 2, 20].Value = hoja2Results[i].ACTIVIDADECONOMICA;
                     hoja2Worksheet.Cells[i + 2, 21].Value = hoja2Results[i].SECTOR;
+                }
+                if (hoja2Results != null && hoja2Results.Count > 0)
+                {
+                    int[] numeroColumna = new[] { 7 };
+                    var table = hoja2Worksheet.Tables.FirstOrDefault();
+                    ExcelHelper.SetColumnsFormat(hoja2Worksheet, table, numeroColumna, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
                 }
                 MemoryStream stream = new MemoryStream();
                 package.SaveAs(stream);

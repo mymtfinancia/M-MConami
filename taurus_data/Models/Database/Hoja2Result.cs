@@ -15,7 +15,7 @@ namespace taurus_data.Models.Database
         public string NACIONALIDAD { get; set; }
         public string SEXO { get; set; }
         [Column("FECHA DE NACIMIENTO")]
-        public DateTime FECHADENACIMIENTO { get; set; }
+        public DateTime? FECHADENACIMIENTO { get; set; }
         [Column("ESTADO CIVIL")]
         public string ESTADOCIVIL { get; set; }
         [Column("DIRECCION DOMICILIO")]
