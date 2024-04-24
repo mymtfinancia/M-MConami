@@ -353,6 +353,13 @@ $(document).ready(function () {
         xhr.done(function (response) {
             if (response.success) {
                 toastr.success("Registro guardado correctamente");
+
+                if (response.idSolicitud > 0) {
+                    const nombreCliente = modelo.cliente.Nombres + " " + modelo.cliente.Apellidos;
+                    const mensaje = `Se ha ingresado una nueva solicitud de credito por ${modelo.credito.MontoSolicitado}. Cliente: ${nombreCliente}. Cedula: ${modelo.cliente.Cedula}`;
+                    sendTextMessage('86246725', mensaje, function (response) { console.log(response); });
+                }                
+
                 setTimeout(function () {
 
                     if (response.idSolicitud > 0) {

@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = "Abonos";
 
+    string telefono = this.ViewBag.Telefono;
     int idGestion = this.ViewBag.IdGestion;
     List<PlanDePago> planPago = this.ViewBag.PlanPago;
     List<Pagos> pagos = this.ViewBag.Historico;
@@ -484,15 +485,14 @@
                 xhr.done(function (response) {
                     if (response.success) {
 
+                        const telefono = "@telefono";
                         const nombreCliente = "@Model.Nombres";
                         const apellidoCliente = "@Model.Apellidos";
                         const fechaHora = "@DateTime.Now.ToString("dd/MM/yyyy hh:mm tt")";
+                        const mensajePago = `Sr(a) ${(nombreCliente + " " + apellidoCliente)}, ${perfilEmpresa.nombreEmpresa} agradece su pago de ${totalAPagar} córdobas. Fecha: ${fechaHora}. Saldo anterior: ${response.sAnterior} Nuevo Saldo: ${response.sActual}`;
 
-                        const mensajePago = `Sr(a) ${(nombreCliente + " " + apellidoCliente)}, ${perfilEmpresa.nombreEmpresa}le informa que ha recibido su pago por ${totalAPagar}. Fecha:${fechaHora}`;
-
-                        sendTextMessage('86246725', mensajePago);
-                        const idPago = response.idPago;
-                        location.href = "@Url.Action("ImprimirRecibo")" + "?idPago=" + idPago;
+                        //console.log(telefono.replace("-", ""));
+                        sendTextMessage(telefono.replace("-", ""), mensajePago, loadPrintPage(response.idPago));
                     }
                     else {
                         toastr.error("Se produjo un error al guardar");
@@ -540,6 +540,11 @@
 
             function resizeCharts() {
                 chart1.resize();
+            }
+            function loadPrintPage(idPago) {
+                setTimeout(function () {
+                    location.href = "@Url.Action("ImprimirRecibo")" + "?idPago=" + idPago;
+                }, 1500);
             }
 
             resizeCharts();

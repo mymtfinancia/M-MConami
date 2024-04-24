@@ -34,7 +34,7 @@ function formatNumer(number) {
     return new Intl.NumberFormat("en-US").format(number);
 }
 
-function sendTextMessage(number, message) {
+function sendTextMessage(number, message, callback) {
 
     const url = `${basePath}Notificaciones/Home/SendMessage`;
     var settings = {
@@ -48,9 +48,5 @@ function sendTextMessage(number, message) {
             message: message
         }
     }
-
-    console.log(url);
-    $.ajax(settings).done(function (response) {
-        console.log(response);
-    });
+    $.ajax(settings).done(callback);
 }
