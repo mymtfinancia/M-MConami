@@ -357,7 +357,7 @@ $(document).ready(function () {
                 if (response.idSolicitud > 0) {
                     const nombreCliente = modelo.cliente.Nombres + " " + modelo.cliente.Apellidos;
                     const mensaje = `Se ha ingresado una nueva solicitud de credito por ${modelo.credito.MontoSolicitado}. Cliente: ${nombreCliente}. Cedula: ${modelo.cliente.Cedula}`;
-                    sendTextMessage('86246725', mensaje, function (response) { console.log(response); });
+                    sendTextMessage(perfilEmpresa.celular, mensaje, function (response) { console.log(response); });
                 }                
 
                 setTimeout(function () {
