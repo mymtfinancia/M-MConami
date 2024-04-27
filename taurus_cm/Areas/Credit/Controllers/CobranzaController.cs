@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using System.Net.Http;
 using System.Threading;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Utils;
@@ -50,11 +51,16 @@ namespace taurus_cm.Areas.Credit.Controllers
 
             List<PlanDePago> planPago = await _context.PlanDePago.Where(a => a.IdCredito == cartera.IdCredito).ToListAsync();
             List<Pagos> pagos = await _context.Pagos.Where(a => a.IdCredito == cartera.IdCredito).ToListAsync();
+            string telefonoCliente = _context.InformacionClienteV.Where(a => a.Id == cartera.IdCliente).Select(s => s.Celular).FirstOrDefault();
+
+            await _context.DisposeAsync();
 
             this.ViewBag.IdGestion = idGestion;
             this.ViewBag.PlanPago = planPago;
             this.ViewBag.Historico = pagos;
             this.ViewBag.DiaCerrado = diaCerrado;
+            this.ViewBag.Telefono = telefonoCliente;
+
             return View(cartera);
         }
 
@@ -121,7 +127,6 @@ namespace taurus_cm.Areas.Credit.Controllers
         {
             try
             {
-                int idPagoRealizado = 0;
                 var sqlParameters = new[]
                 {
                     new SqlParameter
@@ -149,28 +154,40 @@ namespace taurus_cm.Areas.Credit.Controllers
                         SqlDbType = System.Data.SqlDbType.Int
                     }
                 };
-                var result = await _context.SqlQueryAsync<ObtenerDatosParaAbonoPagoResult>("EXEC Credito.RealizarAbono @IdCredito, @MontoRecibido, @UserId, @IdGestion", sqlParameters);
 
+                var result = await _context.SqlQueryAsync<ObtenerDatosParaAbonoPagoResult>("EXEC Credito.RealizarAbono @IdCredito, @MontoRecibido, @UserId, @IdGestion", sqlParameters);
                 Pagos pagoRealizado = await _context.Pagos
                     .Where(a => a.IdGestion == idGestion && a.MontoRecibido == montoRecibido)
                     .OrderByDescending(a => a.Id)
                     .FirstOrDefaultAsync();
 
                 if (pagoRealizado != null)
-                    idPagoRealizado = pagoRealizado.Id;
+                {
+                    return Json(new
+                    {
+                        success = true,
+                        idPago = pagoRealizado.Id,
+                        sAnterior = pagoRealizado.SaldoAnterior,
+                        sActual = pagoRealizado.SaldoActual
+                    });
+                }
 
+                await _context.DisposeAsync();
                 return Json(new
                 {
                     success = true,
-                    idPago = idPagoRealizado
+                    idPago = 0,
+                    sAnterior = 0,
+                    sActual = 0
                 });
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error al realizar el pago");
                 return Json(new
                 {
                     Success = false,
-                    Message = ex.Message
+                    ex.Message
                 });
             }
         }
@@ -240,6 +257,7 @@ namespace taurus_cm.Areas.Credit.Controllers
         public async Task<IActionResult> ImprimirRecibo(int idPago)
         {
             ReciboPagoV historialPago = await _context.ReciboPagoV.Where(a => a.NumTransaccion == idPago).FirstOrDefaultAsync();
+            await _context.DisposeAsync();
             return View(historialPago);
         }
 
@@ -266,6 +284,8 @@ namespace taurus_cm.Areas.Credit.Controllers
                 promotores = promotores.Where(a => a.Id == usuarioLogeado.Id).ToList();
             }
 
+
+            await _context.DisposeAsync();
             this.ViewBag.IdPuesto = usuarioLogeado.Puesto;
             this.ViewBag.Promotores = promotores;
 
@@ -298,6 +318,8 @@ namespace taurus_cm.Areas.Credit.Controllers
                 model = model.Where(a => a.IdEstadoEnRuta == idFiltroEstadoRuta).ToList();
             if (!string.IsNullOrEmpty(barrio))
                 model = model.Where(a => a.BarrioComarca.ToUpper().Contains(barrio.ToUpper())).ToList();
+
+            await _context.DisposeAsync();
 
             this.ViewBag.IdPuesto = usuarioLogeado.Puesto;
             return PartialView("_ListaRutaTrabajo", model);

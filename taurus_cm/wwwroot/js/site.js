@@ -33,3 +33,20 @@ function formatNumer(number) {
 
     return new Intl.NumberFormat("en-US").format(number);
 }
+
+function sendTextMessage(number, message, callback) {
+
+    const url = `${basePath}Notificaciones/Home/SendMessage`;
+    var settings = {
+        "async": true,
+        "crossDomain": true,
+        "url": url,
+        "method": "POST",
+        "headers": {},
+        "data": {
+            "number": number,
+            message: message
+        }
+    }
+    $.ajax(settings).done(callback);
+}

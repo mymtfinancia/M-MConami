@@ -353,6 +353,16 @@ $(document).ready(function () {
         xhr.done(function (response) {
             if (response.success) {
                 toastr.success("Registro guardado correctamente");
+
+                if (response.idSolicitud > 0) {
+                    const nombreCliente = modelo.cliente.Nombres + " " + modelo.cliente.Apellidos;
+                    const mensaje = `Se ha ingresado una nueva solicitud de credito por ${modelo.credito.MontoSolicitado}. Cliente: ${nombreCliente}. Cedula: ${modelo.cliente.Cedula}`;
+
+                    if (perfilEmpresa.smsHabilitado && perfilEmpresa.smsNuevaSolicitud) {
+                        sendTextMessage(perfilEmpresa.celSmsNuevaSol, mensaje, function (response) { console.log(response); });
+                    }                    
+                }                
+
                 setTimeout(function () {
 
                     if (response.idSolicitud > 0) {

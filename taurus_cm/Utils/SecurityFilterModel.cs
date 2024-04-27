@@ -66,5 +66,10 @@
         public string NombreEmpresa { get; set; } = string.Empty;
         public string Slogan { get; set; } = string.Empty;
         public string Celular { get; set; } = string.Empty;
+        public bool SinRiesgo { get; set; }
+        public bool SmsHabilitado { get; set; }
+        public bool SmsNuevaSolicitud { get; set; }
+        public bool SmsConfirmacionPago { get; set; }
+        public string CelSmsNuevaSol { get; set; } = string.Empty;
     }
 }
