@@ -126,13 +126,13 @@
                                     @{
                                         if (montoPagadoHoy > 0)
                                         {
-                                            <div class="form-row">
-                                                <div class="form-group col text-center" style="margin-bottom:0;">
-                                                    <div class="alert alert-dark-primary show">
-                                                        <span style="font-size:16px;"><b>Info:</b> Este crédito tiene un pago hoy</span>
+                                                    <div class="form-row">
+                                                        <div class="form-group col text-center" style="margin-bottom:0;">
+                                                            <div class="alert alert-dark-primary show">
+                                                                <span style="font-size:16px;"><b>Info:</b> Este crédito tiene un pago hoy</span>
+                                                            </div>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                            </div>
                                         }
                                     }
                                     <div class="form-row">
@@ -247,21 +247,21 @@
                                             // Porque significa que el (promotor/oficial de credito) ya fue arqueado (Cerrado el dia para el)
                                             if (diaCerrado)
                                             {
-                                                <div class="text-center">
-                                                    <h2><b>ALERTA:</b> No se permite aplicar pagos después de cerrado el día</h2>
-                                                </div>
+                                                        <div class="text-center">
+                                                            <h2><b>ALERTA:</b> No se permite aplicar pagos después de cerrado el día</h2>
+                                                        </div>
                                             }
                                             else if (Model.Saldo <= 0)
                                             {
-                                                <div class="text-center">
-                                                    <h2>Este crédito se encuentra cancelado</h2>
-                                                </div>
+                                                        <div class="text-center">
+                                                            <h2>Este crédito se encuentra cancelado</h2>
+                                                        </div>
                                             }
                                             else
                                             {
-                                                <button class="btn btn-lg btn-success w-100 btn-pagar">
-                                                    <i class="ion ion-md-cash"></i>&nbsp;Pagar
-                                                </button>
+                                                        <button class="btn btn-lg btn-success w-100 btn-pagar">
+                                                            <i class="ion ion-md-cash"></i>&nbsp;Pagar
+                                                        </button>
                                             }
                                         }
                                     </div>
@@ -327,25 +327,25 @@
                                                         int index = 1;
                                                         foreach (var it in pagos.OrderBy(a => a.Id))
                                                         {
-                                                            <tr>
-                                                                <td>@index</td>
-                                                                <td>
-                                                                    @{
+                                                                    <tr>
+                                                                        <td>@index</td>
+                                                                        <td>
+                                                                            @{
                                                                         if (index == pagos.Count())
                                                                         {
-                                                                            <span>@it.CreadoEn.ToString("dd/MM/yyyy")</span>
+                                                                                            <span>@it.CreadoEn.ToString("dd/MM/yyyy")</span>
                                                                         }
                                                                         else
                                                                         {
-                                                                            <span>@it.CreadoEn.ToString("dd/MM/yyyy")</span>
+                                                                                            <span>@it.CreadoEn.ToString("dd/MM/yyyy")</span>
                                                                         }
-                                                                    }
-                                                                </td>
-                                                                <td>@it.MontoRecibido.ToString("N")</td>
-                                                                <td>@it.MontoFavor?.ToString("N")</td>
-                                                                <td>@it.MontoMora?.ToString("N")</td>
-                                                                <td>@it.SaldoActual.ToString("N")</td>
-                                                            </tr>
+                                                                            }
+                                                                        </td>
+                                                                        <td>@it.MontoRecibido.ToString("N")</td>
+                                                                        <td>@it.MontoFavor?.ToString("N")</td>
+                                                                        <td>@it.MontoMora?.ToString("N")</td>
+                                                                        <td>@it.SaldoActual.ToString("N")</td>
+                                                                    </tr>
 
                                                             index++;
                                                         }
@@ -402,29 +402,29 @@
                                 @{
                                     foreach (var item in planPago)
                                     {
-                                        <tr class="@(item.IdEstadoCuota == 2 ? "cuota-pagada" : "")">
-                                            <td>@item.NumeroCuota</td>
-                                            <td>@item.DiaPago</td>
-                                            <td>@item.FechaPago.ToString("dd/MM/yyyy")</td>
-                                            <td>@item.MontoPrincipal.ToString("N")</td>
-                                            <td>@item.MontoInteres.ToString("N")</td>
-                                            <td>@item.MontoSeguro.ToString("N")</td>
-                                            <td>@item.Cuota.ToString("N")</td>
-                                            <td>@item.SaldoInicial.ToString("N")</td>
-                                            <td>@item.SaldoFinal.ToString("N")</td>
-                                            <td>
-                                                @{
+                                                <tr class="@(item.IdEstadoCuota == 2 ? "cuota-pagada" : "")">
+                                                    <td>@item.NumeroCuota</td>
+                                                    <td>@item.DiaPago</td>
+                                                    <td>@item.FechaPago.ToString("dd/MM/yyyy")</td>
+                                                    <td>@item.MontoPrincipal.ToString("N")</td>
+                                                    <td>@item.MontoInteres.ToString("N")</td>
+                                                    <td>@item.MontoSeguro.ToString("N")</td>
+                                                    <td>@item.Cuota.ToString("N")</td>
+                                                    <td>@item.SaldoInicial.ToString("N")</td>
+                                                    <td>@item.SaldoFinal.ToString("N")</td>
+                                                    <td>
+                                                        @{
                                                     if (item.IdEstadoCuota == 1)
                                                     {
-                                                        <span>Pendiente</span>
+                                                                        <span>Pendiente</span>
                                                     }
                                                     if (item.IdEstadoCuota == 2)
                                                     {
-                                                        <span><i class="text-success fa fa-check"></i> Pagada</span>
+                                                                        <span><i class="text-success fa fa-check"></i> Pagada</span>
                                                     }
-                                                }
-                                            </td>
-                                        </tr>
+                                                        }
+                                                    </td>
+                                                </tr>
                                     }
                                 }
                             </tbody>
@@ -491,8 +491,12 @@
                         const fechaHora = "@DateTime.Now.ToString("dd/MM/yyyy hh:mm tt")";
                         const mensajePago = `Sr(a) ${(nombreCliente + " " + apellidoCliente)}, ${perfilEmpresa.nombreEmpresa} agradece su pago de ${totalAPagar} córdobas. Fecha: ${fechaHora}. Saldo anterior: ${response.sAnterior} Nuevo Saldo: ${response.sActual}`;
 
-                        //console.log(telefono.replace("-", ""));
-                        sendTextMessage(telefono.replace("-", ""), mensajePago, loadPrintPage(response.idPago));
+                        if (perfilEmpresa.smsHabilitado && perfilEmpresa.smsConfirmacionPago) {
+                            sendTextMessage(telefono.replace("-", ""), mensajePago, loadPrintPage(response.idPago));
+                        }
+                        else {
+                            loadPrintPage(response.idPago);
+                        }
                     }
                     else {
                         toastr.error("Se produjo un error al guardar");
