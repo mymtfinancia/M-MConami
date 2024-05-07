@@ -1,0 +1,36 @@
+﻿@model List<Cartera>
+
+@if (Model != null && Model.Any())
+{
+    <table class="table table-hover">
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Nombre</th>
+                <th>Asesor</th>
+                <th>Saldo</th>
+                <th>Días</th>
+                <th>Último pago</th>
+                <th>-</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td><span>@(item.CodigoCredito)</span></td>
+                    <td><span>@(item.Nombres + " " + item.Apellidos)</span></td>
+                    <td><span>@(item.Promotor)</span></td>
+                    <td><span>@(item.Saldo)</span></td>
+                    <td><span>@(item.DiasMora)</span></td>
+                    <td><span>@(item.FechaDelUltimoPago)</span></td>
+                    <td><input type="checkbox" class="form-control" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>No hay datos disponibles.</p>
+}

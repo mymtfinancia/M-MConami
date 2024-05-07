@@ -1,0 +1,67 @@
+﻿@model List<Cartera>
+@{
+    ViewData["Title"] = "Mora vigente";
+}
+
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="form-section-container">
+        <div class="card">
+            <div class="row card-header text-info">
+                <div class="col-md-4">
+                    <label class="form-label">Inicio días mora</label>
+                    <input type="number" class="form-control" id="idInicioDiasMora" placeholder="Inicio de días mora" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Fin días mora</label>
+                    <input type="number" class="form-control" id="idFinDiasMora" placeholder="Fin de días mora" />
+                </div>
+                <div class="col-md-4 mt-4 pt-2">
+                    <button class="btn btn-success btn-sm" id="btnFiltrar"><i class="fa fa-search"></i> Filtrar</button>
+                </div>
+            </div>
+            <div class="row card-header">
+                <div class="table-responsive">
+                    @{
+                        if (Model != null && Model.Any())
+                        {
+                            @await Html.PartialAsync("_ListadoMoraVigente", Model)
+                        }
+                    }
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script>
+        $(document).ready(function () {
+            inicializarDatosTabla();
+        });
+        $("#btnFiltrar").on("click", function () {
+            inicializarDatosTabla();
+        });
+        function inicializarDatosTabla() {
+            let inicioDiasMora = $("#idInicioDiasMora").val() || 0;
+            let finDiasMora = $("#idFinDiasMora").val() || 0;
+            $.ajax({
+                url: "@Url.Action("ClientesMoraVigente")",
+                type: "POST",
+                data: {
+                    diasInicio: inicioDiasMora,
+                    diasFinal: finDiasMora
+                },
+                success: function (response) {
+                    $(".table-responsive").html(response);
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    console.error("Error al obtener la vista parcial:", textStatus, errorThrown);
+                }
+            });
+        }
+
+    </script>
+}
