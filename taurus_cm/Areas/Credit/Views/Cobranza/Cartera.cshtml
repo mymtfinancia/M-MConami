@@ -10,6 +10,17 @@
     .row-selected {
         background-color: #f5f5f5;
     }
+
+    .text-estado-1 {
+        color: #02BC77 !important;
+    }
+
+    .text-estado-2 {
+        color: #d7a23f !important;
+    }
+    .text-estado-4, .text-estado-5 {
+        color: #d9534f !important;
+    }
 </style>
 
 <div class="container-fluid flex-grow-1 container-p-y">
@@ -24,16 +35,11 @@
     <div class="card mt-4">
         <div class="card-body">
             <div class="row">
-                <div class="col-lg-4">
+                <div class="col-lg-6 text-center">
                     <h4 class="">Cantidad de créditos: <b>@meta</b></h4>
                 </div>
-                <div class="col-lg-4">
-                    @{
-                        if (meta > 0)
-                        {
-                            <h4 class="text-success">Cobros realizados: @completadas</h4>
-                        }
-                    }
+                <div class="col-lg-6 text-center text-big">
+                    <span class="text-estado-1">Al día</span> | <span class="text-estado-2">En mora</span> | <span class="text-estado-4">Vencido</span>
                 </div>
             </div>
             <div style="overflow-x:scroll; min-height:400px;">
@@ -52,7 +58,7 @@
                                 {
                                     <tr class="@(item.IdEstadoCobro == 2 ? "row-selected" : "") item-abono">
                                         <td>
-                                            <i data-id="@item.Id" class="fa fa-plus text-info view-more" style="font-size:24px; cursor:pointer;"></i>
+                                            <i data-id="@item.Id" class="fa fa-plus view-more text-estado-@item.IdEstadoCartera" style="font-size:24px; cursor:pointer;"></i>
                                         </td>
                                         <td>
                                             <a href="@Url.Action("AbonarPago", "Cobranza", new { idCartera = item.IdCartera, idGestion = item.Id})"><span class="nombre-cliente">@item.Cliente</span></a>
@@ -75,16 +81,7 @@
                                                         <hr />
                                                     }
                                                     <div>
-                                                        @{
-                                                            if (item.IdEstadoCartera == 1)
-                                                            {
-                                                                <span class="text-success">Crédito @item.EstadoCartera</span>
-                                                            }
-                                                            else
-                                                            {
-                                                                <span class="text-danger">Crédito @item.EstadoCartera</span>
-                                                            }
-                                                        }
+                                                        <span class="text-estado-@item.IdEstadoCartera">Crédito @item.EstadoCartera</span>
                                                     </div>
                                                     <div><span class="text-muted">Municipio:</span> @item.Municipio</div>
                                                     <div><span class="text-muted">Domicilio:</span> @item.DireccionDomicilio</div>
