@@ -1,1 +1,103 @@
-﻿<h1>Hola</h1>
+﻿@model List<Cartera>
+@{
+    ViewData["Title"] = "Mora vencida";
+}
+
+@section Styles{
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+<style>
+        .contenedor-btn{
+            position: fixed;
+            width: 100px;
+            height: 60px;
+            bottom: 0;
+            right: 0;
+        }
+</style>
+}
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="form-section-container">
+        <div class="card">
+            <h4 class="card-header">Mora vencida</h4>
+            <div class="card-header text-info">
+                <div class="row">
+                    <div class="col-md-3">
+                        <label class="form-label">Inicio de días mora</label>
+                        <input type="number" class="form-control" id="idInicioDiasMora" placeholder="Inicio de días mora" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Fin de días mora</label>
+                        <input type="number" class="form-control" id="idFinDiasMora" placeholder="Fin de días mora" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Buscar</label>
+                        <input type="text" class="form-control" id="idSearch" placeholder="Nombre / N° crédito / Promotor" />
+                    </div>
+                    <div class="col-md-2 mt-4 pt-1">
+                        <button class="btn btn-success btn-sm" id="btnFiltrar"><i class="fa fa-search"></i> Filtrar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card mt-4">
+            <div class="card-body">
+                <div class="table-responsive">
+                    @{
+                        if (Model != null && Model.Any())
+                        {
+                            @await Html.PartialAsync("_ListadoMoraVigente", Model)
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="contenedor-btn">
+      <button class="btn btn-primary"><i class="fa fa-phone-alt"></i> Cobrar</button>
+</div>
+
+@section Scripts {
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script>
+        $(document).ready(function () {
+            inicializarDatosTabla();
+            $(document).on("click", "#chckTodos", function () {
+                $("tbody input[type='checkbox']").prop("checked", $(this).prop("checked"));
+            });
+        });
+        $("#btnFiltrar").on("click", function () {
+            inicializarDatosTabla();
+        });        
+        function inicializarDatosTabla() {
+            let inicioDiasMora = $("#idInicioDiasMora").val() || 0;
+            let finDiasMora = $("#idFinDiasMora").val() || 0;
+            let busqueda = $("#idSearch").val();
+            if (finDiasMora < inicioDiasMora) {
+                Swal.fire({
+                    type: "warning",
+                    icon: "warning",
+                    title: "Información",
+                    text: "Inicio de días mora no debe ser mayor al fin de días mora"
+                });
+            } else {
+                $.ajax({
+                    url: "@Url.Action("ClientesEnMora")",
+                    type: "POST",
+                    data: {
+                        tipo: "Vencido",
+                        diasInicio: inicioDiasMora,
+                        diasFinal: finDiasMora,
+                        busqueda: busqueda
+                    },
+                    success: function (response) {
+                        $(".table-responsive").html(response);
+                    },
+                    error: function (jqXHR, textStatus, errorThrown) {
+                        console.error("Error al obtener la vista parcial:", textStatus, errorThrown);
+                    }
+                });
+            }
+        }
+    </script>
+}
