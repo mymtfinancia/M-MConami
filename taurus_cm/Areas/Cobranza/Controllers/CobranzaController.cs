@@ -32,7 +32,7 @@ namespace taurus_cm.Areas.Cobranza.Controllers
         }
         public async Task<IActionResult> ClientesEnMora(string tipo, int diasInicio = 0, int diasFinal = 0, string busqueda = "")
         {
-            IQueryable<Cartera> carteraQuery = _context.Cartera; 
+            IQueryable<Cartera> carteraQuery = _context.Cartera;
 
             if (tipo == "En Mora")
             {
@@ -68,6 +68,27 @@ namespace taurus_cm.Areas.Cobranza.Controllers
             List<Cartera> carteraList = await carteraQuery.Take(50).ToListAsync();
 
             return PartialView("_ListadoMoraVigente", carteraList);
+        }
+        public async Task<IActionResult> RealizarCobro(string[] ids)
+        {
+            if (_context == null)
+            {
+                return BadRequest("El contexto de base de datos no está disponible.");
+            }
+            var consulta = from c in _context.Cartera
+                           join i in _context.InformacionClienteV on c.IdCliente equals i.Id
+                           where ids.Contains(c.CodigoCredito)
+                           select new
+                           {
+                               c.CodigoCredito,
+                               Nombre = i.Nombres + " " + i.Apellidos,
+                               c.Saldo,
+                               c.CuotasEnMora,
+                               i.Celular
+                           };
+            var resultados = await consulta.ToListAsync();
+            //TODO: CON LOS RESULTADOS OBTENIDOS REDACTAR MENSAJE Y LUEGO CREAR MÉTODO QUE ENVÍE LOS MENSAJES.
+            return Ok(resultados);
         }
     }
 }
