@@ -16,7 +16,7 @@
             </div>
         </div>
         <div class="p-4 table-responsive">
-            <div style="min-width:1200px;">
+            <div style="min-width:1200px;" class="table-container">
                 <table class="table datatables-users">
                     <thead>
                         <tr>
@@ -27,6 +27,7 @@
                             <th>Sucursal</th>
                             <th>Puesto</th>
                             <th class="text-center">Activo/Inactivo</th>
+                            <th class="text-center">-</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -55,6 +56,15 @@
                                         <div class="badge badge-outline-danger">Inactivo</div>
                                     }
                                 </td>
+                                <td>
+                                    <div class="btn-group">
+                                        <button type="button" class="btn btn-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Acciones</button>
+                                        <div class="dropdown-menu" style="">
+                                            <a class="dropdown-item accion-usuario" data-idaccion="1" data-idusuario="@item.Id" href="javascript:void(0)">Eliminar arqueo del día</a>
+                                            <a class="dropdown-item accion-usuario" data-idaccion="2" data-idusuario="@item.Id" href="javascript:void(0)">Liberar arqueo</a>
+                                        </div>
+                                    </div>
+                                </td>
                             </tr>
                         }
                     </tbody>
@@ -81,6 +91,29 @@
 
             $(".datatables-users").DataTable({});
 
+            $('.table-container').on('click', '.accion-usuario', function () {
+                const idAccion = $(this).attr('data-idaccion');
+                const idUsuario = $(this).attr('data-idusuario');
+
+                const xhr = $.ajax({
+                    url: "@Url.Action("AccionUsuario")",
+                    type: "POST",
+                    data: {
+                        "idAccion": idAccion,
+                        "idUsuario": idUsuario
+                    }
+                });
+                xhr.done(function (response) {
+
+                    if (response.success) {
+                        toastr.success("Accion ejecutada correctamente");
+                    }
+                    else {
+                        toastr.error("Se produjo un error al ejecutar la accion");
+                    }
+                });
+                xhr.always(function () { });
+            });
         });
     </script>
 
