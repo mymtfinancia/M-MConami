@@ -29,11 +29,18 @@ namespace taurus_cm.Areas.Cobranza.Controllers
 
         public IActionResult MoraVigente()
         {
+
             return View("MoraVigente");
         }
         public IActionResult MoraVencida()
         {
             return View("MoraVencida");
+        }
+        public IActionResult PlantillaSMS()
+        {
+            var plantilla = _context.PlantillaSms.FirstOrDefault();
+            ViewBag.Plantilla = plantilla.Plantilla;
+            return View();
         }
         public async Task<IActionResult> ClientesEnMora(string tipo, int diasInicio = 0, int diasFinal = 0, string busqueda = "")
         {
@@ -107,8 +114,17 @@ namespace taurus_cm.Areas.Cobranza.Controllers
                 foreach (var item in resultados)
                 {
                     string celular = item.Celular.Replace("-", "");
-                    string mensaje = $"Estimado cliente, desde {datosEmpresa.Nombre}, queremos informarle que actualmente tiene un saldo pendiente de C${item.Saldo}. Le animamos a realizar los pagos con nuestros asesores. {datosEmpresa.Eslogan}.";
-                    await SendMessage(celular, mensaje);
+                    var plantillaSms = await _context.PlantillaSms.FirstOrDefaultAsync();
+                    string mensaje;
+                    if (plantillaSms != null) {
+                        mensaje = plantillaSms.Plantilla;
+                        mensaje = mensaje.Replace("#Nombres_cliente", item.Nombre);
+                        mensaje = mensaje.Replace("#Saldo", item.Saldo.ToString());
+                        mensaje = mensaje.Replace("#Cuotas_mora", item.CuotasEnMora.ToString());
+                        mensaje = mensaje.Replace("#Nombre_empresa", datosEmpresa.Nombre);
+                        mensaje = mensaje.Replace("#Eslogan_empresa", datosEmpresa.Eslogan);
+                        await SendMessage(celular, mensaje);
+                    }                    
                 }
                 return Json(new { success = true, message = "Mensajes enviados con éxito" });
             }
@@ -144,6 +160,28 @@ namespace taurus_cm.Areas.Cobranza.Controllers
                 _logger.LogError(ex, $"Error al enviar SMS. Numero ({number})");
                 return Json(new { success = false, message = ex.Message });
             }
+        }
+        [HttpPost]
+        public async Task<IActionResult> ActualizarPlantilla(string plantilla)
+        {
+            try
+            {
+                var result = await _context.PlantillaSms.FirstOrDefaultAsync();
+                if (result != null)
+                {
+                    result.Plantilla = plantilla;
+                    result.ModificadoEn = DateTime.Now;
+                    result.IdModificadoPor = this._userLoggedId;
+                    _context.SaveChanges();
+                }
+                return Json(new { success = true, message = "Plantilla actualizada correctamente" });
+            }
+            catch (Exception)
+            {
+
+                return Json(new { success = false, message = "Ha ocurrido un error actualizando la plantilla" });
+            }
+
         }
     }
 }

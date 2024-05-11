@@ -62,6 +62,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<Pais> Pais { get; set; }
         public virtual DbSet<PermisosUsuario> PermisosUsuario { get; set; }
         public virtual DbSet<PlanDePago> PlanDePago { get; set; }
+        public virtual DbSet<PlantillaSms> PlantillaSms { get; set; }
         public virtual DbSet<ProcesoSistema> ProcesoSistema { get; set; }
         public virtual DbSet<ProcesoSistemaV> ProcesoSistemaV { get; set; }
         public virtual DbSet<ProductoGarantia> ProductoGarantia { get; set; }
@@ -356,7 +357,7 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(30)
                     .IsUnicode(false);
 
-                entity.Property(e => e.Tasa).HasColumnType("decimal(12, 2)");
+                entity.Property(e => e.Tasa).HasColumnType("decimal(12, 4)");
             });
 
             modelBuilder.Entity<CarteraPromotoresV>(entity =>
@@ -1140,6 +1141,12 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(255)
                     .IsUnicode(false);
 
+                entity.Property(e => e.CelSmsNuevaSol)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false)
+                    .HasDefaultValueSql("((0))");
+
                 entity.Property(e => e.Celular)
                     .HasMaxLength(10)
                     .IsUnicode(false);
@@ -1690,7 +1697,7 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(255)
                     .IsUnicode(false);
 
-                entity.Property(e => e.UltimoArqueo).HasColumnType("date");
+                entity.Property(e => e.UltimoArqueo).HasColumnType("datetime");
 
                 entity.Property(e => e.UserId)
                     .IsRequired()
@@ -2095,6 +2102,19 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.SaldoInicial).HasColumnType("decimal(12, 2)");
             });
 
+            modelBuilder.Entity<PlantillaSms>(entity =>
+            {
+                entity.ToTable("PlantillaSMS", "Catalogo");
+
+                entity.Property(e => e.Id).ValueGeneratedNever();
+
+                entity.Property(e => e.CreadoEn).HasColumnType("datetime");
+
+                entity.Property(e => e.ModificadoEn).HasColumnType("datetime");
+
+                entity.Property(e => e.Plantilla).IsUnicode(false);
+            });
+
             modelBuilder.Entity<ProcesoSistema>(entity =>
             {
                 entity.ToTable("ProcesoSistema", "Core");
@@ -2376,7 +2396,7 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.PlazoMeses).HasColumnType("decimal(6, 2)");
 
-                entity.Property(e => e.TasaMensual).HasColumnType("decimal(12, 2)");
+                entity.Property(e => e.TasaMensual).HasColumnType("decimal(12, 4)");
 
                 entity.Property(e => e.TipoCredito)
                     .HasMaxLength(50)

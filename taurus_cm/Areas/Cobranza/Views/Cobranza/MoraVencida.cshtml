@@ -130,7 +130,7 @@
             let inicioDiasMora = $("#idInicioDiasMora").val() || 0;
             let finDiasMora = $("#idFinDiasMora").val() || 0;
             let busqueda = $("#idSearch").val();
-            if (finDiasMora < inicioDiasMora) {
+            if (parseInt(finDiasMora) < parseInt(inicioDiasMora)) {
                 Swal.fire({
                     type: "warning",
                     icon: "warning",

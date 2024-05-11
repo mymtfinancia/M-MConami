@@ -17,8 +17,8 @@
 <div class="container-fluid flex-grow-1 container-p-y">
     <div class="form-section-container">
         <div class="card">
-            <h4 class="card-header">Mora vigente</h4>
-            <div class="card-header text-info">
+            <h4 class="card-header">Mora vigente</h4>            
+            <div class="card-header mt-4 text-info">
                 <div class="row">
                     <div class="col-md-3">
                         <label class="form-label">Inicio de días mora</label>
@@ -66,8 +66,8 @@
         $(document).ready(function () {
             inicializarDatosTabla();
             $(document).on("click", "#chckTodos", function () {
-                $("tbody input[type='checkbox']").prop("checked", $(this).prop("checked"));                
-            });           
+                $("tbody input[type='checkbox']").prop("checked", $(this).prop("checked"));
+            });            
         });
         $("#btnFiltrar").on("click", function () {
             inicializarDatosTabla();
@@ -129,9 +129,8 @@
             let inicioDiasMora = $("#idInicioDiasMora").val() || 0;
             let finDiasMora = $("#idFinDiasMora").val() || 0;
             let busqueda = $("#idSearch").val();
-            if (finDiasMora < inicioDiasMora) {
+            if (parseInt(finDiasMora) < parseInt(inicioDiasMora)) {
                 Swal.fire({
-                    type: "warning",
                     icon: "warning",
                     title: "Información",
                     text: "Inicio de días mora no debe ser mayor al fin de días mora"
