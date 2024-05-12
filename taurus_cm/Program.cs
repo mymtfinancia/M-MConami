@@ -14,6 +14,7 @@ using taurus_data.Models.Database;
 using taurus_data.Repositories.Core;
 using taurus_data.Repositories.Reports;
 using taurus_reports.Service;
+using WebEssentials.AspNetCore.Pwa;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,7 +25,6 @@ builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlSer
 builder.Services.AddSqlServer<credit_managerContext>(connectionString);
 
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
-
 builder.Services.AddDefaultIdentity<IdentityUser>()
                 .AddRoles<IdentityRole>()
                 .AddEntityFrameworkStores<ApplicationDbContext>();
@@ -47,6 +47,14 @@ builder.Services.AddAuthorization(options =>
     options.FallbackPolicy = new AuthorizationPolicyBuilder()
         .RequireAuthenticatedUser()
         .Build();
+});
+
+builder.Services.AddProgressiveWebApp(new PwaOptions
+{
+    RegisterServiceWorker = true,
+    RegisterWebmanifest = false,
+    Strategy = ServiceWorkerStrategy.CustomStrategy,
+    CustomServiceWorkerStrategyFileName = "sw.js"
 });
 
 #region Custom

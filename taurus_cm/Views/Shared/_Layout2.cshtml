@@ -9,15 +9,19 @@
 }
 
 <html lang="en" class="light-style layout-navbar-fixed">
+
 <head>
 
     <title>@ViewData["Title"] - @globalSecurityModel.PerfilEmpresa.NombreEmpresa</title>
+    
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="IE=edge,chrome=1">
     <meta name="description" content="">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
-    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    
+    <link rel="manifest" crossorigin="use-credentials" href="~/manifest.json?v=1.0" />
 
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,500,500i,700,700i,900" rel="stylesheet">
 
     <!-- Icon fonts -->
@@ -35,7 +39,6 @@
     <link rel="stylesheet" href="~/assets/vendor/css/rtl/uikit.css">
     <link rel="stylesheet" href="~/assets/css/demo.css">
     <link rel="stylesheet" href="~/css/site.css">
-
     <link rel="stylesheet" href="~/assets/vendor/libs/photoswipe/photoswipe.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/blueimp-gallery/gallery.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/blueimp-gallery/gallery-indicator.css">
@@ -75,7 +78,6 @@
     </style>
 
 </head>
-
 <body>
     <div class="page-loader">
         <div class="bg-primary"></div>
@@ -241,8 +243,7 @@
     <script src="~/assets/js/demo.js"></script>
 
     <!-- Archivo JS global, contiene extensiones y metodos utilitarios -->
-    <script src="~/js/site.js?v=1.2"></script>
-
+    <script src="~/js/site.js?v=1.6"></script>
     <script>
         const globalSecurityModel = @Html.Raw(Json.Serialize(@globalSecurityModel.PermisoPorRecurso));
         const perfilEmpresa = @Html.Raw(Json.Serialize(@globalSecurityModel.PerfilEmpresa));
