@@ -21,7 +21,7 @@ namespace taurus_data.Models.Database
         public decimal InteresDelCredito { get; set; }
         [Column("Plazo", TypeName = "decimal(12,2)")]
         public decimal Plazo { get; set; }
-        [Column("Tasa", TypeName = "decimal(12,2)")]
+        [Column("Tasa", TypeName = "decimal(12,4)")]
         public decimal Tasa { get; set; }
         [Column("Seguro", TypeName = "decimal(12,2)")]
         public decimal Seguro { get; set; }

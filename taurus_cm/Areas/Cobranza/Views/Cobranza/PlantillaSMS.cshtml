@@ -1,0 +1,171 @@
+﻿@{
+    ViewData["Title"] = "Plantilla SMS";
+}
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="form-section-container">
+        <div class="card">
+            <h4 class="card-header">Editar la plantilla SMS</h4>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <label class="form-label text-info">Edita la plantilla actual.</label><br />
+                        <label class="form-label text-info">
+                            <b>Tags disponibles:</b> #Nombres_cliente,
+                            #Saldo,
+                            #Cuotas_mora,
+                            #Nombre_empresa,
+                            #Eslogan_empresa
+                        </label>
+                        <div class="hint2mention">
+                        </div>
+                        <div class="d-flex justify-content-center">
+                            <button class="btn btn-sm btn-success mt-2" style="text-align:end" id="btnGuardarPlantilla"><i class="fa fa-save"></i> Guardar plantilla</button>
+                        </div>
+                        <div class="col-lg-12">
+                            <label class="form-label">Probar plantilla</label>
+                            <input type="number" class="form-control" id="idNumeroPrueba" placeholder="Número de prueba" />
+                            <button class="btn btn-success btn-sm mt-2  " id="btnProbar"> Enviar mensaje</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Styles {
+    <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote.min.css" rel="stylesheet">
+    <style>
+        .note-editor {
+            min-height: 50px !important;
+        }
+    </style>
+}
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            let plantilla = @Json.Serialize(ViewBag.Plantilla);
+            $(".hint2mention").summernote({
+                height: 100,
+                toolbar: false,
+                hint: {
+                    mentions: ['Nombres_cliente', 'Saldo', 'Cuotas_mora', "Nombre_empresa", "Eslogan_empresa"],
+                    match: /\B#(\w*)$/,
+                    search: function (keyword, callback) {
+                        callback($.grep(this.mentions, function (item) {
+                            return item.indexOf(keyword) == 0;
+                        }));
+                    },
+                    content: function (item) {
+                        return '#' + item;
+                    }
+                },
+            });
+            $(".hint2mention").summernote('code', plantilla);
+        });
+        $("#btnGuardarPlantilla").on("click", function () {
+            let plantilla = $('.hint2mention').summernote('code');
+            plantilla = plantilla.replace("<p>", "");
+            plantilla = plantilla.replace("</p>", "");
+            Swal.fire({
+                icon: "warning",
+                title: "Información",
+                text: "¿Deseas actualizar la plantilla actual?",
+                showCancelButton: true,
+                confirmButtonText: "Si, actualizar",
+                cancelButtonText: "No, cancelar"
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    if (!plantilla.trim()) {
+                        Swal.fire({
+                            icon: "warning",
+                            title: "Información",
+                            text: "El cuerpo del mensaje es obligatorio",
+                        });
+                    } else {
+                        $.ajax({
+                            url: "@Url.Action("ActualizarPlantilla")",
+                            type: "POST",
+                            data: {
+                                plantilla: plantilla
+                            },
+                            success: function (result) {
+                                if (result.success) {
+                                    Swal.fire({
+                                        icon: "success",
+                                        title: "Información",
+                                        text: result.message
+                                    }).then(() => {
+                                        location.reload();
+                                    });
+                                } else {
+                                    Swal.fire({
+                                        icon: "error",
+                                        title: "Información",
+                                        text: result.message
+                                    });
+                                }
+                            },
+                            error: function () {
+                                Swal.fire({
+                                    icon: "error",
+                                    title: "Error",
+                                    text: "Hubo un error al procesar la solicitud"
+                                });
+                            }
+                        });
+                    }
+                }
+            });
+        });
+        $("#btnProbar").on("click", function () {
+            let plantilla = $('.hint2mention').summernote('code');
+            let numeroPrueba = $("#idNumeroPrueba").val();
+            plantilla = plantilla.replace("#Nombres_cliente", "Prueba de mensaje");
+            plantilla = plantilla.replace("#Saldo", "C$5000");
+            plantilla = plantilla.replace("#Cuotas_mora", "5");
+            plantilla = plantilla.replace("#Nombre_empresa", "Empresa prueba");
+            plantilla = plantilla.replace("#Eslogan_empresa", "Eslogan prueba");
+            if (!plantilla.trim() || !numeroPrueba) {
+                Swal.fire({
+                    icon: "warning",
+                    title: "Información",
+                    text: "El cuerpo del mensaje es obligatorio",
+                });
+            } else {
+                $.ajax({
+                    url: "@Url.Action("SendMessage")",
+                    type: "POST",
+                    data: {
+                        number: numeroPrueba,
+                        message: plantilla
+                    },
+                    success: function (result) {
+                        if (result.success) {
+                            Swal.fire({
+                                icon: "success",
+                                title: "Información",
+                                text: "Mensaje envíado correctamente, en unos momentos le llegará el SMS"
+                            }).then(() => {
+                                location.reload();
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: "error",
+                                title: "Información",
+                                text: "Ha ocurrido un error, intente de nuevo"
+                            });
+                        }
+                    },
+                    error: function () {
+                        Swal.fire({
+                            icon: "error",
+                            title: "Error",
+                            text: "Hubo un error al procesar la solicitud"
+                        });
+                    }
+                });
+            }
+        });
+    </script>
+}

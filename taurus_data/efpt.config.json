@@ -36,6 +36,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Catalogo].[PlantillaSMS]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Catalogo].[ProductoGarantia]",
          "ObjectType": 0
       },
@@ -334,6 +338,7 @@
    "UseNoObjectFilter": false,
    "UseNodaTime": false,
    "UseNullableReferences": false,
+   "UsePrefixNavigationNaming": false,
    "UseSchemaFolders": false,
    "UseSchemaNamespaces": false,
    "UseSpatial": false,
