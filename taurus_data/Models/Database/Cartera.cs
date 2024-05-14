@@ -18,29 +18,55 @@ namespace taurus_data.Models.Database
         public decimal MontoDesembolsado { get; set; }
         public decimal InteresDelCredito { get; set; }
         public decimal Plazo { get; set; }
+        /// <summary>
+        /// Tasa mensual de interes corriente
+        /// </summary>
         public decimal Tasa { get; set; }
         public decimal Seguro { get; set; }
         public string FormaDePago { get; set; }
         public string DiaPago { get; set; }
         public int NumeroDeCuotas { get; set; }
         public decimal MontoCuota { get; set; }
+        /// <summary>
+        /// Saldo total del credito. La deuda total que tiene el credito.
+        /// </summary>
         public decimal Saldo { get; set; }
+        public decimal? SaldoCapital { get; set; }
+        public decimal? SaldoIntCorriente { get; set; }
+        public decimal? SaldoOtrosGastos { get; set; }
+        public decimal? SaldoFavor { get; set; }
         public DateTime FechaDesembolso { get; set; }
+        /// <summary>
+        /// Fecha en que el credito vence
+        /// </summary>
         public DateTime FechaCancelacion { get; set; }
         public DateTime? FechaDelUltimoPago { get; set; }
         public DateTime? FechaPrimerCuota { get; set; }
+        /// <summary>
+        /// Tasa mensual de interes moratorio
+        /// </summary>
+        public decimal? TasaInteresMora { get; set; }
         public int CuotasEnMora { get; set; }
+        /// <summary>
+        /// Monto en mora basado en interes corriente
+        /// </summary>
         public decimal? MontoEnMora { get; set; }
-        public decimal? SaldoFavor { get; set; }
+        /// <summary>
+        /// Monto en mora basado en intereses moratorios
+        /// </summary>
+        public decimal? MontoIntMora { get; set; }
+        public int DiasMora { get; set; }
         public int IdPromotor { get; set; }
         public string Promotor { get; set; }
         public int IdEstado { get; set; }
         public string Estado { get; set; }
         public int IdSituacion { get; set; }
         public string Situacion { get; set; }
-        public int DiasMora { get; set; }
         public decimal PorcentajePagado { get; set; }
         public Guid? DesembolsadoPor { get; set; }
+        /// <summary>
+        /// Fecha real en la que se cancelo el credito en sistema
+        /// </summary>
         public DateTime? CanceladoEn { get; set; }
         public DateTime CreadoEn { get; set; }
         public Guid CreadoPorId { get; set; }

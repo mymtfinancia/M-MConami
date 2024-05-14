@@ -282,7 +282,9 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(100)
                     .IsUnicode(false);
 
-                entity.Property(e => e.CanceladoEn).HasColumnType("date");
+                entity.Property(e => e.CanceladoEn)
+                    .HasColumnType("date")
+                    .HasComment("Fecha real en la que se cancelo el credito en sistema");
 
                 entity.Property(e => e.Cedula)
                     .IsRequired()
@@ -305,7 +307,9 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(50)
                     .IsUnicode(false);
 
-                entity.Property(e => e.FechaCancelacion).HasColumnType("datetime");
+                entity.Property(e => e.FechaCancelacion)
+                    .HasColumnType("datetime")
+                    .HasComment("Fecha en que el credito vence");
 
                 entity.Property(e => e.FechaDelUltimoPago).HasColumnType("datetime");
 
@@ -328,7 +332,13 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.MontoDesembolsado).HasColumnType("decimal(12, 2)");
 
-                entity.Property(e => e.MontoEnMora).HasColumnType("decimal(12, 2)");
+                entity.Property(e => e.MontoEnMora)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasComment("Monto en mora basado en interes corriente");
+
+                entity.Property(e => e.MontoIntMora)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasComment("Monto en mora basado en intereses moratorios");
 
                 entity.Property(e => e.MontoTotalDelCredito).HasColumnType("decimal(12, 2)");
 
@@ -346,9 +356,17 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(100)
                     .IsUnicode(false);
 
-                entity.Property(e => e.Saldo).HasColumnType("decimal(12, 2)");
+                entity.Property(e => e.Saldo)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasComment("Saldo total del credito. La deuda total que tiene el credito.");
+
+                entity.Property(e => e.SaldoCapital).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.SaldoFavor).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.SaldoIntCorriente).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.SaldoOtrosGastos).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.Seguro).HasColumnType("decimal(12, 2)");
 
@@ -357,7 +375,13 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(30)
                     .IsUnicode(false);
 
-                entity.Property(e => e.Tasa).HasColumnType("decimal(12, 4)");
+                entity.Property(e => e.Tasa)
+                    .HasColumnType("decimal(12, 4)")
+                    .HasComment("Tasa mensual de interes corriente");
+
+                entity.Property(e => e.TasaInteresMora)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasComment("Tasa mensual de interes moratorio");
             });
 
             modelBuilder.Entity<CarteraPromotoresV>(entity =>
