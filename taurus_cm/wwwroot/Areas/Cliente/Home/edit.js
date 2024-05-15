@@ -162,7 +162,7 @@ $(document).ready(function () {
 
         dropzoneCedula.on("sending", function (file, xhr, data) {
             data.append("belongsToId", processInfo.GuidClienteId);
-            data.append("description", "Cargado desde la creación de nuevo cliente");
+            data.append("description", "Cargado desde la solicitud de credito");
             data.append("sectionId", 1); //Seccion de cedula
             data.append("processId", processInfo.ProcessId); //CrearCliente
         });
@@ -188,8 +188,33 @@ $(document).ready(function () {
         });
         dropzoneGarantias.on("sending", function (file, xhr, data) {
             data.append("belongsToId", processInfo.GuidCreditoId);
-            data.append("description", "Cargado desde la creación de nuevo cliente");
+            data.append("description", "Cargado desde la solicitud de credito");
             data.append("sectionId", 2); //Seccion de garantias
+            data.append("processId", processInfo.ProcessId); //CrearCliente
+        });
+        dropzoneGarantias.on("success", function (progress) {
+            refreshImageSection(processInfo.GuidCreditoId, processInfo.GuidClienteId);
+            toastr.success("Archivo cargado correctamente");
+        });
+        dropzoneGarantias.on("complete", function (file) {
+            dropzoneGarantias.removeFile(file);
+        });
+    }
+    if (document.querySelector('#dropzone-negocio') != null) {
+        const dropzoneGarantias = new Dropzone(document.querySelector('#dropzone-negocio'), {
+            maxFilesize: 10,
+            thumbnailWidth: 80,
+            thumbnailHeight: 80,
+            parallelUploads: 1,
+            resizeWidth: 3000,
+            resizeHeight: 3000,
+            previewTemplate: previewTemplate,
+            autoQueue: true
+        });
+        dropzoneGarantias.on("sending", function (file, xhr, data) {
+            data.append("belongsToId", processInfo.GuidCreditoId);
+            data.append("description", "Cargado desde la solicitud de credito");
+            data.append("sectionId", 5); //Fotos del negocio
             data.append("processId", processInfo.ProcessId); //CrearCliente
         });
         dropzoneGarantias.on("success", function (progress) {
@@ -649,8 +674,8 @@ function crearObjetoNuevoCliente() {
         
         $('.tabla-garantia tbody tr.new-row').each(function () {
 
-            const marca = $(this).find('.garantia-marca').val();
-            const descripcion = $(this).find('.garantia-descr').val();
+            let marca = $(this).find('.garantia-marca').val();
+            let descripcion = $(this).find('.garantia-descr').val();
 
             const modelo = $(this).find('.garantia-modelo').val();
             const serie = $(this).find('.garantia-serie').val();
@@ -658,8 +683,10 @@ function crearObjetoNuevoCliente() {
 
             const valorCliente = $(this).find('.garantia-val-cliente').val();
             const valorInstitucion = $(this).find('.garantia-val-real').val();
-            
-            if (descripcion != "" && marca != "") {
+
+            descripcion = descripcion == undefined ? "" : descripcion;
+            marca = marca == undefined ? "" : marca;
+            if ((descripcion + marca).length > 0) {
                 credito.Garantias.push({
                     Id: 0,
                     IdCredito: processInfo.CreditoId,

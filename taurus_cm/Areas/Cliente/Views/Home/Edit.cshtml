@@ -710,11 +710,10 @@
                                     </ul>
                                     <div class="tab-content">
                                         <div class="tab-pane fade active show" id="cargarFoto">
-
                                             <div class="p-3">
                                                 <form action="@Url.Action("UploadFile", "FileData", new { Area = "Core"})" class="dropzone" id="dropzone-cedula">
                                                     <div class="dz-message needsclick">
-                                                        <i class="ion ion-md-card"></i> Subir fotos de la cédula!
+                                                        <i class="ion ion-md-card"></i> Fotos de la cédula!
                                                     </div>
                                                     <div class="fallback">
                                                         <input name="file" type="file" multiple>
@@ -729,7 +728,18 @@
                                                         <div class="p-3">
                                                             <form action="@Url.Action("UploadFile", "FileData", new { Area = "Core"})" class="dropzone" id="dropzone-garantias">
                                                                 <div class="dz-message needsclick">
-                                                                    <i class="ion ion-md-clipboard"></i> Subir fotos de las garantías!
+                                                                    <i class="ion ion-md-clipboard"></i> Fotos de las garantías!
+                                                                </div>
+                                                                <div class="fallback">
+                                                                    <input name="file" type="file" multiple>
+                                                                </div>
+                                                            </form>
+                                                        </div>
+
+                                                        <div class="p-3">
+                                                            <form action="@Url.Action("UploadFile", "FileData", new { Area = "Core"})" class="dropzone" id="dropzone-negocio">
+                                                                <div class="dz-message needsclick">
+                                                                    <i class="ion ion-md-clipboard"></i> Fotos del negocio!
                                                                 </div>
                                                                 <div class="fallback">
                                                                     <input name="file" type="file" multiple>
@@ -741,7 +751,7 @@
                                                     {
                                                         <hr />
                                                         <div class="text-center p-3">
-                                                            <h4>Las fotos de las garantías se suben después de guardar las condiciones del crédito!</h4>
+                                                            <h4>Fotos de las garantíaso negocio se suben después de guardar las condiciones del crédito!</h4>
                                                         </div>
                                                     }
                                                 }
@@ -804,6 +814,6 @@
         const pageAction = "@pageAction";
     </script>
 
-    <script src="~/Areas/Cliente/Home/edit.js?v=4.1"></script>
+    <script src="~/Areas/Cliente/Home/edit.js?v=2.1"></script>
 
 }
