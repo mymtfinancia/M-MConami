@@ -1,0 +1,42 @@
+﻿@model List<taurus_data.Models.Reporte.ModeloRecupGestor>
+
+
+<div style="min-width:1200px;">
+    <table class="table table-clientes display nowrap" style="width:100%">
+        <thead>
+            <tr>
+                <th>Promotor</th>
+                <th>Cantidad de recuperaciones</th>
+                <th>Capital</th>
+                <th>Interés</th>
+                <th>Otros gastos</th>
+                <th>Total recuperado</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Promotor</td>
+                        <td>@item.TotalCobros</td>
+                        <td>@item.TotalPrincipal.ToString("N")</td>
+                        <td>@item.TotalInteres.ToString("N")</td>
+                        <td>@item.TotalOtrosGastos.ToString("N")</td>
+                        <td>@item.TotalRecibido.ToString("N")</td>
+                    </tr>
+                }
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td></td>
+                <td><b>@Model.Sum(a => a.TotalCobros)</b></td>
+                <td><b>@Model.Sum(a => a.TotalPrincipal).ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.TotalInteres).ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.TotalOtrosGastos).ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.TotalRecibido).ToString("N")</b></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
