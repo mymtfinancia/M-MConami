@@ -42,18 +42,11 @@ namespace taurus_cm.Areas.Cobranza.Controllers
             ViewBag.Plantilla = plantilla.Plantilla;
             return View();
         }
-        public async Task<IActionResult> ClientesEnMora(string tipo, int diasInicio = 0, int diasFinal = 0, string busqueda = "")
+        public async Task<IActionResult> ClientesEnMora(int tipo, int diasInicio = 0, int diasFinal = 0, string busqueda = "")
         {
             IQueryable<Cartera> carteraQuery = _context.Cartera;
 
-            if (tipo == "En Mora")
-            {
-                carteraQuery = carteraQuery.Where(a => a.Estado == "En Mora");
-            }
-            else if (tipo == "Vencido")
-            {
-                carteraQuery = carteraQuery.Where(a => a.Estado == "Vencido");
-            }
+            carteraQuery = carteraQuery.Where(a => a.IdEstado == tipo);
 
             if (diasInicio > 0 && diasFinal > 0)
             {
@@ -78,62 +71,62 @@ namespace taurus_cm.Areas.Cobranza.Controllers
             }
 
             List<Cartera> carteraList = await carteraQuery.Take(50).ToListAsync();
-
             return PartialView("_ListadoMoraVigente", carteraList);
         }
-        public async Task<IActionResult> RealizarCobro(string[] ids)
-        {
-            if (_context == null)
-            {
-                return BadRequest("El contexto de base de datos no está disponible.");
-            }
 
-            try
-            {
-                var datosEmpresa = await _context.DatosInstitucion.FirstOrDefaultAsync();
+        //public async Task<IActionResult> RealizarCobro(string[] ids)
+        //{
+        //    if (_context == null)
+        //    {
+        //        return BadRequest("El contexto de base de datos no está disponible.");
+        //    }
 
-                if (datosEmpresa == null)
-                {
-                    return BadRequest("No se encontraron datos de la empresa.");
-                }
+        //    try
+        //    {
+        //        var datosEmpresa = await _context.DatosInstitucion.FirstOrDefaultAsync();
 
-                var consulta = from c in _context.Cartera
-                               join i in _context.InformacionClienteV on c.IdCliente equals i.Id
-                               where ids.Contains(c.CodigoCredito)
-                               select new
-                               {
-                                   c.CodigoCredito,
-                                   Nombre = i.Nombres + " " + i.Apellidos,
-                                   c.Saldo,
-                                   c.CuotasEnMora,
-                                   i.Celular
-                               };
+        //        if (datosEmpresa == null)
+        //        {
+        //            return BadRequest("No se encontraron datos de la empresa.");
+        //        }
 
-                var resultados = await consulta.ToListAsync();
+        //        var consulta = from c in _context.Cartera
+        //                       join i in _context.InformacionClienteV on c.IdCliente equals i.Id
+        //                       where ids.Contains(c.CodigoCredito)
+        //                       select new
+        //                       {
+        //                           c.CodigoCredito,
+        //                           Nombre = i.Nombres + " " + i.Apellidos,
+        //                           c.Saldo,
+        //                           c.CuotasEnMora,
+        //                           i.Celular
+        //                       };
 
-                foreach (var item in resultados)
-                {
-                    string celular = item.Celular.Replace("-", "");
-                    var plantillaSms = await _context.PlantillaSms.FirstOrDefaultAsync();
-                    string mensaje;
-                    if (plantillaSms != null) {
-                        mensaje = plantillaSms.Plantilla;
-                        mensaje = mensaje.Replace("#Nombres_cliente", item.Nombre);
-                        mensaje = mensaje.Replace("#Saldo", item.Saldo.ToString());
-                        mensaje = mensaje.Replace("#Cuotas_mora", item.CuotasEnMora.ToString());
-                        mensaje = mensaje.Replace("#Nombre_empresa", datosEmpresa.Nombre);
-                        mensaje = mensaje.Replace("#Eslogan_empresa", datosEmpresa.Eslogan);
-                        await SendMessage(celular, mensaje);
-                    }                    
-                }
-                return Json(new { success = true, message = "Mensajes enviados con éxito" });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error al realizar cobro y enviar mensajes.");
-                return StatusCode(StatusCodes.Status500InternalServerError, "Ocurrió un error al realizar cobro y enviar mensajes.");
-            }
-        }
+        //        var resultados = await consulta.ToListAsync();
+
+        //        foreach (var item in resultados)
+        //        {
+        //            string celular = item.Celular.Replace("-", "");
+        //            var plantillaSms = await _context.PlantillaSms.FirstOrDefaultAsync();
+        //            string mensaje;
+        //            if (plantillaSms != null) {
+        //                mensaje = plantillaSms.Plantilla;
+        //                mensaje = mensaje.Replace("#Nombres_cliente", item.Nombre);
+        //                mensaje = mensaje.Replace("#Saldo", item.Saldo.ToString());
+        //                mensaje = mensaje.Replace("#Cuotas_mora", item.CuotasEnMora.ToString());
+        //                mensaje = mensaje.Replace("#Nombre_empresa", datosEmpresa.Nombre);
+        //                mensaje = mensaje.Replace("#Eslogan_empresa", datosEmpresa.Eslogan);
+        //                await SendMessage(celular, mensaje);
+        //            }                    
+        //        }
+        //        return Json(new { success = true, message = "Mensajes enviados con éxito" });
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        _logger.LogError(ex, "Error al realizar cobro y enviar mensajes.");
+        //        return StatusCode(StatusCodes.Status500InternalServerError, "Ocurrió un error al realizar cobro y enviar mensajes.");
+        //    }
+        //}
 
         [HttpPost]
         public async Task<IActionResult> SendMessage(string number, string message)

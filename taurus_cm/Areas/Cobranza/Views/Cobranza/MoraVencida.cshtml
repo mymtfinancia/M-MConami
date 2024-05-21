@@ -127,9 +127,11 @@
             }
         });
         function inicializarDatosTabla() {
+
             let inicioDiasMora = $("#idInicioDiasMora").val() || 0;
             let finDiasMora = $("#idFinDiasMora").val() || 0;
             let busqueda = $("#idSearch").val();
+
             if (parseInt(finDiasMora) < parseInt(inicioDiasMora)) {
                 Swal.fire({
                     type: "warning",
@@ -142,7 +144,7 @@
                     url: "@Url.Action("ClientesEnMora")",
                     type: "POST",
                     data: {
-                        tipo: "Vencido",
+                        tipo: 4,
                         diasInicio: inicioDiasMora,
                         diasFinal: finDiasMora,
                         busqueda: busqueda

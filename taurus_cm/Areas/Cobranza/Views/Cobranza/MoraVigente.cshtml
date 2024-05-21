@@ -44,7 +44,7 @@
                     @{
                         if (Model != null && Model.Any())
                         {
-                            @await Html.PartialAsync("_ListadoMoraVigente", Model)
+                                @await Html.PartialAsync("_ListadoMoraVigente", Model)
                         }
                     }
                 </div>
@@ -73,8 +73,10 @@
             inicializarDatosTabla();
         });
         $("#btnCobrar").on("click", function () {
+
             let ids = [];
             let checkboxes = document.getElementsByClassName("checkboxes");
+
             checkboxes = [...checkboxes];
             checkboxes.forEach(element => {
                 if (element.checked) {
@@ -91,29 +93,11 @@
                     cancelButtonText: "No, cancelar"
                 }).then((response) => {
                     if (response.value) {
-                        $(".btn-save-indicator ").removeClass("d-none");
-                        $("#btnCobrar").addClass("d-none");
-                        const jqxhr = $.ajax({
-                            url: "@Url.Action("RealizarCobro")",
-                            type: "POST",
-                            data: {
-                                ids: ids
-                            }
-                        });
-                        jqxhr.done(response => {
-                            console.log(response);
-                            $(".btn-save-indicator ").addClass("d-none");
-                            $("#btnCobrar").removeClass("d-none");
-                            if (response.success) {
-                                Swal.fire({
-                                    title: "Información",
-                                    text: response.message,
-                                    icon: "success"
-                                }).then(result => {
-                                    location.reload();
-                                });
-                            }
-                        });
+                        if (perfilEmpresa.smsHabilitado) {
+                            sendTextMessage(89325566, "Probando", function (response) { 
+                                console.log(response);
+                            });
+                        }
                     }
                 });
             } else {
@@ -126,9 +110,11 @@
             }
         });
         function inicializarDatosTabla() {
+
             let inicioDiasMora = $("#idInicioDiasMora").val() || 0;
             let finDiasMora = $("#idFinDiasMora").val() || 0;
             let busqueda = $("#idSearch").val();
+
             if (parseInt(finDiasMora) < parseInt(inicioDiasMora)) {
                 Swal.fire({
                     icon: "warning",
@@ -140,7 +126,7 @@
                     url: "@Url.Action("ClientesEnMora")",
                     type: "POST",
                     data: {
-                        tipo: "En Mora",
+                        tipo: 2,
                         diasInicio: inicioDiasMora,
                         diasFinal: finDiasMora,
                         busqueda: busqueda
