@@ -17,14 +17,14 @@
 <div class="container-fluid flex-grow-1 container-p-y">
     <div class="form-section-container">
         <div class="card">
-            <h4 class="card-header">Mora vigente</h4>            
+            <h4 class="card-header">Mora vigente</h4>
             <div class="card-header mt-4 text-info">
                 <div class="row">
-                    <div class="col-md-3">
+                    <div class="col-md-2">
                         <label class="form-label">Inicio de días mora</label>
                         <input type="number" class="form-control" id="idInicioDiasMora" placeholder="Inicio de días mora" />
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-2">
                         <label class="form-label">Fin de días mora</label>
                         <input type="number" class="form-control" id="idFinDiasMora" placeholder="Fin de días mora" />
                     </div>
@@ -32,19 +32,21 @@
                         <label class="form-label">Buscar</label>
                         <input type="text" class="form-control" id="idSearch" placeholder="Nombre / N° crédito / Promotor" />
                     </div>
-                    <div class="col-md-2 mt-4 pt-1">
+                    <div class="col-md-4 mt-4 pt-1">
                         <button class="btn btn-success btn-sm" id="btnFiltrar"><i class="fa fa-search"></i> Filtrar</button>
+                        <button class="btn btn-info btn-sm" id="btnLimpiar"><i class="fa fa-broom"></i> Limpiar</button>
                     </div>
                 </div>
             </div>
         </div>
         <div class="card mt-4">
             <div class="card-body">
+
                 <div class="table-responsive">
                     @{
                         if (Model != null && Model.Any())
                         {
-                                @await Html.PartialAsync("_ListadoMoraVigente", Model)
+                                        @await Html.PartialAsync("_ListadoMoraVigente", Model)
                         }
                     }
                 </div>
@@ -62,44 +64,120 @@
 </div>
 @section Scripts {
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.30.1/moment.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script>
         $(document).ready(function () {
             inicializarDatosTabla();
             $(document).on("click", "#chckTodos", function () {
                 $("tbody input[type='checkbox']").prop("checked", $(this).prop("checked"));
-            });            
+            });
         });
         $("#btnFiltrar").on("click", function () {
             inicializarDatosTabla();
         });
-        $("#btnCobrar").on("click", function () {
-
-            let ids = [];
-            let checkboxes = document.getElementsByClassName("checkboxes");
-
-            checkboxes = [...checkboxes];
-            checkboxes.forEach(element => {
-                if (element.checked) {
-                    ids.push(element.getAttribute('data-id'));
+        // Función para obtener datos de los clientes seleccionados
+        function obtenerClientesSeleccionados() {
+            let clientes = [];
+            document.querySelectorAll(".checkboxes:checked").forEach(element => {
+                let rowId = element.getAttribute("data-id");
+                let row = document.getElementById(`row-${rowId}`);
+                if (row) {
+                    let celular = element.getAttribute("data-celular");
+                    let codigoCredito = rowId;
+                    let nombre = row.cells[1].innerText.trim();
+                    let promotor = row.cells[2].innerText.trim();
+                    let montoEnMora = parseFloat(row.cells[3].innerText.trim());
+                    let diasMora = parseInt(row.cells[4].innerText.trim());
+                    let fechaDelUltimoPago = row.cells[5].innerText.trim();
+                    clientes.push({
+                        ids: codigoCredito,
+                        nombre: nombre,
+                        promotor: promotor,
+                        montoEnMora: montoEnMora,
+                        diasMora: diasMora,
+                        fechaDelUltimoPago: fechaDelUltimoPago,
+                        celular: celular
+                    });
                 }
             });
-            if (ids.length > 0) {
-                Swal.fire({
+            return clientes;
+        }
+
+        // Función para obtener la plantilla
+        async function obtenerPlantilla() {
+            try {
+                const response = await $.ajax({
+                    url: "@Url.Action("obtenerPlantilla")",
+                    type: "POST"
+                });
+                if (response && response.plantillaSms && response.datosInstitucion) {
+                    return response;
+                } else {
+                    throw new Error("La respuesta del servidor no es válida.");
+                }
+            } catch (error) {
+                console.error("Error al obtener la plantilla:", error);
+                throw error;
+            }
+        }
+
+        // Función para enviar mensajes de texto
+        function enviarMensajes(clientes, plantillaBase, nombreEmpresa, eslogan) {
+            let repuesta = [];
+            let today = new Date();
+            clientes.forEach(cliente => {
+                let plantilla = plantillaBase
+                    .replace("#Nombre_empresa", nombreEmpresa)
+                    .replace("#Eslogan_empresa", eslogan)
+                    .replace("#Nombres_cliente", cliente.nombre)
+                    .replace("#Saldo", cliente.montoEnMora)
+                    .replace("#Dias_mora", cliente.diasMora);
+
+                sendTextMessage(cliente.celular, plantilla, response => {
+                    repuesta.push({
+                        cliente: cliente.ids,
+                        fecha: moment().format('YYYY-MM-DD', today),
+                        celular: cliente.celular,
+                        mensaje: plantilla
+                    });
+                });
+            });
+            console.log(repuesta);
+            return repuesta;
+        }
+        async function guardarMensajesEnviados(mensajes) {
+            //TODO: IMPLEMENTAR EL GUARDADO DE LOS MENSAJES ENVIADOS.
+        }
+
+        // Evento del botón de cobrar
+        $("#btnCobrar").on("click", async function () {
+            let clientes = obtenerClientesSeleccionados();
+            if (clientes.length > 0) {
+                const confirmResponse = await Swal.fire({
                     title: "Información",
                     icon: "warning",
                     text: "¿Deseas realizar cobro a los clientes seleccionados?",
                     showCancelButton: true,
                     confirmButtonText: "Si, cobrar",
                     cancelButtonText: "No, cancelar"
-                }).then((response) => {
-                    if (response.value) {
-                        if (perfilEmpresa.smsHabilitado) {
-                            sendTextMessage(89325566, "Probando", function (response) { 
-                                console.log(response);
+                });
+
+                if (confirmResponse.isConfirmed) {
+                    if (perfilEmpresa.smsHabilitado) {
+                        try {
+                            const plantillaResponse = await obtenerPlantilla();
+                            const respuesta = enviarMensajes(clientes, plantillaResponse.plantillaSms.plantilla, plantillaResponse.datosInstitucion.nombre, plantillaResponse.datosInstitucion.eslogan);
+                            const guardarMensajes = await guardarMensajesEnviados(repuesta);
+                        } catch (error) {
+                            Swal.fire({
+                                title: "Error",
+                                icon: "error",
+                                text: "Ocurrió un error al obtener la plantilla. Inténtalo de nuevo más tarde.",
+                                confirmButtonText: "Aceptar"
                             });
                         }
                     }
-                });
+                }
             } else {
                 Swal.fire({
                     title: "Información",
@@ -108,6 +186,12 @@
                     confirmButtonText: "Esta bien"
                 });
             }
+        });
+        $("#btnLimpiar").on("click", function () {
+            $("#idInicioDiasMora").val("");
+            $("#idFinDiasMora").val("");
+            $("#idSearch").val("");
+            inicializarDatosTabla();
         });
         function inicializarDatosTabla() {
 

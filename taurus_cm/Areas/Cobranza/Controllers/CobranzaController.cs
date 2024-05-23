@@ -6,6 +6,7 @@ using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Utils;
 using taurus_data.Interfaces;
 using taurus_data.Models.Database;
+using taurus_data.Models.Cobranza;
 
 namespace taurus_cm.Areas.Cobranza.Controllers
 {
@@ -44,34 +45,80 @@ namespace taurus_cm.Areas.Cobranza.Controllers
         }
         public async Task<IActionResult> ClientesEnMora(int tipo, int diasInicio = 0, int diasFinal = 0, string busqueda = "")
         {
-            IQueryable<Cartera> carteraQuery = _context.Cartera;
+            var query = from c in _context.Cartera
+                        join i in _context.InformacionClienteV on c.IdCliente equals i.Id
+                        where i.Celular != null && i.Celular != ""
+                        select new CarteraViewModel
+                        {
+                            Id = c.Id,
+                            IdCredito = c.IdCredito,
+                            IdCliente = c.IdCliente,
+                            CodigoCredito = c.CodigoCredito,
+                            Nombre = c.Nombres + " " + c.Apellidos,
+                            MontoEnMora = c.MontoEnMora,
+                            Saldo = c.Saldo,
+                            DiasMora = c.DiasMora,
+                            Estado = c.Estado,
+                            IdEstado = c.IdEstado,
+                            FechaDelUltimoPago = c.FechaDelUltimoPago,
+                            Promotor = c.Promotor,
+                            Celular = i.Celular.Replace("-", "")
+                        };
 
-            carteraQuery = carteraQuery.Where(a => a.IdEstado == tipo);
+            query = query.Where(c => c.IdEstado == tipo);
 
             if (diasInicio > 0 && diasFinal > 0)
             {
-                carteraQuery = carteraQuery.Where(a => a.DiasMora >= diasInicio && a.DiasMora <= diasFinal);
+                query = query.Where(c => c.DiasMora >= diasInicio && c.DiasMora <= diasFinal);
             }
             else if (diasInicio > 0)
             {
-                carteraQuery = carteraQuery.Where(a => a.DiasMora >= diasInicio);
+                query = query.Where(c => c.DiasMora >= diasInicio);
             }
             else if (diasFinal > 0)
             {
-                carteraQuery = carteraQuery.Where(a => a.DiasMora <= diasFinal);
+                query = query.Where(c => c.DiasMora <= diasFinal);
             }
 
             if (!string.IsNullOrEmpty(busqueda))
             {
-                carteraQuery = carteraQuery.Where(a =>
-                    a.Nombres.Contains(busqueda) ||
-                    a.Apellidos.Contains(busqueda) ||
-                    a.Promotor.Contains(busqueda) ||
-                    a.CodigoCredito.Contains(busqueda));
+                query = query.Where(c =>
+                    c.Nombre.Contains(busqueda) ||
+                    c.Promotor.Contains(busqueda) ||
+                    c.CodigoCredito.Contains(busqueda));
             }
 
-            List<Cartera> carteraList = await carteraQuery.Take(50).ToListAsync();
-            return PartialView("_ListadoMoraVigente", carteraList);
+            var carteraList = await query.ToListAsync();
+            var total = carteraList.Count();
+            var model = new ClientesEnMoraViewModel
+            {
+                CarteraViewModel = carteraList,
+                TotalCount = total
+            };
+            return PartialView("_ListadoMoraVigente", model);
+        }
+        public async Task<IActionResult> obtenerPlantilla()
+        {
+            try
+            {
+                var datosEmpresa = await _context.DatosInstitucion.FirstOrDefaultAsync();
+                var plantillaSms = await _context.PlantillaSms.FirstOrDefaultAsync();
+                if (datosEmpresa == null || plantillaSms == null)
+                {
+                    return BadRequest("No se encontraron datos de la empresa.");
+                }
+                var response = new PlantillaResponse
+                {
+                    DatosInstitucion = datosEmpresa,
+                    PlantillaSms = plantillaSms
+                };
+                return Ok(response);
+
+            }
+            catch (Exception)
+            {
+                return StatusCode(500, "Ocurrió un error interno en el servidor.");
+            }
         }
 
         //public async Task<IActionResult> RealizarCobro(string[] ids)

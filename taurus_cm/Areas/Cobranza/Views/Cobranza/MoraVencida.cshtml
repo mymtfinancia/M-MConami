@@ -21,11 +21,11 @@
             <h4 class="card-header">Mora vencida</h4>
             <div class="card-header text-info">
                 <div class="row">
-                    <div class="col-md-3">
+                    <div class="col-md-2">
                         <label class="form-label">Inicio de días mora</label>
                         <input type="number" class="form-control" id="idInicioDiasMora" placeholder="Inicio de días mora" />
                     </div>
-                    <div class="col-md-3">
+                    <div class="col-md-2">
                         <label class="form-label">Fin de días mora</label>
                         <input type="number" class="form-control" id="idFinDiasMora" placeholder="Fin de días mora" />
                     </div>
@@ -33,14 +33,16 @@
                         <label class="form-label">Buscar</label>
                         <input type="text" class="form-control" id="idSearch" placeholder="Nombre / N° crédito / Promotor" />
                     </div>
-                    <div class="col-md-2 mt-4 pt-1">
+                    <div class="col-md-4 mt-4 pt-1">
                         <button class="btn btn-success btn-sm" id="btnFiltrar"><i class="fa fa-search"></i> Filtrar</button>
+                        <button class="btn btn-info btn-sm" id="btnLimpiar"><i class="fa fa-broom"></i> Limpiar</button>
                     </div>
                 </div>
             </div>
         </div>
         <div class="card mt-4">
             <div class="card-body">
+                <label class="text-muted" id="idContador"></label>
                 <div class="table-responsive">
                     @{
                         if (Model != null && Model.Any())
@@ -126,6 +128,12 @@
                 });
             }
         });
+        $("#btnLimpiar").on("click", function () {
+            $("#idInicioDiasMora").val("");
+            $("#idFinDiasMora").val("");
+            $("#idSearch").val("");
+            inicializarDatosTabla();
+        });
         function inicializarDatosTabla() {
 
             let inicioDiasMora = $("#idInicioDiasMora").val() || 0;
@@ -150,6 +158,8 @@
                         busqueda: busqueda
                     },
                     success: function (response) {
+                        let total = @Json.Serialize(ViewBag.total);
+                        $("idContador").text(`Mostrando ${total} registros`);
                         $(".table-responsive").html(response);
                     },
                     error: function (jqXHR, textStatus, errorThrown) {

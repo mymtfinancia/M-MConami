@@ -12,7 +12,7 @@
                         <label class="form-label text-info">
                             <b>Tags disponibles:</b> #Nombres_cliente,
                             #Saldo,
-                            #Cuotas_mora,
+                            #Dias_mora,
                             #Nombre_empresa,
                             #Eslogan_empresa
                         </label>
@@ -49,7 +49,7 @@
                 height: 100,
                 toolbar: false,
                 hint: {
-                    mentions: ['Nombres_cliente', 'Saldo', 'Cuotas_mora', "Nombre_empresa", "Eslogan_empresa"],
+                    mentions: ['Nombres_cliente', 'Saldo', 'Dias_mora', "Nombre_empresa", "Eslogan_empresa"],
                     match: /\B#(\w*)$/,
                     search: function (keyword, callback) {
                         callback($.grep(this.mentions, function (item) {
@@ -123,7 +123,7 @@
             let numeroPrueba = $("#idNumeroPrueba").val();
             plantilla = plantilla.replace("#Nombres_cliente", "Prueba de mensaje");
             plantilla = plantilla.replace("#Saldo", "C$5000");
-            plantilla = plantilla.replace("#Cuotas_mora", "5");
+            plantilla = plantilla.replace("#Dias_mora", "5");
             plantilla = plantilla.replace("#Nombre_empresa", "Empresa prueba");
             plantilla = plantilla.replace("#Eslogan_empresa", "Eslogan prueba");
             if (!plantilla.trim() || !numeroPrueba) {
