@@ -76,6 +76,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Cobranza].[MensajesEnviados]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Colaborador].[DatosGeneralesColaborador]",
          "ObjectType": 0
       },
@@ -252,6 +256,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Cobranza].[SP_InsertarMensajesEnviados]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Core].[ObtenerEstadisticas]",
          "ObjectType": 1
       },
@@ -338,6 +346,7 @@
    "UseNoObjectFilter": false,
    "UseNodaTime": false,
    "UseNullableReferences": false,
+   "UsePrefixNavigationNaming": false,
    "UseSchemaFolders": false,
    "UseSchemaNamespaces": false,
    "UseSpatial": false,

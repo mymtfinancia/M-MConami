@@ -46,7 +46,7 @@
                     @{
                         if (Model != null && Model.Any())
                         {
-                                        @await Html.PartialAsync("_ListadoMoraVigente", Model)
+                                                            @await Html.PartialAsync("_ListadoMoraVigente", Model)
                         }
                     }
                 </div>
@@ -57,7 +57,7 @@
 <div id="spinnerContainer"></div>
 <div class="contenedor-btn">
     <button class="btn btn-primary ladda-button my-button" data-style="slide-left" id="btnCobrar"><i class="fa fa-phone-alt"></i> Cobrar</button>
-    <button class="btn btn-primary btn-save-indicator d-none" type="button" disabled="">
+    <button class="btn btn-primary btn-save-indicator d-none" type="button" disabled="" id="btnCargando">
         <span class="spinner-border" role="status" aria-hidden="true"></span>
         Enviando mensajes...
     </button>
@@ -102,7 +102,6 @@
             });
             return clientes;
         }
-
         // Función para obtener la plantilla
         async function obtenerPlantilla() {
             try {
@@ -122,33 +121,52 @@
         }
 
         // Función para enviar mensajes de texto
-        function enviarMensajes(clientes, plantillaBase, nombreEmpresa, eslogan) {
+        async function enviarMensajes(clientes, plantillaBase, nombreEmpresa, eslogan) {
             let repuesta = [];
             let today = new Date();
-            clientes.forEach(cliente => {
+
+            for (const cliente of clientes) {
                 let plantilla = plantillaBase
                     .replace("#Nombre_empresa", nombreEmpresa)
                     .replace("#Eslogan_empresa", eslogan)
                     .replace("#Nombres_cliente", cliente.nombre)
                     .replace("#Saldo", cliente.montoEnMora)
                     .replace("#Dias_mora", cliente.diasMora);
-
-                sendTextMessage(cliente.celular, plantilla, response => {
+                try {
+                    await sendTextMessage(cliente.celular, plantilla);
                     repuesta.push({
-                        cliente: cliente.ids,
-                        fecha: moment().format('YYYY-MM-DD', today),
-                        celular: cliente.celular,
-                        mensaje: plantilla
+                        CodigoCredito: cliente.ids,
+                        Celular: cliente.celular,
+                        MensajeEnviado: plantilla
                     });
-                });
-            });
-            console.log(repuesta);
+                } catch (error) {
+                    console.error(`Error enviando mensaje a ${cliente.celular}:`, error);
+                }
+            }
             return repuesta;
         }
         async function guardarMensajesEnviados(mensajes) {
-            //TODO: IMPLEMENTAR EL GUARDADO DE LOS MENSAJES ENVIADOS.
+            let jsonResponse = JSON.stringify(mensajes);
+            await $.ajax({
+                url: "@Url.Action("guardarMensajesEnviados")",
+                type: "POST",
+                data: jsonResponse,
+                contentType: "application/json; charset=utf-8",
+                dataType: "json",
+                success: (response) => {
+                    Swal.fire({
+                        icon: "success",
+                        title: "Información",
+                        text: "Los mensajes han sido enviados con éxito"
+                    }).then(() => { 
+                        location.reload();
+                    });
+                },
+                error:(response, error) => {
+                    console.error(error);
+                }
+            });           
         }
-
         // Evento del botón de cobrar
         $("#btnCobrar").on("click", async function () {
             let clientes = obtenerClientesSeleccionados();
@@ -161,14 +179,17 @@
                     confirmButtonText: "Si, cobrar",
                     cancelButtonText: "No, cancelar"
                 });
-
                 if (confirmResponse.isConfirmed) {
                     if (perfilEmpresa.smsHabilitado) {
                         try {
+                            $("#btnCobrar").hide();
+                            $("#btnCargando").removeClass("d-none");
                             const plantillaResponse = await obtenerPlantilla();
-                            const respuesta = enviarMensajes(clientes, plantillaResponse.plantillaSms.plantilla, plantillaResponse.datosInstitucion.nombre, plantillaResponse.datosInstitucion.eslogan);
-                            const guardarMensajes = await guardarMensajesEnviados(repuesta);
+                            const respuesta = await enviarMensajes(clientes, plantillaResponse.plantillaSms.plantilla, plantillaResponse.datosInstitucion.nombre, plantillaResponse.datosInstitucion.eslogan);
+                            await guardarMensajesEnviados(respuesta);
                         } catch (error) {
+                            console.log("Damn");
+                            console.error(error);
                             Swal.fire({
                                 title: "Error",
                                 icon: "error",
@@ -194,11 +215,9 @@
             inicializarDatosTabla();
         });
         function inicializarDatosTabla() {
-
             let inicioDiasMora = $("#idInicioDiasMora").val() || 0;
             let finDiasMora = $("#idFinDiasMora").val() || 0;
             let busqueda = $("#idSearch").val();
-
             if (parseInt(finDiasMora) < parseInt(inicioDiasMora)) {
                 Swal.fire({
                     icon: "warning",

@@ -29,5 +29,6 @@ namespace taurus_data.Models.Database
         public bool NotaCredito { get; set; }
         public int DiasAtraso { get; set; }
         public int? IdEstadoEnRuta { get; set; }
+        public DateTime FechaDePago { get; set; }
     }
 }

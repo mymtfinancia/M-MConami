@@ -23,7 +23,7 @@
                         </div>
                         <div class="col-lg-12">
                             <label class="form-label">Probar plantilla</label>
-                            <input type="number" class="form-control" id="idNumeroPrueba" placeholder="Número de prueba" />
+                            <input type="number" class="form-control" id="idNumeroPrueba" placeholder="Número de prueba" maxlength="8" step="1" />
                             <button class="btn btn-success btn-sm mt-2  " id="btnProbar"> Enviar mensaje</button>
                         </div>
                     </div>
@@ -121,49 +121,38 @@
         $("#btnProbar").on("click", function () {
             let plantilla = $('.hint2mention').summernote('code');
             let numeroPrueba = $("#idNumeroPrueba").val();
+            let numero = numeroPrueba.replace('-', ' ');
             plantilla = plantilla.replace("#Nombres_cliente", "Prueba de mensaje");
             plantilla = plantilla.replace("#Saldo", "C$5000");
             plantilla = plantilla.replace("#Dias_mora", "5");
             plantilla = plantilla.replace("#Nombre_empresa", "Empresa prueba");
             plantilla = plantilla.replace("#Eslogan_empresa", "Eslogan prueba");
-            if (!plantilla.trim() || !numeroPrueba) {
+            console.log(numero);
+            if (!plantilla.trim() || !numero) {
                 Swal.fire({
                     icon: "warning",
                     title: "Información",
-                    text: "El cuerpo del mensaje es obligatorio",
+                    text: "El cuerpo del mensaje y el número telefonico es obligatorio",
                 });
             } else {
-                $.ajax({
-                    url: "@Url.Action("SendMessage")",
-                    type: "POST",
-                    data: {
-                        number: numeroPrueba,
-                        message: plantilla
-                    },
-                    success: function (result) {
-                        if (result.success) {
-                            Swal.fire({
-                                icon: "success",
-                                title: "Información",
-                                text: "Mensaje envíado correctamente, en unos momentos le llegará el SMS"
-                            }).then(() => {
-                                location.reload();
-                            });
-                        } else {
-                            Swal.fire({
-                                icon: "error",
-                                title: "Información",
-                                text: "Ha ocurrido un error, intente de nuevo"
-                            });
-                        }
-                    },
-                    error: function () {
+                sendTextMessage(numero, plantilla, function (response) {
+                    console.log(response);
+                    if (response.success) {
+                        Swal.fire({
+                            icon: "success",
+                            title: "Información",
+                            text: "Mensaje envíado correctamente, en unos momentos le llegará el SMS"
+                        }).then(() => {
+                            location.reload();
+                        });
+                    } else {
                         Swal.fire({
                             icon: "error",
-                            title: "Error",
-                            text: "Hubo un error al procesar la solicitud"
-                        });
+                            title: "Información",
+                            text: "Ha ocurrido un error enviando el mensaje"
+                        })
                     }
+                    
                 });
             }
         });

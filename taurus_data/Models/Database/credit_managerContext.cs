@@ -55,6 +55,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<ListadoRutaDeTrabajoV> ListadoRutaDeTrabajoV { get; set; }
         public virtual DbSet<Logs> Logs { get; set; }
         public virtual DbSet<MarcaGarantia> MarcaGarantia { get; set; }
+        public virtual DbSet<MensajesEnviados> MensajesEnviados { get; set; }
         public virtual DbSet<Municipios> Municipios { get; set; }
         public virtual DbSet<NotaCredito> NotaCredito { get; set; }
         public virtual DbSet<Pagos> Pagos { get; set; }
@@ -1953,6 +1954,30 @@ namespace taurus_data.Models.Database
                     .IsUnicode(false);
             });
 
+            modelBuilder.Entity<MensajesEnviados>(entity =>
+            {
+                entity.ToTable("MensajesEnviados", "Cobranza");
+
+                entity.Property(e => e.Celular)
+                    .IsRequired()
+                    .HasMaxLength(10);
+
+                entity.Property(e => e.CodigoCredito)
+                    .IsRequired()
+                    .HasMaxLength(20);
+
+                entity.Property(e => e.CreadoEn).HasColumnType("datetime");
+
+                entity.Property(e => e.FechaEnviado).HasColumnType("date");
+
+                entity.Property(e => e.MensajeEnviado)
+                    .IsRequired()
+                    .HasMaxLength(250)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.ModificadoEn).HasColumnType("datetime");
+            });
+
             modelBuilder.Entity<Municipios>(entity =>
             {
                 entity.ToTable("Municipios", "Catalogo");
@@ -1995,6 +2020,8 @@ namespace taurus_data.Models.Database
             {
                 entity.ToTable("Pagos", "Credito");
 
+                entity.HasIndex(e => e.FechaDePago, "NonClusteredIndex-20240517-204548");
+
                 entity.HasIndex(e => e.IdCredito, "NonClusteredIndex-IdCredito");
 
                 entity.HasIndex(e => e.IdGestion, "NonClusteredIndex-IdGestion");
@@ -2010,6 +2037,8 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.DistSeguro).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.FechaAnulacion).HasColumnType("datetime");
+
+                entity.Property(e => e.FechaDePago).HasColumnType("date");
 
                 entity.Property(e => e.MontoFavor).HasColumnType("decimal(12, 2)");
 

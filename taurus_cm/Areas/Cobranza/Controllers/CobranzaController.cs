@@ -7,6 +7,9 @@ using taurus_cm.Utils;
 using taurus_data.Interfaces;
 using taurus_data.Models.Database;
 using taurus_data.Models.Cobranza;
+using Newtonsoft.Json;
+using Microsoft.Data.SqlClient;
+using System.Globalization;
 
 namespace taurus_cm.Areas.Cobranza.Controllers
 {
@@ -17,15 +20,11 @@ namespace taurus_cm.Areas.Cobranza.Controllers
         private readonly ILogger<CobranzaController> _logger;
         private readonly IUnitOfWork _unitOfWork;
         private readonly credit_managerContext _context;
-        private readonly string _server;
-        private readonly string _apikey;
         public CobranzaController(ILogger<CobranzaController> logger, IUnitOfWork unitOfWork, credit_managerContext context, IHttpContextAccessor accessor, IConfiguration configuration) : base(accessor, configuration)
         {
             _unitOfWork = unitOfWork;
             _context = context;
             _logger = logger;
-            _server = "http://198.38.92.82:1999";
-            _apikey = "85fec05a6bb0d1c4d7f676fdaf1b48ee8ecc04ff";
         }
 
         public IActionResult MoraVigente()
@@ -119,88 +118,7 @@ namespace taurus_cm.Areas.Cobranza.Controllers
             {
                 return StatusCode(500, "Ocurrió un error interno en el servidor.");
             }
-        }
-
-        //public async Task<IActionResult> RealizarCobro(string[] ids)
-        //{
-        //    if (_context == null)
-        //    {
-        //        return BadRequest("El contexto de base de datos no está disponible.");
-        //    }
-
-        //    try
-        //    {
-        //        var datosEmpresa = await _context.DatosInstitucion.FirstOrDefaultAsync();
-
-        //        if (datosEmpresa == null)
-        //        {
-        //            return BadRequest("No se encontraron datos de la empresa.");
-        //        }
-
-        //        var consulta = from c in _context.Cartera
-        //                       join i in _context.InformacionClienteV on c.IdCliente equals i.Id
-        //                       where ids.Contains(c.CodigoCredito)
-        //                       select new
-        //                       {
-        //                           c.CodigoCredito,
-        //                           Nombre = i.Nombres + " " + i.Apellidos,
-        //                           c.Saldo,
-        //                           c.CuotasEnMora,
-        //                           i.Celular
-        //                       };
-
-        //        var resultados = await consulta.ToListAsync();
-
-        //        foreach (var item in resultados)
-        //        {
-        //            string celular = item.Celular.Replace("-", "");
-        //            var plantillaSms = await _context.PlantillaSms.FirstOrDefaultAsync();
-        //            string mensaje;
-        //            if (plantillaSms != null) {
-        //                mensaje = plantillaSms.Plantilla;
-        //                mensaje = mensaje.Replace("#Nombres_cliente", item.Nombre);
-        //                mensaje = mensaje.Replace("#Saldo", item.Saldo.ToString());
-        //                mensaje = mensaje.Replace("#Cuotas_mora", item.CuotasEnMora.ToString());
-        //                mensaje = mensaje.Replace("#Nombre_empresa", datosEmpresa.Nombre);
-        //                mensaje = mensaje.Replace("#Eslogan_empresa", datosEmpresa.Eslogan);
-        //                await SendMessage(celular, mensaje);
-        //            }                    
-        //        }
-        //        return Json(new { success = true, message = "Mensajes enviados con éxito" });
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        _logger.LogError(ex, "Error al realizar cobro y enviar mensajes.");
-        //        return StatusCode(StatusCodes.Status500InternalServerError, "Ocurrió un error al realizar cobro y enviar mensajes.");
-        //    }
-        //}
-
-        [HttpPost]
-        public async Task<IActionResult> SendMessage(string number, string message)
-        {
-            try
-            {
-                SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
-
-                if (securityModel.PerfilEmpresa.SmsHabilitado)
-                {
-                    string url = $"{_server}/services/send.php?key={_apikey}&number={number}&message={message}&devices=11|1&type=sms&prioritize=1";
-                    var httpClient = new HttpClient();
-                    HttpResponseMessage response = await httpClient.GetAsync(url);
-                    response.EnsureSuccessStatusCode();
-                    string responseBody = await response.Content.ReadAsStringAsync();
-
-                    return Json(new { success = true, message = responseBody });
-                }
-
-                return Json(new { success = true, message = "Los SMS no estan habilitados" });
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, $"Error al enviar SMS. Numero ({number})");
-                return Json(new { success = false, message = ex.Message });
-            }
-        }
+        }     
         [HttpPost]
         public async Task<IActionResult> ActualizarPlantilla(string plantilla)
         {
@@ -221,7 +139,45 @@ namespace taurus_cm.Areas.Cobranza.Controllers
 
                 return Json(new { success = false, message = "Ha ocurrido un error actualizando la plantilla" });
             }
-
         }
+        [HttpPost]
+        public async Task<IActionResult> guardarMensajesEnviados([FromBody] IEnumerable<MensajesEnviados> mensajes)
+        {
+            if (mensajes == null)
+            {
+                return BadRequest("No se recibieron mensajes.");
+            }
+            try
+            {
+                foreach (var item in mensajes)
+                {
+                    item.IdCreadoPor = this._userLoggedId;
+                    item.IdModificadoPor = this._userLoggedId;
+                    var fechaActual = DateTime.Now;
+                    item.FechaEnviado = fechaActual;  
+                    item.CreadoEn = fechaActual;
+                    item.ModificadoEn = fechaActual;
+                }
+                var settings = new JsonSerializerSettings
+                {
+                    DateFormatString = "yyyy-MM-dd HH:mm:ss"
+                };
+
+                string jsonMensajes = JsonConvert.SerializeObject(mensajes, settings);
+                var parameters = new List<SqlParameter>
+                {
+                    new SqlParameter("@Mensajes", jsonMensajes)
+                };
+                await _context.Database.ExecuteSqlRawAsync("EXEC Cobranza.SP_InsertarMensajesEnviados @Mensajes", parameters.ToArray());
+            }
+            catch (Exception)
+            {
+
+                return BadRequest("Ocurrió un error guardando los mensajes.");
+            }
+
+            return Ok(new { mensaje = "Los mensajes fueron guardados exitosamente." });
+        }
+
     }
 }
