@@ -3,35 +3,52 @@
 
 @if (Model != null)
 {
-    <label class="text-muted" id="idContador">Mostrando @Model.TotalCount registros</label>
+    <h4 id="idContador">Cobranza: <span class="text-muted">Se muestran los @Model.TotalCount clientes con mayor monto en mora</span></h4>
     <table class="table table-hover" id="tableVigente">
         <thead>
             <tr>
+                <th>#</th>
                 <th>Código</th>
                 <th>Nombre</th>
                 <th>Gestor</th>
-                <th>Monto en mora</th>
                 <th>Días mora</th>
+                <th>Monto en mora</th>                
                 <th>Último pago</th>
+                <th>Estado</th>
                 <th><input type="checkbox" class="form-control" id="chckTodos" /></th>
             </tr>
         </thead>
         <tbody>
             @if (Model.CarteraViewModel != null && Model.CarteraViewModel.Any())
             {
+                int contador = 1;
                 @foreach (var item in Model.CarteraViewModel)
                 {
                     <tr id="row-@(item.CodigoCredito)">
+                        <td>@contador</td>
                         <td><span><a href="@Url.Action("EstadoDeCuenta","Home", new { Area = "Credit" })?idCredito=@item.IdCredito">@(item.CodigoCredito)</a></span></td>
                         <td><span>@(item.Nombre)</span></td>
-                        <td><span>@(item.Promotor)</span></td>
-                        <td><span>@(item.MontoEnMora)</span></td>
+                        <td><span>@(item.Promotor)</span></td>                        
                         <td><span>@(item.DiasMora)</span></td>
+                        <td><span>@(item.MontoEnMora?.ToString("N"))</span></td>
                         <td><span>@string.Format("{0:dd/MM/yyyy}", item.FechaDelUltimoPago)</span></td>
-                        <td>
-                            <input type="checkbox" class="form-control checkboxes" data-id="@(item.CodigoCredito)" data-celular="@(item.Celular)" />
+                        <td><span>@item.Estado</span></td>
+                        <td class="text-center">
+                            @{
+                                if (item.MensajesDeHoy == 0)
+                                {
+                                    <input type="checkbox" class="form-control checkboxes" data-id-credito="@item.IdCredito"
+                                           data-id="@item.CodigoCredito" data-celular="@(item.Celular)" />
+                                }
+                                else
+                                {
+                                    <i style="font-size:22px;" class="text-success fa fa-check" title="Notificación enviada hoy"></i>
+                                }
+                            }
                         </td>
                     </tr>
+
+                    contador++;
                 }
             }
         </tbody>

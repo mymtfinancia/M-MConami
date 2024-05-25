@@ -42,43 +42,14 @@ namespace taurus_cm.Areas.Cobranza.Controllers
             ViewBag.Plantilla = plantilla.Plantilla;
             return View();
         }
-        public async Task<IActionResult> ClientesEnMora(int tipo, int diasInicio = 0, int diasFinal = 0, string busqueda = "")
+        public async Task<IActionResult> ClientesEnMora(int diasInicio = 0, int diasFinal = 0, string busqueda = "", int top = 50)
         {
-            var query = from c in _context.Cartera
-                        join i in _context.InformacionClienteV on c.IdCliente equals i.Id
-                        where i.Celular != null && i.Celular != ""
-                        select new CarteraViewModel
-                        {
-                            Id = c.Id,
-                            IdCredito = c.IdCredito,
-                            IdCliente = c.IdCliente,
-                            CodigoCredito = c.CodigoCredito,
-                            Nombre = c.Nombres + " " + c.Apellidos,
-                            MontoEnMora = c.MontoEnMora,
-                            Saldo = c.Saldo,
-                            DiasMora = c.DiasMora,
-                            Estado = c.Estado,
-                            IdEstado = c.IdEstado,
-                            FechaDelUltimoPago = c.FechaDelUltimoPago,
-                            Promotor = c.Promotor,
-                            Celular = i.Celular.Replace("-", "")
-                        };
-
-            query = query.Where(c => c.IdEstado == tipo);
+            IQueryable<DatosParaCobranza> query = _context.DatosParaCobranza;
 
             if (diasInicio > 0 && diasFinal > 0)
             {
                 query = query.Where(c => c.DiasMora >= diasInicio && c.DiasMora <= diasFinal);
             }
-            else if (diasInicio > 0)
-            {
-                query = query.Where(c => c.DiasMora >= diasInicio);
-            }
-            else if (diasFinal > 0)
-            {
-                query = query.Where(c => c.DiasMora <= diasFinal);
-            }
-
             if (!string.IsNullOrEmpty(busqueda))
             {
                 query = query.Where(c =>
@@ -87,13 +58,14 @@ namespace taurus_cm.Areas.Cobranza.Controllers
                     c.CodigoCredito.Contains(busqueda));
             }
 
-            var carteraList = await query.ToListAsync();
-            var total = carteraList.Count();
+            List<DatosParaCobranza> cobranzaList = await query.OrderByDescending(a => a.MontoEnMora).Take(top).ToListAsync();
+            var total = cobranzaList.Count();
             var model = new ClientesEnMoraViewModel
             {
-                CarteraViewModel = carteraList,
+                CarteraViewModel = cobranzaList,
                 TotalCount = total
             };
+
             return PartialView("_ListadoMoraVigente", model);
         }
         public async Task<IActionResult> obtenerPlantilla()

@@ -34,6 +34,7 @@ function formatNumer(number) {
 function sendTextMessage(number, message, callback) {
 
     const url = `${basePath}Notificaciones/Home/SendMessage`;
+
     var settings = {
         "async": true,
         "crossDomain": true,
@@ -42,8 +43,9 @@ function sendTextMessage(number, message, callback) {
         "headers": {},
         "data": {
             "number": number,
-            message: message
+            "message": message
         }
     }
+
     $.ajax(settings).done(callback);
 }

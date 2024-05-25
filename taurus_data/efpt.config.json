@@ -176,6 +176,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Cobranza].[DatosParaCobranza]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Colaborador].[DatosGeneralesColaborador_v]",
          "ObjectType": 3
       },
@@ -346,7 +350,6 @@
    "UseNoObjectFilter": false,
    "UseNodaTime": false,
    "UseNullableReferences": false,
-   "UsePrefixNavigationNaming": false,
    "UseSchemaFolders": false,
    "UseSchemaNamespaces": false,
    "UseSpatial": false,

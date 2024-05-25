@@ -37,6 +37,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<DatosGeneralesColaborador> DatosGeneralesColaborador { get; set; }
         public virtual DbSet<DatosGeneralesColaboradorV> DatosGeneralesColaboradorV { get; set; }
         public virtual DbSet<DatosInstitucion> DatosInstitucion { get; set; }
+        public virtual DbSet<DatosParaCobranza> DatosParaCobranza { get; set; }
         public virtual DbSet<Departamentos> Departamentos { get; set; }
         public virtual DbSet<Desembolsos> Desembolsos { get; set; }
         public virtual DbSet<EstadoCuentaCartera> EstadoCuentaCartera { get; set; }
@@ -1200,6 +1201,48 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(10)
                     .IsUnicode(false)
                     .IsFixedLength();
+            });
+
+            modelBuilder.Entity<DatosParaCobranza>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("DatosParaCobranza", "Cobranza");
+
+                entity.Property(e => e.Celular)
+                    .HasMaxLength(16)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.CodigoCredito)
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.DireccionDomicilio)
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Estado)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.FechaDelUltimoPago).HasColumnType("datetime");
+
+                entity.Property(e => e.MontoEnMora).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Nombre)
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Promotor)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Saldo).HasColumnType("decimal(12, 2)");
             });
 
             modelBuilder.Entity<Departamentos>(entity =>

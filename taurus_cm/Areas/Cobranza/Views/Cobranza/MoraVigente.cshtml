@@ -7,16 +7,15 @@
     <style>
         .contenedor-btn {
             position: fixed;
-            width: 100px;
             height: 60px;
             bottom: 0;
-            right: 0;
+            right: 34px;
         }
     </style>
 }
 <div class="container-fluid flex-grow-1 container-p-y">
     <div class="form-section-container">
-        <div class="card">
+        @* <div class="card">
             <h4 class="card-header">Mora vigente</h4>
             <div class="card-header mt-4 text-info">
                 <div class="row">
@@ -38,17 +37,10 @@
                     </div>
                 </div>
             </div>
-        </div>
+        </div> *@
         <div class="card mt-4">
             <div class="card-body">
-
-                <div class="table-responsive">
-                    @{
-                        if (Model != null && Model.Any())
-                        {
-                                                            @await Html.PartialAsync("_ListadoMoraVigente", Model)
-                        }
-                    }
+                <div class="table-responsive">                    
                 </div>
             </div>
         </div>
@@ -56,7 +48,7 @@
 </div>
 <div id="spinnerContainer"></div>
 <div class="contenedor-btn">
-    <button class="btn btn-primary ladda-button my-button" data-style="slide-left" id="btnCobrar"><i class="fa fa-phone-alt"></i> Cobrar</button>
+    <button class="btn btn-primary ladda-button my-button" data-style="slide-left" id="btnCobrar">Enviar mensajes</button>
     <button class="btn btn-primary btn-save-indicator d-none" type="button" disabled="" id="btnCargando">
         <span class="spinner-border" role="status" aria-hidden="true"></span>
         Enviando mensajes...
@@ -66,29 +58,88 @@
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.30.1/moment.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script>
+
         $(document).ready(function () {
+            
             inicializarDatosTabla();
+
             $(document).on("click", "#chckTodos", function () {
                 $("tbody input[type='checkbox']").prop("checked", $(this).prop("checked"));
             });
+
+            $("#btnFiltrar").on("click", function () {
+                inicializarDatosTabla();
+            });
+            // Evento del botón de cobrar
+            $("#btnCobrar").on("click", async function () {
+
+                let clientes = obtenerClientesSeleccionados();
+
+                if (clientes.length > 0) {
+                    const confirmResponse = await Swal.fire({
+                        title: "Información",
+                        icon: "warning",
+                        text: "¿Deseas realizar cobro a los clientes seleccionados?",
+                        showCancelButton: true,
+                        confirmButtonText: "Si, cobrar",
+                        cancelButtonText: "No, cancelar"
+                    });
+                    if (confirmResponse.isConfirmed) {
+                        if (perfilEmpresa.smsHabilitado) {
+                            try {
+
+                                $("#btnCobrar").hide();
+                                $("#btnCargando").removeClass("d-none");
+
+                                const plantillaResponse = await obtenerPlantilla();
+                                await enviarMensajes(clientes, plantillaResponse.plantillaSms.plantilla, plantillaResponse.datosInstitucion.nombre, plantillaResponse.datosInstitucion.eslogan);
+
+                            } catch (error) {
+                                Swal.fire({
+                                    title: "Error",
+                                    icon: "error",
+                                    text: "Ocurrió un error al obtener la plantilla. Inténtalo de nuevo más tarde.",
+                                    confirmButtonText: "Aceptar"
+                                });
+                            }
+                        }
+                    }
+                } else {
+                    Swal.fire({
+                        title: "Información",
+                        icon: "warning",
+                        text: "¡Por favor selecciona los clientes a los que desea realizar cobro!",
+                        confirmButtonText: "Esta bien"
+                    });
+                }
+            });
+            $("#btnLimpiar").on("click", function () {
+                $("#idInicioDiasMora").val("");
+                $("#idFinDiasMora").val("");
+                $("#idSearch").val("");
+                inicializarDatosTabla();
+            });
         });
-        $("#btnFiltrar").on("click", function () {
-            inicializarDatosTabla();
-        });
+        
         // Función para obtener datos de los clientes seleccionados
         function obtenerClientesSeleccionados() {
             let clientes = [];
             document.querySelectorAll(".checkboxes:checked").forEach(element => {
+
+                let idCredito = element.getAttribute("data-id-credito");
                 let rowId = element.getAttribute("data-id");
                 let row = document.getElementById(`row-${rowId}`);
+
                 if (row) {
+
                     let celular = element.getAttribute("data-celular");
                     let codigoCredito = rowId;
-                    let nombre = row.cells[1].innerText.trim();
-                    let promotor = row.cells[2].innerText.trim();
-                    let montoEnMora = parseFloat(row.cells[3].innerText.trim());
+                    let nombre = row.cells[2].innerText.trim();
+                    let promotor = row.cells[3].innerText.trim();
+                    let montoEnMora = row.cells[5].innerText.trim();
                     let diasMora = parseInt(row.cells[4].innerText.trim());
-                    let fechaDelUltimoPago = row.cells[5].innerText.trim();
+                    let fechaDelUltimoPago = row.cells[6].innerText.trim();
+
                     clientes.push({
                         ids: codigoCredito,
                         nombre: nombre,
@@ -96,13 +147,14 @@
                         montoEnMora: montoEnMora,
                         diasMora: diasMora,
                         fechaDelUltimoPago: fechaDelUltimoPago,
-                        celular: celular
+                        celular: celular,
+                        IdCredito: idCredito
                     });
                 }
             });
             return clientes;
         }
-        // Función para obtener la plantilla
+
         async function obtenerPlantilla() {
             try {
                 const response = await $.ajax({
@@ -119,34 +171,41 @@
                 throw error;
             }
         }
-
-        // Función para enviar mensajes de texto
         async function enviarMensajes(clientes, plantillaBase, nombreEmpresa, eslogan) {
-            let repuesta = [];
+
+            let respuesta = [];
             let today = new Date();
 
             for (const cliente of clientes) {
+
                 let plantilla = plantillaBase
                     .replace("#Nombre_empresa", nombreEmpresa)
                     .replace("#Eslogan_empresa", eslogan)
                     .replace("#Nombres_cliente", cliente.nombre)
                     .replace("#Saldo", cliente.montoEnMora)
                     .replace("#Dias_mora", cliente.diasMora);
+
+                respuesta.push({
+                    IdCredito: cliente.IdCredito,
+                    CodigoCredito: cliente.ids,
+                    Celular: cliente.celular,
+                    MensajeEnviado: plantilla
+                });
+                
                 try {
-                    await sendTextMessage(cliente.celular, plantilla);
-                    repuesta.push({
-                        CodigoCredito: cliente.ids,
-                        Celular: cliente.celular,
-                        MensajeEnviado: plantilla
-                    });
+                    sendTextMessage(cliente.celular, plantilla, function () { });
                 } catch (error) {
                     console.error(`Error enviando mensaje a ${cliente.celular}:`, error);
                 }
             }
-            return repuesta;
+
+            console.log("Mensajes enviados..........");
+            await guardarMensajesEnviados(respuesta);
         }
         async function guardarMensajesEnviados(mensajes) {
+            
             let jsonResponse = JSON.stringify(mensajes);
+
             await $.ajax({
                 url: "@Url.Action("guardarMensajesEnviados")",
                 type: "POST",
@@ -158,66 +217,22 @@
                         icon: "success",
                         title: "Información",
                         text: "Los mensajes han sido enviados con éxito"
-                    }).then(() => { 
+                    }).then(() => {
                         location.reload();
                     });
                 },
-                error:(response, error) => {
+                error: (response, error) => {
                     console.error(error);
                 }
-            });           
+            });
         }
-        // Evento del botón de cobrar
-        $("#btnCobrar").on("click", async function () {
-            let clientes = obtenerClientesSeleccionados();
-            if (clientes.length > 0) {
-                const confirmResponse = await Swal.fire({
-                    title: "Información",
-                    icon: "warning",
-                    text: "¿Deseas realizar cobro a los clientes seleccionados?",
-                    showCancelButton: true,
-                    confirmButtonText: "Si, cobrar",
-                    cancelButtonText: "No, cancelar"
-                });
-                if (confirmResponse.isConfirmed) {
-                    if (perfilEmpresa.smsHabilitado) {
-                        try {
-                            $("#btnCobrar").hide();
-                            $("#btnCargando").removeClass("d-none");
-                            const plantillaResponse = await obtenerPlantilla();
-                            const respuesta = await enviarMensajes(clientes, plantillaResponse.plantillaSms.plantilla, plantillaResponse.datosInstitucion.nombre, plantillaResponse.datosInstitucion.eslogan);
-                            await guardarMensajesEnviados(respuesta);
-                        } catch (error) {
-                            console.log("Damn");
-                            console.error(error);
-                            Swal.fire({
-                                title: "Error",
-                                icon: "error",
-                                text: "Ocurrió un error al obtener la plantilla. Inténtalo de nuevo más tarde.",
-                                confirmButtonText: "Aceptar"
-                            });
-                        }
-                    }
-                }
-            } else {
-                Swal.fire({
-                    title: "Información",
-                    icon: "warning",
-                    text: "¡Por favor selecciona los clientes a los que desea realizar cobro!",
-                    confirmButtonText: "Esta bien"
-                });
-            }
-        });
-        $("#btnLimpiar").on("click", function () {
-            $("#idInicioDiasMora").val("");
-            $("#idFinDiasMora").val("");
-            $("#idSearch").val("");
-            inicializarDatosTabla();
-        });
+
         function inicializarDatosTabla() {
+
             let inicioDiasMora = $("#idInicioDiasMora").val() || 0;
             let finDiasMora = $("#idFinDiasMora").val() || 0;
             let busqueda = $("#idSearch").val();
+
             if (parseInt(finDiasMora) < parseInt(inicioDiasMora)) {
                 Swal.fire({
                     icon: "warning",
@@ -229,10 +244,10 @@
                     url: "@Url.Action("ClientesEnMora")",
                     type: "POST",
                     data: {
-                        tipo: 2,
                         diasInicio: inicioDiasMora,
                         diasFinal: finDiasMora,
-                        busqueda: busqueda
+                        busqueda: busqueda,
+                        top: 50
                     },
                     success: function (response) {
                         $(".table-responsive").html(response);
