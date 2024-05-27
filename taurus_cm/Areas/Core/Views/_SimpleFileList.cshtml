@@ -8,8 +8,10 @@
                 foreach (var file in Model.OrderBy(a => a.CreatedOn))
                 {
                     <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-3">
-                        <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", Id = file.FileDataId})" itemprop="contentUrl" data-size="1920x1280">
-                            <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", Id = file.FileDataId})" itemprop="thumbnail" alt="@file.Description">
+                        <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", id = (file.FileDataId + "." + file.Extension) })"
+                           itemprop="contentUrl" data-size="1920x1280">
+                            <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = (file.FileDataId + "." + file.Extension), width = 260 })"
+                                 itemprop="thumbnail" alt="@file.Description">
                         </a>
                         <hr />
                         <div class="row text-center">

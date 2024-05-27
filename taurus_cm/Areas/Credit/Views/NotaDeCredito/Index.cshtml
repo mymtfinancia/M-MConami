@@ -176,7 +176,7 @@
                 language: languageConfig
             });
 
-            $('.btn-confirmar').click(function () {
+            $('body').on("click", ".btn-confirmar", function () {
                 $('.btn-confirmar').hide();
                 const idCredito = $(this).attr('data-id');
                 const xhr = $.ajax({

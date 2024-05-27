@@ -71,5 +71,7 @@
         public bool SmsNuevaSolicitud { get; set; }
         public bool SmsConfirmacionPago { get; set; }
         public string CelSmsNuevaSol { get; set; } = string.Empty;
+        public string TipoCalculoCuoa { get; set; } = string.Empty;
+        public bool ImprimirCopiaRecibo { get; set; }
     }
 }

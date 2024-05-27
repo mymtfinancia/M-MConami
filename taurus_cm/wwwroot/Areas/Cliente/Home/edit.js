@@ -313,9 +313,9 @@ $(document).ready(function () {
         }
 
         if (geoLocation != null) {
-            geoData.Latitud = geoLocation.coords.latitude;
-            geoData.Longitud = geoLocation.coords.longitude;
-            geoData.IdProcesoSistema = processInfo.ProcessId;
+            geoData.Latitud = geoLocation.latitude;
+            geoData.Longitud = geoLocation.longitude;
+            geoData.IdProcesoSistema = 2; //Cliente nuevo - Cliente - Home - Edit
             geoData.IdReferencia = processInfo.Id;
             geoData.IdReferenciaEstado = null;
         }
@@ -372,7 +372,8 @@ $(document).ready(function () {
             data: {
                 "cliente": modelo.cliente,
                 "credito": modelo.credito,
-                "accion": pageAction
+                "accion": pageAction,
+                "geoData": geoData
             }
         });
         xhr.done(function (response) {
@@ -723,17 +724,29 @@ function globalRefreshImageSection() {
 }
 
 //Manejo de geolocalizacion
-function getLocation() {
-    if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(showPosition);
-    }
-    else {
-        alert("Geolocation is not supported by this browser");
-    }
+function obtenerGeolocalizacion() {
+    return new Promise((resolve, reject) => {
+        if ("geolocation" in navigator) {
+            navigator.geolocation.getCurrentPosition((position) => {
+                resolve(position.coords);
+            }, (error) => {
+                reject(error);
+            }
+            );
+        } else {
+            reject(new Error("La geolocalización no está disponible en este navegador."));
+        }
+    });
 }
-function showPosition(position) {
-    geoLocation = position;
-}
+
+// Uso de la promesa para obtener la geolocalización
+obtenerGeolocalizacion()
+    .then((coords) => {
+        geoLocation = coords;
+    })
+    .catch((error) => {
+        console.error("Error al obtener la geolocalización: " + error.message);
+    });
 
 function cedulaEsValida(cedula) {
 
