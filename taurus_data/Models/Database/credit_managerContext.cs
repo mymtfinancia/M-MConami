@@ -857,9 +857,13 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.Saldo).HasColumnType("decimal(12, 2)");
 
-                entity.Property(e => e.SaldoCapital).HasColumnType("decimal(38, 2)");
+                entity.Property(e => e.SaldoCapital).HasColumnType("decimal(12, 2)");
 
-                entity.Property(e => e.Tasa).HasColumnType("decimal(12, 2)");
+                entity.Property(e => e.SaldoIntCorriente).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.SaldoOtrosGastos).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Tasa).HasColumnType("decimal(12, 4)");
             });
 
             modelBuilder.Entity<CreditosProximosVencer>(entity =>
@@ -1081,6 +1085,8 @@ namespace taurus_data.Models.Database
             {
                 entity.ToTable("DatosGeneralesColaborador", "Colaborador");
 
+                entity.HasIndex(e => e.UserId, "NonClusteredIndex-GuidUserId");
+
                 entity.Property(e => e.AccesoDomingo).HasDefaultValueSql("((0))");
 
                 entity.Property(e => e.Apellidos)
@@ -1102,9 +1108,7 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(255)
                     .IsUnicode(false);
 
-                entity.Property(e => e.UserId)
-                    .IsRequired()
-                    .HasMaxLength(450);
+                entity.Property(e => e.UserId).IsRequired();
 
                 entity.HasOne(d => d.PuestoNavigation)
                     .WithMany(p => p.DatosGeneralesColaborador)
@@ -1196,6 +1200,10 @@ namespace taurus_data.Models.Database
                     .IsFixedLength();
 
                 entity.Property(e => e.SinRiesgo).HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.TipoCalculoCuoa)
+                    .HasMaxLength(10)
+                    .IsUnicode(false);
 
                 entity.Property(e => e.TipoEntidad)
                     .HasMaxLength(10)
@@ -2159,6 +2167,10 @@ namespace taurus_data.Models.Database
             {
                 entity.ToTable("PermisosUsuario", "Core");
 
+                entity.HasIndex(e => e.IdProcesoSistema, "NonClusteredIndex-IdProcesoSistema");
+
+                entity.HasIndex(e => e.IdUsuario, "NonClusteredIndex-IdUsuario");
+
                 entity.Property(e => e.CreadoEn).HasColumnType("datetime");
             });
 
@@ -2214,6 +2226,10 @@ namespace taurus_data.Models.Database
             modelBuilder.Entity<ProcesoSistema>(entity =>
             {
                 entity.ToTable("ProcesoSistema", "Core");
+
+                entity.HasIndex(e => e.Accion, "NonClusteredIndex-Accion");
+
+                entity.HasIndex(e => e.IdGrupo, "NonClusteredIndex-IdGrupo");
 
                 entity.Property(e => e.Id).ValueGeneratedNever();
 
