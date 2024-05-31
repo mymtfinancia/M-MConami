@@ -21,5 +21,7 @@ namespace taurus_data.Models.Database
         public bool SmsNuevaSolicitud { get; set; }
         public bool SmsConfirmacionPago { get; set; }
         public string CelSmsNuevaSol { get; set; }
+        public string TipoCalculoCuoa { get; set; }
+        public bool ImprimirCopiaRecibo { get; set; }
     }
 }
