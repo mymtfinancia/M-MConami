@@ -1,7 +1,11 @@
 ﻿@model List<ArqueosV>
 
+
+
 @{
     ViewData["Title"] = "Arqueo promotores";
+    List<DatosGeneralesColaborador> promotores = ViewBag.Promotores;
+
 }
 
 <style>
@@ -17,6 +21,33 @@
             Histórico de arqueos
         </h4>
         <div class="card-datatable" style="overflow-x:scroll; min-height:400px;">
+            
+            <section class="row">
+                <div class="col-md-3">
+                    <label class="form-label">Fecha inicial</label>
+                    <input type="text" class="form-control" id="date-init" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Fecha final</label>
+                    <input type="text" class="form-control" id="date-end" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")">
+                </div>
+                <div class="col-md-3">
+                    <h5>Oficial de crédito</h5>
+                    <select class="form-control filtro-promotores">
+                        <option value="0">**Todos los oficiales**</option>
+                        @{
+                            foreach (var item in promotores)
+                            {
+                                <option value="@item.Id">@(item.Nombres + " " + item.Apellidos)</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3 text-center">
+                    <br />
+                    <a href="javascript:void(0);" class="btn btn-success btn-refrescar">Generar</a>
+                </div>
+            </section>
             <table class="table tabla-arqueos display nowrap" style="width:90%">
                 <thead>
                     <tr>
@@ -28,29 +59,9 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @{
-                        foreach (var item in Model)
-                        {
-                            <tr>
-                                <td><a href="@Url.Action("VerArqueo", new { id = item.Id})">@item.NombrePromotor</a></td>
-                                <td>@item.ArqueadoPor</td>
-                                <td>@item.CreadoEn.ToString("dd/MM/yyyy")</td>
-                                <td>
-                                    @{
-                                        if (item.IdEstado == 1)
-                                        {
-                                            <span>Arqueo en procceso</span>
-                                        }
-                                        if (item.IdEstado == 2)
-                                        {
-                                            <span class="text-success">Arqueo finalizado <i class="fa fa-check"></i></span>
-                                        }
-                                    }
-                                </td>
-                                <td><button class="btn btn-info btn-sm btnExportar" id="btnExportar-@item.Id" data-id="@item.Id"><i class="fa fa-file-pdf"></i> Exportar</button></td>
-                            </tr>
-                        }
-                    }
+
+                    @await Html.PartialAsync("_ListadoArqueo", Model)
+                    
                 </tbody>
             </table>
         </div>
@@ -60,17 +71,59 @@
 
 
 @section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/toastr/toastr.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
 }
 
 @section Scripts {
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
     <script src="~/assets/vendor/libs/moment/moment.js"></script>
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
 
     <script>
 
         $(document).ready(function () {
+            const cargarDatos = (fecInicio, fecFinal, idPromotor) => {
+
+                $('.btn-refrescar').hide();
+                $('.tabla-arqueos tbody').html("");
+                $('.loading').show();
+
+                const xhr = $.ajax({
+                    url: '@Url.Action("ArqueoFiltro")',
+                    type: "GET",
+                    data: {
+                        "fecInicio": fecInicio,
+                        "fecFinal": fecFinal,
+                        "idOficialCredito": idPromotor
+                    }
+                });
+                xhr.done(function (response) {
+                    $('.tabla-arqueos tbody').html(response);
+                });
+                xhr.fail(function (data, textStatus) { });
+                xhr.always(function () {
+                    $('.loading').hide();
+                    $('.btn-refrescar').show();
+                });
+            };
+
+            $('#date-init, #date-end').datepicker({
+                format: 'dd/mm/yyyy',
+                autoclose: true
+            });
+
+            $('.btn-refrescar').click(function () {
+                const fecInicio = $("#date-init").val().ToServerStringDate();
+                const fecFinal = $("#date-end").val().ToServerStringDate();
+                const idOficialCredito = $('.filtro-promotores').val();
+
+                if (fecInicio != "" && fecFinal != "") {
+                    cargarDatos(fecInicio, fecFinal, idOficialCredito);
+                }
+            });
+
             $(".tabla-arqueos").DataTable({
                 //paging: false,
                 //ordering: false,
@@ -83,7 +136,24 @@
                 window.open(`@Url.Action("ToPDF", "Export", new { area = "Reports", report = "Operaciones/Arqueo" })&IdArqueo=${id}`, params);
             });
 
+            
+
+            // $('#date-init, #date-end').change(function () {
+
+            //     const fecInicio = $("#date-init").val().ToServerStringDate();
+            //     const fecFinal = $("#date-end").val().ToServerStringDate();
+
+            //     if (fecInicio != "" && fecFinal != "") {
+            //         cargarDatos(fecInicio, fecFinal);
+            //     }
+            // });
+
+
         });
+
+      
+
+            
     </script>
 
 }
