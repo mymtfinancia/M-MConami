@@ -1,7 +1,5 @@
 ﻿@model List<ArqueosV>
 
-
-
 @{
     ViewData["Title"] = "Arqueo promotores";
     List<DatosGeneralesColaborador> promotores = ViewBag.Promotores;
@@ -45,10 +43,15 @@
                         </select>
                     </div>
                     <div class="col-md-3 text-center">
-                    <br />
-                    <a href="javascript:void(0);" class="btn btn-success btn-refrescar">Generar</a>
+                        <br />
+                        <a href="javascript:void(0);" class="btn btn-success btn-refrescar">Generar</a>
                     </div>
-
+                    <div class="text-center h-100 p-3 loading" style="display:none;">
+                        <div class="spinner-border text-primary mt-2 mb-2" style="height: 2.5rem; width: 2.5rem" role="status">
+                            <span class="sr-only">Loading...</span>
+                        </div>
+                        <h5 class="text-primary mb-0">Cargando Busqueda...</h5>
+                    </div>
             <table class="table tabla-arqueos display nowrap" style="width:90%">
                 <thead>
                     <tr>
@@ -138,20 +141,6 @@
                 width=0,height=0,left=-1000,top=-1000`;
                 window.open(`@Url.Action("ToPDF", "Export", new { area = "Reports", report = "Operaciones/Arqueo" })&IdArqueo=${id}`, params);
             });
-
-            
-
-            // $('#date-init, #date-end').change(function () {
-
-            //     const fecInicio = $("#date-init").val().ToServerStringDate();
-            //     const fecFinal = $("#date-end").val().ToServerStringDate();
-
-            //     if (fecInicio != "" && fecFinal != "") {
-            //         cargarDatos(fecInicio, fecFinal);
-            //     }
-            // });
-
-
         });
 
       
