@@ -16,24 +16,25 @@
 </style>
 
 <div class="container-fluid flex-grow-1 container-p-y">
-    <div class="card">
+
+    <div class="form-section-container">
+       <div class="card-body">
         <h4 class="card-header text-info">
             Histórico de arqueos
         </h4>
-        <div class="card-datatable" style="overflow-x:scroll; min-height:400px;">
-            
-            <section class="row">
-                <div class="col-md-3">
-                    <label class="form-label">Fecha inicial</label>
-                    <input type="text" class="form-control" id="date-init" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")">
-                </div>
-                <div class="col-md-3">
-                    <label class="form-label">Fecha final</label>
-                    <input type="text" class="form-control" id="date-end" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")">
-                </div>
-                <div class="col-md-3">
-                    <h5>Oficial de crédito</h5>
-                    <select class="form-control filtro-promotores">
+        <div class="card">
+            <div class="row card-header text-info">
+                    <div class="col-md-3">
+                        <label class="form-label">Fecha inicial</label>
+                        <input type="text" class="form-control" id="date-init" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Fecha final</label>
+                        <input type="text" class="form-control" id="date-end" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Oficial de Credito</label>
+                        <select class="form-control filtro-promotores">
                         <option value="0">**Todos los oficiales**</option>
                         @{
                             foreach (var item in promotores)
@@ -41,13 +42,13 @@
                                 <option value="@item.Id">@(item.Nombres + " " + item.Apellidos)</option>
                             }
                         }
-                    </select>
-                </div>
-                <div class="col-md-3 text-center">
+                        </select>
+                    </div>
+                    <div class="col-md-3 text-center">
                     <br />
                     <a href="javascript:void(0);" class="btn btn-success btn-refrescar">Generar</a>
-                </div>
-            </section>
+                    </div>
+
             <table class="table tabla-arqueos display nowrap" style="width:90%">
                 <thead>
                     <tr>
@@ -66,6 +67,8 @@
             </table>
         </div>
     </div>
+</div>
+</div>
 </div>
 
 
