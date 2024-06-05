@@ -148,16 +148,18 @@ $(document).ready(function () {
     });
 
     if (document.querySelector('#dropzone-cedula') != null) {
-
         const dropzoneCedula = new Dropzone(document.querySelector('#dropzone-cedula'), {
-            maxFilesize: 10,
+            maxFilesize: 6,
+            acceptedFiles: 'image/png,image/jpeg,image/jpg',
             thumbnailWidth: 80,
             thumbnailHeight: 80,
             parallelUploads: 1,
             resizeWidth: 3000,
             resizeHeight: 3000,
             previewTemplate: previewTemplate,
-            autoQueue: true
+            autoQueue: true,
+            dictInvalidFileType: "Tipo de archivo no permitido. Solo se aceptan archivos PNG, JPG y JPEG.", 
+            dictFileTooBig: "El archivo es demasiado grande. El tamaño máximo permitido es 6 MB.", 
         });
 
         dropzoneCedula.on("sending", function (file, xhr, data) {
@@ -173,20 +175,26 @@ $(document).ready(function () {
         dropzoneCedula.on("complete", function (file) {
             dropzoneCedula.removeFile(file);
         });
-
+        dropzoneCedula.on("error", function (file, errorMessage) {
+            toastr.error(errorMessage); // Mostrar el mensaje de error al usuario
+        });
     }
     if (document.querySelector('#dropzone-garantias') != null) {
         const dropzoneGarantias = new Dropzone(document.querySelector('#dropzone-garantias'), {
-            maxFilesize: 10,
+            maxFilesize: 6,
+            acceptedFiles: 'image/png,image/jpeg,image/jpg',
             thumbnailWidth: 80,
             thumbnailHeight: 80,
             parallelUploads: 1,
             resizeWidth: 3000,
             resizeHeight: 3000,
             previewTemplate: previewTemplate,
-            autoQueue: true
+            autoQueue: true,
+            dictInvalidFileType: "Tipo de archivo no permitido. Solo se aceptan archivos PNG, JPG y JPEG.",
+            dictFileTooBig: "El archivo es demasiado grande. El tamaño máximo permitido es 6 MB.", 
         });
-        dropzoneGarantias.on("sending", function (file, xhr, data) {
+        dropzoneGarantias.on("sending", function (file, xhr, data) {     
+            console.log("sending...");
             data.append("belongsToId", processInfo.GuidCreditoId);
             data.append("description", "Cargado desde la solicitud de credito");
             data.append("sectionId", 2); //Seccion de garantias
@@ -197,21 +205,30 @@ $(document).ready(function () {
             toastr.success("Archivo cargado correctamente");
         });
         dropzoneGarantias.on("complete", function (file) {
+            console.log("completing...");
             dropzoneGarantias.removeFile(file);
+        });
+        dropzoneGarantias.on("error", function (file, errorMessage) {
+            console.log("error...");
+            toastr.error(errorMessage); // Mostrar el mensaje de error al usuario
         });
     }
     if (document.querySelector('#dropzone-negocio') != null) {
         const dropzoneGarantias = new Dropzone(document.querySelector('#dropzone-negocio'), {
-            maxFilesize: 10,
+            maxFilesize: 6,
+            acceptedFiles: 'image/png,image/jpeg,image/jpg',
             thumbnailWidth: 80,
             thumbnailHeight: 80,
             parallelUploads: 1,
             resizeWidth: 3000,
             resizeHeight: 3000,
             previewTemplate: previewTemplate,
-            autoQueue: true
+            autoQueue: true,
+            dictInvalidFileType: "Tipo de archivo no permitido. Solo se aceptan archivos PNG, JPG y JPEG.",
+            dictFileTooBig: "El archivo es demasiado grande. El tamaño máximo permitido es 6 MB.", 
         });
         dropzoneGarantias.on("sending", function (file, xhr, data) {
+            //console.log("sending...");
             data.append("belongsToId", processInfo.GuidCreditoId);
             data.append("description", "Cargado desde la solicitud de credito");
             data.append("sectionId", 5); //Fotos del negocio
@@ -223,6 +240,9 @@ $(document).ready(function () {
         });
         dropzoneGarantias.on("complete", function (file) {
             dropzoneGarantias.removeFile(file);
+        });
+        dropzoneGarantias.on("error", function (file, errorMessage) {
+            toastr.error(errorMessage); // Mostrar el mensaje de error al usuario
         });
     }
 
