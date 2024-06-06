@@ -296,21 +296,46 @@ namespace taurus_cm.Areas.Reports.Controllers
             this.ViewBag.Gestores = gestores;
             return View();
         }
-
         public async Task<IActionResult> RecuperacionesPromotorFiltro(int idPromotor, DateTime fechaInicio, DateTime fechaFinal)
         {
             var connection = new SqlConnection(_configuration.GetConnectionString("DefaultConnection"));
             var storedProcedureName = "Reporte.RecuperacionesGestor";
             var values = new { FechaInicio = fechaInicio, FechaFinal = fechaFinal };
             var results = await connection.QueryAsync<ModeloRecupGestor>(storedProcedureName, values, commandType: CommandType.StoredProcedure);
-            
+
             await connection.DisposeAsync();
 
             if (idPromotor > 0)
             {
                 results = results.Where(a => a.IdPromotor == idPromotor).ToList();
-            }            
+            }
             return PartialView("_DetRecuperacionesPromotor", results);
+        }
+
+        public async Task<IActionResult> RecupUsuario()
+        {
+            List<DatosGeneralesColaborador> gestores = new List<DatosGeneralesColaborador>();
+            gestores = await _context.DatosGeneralesColaborador.Where(a => a.Estado.Value).OrderBy(a => a.Nombres).ToListAsync();
+            await _context.DisposeAsync();
+
+            this.ViewBag.Gestores = gestores;
+            return View();
+        }
+        public async Task<IActionResult> RecupUsuarioFiltro(int idUsuario, DateTime fechaInicio, DateTime fechaFinal)
+        {
+            var connection = new SqlConnection(_configuration.GetConnectionString("DefaultConnection"));
+            var storedProcedureName = "Reporte.RecuperacionesUsuario";
+            var values = new { FechaInicio = fechaInicio, FechaFinal = fechaFinal };
+            var results = await connection.QueryAsync<ModeloRecupUsuario>(storedProcedureName, values, commandType: CommandType.StoredProcedure);
+
+            await connection.DisposeAsync();
+
+            if (idUsuario > 0)
+            {
+                results = results.Where(a => a.IdUsuario == idUsuario).ToList();
+            }
+
+            return PartialView("_DetRecupUsurio", results);
         }
     }
 }
