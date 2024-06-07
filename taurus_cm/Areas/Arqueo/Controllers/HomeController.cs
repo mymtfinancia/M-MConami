@@ -35,7 +35,7 @@ namespace taurus_cm.Areas.Arqueo.Controllers
         public ActionResult Historico()
         {
             DateTime fecha_actual = DateTime.Now.Date.AddDays(-30);
-            List<ArqueosV> arqueos = _context.ArqueosV.Where(x => x.CreadoEn >= fecha_actual).OrderByDescending(a => a.CreadoEn).ThenByDescending(a => a.Id).ToList();
+            List<ArqueosV> arqueos = _context.ArqueosV.Where(x => x.CreadoEn.Date >= fecha_actual.Date).OrderByDescending(a => a.CreadoEn).ThenByDescending(a => a.Id).ToList();
 
             List<DatosGeneralesColaborador> promotores = _context.DatosGeneralesColaborador.Where(a => a.Estado.Value && a.Puesto == 1).ToList();
             
@@ -204,7 +204,7 @@ namespace taurus_cm.Areas.Arqueo.Controllers
         public async Task<IActionResult> ArqueoFiltro(DateTime fecInicio, DateTime fecFinal, int idOficialCredito)
         {
             List<ArqueosV> arqueos = new List<ArqueosV>();
-            arqueos = _context.ArqueosV.Where(x => x.CreadoEn >= fecInicio && x.CreadoEn <= fecFinal).OrderByDescending(a => a.CreadoEn).ThenByDescending(a => a.Id).ToList();
+            arqueos = _context.ArqueosV.Where(x => x.CreadoEn.Date >= fecInicio.Date && x.CreadoEn.Date <= fecFinal.Date).OrderByDescending(a => a.CreadoEn).ThenByDescending(a => a.Id).ToList();
 
             if (idOficialCredito > 0)
                 arqueos = arqueos.Where(a => a.IdPromotor == idOficialCredito).ToList();
