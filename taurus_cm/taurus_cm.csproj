@@ -89,6 +89,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Remove="Areas\Arqueo\Views\Home\_ListadoArqueo.cshtml" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Dapper" Version="2.1.35" />
     <PackageReference Include="EPPlus" Version="7.1.2" />
     <PackageReference Include="FreeSpire.Doc" Version="12.2.0" />
@@ -136,6 +140,8 @@
     <Folder Include="wwwroot\Areas\Credito\Bandeja\" />
 	  
     <None Include="..\.editorconfig" Link=".editorconfig" />
+	  
+    <None Include="Areas\Arqueo\Views\Home\_ListadoArqueo.cshtml" />
   </ItemGroup>
 
   <ItemGroup>
@@ -148,6 +154,14 @@
       <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <UpToDateCheckInput Remove="Areas\Arqueo\Views\Home\_ListadoArqueo.cshtml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <_ContentIncludedByDefault Remove="Areas\Arqueo\Views\Home\_ListadoArqueo.cshtml" />
   </ItemGroup>
 
 </Project>
