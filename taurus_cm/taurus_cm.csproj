@@ -89,7 +89,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="EPPlus" Version="6.2.3" />
+    <Content Remove="Areas\Arqueo\Views\Home\_ListadoArqueo.cshtml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Dapper" Version="2.1.35" />
+    <PackageReference Include="EPPlus" Version="7.1.2" />
     <PackageReference Include="FreeSpire.Doc" Version="12.2.0" />
     <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="6.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="6.0.14" />
@@ -121,7 +126,9 @@
     <PackageReference Include="System.ServiceModel.Http" Version="4.10.*" />
     <PackageReference Include="System.ServiceModel.NetTcp" Version="4.10.*" />
     <PackageReference Include="System.ServiceModel.Security" Version="4.10.*" />
+    <PackageReference Include="TelerikReporting16" Version="1.0.2" />
     <PackageReference Include="Wangkanai.Detection" Version="7.1.1" />
+    <PackageReference Include="WebEssentials.AspNetCore.PWA" Version="1.0.85" />
   </ItemGroup>
 
   <ItemGroup>
@@ -133,6 +140,8 @@
     <Folder Include="wwwroot\Areas\Credito\Bandeja\" />
 	  
     <None Include="..\.editorconfig" Link=".editorconfig" />
+	  
+    <None Include="Areas\Arqueo\Views\Home\_ListadoArqueo.cshtml" />
   </ItemGroup>
 
   <ItemGroup>
@@ -145,6 +154,14 @@
       <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <UpToDateCheckInput Remove="Areas\Arqueo\Views\Home\_ListadoArqueo.cshtml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <_ContentIncludedByDefault Remove="Areas\Arqueo\Views\Home\_ListadoArqueo.cshtml" />
   </ItemGroup>
 
 </Project>

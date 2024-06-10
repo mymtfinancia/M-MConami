@@ -148,21 +148,23 @@ $(document).ready(function () {
     });
 
     if (document.querySelector('#dropzone-cedula') != null) {
-
         const dropzoneCedula = new Dropzone(document.querySelector('#dropzone-cedula'), {
-            maxFilesize: 10,
+            maxFilesize: 6,
+            acceptedFiles: 'image/png,image/jpeg,image/jpg',
             thumbnailWidth: 80,
             thumbnailHeight: 80,
             parallelUploads: 1,
             resizeWidth: 3000,
             resizeHeight: 3000,
             previewTemplate: previewTemplate,
-            autoQueue: true
+            autoQueue: true,
+            dictInvalidFileType: "Tipo de archivo no permitido. Solo se aceptan archivos PNG, JPG y JPEG.", 
+            dictFileTooBig: "El archivo es demasiado grande. El tamaño máximo permitido es 6 MB.", 
         });
 
         dropzoneCedula.on("sending", function (file, xhr, data) {
             data.append("belongsToId", processInfo.GuidClienteId);
-            data.append("description", "Cargado desde la creación de nuevo cliente");
+            data.append("description", "Cargado desde la solicitud de credito");
             data.append("sectionId", 1); //Seccion de cedula
             data.append("processId", processInfo.ProcessId); //CrearCliente
         });
@@ -173,22 +175,28 @@ $(document).ready(function () {
         dropzoneCedula.on("complete", function (file) {
             dropzoneCedula.removeFile(file);
         });
-
+        dropzoneCedula.on("error", function (file, errorMessage) {
+            toastr.error(errorMessage); // Mostrar el mensaje de error al usuario
+        });
     }
     if (document.querySelector('#dropzone-garantias') != null) {
         const dropzoneGarantias = new Dropzone(document.querySelector('#dropzone-garantias'), {
-            maxFilesize: 10,
+            maxFilesize: 6,
+            acceptedFiles: 'image/png,image/jpeg,image/jpg',
             thumbnailWidth: 80,
             thumbnailHeight: 80,
             parallelUploads: 1,
             resizeWidth: 3000,
             resizeHeight: 3000,
             previewTemplate: previewTemplate,
-            autoQueue: true
+            autoQueue: true,
+            dictInvalidFileType: "Tipo de archivo no permitido. Solo se aceptan archivos PNG, JPG y JPEG.",
+            dictFileTooBig: "El archivo es demasiado grande. El tamaño máximo permitido es 6 MB.", 
         });
-        dropzoneGarantias.on("sending", function (file, xhr, data) {
+        dropzoneGarantias.on("sending", function (file, xhr, data) {     
+            console.log("sending...");
             data.append("belongsToId", processInfo.GuidCreditoId);
-            data.append("description", "Cargado desde la creación de nuevo cliente");
+            data.append("description", "Cargado desde la solicitud de credito");
             data.append("sectionId", 2); //Seccion de garantias
             data.append("processId", processInfo.ProcessId); //CrearCliente
         });
@@ -197,7 +205,44 @@ $(document).ready(function () {
             toastr.success("Archivo cargado correctamente");
         });
         dropzoneGarantias.on("complete", function (file) {
+            console.log("completing...");
             dropzoneGarantias.removeFile(file);
+        });
+        dropzoneGarantias.on("error", function (file, errorMessage) {
+            console.log("error...");
+            toastr.error(errorMessage); // Mostrar el mensaje de error al usuario
+        });
+    }
+    if (document.querySelector('#dropzone-negocio') != null) {
+        const dropzoneGarantias = new Dropzone(document.querySelector('#dropzone-negocio'), {
+            maxFilesize: 6,
+            acceptedFiles: 'image/png,image/jpeg,image/jpg',
+            thumbnailWidth: 80,
+            thumbnailHeight: 80,
+            parallelUploads: 1,
+            resizeWidth: 3000,
+            resizeHeight: 3000,
+            previewTemplate: previewTemplate,
+            autoQueue: true,
+            dictInvalidFileType: "Tipo de archivo no permitido. Solo se aceptan archivos PNG, JPG y JPEG.",
+            dictFileTooBig: "El archivo es demasiado grande. El tamaño máximo permitido es 6 MB.", 
+        });
+        dropzoneGarantias.on("sending", function (file, xhr, data) {
+            //console.log("sending...");
+            data.append("belongsToId", processInfo.GuidCreditoId);
+            data.append("description", "Cargado desde la solicitud de credito");
+            data.append("sectionId", 5); //Fotos del negocio
+            data.append("processId", processInfo.ProcessId); //CrearCliente
+        });
+        dropzoneGarantias.on("success", function (progress) {
+            refreshImageSection(processInfo.GuidCreditoId, processInfo.GuidClienteId);
+            toastr.success("Archivo cargado correctamente");
+        });
+        dropzoneGarantias.on("complete", function (file) {
+            dropzoneGarantias.removeFile(file);
+        });
+        dropzoneGarantias.on("error", function (file, errorMessage) {
+            toastr.error(errorMessage); // Mostrar el mensaje de error al usuario
         });
     }
 
@@ -288,9 +333,9 @@ $(document).ready(function () {
         }
 
         if (geoLocation != null) {
-            geoData.Latitud = geoLocation.coords.latitude;
-            geoData.Longitud = geoLocation.coords.longitude;
-            geoData.IdProcesoSistema = processInfo.ProcessId;
+            geoData.Latitud = geoLocation.latitude;
+            geoData.Longitud = geoLocation.longitude;
+            geoData.IdProcesoSistema = 2; //Cliente nuevo - Cliente - Home - Edit
             geoData.IdReferencia = processInfo.Id;
             geoData.IdReferenciaEstado = null;
         }
@@ -347,7 +392,8 @@ $(document).ready(function () {
             data: {
                 "cliente": modelo.cliente,
                 "credito": modelo.credito,
-                "accion": pageAction
+                "accion": pageAction,
+                "geoData": geoData
             }
         });
         xhr.done(function (response) {
@@ -649,8 +695,8 @@ function crearObjetoNuevoCliente() {
         
         $('.tabla-garantia tbody tr.new-row').each(function () {
 
-            const marca = $(this).find('.garantia-marca').val();
-            const descripcion = $(this).find('.garantia-descr').val();
+            let marca = $(this).find('.garantia-marca').val();
+            let descripcion = $(this).find('.garantia-descr').val();
 
             const modelo = $(this).find('.garantia-modelo').val();
             const serie = $(this).find('.garantia-serie').val();
@@ -658,8 +704,10 @@ function crearObjetoNuevoCliente() {
 
             const valorCliente = $(this).find('.garantia-val-cliente').val();
             const valorInstitucion = $(this).find('.garantia-val-real').val();
-            
-            if (descripcion != "" && marca != "") {
+
+            descripcion = descripcion == undefined ? "" : descripcion;
+            marca = marca == undefined ? "" : marca;
+            if ((descripcion + marca).length > 0) {
                 credito.Garantias.push({
                     Id: 0,
                     IdCredito: processInfo.CreditoId,
@@ -696,17 +744,29 @@ function globalRefreshImageSection() {
 }
 
 //Manejo de geolocalizacion
-function getLocation() {
-    if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(showPosition);
-    }
-    else {
-        alert("Geolocation is not supported by this browser");
-    }
+function obtenerGeolocalizacion() {
+    return new Promise((resolve, reject) => {
+        if ("geolocation" in navigator) {
+            navigator.geolocation.getCurrentPosition((position) => {
+                resolve(position.coords);
+            }, (error) => {
+                reject(error);
+            }
+            );
+        } else {
+            reject(new Error("La geolocalización no está disponible en este navegador."));
+        }
+    });
 }
-function showPosition(position) {
-    geoLocation = position;
-}
+
+// Uso de la promesa para obtener la geolocalización
+obtenerGeolocalizacion()
+    .then((coords) => {
+        geoLocation = coords;
+    })
+    .catch((error) => {
+        console.error("Error al obtener la geolocalización: " + error.message);
+    });
 
 function cedulaEsValida(cedula) {
 

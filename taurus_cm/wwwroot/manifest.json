@@ -1,0 +1,17 @@
+{
+  "name": "Sistema Sacpro",
+  "short_name": "Sacpro",
+  "description": "Sistema de administración de cartera de créditos",
+  "icons": [
+    {
+      "src": "/images/logo-empresa.png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "/images/logo-empresa.png",
+      "sizes": "512x512"
+    }
+  ],
+  "display": "standalone",
+  "start_url": "/"
+}

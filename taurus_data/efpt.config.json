@@ -13,7 +13,6 @@
    "Schemas": null,
    "SelectedHandlebarsLanguage": 0,
    "SelectedToBeGenerated": 0,
-   "T4TemplatePath": null,
    "Tables": [
       {
          "Name": "[Catalogo].[Departamentos]",
@@ -33,6 +32,10 @@
       },
       {
          "Name": "[Catalogo].[Pais]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Catalogo].[PlantillaSMS]",
          "ObjectType": 0
       },
       {
@@ -69,6 +72,10 @@
       },
       {
          "Name": "[Cliente].[DatosGeneralesCliente]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Cobranza].[MensajesEnviados]",
          "ObjectType": 0
       },
       {
@@ -168,6 +175,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Cobranza].[DatosParaCobranza]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Colaborador].[DatosGeneralesColaborador_v]",
          "ObjectType": 3
       },
@@ -248,6 +259,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Cobranza].[SP_InsertarMensajesEnviados]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Core].[ObtenerEstadisticas]",
          "ObjectType": 1
       },
@@ -322,7 +337,6 @@
    "UseDatabaseNames": false,
    "UseDateOnlyTimeOnly": false,
    "UseDbContextSplitting": false,
-   "UseDecimalDataAnnotationForSprocResult": true,
    "UseFluentApiOnly": true,
    "UseHandleBars": false,
    "UseHierarchyId": false,
@@ -330,12 +344,10 @@
    "UseLegacyPluralizer": false,
    "UseManyToManyEntity": false,
    "UseNoDefaultConstructor": false,
-   "UseNoNavigations": false,
    "UseNoObjectFilter": false,
    "UseNodaTime": false,
    "UseNullableReferences": false,
    "UseSchemaFolders": false,
-   "UseSchemaNamespaces": false,
    "UseSpatial": false,
    "UseT4": false
 }

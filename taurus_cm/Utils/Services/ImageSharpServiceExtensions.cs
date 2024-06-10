@@ -73,8 +73,9 @@ namespace taurus_cm.Utils.Services
                 using SqlConnection conn = new(connString);
                 using SqlCommand command = conn.CreateCommand();
 
-                command.CommandText = @"select FileDataId, Extension, FileSize, ModifiedOn from Core.FileData
-                                                where FileDataId = @FileId";
+                command.CommandText = @"SELECT FileDataId, Extension, FileSize, ModifiedOn 
+                                        FROM Core.FileData WITH(NOLOCK)
+                                        WHERE FileDataId = @FileId;";
                 command.Parameters.AddWithValue("@FileId", id);
 
                 conn.Open();
@@ -121,8 +122,9 @@ namespace taurus_cm.Utils.Services
             using SqlConnection conn = new(_connString);
             using SqlCommand command = conn.CreateCommand();
 
-            command.CommandText = @"select FileDataContent from Core.FileDataExtension
-                                                where FileDataId = @FileId";
+            command.CommandText = @"SELECT FileDataContent 
+                                    FROM Core.FileDataExtension WITH(NOLOCK)
+                                    WHERE FileDataId = @FileId";
             command.Parameters.AddWithValue("@FileId", _file.FileDataId);
 
             conn.Open();

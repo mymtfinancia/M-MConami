@@ -34,7 +34,12 @@ namespace taurus_cm.Areas.Arqueo.Controllers
 
         public ActionResult Historico()
         {
-            List<ArqueosV> arqueos = _context.ArqueosV.OrderByDescending(a => a.CreadoEn).ThenByDescending(a => a.Id).ToList();
+            DateTime fecha_actual = DateTime.Now.Date.AddDays(-30);
+            List<ArqueosV> arqueos = _context.ArqueosV.Where(x => x.CreadoEn.Date >= fecha_actual.Date).OrderByDescending(a => a.CreadoEn).ThenByDescending(a => a.Id).ToList();
+
+            List<DatosGeneralesColaborador> promotores = _context.DatosGeneralesColaborador.Where(a => a.Estado.Value && a.Puesto == 1).ToList();
+            
+            this.ViewBag.Promotores = promotores;
             return View(arqueos);
         }
 
@@ -193,5 +198,19 @@ namespace taurus_cm.Areas.Arqueo.Controllers
                 return Json(new { success = false });
             }
         }
+
+
+        #region Filtro
+        public async Task<IActionResult> ArqueoFiltro(DateTime fecInicio, DateTime fecFinal, int idOficialCredito)
+        {
+            List<ArqueosV> arqueos = new List<ArqueosV>();
+            arqueos = _context.ArqueosV.Where(x => x.CreadoEn.Date >= fecInicio.Date && x.CreadoEn.Date <= fecFinal.Date).OrderByDescending(a => a.CreadoEn).ThenByDescending(a => a.Id).ToList();
+
+            if (idOficialCredito > 0)
+                arqueos = arqueos.Where(a => a.IdPromotor == idOficialCredito).ToList();
+
+            return PartialView("_ListadoArqueo", arqueos);
+        }
+        #endregion
     }
 }

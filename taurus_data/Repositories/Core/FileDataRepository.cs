@@ -30,9 +30,12 @@ namespace taurus_data.Repositories.Core
 
             try
             {
-                data = await _dbContext.FileData.Where(a => a.FileDataId == id)
-                    .Include(a => a.FileDataExtension)
-                    .FirstOrDefaultAsync();
+                //data = await _dbContext.FileData.Where(a => a.FileDataId == id)
+                //    .Include(a => a.FileDataExtension)
+                //    .FirstOrDefaultAsync();
+                data = await _dbContext.FileData.Where(a => a.FileDataId == id).FirstOrDefaultAsync();
+                if (data != null)
+                    data.FileDataExtension = await _dbContext.FileDataExtension.Where(a => a.FileDataId == id).ToListAsync();
             }
             catch (Exception ex)
             {

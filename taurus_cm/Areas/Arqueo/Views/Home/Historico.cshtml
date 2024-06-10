@@ -2,80 +2,182 @@
 
 @{
     ViewData["Title"] = "Arqueo promotores";
+    List<DatosGeneralesColaborador> promotores = ViewBag.Promotores;
+
 }
 
 <style>
-    div.dataTables_wrapper {
-        width: 90%;
-        margin: 0 auto;
+    .nav-link {
+        padding: 14px !important;
     }
+
+    .table-responsibe {
+        padding: 20px !important;
+        width: 90%;
+      
+    }
+
+    .tabla-arqueos th {
+       
+        min-width:180px;
+      
+        
+    }
+
+   
 </style>
 
+
+
 <div class="container-fluid flex-grow-1 container-p-y">
-    <div class="card">
-        <h4 class="card-header text-info">
-            Histórico de arqueos
-        </h4>
-        <div class="card-datatable" style="overflow-x:scroll; min-height:400px;">
-            <table class="table tabla-arqueos display nowrap" style="width:90%">
-                <thead>
-                    <tr>
-                        <th>Oficial de crédito</th>
-                        <th>Arquedo por</th>
-                        <th>Fecha arqueo</th>
-                        <th>Estado</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @{
-                        foreach (var item in Model)
-                        {
-                            <tr>
-                                <td><a href="@Url.Action("VerArqueo", new { id = item.Id})">@item.NombrePromotor</a></td>
-                                <td>@item.ArqueadoPor</td>
-                                <td>@item.CreadoEn.ToString("dd/MM/yyyy")</td>
-                                <td>
+
+    <div class="form-section-container">
+        <div class="card" style="overflow-x;" min-height:400px;">
+            <h4 class="card-header text-info">
+                Histórico de arqueos
+            </h4>
+            <div class="row card-header text-info">
+              
+                    <div class="col-md-3 text-center">
+                        
+                                <label class="form-label">Fecha Inicial</label>
+                                <input type="text" class="form-control" id="date-init" readonly value="@DateTime.Now.AddDays(-30).ToString("dd/MM/yyyy")">
+                           
+                     </div>
+       
+                <div class="col-md-3 text-center">
+                  
+                        
+                                <label class="form-label">Fecha Final</label>
+                                <input type="text" class="form-control" id="date-end" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")">
+
+                </div>
+
+
+                    <div class="col-md-3 text-center">
+                                
+                                <label class="form-label">Oficial de Credito</label>
+                                <select class="form-control filtro-promotores">
+                                    <option value="0">**Todos los oficiales**</option>
                                     @{
-                                        if (item.IdEstado == 1)
+                                        foreach (var item in promotores)
                                         {
-                                            <span>Arqueo en procceso</span>
-                                        }
-                                        if (item.IdEstado == 2)
-                                        {
-                                            <span class="text-success">Arqueo finalizado <i class="fa fa-check"></i></span>
+                                            <option value="@item.Id">@(item.Nombres + " " + item.Apellidos)</option>
                                         }
                                     }
-                                </td>
-                            </tr>
-                        }
-                    }
-                </tbody>
-            </table>
-        </div>
-    </div>
+                                </select>
+                    </div>
+                        <div class="col-md-3 text-center">
+                                <br />
+                                <a href="javascript:void(0);" class="btn btn-success btn-refrescar">Buscar</a>
+
+                        </div>
+                    </div>
+
+                <div class="text-center h-100 p-3 loading" style="display:none;">
+                    <div class="spinner-border text-primary mt-2 mb-2" style="height: 2.5rem; width: 2.5rem" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                    <h5 class="text-primary mb-0">Cargando reporte...</h5>
+                </div>
+
+                <div class="row card-header text-info">
+               
+                    <div class="col-12 table-responsive">
+                    <table class="table tabla-arqueos display nowrap" style="margin-top:20px; align-content-center">
+                            <thead>
+                                <tr>
+                                    <th>Oficial de Crédito</th>
+                                    <th>Arqueado por</th>
+                                    <th>Fecha Arqueo</th>
+                                    <th>Estado</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                                @await Html.PartialAsync("_ListadoArqueo", Model)
+
+                            </tbody>
+
+                        </table>
+                    </div>
+                
+                </div>
+              
+           
+       </div>
+     </div>
 </div>
+ 
 
 
 
-@section Styles{
-<link rel="stylesheet" href="~/assets/vendor/libs/toastr/toastr.css">
-<link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/toastr/toastr.css">
+   
 }
 
-@section Scripts{
-<script src="~/assets/vendor/libs/moment/moment.js"></script>
-<script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+@section Scripts {
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+    <script src="~/assets/vendor/libs/moment/moment.js"></script>
 
-<script>
+    <script>
 
-    $(document).ready(function() {
-        $(".tabla-arqueos").DataTable({
-            //paging: false,
-            //ordering: false,
-            //info: false,
+        $(document).ready(function () {
+            const cargarDatos = (fecInicio, fecFinal, idPromotor) => {
+
+                $('.btn-refrescar').hide();
+                $('.tabla-arqueos tbody').html("");
+                $('.loading').show();
+
+                const xhr = $.ajax({
+                    url: '@Url.Action("ArqueoFiltro")',
+                    type: "GET",
+                    data: {
+                        "fecInicio": fecInicio,
+                        "fecFinal": fecFinal,
+                        "idOficialCredito": idPromotor
+                    }
+                });
+                xhr.done(function (response) {
+                    $('.tabla-arqueos tbody').html(response);
+                });
+                xhr.fail(function (data, textStatus) { });
+                xhr.always(function () {
+                    $('.loading').hide();
+                    $('.btn-refrescar').show();
+                });
+            };
+
+            $('#date-init, #date-end').datepicker({
+                format: 'dd/mm/yyyy',
+                autoclose: true
+            });
+
+            $('.btn-refrescar').click(function () {
+                const fecInicio = $("#date-init").val().ToServerStringDate();
+                const fecFinal = $("#date-end").val().ToServerStringDate();
+                const idOficialCredito = $('.filtro-promotores').val();
+
+                if (fecInicio != "" && fecFinal != "") {
+                    cargarDatos(fecInicio, fecFinal, idOficialCredito);
+                }
+            });
+
+           
+            $("table").on("click", ".btnExportar", function () {
+                let id = $(this).data("id");
+                let params = `scrollbars=no,resizable=no,status=no,location=no,toolbar=no,menubar=no,
+                width=0,height=0,left=-1000,top=-1000`;
+                window.open(`@Url.Action("ToPDF", "Export", new { area = "Reports", report = "Operaciones/Arqueo" })&IdArqueo=${id}`, params);
+            });
         });
 
-    });
-</script>
+      
+
+            
+    </script>
 
 }

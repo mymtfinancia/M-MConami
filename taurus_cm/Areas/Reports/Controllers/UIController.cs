@@ -7,7 +7,13 @@ using taurus_data.Models.Database;
 using OfficeOpenXml;
 using OfficeOpenXml.Table;
 using DocumentFormat.OpenXml.Spreadsheet;
-
+using DocumentFormat.OpenXml.Wordprocessing;
+using SinRiesgoServices;
+using Microsoft.Data.SqlClient;
+using taurus_data.Models.Reporte;
+using Dapper;
+using DocumentFormat.OpenXml.Math;
+using System.Data;
 
 namespace taurus_cm.Areas.Reports.Controllers
 {
@@ -16,9 +22,12 @@ namespace taurus_cm.Areas.Reports.Controllers
     public class UIController : BaseController
     {
         private readonly credit_managerContext _context;
+        private readonly IConfiguration _configuration;
+
         public UIController(credit_managerContext context, IHttpContextAccessor accessor, IConfiguration configuration) : base(accessor, configuration)
         {
             _context = context;
+            _configuration = configuration;
         }
 
         public IActionResult Gerente()
@@ -216,7 +225,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                     hoja1Worksheet.Cells[i + 2, 18].Value = hoja1Results[i].for_recup;
                     hoja1Worksheet.Cells[i + 2, 19].Value = hoja1Results[i].NumCredito;
                     hoja1Worksheet.Cells[i + 2, 20].Value = hoja1Results[i].MontoCuota;
-                }                
+                }
                 hoja2Worksheet.Cells[1, 1].Value = "ENTIDAD";
                 hoja2Worksheet.Cells[1, 2].Value = "FECHA DE REPORTE";
                 hoja2Worksheet.Cells[1, 3].Value = "IDENTIFICACION";
@@ -276,6 +285,57 @@ namespace taurus_cm.Areas.Reports.Controllers
                 string nombreArchivo = $"MP{fechaActual.ToString("yyyyMMdd")}.OFL.xlsx";
                 return File(stream, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", nombreArchivo);
             }
+        }
+
+        public async Task<IActionResult> RecuperacionesPromotor()
+        {
+            List<DatosGeneralesColaborador> gestores = new List<DatosGeneralesColaborador>();
+            gestores = await _context.DatosGeneralesColaborador.Where(a => a.Puesto == 1).ToListAsync();
+            await _context.DisposeAsync();
+
+            this.ViewBag.Gestores = gestores;
+            return View();
+        }
+        public async Task<IActionResult> RecuperacionesPromotorFiltro(int idPromotor, DateTime fechaInicio, DateTime fechaFinal)
+        {
+            var connection = new SqlConnection(_configuration.GetConnectionString("DefaultConnection"));
+            var storedProcedureName = "Reporte.RecuperacionesGestor";
+            var values = new { FechaInicio = fechaInicio, FechaFinal = fechaFinal };
+            var results = await connection.QueryAsync<ModeloRecupGestor>(storedProcedureName, values, commandType: CommandType.StoredProcedure);
+
+            await connection.DisposeAsync();
+
+            if (idPromotor > 0)
+            {
+                results = results.Where(a => a.IdPromotor == idPromotor).ToList();
+            }
+            return PartialView("_DetRecuperacionesPromotor", results);
+        }
+
+        public async Task<IActionResult> RecupUsuario()
+        {
+            List<DatosGeneralesColaborador> gestores = new List<DatosGeneralesColaborador>();
+            gestores = await _context.DatosGeneralesColaborador.Where(a => a.Estado.Value).OrderBy(a => a.Nombres).ToListAsync();
+            await _context.DisposeAsync();
+
+            this.ViewBag.Gestores = gestores;
+            return View();
+        }
+        public async Task<IActionResult> RecupUsuarioFiltro(int idUsuario, DateTime fechaInicio, DateTime fechaFinal)
+        {
+            var connection = new SqlConnection(_configuration.GetConnectionString("DefaultConnection"));
+            var storedProcedureName = "Reporte.RecuperacionesUsuario";
+            var values = new { FechaInicio = fechaInicio, FechaFinal = fechaFinal };
+            var results = await connection.QueryAsync<ModeloRecupUsuario>(storedProcedureName, values, commandType: CommandType.StoredProcedure);
+
+            await connection.DisposeAsync();
+
+            if (idUsuario > 0)
+            {
+                results = results.Where(a => a.IdUsuario == idUsuario).ToList();
+            }
+
+            return PartialView("_DetRecupUsurio", results);
         }
     }
 }

@@ -17,5 +17,11 @@ namespace taurus_data.Models.Database
         public string TipoEntidad { get; set; }
         public string NumeroCorrelativo { get; set; }
         public string NumeroEntidad { get; set; }
+        public bool SmsHabilitado { get; set; }
+        public bool SmsNuevaSolicitud { get; set; }
+        public bool SmsConfirmacionPago { get; set; }
+        public string CelSmsNuevaSol { get; set; }
+        public string TipoCalculoCuoa { get; set; }
+        public bool ImprimirCopiaRecibo { get; set; }
     }
 }

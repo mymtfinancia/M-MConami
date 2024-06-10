@@ -14,6 +14,7 @@ using taurus_data.Models.Database;
 using DocumentFormat.OpenXml.Spreadsheet;
 using taurus_cm.Utils;
 using taurus_cm.Areas.Core.Controllers;
+using Microsoft.EntityFrameworkCore;
 
 namespace taurus_cm.Areas.Usuario.Controllers
 {
@@ -21,13 +22,13 @@ namespace taurus_cm.Areas.Usuario.Controllers
     [Area("Usuario")]
     public class ColaboradorController : BaseController
     {
+        private readonly credit_managerContext _context;
         private readonly SignInManager<IdentityUser> _signInManager;
         private readonly UserManager<IdentityUser> _userManager;
         private readonly IUserStore<IdentityUser> _userStore;
         private readonly IUserEmailStore<IdentityUser> _emailStore;
         private readonly ILogger<ColaboradorController> _logger;
         private readonly IEmailSender _emailSender;
-
         private readonly IUnitOfWork _unitOfWork;
 
         public ColaboradorController(UserManager<IdentityUser> userManager,
@@ -35,7 +36,8 @@ namespace taurus_cm.Areas.Usuario.Controllers
             SignInManager<IdentityUser> signInManager,
             ILogger<ColaboradorController> logger,
             IEmailSender emailSender,
-            IUnitOfWork unitOfWork, IHttpContextAccessor accessor, IConfiguration configuration) : base(accessor, configuration)
+            IUnitOfWork unitOfWork, IHttpContextAccessor accessor, IConfiguration configuration, credit_managerContext context) 
+            : base(accessor, configuration)
         {
             _userManager = userManager;
             _userStore = userStore;
@@ -43,8 +45,8 @@ namespace taurus_cm.Areas.Usuario.Controllers
             _signInManager = signInManager;
             _logger = logger;
             _emailSender = emailSender;
-
             _unitOfWork = unitOfWork;
+            _context = context;
         }
 
         public async Task<IActionResult> Index()
@@ -258,6 +260,36 @@ namespace taurus_cm.Areas.Usuario.Controllers
             }catch(Exception ex)
             {
                 return StatusCode((int)HttpStatusCode.InternalServerError, new { Success = false, ex.Message });
+            }
+        }
+
+        public async Task<IActionResult> AccionUsuario(int idAccion, int idUsuario)
+        {
+            try
+            {
+                var sqlParameters = new[]
+                {
+                    new Microsoft.Data.SqlClient.SqlParameter
+                    {
+                        ParameterName = "IdAccion",
+                        Value = idAccion,
+                        SqlDbType = System.Data.SqlDbType.Int
+                    },
+                    new Microsoft.Data.SqlClient.SqlParameter
+                    {
+                        ParameterName = "IdUsuario",
+                        Value = idUsuario,
+                        SqlDbType = System.Data.SqlDbType.Int
+                    }
+                };
+
+                var result = await _context.Database.ExecuteSqlRawAsync("EXEC Core.AccionUsuario @IdAccion, @IdUsuario", sqlParameters);
+                return Json(new { success = true });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al ejecutar la accion de usuario");
+                return Json(new { success = false });
             }
         }
     }

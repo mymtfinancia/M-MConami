@@ -38,7 +38,7 @@
                         <div class="card mb-4">
                             <div class="card-body">
                                 <div class="text-center">
-                                    <h4>Cliente: <b class="text-success">@(Model.Nombres + " " + @Model.Apellidos)</b></h4>
+                                    <h4><b class="text-success">@(Model.Nombres + " " + @Model.Apellidos)</b></h4>
                                 </div>
                                 <div class="mt-2" style="font-size:15px; min-height:460px;">
                                     <table class="table borderless">
@@ -101,14 +101,30 @@
                                         </tbody>
                                     </table>
                                     <hr />
+                                    <h4 class="text-info">Fotos de cédula</h4>
                                     <div id="photoswipe-section-cedula" class="row mt-2" itemscope itemtype="http://schema.org/ImageGallery">
                                         @{
                                             //Fotos de la cedula.
                                             foreach (var file in files.Where(a => a.SectionId == 1))
                                             {
                                                 <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-5">
-                                                    <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", Id = file.FileDataId})" itemprop="contentUrl" data-size="1920x1280">
-                                                        <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", Id = file.FileDataId})" itemprop="thumbnail" alt="@file.Description">
+                                                    <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", id = (file.FileDataId + "." + file.Extension) })"itemprop="contentUrl" data-size="1920x1280">
+                                                        <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = (file.FileDataId + "." + file.Extension), width = 260 })"itemprop="thumbnail" alt="@file.Description">
+                                                    </a>
+                                                </figure>
+                                            }
+                                        }
+                                    </div>
+                                    <hr />
+                                    <h4 class="text-info">Fotos del negocio</h4>
+                                    <div id="photoswipe-section-negocio" class="row mt-2" itemscope itemtype="http://schema.org/ImageGallery">
+                                        @{
+                                            //Fotos del negocio
+                                            foreach (var file in files.Where(a => a.SectionId == 5))
+                                            {
+                                                <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-5">
+                                                    <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", id = (file.FileDataId + "." + file.Extension) })" itemprop="contentUrl" data-size="1920x1280">
+                                                        <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = (file.FileDataId + "." + file.Extension), width = 260 })" itemprop="thumbnail" alt="@file.Description">
                                                     </a>
                                                 </figure>
                                             }
@@ -286,8 +302,8 @@
                         foreach (var file in files.Where(a => a.SectionId == 2))
                         {
                             <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-3">
-                                <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", Id = file.FileDataId})" itemprop="contentUrl" data-size="1920x1280">
-                                    <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", Id = file.FileDataId})" itemprop="thumbnail" alt="@file.Description">
+                                <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", id = (file.FileDataId + "." + file.Extension) })" itemprop="contentUrl" data-size="1920x1280">
+                                    <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = (file.FileDataId + "." + file.Extension), width = 260 })" itemprop="thumbnail" alt="@file.Description">
                                 </a>
                             </figure>
                         }
@@ -457,7 +473,7 @@
 
     <script>
 
-        initPhotoSwipeFromDOM('#photoswipe-section, #photoswipe-section-cedula');
+        initPhotoSwipeFromDOM('#photoswipe-section, #photoswipe-section-cedula, #photoswipe-section-negocio');
         let cambioOficialCredito = false;
         const localeDate = {
             "format": "DD/MM/YYYY",

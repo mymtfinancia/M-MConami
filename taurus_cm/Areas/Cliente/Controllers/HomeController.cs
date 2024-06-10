@@ -241,7 +241,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
         /// <param name="geoData">Objeto con datos de geolocalizacion</param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<IActionResult> CrearCliente(DatosGeneralesCliente cliente, SolicitudCredito credito, GeoData geoData)
+        public async Task<IActionResult> CrearCliente(DatosGeneralesCliente cliente, SolicitudCredito credito, string accion, GeoData geoData)
         {
             try
             {
@@ -291,7 +291,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
         /// <param name="accion"></param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<IActionResult> CrearSolicitud(DatosGeneralesCliente cliente, SolicitudCredito credito, string accion)
+        public async Task<IActionResult> CrearSolicitud(DatosGeneralesCliente cliente, SolicitudCredito credito, string accion, GeoData geoData)
         {
             try
             {

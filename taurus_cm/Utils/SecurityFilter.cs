@@ -87,8 +87,8 @@ namespace taurus_cm.Utils
                                 AND ps.Controlador = @Controlador
                                 AND ps.Accion = @Accion;
                                 --
-                                SELECT Nombre, Eslogan, Celular, SinRiesgo, SmsHabilitado, 
-                                       SmsNuevaSolicitud, SmsConfirmacionPago, CelSmsNuevaSol
+                                SELECT Nombre, Eslogan, Celular, SinRiesgo, SmsHabilitado, SmsNuevaSolicitud, SmsConfirmacionPago, 
+                                       CelSmsNuevaSol, TipoCalculoCuoa, ImprimirCopiaRecibo
                                 FROM Parametros.DatosInstitucion";
 
                         command.Parameters.AddWithValue("@GuidUserId", userId);
@@ -159,6 +159,9 @@ namespace taurus_cm.Utils
                                     model.PerfilEmpresa.SmsNuevaSolicitud = (bool)reader["SmsNuevaSolicitud"];
                                     model.PerfilEmpresa.SmsConfirmacionPago = (bool)reader["SmsConfirmacionPago"];
                                     model.PerfilEmpresa.CelSmsNuevaSol = reader["CelSmsNuevaSol"] + "";
+
+                                    model.PerfilEmpresa.TipoCalculoCuoa = reader["TipoCalculoCuoa"] + "";
+                                    model.PerfilEmpresa.ImprimirCopiaRecibo = (bool)reader["ImprimirCopiaRecibo"];
                                 }
                             }
                         }
