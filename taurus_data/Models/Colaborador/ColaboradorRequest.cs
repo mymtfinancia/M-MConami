@@ -34,6 +34,15 @@ namespace taurus_data.Models.Colaborador
         public int Estado { get; set; }
 
         public bool AccesoDomingoSi { get; set; }
+        
+        public bool GestionaCreditosSi { get; set; }
+        
+        public string NombreEnRecibo { get; set; } = string.Empty;
+        
+        public string Celular { get; set; } = string.Empty;
+
+
+
     }
 
     public record CrearColaboradorRequest : ColaboradorRequest
