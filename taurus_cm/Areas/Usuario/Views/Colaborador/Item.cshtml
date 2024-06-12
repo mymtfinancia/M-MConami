@@ -61,6 +61,23 @@
                                     </div>
                                 </div>
                             </div>
+
+                            <div class="row mt-1">
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Nombre en Recibo</label>
+                                        <input type="text" class="form-control mb-1" v-model="Colaborador.NombreEnRecibo" required>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Celular</label>
+                                        <input type="text" class="form-control celular" inputmode="numeric" v-model="Colaborador.Celular" required>
+                                       
+                                    </div>
+                                </div>
+                            </div>
+
                             <div class="form-group">
                                 <label class="form-label">Cedula</label>
                                 <input ref="fiCedula" type="text" class="form-control mb-1" v-model="Colaborador.Cedula" required>
@@ -381,8 +398,11 @@
                         ContraseñaGenerada: '',
                         AccesoDomingoSi: @(Model.AccesoDomingo.HasValue && Model.AccesoDomingo.Value ? "true" : "false"),
                         AccesoDomingoNo: @(Model.AccesoDomingo.HasValue && !Model.AccesoDomingo.Value ? "true" : "false"),
-                        GestionaCreditosSi: @(Model.GestionaCreditos.HasValue && Model.GestionaCreditos.Value ? "true" : "false"),
-                        GestionaCreditosNo: @(Model.GestionaCreditos.HasValue && !Model.GestionaCreditos.Value ? "true" : "false")
+                        GestionaCreditosSi: @(Model.GestionaCreditos ? "true" : "false"),
+                        GestionaCreditosNo: @(!Model.GestionaCreditos ? "true" : "false"),
+                        NombreEnRecibo: '@Html.Safe(Model.NombreEnRecibo)',
+                        Celular: '@Html.Safe(Model.Celular)'
+                        
                     },
                     Permisos: []
                 }

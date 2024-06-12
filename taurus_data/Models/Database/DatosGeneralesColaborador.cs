@@ -18,7 +18,7 @@ namespace taurus_data.Models.Database
         public bool? Estado { get; set; }
         public int IdEstado { get; set; }
         public bool? AccesoDomingo { get; set; }
-        public bool? GestionaCreditos { get; set; }
+        public bool GestionaCreditos { get; set; }
         public string NombreEnRecibo { get; set; }
         public string Celular { get; set; }
 

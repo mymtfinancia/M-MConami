@@ -18,13 +18,12 @@ namespace taurus_data.Models.Database
         public bool? Estado { get; set; }
         public int IdEstado { get; set; }
         public bool? AccesoDomingo { get; set; }
-        public bool? GestionaCreditos { get; set; }
-        public string NombreEnRecibo { get; set; }
-        public string Celular { get; set; }
         public string NombrePuesto { get; set; }
         public string NombreSucursal { get; set; }
         public int? ProfileImageId { get; set; }
         public string ProfileImageName { get; set; }
-       
+        public bool GestionaCreditos { get; set; }
+        public string NombreEnRecibo { get; set; }
+        public string Celular { get; set; }
     }
 }
