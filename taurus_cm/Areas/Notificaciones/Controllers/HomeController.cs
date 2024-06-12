@@ -34,14 +34,16 @@ namespace taurus_cm.Areas.Notificaciones.Controllers
             {
                 SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
 
-                if (securityModel.PerfilEmpresa.SmsHabilitado)
+                if (securityModel.PerfilEmpresa.SmsHabilitado && !string.IsNullOrEmpty(number))
                 {
+                    number = number.Replace("-", "");
                     string url = $"{_server}/services/send.php?key={_apikey}&number={number}&message={message}&devices=11|1&type=sms&prioritize=1";
                     var httpClient = new HttpClient();
                     HttpResponseMessage response = await httpClient.GetAsync(url);
                     response.EnsureSuccessStatusCode();
                     string responseBody = await response.Content.ReadAsStringAsync();
 
+                    _logger.LogInformation(responseBody);
                     return Json(new { success = true, message = responseBody });
                 }
 
