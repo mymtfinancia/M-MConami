@@ -96,8 +96,8 @@ namespace taurus_cm.Areas.Usuario.Controllers
                         IdEstado = 1,
                         AccesoDomingo = entry.AccesoDomingoSi ? true : false,
                         GestionaCreditos = entry.GestionaCreditosSi ? true : false,
-                        NombreEnRecibo =entry.NombreEnRecibo.ToLower(),
-                        Celular=entry.Celular.ToLower()
+                        NombreEnRecibo =entry.NombreEnRecibo,
+                        Celular=entry.Celular
 
                     },
                     entry.NuevaContraseña, _userManager, _userStore, _emailStore); ;
@@ -141,8 +141,8 @@ namespace taurus_cm.Areas.Usuario.Controllers
                     Estado = entry.Estado == 1,
                     AccesoDomingo = entry.AccesoDomingoSi == true ? true : false,
                     GestionaCreditos = entry.GestionaCreditosSi ? true : false,
-                    NombreEnRecibo =entry.NombreEnRecibo.ToLower(),
-                    Celular=entry.Celular.ToLower()
+                    NombreEnRecibo =entry.NombreEnRecibo,
+                    Celular=entry.Celular
                 }))
                 {
                     if (entry.Estado == 0)

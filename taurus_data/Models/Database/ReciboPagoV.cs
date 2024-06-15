@@ -11,6 +11,7 @@ namespace taurus_data.Models.Database
         public DateTime Fecha { get; set; }
         public int NumTransaccion { get; set; }
         public string Gestor { get; set; }
+        public string CelularGestor { get; set; }
         public string CodigoCredito { get; set; }
         public string Cliente { get; set; }
         public string Cedula { get; set; }

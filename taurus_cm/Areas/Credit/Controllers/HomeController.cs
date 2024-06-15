@@ -66,7 +66,6 @@ namespace taurus_cm.Areas.Credit.Controllers
         {
             SolicitudCreditoV credito = _context.SolicitudCreditoV.Where(a => a.IdSolicitudCredito == idSolicitud).FirstOrDefault();
             var colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
-            colaboradores = colaboradores.Where(a => a.IdPuesto == (int)EnumPuestos.OficialDeCredito).ToList();
 
             if (credito == null)
             {

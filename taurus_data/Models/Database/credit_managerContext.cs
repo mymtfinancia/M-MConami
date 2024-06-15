@@ -2378,6 +2378,10 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(50)
                     .IsUnicode(false);
 
+                entity.Property(e => e.CelularGestor)
+                    .HasMaxLength(10)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.Cliente)
                     .IsRequired()
                     .HasMaxLength(201)
