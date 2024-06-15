@@ -1098,11 +1098,19 @@ namespace taurus_data.Models.Database
                     .IsUnicode(false)
                     .IsFixedLength();
 
+                entity.Property(e => e.Celular)
+                    .HasMaxLength(10)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.Correo)
                     .HasMaxLength(255)
                     .IsUnicode(false);
 
                 entity.Property(e => e.Estado).HasDefaultValueSql("((1))");
+
+                entity.Property(e => e.NombreEnRecibo)
+                    .HasMaxLength(200)
+                    .IsUnicode(false);
 
                 entity.Property(e => e.Nombres)
                     .HasMaxLength(255)
@@ -1138,8 +1146,16 @@ namespace taurus_data.Models.Database
                     .IsUnicode(false)
                     .IsFixedLength();
 
+                entity.Property(e => e.Celular)
+                    .HasMaxLength(10)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.Correo)
                     .HasMaxLength(255)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.NombreEnRecibo)
+                    .HasMaxLength(200)
                     .IsUnicode(false);
 
                 entity.Property(e => e.NombrePuesto)
@@ -2360,6 +2376,10 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.Cedula)
                     .IsRequired()
                     .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.CelularGestor)
+                    .HasMaxLength(10)
                     .IsUnicode(false);
 
                 entity.Property(e => e.Cliente)

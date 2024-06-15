@@ -22,5 +22,8 @@ namespace taurus_data.Models.Database
         public string NombreSucursal { get; set; }
         public int? ProfileImageId { get; set; }
         public string ProfileImageName { get; set; }
+        public bool GestionaCreditos { get; set; }
+        public string NombreEnRecibo { get; set; }
+        public string Celular { get; set; }
     }
 }
