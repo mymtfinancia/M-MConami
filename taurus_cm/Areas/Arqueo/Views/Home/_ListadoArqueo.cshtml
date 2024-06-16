@@ -9,7 +9,7 @@
         <tr>
             <td><a href="@Url.Action("VerArqueo", new { id = item.Id})">@item.NombrePromotor</a></td>
             <td>@item.ArqueadoPor</td>
-            <td>@item.CreadoEn.ToString("dd/MM/yyyy")</td>
+            <td>@item.CreadoEn.ToString("dd/MM/yyyy")</td>  
             <td>
                 @{
                     if (item.IdEstado == 1)
