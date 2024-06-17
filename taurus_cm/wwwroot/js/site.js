@@ -34,7 +34,6 @@ function formatNumer(number) {
 function sendTextMessage(number, message, callback) {
 
     const url = `${basePath}Notificaciones/Home/SendMessage`;
-
     var settings = {
         "async": true,
         "crossDomain": true,
@@ -48,4 +47,44 @@ function sendTextMessage(number, message, callback) {
     }
 
     $.ajax(settings).done(callback);
+}
+
+function obtenerGeolocalizacion() {
+    return new Promise((resolve, reject) => {
+        if ("geolocation" in navigator) {
+            navigator.geolocation.getCurrentPosition((position) => {
+                resolve(position.coords);
+            }, (error) => {
+                reject(error);
+            }
+            );
+        } else {
+            reject(new Error("La geolocalización no está disponible en este navegador."));
+        }
+    });
+}
+
+function saveCurrentGeoData() {
+    obtenerGeolocalizacion()
+        .then((coords) => {
+
+            const url = `${basePath}Core/GeoData/SaveGeoData`;
+            var settings = {
+                "async": true,
+                "crossDomain": false,
+                "url": url,
+                "method": "POST",
+                "headers": {},
+                "data": {
+                    "latitude": coords.latitude,
+                    "longitude": coords.longitude,
+                    "resource": location.href
+                }
+            }
+
+            $.ajax(settings).done(function () { });
+        })
+        .catch((error) => {
+            console.error("ERROR GEOLOCALIZACIÓN: " + error.message);
+        });
 }

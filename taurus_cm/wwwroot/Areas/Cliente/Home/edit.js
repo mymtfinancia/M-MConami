@@ -11,7 +11,6 @@ const processInfo = {
     GuidClienteId: '',
 };
 
-let geoLocation = null;
 let previewTemplate =
     '<div class="dz-preview dz-file-preview">' +
     '  <div class="dz-details">' +
@@ -743,23 +742,7 @@ function globalRefreshImageSection() {
     refreshImageSection(processInfo.GuidCreditoId, processInfo.GuidClienteId);
 }
 
-//Manejo de geolocalizacion
-function obtenerGeolocalizacion() {
-    return new Promise((resolve, reject) => {
-        if ("geolocation" in navigator) {
-            navigator.geolocation.getCurrentPosition((position) => {
-                resolve(position.coords);
-            }, (error) => {
-                reject(error);
-            }
-            );
-        } else {
-            reject(new Error("La geolocalización no está disponible en este navegador."));
-        }
-    });
-}
-
-// Uso de la promesa para obtener la geolocalización
+//Geolocalización de llenado de solicitud.
 obtenerGeolocalizacion()
     .then((coords) => {
         geoLocation = coords;
