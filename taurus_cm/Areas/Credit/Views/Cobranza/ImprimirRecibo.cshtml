@@ -2,6 +2,7 @@
 
 @{
     SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
+    string cecular = string.IsNullOrEmpty(Model.CelularGestor) ? securityModel.PerfilEmpresa.Celular : Model.CelularGestor;
     Layout = "_CleanLayout";
 }
 
@@ -43,7 +44,7 @@
     <div class="header">
         <div>
             <span class="text-info">@securityModel.PerfilEmpresa.NombreEmpresa</span><br />
-            <span class="text-success"><i class="fab fa-whatsapp"></i>&nbsp;@securityModel.PerfilEmpresa.Celular</span>
+            <span class="text-success"><i class="fab fa-whatsapp"></i>&nbsp;@cecular</span>
         </div>
     </div>
     <div class="content">

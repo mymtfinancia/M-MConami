@@ -204,7 +204,9 @@ namespace taurus_cm.Areas.Arqueo.Controllers
         public async Task<IActionResult> ArqueoFiltro(DateTime fecInicio, DateTime fecFinal, int idOficialCredito)
         {
             List<ArqueosV> arqueos = new List<ArqueosV>();
-            arqueos = _context.ArqueosV.Where(x => x.CreadoEn.Date >= fecInicio.Date && x.CreadoEn.Date <= fecFinal.Date).OrderByDescending(a => a.CreadoEn).ThenByDescending(a => a.Id).ToList();
+            arqueos = await _context.ArqueosV.Where(x => x.CreadoEn.Date >= fecInicio.Date && x.CreadoEn.Date <= fecFinal.Date)
+                .OrderByDescending(a => a.CreadoEn)
+                .ThenByDescending(a => a.Id).ToListAsync();
 
             if (idOficialCredito > 0)
                 arqueos = arqueos.Where(a => a.IdPromotor == idOficialCredito).ToList();

@@ -86,6 +86,9 @@ namespace taurus_data.Repositories.Colaborador
                     item.Sucursal = entry.Sucursal;
                     item.Estado = entry.Estado;
                     item.AccesoDomingo = entry.AccesoDomingo;
+                    item.GestionaCreditos = entry.GestionaCreditos;
+                    item.NombreEnRecibo= entry.NombreEnRecibo;
+                    item.Celular = entry.Celular;
                     await _dbContext.SaveChangesAsync();
                 }
 

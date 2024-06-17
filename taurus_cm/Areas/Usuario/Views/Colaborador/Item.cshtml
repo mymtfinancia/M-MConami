@@ -61,6 +61,23 @@
                                     </div>
                                 </div>
                             </div>
+
+                            <div class="row mt-1">
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Nombre en Recibo</label>
+                                        <input type="text" class="form-control mb-1" v-model="Colaborador.NombreEnRecibo" required>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Celular</label>
+                                        <input type="text" class="form-control celular" inputmode="numeric" v-model="Colaborador.Celular" required>
+                                       
+                                    </div>
+                                </div>
+                            </div>
+
                             <div class="form-group">
                                 <label class="form-label">Cedula</label>
                                 <input ref="fiCedula" type="text" class="form-control mb-1" v-model="Colaborador.Cedula" required>
@@ -119,6 +136,23 @@
                                             <option value="0">Inactivo</option>
                                         </select>
                                     </div>
+
+                                   <div class="form-group">
+                                        <label class="form-label">Puede Colocar Creditos?</label><br />
+                                        <label class="form-check form-check-inline">
+                                            <input class="form-check-input" id="creditos-si" type="checkbox" name="gestionacreditos" v-model="Colaborador.GestionaCreditosSi" v-on:change="uncheckGestionaCreditosSi()">
+                                            <span class="form-check-label">
+                                                Si
+                                            </span>
+                                        </label>
+                                        <label class="form-check form-check-inline">
+                                            <input class="form-check-input" id="creditos-no" type="checkbox" name="gestionacreditos" v-model="Colaborador.GestionaCreditosNo" v-on:change="uncheckGestionaCreditosNo()">
+                                            <span class="form-check-label">
+                                                No
+                                            </span>
+                                        </label>
+                                    </div>
+
                                     <div class="form-group">
                                         <label class="form-label">Acceso en domingo</label><br />
                                         <label class="form-check form-check-inline">
@@ -364,6 +398,11 @@
                         ContraseñaGenerada: '',
                         AccesoDomingoSi: @(Model.AccesoDomingo.HasValue && Model.AccesoDomingo.Value ? "true" : "false"),
                         AccesoDomingoNo: @(Model.AccesoDomingo.HasValue && !Model.AccesoDomingo.Value ? "true" : "false"),
+                        GestionaCreditosSi: @(Model.GestionaCreditos ? "true" : "false"),
+                        GestionaCreditosNo: @(!Model.GestionaCreditos ? "true" : "false"),
+                        NombreEnRecibo: '@Html.Safe(Model.NombreEnRecibo)',
+                        Celular: '@Html.Safe(Model.Celular)'
+                        
                     },
                     Permisos: []
                 }
@@ -375,6 +414,14 @@
                 uncheckDomingoNo() {
                     this.Colaborador.AccesoDomingoSi = false;
                 },
+
+                uncheckGestionaCreditosSi() {
+                    this.Colaborador.GestionaCreditosNo = false;
+                },
+                uncheckGestionaCreditosNo() {
+                    this.Colaborador.GestionaCreditosSi = false;
+                },
+
                 GenerarContraseña() {
                     const lower = Math.random().toString(36).slice(2);
                     const upper = Math.random().toString(36).toUpperCase().slice(2);
