@@ -1628,6 +1628,10 @@ namespace taurus_data.Models.Database
                     .IsRequired()
                     .HasMaxLength(50)
                     .IsUnicode(false);
+
+                entity.Property(e => e.Recurso)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
             });
 
             modelBuilder.Entity<GrupoProcesoSistema>(entity =>

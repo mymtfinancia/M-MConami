@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using taurus_cm.Utils;
 using taurus_data.Interfaces;
+using taurus_data.Models.Database;
 
 namespace taurus_cm.Areas.Core.Controllers
 {
@@ -9,11 +10,13 @@ namespace taurus_cm.Areas.Core.Controllers
     public class GeoDataController : BaseController
     {
         private readonly IUnitOfWork _unitOfWork;
+        private readonly ILogger _logger;
 
-        public GeoDataController(IUnitOfWork unitOfWork,
-            IHttpContextAccessor accessor, IConfiguration configuration) : base(accessor, configuration)
+        public GeoDataController(IUnitOfWork unitOfWork, IHttpContextAccessor accessor, 
+            IConfiguration configuration, ILogger<GeoDataController> logger) : base(accessor, configuration)
         {
             _unitOfWork = unitOfWork;
+            _logger = logger;
         }
 
         public IActionResult Index()
@@ -36,6 +39,33 @@ namespace taurus_cm.Areas.Core.Controllers
             }
 
             return RedirectToAction("SinUbicacion");
+        }
+
+        public async Task<IActionResult> SaveGeoData(string latitude, string longitude, string resource)
+        {
+            try
+            {
+                GeoData geoData = new()
+                {
+                    Latitud = latitude,
+                    Longitud = longitude,
+                    Recurso = resource,
+                    IdProcesoSistema = 0,
+                    IdReferencia = 0,
+                    IdReferenciaEstado = 0
+                };
+
+                await _unitOfWork.GeoData.Create(geoData);
+                await _unitOfWork.SaveChangesAsync();
+                _unitOfWork.Dispose();
+
+                return Json(new { success = true, message = "OK" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al guardar la geolocalizacion");
+                return Json(new { success = false, message = ex.Message });
+            }            
         }
     }
 }

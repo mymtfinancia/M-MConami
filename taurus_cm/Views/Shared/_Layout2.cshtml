@@ -250,7 +250,7 @@
         const perfilEmpresa = @Html.Raw(Json.Serialize(@globalSecurityModel.PerfilEmpresa));
         let basePath = "@this.Context.Request.PathBase";
         basePath = (basePath == "" ? "/" : (basePath + "/"));
-        setInterval(saveCurrentGeoData, 1 * 10 * 1000);
+        setInterval(saveCurrentGeoData, 1 * 60 * 1000);
         
     </script>
 
