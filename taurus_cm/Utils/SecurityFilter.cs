@@ -88,7 +88,7 @@ namespace taurus_cm.Utils
                                 AND ps.Accion = @Accion;
                                 --
                                 SELECT Nombre, Eslogan, Celular, SinRiesgo, SmsHabilitado, SmsNuevaSolicitud, SmsConfirmacionPago, 
-                                       CelSmsNuevaSol, TipoCalculoCuoa, ImprimirCopiaRecibo
+                                       CelSmsNuevaSol, TipoCalculoCuoa, ImprimirCopiaRecibo, Geolocalizacion, FrecuenciaDeRastreo
                                 FROM Parametros.DatosInstitucion";
 
                         command.Parameters.AddWithValue("@GuidUserId", userId);
@@ -162,6 +162,8 @@ namespace taurus_cm.Utils
 
                                     model.PerfilEmpresa.TipoCalculoCuoa = reader["TipoCalculoCuoa"] + "";
                                     model.PerfilEmpresa.ImprimirCopiaRecibo = (bool)reader["ImprimirCopiaRecibo"];
+                                    model.PerfilEmpresa.Geolocalizacion = (bool)reader["Geolocalizacion"];
+                                    model.PerfilEmpresa.FrecuenciaDeRastreo = (int)reader["FrecuenciaDeRastreo"];
                                 }
                             }
                         }

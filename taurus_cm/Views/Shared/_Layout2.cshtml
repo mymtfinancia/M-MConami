@@ -13,12 +13,12 @@
 <head>
 
     <title>@ViewData["Title"] - @globalSecurityModel.PerfilEmpresa.NombreEmpresa</title>
-    
+
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="IE=edge,chrome=1">
     <meta name="description" content="">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
-    
+
     <link rel="manifest" crossorigin="use-credentials" href="~/manifest.json?v=1.0" />
 
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
@@ -116,13 +116,13 @@
                                 grupoClass = "open active";
                             }
 
-                                        <li class="sidenav-item @grupoClass">
-                                            <a href="javascript:void(0)" class="sidenav-link sidenav-toggle">
-                                                <i class="sidenav-icon @grupo.IconoGrupo"></i>
-                                                <div>@grupo.NombreGrupo</div>
-                                            </a>
-                                            <ul class="sidenav-menu" style="@(grupo.IdGrupo == 8 ? "overflow-y:scroll; max-height:210px;" : "")">
-                                                @{
+                            <li class="sidenav-item @grupoClass">
+                                <a href="javascript:void(0)" class="sidenav-link sidenav-toggle">
+                                    <i class="sidenav-icon @grupo.IconoGrupo"></i>
+                                    <div>@grupo.NombreGrupo</div>
+                                </a>
+                                <ul class="sidenav-menu" style="@(grupo.IdGrupo == 8 ? "overflow-y:scroll; max-height:210px;" : "")">
+                                    @{
                                         foreach (var proce in globalSecurityModel.ListaMenu.Where(a => a.IdGrupo == grupo.IdGrupo).ToList())
                                         {
                                             string menuClass = string.Empty;
@@ -131,15 +131,15 @@
                                                 menuClass = "active";
                                             }
 
-                                                                    <li class="sidenav-item">
-                                                                        <a href="~/@proce.Area/@proce.Controlador/@proce.Accion?Id=0" class="sidenav-link @menuClass">
-                                                                            <div>@proce.NombreProceso</div>
-                                                                        </a>
-                                                                    </li>
+                                            <li class="sidenav-item">
+                                                <a href="~/@proce.Area/@proce.Controlador/@proce.Accion?Id=0" class="sidenav-link @menuClass">
+                                                    <div>@proce.NombreProceso</div>
+                                                </a>
+                                            </li>
                                         }
-                                                }
-                                            </ul>
-                                        </li>
+                                    }
+                                </ul>
+                            </li>
                         }
                     }
                 </ul>
@@ -217,6 +217,21 @@
         <div class="layout-overlay layout-sidenav-toggle"></div>
     </div>
     <!-- / Layout wrapper -->
+    
+    <div class="modal modal-top fade modal-geo-data-1">
+        <div class="modal-dialog">
+            <form class="modal-content" data-id="0">
+                <div class="modal-body">
+                    <div class="form-row">
+                        <div class="form-group col">
+                            <h2><b>ALERTA:</b> Su organización requiere que el GPS del teléfono este encendido para poder operar!</h2>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    
     <!-- Core scripts -->
     <script src="~/assets/vendor/libs/popper/popper.js"></script>
     <script src="~/assets/vendor/js/bootstrap.js"></script>
@@ -250,8 +265,15 @@
         const perfilEmpresa = @Html.Raw(Json.Serialize(@globalSecurityModel.PerfilEmpresa));
         let basePath = "@this.Context.Request.PathBase";
         basePath = (basePath == "" ? "/" : (basePath + "/"));
-        setInterval(saveCurrentGeoData, 1 * 60 * 1000);
-        
+
+        if (perfilEmpresa.geolocalizacion && perfilEmpresa.frecuenciaDeRastreo >= 1) {
+            obtenerGeolocalizacion()
+                .then((coords) => { setInterval(saveCurrentGeoData, perfilEmpresa.frecuenciaDeRastreo * 60 * 1000); })
+                .catch((error) => {
+                    $('.modal-geo-data-1').modal("show");
+                    //console.error("ERROR GEOLOCALIZACIÓN: " + error.message);
+                });
+        }
     </script>
 
     @await RenderSectionAsync("Scripts", required: false)
