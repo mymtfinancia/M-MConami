@@ -268,10 +268,12 @@
 
         if (perfilEmpresa.geolocalizacion && perfilEmpresa.frecuenciaDeRastreo >= 1) {
             obtenerGeolocalizacion()
-                .then((coords) => { setInterval(saveCurrentGeoData, perfilEmpresa.frecuenciaDeRastreo * 60 * 1000); })
+                .then((coords) => {
+                    saveCurrentGeoData();
+                    setInterval(saveCurrentGeoData, perfilEmpresa.frecuenciaDeRastreo * 60 * 1000);
+                })
                 .catch((error) => {
                     $('.modal-geo-data-1').modal("show");
-                    //console.error("ERROR GEOLOCALIZACIÓN: " + error.message);
                 });
         }
     </script>
