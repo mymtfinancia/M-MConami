@@ -1,4 +1,4 @@
-﻿@model DatosInstitucion 
+﻿@model DatosInstitucion
 
 @{
     ViewData["Title"] = "Perfil de empresa";
@@ -105,8 +105,8 @@
                         <label class="form-label">Tipo de cuota</label>
                         <select class="form-control" id="tipocuota">
                             <option value="0">--</option>
-                            <option value="ABIERTA" @(Model.TipoCalculoCuoa == "ABIERTA" ? "selected" : "")>ABIERTA</option>
-                            <option value="CERRADA" @(Model.TipoCalculoCuoa == "CERRADA" ? "selected" : "")>CERRADA</option>
+                            <option value="1" @(Model.TipoCalculoCuoa == "1" ? "selected" : "")>ABIERTA</option>
+                            <option value="0" @(Model.TipoCalculoCuoa == "0" ? "selected" : "")>CERRADA</option>
                         </select>
                     </div>
                     <div class="form-group col-md-3">
@@ -220,7 +220,7 @@
                 return;
             }
 
-            $(this).addClass('disabled');       
+            $(this).addClass('disabled');
             const xhr = $.ajax({
                 url: '@Url.Action("SaveChanges")',
                 type: "POST",
@@ -238,7 +238,7 @@
                     "celnuevasol": celnuevasol,
                     "tipocalcuota": tipocalcuota,
                     "frecrastreo": frecrastreo,
-                    "geolocal": geolocal
+                    "geolocal": geolocal,
                 }
             });
             xhr.done(function (response) {
