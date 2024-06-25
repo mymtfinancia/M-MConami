@@ -32,7 +32,7 @@ namespace taurus_cm.Areas.Core.Controllers
             return View(institucion);
         }
 
-        public async Task<IActionResult> SaveChanges(string nombreEmpresa, string slogan, string celular, bool sinRiesgo, string tipoEntidad, string numCorrelativo, string numEntidad)
+        public async Task<IActionResult> SaveChanges(string nombreEmpresa, string slogan, string celular, bool sinRiesgo, string tipoEntidad, string numCorrelativo, string numEntidad, bool smsHabilitado, bool smsnuevasol, bool smsconfirpago, string celnuevasol, string tipocalcuota, int frecrastreo, bool geolocal)
         {
             try
             {
@@ -48,6 +48,13 @@ namespace taurus_cm.Areas.Core.Controllers
                 model.TipoEntidad = tipoEntidad;
                 model.NumeroEntidad = numEntidad;
                 model.NumeroCorrelativo = numCorrelativo;
+                model.SmsHabilitado = smsHabilitado;
+                model.SmsNuevaSolicitud = smsnuevasol;
+                model.SmsConfirmacionPago = smsconfirpago;
+                model.CelSmsNuevaSol = celnuevasol ??= "";
+                model.TipoCalculoCuoa = tipocalcuota;
+                model.FrecuenciaDeRastreo = frecrastreo;
+                model.Geolocalizacion = geolocal;
                 await _context.SaveChangesAsync();
                 await _context.DisposeAsync();
                 return Json(new { Success = true, Message = "OK" });

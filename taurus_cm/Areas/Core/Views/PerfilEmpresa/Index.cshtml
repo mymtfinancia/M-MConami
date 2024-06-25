@@ -67,32 +67,33 @@
                     </div>
                     <div class="form-group col-md-3">
                         <label class="form-label">Mensajes SMS habilitados ?</label>
-                        <select class="form-control">
+                        <select class="form-control" id="smshabilitados">
                             <option value="0">--</option>
-                            <option value="1">Si</option>
-                            <option value="0">No</option>
+                            <option value="true" @(Model.SmsHabilitado == true ? "selected" : "")>Si</option>
+                            <option value="false" @(Model.SmsHabilitado == false ? "selected" : "")>No</option>
                         </select>
                     </div>
                     <div class="form-group col-md-3">
                         <label class="form-label">Notificar creación de sol. de créd. ?</label>
-                        <select class="form-control">
+                        <select class="form-control " id="solvdecredito">
                             <option value="0">--</option>
-                            <option value="1">Si</option>
-                            <option value="0">No</option>
+                            <option value="true" @(Model.SmsNuevaSolicitud == true ? "selected" : "")>Si</option>
+                            <option value="false" @(Model.SmsNuevaSolicitud == false ? "selected" : "")>No</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label class="form-label">Notificar al recepcionar nuevo abono ?</label>
+                        <select class="form-control" id="confirmarnuevoabono">
+                            <option value="0">--</option>
+                            <option value="true" @(Model.SmsConfirmacionPago == true ? "selected" : "")>Si</option>
+                            <option value="false" @(Model.SmsConfirmacionPago == false ? "selected" : "")>No</option>
                         </select>
                     </div>
                     <div class="form-group col-md-3">
                         <label class="form-label">Celular para notificar creación</label>
-                        <input class="form-control" type="text" inputmode="numeric" maxlength="8" value="" />
+                        <input class="form-control Celparanotificar" type="text" inputmode="numeric" maxlength="8" value="@Model.CelSmsNuevaSol" />
                     </div>
-                    <div class="form-group col-md-3">
-                        <label class="form-label">Notificar al recepcionar nuevo abono ?</label>
-                        <select class="form-control">
-                            <option value="0">--</option>
-                            <option value="1">Si</option>
-                            <option value="0">No</option>
-                        </select>
-                    </div>
+
                 </div>
                 <div class="form-row">
                     <div class="col-md-12">
@@ -102,26 +103,29 @@
                     </div>
                     <div class="form-group col-md-3">
                         <label class="form-label">Tipo de cuota</label>
-                        <select class="form-control">
+                        <select class="form-control" id="tipocuota">
                             <option value="0">--</option>
-                            <option value="ABIERTA">Abierta</option>
-                            <option value="CERRADA">Cerrada</option>
-                        </select>
-                    </div>
-                    <div class="form-group col-md-3">
-                        <label class="form-label">Habilitar geolocalizacion ?</label>
-                        <select class="form-control">
-                            <option value="0">--</option>
-                            <option value="1">Si</option>
-                            <option value="0">No</option>
+                            <option value="1" @(Model.TipoCalculoCuoa == "1" ? "selected" : "")>ABIERTA</option>
+                            <option value="0" @(Model.TipoCalculoCuoa == "0" ? "selected" : "")>CERRADA</option>
                         </select>
                     </div>
                     <div class="form-group col-md-3">
                         <label class="form-label">Frecuencia de rastreo (En minutos)</label>
-                        <input class="form-control" inputmode="numeric" type="text" maxlength="2" value="" />
+                        <input class="form-control" id="frecuenciarastreo" inputmode="numeric" type="text" maxlength="2" value="@Model.FrecuenciaDeRastreo" />
                     </div>
+
+                    <div class="form-group col-md-3">
+                        <label class="form-label">Habilitar geolocalizacion ?</label>
+                        <select class="form-control" id="geolocal">
+                            <option value="0">--</option>
+                            <option value="true" @(Model.Geolocalizacion == true ? "selected" : "")>Si</option>
+                            <option value="false" @(Model.Geolocalizacion == false ? "selected" : "")>No</option>
+                        </select>
+                    </div>
+
                 </div>
                 <hr />
+
                 <div class="form-row">
                     <div class="form-group col-md-3">
                         <a class="btn btn-success btn-guardar" href="javascript:void(0);"><i class="fa fa-save"></i> Guardar cambios</a>
@@ -204,6 +208,13 @@
             const tipoEntidad = $("#tipo-entidad").val();
             const numCorrelativo = $("#numero-correlativo").val();
             const numEntidad = $("#numero-entidad").val();
+            const smsHabilitado = $("#smshabilitados").val();
+            const smsnuevasol = $("#solvdecredito").val();
+            const smsconfirpago = $("#confirmarnuevoabono").val();
+            const celnuevasol = $('.Celparanotificar').val();
+            const tipocalcuota = $("#tipocuota").val();
+            const frecrastreo = $("#frecuenciarastreo").val();
+            const geolocal = $("#geolocal").val()
             if (nombreEmpresa == '' || slogan == '') {
                 toastr.warning("Todos los campos son requeridos");
                 return;
@@ -220,7 +231,14 @@
                     "sinRiesgo": sinRiesgo,
                     "tipoEntidad": tipoEntidad,
                     "numCorrelativo": numCorrelativo,
-                    "numEntidad": numEntidad
+                    "numEntidad": numEntidad,
+                    "smsHabilitado": smsHabilitado,
+                    "smsnuevasol": smsnuevasol,
+                    "smsconfirpago": smsconfirpago,
+                    "celnuevasol": celnuevasol,
+                    "tipocalcuota": tipocalcuota,
+                    "frecrastreo": frecrastreo,
+                    "geolocal": geolocal,
                 }
             });
             xhr.done(function (response) {
