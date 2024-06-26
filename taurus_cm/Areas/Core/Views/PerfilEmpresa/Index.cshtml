@@ -105,8 +105,8 @@
                         <label class="form-label">Tipo de cuota</label>
                         <select class="form-control" id="tipocuota">
                             <option value="0">--</option>
-                            <option value="1" @(Model.TipoCalculoCuoa == "1" ? "selected" : "")>ABIERTA</option>
-                            <option value="0" @(Model.TipoCalculoCuoa == "0" ? "selected" : "")>CERRADA</option>
+                            <option value="ABIERTA" @(Model.TipoCalculoCuoa == "1" ? "selected" : "")>ABIERTA</option>
+                            <option value="CERRADA" @(Model.TipoCalculoCuoa == "0" ? "selected" : "")>CERRADA</option>
                         </select>
                     </div>
                     <div class="form-group col-md-3">
