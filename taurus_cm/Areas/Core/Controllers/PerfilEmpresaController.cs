@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using taurus_cm.Utils;
 using taurus_cm.Utils.Injections;
 using taurus_data.Models.Database;
+using taurus_data.Models.PerfilEmpresa;
 
 namespace taurus_cm.Areas.Core.Controllers
 {
@@ -32,29 +33,29 @@ namespace taurus_cm.Areas.Core.Controllers
             return View(institucion);
         }
 
-        public async Task<IActionResult> SaveChanges(string nombreEmpresa, string slogan, string celular, bool sinRiesgo, string tipoEntidad, string numCorrelativo, string numEntidad, bool smsHabilitado, bool smsnuevasol, bool smsconfirpago, string celnuevasol, string tipocalcuota, int frecrastreo, bool geolocal)
+        public async Task<IActionResult> SaveChanges(PerfilDatosEmpresa data)
         {
             try
             {
                 DatosInstitucion model = await _context.DatosInstitucion.FirstOrDefaultAsync();
-                if (model == null)
+                if (model == null) 
                     return NotFound();
 
-                model.Eslogan = slogan;
-                model.Nombre = nombreEmpresa;
-                model.Acronimo = nombreEmpresa;
-                model.Celular = celular;
-                model.SinRiesgo = sinRiesgo;
-                model.TipoEntidad = tipoEntidad;
-                model.NumeroEntidad = numEntidad;
-                model.NumeroCorrelativo = numCorrelativo;
-                model.SmsHabilitado = smsHabilitado;
-                model.SmsNuevaSolicitud = smsnuevasol;
-                model.SmsConfirmacionPago = smsconfirpago;
-                model.CelSmsNuevaSol = celnuevasol ??= "";
-                model.TipoCalculoCuoa = tipocalcuota;
-                model.FrecuenciaDeRastreo = frecrastreo;
-                model.Geolocalizacion = geolocal;
+                model.Eslogan = data.slogan;
+                model.Nombre = data.nombreEmpresa;
+                model.Acronimo = data.nombreEmpresa;
+                model.Celular = data.celular;
+                model.SinRiesgo = data.sinRiesgo;
+                model.TipoEntidad = data.tipoEntidad;
+                model.NumeroEntidad = data.numEntidad;
+                model.NumeroCorrelativo = data.numCorrelativo;
+                model.SmsHabilitado = data.smsHabilitado;
+                model.SmsNuevaSolicitud = data.smsnuevasol;
+                model.SmsConfirmacionPago = data.smsconfirpago;
+                model.CelSmsNuevaSol = data.celnuevasol ??= "";
+                model.TipoCalculoCuoa = data.tipocalcuota;
+                model.FrecuenciaDeRastreo = data.frecrastreo;
+                model.Geolocalizacion = data.geolocal;
                 await _context.SaveChangesAsync();
                 await _context.DisposeAsync();
                 return Json(new { Success = true, Message = "OK" });
