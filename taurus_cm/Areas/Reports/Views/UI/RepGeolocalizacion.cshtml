@@ -1,0 +1,76 @@
+@model List<DatosGeneralesColaboradorV>
+@{
+    ViewData["Title"] = "Historial de pagos";
+}
+
+<div class="container-fluid flex-grow-1 container-p-y">
+
+    <div class="form-section-container">
+
+        <div class="card">
+            <div class="row card-header text-info">
+                <div class="col-md-4">
+                    <label class="form-label">Fecha</label>
+                    <input type="text" class="form-control" id="fecha-reporte" value="@DateTime.Now.ToString("dd/MM/yyyy")">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Oficial de crédito</label>
+                    <select class="form-control" id="promotor-credito">
+                        <option value="">** Seleccione al oficial de crédito **</option>
+                        @{
+                            foreach (var item in Model)
+                            {
+                                <option data-sucursal="@item.NombreSucursal" value="@item.Id">@(item.Nombres + " " + item.Apellidos)</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4 text-center">
+                    <br />
+                    <a href="javascript:void(0);" class="btn btn-success btn-buscar"><i class="fa fa-search"></i> Buscar</a>
+                </div>
+            </div>
+            <div class="card-body">
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles
+{
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
+}
+
+@section Scripts
+{
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+    <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
+    <script>
+        $(document).ready(function () {
+            initDate();
+        });
+        function initDate() {
+            $("#fecha-reporte").datepicker({
+                format: 'dd/mm/yyyy',
+                autoclose: true
+            });
+        }
+        $(".btn-buscar").on("click", function () {
+            const fechaReporte = $("#fecha-reporte").val();
+            const oficialCredito = $("#promotor-credito").val();
+            $.ajax({
+                url: "@Url.Action("ObtenerGeolocalizaciones")",
+                type: "POST",
+                data: {
+                    "fechaReporte": fechaReporte,
+                    "oficialCredito": oficialCredito
+                }
+            }).done(response => {
+                console.log(response);
+            }).fail(Error => {
+                console.error("Ha ocurrido un error obteniendo la gelocalizacion", Error);
+            });
+        });
+    </script>
+}
