@@ -351,7 +351,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             return View(colaboradores);
         }
 
-        public async Task<IActionResult> ObtenerGeolocalizaciones(int oficialCredito, string fechaReporte)
+        public async Task<IActionResult> ObtenerGeolocalizaciones(int? oficialCredito, string fechaReporte)
         {
             IQueryable<GeoDataV> localizacion = _context.GeoDataV;
             DateTime fechaReporteDate;
@@ -364,26 +364,25 @@ namespace taurus_cm.Areas.Reports.Controllers
                 return BadRequest("Formato de fecha no válido: " + ex.Message);
             }
 
-            if (oficialCredito > 0)
+            if (oficialCredito.HasValue && oficialCredito.Value > 0)
             {
                 localizacion = localizacion.Where(g => g.CreadoEn.Date == fechaReporteDate.Date
-                                                    && g.IdColaborador == oficialCredito);
+                                                    && g.IdColaborador == oficialCredito.Value);
             }
             else if (fechaReporteDate != DateTime.MinValue.Date)
             {
-                localizacion = localizacion.Where(g => g.CreadoEn.Date == fechaReporteDate.Date);
+                localizacion = localizacion.Where(g => g.CreadoEn.Date == fechaReporteDate.Date)
+                                           .GroupBy(g => g.Promotor)
+                                           .Select(group => group.OrderByDescending(g => g.CreadoEn).FirstOrDefault());
             }
             else
             {
                 localizacion = localizacion.GroupBy(g => g.Promotor)
                                            .Select(group => group.OrderByDescending(g => g.CreadoEn).FirstOrDefault());
             }
+
             List<GeoDataV> resultList = await localizacion.ToListAsync();
             return Ok(resultList);
         }
-
-
-
-
     }
 }

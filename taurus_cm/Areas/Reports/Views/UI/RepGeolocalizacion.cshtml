@@ -4,9 +4,7 @@
 }
 
 <div class="container-fluid flex-grow-1 container-p-y">
-
     <div class="form-section-container">
-
         <div class="card">
             <div class="row card-header text-info">
                 <div class="col-md-4">
@@ -31,6 +29,7 @@
                 </div>
             </div>
             <div class="card-body">
+                <div id="map" style="height: 500px; width: 100%;"></div>
             </div>
         </div>
     </div>
@@ -40,37 +39,130 @@
 {
     <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
+    <style>
+        #map {
+            height: 500px;
+            width: 100%;
+        }
+    </style>
 }
 
 @section Scripts
 {
     <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
     <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
+    <script src='https://maps.googleapis.com/maps/api/js?key=AIzaSyCd3uH_zh77ZgUIJVN0L1ONJJ1yX9wP6EU&callback=initMap' async defer></script>
     <script>
+        var map;
+        var markers = [];
+
         $(document).ready(function () {
-            initDate();
+            inicializarFecha();
+            enlazarEventos();
+            inicializarMapa();
         });
-        function initDate() {
+
+        function inicializarFecha() {
             $("#fecha-reporte").datepicker({
                 format: 'dd/mm/yyyy',
                 autoclose: true
             });
         }
-        $(".btn-buscar").on("click", function () {
+
+        function enlazarEventos() {
+            $(".btn-buscar").on("click", manejarClickBuscar);
+        }
+
+        function manejarClickBuscar() {
             const fechaReporte = $("#fecha-reporte").val();
             const oficialCredito = $("#promotor-credito").val();
+
             $.ajax({
                 url: "@Url.Action("ObtenerGeolocalizaciones")",
                 type: "POST",
                 data: {
-                    "fechaReporte": fechaReporte,
-                    "oficialCredito": oficialCredito
+                    fechaReporte,
+                    oficialCredito
                 }
-            }).done(response => {
-                console.log(response);
-            }).fail(Error => {
-                console.error("Ha ocurrido un error obteniendo la gelocalizacion", Error);
+            }).done(respuesta => {
+                console.log(respuesta);
+                colocarMarcadores(respuesta);
+            }).fail(error => {
+                console.error("Ha ocurrido un error obteniendo la geolocalización", error);
             });
-        });
+        }
+
+        function obtenerLocalizacion() {
+            return new Promise((resolver, rechazar) => {
+                if (!navigator.geolocation) {
+                    return rechazar(new Error("La geolocalización no está soportada en tu navegador."));
+                }
+
+                navigator.geolocation.getCurrentPosition(
+                    (posicion) => {
+                        resolver({
+                            Latitud: posicion.coords.latitude,
+                            Longitud: posicion.coords.longitude
+                        });
+                    },
+                    (error) => {
+                        rechazar(new Error("Error al obtener la localización: " + error.message));
+                    }
+                );
+            });
+        }
+
+        function inicializarMapa() {
+            obtenerLocalizacion()
+                .then(coordenadas => {
+                    var opcionesMapa = {
+                        zoom: 12,
+                        center: { lat: coordenadas.Latitud, lng: coordenadas.Longitud },
+                        streetViewControl: false,
+                        fullscreenControl: false,
+                        mapTypeControl: false
+                    };
+                    map = new google.maps.Map(document.getElementById("map"), opcionesMapa);
+                })
+                .catch(error => {
+                    console.error("Error al obtener la localización:", error.message);
+                });
+        }
+
+        function colocarMarcadores(localizaciones) {
+            // Limpia los marcadores existentes
+            markers.forEach(marker => marker.setMap(null));
+            markers = [];
+
+            localizaciones.forEach(loc => {
+                var marker = new google.maps.Marker({
+                    position: { lat: parseFloat(loc.latitud), lng: parseFloat(loc.longitud) },
+                    map: map,
+                    title: loc.nombreProceso || "Sin nombre"
+                });
+                markers.push(marker);
+
+                var infoWindow = new google.maps.InfoWindow({
+                    content: `
+                        <div class="">
+                            <p class="mb-0"><strong>Promotor:</strong> ${loc.promotor}</p>
+                            <p class="mb-0"><strong>Hora:</strong> ${new Date(loc.creadoEn).toLocaleTimeString()}</p>
+                        </div>`
+                });
+
+                infoWindow.open(map, marker);
+                marker.addListener('click', function () {
+                    infoWindow.open(map, marker);
+                });
+            });
+
+            if (markers.length > 0) {
+                var bounds = new google.maps.LatLngBounds();
+                markers.forEach(marker => bounds.extend(marker.getPosition()));
+                map.fitBounds(bounds);
+            }
+        }
     </script>
+
+
 }
