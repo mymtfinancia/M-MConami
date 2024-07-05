@@ -367,22 +367,26 @@ namespace taurus_cm.Areas.Reports.Controllers
             if (oficialCredito.HasValue && oficialCredito.Value > 0)
             {
                 localizacion = localizacion.Where(g => g.CreadoEn.Date == fechaReporteDate.Date
-                                                    && g.IdColaborador == oficialCredito.Value);
+                                                    && g.IdColaborador == oficialCredito.Value)
+                                           .OrderByDescending(g => g.CreadoEn)
+                                           .Take(1);
             }
             else if (fechaReporteDate != DateTime.MinValue.Date)
             {
                 localizacion = localizacion.Where(g => g.CreadoEn.Date == fechaReporteDate.Date)
-                                           .GroupBy(g => g.Promotor)
+                                           .GroupBy(g => g.IdColaborador)
                                            .Select(group => group.OrderByDescending(g => g.CreadoEn).FirstOrDefault());
             }
             else
             {
-                localizacion = localizacion.GroupBy(g => g.Promotor)
+                localizacion = localizacion.GroupBy(g => g.IdColaborador)
                                            .Select(group => group.OrderByDescending(g => g.CreadoEn).FirstOrDefault());
             }
 
             List<GeoDataV> resultList = await localizacion.ToListAsync();
             return Ok(resultList);
         }
+
+
     }
 }

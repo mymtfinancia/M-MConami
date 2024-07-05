@@ -9,7 +9,7 @@
             <div class="row card-header text-info">
                 <div class="col-md-4">
                     <label class="form-label">Fecha</label>
-                    <input type="text" class="form-control" id="fecha-reporte" value="@DateTime.Now.ToString("dd/MM/yyyy")">
+                    <input type="text" class="form-control" id="fecha-reporte" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")">
                 </div>
                 <div class="col-md-4">
                     <label class="form-label">Oficial de crédito</label>
@@ -116,7 +116,7 @@
             obtenerLocalizacion()
                 .then(coordenadas => {
                     var opcionesMapa = {
-                        zoom: 12,
+                        zoom: 10,
                         center: { lat: coordenadas.Latitud, lng: coordenadas.Longitud },
                         streetViewControl: false,
                         fullscreenControl: false,
@@ -130,7 +130,6 @@
         }
 
         function colocarMarcadores(localizaciones) {
-            // Limpia los marcadores existentes
             markers.forEach(marker => marker.setMap(null));
             markers = [];
 
@@ -147,6 +146,7 @@
                         <div class="">
                             <p class="mb-0"><strong>Promotor:</strong> ${loc.promotor}</p>
                             <p class="mb-0"><strong>Hora:</strong> ${new Date(loc.creadoEn).toLocaleTimeString()}</p>
+                            <p class="mb-0"><strong>Acción: </strong><a class="link-success" target="_blank" href="${loc.recurso}">Ver</a></p>
                         </div>`
                 });
 
