@@ -21,5 +21,6 @@ namespace taurus_data.Models.Database
         public int? IdReferenciaEstado { get; set; }
         public DateTime CreadoEn { get; set; }
         public Guid IdCreadoPor { get; set; }
+        public string Recurso { get; set; }
     }
 }

@@ -17,6 +17,7 @@ namespace taurus_data.Models.Database
         public string Estado { get; set; }
         public string Situacion { get; set; }
         public DateTime Fecha { get; set; }
+        public DateTime FechaDePago { get; set; }
         public DateTime Hora { get; set; }
         public int? IdSucursal { get; set; }
         public string Sucursal { get; set; }

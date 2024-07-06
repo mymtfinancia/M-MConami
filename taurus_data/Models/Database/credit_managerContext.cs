@@ -47,6 +47,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<FileDataExtension> FileDataExtension { get; set; }
         public virtual DbSet<Garantias> Garantias { get; set; }
         public virtual DbSet<GeoData> GeoData { get; set; }
+        public virtual DbSet<GeoDataV> GeoDataV { get; set; }
         public virtual DbSet<GrupoProcesoSistema> GrupoProcesoSistema { get; set; }
         public virtual DbSet<HistAnulacionPagoV> HistAnulacionPagoV { get; set; }
         public virtual DbSet<HistorialPagos> HistorialPagos { get; set; }
@@ -1201,6 +1202,8 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(255)
                     .IsUnicode(false);
 
+                entity.Property(e => e.FrecuenciaDeRastreo).HasDefaultValueSql("((1))");
+
                 entity.Property(e => e.Nombre)
                     .HasMaxLength(255)
                     .IsUnicode(false);
@@ -1258,7 +1261,7 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.Nombre)
                     .IsRequired()
-                    .HasMaxLength(200)
+                    .HasMaxLength(201)
                     .IsUnicode(false);
 
                 entity.Property(e => e.Promotor)
@@ -1628,6 +1631,41 @@ namespace taurus_data.Models.Database
                     .IsRequired()
                     .HasMaxLength(50)
                     .IsUnicode(false);
+
+                entity.Property(e => e.Recurso)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+            });
+
+            modelBuilder.Entity<GeoDataV>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("GeoData_V", "Core");
+
+                entity.Property(e => e.CreadoEn).HasColumnType("datetime");
+
+                entity.Property(e => e.Latitud)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Longitud)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.NombreProceso)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Promotor)
+                    .HasMaxLength(511)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Recurso)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
             });
 
             modelBuilder.Entity<GrupoProcesoSistema>(entity =>
@@ -1721,6 +1759,8 @@ namespace taurus_data.Models.Database
                     .IsUnicode(false);
 
                 entity.Property(e => e.Fecha).HasColumnType("datetime");
+
+                entity.Property(e => e.FechaDePago).HasColumnType("date");
 
                 entity.Property(e => e.FechaVencimiento).HasColumnType("datetime");
 
@@ -2119,7 +2159,7 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.SaldoActual).HasColumnType("decimal(12, 2)");
 
-                entity.Property(e => e.SaldoAnterior).HasColumnType("decimal(12, 0)");
+                entity.Property(e => e.SaldoAnterior).HasColumnType("decimal(12, 2)");
             });
 
             modelBuilder.Entity<PagosV>(entity =>

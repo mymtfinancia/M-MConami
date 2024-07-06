@@ -124,9 +124,6 @@ namespace taurus_cm.Areas.Catalogo.Controllers
         {
             try
             {
-                if (item.FechaFeriado.Date < DateTime.Now.Date)
-                    return BadRequest(new { Message = "La fecha debe ser mayor o igual al dia actual." });
-
                 //Comprobando que no exista la misma fecha y sucursal.
                 if (await _context.Feriados.AnyAsync(x => x.FechaFeriado.Date == item.FechaFeriado.Date && x.IdSucursal == item.IdSucursal))
                     return BadRequest(new { Message = "La fecha especificada ya existe en esta sucursal."});

@@ -73,5 +73,7 @@
         public string CelSmsNuevaSol { get; set; } = string.Empty;
         public string TipoCalculoCuoa { get; set; } = string.Empty;
         public bool ImprimirCopiaRecibo { get; set; }
+        public bool Geolocalizacion { get; set; }
+        public int FrecuenciaDeRastreo { get; set; }
     }
 }

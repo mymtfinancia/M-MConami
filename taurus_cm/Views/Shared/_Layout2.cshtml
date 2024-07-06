@@ -13,12 +13,12 @@
 <head>
 
     <title>@ViewData["Title"] - @globalSecurityModel.PerfilEmpresa.NombreEmpresa</title>
-    
+
     <meta charset="utf-8">
     <meta http-equiv="x-ua-compatible" content="IE=edge,chrome=1">
     <meta name="description" content="">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0">
-    
+
     <link rel="manifest" crossorigin="use-credentials" href="~/manifest.json?v=1.0" />
 
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
@@ -217,6 +217,21 @@
         <div class="layout-overlay layout-sidenav-toggle"></div>
     </div>
     <!-- / Layout wrapper -->
+    
+    <div class="modal modal-top fade modal-geo-data-1">
+        <div class="modal-dialog">
+            <form class="modal-content" data-id="0">
+                <div class="modal-body">
+                    <div class="form-row">
+                        <div class="form-group col">
+                            <h2><b>ALERTA:</b> Su organización requiere que el GPS del teléfono este encendido para poder operar!</h2>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    
     <!-- Core scripts -->
     <script src="~/assets/vendor/libs/popper/popper.js"></script>
     <script src="~/assets/vendor/js/bootstrap.js"></script>
@@ -243,13 +258,24 @@
     <script src="~/assets/js/demo.js"></script>
 
     <!-- Archivo JS global, contiene extensiones y metodos utilitarios -->
-    <script src="~/js/site.js?v=1.6"></script>
+    <script src="~/js/site.js?v=2.0"></script>
     <script>
+
         const globalSecurityModel = @Html.Raw(Json.Serialize(@globalSecurityModel.PermisoPorRecurso));
         const perfilEmpresa = @Html.Raw(Json.Serialize(@globalSecurityModel.PerfilEmpresa));
-
         let basePath = "@this.Context.Request.PathBase";
         basePath = (basePath == "" ? "/" : (basePath + "/"));
+
+        if (perfilEmpresa.geolocalizacion && perfilEmpresa.frecuenciaDeRastreo >= 1) {
+            obtenerGeolocalizacion()
+                .then((coords) => {
+                    saveCurrentGeoData();
+                    setInterval(saveCurrentGeoData, perfilEmpresa.frecuenciaDeRastreo * 60 * 1000);
+                })
+                .catch((error) => {
+                    $('.modal-geo-data-1').modal("show");
+                });
+        }
     </script>
 
     @await RenderSectionAsync("Scripts", required: false)

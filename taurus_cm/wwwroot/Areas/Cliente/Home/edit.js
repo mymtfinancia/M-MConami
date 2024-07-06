@@ -2,6 +2,7 @@
 let clienteExiste = false;
 let saldoActual = 0;
 let idCdrConsultada = 0;
+let geoLocationCredit = null;
 
 const processInfo = {
     ProcessId: 1,
@@ -11,7 +12,6 @@ const processInfo = {
     GuidClienteId: '',
 };
 
-let geoLocation = null;
 let previewTemplate =
     '<div class="dz-preview dz-file-preview">' +
     '  <div class="dz-details">' +
@@ -332,9 +332,9 @@ $(document).ready(function () {
             IdReferenciaEstado: ""
         }
 
-        if (geoLocation != null) {
-            geoData.Latitud = geoLocation.latitude;
-            geoData.Longitud = geoLocation.longitude;
+        if (geoLocationCredit != undefined && geoLocationCredit != null) {
+            geoData.Latitud = geoLocationCredit.latitude;
+            geoData.Longitud = geoLocationCredit.longitude;
             geoData.IdProcesoSistema = 2; //Cliente nuevo - Cliente - Home - Edit
             geoData.IdReferencia = processInfo.Id;
             geoData.IdReferenciaEstado = null;
@@ -743,26 +743,10 @@ function globalRefreshImageSection() {
     refreshImageSection(processInfo.GuidCreditoId, processInfo.GuidClienteId);
 }
 
-//Manejo de geolocalizacion
-function obtenerGeolocalizacion() {
-    return new Promise((resolve, reject) => {
-        if ("geolocation" in navigator) {
-            navigator.geolocation.getCurrentPosition((position) => {
-                resolve(position.coords);
-            }, (error) => {
-                reject(error);
-            }
-            );
-        } else {
-            reject(new Error("La geolocalización no está disponible en este navegador."));
-        }
-    });
-}
-
-// Uso de la promesa para obtener la geolocalización
+//Geolocalización de llenado de solicitud.
 obtenerGeolocalizacion()
     .then((coords) => {
-        geoLocation = coords;
+        geoLocationCredit = coords;
     })
     .catch((error) => {
         console.error("Error al obtener la geolocalización: " + error.message);
