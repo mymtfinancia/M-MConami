@@ -14,6 +14,9 @@ using taurus_data.Models.Reporte;
 using Dapper;
 using DocumentFormat.OpenXml.Math;
 using System.Data;
+using Telerik.Reporting;
+using System.Globalization;
+using DocumentFormat.OpenXml.InkML;
 
 namespace taurus_cm.Areas.Reports.Controllers
 {
@@ -337,5 +340,53 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             return PartialView("_DetRecupUsurio", results);
         }
+
+        public async Task<IActionResult> RepGeolocalizacion()
+        {
+            List<DatosGeneralesColaboradorV> colaboradores = _context
+                .DatosGeneralesColaboradorV
+                .Where(a => a.Puesto == 1)
+                .OrderBy(a => a.Nombres)
+                .ToList();
+            return View(colaboradores);
+        }
+
+        public async Task<IActionResult> ObtenerGeolocalizaciones(int? oficialCredito, string fechaReporte)
+        {
+            IQueryable<GeoDataV> localizacion = _context.GeoDataV;
+            DateTime fechaReporteDate;
+            try
+            {
+                fechaReporteDate = DateTime.ParseExact(fechaReporte, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+            }
+            catch (FormatException ex)
+            {
+                return BadRequest("Formato de fecha no válido: " + ex.Message);
+            }
+
+            if (oficialCredito.HasValue && oficialCredito.Value > 0)
+            {
+                localizacion = localizacion.Where(g => g.CreadoEn.Date == fechaReporteDate.Date
+                                                    && g.IdColaborador == oficialCredito.Value)
+                                           .OrderByDescending(g => g.CreadoEn)
+                                           .Take(1);
+            }
+            else if (fechaReporteDate != DateTime.MinValue.Date)
+            {
+                localizacion = localizacion.Where(g => g.CreadoEn.Date == fechaReporteDate.Date)
+                                           .GroupBy(g => g.IdColaborador)
+                                           .Select(group => group.OrderByDescending(g => g.CreadoEn).FirstOrDefault());
+            }
+            else
+            {
+                localizacion = localizacion.GroupBy(g => g.IdColaborador)
+                                           .Select(group => group.OrderByDescending(g => g.CreadoEn).FirstOrDefault());
+            }
+
+            List<GeoDataV> resultList = await localizacion.ToListAsync();
+            return Ok(resultList);
+        }
+
+
     }
 }
