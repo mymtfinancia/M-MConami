@@ -76,6 +76,11 @@ StyleCopReport.xml
 *.ilk
 *.meta
 *.obj
+
+*.bin
+*.Debug
+*.Release
+
 *.iobj
 *.pch
 *.pdb
