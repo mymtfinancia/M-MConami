@@ -14,7 +14,7 @@
                 <div class="col-md-4">
                     <label class="form-label">Oficial de crédito</label>
                     <select class="form-control" id="promotor-credito">
-                        <option value="">** Seleccione al oficial de crédito **</option>
+                        <option value="">** Todos los oficiales de crédito **</option>
                         @{
                             foreach (var item in Model)
                             {
@@ -51,13 +51,15 @@
 {
     <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
     <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
-    <script src='https://maps.googleapis.com/maps/api/js?key=AIzaSyCd3uH_zh77ZgUIJVN0L1ONJJ1yX9wP6EU&callback=initMap' async defer></script>
+    <script src="~/assets/vendor/libs/moment/moment.js"></script>
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCd3uH_zh77ZgUIJVN0L1ONJJ1yX9wP6EU&callback=initMap" async defer></script>
     <script>
         var map;
         var markers = [];
+        const ZOOM_MAXIMO = 13;
 
         $(document).ready(function () {
-            inicializarFecha();
+            inicializarFecha();            
             enlazarEventos();
             inicializarMapa();
         });
@@ -123,6 +125,7 @@
                         mapTypeControl: false
                     };
                     map = new google.maps.Map(document.getElementById("map"), opcionesMapa);
+                    manejarClickBuscar();
                 })
                 .catch(error => {
                     console.error("Error al obtener la localización:", error.message);
@@ -134,6 +137,8 @@
             markers = [];
 
             localizaciones.forEach(loc => {
+                let creadoEn = moment(loc.creadoEn, 'YYYY-MM-DD HH:mm:ss').format('hh:mm:ss A');
+
                 var marker = new google.maps.Marker({
                     position: { lat: parseFloat(loc.latitud), lng: parseFloat(loc.longitud) },
                     map: map,
@@ -143,25 +148,35 @@
 
                 var infoWindow = new google.maps.InfoWindow({
                     content: `
-                        <div class="">
-                            <p class="mb-0"><strong>Promotor:</strong> ${loc.promotor}</p>
-                            <p class="mb-0"><strong>Última conexión:</strong> ${new Date(loc.creadoEn).toLocaleTimeString()}</p>
-                        </div>`
+                                <div class="">
+                                    <p class="mb-0"><strong>Usuario:</strong> ${loc.promotor}</p>
+                                    <p class="mb-0"><strong>Última conexión:</strong> ${creadoEn}</p>
+                                </div>`
                 });
 
-                infoWindow.open(map, marker);
                 marker.addListener('click', function () {
                     infoWindow.open(map, marker);
                 });
+
+                infoWindow.open(map, marker);
             });
 
             if (markers.length > 0) {
                 var bounds = new google.maps.LatLngBounds();
                 markers.forEach(marker => bounds.extend(marker.getPosition()));
                 map.fitBounds(bounds);
+
+                var listener = google.maps.event.addListener(map, "idle", function () {
+                    if (map.getZoom() > ZOOM_MAXIMO) {
+                        map.setZoom(ZOOM_MAXIMO);
+                    }
+                    google.maps.event.removeListener(listener);
+                });
             }
         }
     </script>
+}
+
 
 
 }
