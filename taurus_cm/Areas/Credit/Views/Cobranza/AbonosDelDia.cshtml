@@ -15,9 +15,9 @@
 
 <div class="container-fluid flex-grow-1 container-p-y">
     <div class="card">
-        <h4 class="card-header text-info">
+@*         <h4 class="card-header text-info">
             Abonos realizados hoy
-        </h4>
+        </h4> *@
         <div class="card-body">
             <div>
                 <table class="table display nowrap" style="width:100%">
@@ -26,6 +26,7 @@
                             <th>#</th>
                             <th>Código</th>
                             <th>Cliente</th>
+                            <th>Oficial de crédito</th>
                             <th>Monto pagado</th>
                             <th>Hora</th>
                             <th>-</th>
@@ -54,6 +55,7 @@
                                         }
                                     </td>
                                     <td>@(item.Cliente)</td>
+                                    <td>@item.Promotor</td>
                                     <td>@item.MontoRecibido.ToString("N")</td>
                                     <td>@item.CreadoEn.ToString("hh:mm tt")</td>
                                     <td>
@@ -77,6 +79,7 @@
                     </tbody>
                     <tfoot>
                         <tr>
+                            <td></td>
                             <td></td>
                             <td></td>
                             <td></td>

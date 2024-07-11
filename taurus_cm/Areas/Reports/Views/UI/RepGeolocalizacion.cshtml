@@ -18,7 +18,7 @@
                         @{
                             foreach (var item in Model)
                             {
-                                <option data-sucursal="@item.NombreSucursal" value="@item.Id">@(item.Nombres + " " + item.Apellidos)</option>
+                                <option data-sucursal="@item.Sucursal" value="@item.Id">@(item.Nombres + " " + item.Apellidos)</option>
                             }
                         }
                     </select>
@@ -36,7 +36,7 @@
 </div>
 
 @section Styles
-{
+    {
     <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
     <style>
@@ -48,18 +48,19 @@
 }
 
 @section Scripts
-{
+    {
     <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
     <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
     <script src="~/assets/vendor/libs/moment/moment.js"></script>
     <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCd3uH_zh77ZgUIJVN0L1ONJJ1yX9wP6EU&callback=initMap" async defer></script>
     <script>
+
         var map;
         var markers = [];
         const ZOOM_MAXIMO = 13;
 
         $(document).ready(function () {
-            inicializarFecha();            
+            inicializarFecha();
             enlazarEventos();
             inicializarMapa();
         });
@@ -96,6 +97,7 @@
 
         function obtenerLocalizacion() {
             return new Promise((resolver, rechazar) => {
+
                 if (!navigator.geolocation) {
                     return rechazar(new Error("La geolocalización no está soportada en tu navegador."));
                 }
@@ -133,25 +135,23 @@
         }
 
         function colocarMarcadores(localizaciones) {
+
             markers.forEach(marker => marker.setMap(null));
             markers = [];
 
             localizaciones.forEach(loc => {
-                let creadoEn = moment(loc.creadoEn, 'YYYY-MM-DD HH:mm:ss').format('hh:mm:ss A');
+                let creadoEn = moment(loc.fecUltimoRegistro, 'YYYY-MM-DD HH:mm:ss').format('hh:mm:ss A');
 
                 var marker = new google.maps.Marker({
                     position: { lat: parseFloat(loc.latitud), lng: parseFloat(loc.longitud) },
-                    map: map,
-                    title: loc.nombreProceso || "Sin nombre"
+                    map: map
                 });
                 markers.push(marker);
 
                 var infoWindow = new google.maps.InfoWindow({
-                    content: `
-                                <div class="">
-                                    <p class="mb-0"><strong>Usuario:</strong> ${loc.promotor}</p>
-                                    <p class="mb-0"><strong>Última conexión:</strong> ${creadoEn}</p>
-                                </div>`
+                    content: `<div class="">
+                                                <p class="mb-0"><strong>Usuario:</strong> ${loc.usuario}</p><p class="mb-0"><strong>Última conexión:</strong> ${creadoEn}</p>
+                             </div>`
                 });
 
                 marker.addListener('click', function () {
@@ -176,7 +176,4 @@
         }
     </script>
 }
-
-
-
 }

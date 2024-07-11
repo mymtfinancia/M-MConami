@@ -44,17 +44,17 @@ namespace taurus_cm.Areas.Cliente.Controllers
         public async Task<IActionResult> Wellcome()
         {
             List<ObtenerEstadisticasResult> model = new List<ObtenerEstadisticasResult>();
-            List<DatosGeneralesColaborador> colaboradores = _context.DatosGeneralesColaborador
-                .Where(a => a.Puesto == (int)EnumPuestos.OficialDeCredito).ToList();
+            var colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+            //List<DatosGeneralesColaborador> colaboradores = _context.DatosGeneralesColaborador.Where(a => a.Puesto == (int)EnumPuestos.OficialDeCredito).ToList();
 
-            foreach (var item in colaboradores.Where(a => a.Estado.Value))
+            foreach (var item in colaboradores)
             {
                 var sqlParameters = new[]
                 {
                     new SqlParameter
                     {
                         ParameterName = "UserId",
-                        Value = new Guid(item.UserId),
+                        Value = item.UserId,
                         SqlDbType = System.Data.SqlDbType.UniqueIdentifier
                     }
                 };
@@ -76,7 +76,9 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 .Where(a => a.UserId.ToLower().Equals(this._userLoggedId + "".ToLower())).FirstOrDefault();
             List<InformacionClienteV> infoClienteResult = await _context.InformacionClienteV.OrderByDescending(a => a.Id).Take(25).ToListAsync();
 
-            if (!(col.Puesto == (int)EnumPuestos.GerenteGeneral || col.Puesto == (int)EnumPuestos.SuperAdministrador))
+            if (!(col.Puesto == (int)EnumPuestos.GerenteGeneral 
+                || col.Puesto == (int)EnumPuestos.SuperAdministrador 
+                || col.Puesto == (int)EnumPuestos.SupervisorDeCreditos))
             {
                 infoClienteResult = infoClienteResult.Where(a => a.IdPromotor == col.Id).ToList();
             }
@@ -94,14 +96,19 @@ namespace taurus_cm.Areas.Cliente.Controllers
             if (!string.IsNullOrEmpty(search))
             {
                 infoClienteResult = await _context.InformacionClienteV
-                    .Where(a => a.Nombres.Contains(search) || a.Apellidos.Contains(search) || a.Cedula.Contains(search)).ToListAsync();
+                    .Where(a => a.Nombres.Contains(search) || a.Apellidos.Contains(search) || a.Cedula.Contains(search))
+                    .ToListAsync();
             }
             else
             {
                 infoClienteResult = await _context.InformacionClienteV.OrderByDescending(a => a.Id).Take(25).ToListAsync();
             }
 
-            if (col != null && col.Puesto == (int)EnumPuestos.OficialDeCredito)
+
+            //Aplicar filtro por datos.
+            if (!(col.Puesto == (int)EnumPuestos.GerenteGeneral
+                || col.Puesto == (int)EnumPuestos.SuperAdministrador
+                || col.Puesto == (int)EnumPuestos.SupervisorDeCreditos))
             {
                 infoClienteResult = infoClienteResult.Where(a => a.IdPromotor == col.Id).ToList();
             }

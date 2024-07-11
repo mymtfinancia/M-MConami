@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = "Reporte para rutas";
     SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
-    List<DatosGeneralesColaborador> promotores = ViewBag.Promotores;
+    List<ObtenerUsuariosResult> promotores = ViewBag.Promotores;
 }
 
 <style>
@@ -30,7 +30,7 @@
                 @{
                     foreach (var promo in promotores)
                     {
-                        <option value="@promo.Id">@(promo.Nombres + " " + promo.Apellidos)</option>
+                        <option value="@promo.Id">@(promo.Nombre + " " + promo.Apellido)</option>
                     }
                 }
             </select>
