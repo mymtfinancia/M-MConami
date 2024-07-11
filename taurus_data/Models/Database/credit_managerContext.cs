@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
-using taurus_data.Models.PerfilEmpresa;
 
 namespace taurus_data.Models.Database
 {
