@@ -1,0 +1,162 @@
+﻿@model List<taurus_data.Models.Database.Departamentos>
+
+@{
+    ViewData["Title"] = "Departamentos";
+   
+}
+
+<style>
+    div {
+        align-items: center;
+    }
+    table th {
+        text-align: left;
+    }
+    .col {
+        width: 30px;
+    }
+</style>
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="card">
+        <div class="container-sm">
+            <h4 class="card-header text-info">
+                    Departamentos
+            </h4>
+        </div>       
+        <div class="container-sm">
+            <div class="input-group">
+                    <input type="text" class="form-control nombredepartamento" placeholder="Escriba el Departamento" />
+                <div class="input-group-append">
+                    <a class="btn btn-success btn-guardar" href="javascript:void(0);"><i class="fa fa-save"></i> Guardar</a>
+                 </div>
+            </div>
+        </div>
+        <br />
+        <div class="container-lg">
+            <div class="col-12 table-responsive">
+                <table class="table table-bordered border-primary" id="tabladepart">
+                <thead>
+                <tr>
+                <th class="col">----</th>
+                <th>Departamentos</th>
+                </tr>
+                </thead>
+                <tbody >
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <th class="col">
+                                    <button data-municipio-id="@item.Id" data-departamento="@item.Nombre" class="btn btn-primary btn-editar" data-toggle="modal" data-target="#modal_municipio">Editar</button>
+                             </th>
+                            <th >@item.Nombre</th>
+                        </tr>
+                    }
+                </tbody>
+                </table>
+             </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal template -->
+<div class="modal fade" id="modal_municipio">
+    <div class="modal-dialog">
+        <form class="modal-content" data-muni-id="">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    Departamento<br />
+                    <small class="text-muted">Editar el nombre del Departamento.</small>
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group col">
+                        <label class="form-label">Nombre</label>
+                        <input type="text" class="form-control model_nombre_departamento" placeholder="Nombre">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-primary btn-modal-actualizar">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+
+        $('.btn-modal-actualizar').on('click', function () {
+            const nombre = $('.model_nombre_departamento').val();
+            const departamentoid = $('.btn-modal-actualizar').parents('')
+
+            if (nombre == '') {
+                toastr.warning("Ingrese el nombre del departamento");
+                return;
+            }
+
+            $(this).addClass('disabled');
+            const xhr = $.ajax({
+                url: '@Url.Action("GuardarDepartamento")',
+                type: "POST",
+                data: {
+                    "nombre": nombre
+                }
+            });
+            xhr.done(function (response) {
+                if (response.success) {
+                    toastr.success("Departamentos actualizados");
+                }
+                else
+                    toastr.error("Se produjo un error al obtener la informacion");
+            });
+            xhr.fail(function (dp, textStatus) { });
+            xhr.always(function () {  });
+        });
+
+        $('.btn-editar').on('click', function() { 
+            let departamentoid = $(this).attr("data-dapartamento-id");
+            let departamento = $(this).attr("data-departamento");
+            
+            const $modal_form = $('#modal_departamento form');
+
+            $modal_form.find('.model_nombre_departamento').val(departamento);
+            $modal_form.attr('data-dapartamento-id', departamentoid);
+        });
+
+        $('.btn-guardar').click(function () {
+            const nombre = $('.nombredepartamento').val();
+            
+            if (nombre == '') {
+                toastr.warning("Ingrese el nombre del departamento");
+                return;
+            }
+        
+            $(this).addClass('disabled');
+            const xhr = $.ajax({
+                url: '@Url.Action("GuardarDepartamento")',
+                type: "POST",
+                data: {
+                    "nombre": nombre
+                }
+            });
+            xhr.done(function (response) {
+                if (response.success) {
+                    toastr.success("Departamentos actualizados");
+                    $('.nombredepartamento').val("");
+                }
+                else
+                    toastr.error("Se produjo un error al obtener la informacion");
+            });
+            xhr.fail(function (dp, textStatus) { });
+            xhr.always(function () { $('.btn-guardar').removeClass('disabled'); });
+        });
+    });
+
+</script>
+
+
+
