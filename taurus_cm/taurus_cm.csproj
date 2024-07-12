@@ -88,11 +88,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Remove="Areas\Catalogo\Views\Departamentos\_ListaDepartamentos.cshtml" />
-    <Content Remove="Areas\Catalogo\Views\Municipios\_ListaMunicipios.cshtml" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="Dapper" Version="2.1.35" />
     <PackageReference Include="EPPlus" Version="7.1.2" />
     <PackageReference Include="FreeSpire.Doc" Version="12.2.0" />

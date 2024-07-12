@@ -12,9 +12,9 @@
                     <input type="text" class="form-control" id="fecha-reporte" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")">
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label">Oficial de crédito</label>
+                    <label class="form-label">Usuarios</label>
                     <select class="form-control" id="promotor-credito">
-                        <option value="">** Todos los oficiales de crédito **</option>
+                        <option value="">** Todos los usuarios **</option>
                         @{
                             foreach (var item in Model)
                             {
