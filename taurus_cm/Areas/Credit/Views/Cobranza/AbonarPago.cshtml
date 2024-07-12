@@ -483,19 +483,38 @@
                     }
                 });
                 xhr.done(function (response) {
-                    if (response.success) {
 
-                        const telefono = "@telefono";
+                    const pagoResponse = response;
+
+                    if (pagoResponse.success) {
+
+                        const telefono = "@telefono".replace("-", "");
                         const nombreCliente = "@Model.Nombres";
                         const apellidoCliente = "@Model.Apellidos";
                         const fechaHora = "@DateTime.Now.ToString("dd/MM/yyyy hh:mm tt")";
                         const mensajePago = `Sr(a) ${(nombreCliente + " " + apellidoCliente)}, ${perfilEmpresa.nombreEmpresa} agradece su pago de ${totalAPagar} córdobas. Fecha: ${fechaHora}. Saldo anterior: ${response.sAnterior} Nuevo Saldo: ${response.sActual}`;
 
                         if (perfilEmpresa.smsHabilitado && perfilEmpresa.smsConfirmacionPago) {
-                            sendTextMessage(telefono.replace("-", ""), mensajePago, loadPrintPage(response.idPago));
+                            var settings = {
+                                "async": true,
+                                "crossDomain": true,
+                                "url": "https://api.ultramsg.com/instance80679/messages/chat",
+                                "method": "POST",
+                                "headers": {},
+                                "data": {
+                                    "token": "puchz1v5wqkjq6b2",
+                                    "to": ("+505" + telefono),
+                                    "body": mensajePago
+                                }
+                            }
+
+                            $.ajax(settings).done(function (response) {
+                                loadPrintPage(pagoResponse.idPago);
+                            });
+                            //sendTextMessage(telefono.replace("-", ""), mensajePago, loadPrintPage(pagoResponse.idPago));
                         }
                         else {
-                            loadPrintPage(response.idPago);
+                            loadPrintPage(pagoResponse.idPago);
                         }
                     }
                     else {
