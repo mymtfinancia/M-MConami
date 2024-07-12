@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Utils;
 using taurus_data.Models.Database;
+using taurus_data.Models.Database.Partials;
 
 namespace taurus_cm.Areas.Catalogo.Controllers
 {

@@ -21,14 +21,20 @@ namespace taurus_cm.Areas.Catalogo.Controllers
         }
 
        
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            return View ();
+            List<Departamentos> departamentos = await _context.Departamentos.ToListAsync();
+
+            ViewBag.Departamentos = departamentos;
+            Departamentos  model = new Departamentos();
+
+            return View(departamentos);
         }
 
     
         public async Task<IActionResult> GuardarDepartamento(string nombre)
         {
+            List<Departamentos> listaDepartamentos = new();
             try
             {
                 Departamentos model = new();
@@ -38,17 +44,42 @@ namespace taurus_cm.Areas.Catalogo.Controllers
                 model.CodSinRiesgo = "00";
                 await _context.Departamentos.AddAsync(model);
                 await _context.SaveChangesAsync();
+                listaDepartamentos = await _context.Departamentos.ToListAsync();
                 await _context.DisposeAsync();
-                return Json(new { Success = true, Message = "OK" });
+                //return Json(new { Success = true, Message = "OK" });
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al guardar el departamento");
-                return Json(new { Success = false, ex.Message });
+                //return Json(new { Success = false, ex.Message });
             }
+            return PartialView("_ListaDepartamentos", listaDepartamentos);
         }
 
-       
+        public async Task<IActionResult> EditarDepartamento(int idDepartamento, string nombre)
+        {
+            List<Departamentos> listaDepartamentos = new();
+            try
+            {
+                Departamentos departam = await _context.Departamentos.Where(x => x.Id == idDepartamento).FirstOrDefaultAsync();
+
+                if (departam == null)
+                    return NotFound();
+
+                departam.Nombre = nombre;
+                await _context.SaveChangesAsync();
+                listaDepartamentos = await _context.Departamentos.ToListAsync();
+                await _context.DisposeAsync();
+                //return Json(new { Success = true, Message = "OK" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al guardar la info del departamento");
+                //return Json(new { Success = false, ex.Message });
+            }
+            return PartialView("_ListaDepartamentos", listaDepartamentos);
+            //return Json(new { Success = true, Message = "OK" });
+        }
     }
 }
 

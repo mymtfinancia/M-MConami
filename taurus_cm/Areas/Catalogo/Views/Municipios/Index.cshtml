@@ -12,7 +12,7 @@
     }
 
     .col {
-        width: 30px;
+        width:10%;
     }
 </style>
 
@@ -20,14 +20,15 @@
     <div class="card">
         <div class="container-sm">
             <h4 class="card-header text-info">
-                Municipios
+               Municipios
             </h4>
         </div>
-        <div class="container-sm">
+
+        <div class="container-lg">
             <div class="row">
                 <div class="col col-sm-6">
                     <select class="form-control promotores required-field selectdepartamentos">
-                        <option value="0" selected>Departamentos</option>
+                        <option value="0" selected>Departamento</option>
                         @foreach (var item in listDepartamentos)
                         {
                             <option value="@item.Id">@item.Nombre</option>
@@ -45,12 +46,13 @@
             </div>
         </div>
         <br />
-        <div class="container-lg">
-            <div class="col-12 table-responsive">
+        <div class="container-xl">
+            <div class="table-responsive">
                 <table class="table table-bordered border-primary" id="tabladepart">
                     <thead>
                         <tr>
-                            <th class="col  text-info">----</th>
+                            <th class="col text-info">----</th>
+                            <th class="text-info">Departamentos</th>
                             <th class="text-info">Municipios</th>
                         </tr>
                     </thead>
@@ -105,7 +107,7 @@
 <script>
     $(document).ready(function () {
 
-        $('.btn-guardar').click(function () {
+       $('.btn-guardar').click(function () {
             const nombre = $('.nombremunicipios').val();
             let departamentoid = $('.selectdepartamentos').val();
 
@@ -130,18 +132,19 @@
             xhr.done(function (response) {
                 toastr.success("Municipios actualizados");
                 $('.listaMunicipios').html(response);
+                $('.nombremunicipios').val("");
                 //if (response.success) {
-                //     toastr.success("Municipios actualizados");
-                //     $('.nombremunicipios').val("");
-                // }
-                // else
-
+                 //   toastr.success("Municipios actualizados");
+                //    
+               // }
+               // else
+               
             });
             xhr.fail(function (dp, textStatus) {
                 toastr.error("Se produjo un error al obtener la informacion");
             });
             xhr.always(function () { $('.btn-guardar').removeClass('disabled'); });
-        });
+      });
 
         $('.btn-modal-actualizar').on('click', function () {
             //Se guarda en una variable el selector del formulario que se encuentra dentro del modal
@@ -167,13 +170,12 @@
                 }
             });
             xhr.done(function (response) {
-                
                 toastr.success("Municipio actualizado");
                 $('.listaMunicipios').html(response);
-                // if (response.success) {
-                //     toastr.success("Municipio actualizado");
-                // }
-                // else
+                //if (response.success) {
+                    //toastr.success("Municipio actualizado");
+                //}
+                //else
                     
             });
             xhr.fail(function (dp, textStatus) {
@@ -184,7 +186,7 @@
             xhr.always(function () { });
         });
 
-        $('.btn-editar').on('click', function () {
+        $('body').on('click', '.btn-editar', function () {
             //Se obtienen los valores de propiedades encontrdas en el boton Editar 
             let municipioid = $(this).attr("data-municipio-id");
             let municipio = $(this).attr("data-municipio");
@@ -197,17 +199,18 @@
             $('.modalselectdepartamentos').val(`${departamentoid}`).change();
             $modal_form.find('.model_nombre_municipio').val(municipio);
             $modal_form.attr('data-municipio-id', municipioid);
-        });
 
-        $('.selectdepartamentos').on('change', function(){
+            $('.selectdepartamentos').on('change', function(){
             const $this = $(this);
             if ($this.val() !== '0') {
                 $('.nombremunicipios').removeAttr("disabled");
             }else{
                 $('.nombremunicipios').val("");
                 $('.nombremunicipios').attr("disabled", true);
-            }
-        });
+                  }
+
+         })
+      });
     });
 </script>
 
