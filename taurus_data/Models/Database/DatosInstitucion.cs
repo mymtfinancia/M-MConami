@@ -22,11 +22,8 @@ namespace taurus_data.Models.Database
         public bool SmsConfirmacionPago { get; set; }
         public string CelSmsNuevaSol { get; set; }
         public string TipoCalculoCuoa { get; set; }
-
         public int FrecuenciaDeRastreo { get; set; }
         public bool Geolocalizacion { get; set; }
         public bool ImprimirCopiaRecibo { get; set; }
-        public int FrecuenciaDeRastreo { get; set; }
-        public bool Geolocalizacion { get; set; }
     }
 }
