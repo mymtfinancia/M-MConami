@@ -1,7 +1,7 @@
 $(function() {
-    var nelson = $('.datatables-demo').dataTable();
+    var tabla = $('.datatables-demo').dataTable();
 
-    var n = table.order();
+    var t = table.order();
 
     alert('Column ' + n[0][0] + ' is the ordering column');
 });

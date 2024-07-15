@@ -1,8 +1,7 @@
 ﻿@model IEnumerable<taurus_data.Models.Database.MunicipiosV>
 @{
     ViewData["Title"] = "Municipios";
-
-    var listDepartamentos = ViewBag.Departamentos;
+    var listDepartamentos = ViewBag.Departamentos;   
 }
 
 <style> 
@@ -17,13 +16,22 @@
 </style>
 
 <div class="container-fluid flex-grow-1 container-p-y">
-    <div class="card">
-        <div class="container-sm">
-            <h4 class="card-header text-info">
-               Municipios
-            </h4>
-        </div>
-
+   <div class="card">
+        <div class="row justify-content-center">
+                    <h4 class="card-header text-info">
+                    Registro de Municipios
+                    </h4>
+       </div>
+       <div class="container">
+            <div class="row">
+                <div class="col">
+                    <p class="text-info">Seleccione el Departamento del Municipio que desea Guardar</p>
+                </div>
+                <div class="col">
+                    <p class=" text-info">Escriba el Municipio</p>
+                </div>
+            </div>
+       </div>
         <div class="container-lg">
             <div class="row">
                 <div class="col col-sm-6">
@@ -49,11 +57,12 @@
         <div class="container-xl">
             <div class="table-responsive">
                 <table class="table table-bordered border-primary" id="tabladepart">
+                    
                     <thead>
                         <tr>
                             <th class="col text-info">----</th>
                             <th class="text-info">Departamentos</th>
-                            <th class="text-info">Municipios</th>
+                            <th class="text-info asc">Municipios</th>
                         </tr>
                     </thead>
                     <tbody class="listaMunicipios">
@@ -62,7 +71,7 @@
                 </table>
             </div>
         </div>
-    </div>
+   </div>
 </div>
 
 
@@ -104,13 +113,18 @@
 </div>
 
 
+
+
+   
+
+   
 <script>
+
     $(document).ready(function () {
 
-       $('.btn-guardar').click(function () {
+        $('.btn-guardar').click(function () {
             const nombre = $('.nombremunicipios').val();
             let departamentoid = $('.selectdepartamentos').val();
-
             if (departamentoid === '0') {
                 toastr.warning("Seleccione el Departamento.");
                 return;
@@ -119,7 +133,6 @@
                 toastr.warning("Ingrese el nombre del municipio");
                 return;
             }
-
             $(this).addClass('disabled');
             const xhr = $.ajax({
                 url: '@Url.Action("GuardarMunicipios")',
@@ -132,24 +145,23 @@
             xhr.done(function (response) {
                 toastr.success("Municipios actualizados");
                 $('.listaMunicipios').html(response);
-                $('.nombremunicipios').val("");
-                //if (response.success) {
-                 //   toastr.success("Municipios actualizados");
-                //    
-               // }
-               // else
-               
+                $('.nombremunicipios').val("")
             });
             xhr.fail(function (dp, textStatus) {
                 toastr.error("Se produjo un error al obtener la informacion");
             });
-            xhr.always(function () { $('.btn-guardar').removeClass('disabled'); });
-      });
+            xhr.always(function () {
+                $('.btn-guardar').removeClass("disabled")
+                
+
+            });
+
+        });
 
         $('.btn-modal-actualizar').on('click', function () {
             //Se guarda en una variable el selector del formulario que se encuentra dentro del modal
             const $modal_form = $('#modal_municipio form');
-            
+
             let nombre = $('.model_nombre_municipio').val();
             let municipioid = $modal_form.attr('data-municipio-id');
             let departamentoid = $('.modalselectdepartamentos').val();
@@ -159,7 +171,7 @@
                 return;
             }
 
-            //$(this).addClass('disabled');
+            $(this).addClass('disabled');
             const xhr = $.ajax({
                 url: '@Url.Action("EditarMunicipio")',
                 type: "POST",
@@ -168,49 +180,55 @@
                     "municipio": nombre,
                     "idDepartamento": departamentoid
                 }
-            });
+            })
             xhr.done(function (response) {
                 toastr.success("Municipio actualizado");
-                $('.listaMunicipios').html(response);
+                $('.listaMunicipios').html(response)
                 //if (response.success) {
-                    //toastr.success("Municipio actualizado");
+                //toastr.success("Municipio actualizado");
                 //}
-                //else
-                    
             });
             xhr.fail(function (dp, textStatus) {
                 console.log(dp);
                 console.log(textStatus);
                 toastr.error("Se produjo un error al obtener la informacion");
-            });
+              });
             xhr.always(function () { });
         });
+        
 
         $('body').on('click', '.btn-editar', function () {
-            //Se obtienen los valores de propiedades encontrdas en el boton Editar 
+            //Se obtienen los valores de propiedades encontrdas en el boton Editar
             let municipioid = $(this).attr("data-municipio-id");
             let municipio = $(this).attr("data-municipio");
             let departamentoid = $(this).attr("data-departamento-id");
-            
+
             //Se guarda en una variable el selector del formulario que se encuentra dentro del modal
             const $modal_form = $('#modal_municipio form');
 
-            //Se asignan los valores en formulario, obtenidos desde el boton Edito en la tabla de los municipios 
+            //Se asignan los valores en formulario, obtenidos desde el boton Edito en la tabla de los municipios
             $('.modalselectdepartamentos').val(`${departamentoid}`).change();
             $modal_form.find('.model_nombre_municipio').val(municipio);
             $modal_form.attr('data-municipio-id', municipioid);
+        });
 
-            $('.selectdepartamentos').on('change', function(){
+        $('.selectdepartamentos').on('change', function () {
             const $this = $(this);
             if ($this.val() !== '0') {
-                $('.nombremunicipios').removeAttr("disabled");
-            }else{
+                $('.nombremunicipios').removeAttr("disabled", false);
+
+            } else {
                 $('.nombremunicipios').val("");
                 $('.nombremunicipios').attr("disabled", true);
-                  }
+            }
 
-         })
-      });
+        })
+
     });
+
 </script>
+
+   
+
+
 

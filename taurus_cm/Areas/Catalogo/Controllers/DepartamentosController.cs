@@ -23,7 +23,7 @@ namespace taurus_cm.Areas.Catalogo.Controllers
        
         public async Task<IActionResult> Index()
         {
-            List<Departamentos> departamentos = await _context.Departamentos.ToListAsync();
+            List<Departamentos> departamentos = await _context.Departamentos.OrderBy(x => x.Nombre).ToListAsync();
 
             ViewBag.Departamentos = departamentos;
             Departamentos  model = new Departamentos();
@@ -44,7 +44,7 @@ namespace taurus_cm.Areas.Catalogo.Controllers
                 model.CodSinRiesgo = "00";
                 await _context.Departamentos.AddAsync(model);
                 await _context.SaveChangesAsync();
-                listaDepartamentos = await _context.Departamentos.ToListAsync();
+                listaDepartamentos = await _context.Departamentos.OrderBy(x => x.Nombre).ToListAsync();
                 await _context.DisposeAsync();
                 //return Json(new { Success = true, Message = "OK" });
             }
@@ -68,7 +68,7 @@ namespace taurus_cm.Areas.Catalogo.Controllers
 
                 departam.Nombre = nombre;
                 await _context.SaveChangesAsync();
-                listaDepartamentos = await _context.Departamentos.ToListAsync();
+                listaDepartamentos = await _context.Departamentos.OrderBy(x => x.Nombre).ToListAsync();
                 await _context.DisposeAsync();
                 //return Json(new { Success = true, Message = "OK" });
             }

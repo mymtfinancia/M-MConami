@@ -1,6 +1,12 @@
-﻿using DocumentFormat.OpenXml.Office2010.Excel;
+﻿using DocumentFormat.OpenXml.Drawing.Charts;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using Humanizer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using SixLabors.ImageSharp;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Utils;
 using taurus_data.Models.Database;
@@ -22,26 +28,26 @@ namespace taurus_cm.Areas.Catalogo.Controllers
         public async Task<IActionResult> Index()
         {
             List<Departamentos> departamentos = await _context.Departamentos.ToListAsync();
-
             ViewBag.Departamentos = departamentos;
-
-            return View(await _context.MunicipiosV.ToListAsync());
+            List<MunicipiosV> listaMunicipios = await _context.MunicipiosV.OrderBy(x => x.NombreDepartamento).ThenBy(x => x.Nombre).ToListAsync();
+            return View(listaMunicipios);
+            
         }
 
         public async Task<IActionResult> GuardarMunicipios(string nombre,int id)
         {
             List<MunicipiosV> listaMunicipios = new();
+
             try
+
             {
                 Municipios  model = new();
-
                 model.IdDepartamento = id;
                 model.Nombre = nombre;
                 model.IdEstado = 1;
-
                 await _context.Municipios.AddAsync(model);
                 await _context.SaveChangesAsync();
-                listaMunicipios = await _context.MunicipiosV.ToListAsync();
+                listaMunicipios = await _context.MunicipiosV.OrderBy(x => x.NombreDepartamento).ThenBy(x => x.Nombre).ToListAsync();
                 await _context.DisposeAsync();
                 
                 //return Json(new { Success = true, Message = "OK" });
@@ -60,6 +66,7 @@ namespace taurus_cm.Areas.Catalogo.Controllers
             try
             {
                 Municipios model = await _context.Municipios.Where(x => x.Id == idMunicipio).FirstOrDefaultAsync();
+                
                 if (model == null)
                     return NotFound();
 
@@ -67,9 +74,7 @@ namespace taurus_cm.Areas.Catalogo.Controllers
                 model.IdDepartamento = idDepartamento;
                 model.Nombre = municipio;
                 await _context.SaveChangesAsync();
-                
-                listaMunicipios = await _context.MunicipiosV.ToListAsync();
-                
+                listaMunicipios = await _context.MunicipiosV.OrderBy(x => x.NombreDepartamento).ThenBy(x => x.Nombre).ToListAsync();
                 await _context.DisposeAsync();
 
                 
