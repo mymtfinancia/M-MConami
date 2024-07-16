@@ -76,4 +76,6 @@
         public bool Geolocalizacion { get; set; }
         public int FrecuenciaDeRastreo { get; set; }
     }
+
+    
 }

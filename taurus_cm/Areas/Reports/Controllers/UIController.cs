@@ -14,6 +14,9 @@ using taurus_data.Models.Reporte;
 using Dapper;
 using DocumentFormat.OpenXml.Math;
 using System.Data;
+using Telerik.Reporting;
+using System.Globalization;
+using DocumentFormat.OpenXml.InkML;
 
 namespace taurus_cm.Areas.Reports.Controllers
 {
@@ -337,9 +340,35 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             return PartialView("_DetRecupUsurio", results);
         }
-        public IActionResult ProyecciondeRecuperaciones( )
+
+        public async Task<IActionResult> RepGeolocalizacion()
         {
-            return View();
+            List<DatosGeneralesColaboradorV> colaboradores = _context.DatosGeneralesColaboradorV
+                .Where(a => a.Estado.Value)
+                .OrderBy(a => a.Nombres)
+                .ToList();
+            return View(colaboradores);
+        }
+
+        public async Task<IActionResult> ObtenerGeolocalizaciones(int? oficialCredito, string fechaReporte)
+        {
+            DateTime fechaReporteDate;
+            try
+            {
+                fechaReporteDate = DateTime.ParseExact(fechaReporte, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+            }
+            catch (FormatException ex)
+            {
+                return BadRequest("Formato de fecha no válido: " + ex.Message);
+            }
+
+            var data = await _context.Procedures.SP_UltimaUbicUsuarioAsync(fechaReporteDate);
+            if (oficialCredito.HasValue && oficialCredito.Value > 0)
+            {
+                data = data.Where(a => a.IdColaborador == oficialCredito.Value).ToList();
+            }
+
+            return Ok(data);
         }
     }
 }

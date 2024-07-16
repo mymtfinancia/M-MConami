@@ -1,0 +1,171 @@
+﻿@model List<taurus_data.Models.Database.Departamentos>
+
+@{
+    ViewData["Title"] = "Departamentos";
+    var listDepartamentos = ViewBag.Departamentos;
+    var model = ViewBag.Departamentos;
+}
+
+<style>
+    div {
+        align-items: center;
+    }
+    table th {
+        text-align: left;
+    }
+    .col {
+        width: 30px;
+    }
+</style>
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="card">
+        <div class="container-sm">
+            <h4 class="card-header text-info">
+                    Departamentos
+            </h4>
+        </div>       
+        <div class="container-sm">
+            <div class="input-group">
+                    <input type="text" class="form-control nombredepartamento" placeholder="Escriba el Departamento" />
+                <div class="input-group-append">
+                    <a class="btn btn-success btn-guardar" href="javascript:void(0);"><i class="fa fa-save"></i> Guardar</a>
+                 </div>
+            </div>
+        </div>
+        <br />
+        <div class="container-lg">
+            <div class="col-12 table-responsive">
+                <table class="table table-bordered border-primary" id="tabladepart">
+                <thead>
+                <tr>
+                <th class="col text-info">----</th>
+                <th class="text-info">Departamentos</th>
+                </tr>
+                </thead>
+                 <tbody class="listdepartamentos">
+                    @await Html.PartialAsync("_ListaDepartamentos", Model)
+                 </tbody>
+                </table>
+             </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal template -->
+<div class="modal fade" id="modal_departamento">
+    <div class="modal-dialog">
+        <form class="modal-content" data-departamento-id="">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    Departamento<br />
+                    <small class="text-muted">Editar el nombre del Departamento.</small>
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group col">
+                        <label class="form-label">Nombre</label>
+                        <input type="text" class="form-control model_nombre_departamento">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-primary btn-modal-actualizar">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+<script>
+  $(document).ready(function () {
+        $('.btn-guardar').click(function () {
+            const nombre = $('.nombredepartamento').val();
+            if (nombre == '') {
+                toastr.warning("Ingrese el nombre del departamento");
+                return;
+            }
+            $(this).addClass('disabled');
+            const xhr = $.ajax({
+                url: '@Url.Action("GuardarDepartamento")',
+                type: "POST",
+                data: {
+                    "nombre": nombre,
+                 
+                }
+            });
+
+                xhr.done(function (response) {
+                toastr.success("Departamentos actualizados");
+                $('.listdepartamentos').html(response);
+                $('.nombredepartamento').val("");
+                //if (response.success) {
+                //     toastr.success("Departamentos actualizados");
+                //     $('.nombredepartamento').val("");
+                // }
+                // else
+
+            });
+                xhr.fail(function (dp, textStatus) {
+                toastr.error("Se produjo un error al obtener la informacion");
+                });
+                xhr.always(function () { $('.btn-guardar').removeClass('disabled'); });
+        });
+
+        $('.btn-modal-actualizar').on('click', function () {
+            const $modal_form = $('#modal_departamento form');
+            let nombre = $('.model_nombre_departamento').val()
+            let departamentoid = $modal_form.attr('data-departamento-id');
+
+            $(this).addClass('disabled');
+            const xhr = $.ajax({
+            url: '@Url.Action("EditarDepartamento")',
+            type: "POST",
+            data: {
+                    "idDepartamento": departamentoid,
+                    "nombre": nombre
+                 }
+            });
+            xhr.done(function (response) {
+
+                toastr.success("Departamento actualizado");
+                $('.listdepartamentos').html(response);
+                // if (response.success) {
+                //     toastr.success("Departamentos actualizado");
+                // }
+                // else
+            });
+            xhr.fail(function (dp, textStatus) {
+                console.log(dp);
+                console.log(textStatus);
+                toastr.error("Se produjo un error al obtener la informacion");
+            });
+            xhr.always(function () { });
+        });
+
+        $('body').on('click', '.btn-editar', function () {
+            //Se obtienen los valores de propiedades encontrdas en el boton Editar
+            let departamento = $(this).attr("data-departamento");
+            let departamentoid = $(this).attr("data-departamento-id");
+
+            //Se guarda en una variable el selector del formulario que se encuentra dentro del modal
+            const $modal_form = $('#modal_departamento form');
+
+            //Se asignan los valores en formulario, obtenidos desde el boton Edito en la tabla de los municipios
+            $modal_form.find('.model_nombre_departamento').val(departamento);
+            $modal_form.attr('data-departamento-id', departamentoid);
+        });
+  });
+
+
+
+
+</script>
+
+
+
+
+
