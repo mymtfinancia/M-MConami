@@ -396,3 +396,9 @@ FodyWeavers.xsd
 
 # JetBrains Rider
 *.sln.iml
+/taurus_cm/bin/Debug/net6.0/taurus_cm.pdb
+/taurus_cm/bin/Debug/net6.0/taurus_cm.staticwebassets.runtime.json
+/taurus_cm/bin/Debug/net6.0/taurus_data.dll
+/taurus_cm/bin/Debug/net6.0/taurus_data.pdb
+/taurus_cm/bin/Debug/net6.0/taurus_reports.dll
+/taurus_cm/bin/Debug/net6.0/taurus_reports.pdb
