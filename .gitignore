@@ -361,3 +361,5 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+/taurus_cm/Areas/Reports/Views/UI/ProyecciondeRecuperaciones.cshtml
+/taurus_data/Models/Database/hojaProyeccionRecuperaciones.cs

@@ -337,5 +337,9 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             return PartialView("_DetRecupUsurio", results);
         }
+        public IActionResult ProyecciondeRecuperaciones( )
+        {
+            return View();
+        }
     }
 }
