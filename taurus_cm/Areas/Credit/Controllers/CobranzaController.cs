@@ -77,7 +77,9 @@ namespace taurus_cm.Areas.Credit.Controllers
                 return NotFound();
             }
 
-            if (usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador)
+            if (usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral 
+                || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador
+                || usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
             {
                 cartera = await _context.CobrosDelDiaV
                     .Where(a => a.FechaDeCobro == DateTime.Now.Date && a.Saldo > 0 && a.IdEstadoCobro == 1)
@@ -198,7 +200,9 @@ namespace taurus_cm.Areas.Credit.Controllers
             DatosGeneralesColaborador colaborador = await _context.DatosGeneralesColaborador
                 .Where(a => a.UserId.ToLower() == _userLoggedId.ToString().ToLower()).FirstOrDefaultAsync();
 
-            if (colaborador.Puesto == (int)EnumPuestos.GerenteGeneral || colaborador.Puesto == (int)EnumPuestos.SuperAdministrador)
+            if (colaborador.Puesto == (int)EnumPuestos.GerenteGeneral 
+                || colaborador.Puesto == (int)EnumPuestos.SuperAdministrador
+                || colaborador.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
             {
                 pagos = _context.PagosV.Where(a => a.CreadoEn.Date == DateTime.Now.Date).ToList();
             }
@@ -265,8 +269,9 @@ namespace taurus_cm.Areas.Credit.Controllers
         {
             DatosGeneralesColaborador usuarioLogeado = await _context.DatosGeneralesColaborador
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
-            List<DatosGeneralesColaborador> promotores = await _context.DatosGeneralesColaborador
-                .Where(a => a.Puesto == (int)EnumPuestos.OficialDeCredito && a.Estado.Value).OrderBy(a => a.Nombres).ToListAsync();
+            var promotores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+            //List<DatosGeneralesColaborador> promotores = await _context.DatosGeneralesColaborador
+            //    .Where(a => a.Puesto == (int)EnumPuestos.OficialDeCredito && a.Estado.Value).OrderBy(a => a.Nombres).ToListAsync();
 
             if (usuarioLogeado == null)
             {
@@ -275,15 +280,22 @@ namespace taurus_cm.Areas.Credit.Controllers
             }
 
             //Todos los clientes que les toca pago hoy, sin importar si el credito esta o no en atraso.
-            List<ListadoRutaDeTrabajoV> model = await _context.ListadoRutaDeTrabajoV.ToListAsync();
+            List<ListadoRutaDeTrabajoV> model = new List<ListadoRutaDeTrabajoV>();
 
-            //Aplicar seguridad por datos.
-            if (usuarioLogeado.Puesto == (int)EnumPuestos.OficialDeCredito)
+            if (usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador 
+                || usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos
+                || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral)
             {
-                model = model.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
+                //Ver todos los datos de todas las rutas.
+                //Todos los clientes que les toca pago hoy, sin importar si el credito esta o no en atraso.
+                model = await _context.ListadoRutaDeTrabajoV.ToListAsync();
+            }
+            else
+            {
+                //Solo los datos que le pertenecen al usuario logueado.
+                model = _context.ListadoRutaDeTrabajoV.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
                 promotores = promotores.Where(a => a.Id == usuarioLogeado.Id).ToList();
             }
-
 
             await _context.DisposeAsync();
             this.ViewBag.IdPuesto = usuarioLogeado.Puesto;
@@ -304,13 +316,20 @@ namespace taurus_cm.Areas.Credit.Controllers
             }
 
             //Todos los clientes que les toca pago hoy, sin importar si el credito esta o no en atraso.
-            List<ListadoRutaDeTrabajoV> model = await _context.ListadoRutaDeTrabajoV.ToListAsync();
+            List<ListadoRutaDeTrabajoV> model = new List<ListadoRutaDeTrabajoV>();
 
             //Aplicar seguridad por datos.
             //Filtrar solo la cartera que le pertenece al usuario logueado.
-            if (usuarioLogeado.Puesto == (int)EnumPuestos.OficialDeCredito)
-                model = model.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
+            if (usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador
+                || usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos
+                || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral)
+            {
+                model = await _context.ListadoRutaDeTrabajoV.ToListAsync();
+            }
+            else
+                model = _context.ListadoRutaDeTrabajoV.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
 
+            
             //Aplicar filtros, si es que hay alguno seleccionado en pantalla.
             if (idPromotor > 0)
                 model = model.Where(a => a.IdPromotor == idPromotor).ToList();

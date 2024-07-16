@@ -343,9 +343,8 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> RepGeolocalizacion()
         {
-            List<DatosGeneralesColaboradorV> colaboradores = _context
-                .DatosGeneralesColaboradorV
-                .Where(a => a.Puesto == 1)
+            List<DatosGeneralesColaboradorV> colaboradores = _context.DatosGeneralesColaboradorV
+                .Where(a => a.Estado.Value)
                 .OrderBy(a => a.Nombres)
                 .ToList();
             return View(colaboradores);
@@ -353,7 +352,6 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> ObtenerGeolocalizaciones(int? oficialCredito, string fechaReporte)
         {
-            IQueryable<GeoDataV> localizacion = _context.GeoDataV;
             DateTime fechaReporteDate;
             try
             {
@@ -364,29 +362,13 @@ namespace taurus_cm.Areas.Reports.Controllers
                 return BadRequest("Formato de fecha no válido: " + ex.Message);
             }
 
+            var data = await _context.Procedures.SP_UltimaUbicUsuarioAsync(fechaReporteDate);
             if (oficialCredito.HasValue && oficialCredito.Value > 0)
             {
-                localizacion = localizacion.Where(g => g.CreadoEn.Date == fechaReporteDate.Date
-                                                    && g.IdColaborador == oficialCredito.Value)
-                                           .OrderByDescending(g => g.CreadoEn)
-                                           .Take(1);
-            }
-            else if (fechaReporteDate != DateTime.MinValue.Date)
-            {
-                localizacion = localizacion.Where(g => g.CreadoEn.Date == fechaReporteDate.Date)
-                                           .GroupBy(g => g.IdColaborador)
-                                           .Select(group => group.OrderByDescending(g => g.CreadoEn).FirstOrDefault());
-            }
-            else
-            {
-                localizacion = localizacion.GroupBy(g => g.IdColaborador)
-                                           .Select(group => group.OrderByDescending(g => g.CreadoEn).FirstOrDefault());
+                data = data.Where(a => a.IdColaborador == oficialCredito.Value).ToList();
             }
 
-            List<GeoDataV> resultList = await localizacion.ToListAsync();
-            return Ok(resultList);
+            return Ok(data);
         }
-
-
     }
 }

@@ -47,6 +47,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<FileDataExtension> FileDataExtension { get; set; }
         public virtual DbSet<Garantias> Garantias { get; set; }
         public virtual DbSet<GeoData> GeoData { get; set; }
+        public virtual DbSet<GeoDataUltimaUbicV> GeoDataUltimaUbicV { get; set; }
         public virtual DbSet<GeoDataV> GeoDataV { get; set; }
         public virtual DbSet<GrupoProcesoSistema> GrupoProcesoSistema { get; set; }
         public virtual DbSet<HistAnulacionPagoV> HistAnulacionPagoV { get; set; }
@@ -59,6 +60,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<MarcaGarantia> MarcaGarantia { get; set; }
         public virtual DbSet<MensajesEnviados> MensajesEnviados { get; set; }
         public virtual DbSet<Municipios> Municipios { get; set; }
+        public virtual DbSet<MunicipiosV> MunicipiosV { get; set; }
         public virtual DbSet<NotaCredito> NotaCredito { get; set; }
         public virtual DbSet<Pagos> Pagos { get; set; }
         public virtual DbSet<PagosV> PagosV { get; set; }
@@ -1637,6 +1639,33 @@ namespace taurus_data.Models.Database
                     .IsUnicode(false);
             });
 
+            modelBuilder.Entity<GeoDataUltimaUbicV>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("GeoDataUltimaUbic_V", "Core");
+
+                entity.Property(e => e.FecUltimoRegistro).HasColumnType("datetime");
+
+                entity.Property(e => e.Latitud)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Longitud)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Recurso)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Usuario)
+                    .HasMaxLength(511)
+                    .IsUnicode(false);
+            });
+
             modelBuilder.Entity<GeoDataV>(entity =>
             {
                 entity.HasNoKey();
@@ -2090,6 +2119,23 @@ namespace taurus_data.Models.Database
                 entity.ToTable("Municipios", "Catalogo");
 
                 entity.Property(e => e.Nombre)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+            });
+
+            modelBuilder.Entity<MunicipiosV>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("Municipios_v", "Catalogo");
+
+                entity.Property(e => e.Nombre)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.NombreDepartamento)
                     .IsRequired()
                     .HasMaxLength(100)
                     .IsUnicode(false);

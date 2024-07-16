@@ -13,7 +13,6 @@
    "Schemas": null,
    "SelectedHandlebarsLanguage": 0,
    "SelectedToBeGenerated": 0,
-   "T4TemplatePath": null,
    "Tables": [
       {
          "Name": "[Catalogo].[Departamentos]",
@@ -168,6 +167,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Catalogo].[Municipios_v]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Catalogo].[Promotores_v]",
          "ObjectType": 3
       },
@@ -189,6 +192,10 @@
       },
       {
          "Name": "[Core].[GeoData_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Core].[GeoDataUltimaUbic_V]",
          "ObjectType": 3
       },
       {
@@ -276,6 +283,10 @@
          "ObjectType": 1
       },
       {
+         "Name": "[Core].[SP_UltimaUbicUsuario]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Credito].[ActualizarCartera]",
          "ObjectType": 1
       },
@@ -336,13 +347,12 @@
          "ObjectType": 1
       }
    ],
-   "UiHint": "vmi1715873\\sqlexpress.desa_sacpro.dbo1",
+   "UiHint": "vmi1715873\\sqlexpress.desa_sacpro.dbo",
    "UncountableWords": null,
    "UseBoolPropertiesWithoutDefaultSql": false,
    "UseDatabaseNames": false,
    "UseDateOnlyTimeOnly": false,
    "UseDbContextSplitting": false,
-   "UseDecimalDataAnnotationForSprocResult": true,
    "UseFluentApiOnly": true,
    "UseHandleBars": false,
    "UseHierarchyId": false,
@@ -350,13 +360,10 @@
    "UseLegacyPluralizer": false,
    "UseManyToManyEntity": false,
    "UseNoDefaultConstructor": false,
-   "UseNoNavigations": false,
    "UseNoObjectFilter": false,
    "UseNodaTime": false,
    "UseNullableReferences": false,
-   "UsePrefixNavigationNaming": false,
    "UseSchemaFolders": false,
-   "UseSchemaNamespaces": false,
    "UseSpatial": false,
    "UseT4": false
 }

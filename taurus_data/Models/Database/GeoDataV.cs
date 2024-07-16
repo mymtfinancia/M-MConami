@@ -13,9 +13,10 @@ namespace taurus_data.Models.Database
         public int IdProcesoSistema { get; set; }
         public string NombreProceso { get; set; }
         public string Recurso { get; set; }
-        public int? IdColaborador { get; set; }
+        public int IdColaborador { get; set; }
         public string Promotor { get; set; }
         public DateTime CreadoEn { get; set; }
         public Guid IdCreadoPor { get; set; }
+        public int Puesto { get; set; }
     }
 }

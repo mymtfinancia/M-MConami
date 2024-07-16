@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Filters;
 using Microsoft.Data.SqlClient;
 using System.Collections.Generic;
 using System.Security.Claims;
+using taurus_data.Models.PerfilEmpresa;
 
 namespace taurus_cm.Utils
 {
@@ -150,9 +151,10 @@ namespace taurus_cm.Utils
                             {
                                 if (reader.Read())
                                 {
-                                    model.PerfilEmpresa.NombreEmpresa = reader["Nombre"] + "";
+                                    
+                                    model.PerfilEmpresa.NombreEmpresa  = reader["Nombre"] + "";
                                     model.PerfilEmpresa.Slogan = reader["Eslogan"] + "";
-                                    model.PerfilEmpresa.Celular = reader["Celular"] + "";
+                                    model.PerfilEmpresa.Celular  = reader["Celular"] + "";
                                     model.PerfilEmpresa.SinRiesgo = (bool)reader["SinRiesgo"];
 
                                     model.PerfilEmpresa.SmsHabilitado = (bool)reader["SmsHabilitado"];
