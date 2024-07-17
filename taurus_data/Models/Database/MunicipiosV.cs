@@ -2,12 +2,16 @@
 #nullable disable
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace taurus_data.Models.Database
 {
     public partial class MunicipiosV
     {
         public int Id { get; set; }
+
+        [Required]
+        [StringLength(50)]
         public string Nombre { get; set; }
         public int IdDepartamento { get; set; }
         public string NombreDepartamento { get; set; }
