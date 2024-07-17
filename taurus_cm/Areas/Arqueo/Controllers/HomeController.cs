@@ -169,8 +169,9 @@ namespace taurus_cm.Areas.Arqueo.Controllers
                 if (modelo.IdEstado == 2)
                 {
                     //Insertar los pagos cero para el promotor arqueado.
-                    var result = await _context.Database.ExecuteSqlRawAsync($"EXEC Credito.PagoCeroPorPromotor @IdPromotor = {modelo.IdPromotor}");
-                    var resEstado = await _context.Database.ExecuteSqlRawAsync($"UPDATE Colaborador.DatosGeneralesColaborador SET Idestado = 1 WHERE Id = {modelo.IdPromotor}");
+                    //var result = await _context.Database.ExecuteSqlRawAsync($"EXEC Credito.PagoCeroPorPromotor @IdPromotor = {modelo.IdPromotor}");
+                    var resEstado = await _context.Database.ExecuteSqlRawAsync($"UPDATE Colaborador.DatosGeneralesColaborador " +
+                        $"SET Idestado = 1 WHERE Id = {modelo.IdPromotor} AND AccesoDomingo = 0");
                 }
 
                 await _context.DisposeAsync();
