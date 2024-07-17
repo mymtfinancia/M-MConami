@@ -13,51 +13,63 @@
     .col {
         width:10%;
     }
-</style>
 
+.btn-flotante {
+	font-size: 16px; /* Cambiar el tamaño de la tipografia */
+	text-transform: uppercase; /* Texto en mayusculas */
+	font-weight: bold; /* Fuente en negrita o bold */
+	color: #ffffff; /* Color del texto */
+	border-radius: 5px; /* Borde del boton */
+	letter-spacing: 2px; /* Espacio entre letras */
+	background-color:darkgreen; /* Color de fondo */
+	padding: 18px 30px; /* Relleno del boton */
+	position: fixed;
+	bottom: 40px;
+	right: 40px;
+	transition: all 300ms ease 0ms;
+	box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.1);
+	z-index: 99;
+}
+.btn-flotante:hover {
+	background-color:cornflowerblue; /* Color de fondo al pasar el cursor */
+	box-shadow: 0px 15px 20px rgba(0, 0, 0, 0.3);
+	transform: translateY(-7px);
+}
+
+</style>
+<a class="btn btn-success btn-guardar btn-flotante" href="javascript:void(0);"><i class="fa fa-save"></i> Guardar</a>
 <div class="container-fluid flex-grow-1 container-p-y">
-   <div class="card">
-        <div class="row justify-content-center">
-                    <h4 class="card-header text-info">
-                    Registro de Municipios
-                    </h4>
-       </div>
-       <div class="container">
-            <div class="row">
-                <div class="col">
-                    <p class="text-info">Seleccione el Departamento del Municipio que desea Guardar</p>
-                </div>
-                <div class="col">
-                    <p class=" text-info">Escriba el Municipio</p>
-                </div>
-            </div>
-       </div>
-        <div class="container-lg">
-            <div class="row">
-                <div class="col col-sm-6">
-                    <select class="form-control promotores required-field selectdepartamentos">
+   <div class="card mb-2">
+        <div class="card-body">
+          <h4 class="card-header text-info">
+          Registro de Municipios
+          </h4>
+        </div>
+     <div class="container">
+        <div class="row">
+            <div class="col-sm">
+                <p class="text-info">Seleccione el Departamento del Municipio que desea Guardar</p>
+                    <select class="form-control  promotores required-field selectdepartamentos">
                         <option value="0" selected>Departamento</option>
                         @foreach (var item in listDepartamentos)
                         {
                             <option value="@item.Id">@item.Nombre</option>
                         }
+
                     </select>
-                </div>
-                <div class="col col-sm-6">
-                    <div class="input-group">
-                        <input type="text" class="form-control nombremunicipios" placeholder="Escriba el Municipio" disabled />
-                        <div class="input-group-append">
-                            <a class="btn btn-success btn-guardar" href="javascript:void(0);"><i class="fa fa-save"></i> Guardar</a>
-                        </div>
-                    </div>
-                </div>
+            </div>
+            <div class="col-sm">
+                <p class=" text-info">Escriba el Municipio</p>
+                    <input type="text" style="justify-content=center" class="form-control  nombremunicipios" maxlength="50" placeholder="Municipio" disabled />
             </div>
         </div>
-        <br />
-        <div class="container-xl">
+     </div>
+
+     <div class="container-xl">
             <div class="table-responsive">
+                <br />
                 <table class="table table-bordered border-primary" id="tabladepart">
-                    
+        
                     <thead>
                         <tr>
                             <th class="col text-info">----</th>
@@ -70,10 +82,9 @@
                     </tbody>
                 </table>
             </div>
-        </div>
+     </div>
    </div>
 </div>
-
 
 <!-- Modal template -->
 <div class="modal fade" id="modal_municipio">
@@ -99,7 +110,7 @@
                     </div>
                     <div class="form-group col">
                         <label class="form-label">Nombre</label>
-                        <input type="text" class="form-control model_nombre_municipio" placeholder="Nombre">
+                        <input type="text" class="form-control model_nombre_municipio" maxlength="50" placeholder="Nombre">
                     </div>
                 </div>
                  
