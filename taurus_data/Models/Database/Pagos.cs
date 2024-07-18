@@ -30,5 +30,9 @@ namespace taurus_data.Models.Database
         public int DiasAtraso { get; set; }
         public int? IdEstadoEnRuta { get; set; }
         public DateTime FechaDePago { get; set; }
+        public int? IdEstadoEnCartera { get; set; }
+        public int? IdExcusa { get; set; }
+
+        public virtual Excusas IdExcusaNavigation { get; set; }
     }
 }

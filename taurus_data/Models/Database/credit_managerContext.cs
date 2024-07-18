@@ -41,6 +41,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<Departamentos> Departamentos { get; set; }
         public virtual DbSet<Desembolsos> Desembolsos { get; set; }
         public virtual DbSet<EstadoCuentaCartera> EstadoCuentaCartera { get; set; }
+        public virtual DbSet<Excusas> Excusas { get; set; }
         public virtual DbSet<Feriados> Feriados { get; set; }
         public virtual DbSet<FeriadosV> FeriadosV { get; set; }
         public virtual DbSet<FileData> FileData { get; set; }
@@ -1485,6 +1486,23 @@ namespace taurus_data.Models.Database
                     .IsUnicode(false);
             });
 
+            modelBuilder.Entity<Excusas>(entity =>
+            {
+                entity.ToTable("Excusas", "Catalogo");
+
+                entity.Property(e => e.CreadoEn).HasColumnType("datetime");
+
+                entity.Property(e => e.Descripcion)
+                    .HasMaxLength(200)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.ModificadoEn).HasColumnType("datetime");
+
+                entity.Property(e => e.Nombre)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+            });
+
             modelBuilder.Entity<Feriados>(entity =>
             {
                 entity.HasKey(e => new { e.FechaFeriado, e.IdSucursal })
@@ -2206,6 +2224,11 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.SaldoActual).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.SaldoAnterior).HasColumnType("decimal(12, 2)");
+
+                entity.HasOne(d => d.IdExcusaNavigation)
+                    .WithMany(p => p.Pagos)
+                    .HasForeignKey(d => d.IdExcusa)
+                    .HasConstraintName("FK_Pagos_Excusas");
             });
 
             modelBuilder.Entity<PagosV>(entity =>

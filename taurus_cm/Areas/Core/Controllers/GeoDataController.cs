@@ -41,7 +41,7 @@ namespace taurus_cm.Areas.Core.Controllers
             return RedirectToAction("SinUbicacion");
         }
 
-        public async Task<IActionResult> SaveGeoData(string latitude, string longitude, string resource)
+        public async Task<IActionResult> SaveGeoData(string latitude, string longitude, string resource, int referencia = 0)
         {
             try
             {
@@ -51,7 +51,7 @@ namespace taurus_cm.Areas.Core.Controllers
                     Longitud = longitude,
                     Recurso = resource,
                     IdProcesoSistema = 0,
-                    IdReferencia = 0,
+                    IdReferencia = referencia,
                     IdReferenciaEstado = 0
                 };
 

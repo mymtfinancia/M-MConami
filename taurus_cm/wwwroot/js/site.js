@@ -64,7 +64,7 @@ function obtenerGeolocalizacion() {
     });
 }
 
-function saveCurrentGeoData() {
+function saveCurrentGeoData(idExcusa = 0) {
     obtenerGeolocalizacion()
         .then((coords) => {
 
@@ -78,7 +78,8 @@ function saveCurrentGeoData() {
                 "data": {
                     "latitude": coords.latitude,
                     "longitude": coords.longitude,
-                    "resource": location.href
+                    "resource": location.href,
+                    "referencia": idExcusa
                 }
             }
 
