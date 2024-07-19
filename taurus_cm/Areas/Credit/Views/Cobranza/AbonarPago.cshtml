@@ -127,13 +127,13 @@
                                     @{
                                         if (montoPagadoHoy > 0)
                                         {
-                                                <div class="form-row">
-                                                    <div class="form-group col text-center" style="margin-bottom:0;">
-                                                        <div class="alert alert-dark-primary show">
-                                                            <span style="font-size:16px;"><b>Info:</b> Este crédito tiene un pago hoy</span>
-                                                        </div>
+                                            <div class="form-row">
+                                                <div class="form-group col text-center" style="margin-bottom:0;">
+                                                    <div class="alert alert-dark-primary show">
+                                                        <span style="font-size:16px;"><b>Info:</b> Este crédito tiene un pago hoy</span>
                                                     </div>
                                                 </div>
+                                            </div>
                                         }
                                     }
                                     <div class="form-row">
@@ -248,21 +248,21 @@
                                             // Porque significa que el (promotor/oficial de credito) ya fue arqueado (Cerrado el dia para el)
                                             if (diaCerrado)
                                             {
-                                                    <div class="text-center">
-                                                        <h2><b>ALERTA:</b> No se permite aplicar pagos después de cerrado el día</h2>
-                                                    </div>
+                                                <div class="text-center">
+                                                    <h2><b>ALERTA:</b> No se permite aplicar pagos después de cerrado el día</h2>
+                                                </div>
                                             }
                                             else if (Model.Saldo <= 0)
                                             {
-                                                    <div class="text-center">
-                                                        <h2>Este crédito se encuentra cancelado</h2>
-                                                    </div>
+                                                <div class="text-center">
+                                                    <h2>Este crédito se encuentra cancelado</h2>
+                                                </div>
                                             }
                                             else
                                             {
-                                                    <button class="btn btn-lg btn-success w-100 btn-pagar">
-                                                        <i class="ion ion-md-cash"></i>&nbsp;Pagar
-                                                    </button>
+                                                <button class="btn btn-lg btn-success w-100 btn-pagar">
+                                                    <i class="ion ion-md-cash"></i>&nbsp;Pagar
+                                                </button>
                                             }
                                         }
                                     </div>
@@ -318,7 +318,7 @@
                                                 @{
                                                     foreach (var item in excusas)
                                                     {
-                                                            <option value="@item.Id">@item.Nombre</option>
+                                                        <option value="@item.Id">@item.Nombre</option>
                                                     }
                                                 }
                                             </select>
@@ -345,25 +345,25 @@
                                                         int index = 1;
                                                         foreach (var it in pagos.OrderBy(a => a.Id))
                                                         {
-                                                                <tr>
-                                                                    <td>@index</td>
-                                                                    <td>
-                                                                        @{
+                                                            <tr>
+                                                                <td>@index</td>
+                                                                <td>
+                                                                    @{
                                                                         if (index == pagos.Count())
                                                                         {
-                                                                                    <span>@it.CreadoEn.ToString("dd/MM/yyyy")</span>
+                                                                            <span>@it.CreadoEn.ToString("dd/MM/yyyy")</span>
                                                                         }
                                                                         else
                                                                         {
-                                                                                    <span>@it.CreadoEn.ToString("dd/MM/yyyy")</span>
+                                                                            <span>@it.CreadoEn.ToString("dd/MM/yyyy")</span>
                                                                         }
-                                                                        }
-                                                                    </td>
-                                                                    <td>@it.MontoRecibido.ToString("N")</td>
-                                                                    <td>@it.MontoFavor?.ToString("N")</td>
-                                                                    <td>@it.MontoMora?.ToString("N")</td>
-                                                                    <td>@it.SaldoActual.ToString("N")</td>
-                                                                </tr>
+                                                                    }
+                                                                </td>
+                                                                <td>@it.MontoRecibido.ToString("N")</td>
+                                                                <td>@it.MontoFavor?.ToString("N")</td>
+                                                                <td>@it.MontoMora?.ToString("N")</td>
+                                                                <td>@it.SaldoActual.ToString("N")</td>
+                                                            </tr>
 
                                                             index++;
                                                         }
@@ -420,29 +420,29 @@
                                 @{
                                     foreach (var item in planPago)
                                     {
-                                            <tr class="@(item.IdEstadoCuota == 2 ? "cuota-pagada" : "")">
-                                                <td>@item.NumeroCuota</td>
-                                                <td>@item.DiaPago</td>
-                                                <td>@item.FechaPago.ToString("dd/MM/yyyy")</td>
-                                                <td>@item.MontoPrincipal.ToString("N")</td>
-                                                <td>@item.MontoInteres.ToString("N")</td>
-                                                <td>@item.MontoSeguro.ToString("N")</td>
-                                                <td>@item.Cuota.ToString("N")</td>
-                                                <td>@item.SaldoInicial.ToString("N")</td>
-                                                <td>@item.SaldoFinal.ToString("N")</td>
-                                                <td>
-                                                    @{
+                                        <tr class="@(item.IdEstadoCuota == 2 ? "cuota-pagada" : "")">
+                                            <td>@item.NumeroCuota</td>
+                                            <td>@item.DiaPago</td>
+                                            <td>@item.FechaPago.ToString("dd/MM/yyyy")</td>
+                                            <td>@item.MontoPrincipal.ToString("N")</td>
+                                            <td>@item.MontoInteres.ToString("N")</td>
+                                            <td>@item.MontoSeguro.ToString("N")</td>
+                                            <td>@item.Cuota.ToString("N")</td>
+                                            <td>@item.SaldoInicial.ToString("N")</td>
+                                            <td>@item.SaldoFinal.ToString("N")</td>
+                                            <td>
+                                                @{
                                                     if (item.IdEstadoCuota == 1)
                                                     {
-                                                                <span>Pendiente</span>
+                                                        <span>Pendiente</span>
                                                     }
                                                     if (item.IdEstadoCuota == 2)
                                                     {
-                                                                <span><i class="text-success fa fa-check"></i> Pagada</span>
+                                                        <span><i class="text-success fa fa-check"></i> Pagada</span>
                                                     }
-                                                    }
-                                                </td>
-                                            </tr>
+                                                }
+                                            </td>
+                                        </tr>
                                     }
                                 }
                             </tbody>
@@ -592,30 +592,51 @@
 
             $("#btnGuardarExcusa").on("click", function () {
                 $("#btnGuardarExcusa").prop("disabled", true);
+                const geoData = {
+                    Latitud: "",
+                    Longitud: "",
+                    IdProcesoSistema: "",
+                    IdReferencia: "",
+                    IdReferenciaEstado: "",
+                    Recurso: ""
+                }
                 let idExcusa = $("#idExcusa").val();
                 let idCredito = "@Model.IdCredito";
                 if (!idExcusa) {
                     Swal.fire({ icon: "info", title: "Información", text: "Debes seleccionar la excusa" });
                     return;
                 }
-                $.ajax({
-                    type: "POST",
-                    url: '@Url.Action("IngresarExcusa")',
-                    data: {
-                        "idExcusa": idExcusa,
-                        "idCredito": idCredito
-                    },
-                    success: (response) => {
-                        if (response.success) {
-                            loadPrintPage(response.idPago);
-                            saveCurrentGeoData(idExcusa);
-                        } else {
-                            toastr.error("Se produjo un error al guardar");
-                        }
+                obtenerGeolocalizacion().then(response => {
+                    if (response != undefined && response != null) {
+                        geoData.Latitud = response.latitude;
+                        geoData.Longitud = response.longitude;
+                        geoData.IdReferencia = idExcusa;
+                        geoData.IdReferenciaEstado = null;
+                        geoData.Recurso = location.href;
                     }
+                    $.ajax({
+                        type: "POST",
+                        url: '@Url.Action("IngresarExcusa")',
+                        data: {
+                            "idExcusa": idExcusa,
+                            "idCredito": idCredito,
+                            "geoData": geoData
+                        },
+                        success: (response) => {
+                            if (response.success) {
+                                toastr.success("Se ha guardado correctamente la excusa");
+                                setTimeout(function () {
+                                    location.reload();
+                                }, 1000); 
+                            } else {
+                                toastr.error("Se produjo un error al guardar");
+                            }
+                        }
+                    });
                 });
+
             });
         })
-        
+
     </script>
 }
