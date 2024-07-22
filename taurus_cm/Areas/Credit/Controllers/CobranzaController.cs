@@ -1,12 +1,14 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using System.Data;
+using System.Net.Http;
+using System.Threading;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Utils;
 using taurus_data.Constants;
 using taurus_data.Extensions;
 using taurus_data.Interfaces;
+using taurus_data.Models.Credito;
 using taurus_data.Models.Database;
 using taurus_data.Models.Vendor;
 
@@ -59,50 +61,65 @@ namespace taurus_cm.Areas.Credit.Controllers
             this.ViewBag.DiaCerrado = diaCerrado;
             this.ViewBag.Telefono = telefonoCliente;
             this.ViewBag.Excusas = excusas;
+
             return View(cartera);
         }
-        public async Task<IActionResult> IngresarExcusa(int idExcusa, int idCredito, GeoData geoData)
+        public async Task<IActionResult> IngresarExcusa(int idExcusa, int idCredito)
         {
             try
             {
                 var excusaValida = await _context.Excusas
                     .AnyAsync(e => e.Id == idExcusa);
 
-                if (!string.IsNullOrEmpty(geoData.Latitud))
+                if (!excusaValida)
                 {
-                    await _unitOfWork.GeoData.Create(geoData);
-                    await _unitOfWork.SaveChangesAsync();
+                    return Json(new { Success = false, Message = "IdExcusa no es válido." });
                 }
 
                 var sqlParameters = new[]
                 {
-                    new SqlParameter("IdCredito", SqlDbType.Int) { Value = idCredito },
-                    new SqlParameter("MontoRecibido", SqlDbType.Decimal) { Value = 0 },
-                    new SqlParameter("UserId", SqlDbType.UniqueIdentifier) { Value = _userLoggedId },
-                    new SqlParameter("IdGestion", SqlDbType.Int) { Value = 0 },
-                    new SqlParameter("NotaCredito", SqlDbType.Int) { Value = 0 },
-                    new SqlParameter("IdExcusa", SqlDbType.Int) { Value = idExcusa }
+                    new SqlParameter
+                    {
+                        ParameterName = "IdCredito",
+                        Value = idCredito,
+                        SqlDbType = System.Data.SqlDbType.Int
+                    },
+                    new SqlParameter
+                    {
+                        ParameterName = "MontoRecibido",
+                        Value = 0,
+                        SqlDbType = System.Data.SqlDbType.Decimal
+                    },
+                    new SqlParameter
+                    {
+                        ParameterName = "UserId",
+                        Value = this._userLoggedId,
+                        SqlDbType = System.Data.SqlDbType.UniqueIdentifier
+                    },
+                    new SqlParameter
+                    {
+                        ParameterName = "IdGestion",
+                        Value = 0,
+                        SqlDbType = System.Data.SqlDbType.Int
+                    },
+                    new SqlParameter
+                    {
+                        ParameterName = "NotaCredito",
+                        Value = 0,
+                        SqlDbType = System.Data.SqlDbType.Int
+                    },
+                    new SqlParameter
+                    {
+                        ParameterName = "IdExcusa",
+                        Value = idExcusa,
+                        SqlDbType = System.Data.SqlDbType.Int
+                    }
                 };
-
                 var result = await _context.SqlQueryAsync<ObtenerDatosParaAbonoPagoResult>(
-                    "EXEC Credito.RealizarAbono @IdCredito, @MontoRecibido, @UserId, @IdGestion, @NotaCredito, @IdExcusa",
+                    "EXEC Credito.RealizarAbono @IdCredito, @MontoRecibido, @UserId, @IdGestion,@NotaCredito, @IdExcusa",
                     sqlParameters);
 
-                var pagoRealizado = await _context.Pagos
-                    .Where(a => a.IdGestion == 0 && a.MontoRecibido == 0 && a.IdCredito == idCredito)
-                    .OrderByDescending(a => a.Id)
-                    .FirstOrDefaultAsync();
-
-                if (pagoRealizado != null)
-                {
-                    return Json(new
-                    {
-                        success = true,
-                        idPago = pagoRealizado.Id,
-                        sAnterior = pagoRealizado.SaldoAnterior,
-                        sActual = pagoRealizado.SaldoActual
-                    });
-                }
+                await _context.DisposeAsync();
 
                 return Json(new
                 {
@@ -115,14 +132,14 @@ namespace taurus_cm.Areas.Credit.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al realizar el pago");
+
                 return Json(new
                 {
-                    success = false,
-                    message = "Error: " + ex.Message
+                    Success = false,
+                    Message = "Error: " + ex.Message
                 });
             }
         }
-
 
 
         public async Task<IActionResult> Cartera()
