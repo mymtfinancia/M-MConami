@@ -15,29 +15,6 @@
 }
 <div class="container-fluid flex-grow-1 container-p-y">
     <div class="form-section-container">
-        @* <div class="card">
-            <h4 class="card-header">Mora vigente</h4>
-            <div class="card-header mt-4 text-info">
-                <div class="row">
-                    <div class="col-md-2">
-                        <label class="form-label">Inicio de días mora</label>
-                        <input type="number" class="form-control" id="idInicioDiasMora" placeholder="Inicio de días mora" />
-                    </div>
-                    <div class="col-md-2">
-                        <label class="form-label">Fin de días mora</label>
-                        <input type="number" class="form-control" id="idFinDiasMora" placeholder="Fin de días mora" />
-                    </div>
-                    <div class="col-md-4">
-                        <label class="form-label">Buscar</label>
-                        <input type="text" class="form-control" id="idSearch" placeholder="Nombre / N° crédito / Promotor" />
-                    </div>
-                    <div class="col-md-4 mt-4 pt-1">
-                        <button class="btn btn-success btn-sm" id="btnFiltrar"><i class="fa fa-search"></i> Filtrar</button>
-                        <button class="btn btn-info btn-sm" id="btnLimpiar"><i class="fa fa-broom"></i> Limpiar</button>
-                    </div>
-                </div>
-            </div>
-        </div> *@
         <div class="card mt-4">
             <div class="card-body">
                 <div class="table-responsive">                    
@@ -67,9 +44,6 @@
                 $("tbody input[type='checkbox']").prop("checked", $(this).prop("checked"));
             });
 
-            $("#btnFiltrar").on("click", function () {
-                inicializarDatosTabla();
-            });
             // Evento del botón de cobrar
             $("#btnCobrar").on("click", async function () {
 
@@ -134,7 +108,7 @@
 
                     let celular = element.getAttribute("data-celular");
                     let codigoCredito = rowId;
-                    let nombre = row.cells[2].innerText.trim();
+                    let nombre = row.cells[1].innerText.trim();
                     let promotor = row.cells[3].innerText.trim();
                     let montoEnMora = row.cells[5].innerText.trim();
                     let diasMora = parseInt(row.cells[4].innerText.trim());
@@ -193,13 +167,12 @@
                 });
                 
                 try {
-                    sendTextMessage(cliente.celular, plantilla, function () { });
+                    sendWhatsAppMessage(cliente.celular, plantilla, function () { });
                 } catch (error) {
                     console.error(`Error enviando mensaje a ${cliente.celular}:`, error);
                 }
             }
 
-            console.log("Mensajes enviados..........");
             await guardarMensajesEnviados(respuesta);
         }
         async function guardarMensajesEnviados(mensajes) {
@@ -228,35 +201,25 @@
         }
 
         function inicializarDatosTabla() {
-
-            let inicioDiasMora = $("#idInicioDiasMora").val() || 0;
-            let finDiasMora = $("#idFinDiasMora").val() || 0;
+            
             let busqueda = $("#idSearch").val();
 
-            if (parseInt(finDiasMora) < parseInt(inicioDiasMora)) {
-                Swal.fire({
-                    icon: "warning",
-                    title: "Información",
-                    text: "Inicio de días mora no debe ser mayor al fin de días mora"
-                });
-            } else {
-                $.ajax({
-                    url: "@Url.Action("ClientesEnMora")",
-                    type: "POST",
-                    data: {
-                        diasInicio: inicioDiasMora,
-                        diasFinal: finDiasMora,
-                        busqueda: busqueda,
-                        top: 50
-                    },
-                    success: function (response) {
-                        $(".table-responsive").html(response);
-                    },
-                    error: function (jqXHR, textStatus, errorThrown) {
-                        console.error("Error al obtener la vista parcial:", textStatus, errorThrown);
-                    }
-                });
-            }
+            $.ajax({
+                url: "@Url.Action("ClientesEnMora")",
+                type: "POST",
+                data: {
+                    diasInicio: 0,
+                    diasFinal: 0,
+                    busqueda: busqueda,
+                    top: 100
+                },
+                success: function (response) {
+                    $(".table-responsive").html(response);
+                },
+                error: function (jqXHR, textStatus, errorThrown) {
+                    console.error("Error al obtener la vista parcial:", textStatus, errorThrown);
+                }
+            });
         }
     </script>
 }
