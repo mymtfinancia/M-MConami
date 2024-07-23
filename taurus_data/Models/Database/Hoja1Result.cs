@@ -16,21 +16,21 @@ namespace taurus_data.Models.Database
         public string tip_cre { get; set; }
         public string fec_desem { get; set; }
         public string tip_obli { get; set; }
-        [Column(TypeName = "decimal(12,2)")]
+        [Column("mont_auto", TypeName = "decimal(12,2)")]
         public decimal mont_auto { get; set; }
-        [Column(TypeName = "decimal(12,2)")]
+        [Column("plazo", TypeName = "decimal(12,2)")]
         public decimal plazo { get; set; }
         public string frec_pago { get; set; }
-        [Column(TypeName = "decimal(12,2)")]
+        [Column("Saldo", TypeName = "decimal(12,2)")]
         public decimal Saldo { get; set; }
         public string estado { get; set; }
-        [Column(TypeName = "decimal(12,2)")]
+        [Column("mont_venci", TypeName = "decimal(12,2)")]
         public decimal? mont_venci { get; set; }
         public int antig_mora { get; set; }
         public string tip_gara { get; set; }
         public string for_recup { get; set; }
         public string NumCredito { get; set; }
-        [Column(TypeName = "decimal(12,2)")]
+        [Column("MontoCuota", TypeName = "decimal(12,2)")]
         public decimal MontoCuota { get; set; }
     }
 }

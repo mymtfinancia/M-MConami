@@ -51,7 +51,6 @@ namespace taurus_cm.Areas.Core.Controllers
                     Longitud = longitude,
                     Recurso = resource,
                     IdProcesoSistema = 0,
-                    IdReferencia = 0,
                     IdReferenciaEstado = 0
                 };
 
