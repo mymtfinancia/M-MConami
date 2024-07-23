@@ -1,0 +1,125 @@
+﻿<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="card">
+        <div class="card-header text-success h3">
+            <div class="row">
+                <div class="col-md-6"><i class="far fa-calendar-alt"></i> </div>
+                <div class="col-auto">
+                    <a class="btn btn-outline-primary btn-edit" data-item=""><i class="ion ion-md-add"></i>&nbsp; Agregar nuevo</a>
+                </div>
+            </div>
+        </div>
+        <div class="card-datatable">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>N°</th>
+                        <th>Nombre de excusa</th>
+                        <th>Descripción</th>
+                        <th>Estado</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<div class="modal modal-top fade" id="modal-excusa">
+    <div class="modal-dialog">
+        <form class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group col">
+                        <label class="form-label">Nombre de excusa</label>
+                        <input type="text" class="form-control" placeholder="Escriba el nombre de la excusa" id="idNombreE" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col mb-0">
+                        <label class="form-label">Descripción de excusa</label>
+                        <input type="text" class="form-control" placeholder="Escriba la descripción de excusa" id="idDescripcionE" />
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-primary">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+              </div>
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+}
+@section Scripts {
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script>
+        $(document).ready(function () {
+            initializeDataTable();
+            handleEditButtonClick();
+        });
+
+        function initializeDataTable() {
+            $(".table").DataTable({
+                paging: false,
+                ordering: false,
+                info: false,
+                scrollX: true,
+                destroy: true,
+                ajax: loadTableData,
+                columns: [
+                    { data: 'id', autoWidth: true },
+                    { data: 'nombre', autoWidth: true },
+                    { data: 'descripcion', autoWidth: true },
+                    { data: 'activo', autoWidth: true, render: renderEstado },
+                    { data: 'id', autoWidth: true, render: renderAccion }
+                ],
+            });
+        }
+
+        function loadTableData(data, callback, settings) {
+            $.ajax({
+                type: "POST",
+                url: "@Url.Action("ObtenerExcusas", "Excusa")",
+                success: function (response) {
+                    console.log(response);
+                    callback({ data: response });
+                },
+                error: function (xhr, error, thrown) {
+                    console.error("Error en la petición AJAX: ", error);
+                    console.error(xhr.responseText);
+                }
+            });
+        }
+
+        function renderEstado(data, type, row, meta) {
+            return row.activo
+                ? '<a href="javascript:void(0)" class="badge badge-pill badge-success">Activo</a>'
+                : '<a href="javascript:void(0)" class="badge badge-pill badge-warning">Inactivo</a>';
+        }
+
+        function renderAccion(data, type, row, meta) {
+            return row.activo
+                ? `<button type="button" class="btn btn-primary btn-sm btn-edit" data-id="${row.id}" data-nombre="${row.nombre}" data-descripcion="${row.descripcion}"><span class="fas fa-edit"></span></button>
+                           <button type="button" class="btn btn-warning btn-sm btn-disabled" data-id="${row.id}"><span class="fas fa-times"></span></button>`
+                : `<button type="button" class="btn btn-primary btn-sm disabled"><span class="fas fa-edit"></span></button>
+                           <button type="button" class="btn btn-success btn-sm btn-enabled" data-id="${row.id}"><span class="fas fa-check"></span></button>`;
+        }
+
+        function handleEditButtonClick() {
+            $(".table").on("click", ".btn-edit", function () {
+                let id = $(this).data("id");
+                $("#idNombreE").val($(this).data("nombre"));
+                $("#idDescripcionE").val($(this).data("descripcion"));
+                $(".modal-title").text('Edición de excusa');
+                $("#modal-excusa").modal("show");
+            });
+        }
+    </script>
+}
