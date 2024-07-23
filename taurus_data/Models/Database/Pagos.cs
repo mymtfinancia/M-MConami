@@ -32,7 +32,5 @@ namespace taurus_data.Models.Database
         public DateTime FechaDePago { get; set; }
         public int? IdEstadoEnCartera { get; set; }
         public int? IdExcusa { get; set; }
-
-        public virtual Excusas IdExcusaNavigation { get; set; }
     }
 }

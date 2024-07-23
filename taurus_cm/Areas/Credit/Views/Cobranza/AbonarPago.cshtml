@@ -6,7 +6,7 @@
     string telefono = this.ViewBag.Telefono;
     int idGestion = this.ViewBag.IdGestion;
     List<PlanDePago> planPago = this.ViewBag.PlanPago;
-    List<Pagos> pagos = this.ViewBag.Historico;
+    List<PagosV> pagos = this.ViewBag.Historico;
     bool diaCerrado = this.ViewBag.DiaCerrado;
     List<Excusas> excusas = this.ViewBag.Excusas;
 
@@ -15,7 +15,7 @@
 
     decimal cuotaDelDia = 0;
     decimal montoPagadoHoy = pagos.Where(a => a.CreadoEn.Date == DateTime.Now.Date).Sum(a => a.MontoRecibido);
-    Pagos pagoHechoHoy = pagos.Where(a => a.CreadoEn.Date == DateTime.Now.Date).FirstOrDefault();
+    PagosV pagoHechoHoy = pagos.Where(a => a.CreadoEn.Date == DateTime.Now.Date).FirstOrDefault();
 
     if (pagoDeHoy != null)
     {
@@ -119,7 +119,7 @@
                                     <a class="nav-link" data-toggle="tab" href="#info">Resumen</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a class="nav-link" data-toggle="tab" href="#historico">Pagos</a>
+                                    <a class="nav-link" data-toggle="tab" href="#historico">Histórico pagos</a>
                                 </li>
                             </ul>
                             <div class="tab-content p-4 pb-3">
@@ -311,10 +311,9 @@
                                 </div>
                                 <div class="tab-pane fade" id="historico">
                                     <div class="row mb-2">
-                                        <div class="col-xl-4 col-md-6 col-sm-12">
-                                            <label class="form-label">Excusa de no pago</label>
+                                        <div class="col-8">
                                             <select class="form-control" id="idExcusa">
-                                                <option value="">****SELECCIONA LA EXCUSA DE NO PAGO****</option>
+                                                <option value="">** SELECCIONAR EXCUSA **</option>
                                                 @{
                                                     foreach (var item in excusas)
                                                     {
@@ -323,8 +322,8 @@
                                                 }
                                             </select>
                                         </div>
-                                        <div class="col-xl-4 col-md-6 col-sm-12">
-                                            <button class="btn btn-primary btn-sm mt-4" id="btnGuardarExcusa"><i class="fa fa-save"></i> Guardar</button>
+                                        <div class="col-4">
+                                            <button class="btn btn-primary" id="btnGuardarExcusa">Guardar</button>
                                         </div>
                                     </div>
                                     <div style="overflow-x:scroll;">
@@ -334,10 +333,9 @@
                                                     <tr>
                                                         <th>#</th>
                                                         <th>Fecha pago</th>
+                                                        <th>Hora</th>
                                                         <th>Monto abonado</th>
-                                                        <th>Monto a favor</th>
-                                                        <th>Mora</th>
-                                                        <th>Saldo</th>
+                                                        <th>Excusa</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -347,24 +345,11 @@
                                                         {
                                                             <tr>
                                                                 <td>@index</td>
-                                                                <td>
-                                                                    @{
-                                                                        if (index == pagos.Count())
-                                                                        {
-                                                                            <span>@it.CreadoEn.ToString("dd/MM/yyyy")</span>
-                                                                        }
-                                                                        else
-                                                                        {
-                                                                            <span>@it.CreadoEn.ToString("dd/MM/yyyy")</span>
-                                                                        }
-                                                                    }
-                                                                </td>
+                                                                <td><span>@it.CreadoEn.ToString("dd/MM/yyyy")</span></td>
+                                                                <td><span>@it.CreadoEn.ToString("hh:mm tt")</span></td>
                                                                 <td>@it.MontoRecibido.ToString("N")</td>
-                                                                <td>@it.MontoFavor?.ToString("N")</td>
-                                                                <td>@it.MontoMora?.ToString("N")</td>
-                                                                <td>@it.SaldoActual.ToString("N")</td>
+                                                                <td>@it.Excusa</td>
                                                             </tr>
-
                                                             index++;
                                                         }
                                                     }
@@ -373,10 +358,8 @@
                                                     <tr>
                                                         <td></td>
                                                         <td></td>
+                                                        <td></td>
                                                         <td><b>@pagos.Sum(a => a.MontoRecibido).ToString("N")</b></td>
-                                                        <td></td>
-                                                        <td></td>
-                                                        <td></td>
                                                         <td></td>
                                                     </tr>
                                                 </tfoot>
@@ -481,6 +464,7 @@
     <script>
         $(document).ready(function () {
 
+            let geoLocationCredit = null;
             $('.btn-pagar').click(function () {
 
                 let totalAPagar = $('.total-pagar').val();
@@ -592,50 +576,59 @@
 
             $("#btnGuardarExcusa").on("click", function () {
                 $("#btnGuardarExcusa").prop("disabled", true);
+
+                let idExcusa = $("#idExcusa").val();
+                let idCredito = "@Model.IdCredito";
                 const geoData = {
                     Latitud: "",
                     Longitud: "",
                     IdProcesoSistema: "",
                     IdReferencia: "",
-                    IdReferenciaEstado: "",
-                    Recurso: ""
+                    IdReferenciaEstado: ""
                 }
-                let idExcusa = $("#idExcusa").val();
-                let idCredito = "@Model.IdCredito";
+                
                 if (!idExcusa) {
                     Swal.fire({ icon: "info", title: "Información", text: "Debes seleccionar la excusa" });
                     return;
                 }
-                obtenerGeolocalizacion().then(response => {
-                    if (response != undefined && response != null) {
-                        geoData.Latitud = response.latitude;
-                        geoData.Longitud = response.longitude;
-                        geoData.IdReferencia = idExcusa;
-                        geoData.IdReferenciaEstado = null;
-                        geoData.Recurso = location.href;
-                    }
-                    $.ajax({
-                        type: "POST",
-                        url: '@Url.Action("IngresarExcusa")',
-                        data: {
-                            "idExcusa": idExcusa,
-                            "idCredito": idCredito,
-                            "geoData": geoData
-                        },
-                        success: (response) => {
-                            if (response.success) {
-                                toastr.success("Se ha guardado correctamente la excusa");
-                                setTimeout(function () {
-                                    location.reload();
-                                }, 1000); 
-                            } else {
-                                toastr.error("Se produjo un error al guardar");
-                            }
+
+                if (geoLocationCredit != undefined && geoLocationCredit != null) {
+                    geoData.Latitud = geoLocationCredit.latitude;
+                    geoData.Longitud = geoLocationCredit.longitude;
+                    geoData.IdProcesoSistema = null;
+                    geoData.IdReferencia = null;
+                    geoData.IdReferenciaEstado = null;
+                }
+
+                $.ajax({
+                    type: "POST",
+                    url: '@Url.Action("IngresarExcusa")',
+                    data: {
+                        "idExcusa": idExcusa,
+                        "idCredito": idCredito,
+                        "geoData": geoData
+                    },
+                    success: (response) => {
+                        if (response.success) {
+                            toastr.success("Se ha guardado correctamente la excusa");
+                            setTimeout(function () {
+                                location.reload();
+                            }, 1000);
+                        } else {
+                            toastr.error("Se produjo un error al guardar");
                         }
-                    });
+                    }
                 });
 
             });
+
+            obtenerGeolocalizacion()
+                .then((coords) => {
+                    geoLocationCredit = coords;
+                })
+                .catch((error) => {
+                    //console.error("Error al obtener la geolocalización: " + error.message);
+                });
         })
 
     </script>

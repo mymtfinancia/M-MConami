@@ -1,14 +1,12 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using System.Net.Http;
-using System.Threading;
+using System.Data;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Utils;
 using taurus_data.Constants;
 using taurus_data.Extensions;
 using taurus_data.Interfaces;
-using taurus_data.Models.Credito;
 using taurus_data.Models.Database;
 using taurus_data.Models.Vendor;
 
@@ -50,9 +48,9 @@ namespace taurus_cm.Areas.Credit.Controllers
                 diaCerrado = true;
 
             List<PlanDePago> planPago = await _context.PlanDePago.Where(a => a.IdCredito == cartera.IdCredito).ToListAsync();
-            List<Pagos> pagos = await _context.Pagos.Where(a => a.IdCredito == cartera.IdCredito).ToListAsync();
+            List<PagosV> pagos = await _context.PagosV.Where(a => a.IdCredito == cartera.IdCredito).ToListAsync();
             string telefonoCliente = _context.InformacionClienteV.Where(a => a.Id == cartera.IdCliente).Select(s => s.Celular).FirstOrDefault();
-            var excusas = await _context.Excusas.Where(a => a.Estado == true).ToListAsync();
+            var excusas = await _context.Excusas.Where(a => a.Activo == true).ToListAsync();
             await _context.DisposeAsync();
 
             this.ViewBag.IdGestion = idGestion;
@@ -64,60 +62,34 @@ namespace taurus_cm.Areas.Credit.Controllers
 
             return View(cartera);
         }
-        public async Task<IActionResult> IngresarExcusa(int idExcusa, int idCredito)
+        public async Task<IActionResult> IngresarExcusa(int idExcusa, int idCredito, GeoData geoData)
         {
             try
-            {
-                var excusaValida = await _context.Excusas
-                    .AnyAsync(e => e.Id == idExcusa);
-
-                if (!excusaValida)
-                {
-                    return Json(new { Success = false, Message = "IdExcusa no es válido." });
-                }
-
+            {                
                 var sqlParameters = new[]
                 {
-                    new SqlParameter
-                    {
-                        ParameterName = "IdCredito",
-                        Value = idCredito,
-                        SqlDbType = System.Data.SqlDbType.Int
-                    },
-                    new SqlParameter
-                    {
-                        ParameterName = "MontoRecibido",
-                        Value = 0,
-                        SqlDbType = System.Data.SqlDbType.Decimal
-                    },
-                    new SqlParameter
-                    {
-                        ParameterName = "UserId",
-                        Value = this._userLoggedId,
-                        SqlDbType = System.Data.SqlDbType.UniqueIdentifier
-                    },
-                    new SqlParameter
-                    {
-                        ParameterName = "IdGestion",
-                        Value = 0,
-                        SqlDbType = System.Data.SqlDbType.Int
-                    },
-                    new SqlParameter
-                    {
-                        ParameterName = "NotaCredito",
-                        Value = 0,
-                        SqlDbType = System.Data.SqlDbType.Int
-                    },
-                    new SqlParameter
-                    {
-                        ParameterName = "IdExcusa",
-                        Value = idExcusa,
-                        SqlDbType = System.Data.SqlDbType.Int
-                    }
+                    new SqlParameter("IdCredito", SqlDbType.Int) { Value = idCredito },
+                    new SqlParameter("MontoRecibido", SqlDbType.Decimal) { Value = 0 },
+                    new SqlParameter("UserId", SqlDbType.UniqueIdentifier) { Value = _userLoggedId },
+                    new SqlParameter("IdGestion", SqlDbType.Int) { Value = 0 },
+                    new SqlParameter("NotaCredito", SqlDbType.Int) { Value = 0 },
+                    new SqlParameter("IdExcusa", SqlDbType.Int) { Value = idExcusa }
                 };
                 var result = await _context.SqlQueryAsync<ObtenerDatosParaAbonoPagoResult>(
-                    "EXEC Credito.RealizarAbono @IdCredito, @MontoRecibido, @UserId, @IdGestion,@NotaCredito, @IdExcusa",
+                    "EXEC Credito.RealizarAbono @IdCredito, @MontoRecibido, @UserId, @IdGestion, @NotaCredito, @IdExcusa",
                     sqlParameters);
+
+                var pagoRealizado = await _context.Pagos
+                    .Where(a => a.IdGestion == 0 && a.MontoRecibido == 0 && a.FechaDePago == DateTime.Now.Date && a.IdCredito == idCredito)
+                    .OrderByDescending(a => a.Id)
+                    .FirstOrDefaultAsync();
+
+                if (!string.IsNullOrEmpty(geoData.Latitud) && pagoRealizado != null)
+                {
+                    geoData.IdReferencia = pagoRealizado.Id;
+                    await _unitOfWork.GeoData.Create(geoData);
+                    await _unitOfWork.SaveChangesAsync();
+                }
 
                 await _context.DisposeAsync();
 
@@ -132,14 +104,14 @@ namespace taurus_cm.Areas.Credit.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al realizar el pago");
-
                 return Json(new
                 {
-                    Success = false,
-                    Message = "Error: " + ex.Message
+                    success = false,
+                    message = "Error: " + ex.Message
                 });
             }
         }
+
 
 
         public async Task<IActionResult> Cartera()

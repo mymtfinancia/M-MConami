@@ -31,5 +31,7 @@ namespace taurus_data.Models.Database
         public string RazonAnulacion { get; set; }
         public DateTime? FechaAnulacion { get; set; }
         public decimal DeudaActual { get; set; }
+        public int? IdExcusa { get; set; }
+        public string Excusa { get; set; }
     }
 }

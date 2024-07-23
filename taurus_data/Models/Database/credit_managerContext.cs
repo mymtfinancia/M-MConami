@@ -2224,11 +2224,6 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.SaldoActual).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.SaldoAnterior).HasColumnType("decimal(12, 2)");
-
-                entity.HasOne(d => d.IdExcusaNavigation)
-                    .WithMany(p => p.Pagos)
-                    .HasForeignKey(d => d.IdExcusa)
-                    .HasConstraintName("FK_Pagos_Excusas");
             });
 
             modelBuilder.Entity<PagosV>(entity =>
@@ -2250,6 +2245,10 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.CreadoEn).HasColumnType("datetime");
 
                 entity.Property(e => e.DeudaActual).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Excusa)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
 
                 entity.Property(e => e.FechaAnulacion).HasColumnType("datetime");
 
