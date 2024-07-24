@@ -259,36 +259,36 @@ $(document).ready(function () {
         $(row).find('.consecutivo-producto').text(rowCounter + 1);
         $(row).show();
     });
-    $('.calcular-cuotas').click(function () {
+    //$('.calcular-cuotas').click(function () {
 
-        let modalidad = $('.forma-pago').val();
-        let capital = $('.monto-solicitado').val();
-        let seguro = $('.monto-seguro').val();
-        let interesMensual = $('.tasa-mensual').val();
-        let plazoMeses = $('.plazo-meses').val();
-        let diasDeCredito = $('.dias-credito').val();
+    //    let modalidad = $('.forma-pago').val();
+    //    let capital = $('.monto-solicitado').val();
+    //    let seguro = $('.monto-seguro').val();
+    //    let interesMensual = $('.tasa-mensual').val();
+    //    let plazoMeses = $('.plazo-meses').val();
+    //    let diasDeCredito = $('.dias-credito').val();
 
-        const xhr = $.ajax({
-            url: "CalcularCuota",
-            type: "POST",
-            data: {
-                "modalidad": modalidad,
-                "capital": capital,
-                "seguro": seguro,
-                "interesMensual": interesMensual,
-                "plazoMeses": plazoMeses,
-                "cuotaDigitada": 0,
-                "diasDeCredito": diasDeCredito
-            }
-        });
-        xhr.done(function (response) {
-            if (response.success) {
-                $('.info-cuotas').html(`<span class="lead text-success"><b>${response.numeroCuotas}</b> cuotas de <b>${response.totalCouta}</b> córdobas</span>`);
-                $('.cuota-calculada').val(response.totalCouta);
-                $('.numero-cuotas').val(response.numeroCuotas);
-            }
-        });
-    });
+    //    const xhr = $.ajax({
+    //        url: "CalcularCuota",
+    //        type: "POST",
+    //        data: {
+    //            "modalidad": modalidad,
+    //            "capital": capital,
+    //            "seguro": seguro,
+    //            "interesMensual": interesMensual,
+    //            "plazoMeses": plazoMeses,
+    //            "cuotaDigitada": 0,
+    //            "diasDeCredito": diasDeCredito
+    //        }
+    //    });
+    //    xhr.done(function (response) {
+    //        if (response.success) {
+    //            $('.info-cuotas').html(`<span class="lead text-success"><b>${response.numeroCuotas}</b> cuotas de <b>${response.totalCouta}</b> córdobas</span>`);
+    //            $('.cuota-calculada').val(response.totalCouta);
+    //            $('.numero-cuotas').val(response.numeroCuotas);
+    //        }
+    //    });
+    //});
     $('.estado-civil').change(function () {
         let selectedValue = $(this).val();
         if (parseInt(selectedValue) === 1 || parseInt(selectedValue) === 3) {
@@ -536,6 +536,34 @@ $(document).ready(function () {
         }
     });
 
+    $('.tasa-mensual').change(function () {
+        const modeloCuota = {
+            modalidad: $('.forma-pago').val(),
+            capital: $('.monto-solicitado').val(),
+            seguro: $('.monto-seguro').val(),
+            interesMensual: $('.tasa-mensual').val(),
+            plazoMeses: $('.plazo-meses').val(),
+            montoCuota: 0,
+            diasDeCredito: $('.dias-credito').val()
+        }
+
+        calcularCuota(modeloCuota);
+
+    });
+    $('.cuota-calculada').change(function () {
+        const modeloCuota = {
+            modalidad: $('.forma-pago').val(),
+            capital: $('.monto-solicitado').val(),
+            seguro: $('.monto-seguro').val(),
+            interesMensual: 0,
+            plazoMeses: $('.plazo-meses').val(),
+            montoCuota: $('.cuota-calculada').val(),
+            diasDeCredito: $('.dias-credito').val()
+        }
+
+        calcularCuota(modeloCuota);
+    });
+
     setTimeout(function () {
         refreshImageSection(processInfo.GuidCreditoId, processInfo.GuidClienteId);
     }, 1500);
@@ -641,7 +669,7 @@ function crearObjetoNuevoCliente() {
         //
         credito.MontoSolicitado = document.querySelector('.monto-solicitado').value;
         credito.PlazoMeses = document.querySelector('.plazo-meses').value;
-        credito.DiasCredito = document.querySelector('.dias-credito').value;
+        credito.DiasCredito = 0; //document.querySelector('.dias-credito').value;
         credito.TasaMensual = document.querySelector('.tasa-mensual').value;
         credito.MontoDeSeguro = document.querySelector('.monto-seguro').value;
         credito.IdFormaPago = document.querySelector('.forma-pago').value;
@@ -805,4 +833,28 @@ function cedulaEsValida(cedula) {
     });
 
     return cedulaValida;
+}
+
+function calcularCuota(modeloCuota) {
+    const xhr = $.ajax({
+        url: "CalcularCuota",
+        type: "POST",
+        data: {
+            "modalidad": modeloCuota.modalidad,
+            "capital": modeloCuota.capital,
+            "seguro": modeloCuota.seguro,
+            "interesMensual": modeloCuota.interesMensual,
+            "plazoMeses": modeloCuota.plazoMeses,
+            "cuotaDigitada": modeloCuota.montoCuota,
+            "diasDeCredito": modeloCuota.diasDeCredito
+        }
+    });
+    xhr.done(function (response) {
+        if (response.success) {
+            $('.info-cuotas').html(`<span class="lead"><b>${response.numeroCuotas}</b> cuotas de <b>${response.totalCouta}</b> córdobas</span>`);
+            $('.cuota-calculada').val(response.totalCouta);
+            $('.numero-cuotas').val(response.numeroCuotas);
+            $('.tasa-mensual').val(response.interesMensual);
+        }
+    });
 }

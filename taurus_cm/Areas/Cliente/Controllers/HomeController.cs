@@ -60,8 +60,8 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 };
 
                 List<ObtenerEstadisticasResult> result = await _context.SqlQueryAsync<ObtenerEstadisticasResult>("EXEC Core.ObtenerEstadisticas @UserId", sqlParameters);
-                
-                if(result != null)
+
+                if (result != null)
                     model.Add(result.FirstOrDefault());
             }
 
@@ -76,8 +76,8 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 .Where(a => a.UserId.ToLower().Equals(this._userLoggedId + "".ToLower())).FirstOrDefault();
             List<InformacionClienteV> infoClienteResult = await _context.InformacionClienteV.OrderByDescending(a => a.Id).Take(25).ToListAsync();
 
-            if (!(col.Puesto == (int)EnumPuestos.GerenteGeneral 
-                || col.Puesto == (int)EnumPuestos.SuperAdministrador 
+            if (!(col.Puesto == (int)EnumPuestos.GerenteGeneral
+                || col.Puesto == (int)EnumPuestos.SuperAdministrador
                 || col.Puesto == (int)EnumPuestos.SupervisorDeCreditos))
             {
                 infoClienteResult = infoClienteResult.Where(a => a.IdPromotor == col.Id).ToList();
@@ -325,7 +325,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
             }
         }
 
-        public async Task<IActionResult> CalcularCuota(int modalidad, decimal capital, decimal seguro, decimal interesMensual, decimal plazoMeses, 
+        public async Task<IActionResult> CalcularCuota(int modalidad, decimal capital, decimal seguro, decimal interesMensual, decimal plazoMeses,
             decimal cuotaDigitada, int diasDeCredito)
         {
             try
@@ -333,12 +333,21 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 SP_CalcularCuotaResult model = await _unitOfWork
                     .DatosGeneralesCliente
                     .CalcularCuota(modalidad, capital, seguro, interesMensual, plazoMeses, cuotaDigitada, diasDeCredito);
-                
-                return Json(new { Success = true, Message = "OK", NumeroCuotas = model.NumeroCuotas, TotalCouta = model.Cuota.Value.ToString("N") });
+
+                _unitOfWork.Dispose();
+
+                return Json(new
+                {
+                    success = true,
+                    message = "OK",
+                    numeroCuotas = model.NumeroCuotas,
+                    totalCouta = model.Cuota.Value.ToString("N"),
+                    interesMensual = model.InteresMensual
+                });                
             }
             catch (Exception ex)
             {
-                return Json(new { Success = false, Message = ex.Message });
+                return Json(new { success = false, message = ex.Message });
             }
         }
 
