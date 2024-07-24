@@ -669,7 +669,7 @@ function crearObjetoNuevoCliente() {
         //
         credito.MontoSolicitado = document.querySelector('.monto-solicitado').value;
         credito.PlazoMeses = document.querySelector('.plazo-meses').value;
-        credito.DiasCredito = 0; //document.querySelector('.dias-credito').value;
+        credito.DiasCredito = document.querySelector('.dias-credito').value;
         credito.TasaMensual = document.querySelector('.tasa-mensual').value;
         credito.MontoDeSeguro = document.querySelector('.monto-seguro').value;
         credito.IdFormaPago = document.querySelector('.forma-pago').value;
