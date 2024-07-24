@@ -2,7 +2,6 @@
 #nullable disable
 using System;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
 
 namespace taurus_data.Models.Database
 {
@@ -10,9 +9,6 @@ namespace taurus_data.Models.Database
     {
         public int Id { get; set; }
         public int IdDepartamento { get; set; }
-
-        [Required]
-        [StringLength(50)]
         public string Nombre { get; set; }
         public int IdEstado { get; set; }
     }
