@@ -11,15 +11,15 @@ namespace taurus_data.Models.Database
         public string OficialCredito { get; set; }
         public int IdSucursal { get; set; }
         public string Sucursal { get; set; }
-        [Column("RecDelDia", TypeName = "decimal(12,2)")]
+        [Column(TypeName = "decimal(12,2)")]
         public decimal RecDelDia { get; set; }
-        [Column("RecMora", TypeName = "decimal(12,2)")]
+        [Column(TypeName = "decimal(12,2)")]
         public decimal RecMora { get; set; }
-        [Column("RecVencidos", TypeName = "decimal(12,2)")]
+        [Column(TypeName = "decimal(12,2)")]
         public decimal RecVencidos { get; set; }
-        [Column("RecOtros", TypeName = "decimal(12,2)")]
+        [Column(TypeName = "decimal(12,2)")]
         public decimal RecOtros { get; set; }
-        [Column("TotalRec", TypeName = "decimal(12,2)")]
+        [Column(TypeName = "decimal(12,2)")]
         public decimal TotalRec { get; set; }
     }
 }

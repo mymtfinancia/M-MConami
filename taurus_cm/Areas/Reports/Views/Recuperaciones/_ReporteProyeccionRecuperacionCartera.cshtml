@@ -1,0 +1,23 @@
+﻿@model List<CarteraRecuperacionV>
+@{
+
+}
+
+@{
+    foreach (var item in Model)
+    {
+        <tr>
+            <td>@item.CodigoCredito</td>
+            <td>@item.NombreCompleto</td>
+            <td>@item.Cedula</td>
+            <td>@item.Promotor</td>
+            <td>@item.Saldo</td>
+            <td>@item.Estado</td>
+            <td>@item.MontoPrincipal</td>
+            <td>@item.MontoInteres</td>
+            <td>@item.FechaPago.ToString("dd/MM/yyyy")</td>
+        </tr>
+    }
+
+
+}

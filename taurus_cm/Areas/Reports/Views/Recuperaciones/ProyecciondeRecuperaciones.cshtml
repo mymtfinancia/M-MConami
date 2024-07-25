@@ -1,0 +1,162 @@
+﻿@model List<CarteraRecuperacionV>
+@{
+    ViewData["Title"] = "Reporte Proyeccion de Recuperaciones";
+    var Nombresdeoficiales = ViewBag.oficiales;
+}
+
+    <style>
+    table {
+        border-collapse: collapse;
+    }
+
+    th {
+        background: #F8F9F9;
+       
+    }
+
+    th, td {
+        border: 1px solid;
+        padding: 10px;
+    }
+
+    .container {
+        /*Cambiar el color del borde del contenedor*/
+        border: 1px solid #eee;
+        /*Cambiar el ancho de acuerdo a sus necesidades, siempre en porcentaje, si quiere que cubra toda la ventana coloquele un 100%*/
+        width: 100%;
+        overflow: auto;
+        white-space: nowrap;
+    }
+    </style>
+
+
+
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="form-section-container">
+        <div class="card mb-2">
+           <div class="card-body">
+               <div class="row">
+                    <div class="col">
+                        <h4 class="card-header text-info">
+                            Proyeccion de Recuperaciones.
+                        </h4>
+                    </div>
+                    <div class="col">
+                        <br />
+                        <a href="@Url.Action("DescargaExcel", "Recuperaciones")" class="btn btn-info descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
+                    </div>
+                </div>
+                <br />
+                <div class="container">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label class="form-label">Fecha Inicial</label>
+                            <input type="text" class="form-control" id="date-init"  value="@DateTime.Now.ToString("dd/MM/yyyy")">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Fecha Final</label>
+                            <input type="text" class="form-control" id="date-end">
+                        </div>
+                        <div class="col-md-3 text-center">
+
+                           <label class="form-label">Oficial de Credito</label>
+                            <select class="form-control filtro-promotores">
+                                <option value="0">**Todos los oficiales**</option>
+                                @{
+                                    foreach (var item in Nombresdeoficiales)
+                                    {
+                                        <option value="@item.Id">@item.Nombre</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <br />
+                            <a href="javascript:void(0);" class="btn btn-success btn-filtrar">Buscar</a>
+                        </div>
+                    </div>
+                    <br />
+                    <div class="row">
+                        <div class="table-responsive">
+                            <table class="table-container tabla-proyeccion">
+                                <thead>
+                                    <tr>           
+                                        <th>CodigoCredito</th>
+                                        <th>NombreCompleto</th>
+                                        <th>Cedula</th>
+                                        <th>OficialDeCredito</th>
+                                        <th>Saldo</th>
+                                        <th>Estado</th>
+                                        <th>MontoPrincipal</th>
+                                        <th>MontoInteres</th>
+                                        <th>FechaDePago</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="ProyecciondeRecuperac">
+                                    @await Html.PartialAsync("_ReporteProyeccionRecuperacionCartera", Model)
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+           </div>
+        </div>
+    </div>
+</div>
+
+
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+   
+}
+
+@section Scripts {
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+
+}
+
+    
+    <script>
+
+      $(document).ready(function () {
+
+          $('#date-init, #date-end').datepicker({
+              format: 'dd/mm/yyyy',
+              autoclose: true
+          });
+          $('.btn-filtrar').click(function () {
+              const fecInicio = $("#date-init").val().ToServerStringDate();
+              const fecFinal = $("#date-end").val().ToServerStringDate();
+              const OficialCredito = $('.filtro-promotores').val();
+
+              if (fecInicio != "" && fecFinal != "") {
+                  cargarDatos(fecInicio, fecFinal, OficialCredito);
+              }
+          });
+
+          const cargarDatos = (fecInicio, fecFinal, OficialCredito) => {
+
+                  $('.tabla-proyeccion tbody').html("");
+                  $('.loading').show();
+
+              const xhr = $.ajax({
+                  url: '@Url.Action("CarteraProyeccionFiltro")',
+                  type: "GET",
+                  data: {
+                      "fecInicio": fecInicio,
+                      "fecFinal": fecFinal,
+                      "OficialCredito": OficialCredito
+                  }
+              });
+              xhr.done(function (response) {
+              $('.tabla-proyeccion tbody').html(response);
+              });
+
+          };
+      });
+   
+    </script>
+
+
+
