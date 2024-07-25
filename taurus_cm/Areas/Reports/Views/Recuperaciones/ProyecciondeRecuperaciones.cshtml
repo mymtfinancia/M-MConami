@@ -121,6 +121,9 @@
 
       $(document).ready(function () {
 
+          $('.tabla-proyeccion tbody').html("");
+          $('.loading').hide();
+
           $('#date-init, #date-end').datepicker({
               format: 'dd/mm/yyyy',
               autoclose: true
@@ -133,6 +136,10 @@
               if (fecInicio != "" && fecFinal != "") {
                   cargarDatos(fecInicio, fecFinal, OficialCredito);
               }
+             else 
+              $('.tabla-proyeccion tbody').hide();
+
+
           });
 
           const cargarDatos = (fecInicio, fecFinal, OficialCredito) => {
