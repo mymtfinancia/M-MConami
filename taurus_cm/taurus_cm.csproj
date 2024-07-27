@@ -88,6 +88,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Remove="Areas\Reports\Views\Recuperaciones\_ReporteProyeccionRecuperacionCartera.cshtml" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Dapper" Version="2.1.35" />
     <PackageReference Include="EPPlus" Version="7.1.2" />
     <PackageReference Include="FreeSpire.Doc" Version="12.2.0" />
@@ -141,6 +145,8 @@
     <None Include="Areas\Catalogo\Views\Departamentos\_ListaDepartamentos.cshtml" />
 	  
     <None Include="Areas\Catalogo\Views\Municipios\_ListaMunicipios.cshtml" />
+	  
+    <None Include="Areas\Reports\Views\Recuperaciones\_ReporteProyeccionRecuperacionCartera.cshtml" />
   </ItemGroup>
 
   <ItemGroup>
@@ -163,6 +169,7 @@
     <_ContentIncludedByDefault Remove="Areas\Arqueo\Views\Home\_ListadoArqueo.cshtml" />
     <_ContentIncludedByDefault Remove="Areas\Catalogo\Views\Departamentos\_ListaDepartamentos.cshtml" />
     <_ContentIncludedByDefault Remove="Areas\Catalogo\Views\Municipios\_ListaMunicipios.cshtml" />
+    <_ContentIncludedByDefault Remove="Areas\Reports\Views\Recuperaciones\_ReporteProyeccionRecuperacionCartera.cshtml" />
   </ItemGroup>
 
   <ItemGroup>
@@ -171,6 +178,10 @@
 
   <ItemGroup>
     <UpToDateCheckInput Remove="Areas\Catalogo\Views\Departamentos\_ListaDepartamentos.cshtml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <UpToDateCheckInput Remove="Areas\Reports\Views\Recuperaciones\_ReporteProyeccionRecuperacionCartera.cshtml" />
   </ItemGroup>
 
 </Project>
