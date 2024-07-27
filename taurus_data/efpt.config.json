@@ -260,6 +260,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Reporte].[GeoDataPorCliente]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Reporte].[HistorialPagos]",
          "ObjectType": 3
       },
@@ -370,6 +374,7 @@
    "UseNoObjectFilter": false,
    "UseNodaTime": false,
    "UseNullableReferences": false,
+   "UsePrefixNavigationNaming": false,
    "UseSchemaFolders": false,
    "UseSchemaNamespaces": false,
    "UseSpatial": false,

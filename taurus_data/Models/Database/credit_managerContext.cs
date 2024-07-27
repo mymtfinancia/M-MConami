@@ -48,6 +48,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<FileDataExtension> FileDataExtension { get; set; }
         public virtual DbSet<Garantias> Garantias { get; set; }
         public virtual DbSet<GeoData> GeoData { get; set; }
+        public virtual DbSet<GeoDataPorCliente> GeoDataPorCliente { get; set; }
         public virtual DbSet<GeoDataUltimaUbicV> GeoDataUltimaUbicV { get; set; }
         public virtual DbSet<GeoDataV> GeoDataV { get; set; }
         public virtual DbSet<GrupoProcesoSistema> GrupoProcesoSistema { get; set; }
@@ -1657,6 +1658,55 @@ namespace taurus_data.Models.Database
                     .IsUnicode(false);
             });
 
+            modelBuilder.Entity<GeoDataPorCliente>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("GeoDataPorCliente", "Reporte");
+
+                entity.Property(e => e.Apellidos)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Cedula)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.DireccionDomicilio)
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.DireccionNegocio)
+                    .HasMaxLength(350)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.FechaDeAlta).HasColumnType("date");
+
+                entity.Property(e => e.Latitud)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Longitud)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Nombres)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Promotor)
+                    .HasMaxLength(511)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.SaldoTotalCliente).HasColumnType("decimal(38, 2)");
+            });
+
             modelBuilder.Entity<GeoDataUltimaUbicV>(entity =>
             {
                 entity.HasNoKey();
@@ -2126,7 +2176,7 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.MensajeEnviado)
                     .IsRequired()
-                    .HasMaxLength(250)
+                    .HasMaxLength(1000)
                     .IsUnicode(false);
 
                 entity.Property(e => e.ModificadoEn).HasColumnType("datetime");
