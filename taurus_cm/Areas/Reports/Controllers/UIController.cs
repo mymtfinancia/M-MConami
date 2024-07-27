@@ -370,5 +370,26 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             return Ok(data);
         }
+        public async Task<IActionResult> RepGeolocalizacionCliente()
+        {
+            List<DatosGeneralesColaboradorV> colaboradores = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.Estado.Value)
+                .OrderBy(a => a.Nombres)
+                .ToListAsync();
+            return View(colaboradores);
+        }
+        public async Task<IActionResult> ObtenerGeolocalizacionesClientes(int oficialCredito)
+        {
+            try
+            {
+                var data = await _context.GeoDataPorCliente.Where(a => a.IdPromotor == oficialCredito).ToListAsync();
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest("Ha ocurrido un error obteniendo la geodata" + ex.Message);
+            }
+
+        }
     }
 }
