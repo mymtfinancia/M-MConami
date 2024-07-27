@@ -30,31 +30,48 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> ProyecciondeRecuperaciones()
         {
-            List<CarteraRecuperacionV> rec = await _context.CarteraRecuperacionV.OrderBy(a => a.NombreCompleto).ToListAsync();
+            //List<CarteraRecuperacionV> rec = await _context.CarteraRecuperacionV.OrderBy(a => a.NombreCompleto).ToListAsync();
             List<ObtenerUsuariosResult> oficial = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
             ViewBag.oficiales = oficial;
-            ViewBag.recuperacion = rec;
-            return View(rec);
+            //ViewBag.recuperacion = rec;
+            return View();
         }
-        public async Task<IActionResult> DescargaExcel()
+        public async Task<IActionResult> DescargaExcel(DateTime? fecInicio, DateTime? fecFinal, int idPromotor)
         {
             using var package = new ExcelPackage();
+            List<CarteraRecuperacionV> data = new List<CarteraRecuperacionV>();
 
-            List<CarteraRecuperacionV> data =  await _context.CarteraRecuperacionV.ToListAsync();
+            if (fecInicio.HasValue && fecFinal.HasValue)
+            {
+                if (idPromotor > 0)
+                {
+                    data = await _context.CarteraRecuperacionV
+                        .Where(a => a.IdPromotor == idPromotor && a.FechaPago >= fecInicio.Value.Date && a.FechaPago <= fecFinal.Value.Date)
+                        .OrderBy(a => a.FechaPago)
+                        .ToListAsync();
+                }
+                else
+                {
+                    data = await _context.CarteraRecuperacionV
+                        .Where(a => a.FechaPago >= fecInicio.Value.Date && a.FechaPago <= fecFinal.Value.Date)
+                        .OrderBy(a => a.FechaPago)
+                        .ToListAsync();
+                }
+            }
 
             //Nombre de la hoja excel
             using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("RecuperaciondeCreditos");
 
             //Columna y Fila donde se escribe el Titulo del Reporte.
-            sheet.Cells["A2"].Value = "Proyeccion de Recuperaciones de creditos";
+            sheet.Cells["A2"].Value = "Proyección de Recuperaciones de créditos";
 
             //sheet.Cells["C1"].Value = (ViewData[this.SecurityKey] as SecurityFilterModel).proyeccionrecuperaciones.CodigoCredito;
 
             var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
             var table = sheet.Tables.FirstOrDefault();
 
-            int[] numberColumns = new[] { 6, 7, 8, 9, 10,11,13,15,16,17,18,21};
-            int[] dateColumns = new[] { 12,19};
+            int[] numberColumns = new[] { 8, 9, 10, 15, 18, 19, 20, 23 };
+            int[] dateColumns = new[] { 14, 21 };
 
             //Formato de columnas de tabla.
             if (table is not null)

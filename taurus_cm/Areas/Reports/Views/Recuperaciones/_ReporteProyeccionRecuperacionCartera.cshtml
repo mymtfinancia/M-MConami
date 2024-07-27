@@ -1,23 +1,60 @@
 ﻿@model List<CarteraRecuperacionV>
-@{
-
-}
-
-@{
-    foreach (var item in Model)
-    {
-        <tr>
-            <td>@item.CodigoCredito</td>
-            <td>@item.NombreCompleto</td>
-            <td>@item.Cedula</td>
-            <td>@item.Promotor</td>
-            <td>@item.Saldo</td>
-            <td>@item.Estado</td>
-            <td>@item.MontoPrincipal</td>
-            <td>@item.MontoInteres</td>
-            <td>@item.FechaPago.ToString("dd/MM/yyyy")</td>
-        </tr>
-    }
 
 
-}
+<div class="table-responsive" style="min-width:1200px;">
+    <table class="table tabla-proyeccion">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Cliente</th>
+                <th>Oficial de crédito</th>
+
+                <th>Monto de capital</th>
+                <th>Monto de interés</th>
+                <th>Cuota total</th>
+                <th>Saldo actual</th>
+
+                <th>Estado del crédito</th>
+                <th>Fecha de pago</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                int index = 1;
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@index</td>
+                        <td>@item.NombreCompleto</td>
+                        <td>@item.Promotor</td>
+
+                        <td>@item.MontoPrincipal.ToString("N")</td>
+                        <td>@item.MontoInteres.ToString("N")</td>
+                        <td>@item.MontoDeCuota.ToString("N")</td>
+                        <td>@item.Saldo.ToString("N")</td>
+
+                        <td>@item.Estado</td>
+                        <td>@item.FechaPago.ToString("dd/MM/yyyy")</td>
+                    </tr>
+
+                    index++;
+                }
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td></td>
+                <td></td>
+                <td></td>
+
+                <td><b>@Model.Sum(a => a.MontoPrincipal).ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.MontoInteres).ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.MontoDeCuota).ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.Saldo).ToString("N")</b></td>
+
+                <td></td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>

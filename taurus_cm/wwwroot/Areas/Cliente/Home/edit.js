@@ -451,7 +451,12 @@ $(document).ready(function () {
             $('.div-base-dias').hide();
             $('.dias-credito').val(0);
         }
-
+        $('.tasa-mensual').val("").addClass("required-field");
+        $('.cuota-calculada').val("").addClass("required-field");
+    });
+    $('.monto-seguro').change(function () {
+        $('.tasa-mensual').val("").addClass("required-field");
+        $('.cuota-calculada').val("").addClass("required-field");
     });
     $('.btn-consultar-cdr').click(function () {
 
@@ -855,6 +860,9 @@ function calcularCuota(modeloCuota) {
             $('.cuota-calculada').val(response.totalCouta);
             $('.numero-cuotas').val(response.numeroCuotas);
             $('.tasa-mensual').val(response.interesMensual);
+
+            $('.tasa-mensual').removeClass("required-field");
+            $('.cuota-calculada').removeClass("required-field");
         }
     });
 }

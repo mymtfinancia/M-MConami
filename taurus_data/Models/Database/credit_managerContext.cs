@@ -506,7 +506,7 @@ namespace taurus_data.Models.Database
 
                 entity.ToView("CarteraRecuperacion_v", "Reporte");
 
-                entity.Property(e => e.NombreCompleto)
+                entity.Property(e => e.Apellidos)
                     .IsRequired()
                     .HasMaxLength(100)
                     .IsUnicode(false);
@@ -553,6 +553,16 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.MontoInteres).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.MontoPrincipal).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.NombreCompleto)
+                    .IsRequired()
+                    .HasMaxLength(201)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Nombres)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
 
                 entity.Property(e => e.Plazo).HasColumnType("decimal(12, 2)");
 
