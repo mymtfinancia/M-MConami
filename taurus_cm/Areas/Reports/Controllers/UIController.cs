@@ -373,7 +373,7 @@ namespace taurus_cm.Areas.Reports.Controllers
         public async Task<IActionResult> RepGeolocalizacionCliente()
         {
             List<DatosGeneralesColaboradorV> colaboradores = await _context.DatosGeneralesColaboradorV
-                .Where(a => a.Estado.Value)
+                .Where(a => a.Estado.Value && a.Puesto == 1)
                 .OrderBy(a => a.Nombres)
                 .ToListAsync();
             return View(colaboradores);
