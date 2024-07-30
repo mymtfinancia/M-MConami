@@ -299,5 +299,7 @@ namespace taurus_cm.Areas.Usuario.Controllers
                 return Json(new { success = false });
             }
         }
+
+        
     }
 }
