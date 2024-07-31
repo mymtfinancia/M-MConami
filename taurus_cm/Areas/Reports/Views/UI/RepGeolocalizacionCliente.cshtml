@@ -8,13 +8,13 @@
         <div class="card">
             <div class="row card-header text-info">
                 <div class="col-md-4">
-                    <label class="form-label">Usuarios</label>
+                    <label class="form-label">Oficial de crédito</label>
                     <select class="form-control" id="promotor-credito">
-                        <option value="">** Todos los usuarios **</option>
+                        <option value="">** Todos los oficiales **</option>
                         @{
                             foreach (var item in Model)
                             {
-                                <option data-sucursal="@item.Sucursal" value="@item.Id">@(item.Nombres + " " + item.Apellidos)</option>
+                                    <option data-sucursal="@item.Sucursal" value="@item.Id">@(item.Nombres + " " + item.Apellidos)</option>
                             }
                         }
                     </select>
@@ -70,6 +70,7 @@
 
         function enlazarEventos() {
             $(".btn-buscar").on("click", manejarClickBuscar);
+            $("#promotor-credito").on("change", manejarClickBuscar);
         }
 
         function manejarClickBuscar() {
@@ -137,6 +138,10 @@
             localizaciones.forEach(loc => {
                 let nombre = loc.nombres + ' ' + loc.apellidos;
                 let saldoTotal = loc.saldoTotalCliente;
+                let saldoFormateado = new Intl.NumberFormat('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }).format(saldoTotal);
 
                 var marker = new google.maps.Marker({
                     position: { lat: parseFloat(loc.latitud), lng: parseFloat(loc.longitud) },
@@ -146,8 +151,8 @@
 
                 var infoWindow = new google.maps.InfoWindow({
                     content: `<div class="">
-                                                                                                                        <p class="mb-0"><strong>Cliente:</strong> ${nombre}</p><p class="mb-0"><strong>Saldo actual:</strong> ${saldoTotal}</p>
-                                                                                                     </div>`
+                                        <p class="mb-0"><strong>Cliente:</strong> ${nombre}</p><p class="mb-0"><strong>Saldo actual:</strong> ${saldoFormateado}</p>
+                            </div>`
                 });
 
                 marker.addListener('click', function () {
