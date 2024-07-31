@@ -88,10 +88,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Content Remove="Areas\Reports\Views\Recuperaciones\_ReporteProyeccionRecuperacionCartera.cshtml" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="Dapper" Version="2.1.35" />
     <PackageReference Include="EPPlus" Version="7.1.2" />
     <PackageReference Include="FreeSpire.Doc" Version="12.2.0" />
