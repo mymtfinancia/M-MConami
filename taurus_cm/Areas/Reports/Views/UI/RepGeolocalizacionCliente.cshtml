@@ -151,7 +151,7 @@
 
                 var infoWindow = new google.maps.InfoWindow({
                     content: `<div class="">
-                                        <p class="mb-0"><strong>Cliente:</strong> ${nombre}</p><p class="mb-0"><strong>Saldo actual:</strong> ${saldoFormateado}</p>
+                                        <p class="mb-0"><b>${nombre}</b></p><p class="mb-0"><strong>Saldo actual:</strong> ${saldoFormateado}</p>
                             </div>`
                 });
 
@@ -159,7 +159,7 @@
                     infoWindow.open(map, marker);
                 });
 
-                infoWindow.open(map, marker);
+                //infoWindow.open(map, marker);
             });
 
             if (markers.length > 0) {
