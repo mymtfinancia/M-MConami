@@ -9,8 +9,9 @@
                 <th>Cliente</th>
                 <th>Oficial de crédito</th>
 
-                <th>Monto de capital</th>
-                <th>Monto de interés</th>
+                <th>Capital</th>
+                <th>Interés</th>
+                <th>Otros gastos</th>
                 <th>Cuota total</th>
                 <th>Saldo actual</th>
 
@@ -28,10 +29,11 @@
                         <td>@item.NombreCompleto</td>
                         <td>@item.Promotor</td>
 
-                        <td>@item.MontoPrincipal.ToString("N")</td>
-                        <td>@item.MontoInteres.ToString("N")</td>
-                        <td>@item.MontoDeCuota.ToString("N")</td>
-                        <td>@item.Saldo.ToString("N")</td>
+                        <td>@item.Principal.ToString("N")</td>
+                        <td>@item.Interes.ToString("N")</td>
+                        <td>@item.OtrosGastos.ToString("N")</td>
+                        <td>@item.CuotaTotal.ToString("N")</td>
+                        <td>@item.SaldoTotal.ToString("N")</td>
 
                         <td>@item.Estado</td>
                         <td>@item.FechaPago.ToString("dd/MM/yyyy")</td>
@@ -47,10 +49,11 @@
                 <td></td>
                 <td></td>
 
-                <td><b>@Model.Sum(a => a.MontoPrincipal).ToString("N")</b></td>
-                <td><b>@Model.Sum(a => a.MontoInteres).ToString("N")</b></td>
-                <td><b>@Model.Sum(a => a.MontoDeCuota).ToString("N")</b></td>
-                <td><b>@Model.Sum(a => a.Saldo).ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.Principal).ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.Interes).ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.OtrosGastos).ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.CuotaTotal).ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.SaldoTotal).ToString("N")</b></td>
 
                 <td></td>
                 <td></td>

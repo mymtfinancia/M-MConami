@@ -63,15 +63,15 @@ namespace taurus_cm.Areas.Reports.Controllers
             using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("RecuperaciondeCreditos");
 
             //Columna y Fila donde se escribe el Titulo del Reporte.
-            sheet.Cells["A2"].Value = "Proyección de Recuperaciones de créditos";
+            sheet.Cells["A2"].Value = "Proyección de Recuperaciones";
 
             //sheet.Cells["C1"].Value = (ViewData[this.SecurityKey] as SecurityFilterModel).proyeccionrecuperaciones.CodigoCredito;
 
             var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
             var table = sheet.Tables.FirstOrDefault();
 
-            int[] numberColumns = new[] { 8, 9, 10, 15, 18, 19, 20, 23 };
-            int[] dateColumns = new[] { 14, 21 };
+            int[] numberColumns = new[] { 8, 9, 10, 11, 12, 13, 14, 15, 22, 23, 24, 25, 28 };
+            int[] dateColumns = new[] { 16, 21 };
 
             //Formato de columnas de tabla.
             if (table is not null)
@@ -93,8 +93,8 @@ namespace taurus_cm.Areas.Reports.Controllers
         {
             List<CarteraRecuperacionV> recuperacioncart = new List<CarteraRecuperacionV>();
             recuperacioncart = await _context.CarteraRecuperacionV.Where(x => x.FechaPago.Date >= fecInicio.Date && x.FechaPago.Date <= fecFinal.Date)
-                .OrderByDescending(a => a.FechaPago)
-                .ThenByDescending(a => a.CodigoCredito).ToListAsync();
+                .OrderBy(a => a.FechaPago)
+                .ThenBy(a => a.Nombres).ToListAsync();
 
             if (OficialCredito > 0)
                 recuperacioncart = recuperacioncart.Where(a => a.IdPromotor == OficialCredito).ToList();

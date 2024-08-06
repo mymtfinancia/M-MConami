@@ -29,11 +29,11 @@
                     <div class="row">
                         <div class="col-md-3">
                             <label class="form-label">Fecha Inicial</label>
-                            <input type="text" class="form-control" id="date-init" value="@DateTime.Now.ToString("dd/MM/yyyy")">
+                            <input type="text" class="form-control" readonly id="date-init" value="@DateTime.Now.ToString("dd/MM/yyyy")">
                         </div>
                         <div class="col-md-3">
                             <label class="form-label">Fecha Final</label>
-                            <input type="text" class="form-control" id="date-end">
+                            <input type="text" class="form-control" readonly id="date-end">
                         </div>
                         <div class="col-md-3">
 
@@ -41,7 +41,7 @@
                             <select class="form-control filtro-promotores">
                                 <option value="0">**Todos los oficiales**</option>
                                 @{
-                                    foreach (var item in Nombresdeoficiales)
+                                    foreach (var item in Nombresdeoficiales.OrderBy(a => a.Nombre))
                                     {
                                         <option value="@item.Id">@(item.Nombre + " " + item.Apellido)</option>
                                     }

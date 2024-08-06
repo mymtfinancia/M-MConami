@@ -523,6 +523,8 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.CreditoTotal).HasColumnType("decimal(12, 2)");
 
+                entity.Property(e => e.CuotaTotal).HasColumnType("decimal(12, 2)");
+
                 entity.Property(e => e.DiaPago)
                     .IsRequired()
                     .HasMaxLength(20)
@@ -542,17 +544,13 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(100)
                     .IsUnicode(false);
 
-                entity.Property(e => e.InteresDelCredito).HasColumnType("decimal(12, 2)");
+                entity.Property(e => e.Interes).HasColumnType("decimal(12, 2)");
 
-                entity.Property(e => e.MontoDeCuota).HasColumnType("decimal(12, 2)");
+                entity.Property(e => e.InteresDelCredito).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.MontoDesembolsado).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.MontoEnMora).HasColumnType("decimal(12, 2)");
-
-                entity.Property(e => e.MontoInteres).HasColumnType("decimal(12, 2)");
-
-                entity.Property(e => e.MontoPrincipal).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.NombreCompleto)
                     .IsRequired()
@@ -564,14 +562,26 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(100)
                     .IsUnicode(false);
 
+                entity.Property(e => e.OtrosGastos).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.OtrosGastosDelCredito).HasColumnType("decimal(12, 2)");
+
                 entity.Property(e => e.Plazo).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Principal).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.Promotor)
                     .IsRequired()
                     .HasMaxLength(100)
                     .IsUnicode(false);
 
-                entity.Property(e => e.Saldo).HasColumnType("decimal(12, 2)");
+                entity.Property(e => e.SaldoDeCapital).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.SaldoDeIntCorriente).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.SaldoDeOtrosGastos).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.SaldoTotal).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.Tasa).HasColumnType("decimal(12, 4)");
             });

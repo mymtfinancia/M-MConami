@@ -16,19 +16,24 @@ namespace taurus_data.Models.Database
         public string Promotor { get; set; }
         public decimal MontoDesembolsado { get; set; }
         public decimal InteresDelCredito { get; set; }
+        public decimal OtrosGastosDelCredito { get; set; }
         public decimal CreditoTotal { get; set; }
+        public decimal Principal { get; set; }
+        public decimal Interes { get; set; }
+        public decimal OtrosGastos { get; set; }
+        public decimal CuotaTotal { get; set; }
+        public DateTime FechaPago { get; set; }
+        public string DiaPago { get; set; }
         public decimal Plazo { get; set; }
         public decimal Tasa { get; set; }
         public string FormaDePago { get; set; }
         public DateTime? FechaPrimerCuota { get; set; }
-        public decimal Saldo { get; set; }
+        public decimal? SaldoDeCapital { get; set; }
+        public decimal? SaldoDeIntCorriente { get; set; }
+        public decimal? SaldoDeOtrosGastos { get; set; }
+        public decimal SaldoTotal { get; set; }
         public string Estado { get; set; }
         public int DiasMora { get; set; }
         public decimal? MontoEnMora { get; set; }
-        public decimal MontoPrincipal { get; set; }
-        public decimal MontoInteres { get; set; }
-        public DateTime FechaPago { get; set; }
-        public string DiaPago { get; set; }
-        public decimal MontoDeCuota { get; set; }
     }
 }
