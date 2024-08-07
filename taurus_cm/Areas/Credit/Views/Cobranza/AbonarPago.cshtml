@@ -465,10 +465,15 @@
         $(document).ready(function () {
 
             let geoLocationCredit = null;
+            const saldoCliente = parseFloat("@Model.Saldo");
+
             $('.btn-pagar').click(function () {
+                let totalAPagar = $('.total-pagar').val().replace(",", "");
 
-                let totalAPagar = $('.total-pagar').val();
-
+                if (parseFloat(totalAPagar) > saldoCliente) {
+                    toastr.warning("El monto máximo a pagar no puede ser mayor al saldo del cliente");
+                    return;
+                }
                 if (totalAPagar == "" || parseFloat(totalAPagar) <= 0) {
                     toastr.warning("El monto a pagar debe ser mayor a cero");
                     return;

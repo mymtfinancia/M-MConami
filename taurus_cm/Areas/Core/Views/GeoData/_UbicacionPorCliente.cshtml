@@ -1,0 +1,31 @@
+﻿@model GeoData
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="form-section-container">
+        <div class="card">            
+            <div class="card-body">
+                <div id="mapCliente" style="height: 500px; width: 100%;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCd3uH_zh77ZgUIJVN0L1ONJJ1yX9wP6EU&callback=initMap" async defer></script>
+
+<script>
+
+    var map;
+    var markers = [];
+    const ZOOM_MAXIMO = 13;
+
+    var opcionesMapa = {
+        zoom: 10,
+        center: { lat: "@Model.Latitud", lng: "@Model.Longitud" },
+        streetViewControl: false,
+        fullscreenControl: false,
+        mapTypeControl: false
+    };
+
+    map = new google.maps.Map(document.getElementById("mapCliente"), opcionesMapa);
+
+</script>

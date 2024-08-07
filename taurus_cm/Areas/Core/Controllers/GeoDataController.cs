@@ -41,6 +41,12 @@ namespace taurus_cm.Areas.Core.Controllers
             return RedirectToAction("SinUbicacion");
         }
 
+        public async Task<IActionResult> UbicacionPorCliente(int idReferencia)
+        {
+            var geoData = await _unitOfWork.GeoData.FindByProcessId(idReferencia);
+            return PartialView("_UbicacionPorCliente", geoData);
+        }
+
         public async Task<IActionResult> SaveGeoData(string latitude, string longitude, string resource)
         {
             try
