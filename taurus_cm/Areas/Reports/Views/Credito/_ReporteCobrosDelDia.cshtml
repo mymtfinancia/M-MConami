@@ -1,0 +1,52 @@
+﻿@model List<CobrosDelDiaV>
+
+
+<div class="table-responsive" style="min-width:1250px;">
+    <table class="table tabla-CobrosDelDia">
+        <thead>
+            <tr>
+                <th>Sucursal</th>
+                <th>Oficial de Credito</th>
+                <th>Cliente</th>
+                <th>Codigo</th>
+                <th>Pago</th>
+                <th>Direccion</th>
+                <th>Numero de Cuota</th>
+                <th>Mora</th>
+                <th>Saldo</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Municipio</td>
+                        <td>@item.Promotor</td>
+                        <td>@item.Cliente</td>
+                        <td>@item.CodigoCredito</td>
+                        <td>@item.MontoCuota</td>
+                        <td>@item.DireccionDomicilio</td>
+                        <td>@item.NumeroCuota</td>
+                        <td>@item.MontoEnMora</td>
+                        <td>@item.SaldoFavor</td>
+                    </tr>
+                }
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td><b>@Model.Sum(a => a.MontoCuota)</b></td>
+                <td></td>
+                <td></td>
+                <td><b>@Model.Sum(a => a.MontoEnMora)</b></td>
+                <td><b>@Model.Sum(a => a.SaldoFavor)</b></td>
+              
+            </tr>
+        </tfoot>
+    </table>
+</div>
