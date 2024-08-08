@@ -1,31 +1,60 @@
 ﻿@model GeoData
 
-<div class="container-fluid flex-grow-1 container-p-y">
-    <div class="form-section-container">
-        <div class="card">            
-            <div class="card-body">
-                <div id="mapCliente" style="height: 500px; width: 100%;"></div>
+@{
+    string latitud = "";
+    string longitud = "";
+
+    if (Model != null)
+    {
+        latitud = Model.Latitud;
+        longitud = Model.Longitud;
+    }
+}
+
+@{
+    if (latitud.Length > 0 && longitud.Length > 0)
+    {
+        <div class="form-section-container">
+            <div class="card">
+                <div class="card-body">
+                    <div id="mapCliente" style="height: 500px; width: 100%;"></div>
+                </div>
             </div>
         </div>
-    </div>
-</div>
-
-<script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCd3uH_zh77ZgUIJVN0L1ONJJ1yX9wP6EU&callback=initMap" async defer></script>
+    }
+    else
+    {
+        <div class="text-center">
+            <h3><b>Alerta:</b> Este cliente no ha sido geolocalizado</h3>
+        </div>
+    }
+}
 
 <script>
 
     var map;
     var markers = [];
-    const ZOOM_MAXIMO = 13;
+    const ZOOM_MAXIMO = 13;    
 
-    var opcionesMapa = {
-        zoom: 10,
-        center: { lat: "@Model.Latitud", lng: "@Model.Longitud" },
-        streetViewControl: false,
-        fullscreenControl: false,
-        mapTypeControl: false
-    };
+    if ("@latitud" != "" && "@longitud" != "") {
 
-    map = new google.maps.Map(document.getElementById("mapCliente"), opcionesMapa);
+        const lat = parseFloat("@latitud");
+        const lng = parseFloat("@longitud");
+
+        var opcionesMapa = {
+            zoom: 14,
+            center: { lat: lat, lng: lng },
+            streetViewControl: false,
+            fullscreenControl: false,
+            mapTypeControl: true
+        };
+
+        map = new google.maps.Map(document.getElementById("mapCliente"), opcionesMapa);
+
+        var marker = new google.maps.Marker({
+            position: { lat: lat, lng: lng },
+            map: map
+        });
+    }
 
 </script>
