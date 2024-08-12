@@ -18,21 +18,21 @@ namespace taurus_data.Models.Database
         public DateTime? Fecha_Desembolso { get; set; }
         public DateTime? Fecha_Cancelacion { get; set; }
         public string Tipo_Mora { get; set; }
-        [Column("MontoCuota", TypeName = "decimal(12,2)")]
+        [Column(TypeName = "decimal(12,2)")]
         public decimal MontoCuota { get; set; }
-        [Column("MontoEnMora", TypeName = "decimal(12,2)")]
+        [Column(TypeName = "decimal(12,2)")]
         public decimal? MontoEnMora { get; set; }
-        [Column("CuotasEnMora", TypeName = "decimal(12,2)")]
+        [Column(TypeName = "decimal(12,2)")]
         public decimal? CuotasEnMora { get; set; }
-        [Column("Capital", TypeName = "decimal(12,2)")]
+        [Column(TypeName = "decimal(12,2)")]
         public decimal Capital { get; set; }
-        [Column("Interes", TypeName = "decimal(12,2)")]
+        [Column(TypeName = "decimal(12,2)")]
         public decimal Interes { get; set; }
-        [Column("Seguro", TypeName = "decimal(12,2)")]
+        [Column(TypeName = "decimal(12,2)")]
         public decimal Seguro { get; set; }
-        [Column("Deuda_Total", TypeName = "decimal(12,2)")]
+        [Column(TypeName = "decimal(12,2)")]
         public decimal Deuda_Total { get; set; }
-        [Column("Saldo_Pendiente", TypeName = "decimal(12,2)")]
+        [Column(TypeName = "decimal(12,2)")]
         public decimal Saldo_Pendiente { get; set; }
     }
 }

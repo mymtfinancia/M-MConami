@@ -1,7 +1,7 @@
-﻿@model List<CobrosDelDiaV>
+﻿@model List<CobroDelDia>
 
 
-<div class="table-responsive" style="min-width:1250px;">
+<div class="table-responsive" style="min-width:1360px;">
     <table class="table tabla-CobrosDelDia">
         <thead>
             <tr>
@@ -9,11 +9,12 @@
                 <th>Oficial de Credito</th>
                 <th>Cliente</th>
                 <th>Codigo</th>
-                <th>Pago</th>
+                <th>Cuota</th>
                 <th>Direccion</th>
-                <th>Numero de Cuota</th>
+                <th>FormaDePago</th>
                 <th>Mora</th>
                 <th>Saldo</th>
+                <th>SaldoAFavor</th>
             </tr>
         </thead>
         <tbody>
@@ -21,14 +22,15 @@
                 foreach (var item in Model)
                 {
                     <tr>
-                        <td>@item.Municipio</td>
+                        <td>@item.Sucursal</td>
                         <td>@item.Promotor</td>
                         <td>@item.Cliente</td>
                         <td>@item.CodigoCredito</td>
-                        <td>@item.MontoCuota</td>
+                        <td>@item.Cuota</td>
                         <td>@item.DireccionDomicilio</td>
-                        <td>@item.NumeroCuota</td>
+                        <td>@item.FormaPago</td>
                         <td>@item.MontoEnMora</td>
+                        <td>@item.Saldo</td>
                         <td>@item.SaldoFavor</td>
                     </tr>
                 }
@@ -40,10 +42,11 @@
                 <td></td>
                 <td></td>
                 <td></td>
-                <td><b>@Model.Sum(a => a.MontoCuota)</b></td>
+                <td><b>@Model.Sum(a => a.Cuota)</b></td>
                 <td></td>
                 <td></td>
                 <td><b>@Model.Sum(a => a.MontoEnMora)</b></td>
+                <td><b>@Model.Sum(a => a.Saldo)</b></td>
                 <td><b>@Model.Sum(a => a.SaldoFavor)</b></td>
               
             </tr>

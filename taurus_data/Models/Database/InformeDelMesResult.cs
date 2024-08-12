@@ -13,33 +13,33 @@ namespace taurus_data.Models.Database
         public string Nombres { get; set; }
         public string Apellidos { get; set; }
         public string Cedula { get; set; }
-        [Column("MontoTotalDelCredito", TypeName = "decimal(12,2)")]
+        [Column(TypeName = "decimal(12,2)")]
         public decimal MontoTotalDelCredito { get; set; }
-        [Column("MontoDesembolsado", TypeName = "decimal(12,2)")]
+        [Column(TypeName = "decimal(12,2)")]
         public decimal MontoDesembolsado { get; set; }
-        [Column("InteresDelCredito", TypeName = "decimal(12,2)")]
+        [Column(TypeName = "decimal(12,2)")]
         public decimal InteresDelCredito { get; set; }
-        [Column("Plazo", TypeName = "decimal(12,2)")]
+        [Column(TypeName = "decimal(12,2)")]
         public decimal Plazo { get; set; }
-        [Column("Tasa", TypeName = "decimal(12,4)")]
+        [Column(TypeName = "decimal(12,4)")]
         public decimal Tasa { get; set; }
-        [Column("Seguro", TypeName = "decimal(12,2)")]
+        [Column(TypeName = "decimal(12,2)")]
         public decimal Seguro { get; set; }
         public string FormaDePago { get; set; }
         public string DiaPago { get; set; }
         public int NumeroDeCuotas { get; set; }
-        [Column("MontoCuota", TypeName = "decimal(12,2)")]
+        [Column(TypeName = "decimal(12,2)")]
         public decimal MontoCuota { get; set; }
-        [Column("Saldo", TypeName = "decimal(12,2)")]
+        [Column(TypeName = "decimal(12,2)")]
         public decimal Saldo { get; set; }
         public DateTime FechaDesembolso { get; set; }
         public DateTime FechaCancelacion { get; set; }
         public DateTime? FechaDelUltimoPago { get; set; }
         public DateTime? FechaPrimerCuota { get; set; }
         public int CuotasEnMora { get; set; }
-        [Column("MontoEnMora", TypeName = "decimal(12,2)")]
+        [Column(TypeName = "decimal(12,2)")]
         public decimal? MontoEnMora { get; set; }
-        [Column("SaldoFavor", TypeName = "decimal(12,2)")]
+        [Column(TypeName = "decimal(12,2)")]
         public decimal? SaldoFavor { get; set; }
         public int IdPromotor { get; set; }
         public string Promotor { get; set; }
@@ -48,7 +48,7 @@ namespace taurus_data.Models.Database
         public int IdSituacion { get; set; }
         public string Situacion { get; set; }
         public int DiasMora { get; set; }
-        [Column("PorcentajePagado", TypeName = "decimal(12,2)")]
+        [Column(TypeName = "decimal(12,2)")]
         public decimal PorcentajePagado { get; set; }
         public DateTime? CanceladoEn { get; set; }
         public int? IdGrupo { get; set; }

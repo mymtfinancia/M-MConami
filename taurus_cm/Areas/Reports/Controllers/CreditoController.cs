@@ -64,18 +64,18 @@ namespace taurus_cm.Areas.Reports.Controllers
         public async Task<IActionResult> DescargaExcel( int idPromotor)
         {
             using var package = new ExcelPackage();
-            List<CobrosDelDiaV> data = new List<CobrosDelDiaV>();
+            List<CobroDelDia> data = new List<CobroDelDia>();
 
                 if (idPromotor != 0)
                 {
-                    data = await _context.CobrosDelDiaV
+                    data = await _context.CobroDelDia
                         .Where(a => a.IdPromotor == idPromotor )
                         .OrderBy(a => a.IdPromotor)
                         .ToListAsync();
                 }
                 else
                 {
-                    data = await _context.CobrosDelDiaV
+                    data = await _context.CobroDelDia
                         .OrderBy(a => a.Cliente)
                         .ToListAsync();
                 }
@@ -92,8 +92,8 @@ namespace taurus_cm.Areas.Reports.Controllers
             var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
             var table = sheet.Tables.FirstOrDefault();
 
-            int[] numberColumns = new[] {20,21,22,23,24,25,28,29,30,35,36,37};
-            int[] dateColumns = new[] { 13,14,27,31,32,33,34};
+            int[] numberColumns = new[] {11,12,13,14};
+
 
 
             //Formato de columnas de tabla.
@@ -102,7 +102,8 @@ namespace taurus_cm.Areas.Reports.Controllers
                 table.ShowTotal = true;
 
                 ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
-                ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+                
+
 
             }
 
@@ -113,8 +114,8 @@ namespace taurus_cm.Areas.Reports.Controllers
         }
         public async Task<IActionResult> FiltroReporteCobrosDelDia(int idpromotor)
         {
-            List<CobrosDelDiaV> cobrosdia = new List<CobrosDelDiaV>();
-            cobrosdia = await _context.CobrosDelDiaV.Where(x => x.IdPromotor == idpromotor)
+            List<CobroDelDia> cobrosdia = new List<CobroDelDia>();
+            cobrosdia = await _context.CobroDelDia.Where(x => x.IdPromotor == idpromotor)
                 .OrderBy(a => a.IdPromotor)
                 .ThenBy(a => a.IdPromotor).ToListAsync();
 
