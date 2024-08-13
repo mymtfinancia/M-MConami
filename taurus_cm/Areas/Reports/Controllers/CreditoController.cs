@@ -115,18 +115,12 @@ namespace taurus_cm.Areas.Reports.Controllers
         public async Task<IActionResult> FiltroReporteCobrosDelDia(int idpromotor)
         {
             List<CobroDelDia> cobrosdia = new List<CobroDelDia>();
+            cobrosdia = await _context.CobroDelDia.Where(x => x.IdPromotor == idpromotor)
+                .OrderBy(a => a.IdPromotor)
+                .ThenBy(a => a.IdPromotor).ToListAsync();
 
             if (idpromotor != 0)
-            {
-                cobrosdia = await _context.CobroDelDia.Where(x => x.IdPromotor == idpromotor)
-                    .OrderBy(a => a.IdPromotor)
-                    .ThenBy(a => a.IdPromotor).ToListAsync();
-            }
-            else
-            {
-                cobrosdia = await _context.CobroDelDia.OrderBy(a => a.IdPromotor)
-                                                      .ThenBy(a => a.IdPromotor).ToListAsync();
-            }
+                cobrosdia = cobrosdia.Where(a => a.IdPromotor == idpromotor).ToList();
 
             return PartialView("_ReporteCobrosDelDia", cobrosdia);
         }
