@@ -66,11 +66,11 @@ namespace taurus_cm.Areas.Reports.Controllers
             using var package = new ExcelPackage();
             List<CobroDelDia> data = new List<CobroDelDia>();
 
-                if (idPromotor != 0)
+                if (idPromotor > 0)
                 {
                     data = await _context.CobroDelDia
                         .Where(a => a.IdPromotor == idPromotor )
-                        .OrderBy(a => a.IdPromotor)
+                        .OrderBy(a => a.Cliente)
                         .ToListAsync();
                 }
                 else
@@ -115,11 +115,9 @@ namespace taurus_cm.Areas.Reports.Controllers
         public async Task<IActionResult> FiltroReporteCobrosDelDia(int idpromotor)
         {
             List<CobroDelDia> cobrosdia = new List<CobroDelDia>();
-            cobrosdia = await _context.CobroDelDia.Where(x => x.IdPromotor == idpromotor)
-                .OrderBy(a => a.IdPromotor)
-                .ThenBy(a => a.IdPromotor).ToListAsync();
+            cobrosdia = await _context.CobroDelDia.OrderBy(a => a.Cliente).ToListAsync();
 
-            if (idpromotor != 0)
+            if (idpromotor > 0)
                 cobrosdia = cobrosdia.Where(a => a.IdPromotor == idpromotor).ToList();
 
             return PartialView("_ReporteCobrosDelDia", cobrosdia);
