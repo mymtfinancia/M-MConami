@@ -15,6 +15,9 @@ using taurus_reports.Service;
 using Telerik.Reporting;
 using Telerik.Reporting.Processing;
 using Telerik.Reporting.Services.AspNetCore;
+using Azure.Core;
+using taurus_data.Extensions;
+using DocumentFormat.OpenXml.Office2016.Excel;
 
 namespace taurus_cm.Areas.Reports.Controllers
 {
@@ -57,8 +60,10 @@ namespace taurus_cm.Areas.Reports.Controllers
         public async Task<IActionResult> CobrosDelDia()
         {
             List<ObtenerUsuariosResult> oficial = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+            List<CobroDelDia> data = await _context.CobroDelDia.OrderBy(a => a.Cliente).ToListAsync();
             ViewBag.oficiales = oficial;
-            return View();
+            return View(data);
+
         }
 
         public async Task<IActionResult> DescargaExcel( int idPromotor)

@@ -1,4 +1,5 @@
-﻿@{
+﻿@model List<CobroDelDia>
+@{
     ViewData["Title"] = "Reporte de CobrosDelDia";
     List<ObtenerUsuariosResult> Nombresdeoficiales = ViewBag.oficiales;
 }
@@ -27,17 +28,17 @@
                 <div>
                     <div class="row">
                         <div class="col-md-3">
-                        <center>
-                         <h3 style="color:deepskyblue" ;>Reporte de Cobros del dia </h3>
-                                <labe type="text"><b>@DateTime.Now.ToString("dd/MM/yyyy") </label></b>
-                         </center>
+                           <center>
+                            <h3 style="color:deepskyblue" ;>Reporte de Cobros del día </h3>
+                            <labe type="text"><b>@DateTime.Now.ToString("dd/MM/yyyy") </label></b>
+                           </center>
                         </div>
                         <div class="col-md-3">
                             <br />
-                            <center>
-                                <label class="form-label">Oficial de Crédito</label>
-                            </center>
-                            <select class="form-control filtro-promotores">
+                           <center>
+                            <label class="form-label">Oficial de Crédito</label>
+                           </center>
+                           <select class="form-control filtro-promotores">
                                 <option value="0">**Todos los oficiales**</option>
                                 @{
                                     foreach (var item in Nombresdeoficiales.OrderBy(a => a.Nombre))
@@ -45,18 +46,21 @@
                                         <option value="@item.Id">@(item.Nombre + " " + item.Apellido)</option>
                                     }
                                 }
-                            </select>
+                           </select>
                         </div>
                         <div class="col-md-3 text-center">
                             <div>
-                                <br /><br />
-                                <a href="javascript:void(0);" class="btn btn-success btn-filtrar">Generar</a>
-                                <a href="javascript:void(0);" data-url="@Url.Action("DescargaExcel", "Credito")" class="btn btn-info descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
+                              <br /><br />
+                              <a href="javascript:void(0);" class="btn btn-success btn-filtrar">Generar</a>
+                              <a href="javascript:void(0);" data-url="@Url.Action("DescargaExcel", "Credito")" class="btn btn-info descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
                             </div>
                         </div>
                     </div>
-                        <div class="row mt-2 table-container" style="overflow:scroll;">
-                        </div>
+                    <div class="row mt-2 table-container" style="overflow:scroll;">
+                        <tbody>
+                            @await Html.PartialAsync("_ReporteCobrosDelDia", Model)
+                        </tbody>
+                    </div>
                 </div>
             </div>
         </div>
@@ -69,13 +73,12 @@
 
     $(document).ready(function () {
 
-        
         $('.btn-filtrar').click(function () {
-
             const idPromotor = $('.filtro-promotores').val();
-
-            if (idPromotor != "") {
+            if (idPromotor > 0) 
+            {
                 cargarDatos(idPromotor);
+                $('.table-container').html("")
             }
         });
 
@@ -89,19 +92,20 @@
 
         const cargarDatos = (idPromotor) => {
 
-            $('.table-container').html("");
-            $('.loading').show();
+         $('.table-container').html("");
+         $('.loading').show();
 
-            const xhr = $.ajax({
+          const xhr = $.ajax({
                 url: '@Url.Action("FiltroReporteCobrosDelDia")',
                 type: "GET",
                 data: {
                     "idPromotor": idPromotor
                 }
-            });
-            xhr.done(function (response) {
+          });
+          xhr.done(function (response) {
                 $('.table-container').html(response);
-            });
+              
+          });
 
         };
     });
