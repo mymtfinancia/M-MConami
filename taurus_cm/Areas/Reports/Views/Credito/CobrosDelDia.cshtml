@@ -73,6 +73,10 @@
 
     $(document).ready(function () {
 
+        $('.decimales').on('th', function () {
+            this.value = this.value.replace(/[^0-9,]/g, '');
+        });
+
         $('.btn-filtrar').click(function () {
             const idPromotor = $('.filtro-promotores').val();
             if (idPromotor > 0) 

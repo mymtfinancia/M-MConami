@@ -2,7 +2,7 @@
 @{
 }
 <div class="table-responsive" style="min-width:1300px;">
-    <table class="table tabla-proyeccion">
+  <table class="table tabla-proyeccion">
     <thead>
         <tr>
             <th>Oficial de Crédito</th>
@@ -28,16 +28,19 @@
               <td>@item.SaldoFavor</td>
           </tr>
       }
+
         <tfoot>
             <tr>
                 <td></td>
                 <td></td>
                 <td></td>
-                <td><b>@Model.Sum(a => a.Cuota)</b></td>
+                <td><b>@Model.Sum(a => a.Cuota).ToString("N")</b></td>
                 <td></td>
-                <td><b>@Model.Sum(a => a.MontoEnMora)</b></td>
-                <td><b>@Model.Sum(a => a.Saldo)</b></td>
-                <td><b>@Model.Sum(a => a.SaldoFavor)</b></td>
+                <td><b>@Model.Sum(a => a.MontoEnMora).ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.Saldo).ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.SaldoFavor).ToString("N")</b></td>
               
             </tr>
         </tfoot>
+  </table>
+</div>

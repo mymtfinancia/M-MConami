@@ -9,7 +9,7 @@ namespace taurus_data.Models.Database
     {
         public int? IdSucursal { get; set; }
         public string Sucursal { get; set; }
-        public int IdPromotor { get; set; }
+        public int? IdPromotor { get; set; }
         public string Promotor { get; set; }
         public string CodigoCredito { get; set; }
         public string Cliente { get; set; }
@@ -18,8 +18,8 @@ namespace taurus_data.Models.Database
         public string Celular { get; set; }
         public string TelefonoCasa { get; set; }
         public decimal Cuota { get; set; }
-        public decimal? MontoEnMora { get; set; }
-        public decimal? SaldoFavor { get; set; }
+        public decimal MontoEnMora { get; set; }
+        public decimal SaldoFavor { get; set; }
         public decimal Saldo { get; set; }
         public string FormaPago { get; set; }
     }
