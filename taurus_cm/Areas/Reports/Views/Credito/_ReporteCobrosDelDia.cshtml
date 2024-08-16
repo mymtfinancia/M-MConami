@@ -1,0 +1,46 @@
+﻿@model List<CobroDelDia>
+@{
+}
+<div class="table-responsive" style="min-width:1300px;">
+  <table class="table tabla-proyeccion">
+    <thead>
+        <tr>
+            <th>Oficial de Crédito</th>
+            <th>Cliente</th>
+            <th>Código</th>
+            <th>Monto de Cuota</th>
+            <th>Dirección</th>
+            <th>Monto de Mora</th>
+            <th>Saldo</th>
+            <th>Saldo a Favor</th>
+        </tr>
+    </thead>
+      @foreach (var item in Model)
+      {
+          <tr>
+              <td>@item.Promotor</td>
+              <td>@item.Cliente</td>
+              <td>@item.CodigoCredito</td>
+              <td>@item.Cuota</td>
+              <td>@item.DireccionDomicilio</td>
+              <td>@item.MontoEnMora</td>
+              <td>@item.Saldo</td>
+              <td>@item.SaldoFavor</td>
+          </tr>
+      }
+
+        <tfoot>
+            <tr>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td><b>@Model.Sum(a => a.Cuota).ToString("N")</b></td>
+                <td></td>
+                <td><b>@Model.Sum(a => a.MontoEnMora).ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.Saldo).ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.SaldoFavor).ToString("N")</b></td>
+              
+            </tr>
+        </tfoot>
+  </table>
+</div>
