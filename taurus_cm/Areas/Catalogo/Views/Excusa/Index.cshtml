@@ -1,0 +1,219 @@
+﻿<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="card">
+        <div class="card-header text-success h3">
+            <div class="row">
+                <div class="col-md-6">
+                    <h4>Catálogo de excusas</h4>
+                </div>
+                <div class="col-auto">
+                    <a class="btn btn-outline-primary btn-add" data-item=""><i class="ion ion-md-add"></i>&nbsp; Agregar nuevo</a>
+                </div>
+            </div>
+        </div>
+        <div class="card-datatable" style="overflow:scroll;">
+            <div style="min-width:1200px;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>N°</th>
+                            <th>Nombre de excusa</th>
+                            <th>Descripción</th>
+                            <th>Estado</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal modal-top fade" id="modal-excusa">
+    <div class="modal-dialog">
+        <form class="modal-content" autocomplete="off">
+            <div class="modal-header">
+                <h5 class="modal-title"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group col">
+                        <label class="form-label">Nombre de excusa</label>
+                        <input type="text" class="form-control" maxlength="50" placeholder="Escriba el nombre de la excusa" id="idNombreE" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col mb-0">
+                        <label class="form-label">Descripción de excusa</label>
+                        <input type="text" class="form-control" maxlength="100" placeholder="Escriba la descripción de excusa" id="idDescripcionE" />
+                    </div>
+                </div>
+                <input type="hidden" id="idExcusa" />
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-primary" id="btnGuardar">Guardar</button>
+            </div>
+        </form>
+
+    </div>
+</div>
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+}
+@section Scripts {
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script>
+        $(document).ready(function () {
+            initializeDataTable();
+            handleButtonClicks();
+        });
+
+        function initializeDataTable() {
+            $(".table").DataTable({
+                paging: false,
+                searching: false,
+                ordering: false,
+                info: false,
+                scrollX: true,
+                destroy: true,
+                ajax: loadTableData,
+                columns: [
+                    { data: 'id', autoWidth: true },
+                    { data: 'nombre', autoWidth: true },
+                    { data: 'descripcion', autoWidth: false },
+                    { data: 'activo', autoWidth: true, render: renderEstado },
+                    { data: 'id', autoWidth: true, render: renderAccion }
+                ],
+            });
+        }
+
+        function loadTableData(data, callback, settings) {
+            $.ajax({
+                type: "POST",
+                url: "@Url.Action("ObtenerExcusas", "Excusa")",
+                success: function (response) {
+                    callback({ data: response });
+                },
+                error: function (xhr, error, thrown) {
+                    console.error("Error en la petición AJAX: ", error);
+                    console.error(xhr.responseText);
+                }
+            });
+        }
+
+        function renderEstado(data, type, row, meta) {
+            return row.activo
+                ? '<span class="badge badge-pill badge-success">Activo</span>'
+                : '<span class="badge badge-pill badge-warning">Inactivo</span>';
+        }
+
+        function renderAccion(data, type, row, meta) {
+            if (row.activo) {
+                return `
+                                        <button type="button" class="btn btn-primary btn-sm btn-edit" data-id="${row.id}" data-nombre="${row.nombre}" data-descripcion="${row.descripcion}">
+                                            <span class="fas fa-edit"></span>
+                                        </button>
+                                        <button type="button" class="btn btn-warning btn-sm btn-estate" data-id="${row.id}" data-activo="${row.activo}">
+                                            <span class="fas fa-times"></span>
+                                        </button>
+                                    `;
+            } else {
+                return `
+                                        <button type="button" class="btn btn-primary btn-sm disabled">
+                                            <span class="fas fa-edit"></span>
+                                        </button>
+                                        <button type="button" class="btn btn-success btn-sm btn-estate" data-id="${row.id}" data-activo="${row.activo}">
+                                            <span class="fas fa-check"></span>
+                                        </button>
+                                    `;
+            }
+        }
+
+        function handleButtonClicks() {
+            $(".table").on("click", ".btn-edit", function () {
+                const id = $(this).data("id");
+                $("#idNombreE").val($(this).data("nombre"));
+                $("#idDescripcionE").val($(this).data("descripcion"));
+                $("#idExcusa").val(id);
+                $(".modal-title").text('Edición de excusa');
+                $("#modal-excusa").modal("show");
+            });
+            $(".table").on("click", '.btn-estate', async function () {
+                $(this).prop("disabled", true);
+                const { value: confirmChange } = await Swal.fire({
+                    icon: "info",
+                    title: "Información",
+                    text: "¿Deseas cambiar el estado?",
+                    showCancelButton: true,
+                    cancelButtonText: "No, cancelar.",
+                    confirmButtonText: "Sí, cambiar."
+                });
+                if (!confirmChange) {
+                    $(this).prop("disabled", false);
+                    return;
+                }
+                const id = $(this).data("id");
+                const activo = !$(this).data("activo");
+
+                try {
+                    const response = await $.post("@Url.Action("CambiarEstadoExcusa", "Excusa")", { Id: id, Activo: activo });
+
+                    if (response) {
+                        toastr.success(response);
+                        $(".table").DataTable().ajax.reload();
+                    } else {
+                        toastr.error("Ha ocurrido un error.");
+                    }
+                } catch (error) {
+                    toastr.error("Ha ocurrido un error en la solicitud.");
+                    console.error("Ha ocurrido un error", error);
+                } finally {
+                    $(this).prop("disabled", false);
+                }
+            });
+
+
+            $(".btn-add").on("click", function () {
+                $("#idNombreE").val('');
+                $("#idDescripcionE").val('');
+                $("#idExcusa").val('');
+                $(".modal-title").text("Agregando excusa");
+                $("#modal-excusa").modal("show");
+            });
+
+            $("#btnGuardar").on("click", async function (e) {
+                $("#btnGuardar").prop("disabled", true);
+                e.preventDefault();
+                try {
+                    const id = $("#idExcusa").val();
+                    const data = {
+                        Nombre: $("#idNombreE").val(),
+                        Descripcion: $("#idDescripcionE").val(),
+                        Id: id
+                    };
+                    if (!data.Nombre) {
+                        Swal.fire({ icon: "info", title: "Información", text: "El campo de Nombre es obligatorio", allowOutsideClick: false });
+                        $("#btnGuardar").prop("disabled", false);
+                        return;
+                    }
+                    const url = id ? '@Url.Action("ActualizarExcusa", "Excusa")' : '@Url.Action("GuardarExcusa", "Excusa")';
+                    const response = await $.post(url, data);
+
+                    if (response) {
+                        toastr.success(response);
+                        $("#modal-excusa").modal("hide");
+                        $(".table").DataTable().ajax.reload();
+                        $("#btnGuardar").prop("disabled", false);
+                    } else {
+                        toastr.error("Ha ocurrido un error.");
+                    }
+                } catch (error) {
+                    console.error("Ha ocurrido un error: ", error);
+                }
+            });
+
+        }
+    </script>
+}

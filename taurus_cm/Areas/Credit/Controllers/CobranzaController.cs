@@ -1,14 +1,12 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using System.Net.Http;
-using System.Threading;
+using System.Data;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Utils;
 using taurus_data.Constants;
 using taurus_data.Extensions;
 using taurus_data.Interfaces;
-using taurus_data.Models.Credito;
 using taurus_data.Models.Database;
 using taurus_data.Models.Vendor;
 
@@ -22,7 +20,7 @@ namespace taurus_cm.Areas.Credit.Controllers
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger _logger;
 
-        public CobranzaController(IUnitOfWork unitOfWork, credit_managerContext context, ILogger<CobranzaController> logger, IHttpContextAccessor accessor, 
+        public CobranzaController(IUnitOfWork unitOfWork, credit_managerContext context, ILogger<CobranzaController> logger, IHttpContextAccessor accessor,
             IConfiguration configuration) : base(accessor, configuration)
         {
             _context = context;
@@ -38,7 +36,7 @@ namespace taurus_cm.Areas.Credit.Controllers
         public async Task<IActionResult> AbonarPago(int idCartera, int idGestion)
         {
             bool diaCerrado = false;
-            Cartera cartera = await _context.Cartera.Where(a => a.Id == idCartera).FirstOrDefaultAsync();            
+            Cartera cartera = await _context.Cartera.Where(a => a.Id == idCartera).FirstOrDefaultAsync();
             if (cartera == null)
                 return NotFound();
 
@@ -50,9 +48,9 @@ namespace taurus_cm.Areas.Credit.Controllers
                 diaCerrado = true;
 
             List<PlanDePago> planPago = await _context.PlanDePago.Where(a => a.IdCredito == cartera.IdCredito).ToListAsync();
-            List<Pagos> pagos = await _context.Pagos.Where(a => a.IdCredito == cartera.IdCredito).ToListAsync();
+            List<PagosV> pagos = await _context.PagosV.Where(a => a.IdCredito == cartera.IdCredito).ToListAsync();
             string telefonoCliente = _context.InformacionClienteV.Where(a => a.Id == cartera.IdCliente).Select(s => s.Celular).FirstOrDefault();
-
+            var excusas = await _context.Excusas.Where(a => a.Activo == true).ToListAsync();
             await _context.DisposeAsync();
 
             this.ViewBag.IdGestion = idGestion;
@@ -60,9 +58,61 @@ namespace taurus_cm.Areas.Credit.Controllers
             this.ViewBag.Historico = pagos;
             this.ViewBag.DiaCerrado = diaCerrado;
             this.ViewBag.Telefono = telefonoCliente;
+            this.ViewBag.Excusas = excusas;
 
             return View(cartera);
         }
+        public async Task<IActionResult> IngresarExcusa(int idExcusa, int idCredito, GeoData geoData)
+        {
+            try
+            {                
+                var sqlParameters = new[]
+                {
+                    new SqlParameter("IdCredito", SqlDbType.Int) { Value = idCredito },
+                    new SqlParameter("MontoRecibido", SqlDbType.Decimal) { Value = 0 },
+                    new SqlParameter("UserId", SqlDbType.UniqueIdentifier) { Value = _userLoggedId },
+                    new SqlParameter("IdGestion", SqlDbType.Int) { Value = 0 },
+                    new SqlParameter("NotaCredito", SqlDbType.Int) { Value = 0 },
+                    new SqlParameter("IdExcusa", SqlDbType.Int) { Value = idExcusa }
+                };
+                var result = await _context.SqlQueryAsync<ObtenerDatosParaAbonoPagoResult>(
+                    "EXEC Credito.RealizarAbono @IdCredito, @MontoRecibido, @UserId, @IdGestion, @NotaCredito, @IdExcusa",
+                    sqlParameters);
+
+                var pagoRealizado = await _context.Pagos
+                    .Where(a => a.IdGestion == 0 && a.MontoRecibido == 0 && a.FechaDePago == DateTime.Now.Date && a.IdCredito == idCredito)
+                    .OrderByDescending(a => a.Id)
+                    .FirstOrDefaultAsync();
+
+                if (!string.IsNullOrEmpty(geoData.Latitud) && pagoRealizado != null)
+                {
+                    geoData.IdReferencia = pagoRealizado.Id;
+                    await _unitOfWork.GeoData.Create(geoData);
+                    await _unitOfWork.SaveChangesAsync();
+                }
+
+                await _context.DisposeAsync();
+
+                return Json(new
+                {
+                    success = true,
+                    idPago = 0,
+                    sAnterior = 0,
+                    sActual = 0
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al realizar el pago");
+                return Json(new
+                {
+                    success = false,
+                    message = "Error: " + ex.Message
+                });
+            }
+        }
+
+
 
         public async Task<IActionResult> Cartera()
         {
@@ -77,7 +127,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                 return NotFound();
             }
 
-            if (usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral 
+            if (usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral
                 || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador
                 || usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
             {
@@ -200,7 +250,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             DatosGeneralesColaborador colaborador = await _context.DatosGeneralesColaborador
                 .Where(a => a.UserId.ToLower() == _userLoggedId.ToString().ToLower()).FirstOrDefaultAsync();
 
-            if (colaborador.Puesto == (int)EnumPuestos.GerenteGeneral 
+            if (colaborador.Puesto == (int)EnumPuestos.GerenteGeneral
                 || colaborador.Puesto == (int)EnumPuestos.SuperAdministrador
                 || colaborador.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
             {
@@ -240,7 +290,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                         SqlDbType = System.Data.SqlDbType.VarChar
                     }
                 };
-                
+
                 var result = await _context.Database.ExecuteSqlRawAsync("EXEC Credito.EliminarAbono @IdPago, @UserId, @RazonAnulacion", sqlParameters);
 
                 return Json(new
@@ -282,7 +332,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             //Todos los clientes que les toca pago hoy, sin importar si el credito esta o no en atraso.
             List<ListadoRutaDeTrabajoV> model = new List<ListadoRutaDeTrabajoV>();
 
-            if (usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador 
+            if (usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador
                 || usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos
                 || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral)
             {
@@ -329,7 +379,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             else
                 model = _context.ListadoRutaDeTrabajoV.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
 
-            
+
             //Aplicar filtros, si es que hay alguno seleccionado en pantalla.
             if (idPromotor > 0)
                 model = model.Where(a => a.IdPromotor == idPromotor).ToList();

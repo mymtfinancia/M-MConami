@@ -418,6 +418,7 @@
                         </div>
                     </div>
                 </div>
+
                 <div class="seccion-datos-credito">
                     <div class="card mb-4">
                         <h5 class="card-header text-info">
@@ -429,60 +430,13 @@
                                     <div class="form-group col-md-3">
                                         <label class="form-label">Monto solicitado</label>
                                         <input type="text" class="form-control monto-solicitado required-field" inputmode="numeric"
-                                        @(pageAction.ToLower().Equals("reestructuracion") ? "disabled" : "")
-                                               value="@(pageAction.ToLower().Equals("reestructuracion") ? totalSaldoCliente.ToString("N") : Model.SolicitudCredito.MontoSolicitado?.ToString("N"))">
+                                               value="@(Model.SolicitudCredito.MontoSolicitado?.ToString("N"))">
                                     </div>
                                     <div class="form-group col-md-3">
                                         <label class="form-label">Plazo en meses</label>
-                                        <select class="form-control plazo-meses required-field">
-                                            <option value="">--</option>
-                                            <option value="1" @(Model.SolicitudCredito.PlazoMeses == Convert.ToDecimal(1) ? "selected" : "")>1 mes</option>
-                                            <option value="1.5" @(Model.SolicitudCredito.PlazoMeses == Convert.ToDecimal(1.5) ? "selected" : "")>1.5 - Mes y medio</option>
-                                            <option value="2" @(Model.SolicitudCredito.PlazoMeses == Convert.ToDecimal(2) ? "selected" : "")>2 meses</option>
-                                            <option value="2.5" @(Model.SolicitudCredito.PlazoMeses == Convert.ToDecimal(2.5) ? "selected" : "")>2.5 - Dos meses y medio</option>
-                                            <option value="3" @(Model.SolicitudCredito.PlazoMeses == Convert.ToDecimal(3) ? "selected" : "")>3 meses</option>
-                                            <option value="3.5" @(Model.SolicitudCredito.PlazoMeses == Convert.ToDecimal(3.5) ? "selected" : "")>3.5 - Tres meses y medio</option>
-                                            <option value="4" @(Model.SolicitudCredito.PlazoMeses == Convert.ToDecimal(4) ? "selected" : "")>4 meses</option>
-                                            <option value="4.5" @(Model.SolicitudCredito.PlazoMeses == Convert.ToDecimal(4.5) ? "selected" : "")>4.5 - Cuatro meses y medio</option>
-                                            <option value="5" @(Model.SolicitudCredito.PlazoMeses == Convert.ToDecimal(5) ? "selected" : "")>5 meses</option>
-                                            <option value="5.5" @(Model.SolicitudCredito.PlazoMeses == Convert.ToDecimal(5.5) ? "selected" : "")>5.5 - Cinco meses y medio</option>
-                                            <option value="6" @(Model.SolicitudCredito.PlazoMeses == Convert.ToDecimal(6) ? "selected" : "")>6 meses</option>
-                                            <option value="6.5" @(Model.SolicitudCredito.PlazoMeses == Convert.ToDecimal(6.5) ? "selected" : "")>6.5 - Seis meses y medio</option>
-                                        </select>
+                                        <input type="text" class="form-control plazo-meses required-field" inputmode="numeric"
+                                               value="@(Model.SolicitudCredito.PlazoMeses)">
                                     </div>
-                                    <div class="form-group col-md-3">
-                                        <label class="form-label">Tasa mensual</label>
-                                        @{
-                                            if ((securityModel.PerfilEmpresa.TipoCalculoCuoa + "").ToLower().Equals("abierta"))
-                                            {
-                                                <input type="text" class="form-control tasa-mensual required-field" inputmode="numeric" value="@Model.SolicitudCredito.TasaMensual" />
-                                            }
-                                            else
-                                            {
-                                                <select class="form-control tasa-mensual required-field">
-                                                    <option value="">--</option>
-                                                    <option value="20" @(Model.SolicitudCredito.TasaMensual == 20 ? "selected" : "")>20%</option>
-                                                    <option value="19" @(Model.SolicitudCredito.TasaMensual == 19 ? "selected" : "")>19%</option>
-                                                    <option value="18" @(Model.SolicitudCredito.TasaMensual == 18 ? "selected" : "")>18%</option>
-                                                    <option value="17" @(Model.SolicitudCredito.TasaMensual == 17 ? "selected" : "")>17%</option>
-                                                    <option value="16" @(Model.SolicitudCredito.TasaMensual == 16 ? "selected" : "")>16%</option>
-                                                    <option value="15" @(Model.SolicitudCredito.TasaMensual == 15 ? "selected" : "")>15%</option>
-                                                    <option value="14" @(Model.SolicitudCredito.TasaMensual == 14 ? "selected" : "")>14%</option>
-                                                    <option value="13" @(Model.SolicitudCredito.TasaMensual == 13 ? "selected" : "")>13%</option>
-                                                    <option value="12" @(Model.SolicitudCredito.TasaMensual == 12 ? "selected" : "")>12%</option>
-                                                    <option value="11" @(Model.SolicitudCredito.TasaMensual == 11 ? "selected" : "")>11%</option>
-                                                    <option value="10" @(Model.SolicitudCredito.TasaMensual == 10 ? "selected" : "")>10%</option>
-                                                </select>
-                                            }
-                                        }                                        
-                                    </div>
-                                    <div class="form-group col-md-3">
-                                        <label class="form-label">Otros gastos</label>
-                                        <input type="text" class="form-control monto-seguro required-field" inputmode="numeric"
-                                               value="@(Model.SolicitudCredito.MontoDeSeguro.HasValue ? Model.SolicitudCredito.MontoDeSeguro.Value.ToString("N") : 0)">
-                                    </div>
-                                </div>
-                                <div class="form-row mt-2">
                                     <div class="form-group col-md-3">
                                         <label class="form-label">Forma de pago</label>
                                         <select class="form-control forma-pago required-field">
@@ -491,35 +445,46 @@
                                             <option value="2" @(Model.SolicitudCredito.IdFormaPago == 2 ? "selected" : "")>Semanal</option>
                                             <option value="3" @(Model.SolicitudCredito.IdFormaPago == 3 ? "selected" : "")>Quincenal</option>
                                             <option value="4" @(Model.SolicitudCredito.IdFormaPago == 4 ? "selected" : "")>Mensual</option>
+                                            <option value="7" @(Model.SolicitudCredito.IdFormaPago == 7 ? "selected" : "")>Catorcenal</option>
                                         </select>
                                     </div>
-                                    <div class="form-group col-md-3 div-base-dias" style="display:@(Model.SolicitudCredito.IdFormaPago == 1 ? "" : "none");">
+                                    <div class="form-group col-md-3 div-base-dias">
                                         <label class="form-label">Base de días</label>
                                         <input type="text" class="form-control dias-credito" inputmode="numeric"
                                                value="@(Model.SolicitudCredito.DiasCredito > 0 ? Model.SolicitudCredito.DiasCredito : 20)">
+                                    </div>                                    
+                                </div>
+                                <div class="form-row mt-2">
+                                    <div class="form-group col-md-3">
+                                        <label class="form-label">Otros gastos</label>
+                                        <input type="text" class="form-control monto-seguro required-field" inputmode="numeric"
+                                               value="@(Model.SolicitudCredito.MontoDeSeguro.HasValue ? Model.SolicitudCredito.MontoDeSeguro.Value.ToString("N") : 0)">
+                                    </div>
+                                    <div class="form-group col-md-3">
+                                        <label class="form-label">Tasa mensual</label>
+                                        <input type="text" class="form-control required-field tasa-mensual" inputmode="numeric" value="@(Model.SolicitudCredito.TasaMensual)">
+                                    </div>
+                                    <div class="form-group col-md-3">
+                                        <label class="form-label">Monto de cuota</label>
+                                        <input type="text" value="@Model.SolicitudCredito.CuotaCalculada?.ToString("N")" 
+                                            class="required-field form-control cuota-calculada">
+                                        <input type="hidden" value="@Model.SolicitudCredito.NumeroCuotas" class="numero-cuotas">
                                     </div>
                                     <div class="form-group col-md-3">
                                         <label class="form-label">Fecha de primera cuota</label>
-                                        <input class="form-control fec-prim-cuota" type="text" readonly
+                                        <input class="form-control fec-prim-cuota" type="text"
                                                value="@Model.SolicitudCredito.FecPrimeraCuotaSolicitada?.ToString("dd/MM/yyyy")">
-                                    </div>
-                                    <div class="form-group col-md-3">
-                                        <div class="text-center">
-                                            <a class="btn btn-primary calcular-cuotas"><i class="fas fa-calculator"></i> Calcular</a>
-                                        </div>
-                                        <div>
-                                            <input type="hidden" value="@Model.SolicitudCredito.CuotaCalculada" class="cuota-calculada">
-                                            <input type="hidden" value="@Model.SolicitudCredito.NumeroCuotas" class="numero-cuotas">
-                                        </div>
+                                    </div>                                    
+                                    <div class="form-group col-md-12">
                                         <div class="text-center info-cuotas mt-2">
                                             @{
                                                 if (Model.SolicitudCredito.Id == 0)
                                                 {
-                                                    <span class="lead">¡El cálculo aparecerá aquí!</span>
+                                                    <span class="lead text-success">¡El cálculo aparecerá aquí!</span>
                                                 }
                                                 else
                                                 {
-                                                    <span class="lead text-success"><b>@Model.SolicitudCredito.NumeroCuotas</b> cuotas de <b>@Model.SolicitudCredito.CuotaCalculada?.ToString("N")</b> córdobas</span>
+                                                    <span class="text-success lead"><b>@Model.SolicitudCredito.NumeroCuotas</b> cuotas de <b>@Model.SolicitudCredito.CuotaCalculada?.ToString("N")</b></span>
                                                 }
                                             }
                                         </div>
@@ -535,6 +500,7 @@
                         </div>
                     </div>
                 </div>
+
                 @if (securityModel.PerfilEmpresa.SinRiesgo)
                 {
                     <div class="seccion-crd">
@@ -823,6 +789,6 @@
         const pageAction = "@pageAction";
     </script>
 
-    <script src="~/Areas/Cliente/Home/edit.js?v=2.6"></script>
+    <script src="~/Areas/Cliente/Home/edit.js?v=3.5"></script>
 
 }

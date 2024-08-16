@@ -19,6 +19,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Catalogo].[Excusas]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Catalogo].[Feriados]",
          "ObjectType": 0
       },
@@ -231,11 +235,19 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Reporte].[CarteraRecuperacion_v]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Reporte].[Clientes]",
          "ObjectType": 3
       },
       {
          "Name": "[Reporte].[Clientes2_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[CobroDelDia]",
          "ObjectType": 3
       },
       {
@@ -252,6 +264,10 @@
       },
       {
          "Name": "[Reporte].[EstadoCuentaCartera]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[GeoDataPorCliente]",
          "ObjectType": 3
       },
       {

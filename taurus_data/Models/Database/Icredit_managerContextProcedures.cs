@@ -25,7 +25,7 @@ namespace taurus_data.Models.Database
         Task<List<ObtenerEstadisticasResult>> ObtenerEstadisticasAsync(Guid? UserId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<List<ObtenerUsuariosResult>> ObtenerUsuariosAsync(Guid? UserId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<int> PagoCeroPorPromotorAsync(int? IdPromotor, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
-        Task<int> RealizarAbonoAsync(int? IdCredito, decimal? MontoRecibido, Guid? UserId, int? IdGestion, bool? NotaCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
+        Task<int> RealizarAbonoAsync(int? IdCredito, decimal? MontoRecibido, Guid? UserId, int? IdGestion, bool? NotaCredito, int? IdExcusa, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<List<RecuperacionPorEstadoResult>> RecuperacionPorEstadoAsync(DateTime? FechaInicio, DateTime? FechaFin, int? IdOficialCred, int? IdSucursal, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<List<ReporteMoraResult>> ReporteMoraAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<List<SP_CalcularCuotaResult>> SP_CalcularCuotaAsync(int? Modalidad, decimal? Capital, decimal? Seguro, decimal? InteresMensual, decimal? PlazoMeses, decimal? CuotaDigitada, int? DiasDeCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);

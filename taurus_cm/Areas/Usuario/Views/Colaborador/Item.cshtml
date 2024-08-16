@@ -73,22 +73,26 @@
                                     <div class="form-group">
                                         <label class="form-label">Celular</label>
                                         <input type="text" class="form-control celular" inputmode="numeric" v-model="Colaborador.Celular" required>
-                                       
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="form-group">
-                                <label class="form-label">Cedula</label>
-                                <input ref="fiCedula" type="text" class="form-control mb-1" v-model="Colaborador.Cedula" required>
+                            <div class="row mt-1">
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Cédula</label>
+                                        <input ref="fiCedula" type="text" class="form-control mb-1" v-model="Colaborador.Cedula" required>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Correo electrónico</label>
+                                        <input type="email" class="form-control mb-1" v-model="Colaborador.Correo" required :disabled="Colaborador.Id">
+                                    </div>
+                                </div>
                             </div>
-                            <div class="form-group">
-                                <label class="form-label">Correo electronico</label>
-                                <input type="email" class="form-control mb-1" v-model="Colaborador.Correo" required :disabled="Colaborador.Id">
-                            </div>
-                            <div v-if="Colaborador.Id" class="form-group">
-                                <label class="form-label">Liberar Usuario</label><br />
-                                <button type="submit" class="btn btn-info btn-sm" v-on:click.prevent="LiberarUsuario()">Liberar</button>
+                            <div v-if="Colaborador.Id" class="form-group text-center">
+                                <button type="submit" class="btn btn-info" v-on:click.prevent="LiberarUsuario()">Desbloquear Usuario</button>
                             </div>
                         </div>
                     </form>
@@ -137,24 +141,8 @@
                                         </select>
                                     </div>
 
-                                   <div class="form-group">
-                                        <label class="form-label">Puede Colocar Creditos?</label><br />
-                                        <label class="form-check form-check-inline">
-                                            <input class="form-check-input" id="creditos-si" type="checkbox" name="gestionacreditos" v-model="Colaborador.GestionaCreditosSi" v-on:change="uncheckGestionaCreditosSi()">
-                                            <span class="form-check-label">
-                                                Si
-                                            </span>
-                                        </label>
-                                        <label class="form-check form-check-inline">
-                                            <input class="form-check-input" id="creditos-no" type="checkbox" name="gestionacreditos" v-model="Colaborador.GestionaCreditosNo" v-on:change="uncheckGestionaCreditosNo()">
-                                            <span class="form-check-label">
-                                                No
-                                            </span>
-                                        </label>
-                                    </div>
-
                                     <div class="form-group">
-                                        <label class="form-label">Acceso en domingo</label><br />
+                                        <label class="form-label">Bloquear después de arqueo?</label><br />
                                         <label class="form-check form-check-inline">
                                             <input class="form-check-input" id="domingo-si" type="checkbox" name="accesoDomingo" v-model="Colaborador.AccesoDomingoSi" v-on:change="uncheckDomingoSi()">
                                             <span class="form-check-label">
@@ -163,6 +151,21 @@
                                         </label>
                                         <label class="form-check form-check-inline">
                                             <input class="form-check-input" id="domingo-no" type="checkbox" name="accesoDomingo" v-model="Colaborador.AccesoDomingoNo" v-on:change="uncheckDomingoNo()">
+                                            <span class="form-check-label">
+                                                No
+                                            </span>
+                                        </label>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Puede Colocar Créditos?</label><br />
+                                        <label class="form-check form-check-inline">
+                                            <input class="form-check-input" id="creditos-si" type="checkbox" name="gestionacreditos" v-model="Colaborador.GestionaCreditosSi" v-on:change="uncheckGestionaCreditosSi()">
+                                            <span class="form-check-label">
+                                                Si
+                                            </span>
+                                        </label>
+                                        <label class="form-check form-check-inline">
+                                            <input class="form-check-input" id="creditos-no" type="checkbox" name="gestionacreditos" v-model="Colaborador.GestionaCreditosNo" v-on:change="uncheckGestionaCreditosNo()">
                                             <span class="form-check-label">
                                                 No
                                             </span>
@@ -402,7 +405,7 @@
                         GestionaCreditosNo: @(!Model.GestionaCreditos ? "true" : "false"),
                         NombreEnRecibo: '@Html.Safe(Model.NombreEnRecibo)',
                         Celular: '@Html.Safe(Model.Celular)'
-                        
+
                     },
                     Permisos: []
                 }
@@ -460,7 +463,7 @@
                                 toastr.warning(json.message);
                             }
                             else {
-                                toastr.warning("Datos no validos.");
+                                toastr.warning("Por favor, revise la contraseña.");
                             }
                         })
                         .catch(response => toastr.error("Error al crear el colaborador."))
@@ -468,7 +471,7 @@
                 },
                 ModificarUsuario() {
                     console.log(this.Colaborador);
-                   const vue = this;
+                    const vue = this;
 
                     //Verificando formulario.
                     if (!VerificarDatosBasicos(this, this.Colaborador))
@@ -484,7 +487,7 @@
                         .then((json) => {
                             if (json.success) {
                                 toastr.success("Guardado correctamente.");
-                                setTimeout(function () { 
+                                setTimeout(function () {
                                     location.reload();
                                 }, 1500)
                             } else if (json.statusCode == 404) {

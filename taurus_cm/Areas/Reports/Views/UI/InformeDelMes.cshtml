@@ -5,7 +5,7 @@
     int currentYear = DateTime.Now.Year;
     int currentMonth = DateTime.Now.Month;
     int lastDay = DateTime.DaysInMonth(currentYear, currentMonth);
-    List<DatosGeneralesColaborador> promotores = ViewBag.Promotores;
+    List<ObtenerUsuariosResult> promotores = ViewBag.Promotores;
 }
 
 <style>
@@ -40,7 +40,7 @@
                         @{
                             foreach (var item in promotores)
                             {
-                                <option value="@item.Id">@(item.Nombres + " " + item.Apellidos)</option>
+                                <option value="@item.Id">@(item.Nombre + " " + item.Apellido)</option>
                             }
                         }
                     </select>

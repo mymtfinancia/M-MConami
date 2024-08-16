@@ -18,6 +18,7 @@
     .text-estado-2 {
         color: #d7a23f !important;
     }
+
     .text-estado-4, .text-estado-5 {
         color: #d9534f !important;
     }
@@ -115,13 +116,13 @@
     </div>
 </div>
 
-@section Styles{
+@section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/toastr/toastr.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-daterangepicker/bootstrap-daterangepicker.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
 }
 
-@section Scripts{
+@section Scripts {
     <script src="~/assets/vendor/libs/moment/moment.js"></script>
     <script src="~/assets/vendor/libs/bootstrap-daterangepicker/bootstrap-daterangepicker.js"></script>
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
@@ -151,18 +152,18 @@
 
             const toSearch = $(this).val().trim();
 
-            if(toSearch == ''){
+            if (toSearch == '') {
                 $('.item-abono').removeClass("d-none");
                 return;
-            }                
+            }
 
             $('.item-abono').each(function (item) {
 
-                const name = $(this).find('.nombre-cliente').text().toLowerCase();                
+                const name = $(this).find('.nombre-cliente').text().toLowerCase();
                 if (!name.trim().includes(toSearch.toLowerCase()))
-                     $(this).addClass("d-none");
+                    $(this).addClass("d-none");
                 else
-                     $(this).removeClass("d-none");
+                    $(this).removeClass("d-none");
             })
         })
     </script>

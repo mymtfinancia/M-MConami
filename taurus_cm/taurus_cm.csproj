@@ -132,6 +132,7 @@
     <Folder Include="Areas\Notificaciones\Data\" />
     <Folder Include="Areas\Notificaciones\Models\" />
     <Folder Include="Areas\Notificaciones\Views\" />
+    <Folder Include="Script\" />
     <Folder Include="wwwroot\Areas\Credito\Bandeja\" />
 	  
     <None Include="..\.editorconfig" Link=".editorconfig" />
@@ -141,6 +142,8 @@
     <None Include="Areas\Catalogo\Views\Departamentos\_ListaDepartamentos.cshtml" />
 	  
     <None Include="Areas\Catalogo\Views\Municipios\_ListaMunicipios.cshtml" />
+	  
+    <None Include="Areas\Reports\Views\Recuperaciones\_ReporteProyeccionRecuperacionCartera.cshtml" />
   </ItemGroup>
 
   <ItemGroup>
@@ -163,6 +166,7 @@
     <_ContentIncludedByDefault Remove="Areas\Arqueo\Views\Home\_ListadoArqueo.cshtml" />
     <_ContentIncludedByDefault Remove="Areas\Catalogo\Views\Departamentos\_ListaDepartamentos.cshtml" />
     <_ContentIncludedByDefault Remove="Areas\Catalogo\Views\Municipios\_ListaMunicipios.cshtml" />
+    <_ContentIncludedByDefault Remove="Areas\Reports\Views\Recuperaciones\_ReporteProyeccionRecuperacionCartera.cshtml" />
   </ItemGroup>
 
   <ItemGroup>
@@ -171,6 +175,10 @@
 
   <ItemGroup>
     <UpToDateCheckInput Remove="Areas\Catalogo\Views\Departamentos\_ListaDepartamentos.cshtml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <UpToDateCheckInput Remove="Areas\Reports\Views\Recuperaciones\_ReporteProyeccionRecuperacionCartera.cshtml" />
   </ItemGroup>
 
 </Project>

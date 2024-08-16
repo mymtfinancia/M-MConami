@@ -112,9 +112,6 @@ namespace taurus_cm.Areas.Identity.Pages.Account
                 DatosGeneralesColaborador colaborador = await _context.DatosGeneralesColaborador
                     .Where(a => a.Correo.Equals(Input.Email))
                     .FirstOrDefaultAsync();
-                Arqueos arqueoDeHoy = await _context.Arqueos
-                    .Where(a => a.CreadoEn.Date == DateTime.Now.Date && a.IdEstado == 2 && a.IdPromotor == colaborador.Id)
-                    .FirstOrDefaultAsync();
 
                 if (!colaborador.Estado.Value)
                 {
@@ -123,14 +120,9 @@ namespace taurus_cm.Areas.Identity.Pages.Account
                 }
                 if (colaborador != null && colaborador.IdEstado == 2)
                 {
-                    ModelState.AddModelError(string.Empty, $"ALERTA: El usuario {Input.Email} esta en proceso de arqueo!");
+                    ModelState.AddModelError(string.Empty, $"ALERTA: El usuario {Input.Email} esta temporalmente bloqueado!");
                     return Page();
                 }
-                //if (arqueoDeHoy != null)
-                //{
-                //    ModelState.AddModelError(string.Empty, $"ALERTA: El usuario {Input.Email} ya tiene cerrado el día!");
-                //    return Page();
-                //}
 
                 // This doesn't count login failures towards account lockout
                 // To enable password failures to trigger account lockout, set lockoutOnFailure: true

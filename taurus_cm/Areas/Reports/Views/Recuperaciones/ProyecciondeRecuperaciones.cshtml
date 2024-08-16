@@ -1,0 +1,126 @@
+﻿@{
+    ViewData["Title"] = "Reporte Proyeccion de Recuperaciones";
+    List<ObtenerUsuariosResult> Nombresdeoficiales = ViewBag.oficiales;
+}
+
+<style>
+    table {
+        border-collapse: collapse;
+    }
+
+    th {
+        background: #F8F9F9;
+    }
+
+    th, td {
+        border: 1px solid;
+        padding: 10px;
+    }
+</style>
+
+
+
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="form-section-container">
+        <div class="card mb-2">
+            <div class="card-body">
+                <div>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label class="form-label">Fecha Inicial</label>
+                            <input type="text" class="form-control" readonly id="date-init" value="@DateTime.Now.ToString("dd/MM/yyyy")">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label">Fecha Final</label>
+                            <input type="text" class="form-control" readonly id="date-end">
+                        </div>
+                        <div class="col-md-3">
+
+                            <label class="form-label">Oficial de Crédito</label>
+                            <select class="form-control filtro-promotores">
+                                <option value="0">**Todos los oficiales**</option>
+                                @{
+                                    foreach (var item in Nombresdeoficiales.OrderBy(a => a.Nombre))
+                                    {
+                                        <option value="@item.Id">@(item.Nombre + " " + item.Apellido)</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3 text-center">
+                            <label class="text-primary form-label">Proyección de recuperaciones</label>
+                            <div>
+                                <a href="javascript:void(0);" class="btn btn-success btn-filtrar">Generar</a>
+                                <a href="javascript:void(0);" data-url="@Url.Action("DescargaExcel", "Recuperaciones")" class="btn btn-info descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-2 table-container" style="overflow:scroll;">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+}
+
+@section Scripts {
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+}
+
+<script>
+
+    $(document).ready(function () {
+
+        $('#date-init, #date-end').datepicker({
+            format: 'dd/mm/yyyy',
+            autoclose: true
+        });
+        $('.btn-filtrar').click(function () {
+
+            const fecInicio = $("#date-init").val().ToServerStringDate();
+            const fecFinal = $("#date-end").val().ToServerStringDate();
+            const OficialCredito = $('.filtro-promotores').val();
+
+            if (fecInicio != "" && fecFinal != "") {
+                cargarDatos(fecInicio, fecFinal, OficialCredito);
+            }
+        });
+
+        $('.descargar-excel').click(function(){
+
+            const baseUrl = $(this).attr("data-url");
+            const fecInicio = $("#date-init").val().ToServerStringDate();
+            const fecFinal = $("#date-end").val().ToServerStringDate();
+            const OficialCredito = $('.filtro-promotores').val();
+
+            window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&idPromotor=${OficialCredito}`);
+        })
+
+        const cargarDatos = (fecInicio, fecFinal, OficialCredito) => {
+
+            $('.table-container').html("");
+            $('.loading').show();
+
+            const xhr = $.ajax({
+                url: '@Url.Action("CarteraProyeccionFiltro")',
+                type: "GET",
+                data: {
+                    "fecInicio": fecInicio,
+                    "fecFinal": fecFinal,
+                    "OficialCredito": OficialCredito
+                }
+            });
+            xhr.done(function (response) {
+                $('.table-container').html(response);
+            });
+
+        };
+    });
+
+</script>

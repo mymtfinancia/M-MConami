@@ -435,7 +435,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<int> RealizarAbonoAsync(int? IdCredito, decimal? MontoRecibido, Guid? UserId, int? IdGestion, bool? NotaCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<int> RealizarAbonoAsync(int? IdCredito, decimal? MontoRecibido, Guid? UserId, int? IdGestion, bool? NotaCredito, int? IdExcusa, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -478,9 +478,15 @@ namespace taurus_data.Models.Database
                     Value = NotaCredito ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Bit,
                 },
+                new SqlParameter
+                {
+                    ParameterName = "IdExcusa",
+                    Value = IdExcusa ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
                 parameterreturnValue,
             };
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Credito].[RealizarAbono] @IdCredito, @MontoRecibido, @UserId, @IdGestion, @NotaCredito", sqlParameters, cancellationToken);
+            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Credito].[RealizarAbono] @IdCredito, @MontoRecibido, @UserId, @IdGestion, @NotaCredito, @IdExcusa", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 

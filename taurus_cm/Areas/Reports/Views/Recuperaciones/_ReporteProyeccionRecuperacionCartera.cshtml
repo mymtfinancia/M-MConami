@@ -1,0 +1,62 @@
+﻿@model List<CarteraRecuperacionV>
+
+
+<div class="table-responsive" style="min-width:1200px;">
+    <table class="table tabla-Cobrodia">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Cliente</th>
+                <th>Oficial de crédito</th>
+                <th>Capital</th>
+                <th>Interés</th>
+                <th>Otros gastos</th>
+                <th>Cuota total</th>
+                <th>Saldo actual</th>
+
+                <th>Estado del crédito</th>
+                <th>Fecha de pago</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                int index = 1;
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@index</td>
+                        <td>@item.NombreCompleto</td>
+                        <td>@item.Promotor</td>
+
+                        <td>@item.Principal.ToString("N")</td>
+                        <td>@item.Interes.ToString("N")</td>
+                        <td>@item.OtrosGastos.ToString("N")</td>
+                        <td>@item.CuotaTotal.ToString("N")</td>
+                        <td>@item.SaldoTotal.ToString("N")</td>
+
+                        <td>@item.Estado</td>
+                        <td>@item.FechaPago.ToString("dd/MM/yyyy")</td>
+                    </tr>
+
+                    index++;
+                }
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td></td>
+                <td></td>
+                <td></td>
+
+                <td><b>@Model.Sum(a => a.Principal).ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.Interes).ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.OtrosGastos).ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.CuotaTotal).ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.SaldoTotal).ToString("N")</b></td>
+
+                <td></td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>

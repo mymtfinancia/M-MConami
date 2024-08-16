@@ -49,6 +49,22 @@ function sendTextMessage(number, message, callback) {
     $.ajax(settings).done(callback);
 }
 
+function sendWhatsAppMessage(number, message, callback) {
+    var settings = {
+        "async": true,
+        "crossDomain": true,
+        "url": "https://api.ultramsg.com/instance80679/messages/chat",
+        "method": "POST",
+        "headers": {},
+        "data": {
+            "token": "puchz1v5wqkjq6b2",
+            "to": ("+505" + number),
+            "body": message
+        }
+    }
+    $.ajax(settings).done(callback);
+}
+
 function obtenerGeolocalizacion() {
     return new Promise((resolve, reject) => {
         if ("geolocation" in navigator) {
@@ -78,7 +94,7 @@ function saveCurrentGeoData() {
                 "data": {
                     "latitude": coords.latitude,
                     "longitude": coords.longitude,
-                    "resource": location.href
+                    "resource": location.href,
                 }
             }
 

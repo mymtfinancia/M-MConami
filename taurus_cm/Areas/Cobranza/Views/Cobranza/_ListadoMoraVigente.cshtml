@@ -8,8 +8,8 @@
         <thead>
             <tr>
                 <th>#</th>
-                <th>Código</th>
-                <th>Nombre</th>
+                <th>Cliente</th>
+                <th>Celular</th>
                 <th>Gestor</th>
                 <th>Días mora</th>
                 <th>Monto en mora</th>                
@@ -26,8 +26,8 @@
                 {
                     <tr id="row-@(item.CodigoCredito)">
                         <td>@contador</td>
-                        <td><span><a href="@Url.Action("EstadoDeCuenta","Home", new { Area = "Credit" })?idCredito=@item.IdCredito">@(item.CodigoCredito)</a></span></td>
-                        <td><span>@(item.Nombre)</span></td>
+                        <td><span><a href="@Url.Action("EstadoDeCuenta","Home", new { Area = "Credit" })?idCredito=@item.IdCredito">@(item.Nombre)</a></span></td>
+                        <td><span>@(item.Celular)</span></td>
                         <td><span>@(item.Promotor)</span></td>                        
                         <td><span>@(item.DiasMora)</span></td>
                         <td><span>@(item.MontoEnMora?.ToString("N"))</span></td>

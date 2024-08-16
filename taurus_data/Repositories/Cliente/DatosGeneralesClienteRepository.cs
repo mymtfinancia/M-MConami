@@ -440,7 +440,6 @@ namespace taurus_data.Repositories
             }
 
             return model;
-
         }
 
         /// <summary>

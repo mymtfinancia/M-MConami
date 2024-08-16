@@ -29,6 +29,9 @@
         <li class="nav-item">
             <a class="nav-link" data-toggle="tab" href="#cdr"><i class="fas fa-user-shield"></i>&nbsp; CDR (@cdr.Count())</a>
         </li>
+        <li class="nav-item">
+            <a class="nav-link" data-toggle="tab" href="#ubicacion"><i class="fas fa-map-marker-alt"></i>&nbsp; Ubicación</a>
+        </li>
     </ul>
     <div class="tab-content">
         <div class="tab-pane fade active show" id="credito">
@@ -51,7 +54,7 @@
                                                         @{
                                                             foreach (var item in colaboradores)
                                                             {
-                                                                <option value="@item.Id" @(Model.IdPromotor == item.Id ? "selected" : "")>@(item.Nombre + " " + item.Apellido)</option>
+                                                                    <option value="@item.Id" @(Model.IdPromotor == item.Id ? "selected" : "")>@(item.Nombre + " " + item.Apellido)</option>
                                                             }
                                                         }
                                                     </select>
@@ -107,11 +110,11 @@
                                             //Fotos de la cedula.
                                             foreach (var file in files.Where(a => a.SectionId == 1))
                                             {
-                                                <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-5">
-                                                    <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", id = (file.FileDataId + "." + file.Extension) })"itemprop="contentUrl" data-size="1920x1280">
-                                                        <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = (file.FileDataId + "." + file.Extension), width = 260 })"itemprop="thumbnail" alt="@file.Description">
-                                                    </a>
-                                                </figure>
+                                                    <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-5">
+                                                        <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", id = (file.FileDataId + "." + file.Extension) })"itemprop="contentUrl" data-size="1920x1280">
+                                                            <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = (file.FileDataId + "." + file.Extension), width = 260 })"itemprop="thumbnail" alt="@file.Description">
+                                                        </a>
+                                                    </figure>
                                             }
                                         }
                                     </div>
@@ -122,11 +125,11 @@
                                             //Fotos del negocio
                                             foreach (var file in files.Where(a => a.SectionId == 5))
                                             {
-                                                <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-5">
-                                                    <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", id = (file.FileDataId + "." + file.Extension) })" itemprop="contentUrl" data-size="1920x1280">
-                                                        <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = (file.FileDataId + "." + file.Extension), width = 260 })" itemprop="thumbnail" alt="@file.Description">
-                                                    </a>
-                                                </figure>
+                                                    <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-5">
+                                                        <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", id = (file.FileDataId + "." + file.Extension) })" itemprop="contentUrl" data-size="1920x1280">
+                                                            <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = (file.FileDataId + "." + file.Extension), width = 260 })" itemprop="thumbnail" alt="@file.Description">
+                                                        </a>
+                                                    </figure>
                                             }
                                         }
                                     </div>
@@ -139,7 +142,7 @@
                             <div class="card-body">
                                 <div class="text-center">
                                     <h4>
-                                        Código solicitud: <span class="text-success">@Model.CodCredito</span>
+                                        Código crédito: <a target="_blank" href="~/Cliente/Home/Edit?Id=@Model.IdCliente&idSolicitud=@Model.IdSolicitudCredito" class="text-success">@Model.CodCredito</a>
                                     </h4>
                                 </div>
                                 <div style="font-size:15px; min-height:460px;">
@@ -170,6 +173,7 @@
                                                 <option value="">--</option>
                                                 <option value="1" @(Model.IdFormaPago == 1 ? "selected" : "")>Diario</option>
                                                 <option value="2" @(Model.IdFormaPago == 2 ? "selected" : "")>Semanal</option>
+                                                <option value="7" @(Model.IdFormaPago == 7 ? "selected" : "")>Catorcenal</option>
                                                 <option value="3" @(Model.IdFormaPago == 3 ? "selected" : "")>Quincenal</option>
                                                 <option value="4" @(Model.IdFormaPago == 4 ? "selected" : "")>Mensual</option>
                                             </select>
@@ -217,30 +221,30 @@
                                     @{
                                         if (Model.IdEstado == 1)
                                         {
-                                            <div class="actions-section text-center">
-                                                <div class="btn-group">
-                                                    <button type="button" class="btn btn-success dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Acciones</button>
-                                                    <div class="dropdown-menu" style="font-size:16px;">
-                                                        <a class="dropdown-item btn-aprobar text-success" href="javascript:void(0)"><i class="fa fa-check"></i> Aprobar crédito</a>
-                                                        <div class="dropdown-divider"></div>
-                                                        <a class="dropdown-item btn-rechazar text-danger" href="javascript:void(0)"><i class="far fa-thumbs-down"></i> Rechazar</a>
-                                                        <a style="color:#c79e09;" class="dropdown-item btn-devolver" href="javascript:void(0)"><i class="ion ion-md-arrow-round-back"></i> Devolver</a>
+                                                <div class="actions-section text-center">
+                                                    <div class="btn-group">
+                                                        <button type="button" class="btn btn-success dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Acciones</button>
+                                                        <div class="dropdown-menu" style="font-size:16px;">
+                                                            <a class="dropdown-item btn-aprobar text-success" href="javascript:void(0)"><i class="fa fa-check"></i> Aprobar crédito</a>
+                                                            <div class="dropdown-divider"></div>
+                                                            <a class="dropdown-item btn-rechazar text-danger" href="javascript:void(0)"><i class="far fa-thumbs-down"></i> Rechazar</a>
+                                                            <a style="color:#c79e09;" class="dropdown-item btn-devolver" href="javascript:void(0)"><i class="ion ion-md-arrow-round-back"></i> Devolver</a>
+                                                        </div>
                                                     </div>
                                                 </div>
-                                            </div>
-                                            <div class="text-center loading-section" style="display:none;">
-                                                <button class="btn btn-success btn-save-indicator" type="button" disabled="">
-                                                    <span class="spinner-border" role="status" aria-hidden="true"></span>
-                                                    Trabajando...
-                                                </button>
-                                            </div>
+                                                <div class="text-center loading-section" style="display:none;">
+                                                    <button class="btn btn-success btn-save-indicator" type="button" disabled="">
+                                                        <span class="spinner-border" role="status" aria-hidden="true"></span>
+                                                        Trabajando...
+                                                    </button>
+                                                </div>
                                         }
                                         else
                                         {
-                                            <div class="text-center">
-                                                <h1>@Model.Estado</h1>
-                                                <h2><i class="ion ion-md-warning text-warning"></i> Esta solicitud de crédito ya no puede ser modificada!</h2>
-                                            </div>
+                                                <div class="text-center">
+                                                    <h1>@Model.Estado</h1>
+                                                    <h2><i class="ion ion-md-warning text-warning"></i> Esta solicitud de crédito ya no puede ser modificada!</h2>
+                                                </div>
                                         }
                                     }
                                 </div>
@@ -255,45 +259,45 @@
                 @{
                     if (garantias != null && garantias.Count > 0)
                     {
-                        <div style="overflow:scroll;" class="card">
-                            <div style="min-width:1700px;">
-                                <table class="table table-hover">
-                                    <thead>
-                                        <tr>
-                                            <th>Descripción</th>
-                                            <th>Marca</th>
-                                            <th>Color</th>
-                                            <th>Modelo</th>
-                                            <th>Serie</th>
-                                            <th>Valor cliente</th>
-                                            <th>Valor asignado</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @{
+                            <div style="overflow:scroll;" class="card">
+                                <div style="min-width:1700px;">
+                                    <table class="table table-hover">
+                                        <thead>
+                                            <tr>
+                                                <th>Descripción</th>
+                                                <th>Marca</th>
+                                                <th>Color</th>
+                                                <th>Modelo</th>
+                                                <th>Serie</th>
+                                                <th>Valor cliente</th>
+                                                <th>Valor asignado</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @{
                                             foreach (var item in garantias)
                                             {
-                                                <tr class="new-row">
-                                                    <td style="width:400px;"><span>@item.Descripcion</span></td>
-                                                    <td style="width:200px;"><span>@item.Marca</span></td>
-                                                    <td style="width:200px;"><span>@item.Color</span></td>
-                                                    <td style="width:200px;"><span>@item.Modelo</span></td>
-                                                    <td style="width:200px;"><span>@item.Serie</span></td>
-                                                    <td style="width:200px;"><span>@item.ValorCliente.ToString("N")</span></td>
-                                                    <td style="width:200px;"><span>@item.ValorInstitucion.ToString("N")</span></td>
-                                                </tr>
+                                                        <tr class="new-row">
+                                                            <td style="width:400px;"><span>@item.Descripcion</span></td>
+                                                            <td style="width:200px;"><span>@item.Marca</span></td>
+                                                            <td style="width:200px;"><span>@item.Color</span></td>
+                                                            <td style="width:200px;"><span>@item.Modelo</span></td>
+                                                            <td style="width:200px;"><span>@item.Serie</span></td>
+                                                            <td style="width:200px;"><span>@item.ValorCliente.ToString("N")</span></td>
+                                                            <td style="width:200px;"><span>@item.ValorInstitucion.ToString("N")</span></td>
+                                                        </tr>
                                             }
-                                        }
-                                    </tbody>
-                                </table>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
-                        </div>
                     }
                     else
                     {
-                        <div class="text-center">
-                        <h4>No se cargaron garantías para este crédito</h4>
-                        </div>
+                            <div class="text-center">
+                            <h4>No se cargaron garantías para este crédito</h4>
+                            </div>
                     }
                 }                
                 <hr />
@@ -301,11 +305,11 @@
                     @{
                         foreach (var file in files.Where(a => a.SectionId == 2))
                         {
-                            <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-3">
-                                <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", id = (file.FileDataId + "." + file.Extension) })" itemprop="contentUrl" data-size="1920x1280">
-                                    <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = (file.FileDataId + "." + file.Extension), width = 260 })" itemprop="thumbnail" alt="@file.Description">
-                                </a>
-                            </figure>
+                                <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-3">
+                                    <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", id = (file.FileDataId + "." + file.Extension) })" itemprop="contentUrl" data-size="1920x1280">
+                                        <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = (file.FileDataId + "." + file.Extension), width = 260 })" itemprop="thumbnail" alt="@file.Description">
+                                    </a>
+                                </figure>
                         }
                     }
                 </div>
@@ -315,141 +319,143 @@
             @{
                 if (Model.IdConsultaCdr.HasValue && Model.IdConsultaCdr.Value > 0)
                 {
-                    <div class="row">
-                        <div class="col-sm-6 col-xl-3">
+                        <div class="row">
+                            <div class="col-sm-6 col-xl-3">
 
-                            <div class="card mb-4">
-                                <div class="card-body">
-                                    <div class="d-flex align-items-center">
-                                        <div class="lnr lnr-checkmark-circle display-4 text-success"></div>
-                                        <div class="ml-3">
-                                            <div class="text-muted">Creditos vigentes</div>
-                                            <div class="text-large">@cdr.Count()</div>
+                                <div class="card mb-4">
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-center">
+                                            <div class="lnr lnr-checkmark-circle display-4 text-success"></div>
+                                            <div class="ml-3">
+                                                <div class="text-muted">Creditos vigentes</div>
+                                                <div class="text-large">@cdr.Count()</div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
+
                             </div>
+                            <div class="col-sm-6 col-xl-3">
 
-                        </div>
-                        <div class="col-sm-6 col-xl-3">
-
-                            <div class="card mb-4">
-                                <div class="card-body">
-                                    <div class="d-flex align-items-center">
-                                        <div class="lnr lnr-pie-chart display-4 text-info"></div>
-                                        <div class="ml-3">
-                                            <div class="text-muted">Saldo actual total</div>
-                                            <div class="text-large">@cdr.Sum(a => a.SaldoActual)?.ToString("N")</div>
+                                <div class="card mb-4">
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-center">
+                                            <div class="lnr lnr-pie-chart display-4 text-info"></div>
+                                            <div class="ml-3">
+                                                <div class="text-muted">Saldo actual total</div>
+                                                <div class="text-large">@cdr.Sum(a => a.SaldoActual)?.ToString("N")</div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
+
                             </div>
+                            <div class="col-sm-6 col-xl-3">
 
-                        </div>
-                        <div class="col-sm-6 col-xl-3">
-
-                            <div class="card mb-4">
-                                <div class="card-body">
-                                    <div class="d-flex align-items-center">
-                                        <div class="lnr lnr-warning display-4 text-danger"></div>
-                                        <div class="ml-3">
-                                            <div class="text-muted">Creditos con atraso</div>
-                                            <div class="text-large">@cdr.Where(a => a.MontoVencido > 0).Count()</div>
+                                <div class="card mb-4">
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-center">
+                                            <div class="lnr lnr-warning display-4 text-danger"></div>
+                                            <div class="ml-3">
+                                                <div class="text-muted">Creditos con atraso</div>
+                                                <div class="text-large">@cdr.Where(a => a.MontoVencido > 0).Count()</div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
+
                             </div>
+                            <div class="col-sm-6 col-xl-3">
 
-                        </div>
-                        <div class="col-sm-6 col-xl-3">
-
-                            <div class="card mb-4">
-                                <div class="card-body">
-                                    <div class="d-flex align-items-center">
-                                        <div class="lnr lnr-chart-bars display-4 text-danger"></div>
-                                        <div class="ml-3">
-                                            <div class="text-muted">Monto total en atraso</div>
-                                            <div class="text-large">@cdr.Sum(a => a.MontoVencido)?.ToString("N")</div>
+                                <div class="card mb-4">
+                                    <div class="card-body">
+                                        <div class="d-flex align-items-center">
+                                            <div class="lnr lnr-chart-bars display-4 text-danger"></div>
+                                            <div class="ml-3">
+                                                <div class="text-muted">Monto total en atraso</div>
+                                                <div class="text-large">@cdr.Sum(a => a.MontoVencido)?.ToString("N")</div>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
-                            </div>
 
+                            </div>
                         </div>
-                    </div>
-                    <div style="overflow:scroll;" class="card">
-                        <div style="min-width:2200px;">
-                            <table class="table tabla-cdr">
-                                <thead>
-                                    <tr>
-                                        <th>#</th>
-                                        <th>Entidad</th>
-                                        <th>Departamento</th>
-                                        <th>Tipo de crédito</th>
-                                        <th>Fecha desembolso</th>
-                                        <th>Monto aprobado</th>
-                                        <th>Plazo en meses</th>
-                                        <th>Forma de pago</th>
-                                        <th>Saldo actual</th>
-                                        <th>Estado del crédito</th>
-                                        <th>Tipo obligación</th>
-                                        <th>Monto en atraso</th>
-                                        <th>Días mora</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @{
+                        <div style="overflow:scroll;" class="card">
+                            <div style="min-width:2200px;">
+                                <table class="table tabla-cdr">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Entidad</th>
+                                            <th>Departamento</th>
+                                            <th>Tipo de crédito</th>
+                                            <th>Fecha desembolso</th>
+                                            <th>Monto aprobado</th>
+                                            <th>Plazo en meses</th>
+                                            <th>Forma de pago</th>
+                                            <th>Saldo actual</th>
+                                            <th>Estado del crédito</th>
+                                            <th>Tipo obligación</th>
+                                            <th>Monto en atraso</th>
+                                            <th>Días mora</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @{
                                         int index = 1;
                                         foreach (var cred in cdr)
                                         {
-                                            <tr class="@(cred.MontoVencido > 0 ? "text-danger" : "")">
-                                                <td>@index</td>
-                                                <td>@cred.Entidad</td>
-                                                <td>@cred.Departamento</td>
-                                                <td>@cred.TipoDeCredito</td>
-                                                <td>@cred.FechaDesembolso?.ToString("dd/MM/yyyy")</td>
-                                                <td>@cred.MontoAprobado?.ToString("N")</td>
-                                                <td>@cred.PlazoEnMeses</td>
-                                                <td>@cred.FormaDePago</td>
-                                                <td>@cred.SaldoActual?.ToString("N")</td>
-                                                <td>@cred.EstadoDelCredito</td>
-                                                <td>@cred.TipoDeObligacion</td>
-                                                <td>@cred.MontoVencido?.ToString("N")</td>
-                                                <td>@cred.DiasMora</td>
-                                            </tr>
+                                                    <tr class="@(cred.MontoVencido > 0 ? "text-danger" : "")">
+                                                        <td>@index</td>
+                                                        <td>@cred.Entidad</td>
+                                                        <td>@cred.Departamento</td>
+                                                        <td>@cred.TipoDeCredito</td>
+                                                        <td>@cred.FechaDesembolso?.ToString("dd/MM/yyyy")</td>
+                                                        <td>@cred.MontoAprobado?.ToString("N")</td>
+                                                        <td>@cred.PlazoEnMeses</td>
+                                                        <td>@cred.FormaDePago</td>
+                                                        <td>@cred.SaldoActual?.ToString("N")</td>
+                                                        <td>@cred.EstadoDelCredito</td>
+                                                        <td>@cred.TipoDeObligacion</td>
+                                                        <td>@cred.MontoVencido?.ToString("N")</td>
+                                                        <td>@cred.DiasMora</td>
+                                                    </tr>
 
                                             index++;
                                         }
-                                    }
-                                </tbody>
-                                <tfoot>
-                                    <tr>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td><b class="cdr-sum-aprobado">@cdr.Sum(a => a.MontoAprobado)?.ToString("N")</b></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td><b class="cdr-sum-saldo">@cdr.Sum(a => a.SaldoActual)?.ToString("N")</b></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td><b class="cdr-sum-vencido">@cdr.Sum(a => a.MontoVencido)?.ToString("N")</b></td>
-                                        <td><b class="cdr-sum-diasmora">@cdr.Sum(a => a.DiasMora)</b></td>
-                                    </tr>
-                                </tfoot>
-                            </table>
+                                        }
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td><b class="cdr-sum-aprobado">@cdr.Sum(a => a.MontoAprobado)?.ToString("N")</b></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td><b class="cdr-sum-saldo">@cdr.Sum(a => a.SaldoActual)?.ToString("N")</b></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td><b class="cdr-sum-vencido">@cdr.Sum(a => a.MontoVencido)?.ToString("N")</b></td>
+                                            <td><b class="cdr-sum-diasmora">@cdr.Sum(a => a.DiasMora)</b></td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
                         </div>
-                    </div>
                 }
                 else
                 {
-                    <div class="text-center">
-                        <h4>Este crédito no fue consultado en la central de riesgo</h4>
-                    </div>
+                        <div class="text-center">
+                            <h4>Este crédito no fue consultado en la central de riesgo</h4>
+                        </div>
                 }
             }            
+        </div>
+        <div class="tab-pane fade" id="ubicacion">
         </div>
     </div>
 </div>
@@ -470,6 +476,7 @@
     <script src="~/assets/vendor/libs/blueimp-gallery/gallery-indicator.js"></script>
     <script src="~/assets/vendor/libs/input-mask/jquery.inputmask.js"></script>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCd3uH_zh77ZgUIJVN0L1ONJJ1yX9wP6EU&callback=initMap" async defer></script>
 
     <script>
 
@@ -710,6 +717,23 @@
                 });
             });
         });
+
+        function initMap() {
+            const xhr = $.ajax({
+                url: "@Url.Action("UbicacionPorCliente", "GeoData", new { Area = "Core" })",
+                type: "GET",
+                data: {
+                    "idReferencia": "@Model.IdCliente"
+                }
+            });
+
+            //Cargar ubicacion del cliente
+            xhr.done(function (response) {
+                $('#ubicacion').html(response);
+            });
+            xhr.fail(function (response) { });
+            xhr.always(function (response) { });
+        }
 
     </script>
 }

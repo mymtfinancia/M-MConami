@@ -109,7 +109,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             int currentYear = DateTime.Now.Year;
             int currentMonth = DateTime.Now.Month;
             int lastDay = DateTime.DaysInMonth(currentYear, currentMonth);
-            List<DatosGeneralesColaborador> promotores = _context.DatosGeneralesColaborador.Where(a => a.Estado.Value && a.Puesto == 1).ToList();
+            List<ObtenerUsuariosResult> colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
 
             var sqlParameters = new[]
             {
@@ -129,7 +129,7 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             var result = await _context.SqlQueryAsync<InformeDelMesResult>("EXEC Reporte.InformeDelMes @Start, @End", sqlParameters);
 
-            this.ViewBag.Promotores = promotores;
+            this.ViewBag.Promotores = colaboradores;
             return View(result);
         }
         public async Task<IActionResult> InformeDelMesFiltro(DateTime fecInicio, DateTime fecFinal, int idOficialCredito)
@@ -369,6 +369,27 @@ namespace taurus_cm.Areas.Reports.Controllers
             }
 
             return Ok(data);
+        }
+        public async Task<IActionResult> RepGeolocalizacionCliente()
+        {
+            List<DatosGeneralesColaboradorV> colaboradores = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.Estado.Value && a.Puesto == 1)
+                .OrderBy(a => a.Nombres)
+                .ToListAsync();
+            return View(colaboradores);
+        }
+        public async Task<IActionResult> ObtenerGeolocalizacionesClientes(int oficialCredito)
+        {
+            try
+            {
+                var data = await _context.GeoDataPorCliente.Where(a => a.IdPromotor == oficialCredito).ToListAsync();
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest("Ha ocurrido un error obteniendo la geodata" + ex.Message);
+            }
+
         }
     }
 }
