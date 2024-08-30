@@ -1,0 +1,162 @@
+﻿@model ModeloCliente
+@{
+    ViewData["Title"] = "CalculadoraDePrestamos";
+    SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
+
+}
+
+<style>
+  #input {
+  
+  border-color: red;
+ 
+}
+
+    #input: body {
+        border-color: red;
+    }
+</style>
+
+
+<div class="container flex-grow-1 container-p-y">
+
+    <div class="form-section-container">
+
+        <div class="card">
+            <div class="row card-header text-info">
+                <div class="col-md-12">
+                  <center><h3 class="text-info">CALCULAR LA CUOTA DE SU CRÉDITO</h3></center>
+                </div>
+            </div>
+          
+            <div class="row justify-content-around">
+                 <div class="col-4">
+                    <label class="form-label required-field">Monto Solicitado:</label>
+                    <input id="input" type="text" class="form-control monto-solicitado" maxlength="20" placeholder="Escriba el monto del Crédito" inputmode="numeric" border="" value="" required>
+                 </div>
+                 <div class="col-4">
+                     <label class="form-label">Plazo en meses</label>
+                    <input id="input"  type="text" class="form-control plazo-meses" maxlength="2" placeholder="Escriba la duración del crédito" inputmode="numeric" value="" required>
+                 </div>
+            </div>
+            <div class="row justify-content-around">
+                <div class="col-4">
+                    <label class="form-label">Forma de pago</label>
+                    <select class="form-control forma-pago">
+                        <option value="" >Seleccione la frecuencia de pago</option>
+                        <option value="1">Diario</option>
+                        <option value="2">Semanal</option>
+                        <option value="3">Quincenal</option>
+                        <option value="4">Mensual</option>
+                        <option value="7">Catorcenal</option>
+                    </select>
+                </div>
+                <div class="col-4">
+                    <label class="form-label">Tasa Mensual</label>
+                    <input id="input" type="text" class="form-control  tasa-interes" inputmode="numeric" maxlength="2" placeholder="Escriba la tasa mensual" value="" required>
+                </div>
+            </div>
+
+            <div class="row justify-content-around">
+                <div class="col-4">
+                    <label class="form-label">Base de Días</label>
+                    <input   type="text" class="form-control dias-credito" maxlength="20" inputmode="numeric" value="20" required>
+                </div>
+                <div class="col-4">
+                    <label class="form-label">Seguro</label>
+                    <input  type="text" class="form-control monto-seguro" maxlength="10" inputmode="numeric" value="0" required>
+                </div>
+            </div>
+
+            <div class="row justify-content-around">
+                    <div class="btn btn-lg">
+                        <a href="javascript:void(0);" class="btn btn-success btn-calcular">Calcular Cuota</a>
+                        <a href="javascript:void(0);" class="btn btn-success btn-PlanCuota">Ver Plan de Cuotas</a>
+                    </div>
+            </div>
+           
+
+            <div class="row justify-content-around">
+                <div class="col-3">
+                    <br />
+                    <h5 class="text-nowrap">El monto de su cuota es:</h5>
+                </div>
+                <div class="col-3">
+                    <input type="text" align="right" value="0" maxlength="20" class="required-field form-control cuota-calculada">
+                    <br />
+                </div>
+            </div>
+        
+
+
+
+
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+
+    <script src="~/assets/vendor/libs/input-mask/jquery.inputmask.js"></script>
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
+    <script src="~/assets/vendor/libs/autosize/autosize.js"></script>
+    <script src="~/assets/vendor/libs/dropzone/dropzone.js"></script>
+    <script src="~/assets/vendor/libs/block-ui/block-ui.js"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+    <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js">
+</script>
+}
+
+<script>
+
+    $(document).ready(function () {
+
+        $('.btn-calcular').click(function () {
+            const montosolicitado = $('.monto-solicitado').val();
+            const Plazoenmeses = $('.plazo-meses').val();
+            const formadepago = $('.forma-pago').val();
+            const tasadeinteres = $('.tasa-interes').val();
+            const diasdecredito = $('.dias-credito').val();
+            const seguro = $('.monto-seguro').val();
+            const cuotacalculada = $('.cuota-calculada').val();
+
+            if (montosolicitado == '' || Plazoenmeses == '' || formadepago == '' || tasadeinteres == '' ) {
+                toastr.warning("Ingrese todos los datos para calcular su cuota");
+                return;
+            }
+            
+            const xhr = $.ajax({
+                url: '@Url.Action("CalcularCuotas")',
+                type: "POST",
+                data: {
+                        "modalidad": formadepago,
+                        "plazoMeses": Plazoenmeses,
+                        "capital": montosolicitado,
+                        "interesMensual": tasadeinteres,
+                        "diasDeCredito": diasdecredito,
+                        "seguro": seguro,
+                        "cuotaDigitada": cuotacalculada
+                }
+
+                
+               
+
+            });
+            xhr.done(function (response) {
+                $('.cuota-calculada').val(response.totalCouta);
+                $('.info-cuotas').val(response.totalCouta);
+
+            });
+
+        });
+
+
+    });
+
+            
+       
+   
+
+
+</script>
+
