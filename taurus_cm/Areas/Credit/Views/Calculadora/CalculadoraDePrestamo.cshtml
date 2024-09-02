@@ -69,31 +69,51 @@
             </div>
 
             <div class="row justify-content-around">
-                    <div class="btn btn-lg">
-                        <a href="javascript:void(0);" class="btn btn-success btn-calcular">Calcular Cuota</a>
-                        <a href="javascript:void(0);" class="btn btn-success btn-PlanCuota">Ver Plan de Cuotas</a>
-                    </div>
-            </div>
-           
-
-            <div class="row justify-content-around">
                 <div class="col-3">
                     <br />
                     <h5 class="text-nowrap">El monto de su cuota es:</h5>
                 </div>
                 <div class="col-3">
-                    <input type="text" align="right" value="0" maxlength="20" class="required-field form-control cuota-calculada">
+                    <label align="right" value="0" style="font-size: 30px;" maxlength="20" class=" text-success cuota-calculada">0.00</label>
                     <br />
                 </div>
             </div>
-        
 
+            <div class="row justify-content-around">
+                <div class="btn btn-lg">
+                    <a href="javascript:void(0);" class="btn btn-success btn-calcular">Calcular Cuota</a>
+                    <a href="javascript:void(0);" class="btn btn-success btn-PlanCuota">Ver Plan de Cuotas</a>
+                </div>
+            </div>
 
+            <div class="card-datatable pt-3 pb-0" style="overflow-x:scroll">
+               <center><table class="table display text-nowrap tablacuotas display nowrap d-none" style="width:60%">
+                        <thead>
+                            <tr>
+                                <th>N° de cuotas</th>
+                                <th>Día de pago</th>
+                                <th>Fecha de pago </th>
+                                <th>Monto de la cuota</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        </tbody>
+                    </table>
+                </center>
+            </div>
+            </div>
 
 
         </div>
     </div>
 </div>
+      
 
 @section Scripts{
 
@@ -110,6 +130,20 @@
 <script>
 
     $(document).ready(function () {
+
+        $("#input").on({
+            "focus": function (event) {
+                $(event.target).select();
+            },
+
+            "keyup": function (event) {
+                $(event.target).val(function (index, value) {
+                    return value.replace(/\D/g, "")
+                        .replace(/([0-9])([0-9]{3})$/, '$1,$2')
+                        .replace(/\B(?=(\d{3})+(?!\d)\.?)/g, ",");
+                });
+            }
+        });
 
         $('.btn-calcular').click(function () {
             const montosolicitado = $('.monto-solicitado').val();
@@ -138,16 +172,19 @@
                         "cuotaDigitada": cuotacalculada
                 }
 
-                
-               
-
             });
             xhr.done(function (response) {
-                $('.cuota-calculada').val(response.totalCouta);
-                $('.info-cuotas').val(response.totalCouta);
+                $('.cuota-calculada').text(response.totalCouta);
+                $('.info-cuotas').text(response.totalCouta);
 
             });
 
+        });
+
+
+        $('.btn-PlanCuota').click(function () {
+
+            $('.tablacuotas').removeClass('d-none')
         });
 
 
