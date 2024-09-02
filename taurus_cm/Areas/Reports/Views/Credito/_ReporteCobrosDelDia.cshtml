@@ -26,9 +26,9 @@
                         <td>@item.Promotor</td>
                         <td>@item.CodigoCredito</td>
                         <td>@item.Cuota</td>
-                        <td>@item.MontoEnMora.ToString("N")</td>
+                        <td>@item.MontoEnMora?.ToString("N")</td>
                         <td>@item.Saldo.ToString("N")</td>
-                        <td>@item.SaldoFavor.ToString("N")</td>
+                        <td>@item.SaldoFavor?.ToString("N")</td>
                     </tr>
 
                     row++;
@@ -42,9 +42,9 @@
                 <td></td>
                 <td></td>
                 <td><b>@Model.Sum(a => a.Cuota).ToString("N")</b></td>
-                <td><b>@Model.Sum(a => a.MontoEnMora).ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.MontoEnMora)?.ToString("N")</b></td>
                 <td><b>@Model.Sum(a => a.Saldo).ToString("N")</b></td>
-                <td><b>@Model.Sum(a => a.SaldoFavor).ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.SaldoFavor)?.ToString("N")</b></td>
 
             </tr>
         </tfoot>
