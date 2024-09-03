@@ -26,6 +26,7 @@ namespace taurus_cm.Areas.Credit.Controllers
         }
         public async Task<IActionResult> CalculadoraDePrestamo()
         {
+           
             return View();  
         }
 
