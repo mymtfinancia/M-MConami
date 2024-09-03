@@ -172,7 +172,7 @@
                 toastr.warning("Ingrese todos los datos para calcular su cuota");
                 return;
             }
-            
+           
             const xhr = $.ajax({
                 url: '@Url.Action("CalcularCuotas")',
                 type: "POST",
