@@ -12,9 +12,12 @@
  
 }
 
-    #input: body {
+ #bordeselec {
         border-color: red;
-    }
+ }
+
+
+   
 </style>
 
 <div class="container flex-grow-1 container-p-y">
@@ -32,7 +35,7 @@
             <div class="row justify-content-around">
                 <div class="col-4">
                     <label class="form-label required-field">Monto Solicitado:</label>
-                    <input id="input" type="text" class="form-control monto-solicitado" maxlength="20" placeholder="Escriba el monto del Crédito" inputmode="numeric" border="" value="" required>
+                    <input  id="input" type="text" class="form-control monto-solicitado" maxlength="20" placeholder="Escriba el monto del Crédito" inputmode="numeric" border="" value="" required>
                 </div>
 
                 <div class="col-4">
@@ -46,7 +49,7 @@
             <div class="row justify-content-around">
                 <div class="col-4">
                     <label class="form-label">Forma de pago</label>
-                    <select class="form-control forma-pago">
+                    <select id="bordeselec" class="form-control forma-pago">
                         <option value="">Seleccione la frecuencia de pago</option>
                         <option value="1">Diario</option>
                         <option value="2">Semanal</option>
@@ -160,6 +163,11 @@
         });
 
         $('.btn-calcular').click(function () {
+
+            $('.monto-solicitado').css({ 'border': '2px solid #f0f0f0' });
+            $('.plazo-meses').css({ 'border': '2px solid #f0f0f0' });
+            $('.tasa-interes').css({ 'border': '2px solid #f0f0f0' });
+            $('.forma-pago').css({ 'border': '2px solid #f0f0f0' });
             const montosolicitado = $('.monto-solicitado').val();
             const Plazoenmeses = $('.plazo-meses').val();
             const formadepago = $('.forma-pago').val();
@@ -195,7 +203,7 @@
 
             });
 
-
+            $('.monto-solicitado').addClass('.montosolicitado');
         });
 
 
