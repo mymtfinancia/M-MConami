@@ -284,7 +284,18 @@ namespace taurus_data.Models.Database
 
             modelBuilder.Entity<Cartera>(entity =>
             {
+                entity.HasNoKey();
+
                 entity.ToTable("Cartera", "Credito");
+
+                entity.HasIndex(e => e.IdCredito, "ClusteredIndex-IdCredito")
+                    .IsClustered();
+
+                entity.HasIndex(e => e.Cedula, "NonClusteredIndex-Cedula");
+
+                entity.HasIndex(e => e.Id, "NonClusteredIndex-Id");
+
+                entity.HasIndex(e => e.IdCliente, "NonClusteredIndex-IdCliente");
 
                 entity.Property(e => e.Apellidos)
                     .IsRequired()
@@ -330,6 +341,8 @@ namespace taurus_data.Models.Database
                     .IsRequired()
                     .HasMaxLength(100)
                     .IsUnicode(false);
+
+                entity.Property(e => e.Id).ValueGeneratedOnAdd();
 
                 entity.Property(e => e.IdSituacion).HasDefaultValueSql("((1))");
 
@@ -2687,6 +2700,11 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(20)
                     .IsUnicode(false);
 
+                entity.Property(e => e.EstadoActualCred)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.Fecha).HasColumnType("datetime");
 
                 entity.Property(e => e.FechaDesembolso).HasColumnType("datetime");
@@ -2707,7 +2725,7 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.SaldoActual).HasColumnType("decimal(12, 2)");
 
-                entity.Property(e => e.SaldoAnterior).HasColumnType("decimal(12, 0)");
+                entity.Property(e => e.SaldoAnterior).HasColumnType("decimal(12, 2)");
             });
 
             modelBuilder.Entity<RutaTrabajo>(entity =>

@@ -1,4 +1,4 @@
-﻿@model SolicitudCredito
+﻿@model GenerarPlanDePagosCalculadoraResult
 @{
     ViewData["Title"] = "CalculadoraDePrestamos";
     SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
@@ -13,7 +13,7 @@
 }
 
  #bordeselec {
-        border-color: red;
+  border-color: red;
  }
 
 
@@ -114,11 +114,12 @@
                                 <th>Monto de la cuota</th>
                             </tr>
                         </thead>
+
                         <tbody>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                        <td></td>
+                            <th>@Model.NumeroDeCuota</th>
+                            <th>@Model.DiaDePago</th>
+                            <th>@Model.FechaPago</th>
+                            <th>@Model.MontoCuota</th>
                         </tbody>
                     </table>
                 </center>
@@ -209,8 +210,37 @@
 
         $('.btn-PlanCuota').click(function () {
 
+            const montosolicitado = $('.monto-solicitado').val();
+            const Plazoenmeses = $('.plazo-meses').val();
+            const formadepago = $('.forma-pago').val();
+            const tasadeinteres = $('.tasa-interes').val();
+
             $('.tablacuotas').removeClass('d-none')
+            const xhr = $.ajax({
+                url: '@Url.Action("PlandePagoCalculadora")',
+                type: "POST",
+                data: {
+                    "modalidad": formadepago,
+                    "plazoMeses": Plazoenmeses,
+                    "capital": montosolicitado,
+                    "interesMensual": tasadeinteres
+                    
+                }
+
+
+
+            });
+            xhr.done(function (response) {
+                toastr.success("su plan de pagos se mostro correctamente");
+                $('.tablacuotas').html(response);
+                
+
+            });
+
         });
+
+
+        
 
 
     });

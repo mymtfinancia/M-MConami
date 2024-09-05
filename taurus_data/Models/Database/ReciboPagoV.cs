@@ -27,6 +27,7 @@ namespace taurus_data.Models.Database
         public decimal MontoDesembolsado { get; set; }
         public int NumeroDeCuotas { get; set; }
         public decimal? MontoEnMora { get; set; }
+        public string EstadoActualCred { get; set; }
         public int CuotasPagadas { get; set; }
     }
 }

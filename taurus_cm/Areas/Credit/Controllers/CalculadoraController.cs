@@ -6,6 +6,10 @@ using taurus_data.Models.Database;
 using taurus_cm.Areas.Core.Controllers;
 using Microsoft.EntityFrameworkCore;
 using taurus_cm.Models.Cliente;
+using DocumentFormat.OpenXml.Office2010.Excel;
+using Dapper;
+using System.Data;
+using DocumentFormat.OpenXml.InkML;
 
 namespace taurus_cm.Areas.Credit.Controllers
 {
@@ -55,7 +59,46 @@ namespace taurus_cm.Areas.Credit.Controllers
             }
         }
 
-      
+
+        public async Task<IActionResult> PlandePagoCalculadora(int modalidad, decimal capital, decimal interesMensual, decimal plazoMeses)
+        {
+            try
+            {
+                // Llamada al procedimiento almacenado 
+                var planDePagos = await _context.Procedures.GenerarPlanDePagosCalculadoraAsync(
+                    modalidad,
+                    capital,
+                    interesMensual,
+                    plazoMeses
+                );
+
+                // Verificar si el plan de pagos tiene datos
+                if (planDePagos == null)
+                {
+                    return NotFound("No se generaron cuotas para el plan de pagos.");
+                }
+
+                // Retornar el plan de pagos al cliente en formato JSON
+                return Ok(new
+                {
+                    success = true,
+                    message = "Plan de pagos generado correctamente.",
+                    data = planDePagos
+                });
+            }
+            catch (Exception ex)
+            {
+                // Manejo de errores
+                return StatusCode(500, $"Error al generar el plan de pagos: {ex.Message}");
+            }
+        }
     }
+
+
 }
+
+
+    
+
+
 
