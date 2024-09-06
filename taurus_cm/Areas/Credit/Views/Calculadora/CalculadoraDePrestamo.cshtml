@@ -114,12 +114,9 @@
                                 <th>Monto de la cuota</th>
                             </tr>
                         </thead>
-
+                        
                         <tbody>
-                            <th>@Model.NumeroDeCuota</th>
-                            <th>@Model.DiaDePago</th>
-                            <th>@Model.FechaPago</th>
-                            <th>@Model.MontoCuota</th>
+            
                         </tbody>
                     </table>
                 </center>
@@ -216,6 +213,7 @@
             const tasadeinteres = $('.tasa-interes').val();
 
             $('.tablacuotas').removeClass('d-none')
+
             const xhr = $.ajax({
                 url: '@Url.Action("PlandePagoCalculadora")',
                 type: "POST",
@@ -227,22 +225,22 @@
                     
                 }
 
-
-
             });
             xhr.done(function (response) {
-                toastr.success("su plan de pagos se mostro correctamente");
-                $('.tablacuotas').html(response);
                 
+                for (var item of response.data) {
+                $('.tablacuotas tbody').append(`<tr>
+                                                     <td>${item.numeroDeCuota}</td>
+                                                     <td>${item.diaDePago}</td>
+                                                     <td>${item.diaDePago}</td>
+                                                     <td>${item.fechaPago}</td>
+                                                     <td>${item.montoCuota}</td>
+                                                   </tr>`);
+                }
 
             });
 
         });
-
-
-        
-
-
     });
 
             
