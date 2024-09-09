@@ -115,7 +115,7 @@
                             </tr>
                         </thead>
                         
-                        <tbody>
+                        <tbody class="text-align-center">
             
                         </tbody>
                     </table>
@@ -162,10 +162,6 @@
 
         $('.btn-calcular').click(function () {
 
-            $('.monto-solicitado').css({ 'border': '2px solid #f0f0f0' });
-            $('.plazo-meses').css({ 'border': '2px solid #f0f0f0' });
-            $('.tasa-interes').css({ 'border': '2px solid #f0f0f0' });
-            $('.forma-pago').css({ 'border': '2px solid #f0f0f0' });
             const montosolicitado = $('.monto-solicitado').val();
             const Plazoenmeses = $('.plazo-meses').val();
             const formadepago = $('.forma-pago').val();
@@ -174,11 +170,22 @@
             const seguro = $('.monto-seguro').val();
             const cuotacalculada = $('.cuota-calculada').val();
 
-            if (montosolicitado == '' || Plazoenmeses == '' || formadepago == '' || tasadeinteres == '' ) {
+            if (montosolicitado == '' || Plazoenmeses == '' || formadepago == '' || tasadeinteres == '') {
+                $('.monto-solicitado').css({ 'border': '2px solid red' });
+                $('.plazo-meses').css({ 'border': '2px solid red' });
+                $('.tasa-interes').css({ 'border': '2px solid red' });
+                $('.forma-pago').css({ 'border': '2px solid red' });
                 toastr.warning("Ingrese todos los datos para calcular su cuota");
+             
                 return;
+            } else {
+                $('.monto-solicitado').css({ 'border': '2px solid #f0f0f0' });
+                $('.plazo-meses').css({ 'border': '2px solid #f0f0f0' });
+                $('.tasa-interes').css({ 'border': '2px solid #f0f0f0' });
+                $('.forma-pago').css({ 'border': '2px solid #f0f0f0' });
+            
             }
-           
+
             const xhr = $.ajax({
                 url: '@Url.Action("CalcularCuotas")',
                 type: "POST",
@@ -191,17 +198,15 @@
                         "seguro": seguro,
                         "cuotaDigitada": cuotacalculada
                 }
-
-              
-
             });
+
             xhr.done(function (response) {
                 $('.cuota-calculada').text(response.totalCouta);
                 $('.info-cuotas').text(response.totalCouta);
 
             });
 
-            $('.monto-solicitado').addClass('.montosolicitado');
+            $('.monto-solicitado').addClass('.montosolicitado')
         });
 
 
@@ -212,33 +217,74 @@
             const formadepago = $('.forma-pago').val();
             const tasadeinteres = $('.tasa-interes').val();
 
-            $('.tablacuotas').removeClass('d-none')
+            if (montosolicitado == '' || Plazoenmeses == '' || formadepago == '' || tasadeinteres == '') {
+                $('.monto-solicitado').css({ 'border': '2px solid red' });
+                $('.plazo-meses').css({ 'border': '2px solid red' });
+                $('.tasa-interes').css({ 'border': '2px solid red' });
+                $('.forma-pago').css({ 'border': '2px solid red' });
+                toastr.warning("Ingrese todos los datos para calcular su cuota");
 
-            const xhr = $.ajax({
-                url: '@Url.Action("PlandePagoCalculadora")',
-                type: "POST",
-                data: {
-                    "modalidad": formadepago,
-                    "plazoMeses": Plazoenmeses,
-                    "capital": montosolicitado,
-                    "interesMensual": tasadeinteres
-                    
-                }
+                return;
+            }
+            
+            else {
+                $('.monto-solicitado').css({ 'border': '2px solid #f0f0f0' });
+                $('.plazo-meses').css({ 'border': '2px solid #f0f0f0' });
+                $('.tasa-interes').css({ 'border': '2px solid #f0f0f0' });
+                $('.forma-pago').css({ 'border': '2px solid #f0f0f0' });
 
-            });
-            xhr.done(function (response) {
-                
-                for (var item of response.data) {
-                $('.tablacuotas tbody').append(`<tr>
-                                                     <td>${item.numeroDeCuota}</td>
-                                                     <td>${item.diaDePago}</td>
-                                                     <td>${item.diaDePago}</td>
-                                                     <td>${item.fechaPago}</td>
-                                                     <td>${item.montoCuota}</td>
-                                                   </tr>`);
-                }
+                $('.tablacuotas').removeClass('d-none')
 
-            });
+                const xhr = $.ajax({
+                    url: '@Url.Action("PlandePagoCalculadora")',
+                    type: "POST",
+                    data: {
+                        "modalidad": formadepago,
+                        "plazoMeses": Plazoenmeses,
+                        "capital": montosolicitado,
+                        "interesMensual": tasadeinteres
+
+                    }
+
+                });
+
+                xhr.done(function (response) {
+
+                    for (var item of response.data) {
+                        // Convertir la fechaPago a un objeto de fecha
+                        var fechaPago = new Date(item.fechaPago);
+
+
+
+                        // Formatear la fecha a dd/mm/yyyy
+                        var fechaFormateada = fechaPago.toLocaleDateString('es-ES', {
+                            year: 'numeric',
+                            month: '2-digit',
+                            day: '2-digit'
+                        });
+
+                        var montoCuotaFormateado = item.montoCuota.toLocaleString('en-US', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        });
+
+
+                        $('.tablacuotas tbody').append(`<tr>
+                                                         <td>${item.numeroDeCuota}</td>
+                                                         <td>${item.diaDePago}</td>
+                                                         <td>${fechaFormateada}</td>
+                                                         <td>${montoCuotaFormateado}</td>
+                                                       </tr>`);
+                    }
+
+                });
+
+              
+
+            }
+
+           
+            
 
         });
     });
