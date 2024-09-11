@@ -233,7 +233,10 @@
                 $('.tasa-interes').css({ 'border': '2px solid #f0f0f0' });
                 $('.forma-pago').css({ 'border': '2px solid #f0f0f0' });
 
-                $('.tablacuotas').removeClass('d-none')
+                $('.tablacuotas').removeClass('d-none');
+                // Limpiar el contenido existente de la tabla antes de cargar los nuevos datos
+                $('.tablacuotas tbody').empty();
+
 
                 const xhr = $.ajax({
                     url: '@Url.Action("PlandePagoCalculadora")',

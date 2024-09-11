@@ -71,7 +71,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                     interesMensual,
                     plazoMeses
                 );
-
+                _unitOfWork.Dispose();
                 // Verificar si el plan de pagos tiene datos
                 if (planDePagos == null)
                 {
