@@ -37,6 +37,7 @@ namespace taurus_data.Models.Database
             modelBuilder.Entity<ActualizarNotaCreditoResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<CambiarPromotorResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<GenerarPlanDePagoResult>().HasNoKey().ToView(null);
+            modelBuilder.Entity<GenerarPlanDePagosCalculadoraResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<Hoja1Result>().HasNoKey().ToView(null);
             modelBuilder.Entity<Hoja2Result>().HasNoKey().ToView(null);
             modelBuilder.Entity<IndicadoresPromotorResult>().HasNoKey().ToView(null);
@@ -209,6 +210,56 @@ namespace taurus_data.Models.Database
                 parameterreturnValue,
             };
             var _ = await _context.SqlQueryAsync<GenerarPlanDePagoResult>("EXEC @returnValue = [Credito].[GenerarPlanDePago] @IdCredito, @UserId", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
+        public virtual async Task<List<GenerarPlanDePagosCalculadoraResult>> GenerarPlanDePagosCalculadoraAsync(int? Modalidad, decimal? Capital, decimal? InteresMensual, decimal? PlazoMeses, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "Modalidad",
+                    Value = Modalidad ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "Capital",
+                    Precision = 12,
+                    Scale = 2,
+                    Value = Capital ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Decimal,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "InteresMensual",
+                    Precision = 12,
+                    Scale = 4,
+                    Value = InteresMensual ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Decimal,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "PlazoMeses",
+                    Precision = 6,
+                    Scale = 2,
+                    Value = PlazoMeses ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Decimal,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.SqlQueryAsync<GenerarPlanDePagosCalculadoraResult>("EXEC @returnValue = [Credito].[GenerarPlanDePagosCalculadora] @Modalidad, @Capital, @InteresMensual, @PlazoMeses", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 

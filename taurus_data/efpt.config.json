@@ -328,6 +328,10 @@
          "ObjectType": 1
       },
       {
+         "Name": "[Credito].[GenerarPlanDePagosCalculadora]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Credito].[ObtenerDatosParaAbonoPago]",
          "ObjectType": 1
       },
