@@ -50,19 +50,39 @@ function sendTextMessage(number, message, callback) {
 }
 
 function sendWhatsAppMessage(number, message, callback) {
+    //var settings = {
+    //    "async": true,
+    //    "crossDomain": true,
+    //    "url": "https://api.ultramsg.com/instance80679/messages/chat",
+    //    "method": "POST",
+    //    "headers": {},
+    //    "data": {
+    //        "token": "puchz1v5wqkjq6b2",
+    //        "to": ("+505" + number),
+    //        "body": message
+    //    }
+    //}
+    //$.ajax(settings).done(callback);
+
+    var form = new FormData();
+    form.append("phone", ("+505" + number));
+    form.append("message", message);
+
     var settings = {
-        "async": true,
-        "crossDomain": true,
-        "url": "https://api.ultramsg.com/instance80679/messages/chat",
+        "url": "https://deu.wablas.com/api/send-message",
         "method": "POST",
-        "headers": {},
-        "data": {
-            "token": "puchz1v5wqkjq6b2",
-            "to": ("+505" + number),
-            "body": message
-        }
-    }
+        "timeout": 0,
+        "headers": {
+            "Authorization": "Xw3hlcvbZxOUVLld8r3mJOFEyTRavZ8rnNZ15cAvpHadbyCnTEHYOhLUm0Q1rO7U"
+        },
+        "processData": false,
+        "mimeType": "multipart/form-data",
+        "contentType": false,
+        "data": form
+    };
+
     $.ajax(settings).done(callback);
+
 }
 
 function obtenerGeolocalizacion() {

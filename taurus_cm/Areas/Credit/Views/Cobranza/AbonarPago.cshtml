@@ -494,15 +494,15 @@
                         const fechaHora = "@DateTime.Now.ToString("dd/MM/yyyy hh:mm tt")";
                         const mensajePago = `Sr(a) ${(nombreCliente + " " + apellidoCliente)}, ${perfilEmpresa.nombreEmpresa} agradece su pago por ${totalAPagar} córdobas.
 
-        Fecha de pago: ${fechaHora}
-        Saldo anterior: ${response.sAnterior}
-        Nuevo Saldo: ${response.sActual}
+Fecha de pago: ${fechaHora}
+Saldo anterior: ${response.sAnterior}
+Nuevo Saldo: ${response.sActual}
 
-        *ESTE MENSAJE ES AUTOMÁTICO, POR FAVOR NO RESPODERLO.*
-        Si tiene consultas o solicitudes, puede llamar o escribir al: +505 ${perfilEmpresa.celular}
+*ESTE MENSAJE ES AUTOMÁTICO, POR FAVOR NO RESPODERLO.*
+Si tiene consultas o solicitudes, puede llamar o escribir al: +505 ${perfilEmpresa.celular}
 
-        *${perfilEmpresa.nombreEmpresa.toUpperCase()}*
-        *${perfilEmpresa.slogan.toUpperCase()}*`;
+*${perfilEmpresa.nombreEmpresa.toUpperCase()}*
+*${perfilEmpresa.slogan.toUpperCase()}*`;
 
                         if (perfilEmpresa.smsHabilitado && perfilEmpresa.smsConfirmacionPago) {
                             sendWhatsAppMessage(telefono.replace("-", ""), mensajePago, loadPrintPage(pagoResponse.idPago));

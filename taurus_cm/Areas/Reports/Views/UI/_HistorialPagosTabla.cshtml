@@ -20,10 +20,11 @@
     <table class="table table-clientes display nowrap" style="width:100%">
         <thead>
             <tr>
-                <th># Transacción</th>
+                <th>#</th>
                 <th>Cliente</th>
+                <th>Código</th>
                 <th>Oficial de crédito</th>
-                <th>Código crédito</th>
+                <th>Gestor</th>                
                 <th>Fecha</th>
                 <th>hora</th>
                 <th>Monto</th>
@@ -37,8 +38,9 @@
                     <tr>
                         <td>@item.Id</td>
                         <td>@item.Cliente</td>
-                        <td>@item.Promotor</td>
                         <td>@item.CodigoCredito</td>
+                        <td>@item.Promotor</td>
+                        <td>@item.CobradoPor</td>                        
                         <td>@item.Fecha.ToString("dd/MM/yyyy")</td>
                         <td>@item.Fecha.ToString("hh:mm tt")</td>
                         <td>@item.MontoRecibido.ToString("N")</td>

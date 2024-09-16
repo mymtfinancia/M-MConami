@@ -1991,6 +1991,10 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(201)
                     .IsUnicode(false);
 
+                entity.Property(e => e.CobradoPor)
+                    .HasMaxLength(511)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.CodigoCredito)
                     .IsRequired()
                     .HasMaxLength(20)
@@ -2027,7 +2031,7 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.SaldoActual).HasColumnType("decimal(12, 2)");
 
-                entity.Property(e => e.SaldoAnterior).HasColumnType("decimal(12, 0)");
+                entity.Property(e => e.SaldoAnterior).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.Situacion)
                     .HasMaxLength(50)

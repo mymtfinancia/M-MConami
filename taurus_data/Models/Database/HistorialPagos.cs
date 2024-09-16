@@ -31,5 +31,6 @@ namespace taurus_data.Models.Database
         public int DiasMora { get; set; }
         public decimal? MontoEnMora { get; set; }
         public DateTime FechaVencimiento { get; set; }
+        public string CobradoPor { get; set; }
     }
 }

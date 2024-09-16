@@ -258,37 +258,7 @@ $(document).ready(function () {
         $(row).removeClass("template");
         $(row).find('.consecutivo-producto').text(rowCounter + 1);
         $(row).show();
-    });
-    //$('.calcular-cuotas').click(function () {
-
-    //    let modalidad = $('.forma-pago').val();
-    //    let capital = $('.monto-solicitado').val();
-    //    let seguro = $('.monto-seguro').val();
-    //    let interesMensual = $('.tasa-mensual').val();
-    //    let plazoMeses = $('.plazo-meses').val();
-    //    let diasDeCredito = $('.dias-credito').val();
-
-    //    const xhr = $.ajax({
-    //        url: "CalcularCuota",
-    //        type: "POST",
-    //        data: {
-    //            "modalidad": modalidad,
-    //            "capital": capital,
-    //            "seguro": seguro,
-    //            "interesMensual": interesMensual,
-    //            "plazoMeses": plazoMeses,
-    //            "cuotaDigitada": 0,
-    //            "diasDeCredito": diasDeCredito
-    //        }
-    //    });
-    //    xhr.done(function (response) {
-    //        if (response.success) {
-    //            $('.info-cuotas').html(`<span class="lead text-success"><b>${response.numeroCuotas}</b> cuotas de <b>${response.totalCouta}</b> córdobas</span>`);
-    //            $('.cuota-calculada').val(response.totalCouta);
-    //            $('.numero-cuotas').val(response.numeroCuotas);
-    //        }
-    //    });
-    //});
+    });    
     $('.estado-civil').change(function () {
         let selectedValue = $(this).val();
         if (parseInt(selectedValue) === 1 || parseInt(selectedValue) === 3) {
@@ -401,24 +371,23 @@ $(document).ready(function () {
                 toastr.success("Registro guardado correctamente");
 
                 if (response.idSolicitud > 0) {
+
                     const nombreCliente = modelo.cliente.Nombres + " " + modelo.cliente.Apellidos;
                     const mensaje = `Se ha ingresado una nueva solicitud de credito por ${modelo.credito.MontoSolicitado}. Cliente: ${nombreCliente}. Cedula: ${modelo.cliente.Cedula}`;
-
                     if (perfilEmpresa.smsHabilitado && perfilEmpresa.smsNuevaSolicitud) {
-                        sendTextMessage(perfilEmpresa.celSmsNuevaSol, mensaje, function (response) { console.log(response); });
+                        //sendTextMessage(perfilEmpresa.celSmsNuevaSol, mensaje, function (response) { console.log(response); });
+                        sendWhatsAppMessage(perfilEmpresa.celSmsNuevaSol, mensaje, function (response) { console.log(response); });
                     }                    
                 }                
 
                 setTimeout(function () {
-
                     if (response.idSolicitud > 0) {
                         location.href = "/Cliente/Home/Edit?Id=" + response.id + "&idSolicitud=" + response.idSolicitud + "&pageAction=" + pageAction;
                     }
                     else {
                         location.reload();
                     }
-
-                }, 1500);
+                }, 1300);
             }
             else {
                 toastr.error("ERROR: " + response.message);

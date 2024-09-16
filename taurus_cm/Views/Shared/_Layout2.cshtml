@@ -224,7 +224,7 @@
                 <div class="modal-body">
                     <div class="form-row">
                         <div class="form-group col">
-                            <h2><b>ALERTA:</b> Su organización requiere que el GPS del teléfono este encendido para poder operar!</h2>
+                            <h4><b>ALERTA:</b> Su organización requiere que el GPS del teléfono este encendido para poder operar!</h4>
                         </div>
                     </div>
                 </div>
@@ -258,7 +258,7 @@
     <script src="~/assets/js/demo.js"></script>
 
     <!-- Archivo JS global, contiene extensiones y metodos utilitarios -->
-    <script src="~/js/site.js?v=2.1"></script>
+    <script src="~/js/site.js?v=2.2"></script>
     <script>
 
         const globalSecurityModel = @Html.Raw(Json.Serialize(@globalSecurityModel.PermisoPorRecurso));
@@ -273,7 +273,11 @@
                     setInterval(saveCurrentGeoData, perfilEmpresa.frecuenciaDeRastreo * 60 * 1000);
                 })
                 .catch((error) => {
-                    $('.modal-geo-data-1').modal("show");
+                    $('.modal-geo-data-1').modal({
+                        show: true,
+                        keyboard: false,
+                        backdrop: 'static'
+                    });
                 });
         }
     </script>
