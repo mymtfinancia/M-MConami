@@ -17,6 +17,9 @@ using System.Data;
 using Telerik.Reporting;
 using System.Globalization;
 using DocumentFormat.OpenXml.InkML;
+using taurus_data.Constants;
+using taurus_data.Extensions;
+using taurus_data.Models.Vendor;
 
 namespace taurus_cm.Areas.Reports.Controllers
 {
@@ -43,10 +46,37 @@ namespace taurus_cm.Areas.Reports.Controllers
             return View();
         }
 
-        public IActionResult RepClientes()
+        public async Task<IActionResult> RepClientes()
         {
-            List<Clientes2V> model = _context.Clientes2V.OrderBy(a => a.Nombres).ToList();
-            return View(model);
+            List<ObtenerUsuariosResult> colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+            return View(colaboradores);
+        }
+        public async Task<IActionResult> RepClientesTable(DataTableAjaxRequest dataTableRequest, string estadoCliente, int idOficialCredito,
+            DateTime? initDate, DateTime? endDate)
+        {
+            var dataTable = dataTableRequest.GetProcessed();
+            IQueryable<Clientes> model = _context.Clientes;
+
+            //Filtros personalizados
+            if (!string.IsNullOrEmpty(estadoCliente))
+            {
+                model = model.Where(a => a.EstadoDelCliente.Equals(estadoCliente));
+            }
+            if (idOficialCredito > 0)
+            {
+                model = model.Where(a => a.IdPromotor == idOficialCredito);
+            }
+            if (initDate != null && endDate != null)
+            {
+                model = model.Where(a => a.DateFecCancelacion.HasValue
+                    && a.DateFecCancelacion.Value.Date >= initDate.Value.Date && a.DateFecCancelacion.Value.Date <= endDate.Value.Date);
+            }
+
+            var dataTableResult = await model.GetPaginatedForDataTable(dataTable,
+                (x => x.Cliente.Contains(dataTable.Search) || x.Cedula.Contains(dataTable.Search)),
+                x => x.SaldoCliente);
+
+            return Json(dataTableResult);
         }
 
         public IActionResult RepHistorialPagos()

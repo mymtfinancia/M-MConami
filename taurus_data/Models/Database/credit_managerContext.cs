@@ -631,9 +631,7 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(201)
                     .IsUnicode(false);
 
-                entity.Property(e => e.DiasDeVencimiento)
-                    .HasMaxLength(10)
-                    .IsUnicode(false);
+                entity.Property(e => e.DateFecCancelacion).HasColumnType("date");
 
                 entity.Property(e => e.DireccionDomicilio)
                     .IsRequired()
@@ -646,12 +644,17 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.EstadoCancelacion)
                     .IsRequired()
-                    .HasMaxLength(7)
+                    .HasMaxLength(21)
                     .IsUnicode(false);
 
                 entity.Property(e => e.EstadoDelCliente)
                     .IsRequired()
                     .HasMaxLength(8)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.EstadoEnCartera)
+                    .IsRequired()
+                    .HasMaxLength(50)
                     .IsUnicode(false);
 
                 entity.Property(e => e.FechaCancelacion)
@@ -680,9 +683,9 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(100)
                     .IsUnicode(false);
 
-                entity.Property(e => e.Saldo).HasColumnType("decimal(12, 2)");
+                entity.Property(e => e.SaldoCliente).HasColumnType("decimal(38, 2)");
 
-                entity.Property(e => e.Tasa).HasColumnType("decimal(12, 2)");
+                entity.Property(e => e.Tasa).HasColumnType("decimal(12, 4)");
 
                 entity.Property(e => e.TipoNegocio)
                     .HasMaxLength(300)

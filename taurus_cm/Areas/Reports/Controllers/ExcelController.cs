@@ -206,7 +206,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             using var package = new ExcelPackage();
             using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Clientes");
 
-            sheet.Cells["B2"].Value = $"REPORTE DE CLIENTES - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
+            sheet.Cells["B2"].Value = $"REPORTE DE CARTERA - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
 
             //Cargando tabla.
             var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
@@ -216,8 +216,8 @@ namespace taurus_cm.Areas.Reports.Controllers
             if (table is not null)
             {
                 //Columnas para sumatoria
-                int[] numberColumns = new[] { 8, 9, 10, 14, 15, 16};
-                int[] dateColumns = new[] {19,20,21};
+                int[] numberColumns = new[] { 8, 9, 10, 14, 15, 16, 17, 18};
+                int[] dateColumns = new[] {19, 20, 21};
                 table.ShowTotal = true;
 
                 ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
