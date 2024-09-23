@@ -140,39 +140,42 @@
 
         $('.btn-calcular').click(function () {
 
-            const montosolicitado = $('.monto-solicitado').val();
-            const Plazoenmeses = $('.plazo-meses').val();
-            const formadepago = $('.forma-pago').val();
-            const tasadeinteres = $('.tasa-interes').val();
-            const diasdecredito = $('.dias-credito').val();
+            const montoSolicitado = $('.monto-solicitado').val();
+            const PlazoEnMeses = $('.plazo-meses').val();
+            const formaDePago = $('.forma-pago').val();
+            const tasaDeInteres = $('.tasa-interes').val();
+            const diasDeCredito = $('.dias-credito').val();
             const seguro = $('.monto-seguro').val();
-            const cuotacalculada = $('.cuota-calculada').val();
+            const cuotaCalculada = $('.cuota-calculada').val();
 
-            if (montosolicitado == '' || Plazoenmeses == '' || formadepago == '' || tasadeinteres == '') {
-                $('.monto-solicitado').css({ 'border': '2px solid red' });
-                $('.plazo-meses').css({ 'border': '2px solid red' });
-                $('.tasa-interes').css({ 'border': '2px solid red' });
-                $('.forma-pago').css({ 'border': '2px solid red' });
+            if (montoSolicitado == '' || PlazoEnMeses == '' || formaDePago == '' || tasaDeInteres == '') {
+                $('.monto-solicitado,.plazo-meses,.tasa-interes,.forma-pago ').css({ 'border': '2px solid red' });
+
+                // $('.monto-solicitado').css({ 'border': '2px solid red' });
+                // $('.plazo-meses').css({ 'border': '2px solid red' });
+                // $('.tasa-interes').css({ 'border': '2px solid red' });
+                // $('.forma-pago').css({ 'border': '2px solid red' });
                 toastr.warning("Ingrese todos los datos para calcular su cuota");
                 return;
             } else {
-                $('.monto-solicitado').css({ 'border': '2px solid #f0f0f0' });
-                $('.plazo-meses').css({ 'border': '2px solid #f0f0f0' });
-                $('.tasa-interes').css({ 'border': '2px solid #f0f0f0' });
-                $('.forma-pago').css({ 'border': '2px solid #f0f0f0' });
+                $('.monto-solicitado,.plazo-meses,.tasa-interes,.forma-pago ').css({ 'border': '2px solid #f0f0f0' });
+                // $('.monto-solicitado').css({ 'border': '2px solid #f0f0f0' });
+                // $('.plazo-meses').css({ 'border': '2px solid #f0f0f0' });
+                // $('.tasa-interes').css({ 'border': '2px solid #f0f0f0' });
+                // $('.forma-pago').css({ 'border': '2px solid #f0f0f0' });
             }
 
             const xhr = $.ajax({
                 url: '@Url.Action("CalcularCuotas")',
                 type: "POST",
                 data: {
-                    "modalidad": formadepago,
-                    "plazoMeses": Plazoenmeses,
-                    "capital": montosolicitado,
-                    "interesMensual": tasadeinteres,
-                    "diasDeCredito": diasdecredito,
+                    "modalidad": formaDePago,
+                    "plazoMeses": PlazoEnMeses,
+                    "capital": montoSolicitado,
+                    "interesMensual": tasaDeInteres,
+                    "diasDeCredito": diasDeCredito,
                     "seguro": seguro,
-                    "cuotaDigitada": cuotacalculada
+                    "cuotaDigitada": cuotaCalculada
                 }
             });
             xhr.done(function (response) {
@@ -190,15 +193,17 @@
 
         function verPlanPago() {
 
-            const montosolicitado = $('.monto-solicitado').val();
-            const Plazoenmeses = $('.plazo-meses').val();
-            const formadepago = $('.forma-pago').val();
-            const tasadeinteres = $('.tasa-interes').val();
+            const montoSolicitado = $('.monto-solicitado').val();
+            const PlazoEnMeses = $('.plazo-meses').val();
+            const formaDePago = $('.forma-pago').val();
+            const tasaDeInteres = $('.tasa-interes').val();
 
-            $('.monto-solicitado').css({ 'border': '2px solid #f0f0f0' });
-            $('.plazo-meses').css({ 'border': '2px solid #f0f0f0' });
-            $('.tasa-interes').css({ 'border': '2px solid #f0f0f0' });
-            $('.forma-pago').css({ 'border': '2px solid #f0f0f0' });
+            // $('.monto-solicitado,.plazo-meses,.tasa-interes,.forma-pago ').css({ 'border': '2px solid #f0f0f0' });
+
+            // $('.monto-solicitado').css({ 'border': '2px solid #f0f0f0' });
+            // $('.plazo-meses').css({ 'border': '2px solid #f0f0f0' });
+            // $('.tasa-interes').css({ 'border': '2px solid #f0f0f0' });
+            // $('.forma-pago').css({ 'border': '2px solid #f0f0f0' });
 
             $('.tablacuotas').removeClass('d-none');
             $('.tablacuotas tbody').empty();
@@ -207,10 +212,10 @@
                 url: '@Url.Action("PlandePagoCalculadora")',
                 type: "POST",
                 data: {
-                    "modalidad": formadepago,
-                    "plazoMeses": Plazoenmeses,
-                    "capital": montosolicitado,
-                    "interesMensual": tasadeinteres
+                    "modalidad": formaDePago,
+                    "plazoMeses": PlazoEnMeses,
+                    "capital": montoSolicitado,
+                    "interesMensual": tasaDeInteres
                 }
             });
 
