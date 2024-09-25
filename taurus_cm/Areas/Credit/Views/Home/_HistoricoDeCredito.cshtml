@@ -1,0 +1,32 @@
+﻿@using System.Globalization
+@model List<HistorialCreditos>
+
+<table id="table" class="table table-striped" style="min-width: 1000px;overflow: scroll;">
+    <thead class="thead-dark">
+        <tr>
+            <th style="width: 5%;">Ciclo</th>
+            <th>Cliente</th>
+            <th>Monto desemb.</th>
+            <th>Fecha de desemb.</th>
+            <th>Estado</th>
+            <th>Fecha cancelación</th>
+            <th>Total días de atraso</th>
+        </tr>
+    </thead>
+    <tbody>
+        @{
+            foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.NumCiclo</td>
+                    <td>@item.Cliente</td>
+                    <td>@item.Capital</td>
+                    <td>@item.FechaDesembolso.ToString("dd/M/yyyy", CultureInfo.InvariantCulture)</td>
+                    <td>@item.EstadoActualCredito</td>
+                    <td>@item.FechaCancelacion ? @item.FechaCancelacion.ToString("dd/M/yyyy", CultureInfo.InvariantCulture) : ""</td>
+                    <td>@item.TotalAtraso</td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

@@ -55,6 +55,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<GeoDataV> GeoDataV { get; set; }
         public virtual DbSet<GrupoProcesoSistema> GrupoProcesoSistema { get; set; }
         public virtual DbSet<HistAnulacionPagoV> HistAnulacionPagoV { get; set; }
+        public virtual DbSet<HistorialCreditos> HistorialCreditos { get; set; }
         public virtual DbSet<HistorialPagos> HistorialPagos { get; set; }
         public virtual DbSet<HistoricoConsultasCdr> HistoricoConsultasCdr { get; set; }
         public virtual DbSet<InfoArqueosPromotorV> InfoArqueosPromotorV { get; set; }
@@ -1360,6 +1361,8 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(255)
                     .IsUnicode(false);
 
+                entity.Property(e => e.FechaPago).HasColumnType("datetime");
+
                 entity.Property(e => e.FrecuenciaDeRastreo).HasDefaultValueSql("((1))");
 
                 entity.Property(e => e.Nombre)
@@ -1981,6 +1984,47 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.SaldoActual).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.SaldoAnterior).HasColumnType("decimal(12, 0)");
+            });
+
+            modelBuilder.Entity<HistorialCreditos>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("HistorialCreditos", "Reporte");
+
+                entity.Property(e => e.Capital).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Cliente)
+                    .IsRequired()
+                    .HasMaxLength(201)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.CodigoCredito)
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.EstadoActualCredito)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.FechaCancelacion).HasColumnType("date");
+
+                entity.Property(e => e.FechaDesembolso).HasColumnType("datetime");
+
+                entity.Property(e => e.FormaDePago)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.InteresDelCredito).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.MontoTotalDelCredito).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Plazo).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Tasa).HasColumnType("decimal(12, 4)");
             });
 
             modelBuilder.Entity<HistorialPagos>(entity =>

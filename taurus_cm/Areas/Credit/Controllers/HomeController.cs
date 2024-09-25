@@ -42,7 +42,7 @@ namespace taurus_cm.Areas.Credit.Controllers
 
             Guid? solicitudGuid = await _context.SolicitudCredito.Where(x => x.Id == cartera.IdCredito).Select(x => x.GuidId).FirstOrDefaultAsync();
             Guid? clienteGuid = await _context.DatosGeneralesCliente.Where(x => x.Id == cartera.IdCliente).Select(x => x.GuidId).FirstOrDefaultAsync();
-            
+
             if (solicitudGuid is not null)
                 totalFileData.AddRange(await _unitOfWork.FileData.RetriveMultipleFileData(solicitudGuid.Value));
             if (clienteGuid is not null)
@@ -72,7 +72,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                 _logger.LogError("No existe el credito", idSolicitud);
                 return BadRequest();
             }
-                
+
             InformacionClienteV cliente = await _context.InformacionClienteV.Where(a => a.Id == idCliente).FirstOrDefaultAsync();
             List<FileData> totalFileData = new();
             List<Garantias> garantias = await _context.Garantias.Where(a => a.IdCredito == idSolicitud).ToListAsync();
@@ -91,7 +91,7 @@ namespace taurus_cm.Areas.Credit.Controllers
 
             return View(credito);
         }
-        
+
         [HttpPost]
         public async Task<IActionResult> AprobarCredito(int idCredito, string comentario)
         {
@@ -213,7 +213,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                 }
 
                 //Recalcular la informacion de las cuotas.
-                SP_CalcularCuotaResult modelCuota = await _unitOfWork.DatosGeneralesCliente.CalcularCuota(credito.IdFormaPago.Value, credito.MontoSolicitado.Value, 
+                SP_CalcularCuotaResult modelCuota = await _unitOfWork.DatosGeneralesCliente.CalcularCuota(credito.IdFormaPago.Value, credito.MontoSolicitado.Value,
                     credito.MontoDeSeguro.Value, credito.TasaMensual.Value, credito.PlazoMeses.Value, 0, credito.DiasCredito);
 
                 dCredito.ModificadoEn = DateTime.Now;
@@ -261,6 +261,15 @@ namespace taurus_cm.Areas.Credit.Controllers
         {
             return View();
         }
+
+        public async Task<IActionResult> HistoricoDeCredito(int idCliente)
+        {
+            var historico = await _context.HistorialCreditos
+                                          .Where(a => a.IdCliente == idCliente)
+                                          .ToListAsync();
+            return PartialView("_HistoricoDeCredito", historico); // Asegúrate de que es una vista parcial
+        }
+
 
     }
 }

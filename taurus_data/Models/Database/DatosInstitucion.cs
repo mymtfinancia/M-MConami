@@ -25,5 +25,8 @@ namespace taurus_data.Models.Database
         public bool ImprimirCopiaRecibo { get; set; }
         public int FrecuenciaDeRastreo { get; set; }
         public bool Geolocalizacion { get; set; }
+        public int? DiaDePago { get; set; }
+        public DateTime? FechaPago { get; set; }
+        public bool? HaPagado { get; set; }
     }
 }
