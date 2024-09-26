@@ -46,7 +46,10 @@
                             {{item.nombres}} {{item.apellidos}}
                         </a>
                         <div class="text-muted small">{{item.cedula}}</div>
-                        <div class="badge badge-outline-info">Créditos activos: {{item.cantidadDeCreditos}}</div>
+                        <div class="mt-2">
+                            <button class="btn btn-info btn-sm" v-on:click.prevent="loadHistory(item.id)"><i class="fa fa-file"></i> Ver historial</button>
+                        </div>
+                        @* <div class="badge badge-outline-info">Créditos activos: {{item.cantidadDeCreditos}}</div> *@
                     </div>
                     <a :href="'@Url.Action("Edit", "Home", new {area="Cliente"})' + `?Id=${item.id}&idSolicitud=0&pageAction=represtamo`" 
                         class="btn btn-success rounded-pill md-btn-flat d-block"><i class="ion ion-md-cash"></i>&nbsp; Represtar
@@ -56,11 +59,27 @@
         </div>
     </div>
 </div>
-
+<div class="modal modal-top fade" id="modal-historico">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <form class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title text-primary">
+                    <i class="fa fa-file"></i> Histórico de créditos.
+                </h4>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">×</button>
+            </div>
+            <div class="modal-body">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Cerrar</button>
+            </div>
+        </form>
+    </div>
+</div>
 @section Scripts{
     <script type="module">
         const { createApp, nextTick, ref, onMounted } = Vue;
-
+        const urlHistoricoDeCredito = "@Url.Action("HistoricoDeCredito", "Home", new { Area = "Credit" })";
         createApp({
             setup() {
                 const searched = ref(false);
@@ -102,6 +121,20 @@
                         });
                 }
 
+                function loadHistory(idCliente) {
+                    $.ajax({
+                        url: urlHistoricoDeCredito,
+                        type: "POST",
+                        data: {
+                            "idCliente": idCliente
+                        },
+                        success: (response) => {
+                            $("#modal-historico .modal-body").html(response);
+                            $("#modal-historico").modal("show");
+                        }
+                    });
+                }
+
                 const inputQuery = ref(null);
 
                 return {
@@ -111,6 +144,7 @@
                     items,
                     changeQuery,
                     loadClient,
+                    loadHistory,
                     inputQuery,
                 };
             }
