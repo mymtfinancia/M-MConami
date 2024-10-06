@@ -39,28 +39,45 @@
 
         <div v-for="item in items" :key="item.id" class="col-md-6 col-xl-4">
             <div class="card card-condenced mb-4">
-                <div class="card-body media align-items-center">
-                    @*<img src="assets/img/avatars/1-small.png" alt="" class="ui-w-40 rounded-circle">*@
-                    <div class="media-body ml-3" style="font-size:18px;">
+                <div class="card-body">
+                    <div class="media-body ml-3" style="font-size:20px;">
                         <a href="javascript:void(0)" class="d-block text-body font-weight-semibold">
                             {{item.nombres}} {{item.apellidos}}
                         </a>
-                        <div class="text-muted small">{{item.cedula}}</div>
-                        <div class="badge badge-outline-info">Créditos activos: {{item.cantidadDeCreditos}}</div>
+                        <div class="text-muted small"><b>Cédula:</b> {{item.cedula}}</div>
+                        <div class="text-muted small"><b>Domicilio:</b> {{item.direccionDomicilio}}</div>
                     </div>
-                    <a :href="'@Url.Action("Edit", "Home", new {area="Cliente"})' + `?Id=${item.id}&idSolicitud=0&pageAction=represtamo`" 
-                        class="btn btn-success rounded-pill md-btn-flat d-block"><i class="ion ion-md-cash"></i>&nbsp; Represtar
-                    </a>
+                    <hr />
+                    <div class="text-center">
+                        <a href="javascript:void(0);" v-on:click.prevent="loadHistory(item.id)" class="btn btn-primary md-btn-flat">
+                            <i class="far fa-calendar-alt"></i>&nbsp; Ver historial
+                        </a>
+                        &nbsp;&nbsp;
+                        <a :href="'@Url.Action("Edit", "Home", new {area="Cliente"})' + `?Id=${item.id}&idSolicitud=0&pageAction=represtamo`"
+                           class="btn btn-success md-btn-flat">
+                            <i class="ion ion-md-cash"></i>&nbsp; Represtar
+                        </a>
+                    </div>                    
                 </div>
             </div>
         </div>
     </div>
 </div>
-
-@section Scripts{
+<div class="modal modal-top fade" id="modal-historico">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <form class="modal-content">
+            <div class="modal-body">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Cerrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+@section Scripts {
     <script type="module">
         const { createApp, nextTick, ref, onMounted } = Vue;
-
+        const urlHistoricoDeCredito = "@Url.Action("HistoricoDeCredito", "Home", new { Area = "Credit" })";
         createApp({
             setup() {
                 const searched = ref(false);
@@ -88,7 +105,7 @@
                     searched.value = true;
                     loading.value = true;
 
-                    fetch("@Url.Action("BuscarClientes", "Datos", new {area="Credit"})?query=" + query.value.trim())
+                    fetch("@Url.Action("BuscarClientes", "Datos", new { area = "Credit" })?query=" + query.value.trim())
                         .then(response => response.json())
                         .then(function (json) {
                             items.value = json;
@@ -102,6 +119,20 @@
                         });
                 }
 
+                function loadHistory(idCliente) {
+                    $.ajax({
+                        url: urlHistoricoDeCredito,
+                        type: "POST",
+                        data: {
+                            "idCliente": idCliente
+                        },
+                        success: (response) => {
+                            $("#modal-historico .modal-body").html(response);
+                            $("#modal-historico").modal("show");
+                        }
+                    });
+                }
+
                 const inputQuery = ref(null);
 
                 return {
@@ -111,6 +142,7 @@
                     items,
                     changeQuery,
                     loadClient,
+                    loadHistory,
                     inputQuery,
                 };
             }
