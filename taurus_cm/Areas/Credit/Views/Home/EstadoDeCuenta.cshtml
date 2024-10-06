@@ -13,7 +13,7 @@
         <div class="card-body">
             <div class="row">
                 <div class="col-12">
-                    <h4 class="text-success"><i class="fas fa-clipboard-list"></i> Información del crédito</h4>
+                    <h5 class="text-success">@(Model.IdCliente + " / " + Model.Nombres + " " + Model.Apellidos)</h5>
                 </div>
             </div>
             <div>
@@ -139,16 +139,29 @@
                                 </div>
                             </div>
                         </div>
-                        @* <hr />
+                        <hr />
                         <div>
-                            <h5>Fotos garantías</h5>
-                            <gallery v-if="Fotos.Garantias.length > 0" :thumb-width="300" :files="Fotos.Garantias" class="m-0 p-3"></gallery>
-                            <div v-else class="text-muted mb-5">Sin Archivos</div>
-
-                            <h5>Fotos desembolso</h5>
-                            <gallery v-if="Fotos.Desembolso.length > 0" :thumb-width="300" :files="Fotos.Desembolso" class="m-0 p-3"></gallery>
-                            <div v-else class="text-muted">Sin Archivos</div>
-                        </div> *@
+                            <div>
+                                <h5 class="text-success">Fotos de cédula</h5>
+                                <gallery v-if="Fotos.Cedula.length > 0" :thumb-width="300" :files="Fotos.Cedula" class="m-0 p-3"></gallery>
+                                <div v-else class="text-muted mb-5">Sin Archivos</div>
+                            </div>
+                            <div>
+                                <h5 class="text-success">Fotos del negocio</h5>
+                                <gallery v-if="Fotos.Negocio.length > 0" :thumb-width="300" :files="Fotos.Negocio" class="m-0 p-3"></gallery>
+                                <div v-else class="text-muted mb-5">Sin Archivos</div>
+                            </div>
+                            <div>
+                                <h5 class="text-success">Fotos de garantías</h5>
+                                <gallery v-if="Fotos.Garantias.length > 0" :thumb-width="300" :files="Fotos.Garantias" class="m-0 p-3"></gallery>
+                                <div v-else class="text-muted mb-5">Sin Archivos</div>
+                            </div>
+                            <div>
+                                <h5 class="text-success">Fotos del desembolso</h5>
+                                <gallery v-if="Fotos.Desembolso.length > 0" :thumb-width="300" :files="Fotos.Desembolso" class="m-0 p-3"></gallery>
+                                <div v-else class="text-muted">Sin Archivos</div>
+                            </div>
+                        </div>
                     </div>
                     <div class="tab-pane fade" id="ecuenta">
                         <div class="row">
@@ -363,7 +376,6 @@
     <script type="module">
         const { createApp, nextTick, ref, onMounted } = Vue;
         import { Gallery } from '/js/vue-components.js?v=1.0';
-
         const app = createApp({
             components: {
                 Gallery
@@ -371,8 +383,10 @@
             setup() {
                 const Fotos = ref({
                     Total: @files.Count,
+                    Cedula: @Json.Serialize(files.Where(a => a.SectionId == 1)),
                     Garantias: @Json.Serialize(files.Where(a => a.SectionId == 2)),
                     Desembolso: @Json.Serialize(files.Where(a => a.SectionId == 3)),
+                    Negocio: @Json.Serialize(files.Where(a => a.SectionId == 5))
                 });
 
                 //Inicializaciones varias.

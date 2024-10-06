@@ -39,6 +39,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
             else
                 return RedirectToAction("RutaDeTrabajo", "Cobranza", new { Area = "Credit" });
         }
+       
 
         [HttpGet]
         public async Task<IActionResult> Wellcome()
@@ -85,6 +86,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
 
             return View(infoClienteResult);
         }
+       
 
         [SecurityFilter(actionName: "Index")]
         public async Task<IActionResult> ListadoClientes(string search)

@@ -5,13 +5,13 @@
 
     string telefono = this.ViewBag.Telefono;
     int idGestion = this.ViewBag.IdGestion;
-    List<PlanDePago> planPago = this.ViewBag.PlanPago;
+    List<PlanDePagoV> planPago = this.ViewBag.PlanPago;
     List<PagosV> pagos = this.ViewBag.Historico;
     bool diaCerrado = this.ViewBag.DiaCerrado;
     List<Excusas> excusas = this.ViewBag.Excusas;
 
     //Verificar si al cliente le toca hoy un pago. Independientemente si la cuota esta o no aplicada.
-    PlanDePago pagoDeHoy = planPago.Where(a => a.FechaPago.Date == DateTime.Now.Date).FirstOrDefault();
+    PlanDePagoV pagoDeHoy = planPago.Where(a => a.FechaPago.Date == DateTime.Now.Date).FirstOrDefault();
 
     decimal cuotaDelDia = 0;
     decimal montoPagadoHoy = pagos.Where(a => a.CreadoEn.Date == DateTime.Now.Date).Sum(a => a.MontoRecibido);
@@ -382,21 +382,19 @@
                 <h2 class="modal-title h4 nombre-cliente text-success">Plan de pago</h2>
             </div>
             <div class="modal-body" style="overflow:scroll; padding:0;">
-                <div class="col-12" style="overflow-x:scroll;">
-                    <div style="min-width:1400px;">
+                <div class="col-12">
+                    <div>
                         <table class="table display nowrap" style="width:100%">
                             <thead>
                                 <tr>
                                     <th>#</th>
                                     <th>Día de pago</th>
                                     <th>Fecha de pago</th>
-                                    <th>Principal</th>
-                                    <th>Interés</th>
-                                    <th>Seguro</th>
                                     <th>Cuota</th>
                                     <th>Saldo inicial</th>
                                     <th>Saldo final</th>
                                     <th>Estado</th>
+                                    <th>Monto pendiente</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -407,9 +405,6 @@
                                             <td>@item.NumeroCuota</td>
                                             <td>@item.DiaPago</td>
                                             <td>@item.FechaPago.ToString("dd/MM/yyyy")</td>
-                                            <td>@item.MontoPrincipal.ToString("N")</td>
-                                            <td>@item.MontoInteres.ToString("N")</td>
-                                            <td>@item.MontoSeguro.ToString("N")</td>
                                             <td>@item.Cuota.ToString("N")</td>
                                             <td>@item.SaldoInicial.ToString("N")</td>
                                             <td>@item.SaldoFinal.ToString("N")</td>
@@ -425,6 +420,7 @@
                                                     }
                                                 }
                                             </td>
+                                            <td>@item.MontoPendiente?.ToString("N")</td>
                                         </tr>
                                     }
                                 }
@@ -434,10 +430,8 @@
                                     <td></td>
                                     <td></td>
                                     <td></td>
-                                    <td><b>@planPago.Sum(a => a.MontoPrincipal).ToString("N")</b></td>
-                                    <td><b>@planPago.Sum(a => a.MontoInteres).ToString("N")</b></td>
-                                    <td><b>@planPago.Sum(a => a.MontoSeguro).ToString("N")</b></td>
                                     <td><b>@planPago.Sum(a => a.Cuota).ToString("N")</b></td>
+                                    <td></td>
                                     <td></td>
                                     <td></td>
                                     <td></td>

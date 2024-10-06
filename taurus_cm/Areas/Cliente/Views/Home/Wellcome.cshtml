@@ -11,7 +11,7 @@
     }
 
     .card-body{
-        padding: 1rem !important;
+        padding: 0.90rem !important;
     }
 
 
@@ -21,7 +21,7 @@
     <div class="container-m-nx container-m-ny theme-bg-white container-p-x py-1 mb-0">
         <div class="row mt-2">
             <div class="col-lg-5">
-                <h3 class="text-linkedin">Solicitudes de crédito</h3>
+                <center><h3 class="text-linkedin">Solicitudes de crédito</h3></center>
                 <div class="row">
                     <div class="col-12">
                         <div class="d-flex align-items-stretch">
@@ -72,7 +72,7 @@
                 </div>
             </div>
             <div class="col-lg-7">
-                <h3 class="text-linkedin">Metas del día</h3>
+                <center><h3 class="text-linkedin">Metas del día</h3></center>
                 <div class="row">
                     <div class="col-12 table-responsive">
                         <table class="table table-reportes" style="min-width:420px;">
@@ -121,37 +121,50 @@
         <div class="row mt-2">
             <div class="col-lg-12">
                 <div class="row">
-                    <div class="col-sm-6 col-xl-4">
+
+                    <div class="col-sm-6 col-xl-3">
                         <div class="card mb-4">
                             <div class="card-body">
                                 <div class="text-center">
-                                    <span class="text-big text-info">Consulte el estado de mora de su cartera</span>
+                                    <span>Consulte su cartera de clientes</span>
                                     <hr />
-                                    <a href="~/Reports/UI/Gerente" class="btn btn-default"><i class="fas fa-chart-line"></i> Indicadores de mora</a>
+                                    <a style="min-width:210px;" href="~/Reports/UI/RepClientes" class="btn btn-outline-primary"><i class="fas fa-users"></i> Reporte de clientes</a>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="col-sm-6 col-xl-4">
+                    <div class="col-sm-6 col-xl-3">
                         <div class="card mb-4">
                             <div class="card-body">
                                 <div class="text-center">
-                                    <span class="text-big text-info">Ver los pagos programados para hoy</span>
+                                    <span>Estado de mora de su cartera</span>
                                     <hr />
-                                    <a href="~/Reports/Credito/CobrosDelDia" class="btn btn-default"><i class="far fa-calendar-check"></i> Cobros del día</a>
+                                    <a style="min-width:210px;" href="~/Reports/UI/Gerente" class="btn btn-outline-danger"><i class="fas fa-chart-line"></i> Indicadores de mora</a>
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <div class="col-sm-6 col-xl-4">
+                    <div class="col-sm-6 col-xl-3">
                         <div class="card mb-4">
                             <div class="card-body">
                                 <div class="text-center">
-                                    <span class="text-big text-info">Consulte el resumen del mes actual</span>
+                                    <span>Pagos programados para hoy</span>
                                     <hr />
-                                    <a href="~/Reports/UI/InformeDelMes" class="btn btn-default"><i class="far fa-list-alt"></i> Resumen del mes</a>
+                                    <a style="min-width:210px;" href="~/Reports/Credito/CobrosDelDia" class="btn btn-outline-success"><i class="far fa-calendar-check"></i> Cobros del día</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card mb-4">
+                            <div class="card-body">
+                                <div class="text-center">
+                                    <span>Resumen del mes actual</span>
+                                    <hr />
+                                    <a style="min-width:210px;" href="~/Reports/UI/InformeDelMes" class="btn btn-outline-info"><i class="far fa-list-alt"></i> Resumen del mes</a>
                                 </div>
                             </div>
                         </div>

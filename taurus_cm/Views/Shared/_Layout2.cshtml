@@ -8,7 +8,7 @@
     Guid userId = new Guid(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier).Value);
 }
 
-<html lang="en" class="light-style layout-navbar-fixed">
+<html lang="es" class="light-style layout-navbar-fixed">
 
 <head>
 
@@ -74,6 +74,10 @@
             bottom: 14px;
             width: 100%;
             text-align: center;
+        }
+
+        img.pswp__img {
+            object-fit: scale-down !important;
         }
     </style>
 
@@ -158,6 +162,7 @@
                         </a>
                     </div>
 
+                    <a class="text-primary" style="font-size:28px; margin-right:50px;" href="~/Credit/Calculadora/CalculadoraDePrestamo"><i class="ion ion-ios-calculator"></i></a>
                     <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#layout-navbar-collapse">
                         <span class="navbar-toggler-icon"></span>
                     </button>
@@ -166,7 +171,7 @@
                         <!-- Divider -->
                         <hr class="d-lg-none w-100 my-2">
 
-                        @*<div class="navbar-nav align-items-lg-center">
+                        @*div class="navbar-nav align-items-lg-center">
                         <!-- Search -->
                         <label class="nav-item navbar-text navbar-search-box p-0 active">
                         <i class="ion ion-ios-search navbar-icon align-middle"></i>
@@ -180,11 +185,10 @@
                             <div class="demo-navbar-user nav-item dropdown">
                                 <a class="nav-link dropdown-toggle" href="#" data-toggle="dropdown">
                                     <span class="d-inline-flex flex-lg-row-reverse align-items-center align-middle">
-                                        @*<img src="assets/img/avatars/1.png" alt="" class="d-block ui-w-30 rounded-circle">*@
-                                        <span class="px-1 mr-lg-2 ml-2 ml-lg-0">@User.Identity.Name</span>
+                                        @* <img src="~/assets/img/avatars/1.png" alt="" class="d-block ui-w-30 rounded-circle"> *@
+                                        <span class="px-1 mr-lg-2 ml-2 ml-lg-0">Hola @User.Identity.Name</span>
                                     </span>
                                 </a>
-
                                 <div class="dropdown-menu dropdown-menu-right">
                                     <a asp-action="Edit" asp-area="Core" asp-controller="UserProfile" asp-route-userProfileId="@userId"
                                        class="dropdown-item"><i class="ion ion-ios-person text-lightest"></i> &nbsp; Mi Perfil</a>
@@ -196,9 +200,6 @@
                                         <button type="submit" class="dropdown-item"><i class="ion ion-ios-log-out text-danger"></i> &nbsp; Salir</button>
                                     </form>
                                 </div>
-
-
-
                             </div>
                         </div>
                     </div>
@@ -224,7 +225,7 @@
                 <div class="modal-body">
                     <div class="form-row">
                         <div class="form-group col">
-                            <h2><b>ALERTA:</b> Su organización requiere que el GPS del teléfono este encendido para poder operar!</h2>
+                            <h4><b>ALERTA:</b> Su organización requiere que el GPS del teléfono este encendido para poder operar!</h4>
                         </div>
                     </div>
                 </div>
@@ -258,7 +259,7 @@
     <script src="~/assets/js/demo.js"></script>
 
     <!-- Archivo JS global, contiene extensiones y metodos utilitarios -->
-    <script src="~/js/site.js?v=2.1"></script>
+    <script src="~/js/site.js?v=2.2"></script>
     <script>
 
         const globalSecurityModel = @Html.Raw(Json.Serialize(@globalSecurityModel.PermisoPorRecurso));
@@ -273,7 +274,11 @@
                     setInterval(saveCurrentGeoData, perfilEmpresa.frecuenciaDeRastreo * 60 * 1000);
                 })
                 .catch((error) => {
-                    $('.modal-geo-data-1').modal("show");
+                    $('.modal-geo-data-1').modal({
+                        show: true,
+                        keyboard: false,
+                        backdrop: 'static'
+                    });
                 });
         }
     </script>
