@@ -1,0 +1,402 @@
+﻿{
+   "CodeGenerationMode": 2,
+   "ContextClassName": "credit_managerContext",
+   "ContextNamespace": null,
+   "DefaultDacpacSchema": null,
+   "FilterSchemas": false,
+   "IncludeConnectionString": false,
+   "ModelNamespace": null,
+   "OutputContextPath": null,
+   "OutputPath": "Models\/Database",
+   "PreserveCasingWithRegex": true,
+   "ProjectRootNamespace": "taurus_data",
+   "Schemas": null,
+   "SelectedHandlebarsLanguage": 0,
+   "SelectedToBeGenerated": 0,
+   "T4TemplatePath": null,
+   "Tables": [
+      {
+         "Name": "[Catalogo].[Departamentos]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Catalogo].[Excusas]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Catalogo].[Feriados]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Catalogo].[MarcaGarantia]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Catalogo].[Municipios]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Catalogo].[Pais]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Catalogo].[PlantillaSMS]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Catalogo].[ProductoGarantia]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Catalogo].[Profesiones]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Catalogo].[Puesto]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Catalogo].[SituacionCredito]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Catalogo].[Sucursal]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Catalogo].[TasaDeCambio]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Catalogo].[TipoNegocio]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Cliente].[DatosConyugue]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Cliente].[DatosGeneralesCliente]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Cobranza].[MensajesEnviados]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Colaborador].[DatosGeneralesColaborador]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Core].[FileData]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Core].[FileDataExtension]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Core].[GeoData]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Core].[GrupoProcesoSistema]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Core].[PermisosUsuario]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Core].[ProcesoSistema]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Credito].[Arqueos]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Credito].[Cartera]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Credito].[ConsultaCrediticia]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Credito].[DatosDelFiador]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Credito].[DatosDelNegocio]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Credito].[Garantias]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Credito].[NotaCredito]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Credito].[Pagos]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Credito].[PlanDePago]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Credito].[SolicitudCredito]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[dbo].[logs]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Gestiones].[Cobros]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Parametros].[DatosInstitucion]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Reporte].[HistoricoConsultasCdr]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Catalogo].[Feriados_v]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Catalogo].[Municipios_v]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Catalogo].[Promotores_v]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Cliente].[InformacionCliente_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Cobranza].[DatosParaCobranza]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Colaborador].[DatosGeneralesColaborador_v]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Core].[AsignacPermisoUsuario_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Core].[GeoData_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Core].[GeoDataUltimaUbic_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Core].[ProcesoSistema_v]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Credito].[Arqueos_v]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Credito].[CarteraPromotores_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Credito].[InfoArqueosPromotor_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Credito].[Pagos_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Credito].[PlanDePago_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Credito].[SolicitudCredito_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[dbo].[HistAnulacionPago_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Gestiones].[CobrosDelDia_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[CarteraRecuperacion_v]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[Clientes]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[Clientes2_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[CobroDelDia]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[CreditosPorCliente_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[CreditosProximosVencer]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[Desembolsos]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[EstadoCuentaCartera]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[GeoDataPorCliente]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[HistorialCreditos]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[HistorialPagos]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[ListadoRutaDeTrabajo_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[ReciboPago_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[RutaTrabajo]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Cobranza].[SP_InsertarMensajesEnviados]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Core].[ObtenerEstadisticas]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Core].[ObtenerUsuarios]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Core].[SP_UltimaUbicUsuario]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Credito].[ActualizarCartera]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Credito].[ActualizarNotaCredito]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Credito].[CambiarPromotor]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Credito].[EliminarAbono]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Credito].[GenerarPlanDePago]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Credito].[GenerarPlanDePagosCalculadora]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Credito].[ObtenerDatosParaAbonoPago]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Credito].[PagoCeroPorPromotor]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Credito].[RealizarAbono]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Credito].[SP_CalcularCuota]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Reporte].[IndicadoresPromotor]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Reporte].[InformeDelMes]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Reporte].[RecuperacionPorEstado]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Reporte].[ReporteMora]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[SinRiesgo].[Hoja1]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[SinRiesgo].[Hoja2]",
+         "ObjectType": 1
+      }
+   ],
+   "UiHint": "vmi1715873\\sqlexpress.desa_sacpro.dbo",
+   "UncountableWords": null,
+   "UseBoolPropertiesWithoutDefaultSql": false,
+   "UseDatabaseNames": false,
+   "UseDateOnlyTimeOnly": false,
+   "UseDbContextSplitting": false,
+   "UseDecimalDataAnnotationForSprocResult": true,
+   "UseFluentApiOnly": true,
+   "UseHandleBars": false,
+   "UseHierarchyId": false,
+   "UseInflector": false,
+   "UseLegacyPluralizer": false,
+   "UseManyToManyEntity": false,
+   "UseNoDefaultConstructor": false,
+   "UseNoNavigations": false,
+   "UseNoObjectFilter": false,
+   "UseNodaTime": false,
+   "UseNullableReferences": false,
+   "UsePrefixNavigationNaming": false,
+   "UseSchemaFolders": false,
+   "UseSchemaNamespaces": false,
+   "UseSpatial": false,
+   "UseT4": false
+}

@@ -1,0 +1,123 @@
+﻿
+@model int
+
+@{
+    ViewData["Title"] = "Cierre de día";
+}
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="card">
+        <h4 class="card-header text-info">
+            Cierre de Día - Hoy es @DateTime.Now.ToString("dd/MM/yyyy")
+        </h4>
+        <div class="card-body">
+            <div class="form-row">
+                <div class="form-group col-md-2">
+                    <input type="number" inputmode="numeric" class="form-control day-val" placeholder="Número del DÍA a cerrar" />
+                </div>
+                <div class="form-group col-md-2">
+                    <select class="form-control month-val">
+                        <option value="0">**Seleccione un mes**</option>
+                        <option value="1">Enero</option>
+                        <option value="2">Febrero</option>
+                        <option value="3">Marzo</option>
+                        <option value="4">Abril</option>
+                        <option value="5">Mayo</option>
+                        <option value="6">Junio</option>
+                        <option value="7">Julio</option>
+                        <option value="8">Agosto</option>
+                        <option value="9">Septiembre</option>
+                        <option value="10">Octubre</option>
+                        <option value="11">Noviembre</option>
+                        <option value="12">Diciembnre</option>
+                    </select>
+                </div>
+                <div class="form-group col-md-2 text-center">
+                    <a class="btn btn-success btn-conf-cierre">Cerrar el día</a>
+                </div>
+                <div class="form-group col-md-2 text-center">
+                    <a class="btn btn-info btn-conf-gest">Crear gestiones</a>
+                </div>
+                <div class="form-group col-md-4 text-center action-info">
+                </div>
+            </div>
+            <hr />
+            <div class="form-row">
+                <div class="form-group col-md-12 text-center">
+                    <h3>Para el día de hoy están generadas @Model gestiones de cobro</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+
+    <script>
+    
+        $(document).ready(function(){
+            $('.btn-conf-cierre').click(function(){
+                
+                const daySelected = $('.day-val').val();
+                const monthSelected = $('.month-val').val();
+                const fechaCierre = "@DateTime.Now.Year" + "/" + monthSelected + "/" + daySelected;
+
+                if(daySelected == "" || monthSelected == 0){
+                    toastr.warning("DEBE SELECCIONAR UN DIA Y UN MES");
+                    return;
+                }
+
+                $('.btn-conf-cierre, .btn-conf-gest').hide();
+                $('.action-info').html("<h4>Procesando los datos...</h4>");
+
+                const xhr = $.ajax({
+                    url: "@Url.Action("ConfirmarCierre")",
+                    type: "POST",
+                    data: { "fechaCierre": fechaCierre },
+                    timeout: 0
+                });
+                xhr.done(function (response) {
+                    if(response.success)
+                        $('.action-info').html("<h4>Cartera actualizada correctamente!</h4>");
+                    else
+                        $('.action-info').html("<h4 class='text-danger'>Se produjo un error al procesar los datos</h4>");
+                });
+                xhr.fail(function (data, textStatus) {
+                    $('.action-info').html("<h4 class='text-danger'>Se produjo un error al procesar los datos</h4>");
+                });
+                xhr.always(function () {
+                    $('.btn-conf-cierre, .btn-conf-gest').show();                    
+                });
+            });
+            $('.btn-conf-gest').click(function(){
+
+                $('.btn-conf-cierre, .btn-conf-gest').hide();
+                $('.action-info').html("<h4>Procesando los datos...</h4>");
+
+                const daySelected = $('.day-val').val();
+                const monthSelected = $('.month-val').val();
+                const fechaGestiones = "@DateTime.Now.Year" + "/" + monthSelected + "/" + daySelected;
+
+                const xhr = $.ajax({
+                    url: "@Url.Action("ConfirmarGestiones")",
+                    type: "POST",
+                    data: { "fechaGestiones": fechaGestiones }
+                });
+                xhr.done(function (response) {
+                    if(response.success)
+                        $('.action-info').html("<h4>Gestiones generadas correctamente!</h4>");
+                    else
+                        $('.action-info').html("<h4 class='text-danger'>Se produjo un error al procesar los datos</h4>");
+                });
+                xhr.fail(function (data, textStatus) {
+                    $('.action-info').html("<h4 class='text-danger'>Se produjo un error al procesar los datos</h4>");
+                });
+                xhr.always(function () {
+                    $('.btn-conf-cierre, .btn-conf-gest').show();
+                });
+            });
+        });
+    
+    </script>
+
+}

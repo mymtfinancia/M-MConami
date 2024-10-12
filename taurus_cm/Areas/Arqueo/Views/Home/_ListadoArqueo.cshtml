@@ -1,0 +1,28 @@
+﻿@model List<ArqueosV>
+@{
+ 
+}
+
+@{
+    foreach (var item in Model)
+    {
+        <tr>
+            <td><a href="@Url.Action("VerArqueo", new { id = item.Id})">@item.NombrePromotor</a></td>
+            <td>@item.ArqueadoPor</td>
+            <td>@item.CreadoEn.ToString("dd/MM/yyyy")</td>  
+            <td>
+                @{
+                    if (item.IdEstado == 1)
+                    {
+                        <span>Arqueo en procceso</span>
+                    }
+                    if (item.IdEstado == 2)
+                    {
+                        <span class="text-success">Arqueo finalizado <i class="fa fa-check"></i></span>
+                    }
+                }
+            </td>
+            <td><button class="btn btn-info btn-sm btnExportar" id="btnExportar-@item.Id" data-id="@item.Id"><i class="fa fa-file-pdf"></i> Exportar</button></td>
+        </tr>
+    }
+}

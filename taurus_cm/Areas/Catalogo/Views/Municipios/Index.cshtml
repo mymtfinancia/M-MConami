@@ -1,0 +1,245 @@
+﻿@model IEnumerable<taurus_data.Models.Database.MunicipiosV>
+@{
+    ViewData["Title"] = "Municipios";
+    var listDepartamentos = ViewBag.Departamentos;   
+}
+
+<style> 
+   
+    table th {
+        text-align: left; 
+    }
+
+    .col {
+        width:10%;
+    }
+
+.btn-flotante {
+	font-size: 16px; /* Cambiar el tamaño de la tipografia */
+	text-transform: uppercase; /* Texto en mayusculas */
+	font-weight: bold; /* Fuente en negrita o bold */
+	color: #ffffff; /* Color del texto */
+	border-radius: 5px; /* Borde del boton */
+	letter-spacing: 2px; /* Espacio entre letras */
+	background-color:darkgreen; /* Color de fondo */
+	padding: 18px 30px; /* Relleno del boton */
+	position: fixed;
+	bottom: 40px;
+	right: 40px;
+	transition: all 300ms ease 0ms;
+	box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.1);
+	z-index: 99;
+}
+.btn-flotante:hover {
+	background-color:cornflowerblue; /* Color de fondo al pasar el cursor */
+	box-shadow: 0px 15px 20px rgba(0, 0, 0, 0.3);
+	transform: translateY(-7px);
+}
+
+</style>
+<a class="btn btn-success btn-guardar btn-flotante" href="javascript:void(0);"><i class="fa fa-save"></i> Guardar</a>
+<div class="container-fluid flex-grow-1 container-p-y">
+   <div class="card mb-2">
+        <div class="card-body">
+          <h4 class="card-header text-info">
+          Registro de Municipios
+          </h4>
+        </div>
+     <div class="container">
+        <div class="row">
+            <div class="col-sm">
+                <p class="text-info">Seleccione el Departamento del Municipio que desea Guardar</p>
+                    <select class="form-control  promotores required-field selectdepartamentos">
+                        <option value="0" selected>Departamento</option>
+                        @foreach (var item in listDepartamentos)
+                        {
+                            <option value="@item.Id">@item.Nombre</option>
+                        }
+
+                    </select>
+            </div>
+            <div class="col-sm">
+                <p class=" text-info">Escriba el Municipio</p>
+                    <input type="text" style="justify-content=center" class="form-control  nombremunicipios" maxlength="50" placeholder="Municipio" disabled />
+            </div>
+        </div>
+     </div>
+
+     <div class="container-xl">
+            <div class="table-responsive">
+                <br />
+                <table class="table table-bordered border-primary" id="tabladepart">
+        
+                    <thead>
+                        <tr>
+                            <th class="col text-info">----</th>
+                            <th class="text-info">Departamentos</th>
+                            <th class="text-info asc">Municipios</th>
+                        </tr>
+                    </thead>
+                    <tbody class="listaMunicipios">
+                        @await Html.PartialAsync("_ListaMunicipios", Model)
+                    </tbody>
+                </table>
+            </div>
+     </div>
+   </div>
+</div>
+
+<!-- Modal template -->
+<div class="modal fade" id="modal_municipio">
+    <div class="modal-dialog">
+        <form class="modal-content" data-municipio-id="">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    Municipio<br />
+                    <small class="text-muted">Editar el nombre del Municipio.</small>
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group col">
+                        <label class="form-label">Departamento</label>
+                        <select class="form-control promotores required-field modalselectdepartamentos">
+                            @foreach (var item in listDepartamentos)
+                            {
+                                <option value="@item.Id">@item.Nombre</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-group col">
+                        <label class="form-label">Nombre</label>
+                        <input type="text" class="form-control model_nombre_municipio" maxlength="50" placeholder="Nombre">
+                    </div>
+                </div>
+                 
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-primary btn-modal-actualizar">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+
+
+   
+
+   
+<script>
+
+    $(document).ready(function () {
+
+        $('.btn-guardar').click(function () {
+            const nombre = $('.nombremunicipios').val();
+            let departamentoid = $('.selectdepartamentos').val();
+            if (departamentoid === '0') {
+                toastr.warning("Seleccione el Departamento.");
+                return;
+            }
+            if (nombre == '') {
+                toastr.warning("Ingrese el nombre del municipio");
+                return;
+            }
+            $(this).addClass('disabled');
+            const xhr = $.ajax({
+                url: '@Url.Action("GuardarMunicipios")',
+                type: "POST",
+                data: {
+                    "nombre": nombre,
+                    "id": departamentoid
+                }
+            });
+            xhr.done(function (response) {
+                toastr.success("Municipios actualizados");
+                $('.listaMunicipios').html(response);
+                $('.nombremunicipios').val("")
+            });
+            xhr.fail(function (dp, textStatus) {
+                toastr.error("Se produjo un error al obtener la informacion");
+            });
+            xhr.always(function () {
+                $('.btn-guardar').removeClass("disabled")
+                
+
+            });
+
+        });
+
+        $('.btn-modal-actualizar').on('click', function () {
+            //Se guarda en una variable el selector del formulario que se encuentra dentro del modal
+            const $modal_form = $('#modal_municipio form');
+
+            let nombre = $('.model_nombre_municipio').val();
+            let municipioid = $modal_form.attr('data-municipio-id');
+            let departamentoid = $('.modalselectdepartamentos').val();
+
+            if (nombre == '') {
+                toastr.warning("Ingrese el nombre del Municipio");
+                return;
+            }
+
+            $(this).addClass('disabled');
+            const xhr = $.ajax({
+                url: '@Url.Action("EditarMunicipio")',
+                type: "POST",
+                data: {
+                    "idMunicipio": municipioid,
+                    "municipio": nombre,
+                    "idDepartamento": departamentoid
+                }
+            })
+            xhr.done(function (response) {
+                toastr.success("Municipio actualizado");
+                $('.listaMunicipios').html(response)
+                //if (response.success) {
+                //toastr.success("Municipio actualizado");
+                //}
+            });
+            xhr.fail(function (dp, textStatus) {
+                console.log(dp);
+                console.log(textStatus);
+                toastr.error("Se produjo un error al obtener la informacion");
+              });
+            xhr.always(function () { });
+        });
+        
+
+        $('body').on('click', '.btn-editar', function () {
+            //Se obtienen los valores de propiedades encontrdas en el boton Editar
+            let municipioid = $(this).attr("data-municipio-id");
+            let municipio = $(this).attr("data-municipio");
+            let departamentoid = $(this).attr("data-departamento-id");
+
+            //Se guarda en una variable el selector del formulario que se encuentra dentro del modal
+            const $modal_form = $('#modal_municipio form');
+
+            //Se asignan los valores en formulario, obtenidos desde el boton Edito en la tabla de los municipios
+            $('.modalselectdepartamentos').val(`${departamentoid}`).change();
+            $modal_form.find('.model_nombre_municipio').val(municipio);
+            $modal_form.attr('data-municipio-id', municipioid);
+        });
+
+        $('.selectdepartamentos').on('change', function () {
+            const $this = $(this);
+            if ($this.val() !== '0') {
+                $('.nombremunicipios').removeAttr("disabled", false);
+
+            } else {
+                $('.nombremunicipios').val("");
+                $('.nombremunicipios').attr("disabled", true);
+            }
+
+        })
+
+    });
+
+</script>
+
+   
+
+
+

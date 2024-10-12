@@ -1,0 +1,425 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using taurus_cm.Areas.Core.Controllers;
+using taurus_cm.Helpers;
+using taurus_cm.Utils;
+using taurus_data.Models.Database;
+using OfficeOpenXml;
+using OfficeOpenXml.Table;
+using DocumentFormat.OpenXml.Spreadsheet;
+using DocumentFormat.OpenXml.Wordprocessing;
+using SinRiesgoServices;
+using Microsoft.Data.SqlClient;
+using taurus_data.Models.Reporte;
+using Dapper;
+using DocumentFormat.OpenXml.Math;
+using System.Data;
+using Telerik.Reporting;
+using System.Globalization;
+using DocumentFormat.OpenXml.InkML;
+using taurus_data.Constants;
+using taurus_data.Extensions;
+using taurus_data.Models.Vendor;
+
+namespace taurus_cm.Areas.Reports.Controllers
+{
+    [SecurityFilter(actionName: "")]
+    [Area("Reports")]
+    public class UIController : BaseController
+    {
+        private readonly credit_managerContext _context;
+        private readonly IConfiguration _configuration;
+
+        public UIController(credit_managerContext context, IHttpContextAccessor accessor, IConfiguration configuration) : base(accessor, configuration)
+        {
+            _context = context;
+            _configuration = configuration;
+        }
+
+        public IActionResult Gerente()
+        {
+            return View();
+        }
+
+        public IActionResult CreditosPorVencer()
+        {
+            return View();
+        }
+
+        public async Task<IActionResult> RepClientes()
+        {
+            List<ObtenerUsuariosResult> colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+            return View(colaboradores);
+        }
+        public async Task<IActionResult> RepClientesTable(DataTableAjaxRequest dataTableRequest, string estadoCliente, int idOficialCredito,
+            DateTime? initDate, DateTime? endDate)
+        {
+            var dataTable = dataTableRequest.GetProcessed();
+            IQueryable<Clientes> model = _context.Clientes;
+
+            //Filtros personalizados
+            if (!string.IsNullOrEmpty(estadoCliente))
+            {
+                model = model.Where(a => a.EstadoDelCliente.Equals(estadoCliente));
+            }
+            if (idOficialCredito > 0)
+            {
+                model = model.Where(a => a.IdPromotor == idOficialCredito);
+            }
+            if (initDate != null && endDate != null)
+            {
+                model = model.Where(a => a.DateFecCancelacion.HasValue
+                    && a.DateFecCancelacion.Value.Date >= initDate.Value.Date && a.DateFecCancelacion.Value.Date <= endDate.Value.Date);
+            }
+
+            var dataTableResult = await model.GetPaginatedForDataTable(dataTable,
+                (x => x.Cliente.Contains(dataTable.Search) || x.Cedula.Contains(dataTable.Search)),
+                x => x.SaldoCliente);
+
+            return Json(dataTableResult);
+        }
+
+        public IActionResult RepHistorialPagos()
+        {
+            List<HistorialPagos> model = _context.HistorialPagos
+                .Where(a => a.Fecha.Date == DateTime.Now.Date)
+                .OrderBy(a => a.Id)
+                .ToList();
+
+            return View(model);
+        }
+
+        public IActionResult DetHistPagos(DateTime fecInicio, DateTime fecFinal)
+        {
+            List<HistorialPagos> model = _context.HistorialPagos
+                .Where(a => a.Fecha.Date >= fecInicio.Date && a.Fecha.Date <= fecFinal.Date)
+                .OrderBy(a => a.Id)
+                .ToList();
+
+            return PartialView("_HistorialPagosTabla", model);
+        }
+
+        public IActionResult Desembolsos()
+        {
+            return View();
+        }
+
+        public IActionResult DetCreditosPorVencer(DateTime fecInicio, DateTime fecFinal)
+        {
+            List<CreditosProximosVencer> model = _context.CreditosProximosVencer
+                .Where(a => a.FechaCancelacion >= fecInicio && a.FechaCancelacion <= fecFinal)
+                .OrderBy(a => a.FechaCancelacion)
+                .ToList();
+            _context.Dispose();
+
+            return PartialView("_CredPorVencerTabla", model);
+        }
+
+        public async Task<IActionResult> RecuperacionPorEstado()
+        {
+            List<RecuperacionPorEstadoResult> model = await _context.Procedures.RecuperacionPorEstadoAsync(null, null, null, null);
+            List<DatosGeneralesColaborador> promotores = await _context.DatosGeneralesColaborador
+                .Where(a => a.Puesto == 1 && a.Estado.Value).OrderBy(a => a.Nombres).ToListAsync();
+
+            await _context.DisposeAsync();
+
+            this.ViewBag.Promotores = promotores;
+            return View(model);
+        }
+        public async Task<IActionResult> FiltroRecPorEstado(DateTime fecInicio, DateTime fecFinal, int idAnalista = 0, int idSucursal = 0)
+        {
+            List<RecuperacionPorEstadoResult> model = await _context.Procedures.RecuperacionPorEstadoAsync(fecInicio, fecFinal, idAnalista, idSucursal);
+            await _context.DisposeAsync();
+
+            return PartialView("_RecPorEstadoTabla", model);
+        }
+
+        public async Task<IActionResult> InformeDelMes()
+        {
+            int currentYear = DateTime.Now.Year;
+            int currentMonth = DateTime.Now.Month;
+            int lastDay = DateTime.DaysInMonth(currentYear, currentMonth);
+            List<ObtenerUsuariosResult> colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+
+            var sqlParameters = new[]
+            {
+                new Microsoft.Data.SqlClient.SqlParameter
+                {
+                    ParameterName = "Start",
+                    Value = (new DateTime(currentYear, currentMonth, 1)),
+                    SqlDbType = System.Data.SqlDbType.Date
+                },
+                new Microsoft.Data.SqlClient.SqlParameter
+                {
+                    ParameterName = "End",
+                    Value = (new DateTime(currentYear, currentMonth, lastDay)),
+                    SqlDbType = System.Data.SqlDbType.Date
+                }
+            };
+
+            var result = await _context.SqlQueryAsync<InformeDelMesResult>("EXEC Reporte.InformeDelMes @Start, @End", sqlParameters);
+
+            this.ViewBag.Promotores = colaboradores;
+            return View(result);
+        }
+        public async Task<IActionResult> InformeDelMesFiltro(DateTime fecInicio, DateTime fecFinal, int idOficialCredito)
+        {
+            var sqlParameters = new[]
+            {
+                new Microsoft.Data.SqlClient.SqlParameter
+                {
+                    ParameterName = "Start",
+                    Value = fecInicio,
+                    SqlDbType = System.Data.SqlDbType.Date
+                },
+                new Microsoft.Data.SqlClient.SqlParameter
+                {
+                    ParameterName = "End",
+                    Value = fecFinal,
+                    SqlDbType = System.Data.SqlDbType.Date
+                }
+            };
+
+            var result = await _context.SqlQueryAsync<InformeDelMesResult>("EXEC Reporte.InformeDelMes @Start, @End", sqlParameters);
+
+            if (idOficialCredito > 0)
+                result = result.Where(a => a.IdPromotor == idOficialCredito).ToList();
+
+            return PartialView("_InformeDelMesTabla", result);
+        }
+
+        public IActionResult ReportePagosAnulados()
+        {
+            List<HistAnulacionPagoV> model = _context.HistAnulacionPagoV.
+                Where(a => a.CreadoEn == DateTime.Now.Date).
+                OrderBy(a => a.Id).ToList();
+            return View(model);
+        }
+        public IActionResult ObtenerPagosAnulados(DateTime fechaInicio, DateTime fechaFinal)
+        {
+            List<HistAnulacionPagoV> model = _context.HistAnulacionPagoV.
+                Where(a => a.FechaAnulacion.Date >= fechaInicio.Date && a.FechaAnulacion.Date <= fechaFinal.Date)
+                .OrderBy(a => a.Id)
+                .ToList();
+            return PartialView("_TablaHistorialPagosAnulados", model);
+        }
+        public IActionResult RSinRiesgo()
+        {
+            return View();
+        }
+        public async Task<IActionResult> ObtenerExcelSinRiesgo(int mes, int anyo)
+        {
+            List<Hoja1Result> hoja1Results = await _context.Procedures.Hoja1Async(mes, anyo);
+            List<Hoja2Result> hoja2Results = await _context.Procedures.Hoja2Async(mes, anyo);
+            using (var package = new ExcelPackage())
+            {
+                var hoja1Worksheet = package.Workbook.Worksheets.Add("Hoja1");
+                var hoja2Worksheet = package.Workbook.Worksheets.Add("Hoja2");
+
+                hoja1Worksheet.Cells[1, 1].Value = "tipo_ent";
+                hoja1Worksheet.Cells[1, 2].Value = "num_corre";
+                hoja1Worksheet.Cells[1, 3].Value = "fec_rep";
+                hoja1Worksheet.Cells[1, 4].Value = "depart";
+                hoja1Worksheet.Cells[1, 5].Value = "cedula";
+                hoja1Worksheet.Cells[1, 6].Value = "Nombre";
+                hoja1Worksheet.Cells[1, 7].Value = "tip_cre";
+                hoja1Worksheet.Cells[1, 8].Value = "fec_desem";
+                hoja1Worksheet.Cells[1, 9].Value = "tip_obli";
+                hoja1Worksheet.Cells[1, 10].Value = "mont_auto";
+                hoja1Worksheet.Cells[1, 11].Value = "plazo";
+                hoja1Worksheet.Cells[1, 12].Value = "frec_pago";
+                hoja1Worksheet.Cells[1, 13].Value = "Saldo";
+                hoja1Worksheet.Cells[1, 14].Value = "estado";
+                hoja1Worksheet.Cells[1, 15].Value = "mont_venci";
+                hoja1Worksheet.Cells[1, 16].Value = "antig_mora";
+                hoja1Worksheet.Cells[1, 17].Value = "tip_gara";
+                hoja1Worksheet.Cells[1, 18].Value = "for_recup";
+                hoja1Worksheet.Cells[1, 19].Value = "NumCredito";
+                hoja1Worksheet.Cells[1, 20].Value = "MontoCuota";
+                for (int i = 0; i < hoja1Results.Count; i++)
+                {
+                    hoja1Worksheet.Cells[i + 2, 1].Value = hoja1Results[i].tipo_ent;
+                    hoja1Worksheet.Cells[i + 2, 2].Value = hoja1Results[i].num_corre;
+                    hoja1Worksheet.Cells[i + 2, 3].Value = hoja1Results[i].fec_rep;
+                    hoja1Worksheet.Cells[i + 2, 4].Value = hoja1Results[i].depart;
+                    hoja1Worksheet.Cells[i + 2, 5].Value = hoja1Results[i].cedula;
+                    hoja1Worksheet.Cells[i + 2, 6].Value = hoja1Results[i].Nombre;
+                    hoja1Worksheet.Cells[i + 2, 7].Value = hoja1Results[i].tip_cre;
+                    hoja1Worksheet.Cells[i + 2, 8].Value = hoja1Results[i].fec_desem;
+                    hoja1Worksheet.Cells[i + 2, 9].Value = hoja1Results[i].tip_obli;
+                    hoja1Worksheet.Cells[i + 2, 10].Value = hoja1Results[i].mont_auto;
+                    hoja1Worksheet.Cells[i + 2, 11].Value = hoja1Results[i].plazo;
+                    hoja1Worksheet.Cells[i + 2, 12].Value = hoja1Results[i].frec_pago;
+                    hoja1Worksheet.Cells[i + 2, 13].Value = hoja1Results[i].Saldo;
+                    hoja1Worksheet.Cells[i + 2, 14].Value = hoja1Results[i].estado;
+                    hoja1Worksheet.Cells[i + 2, 15].Value = hoja1Results[i].mont_venci;
+                    hoja1Worksheet.Cells[i + 2, 16].Value = hoja1Results[i].antig_mora;
+                    hoja1Worksheet.Cells[i + 2, 17].Value = hoja1Results[i].tip_gara;
+                    hoja1Worksheet.Cells[i + 2, 18].Value = hoja1Results[i].for_recup;
+                    hoja1Worksheet.Cells[i + 2, 19].Value = hoja1Results[i].NumCredito;
+                    hoja1Worksheet.Cells[i + 2, 20].Value = hoja1Results[i].MontoCuota;
+                }
+                hoja2Worksheet.Cells[1, 1].Value = "ENTIDAD";
+                hoja2Worksheet.Cells[1, 2].Value = "FECHA DE REPORTE";
+                hoja2Worksheet.Cells[1, 3].Value = "IDENTIFICACION";
+                hoja2Worksheet.Cells[1, 4].Value = "TIPO DE PERSONA";
+                hoja2Worksheet.Cells[1, 5].Value = "NACIONALIDAD";
+                hoja2Worksheet.Cells[1, 6].Value = "SEXO";
+                hoja2Worksheet.Cells[1, 7].Value = "FECHA DE NACIMIENTO";
+                hoja2Worksheet.Cells[1, 8].Value = "ESTADO CIVIL";
+                hoja2Worksheet.Cells[1, 9].Value = "DIRECCION DOMICILIO";
+                hoja2Worksheet.Cells[1, 10].Value = "DEPARTAMENTO DOMICILIO";
+                hoja2Worksheet.Cells[1, 11].Value = "MUNICIPIO DOMICILIO";
+                hoja2Worksheet.Cells[1, 12].Value = "DIRECCION TRABAJO";
+                hoja2Worksheet.Cells[1, 13].Value = "DEPARTAMENTO TRABAJO";
+                hoja2Worksheet.Cells[1, 14].Value = "MUNICIPIO TRABAJO";
+                hoja2Worksheet.Cells[1, 15].Value = "TELEFONO DOMICILIAR";
+                hoja2Worksheet.Cells[1, 16].Value = "TELEFONO TRABAJO";
+                hoja2Worksheet.Cells[1, 17].Value = "CELULAR";
+                hoja2Worksheet.Cells[1, 18].Value = "CORREO ELECTRONICO";
+                hoja2Worksheet.Cells[1, 19].Value = "OCUPACION";
+                hoja2Worksheet.Cells[1, 20].Value = "ACTIVIDAD ECONOMICA";
+                hoja2Worksheet.Cells[1, 21].Value = "SECTOR";
+
+                for (int i = 0; i < hoja2Results.Count; i++)
+                {
+                    hoja2Worksheet.Cells[i + 2, 1].Value = hoja2Results[i].ENTIDAD;
+                    hoja2Worksheet.Cells[i + 2, 2].Value = hoja2Results[i].fec_rep;
+                    hoja2Worksheet.Cells[i + 2, 3].Value = hoja2Results[i].IDENTIFICACION;
+                    hoja2Worksheet.Cells[i + 2, 4].Value = hoja2Results[i].TIPODEPERSONA;
+                    hoja2Worksheet.Cells[i + 2, 5].Value = hoja2Results[i].NACIONALIDAD;
+                    hoja2Worksheet.Cells[i + 2, 6].Value = hoja2Results[i].SEXO;
+                    hoja2Worksheet.Cells[i + 2, 7].Value = hoja2Results[i].FECHADENACIMIENTO;
+                    hoja2Worksheet.Cells[i + 2, 8].Value = hoja2Results[i].ESTADOCIVIL;
+                    hoja2Worksheet.Cells[i + 2, 9].Value = hoja2Results[i].DIRECCIONDOMICILIO;
+                    hoja2Worksheet.Cells[i + 2, 10].Value = hoja2Results[i].DEPARTAMENTODOMICILIO;
+                    hoja2Worksheet.Cells[i + 2, 11].Value = hoja2Results[i].MUNICIPIODOMICILIO;
+                    hoja2Worksheet.Cells[i + 2, 12].Value = hoja2Results[i].DIRECCIONTRABAJO;
+                    hoja2Worksheet.Cells[i + 2, 13].Value = hoja2Results[i].DEPARTAMENTOTRABAJO;
+                    hoja2Worksheet.Cells[i + 2, 14].Value = hoja2Results[i].MUNICIPIOTRABAJO;
+                    hoja2Worksheet.Cells[i + 2, 15].Value = hoja2Results[i].TELEFONODOMICILIAR;
+                    hoja2Worksheet.Cells[i + 2, 16].Value = hoja2Results[i].TELEFONOTRABAJO;
+                    hoja2Worksheet.Cells[i + 2, 17].Value = hoja2Results[i].CELULAR;
+                    hoja2Worksheet.Cells[i + 2, 18].Value = hoja2Results[i].CORREOELECTRONICO;
+                    hoja2Worksheet.Cells[i + 2, 19].Value = hoja2Results[i].OCUPACION;
+                    hoja2Worksheet.Cells[i + 2, 20].Value = hoja2Results[i].ACTIVIDADECONOMICA;
+                    hoja2Worksheet.Cells[i + 2, 21].Value = hoja2Results[i].SECTOR;
+                }
+                if (hoja2Results != null && hoja2Results.Count > 0)
+                {
+                    int[] numeroColumna = new[] { 7 };
+                    var table = hoja2Worksheet.Tables.FirstOrDefault();
+                    ExcelHelper.SetColumnsFormat(hoja2Worksheet, table, numeroColumna, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+                }
+                MemoryStream stream = new MemoryStream();
+                package.SaveAs(stream);
+                stream.Position = 0;
+                DateTime fechaActual = DateTime.Now;
+                string nombreArchivo = $"MP{fechaActual.ToString("yyyyMMdd")}.OFL.xlsx";
+                return File(stream, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", nombreArchivo);
+            }
+        }
+
+        public async Task<IActionResult> RecuperacionesPromotor()
+        {
+            List<DatosGeneralesColaborador> gestores = new List<DatosGeneralesColaborador>();
+            gestores = await _context.DatosGeneralesColaborador.Where(a => a.Puesto == 1).ToListAsync();
+            await _context.DisposeAsync();
+
+            this.ViewBag.Gestores = gestores;
+            return View();
+        }
+        public async Task<IActionResult> RecuperacionesPromotorFiltro(int idPromotor, DateTime fechaInicio, DateTime fechaFinal)
+        {
+            var connection = new SqlConnection(_configuration.GetConnectionString("DefaultConnection"));
+            var storedProcedureName = "Reporte.RecuperacionesGestor";
+            var values = new { FechaInicio = fechaInicio, FechaFinal = fechaFinal };
+            var results = await connection.QueryAsync<ModeloRecupGestor>(storedProcedureName, values, commandType: CommandType.StoredProcedure);
+
+            await connection.DisposeAsync();
+
+            if (idPromotor > 0)
+            {
+                results = results.Where(a => a.IdPromotor == idPromotor).ToList();
+            }
+            return PartialView("_DetRecuperacionesPromotor", results);
+        }
+
+        public async Task<IActionResult> RecupUsuario()
+        {
+            List<DatosGeneralesColaborador> gestores = new List<DatosGeneralesColaborador>();
+            gestores = await _context.DatosGeneralesColaborador.Where(a => a.Estado.Value).OrderBy(a => a.Nombres).ToListAsync();
+            await _context.DisposeAsync();
+
+            this.ViewBag.Gestores = gestores;
+            return View();
+        }
+        public async Task<IActionResult> RecupUsuarioFiltro(int idUsuario, DateTime fechaInicio, DateTime fechaFinal)
+        {
+            var connection = new SqlConnection(_configuration.GetConnectionString("DefaultConnection"));
+            var storedProcedureName = "Reporte.RecuperacionesUsuario";
+            var values = new { FechaInicio = fechaInicio, FechaFinal = fechaFinal };
+            var results = await connection.QueryAsync<ModeloRecupUsuario>(storedProcedureName, values, commandType: CommandType.StoredProcedure);
+
+            await connection.DisposeAsync();
+
+            if (idUsuario > 0)
+            {
+                results = results.Where(a => a.IdUsuario == idUsuario).ToList();
+            }
+
+            return PartialView("_DetRecupUsurio", results);
+        }
+
+        public async Task<IActionResult> RepGeolocalizacion()
+        {
+            List<DatosGeneralesColaboradorV> colaboradores = _context.DatosGeneralesColaboradorV
+                .Where(a => a.Estado.Value)
+                .OrderBy(a => a.Nombres)
+                .ToList();
+            return View(colaboradores);
+        }
+
+        public async Task<IActionResult> ObtenerGeolocalizaciones(int? oficialCredito, string fechaReporte)
+        {
+            DateTime fechaReporteDate;
+            try
+            {
+                fechaReporteDate = DateTime.ParseExact(fechaReporte, "dd/MM/yyyy", CultureInfo.InvariantCulture);
+            }
+            catch (FormatException ex)
+            {
+                return BadRequest("Formato de fecha no válido: " + ex.Message);
+            }
+
+            var data = await _context.Procedures.SP_UltimaUbicUsuarioAsync(fechaReporteDate);
+            if (oficialCredito.HasValue && oficialCredito.Value > 0)
+            {
+                data = data.Where(a => a.IdColaborador == oficialCredito.Value).ToList();
+            }
+
+            return Ok(data);
+        }
+        public async Task<IActionResult> RepGeolocalizacionCliente()
+        {
+            List<DatosGeneralesColaboradorV> colaboradores = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.Estado.Value && a.Puesto == 1)
+                .OrderBy(a => a.Nombres)
+                .ToListAsync();
+            return View(colaboradores);
+        }
+        public async Task<IActionResult> ObtenerGeolocalizacionesClientes(int oficialCredito)
+        {
+            try
+            {
+                var data = await _context.GeoDataPorCliente.Where(a => a.IdPromotor == oficialCredito).ToListAsync();
+                return Ok(data);
+            }
+            catch (Exception ex)
+            {
+                return BadRequest("Ha ocurrido un error obteniendo la geodata" + ex.Message);
+            }
+
+        }
+    }
+}

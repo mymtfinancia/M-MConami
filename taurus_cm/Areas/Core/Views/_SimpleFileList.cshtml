@@ -1,0 +1,64 @@
+﻿@model IEnumerable<FileData>
+
+@{
+    if (Model != null && Model.Count() > 0)
+    {
+        <div id="photoswipe-section" class="row" itemscope itemtype="http://schema.org/ImageGallery">
+            @{
+                foreach (var file in Model.OrderBy(a => a.CreatedOn))
+                {
+                    <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-3">
+                        <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", id = (file.FileDataId + "." + file.Extension) })"
+                           itemprop="contentUrl" data-size="1920x1280">
+                            <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = (file.FileDataId + "." + file.Extension), width = 260 })"
+                                 itemprop="thumbnail" alt="@file.Description">
+                        </a>
+                        <hr />
+                        <div class="row text-center">
+                            <div class="col-12 msg-eliminar-foto">
+                                <span style="cursor:pointer;" data-id="@file.FileDataId" class="text-danger eliminar-foto"><i class="fa fa-trash"></i> Eliminar</span>
+                            </div>
+                        </div>
+                    </figure>
+                }
+            }
+        </div>
+    }
+    else
+    {
+        <div class="text-center p-2">
+            <h3>Actualmente no hay ninguna foto cargada!</h3>
+        </div>
+    }
+}
+
+<script>
+    $(document).ready(function(){
+
+        initPhotoSwipeFromDOM('#photoswipe-section');
+
+        $('.eliminar-foto').click(function(){
+
+            $('.msg-eliminar-foto').html('<span>Eliminando foto...</span>')
+
+            const idFoto = $(this).attr('data-id');
+            const xhr = $.ajax({
+                url: "../../Core/FileData/EliminarFoto",
+                type: "POST",
+                data: {
+                    "id": idFoto
+                }
+            });
+            xhr.done(function (response) {
+                if (response.success) {
+                    globalRefreshImageSection();
+                }
+                else {
+                    toastr.error("Se produjo un error al eliminar la foto");
+                }
+            });
+            xhr.fail(function (data, textStatus) { });
+            xhr.always(function () { });
+        });
+    });
+</script>

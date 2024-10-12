@@ -1,0 +1,275 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using taurus_cm.Areas.Core.Controllers;
+using taurus_cm.Utils;
+using taurus_data.Constants;
+using taurus_data.Interfaces;
+using taurus_data.Models.Database;
+
+namespace taurus_cm.Areas.Credit.Controllers
+{
+    [SecurityFilter(actionName: "")]
+    [Area("Credit")]
+    public class HomeController : BaseController
+    {
+        private readonly credit_managerContext _context;
+        private readonly ILogger<HomeController> _logger;
+        private readonly IUnitOfWork _unitOfWork;
+
+        public HomeController(ILogger<HomeController> logger, IUnitOfWork unitOfWork, credit_managerContext context,
+            IHttpContextAccessor accessor, IConfiguration configuration) : base(accessor, configuration)
+        {
+            _unitOfWork = unitOfWork;
+            _logger = logger;
+            _context = context;
+        }
+
+        public IActionResult Index()
+        {
+            List<SolicitudCreditoV> creditos = _context.SolicitudCreditoV.Where(a => a.IdEstado == 1).OrderBy(a => a.IdSolicitudCredito).ToList();
+            _context.Dispose();
+
+            return View(creditos);
+        }
+
+        public async Task<IActionResult> EstadoDeCuenta(int idCredito)
+        {
+            EstadoCuentaCartera cartera = _context.EstadoCuentaCartera.Where(a => a.IdCredito == idCredito).FirstOrDefault();
+            List<PlanDePago> planPago = _context.PlanDePago.Where(a => a.IdCredito == idCredito).OrderBy(a => a.Id).ToList();
+            List<Pagos> pagos = _context.Pagos.Where(a => a.IdCredito == idCredito).OrderBy(a => a.Id).ToList();
+
+            List<FileData> totalFileData = new();
+
+            Guid? solicitudGuid = await _context.SolicitudCredito.Where(x => x.Id == cartera.IdCredito).Select(x => x.GuidId).FirstOrDefaultAsync();
+            Guid? clienteGuid = await _context.DatosGeneralesCliente.Where(x => x.Id == cartera.IdCliente).Select(x => x.GuidId).FirstOrDefaultAsync();
+
+            if (solicitudGuid is not null)
+                totalFileData.AddRange(await _unitOfWork.FileData.RetriveMultipleFileData(solicitudGuid.Value));
+            if (clienteGuid is not null)
+                totalFileData.AddRange(await _unitOfWork.FileData.RetriveMultipleFileData(clienteGuid.Value));
+
+            await _context.DisposeAsync();
+
+            this.ViewBag.PlanPago = planPago;
+            this.ViewBag.Pagos = pagos;
+            this.ViewBag.Files = totalFileData;
+
+            return View(cartera);
+        }
+
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="id">Id de la solicitud de credito</param>
+        /// <returns></returns>
+        public async Task<IActionResult> VistaAprobacion(int idCliente, int idSolicitud)
+        {
+            SolicitudCreditoV credito = _context.SolicitudCreditoV.Where(a => a.IdSolicitudCredito == idSolicitud).FirstOrDefault();
+            var colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+
+            if (credito == null)
+            {
+                _logger.LogError("No existe el credito", idSolicitud);
+                return BadRequest();
+            }
+
+            InformacionClienteV cliente = await _context.InformacionClienteV.Where(a => a.Id == idCliente).FirstOrDefaultAsync();
+            List<FileData> totalFileData = new();
+            List<Garantias> garantias = await _context.Garantias.Where(a => a.IdCredito == idSolicitud).ToListAsync();
+            List<ConsultaCrediticia> cdr = await _context.ConsultaCrediticia.Where(a => a.IdCredito == idSolicitud).ToListAsync();
+
+            totalFileData.AddRange(await _unitOfWork.FileData.RetriveMultipleFileData(credito.GuidId));
+            totalFileData.AddRange(await _unitOfWork.FileData.RetriveMultipleFileData(cliente.GuidId));
+
+            await _context.DisposeAsync();
+
+            this.ViewBag.Files = totalFileData;
+            this.ViewBag.Cliente = cliente;
+            this.ViewBag.Garantias = garantias;
+            this.ViewBag.Colaboradores = colaboradores;
+            this.ViewBag.CDR = cdr;
+
+            return View(credito);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> AprobarCredito(int idCredito, string comentario)
+        {
+            try
+            {
+                SolicitudCredito credito = _context.SolicitudCredito.Where(a => a.Id == idCredito).FirstOrDefault();
+
+                if (credito == null)
+                {
+                    _logger.LogError("No se encontro la solicitud de credito #{idCredito}", idCredito);
+                    return BadRequest();
+                }
+
+                if (credito.IdEstado != 1)
+                {
+                    return Json(new { Success = false, Message = "El crédito debe estar en estado Pendiente" });
+                }
+
+                credito.IdEstado = 2;
+                credito.ComentarioFinal = comentario;
+                credito.ModificadoEn = DateTime.Now;
+                credito.IdModificadoPor = this._userLoggedId;
+
+                await _context.SaveChangesAsync();
+                await _context.DisposeAsync();
+
+                return Json(new { Success = true, Message = "OK" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al intentar aprobar una solicitud");
+                return Json(new { Success = false, ex.Message });
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> DevolverCredito(int idCredito, string comentario)
+        {
+            try
+            {
+                SolicitudCredito credito = _context.SolicitudCredito.Where(a => a.Id == idCredito).FirstOrDefault();
+
+                if (credito == null)
+                {
+                    _logger.LogError("No se encontro la solicitud de credito #{idCredito}", idCredito);
+                    return BadRequest();
+                }
+
+                if (credito.IdEstado != 1)
+                {
+                    return Json(new { Success = false, Message = "El crédito debe estar en estado Pendiente" });
+                }
+
+                credito.IdEstado = 1;
+                credito.Devuelta = true;
+                credito.ComentarioAprobador = comentario;
+                credito.ModificadoEn = DateTime.Now;
+                credito.IdModificadoPor = this._userLoggedId;
+
+                await _context.SaveChangesAsync();
+                await _context.DisposeAsync();
+
+                return Json(new { Success = true, Message = "OK" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al intentar devolver una solicitud");
+                return Json(new { Success = false, ex.Message });
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> RechazarCredito(int idCredito, string comentario)
+        {
+            try
+            {
+                SolicitudCredito credito = _context.SolicitudCredito.Where(a => a.Id == idCredito).FirstOrDefault();
+
+                if (credito == null)
+                {
+                    _logger.LogError($"No se encontro la solicitud de credito #{idCredito}");
+                    return BadRequest();
+                }
+
+                if (credito.IdEstado != 1)
+                {
+                    return Json(new { Success = false, Message = "El crédito debe estar en estado Pendiente" });
+                }
+
+                credito.IdEstado = 5;
+                credito.ComentarioFinal = comentario;
+                credito.ModificadoEn = DateTime.Now;
+                credito.IdModificadoPor = this._userLoggedId;
+
+                await _context.SaveChangesAsync();
+                await _context.DisposeAsync();
+
+                return Json(new { Success = true, Message = "OK" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al intentar aprobar una solicitud");
+                return Json(new { Success = false, Message = ex.Message });
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ActualizarSolicitud(SolicitudCredito credito)
+        {
+            try
+            {
+                SolicitudCredito dCredito = _context.SolicitudCredito.Where(a => a.Id == credito.Id).FirstOrDefault();
+                DatosGeneralesCliente cliente = _context.DatosGeneralesCliente.Where(a => a.Id == credito.IdCliente).FirstOrDefault();
+
+                if (dCredito == null || cliente == null)
+                {
+                    _logger.LogError("No se encontro la solicitud de credito #{Id}", credito.Id);
+                    return BadRequest();
+                }
+
+                //Recalcular la informacion de las cuotas.
+                SP_CalcularCuotaResult modelCuota = await _unitOfWork.DatosGeneralesCliente.CalcularCuota(credito.IdFormaPago.Value, credito.MontoSolicitado.Value,
+                    credito.MontoDeSeguro.Value, credito.TasaMensual.Value, credito.PlazoMeses.Value, 0, credito.DiasCredito);
+
+                dCredito.ModificadoEn = DateTime.Now;
+                dCredito.IdModificadoPor = this._userLoggedId;
+                //
+                dCredito.MontoSolicitado = credito.MontoSolicitado;
+                dCredito.PlazoMeses = credito.PlazoMeses;
+                dCredito.TasaMensual = credito.TasaMensual;
+                dCredito.MontoDeSeguro = credito.MontoDeSeguro;
+                dCredito.IdFormaPago = credito.IdFormaPago;
+                dCredito.ComentarioAprobador = credito.ComentarioAprobador;
+                dCredito.NumeroCuotas = modelCuota.NumeroCuotas;
+                dCredito.CuotaCalculada = modelCuota.Cuota.Value;
+                dCredito.FecPrimeraCuotaSolicitada = credito.FecPrimeraCuotaSolicitada;
+                dCredito.FecDesembolsoSolicitada = credito.FecDesembolsoSolicitada;
+                dCredito.DiasCredito = credito.DiasCredito;
+                dCredito.IdPromotor = credito.IdPromotor;
+
+                //Las tablas de cliente y credito siempre deben tener el mismo oficial de credito asignado.
+                cliente.IdPromotor = credito.IdPromotor;
+
+                await _context.SaveChangesAsync();
+                await _context.DisposeAsync();
+
+                return Json(new { Success = true, Message = "OK" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al actualizar los datos de una solicitud");
+                return Json(new { Success = false, Message = ex.Message });
+            }
+        }
+
+        public IActionResult Activos()
+        {
+            return View();
+        }
+
+        public IActionResult CreditosInactivos()
+        {
+            return View();
+        }
+
+        public IActionResult CreditosSaneados()
+        {
+            return View();
+        }
+
+        public async Task<IActionResult> HistoricoDeCredito(int idCliente)
+        {
+            var historico = await _context.HistorialCreditos
+                                          .Where(a => a.IdCliente == idCliente)
+                                          .ToListAsync();
+            return PartialView("_HistoricoDeCredito", historico); // Asegúrate de que es una vista parcial
+        }
+
+
+    }
+}

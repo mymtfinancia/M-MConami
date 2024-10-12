@@ -1,0 +1,52 @@
+﻿@model List<CobroDelDia>
+@{
+}
+<div class="table-responsive" style="min-width:1300px;">
+    <table class="table tabla-proyeccion">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Cliente</th>
+                <th>Oficial de Crédito</th>
+                <th>Código</th>
+                <th>Monto de Cuota</th>
+                <th>Monto de Mora</th>
+                <th>Saldo</th>
+                <th>Saldo a Favor</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                int row = 1;
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@row</td>
+                        <td>@item.Cliente</td>
+                        <td>@item.Promotor</td>
+                        <td>@item.CodigoCredito</td>
+                        <td>@item.Cuota</td>
+                        <td>@item.MontoEnMora?.ToString("N")</td>
+                        <td>@item.Saldo.ToString("N")</td>
+                        <td>@item.SaldoFavor?.ToString("N")</td>
+                    </tr>
+
+                    row++;
+                }
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td><b>@Model.Sum(a => a.Cuota).ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.MontoEnMora)?.ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.Saldo).ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.SaldoFavor)?.ToString("N")</b></td>
+
+            </tr>
+        </tfoot>
+    </table>
+</div>

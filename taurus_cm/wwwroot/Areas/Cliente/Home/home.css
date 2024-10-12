@@ -1,0 +1,11 @@
+﻿
+.required-field {
+    border: solid thin;
+    border-color:red;
+}
+
+@media screen and (max-width: 960px) {
+    .btn-regresar {
+        display: none !important;
+    }
+}

@@ -1,0 +1,82 @@
+﻿@{
+    ViewData["Title"] = "Bandeja pendientes";
+    SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
+}
+
+<style>
+    div.dataTables_wrapper {
+        width: 100%;
+        margin: 0 auto;
+    }
+</style>
+
+<div id="app">
+    <div class="container-fluid flex-grow-1 container-p-y">
+        <div class="card">
+            <h3 class="card-header text-success">
+                <i class="far fa-flag"></i> Solicitudes pendientes
+            </h3>
+            <div class="card-datatable">
+                <data-table source-url="@Url.Action("ObtenerPorEstado")/Pendiente" :columns="DataTable.Colums" :custom="DataTable.Params">
+                    <table class="table table-striped table-bordered display nowrap" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>--</th>
+                                <th>Código</th>
+                                <th>Cliente</th>
+                                <th>Cedula</th>
+                                <th>Tipo crédito</th>
+                                <th>Saldo pendiente</th>
+                                <th>Promotor</th>
+                                <th>Monto Solicitado</th>
+                                <th>Fecha</th>
+                            </tr>
+                        </thead>
+                    </table>
+                </data-table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles{
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+}
+
+@section Scripts {
+    <script type="module">
+        import { App } from '/Areas/Credito/Bandeja/app.js?v=1.2';
+
+        App.Run([
+            { "data": "codCredito", render: RenderAccion },
+            { "data": "codCredito", render: RenderCodigo },
+            { "data": "nombres", "autoWidth": true, render: RenderNombre },
+            { "data": "cedula", "autoWidth": true },
+            { "data": "tipoCredito", "autoWidth": true },
+            { "data": "saldoPorCliente", render: $.fn.dataTable.render.number(',', '.', 0, '') },
+            { "data": "promotorOriginal", "autoWidth": true },
+            { "data": "montoSolicitado", render: $.fn.dataTable.render.number(',', '.', 0, '') },
+            { "data": "fechaSolicitud", "autoWidth": true, render: $.fn.dataTable.render.moment("YYYY-MM-DDTHH:mm:ss", "DD/MM/YYYY") }
+        ], {
+            "pageLength": 50
+        });
+
+        function RenderNombre(data, type, row) {
+            return data + " " + row.apellidos;
+        }
+
+        function RenderCodigo(data, type, row) {
+            const action = `@Url.Action("Edit", "Home", new { Area = "Cliente" })?Id=${row.idCliente}&idSolicitud=${row.idSolicitudCredito}`;
+            return `<a href="${action}">${data}</a>`;
+        }
+
+        function RenderAccion(data, type, row) {
+            if (globalSecurityModel.puedeEditar) {
+                return `<a class="btn btn-sm btn-info" href="@Url.Action("VistaAprobacion", "Home",new {area="Credit"})?idSolicitud=${row.idSolicitudCredito}&idCliente=${row.idCliente}">Analizar</a>`;
+            }
+
+            return `<span>N/A</span>`;
+        }
+
+    </script>
+}

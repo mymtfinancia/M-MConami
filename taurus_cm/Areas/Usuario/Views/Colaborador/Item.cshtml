@@ -1,0 +1,706 @@
+﻿@using System.Web;
+@using taurus_cm;
+@model DatosGeneralesColaboradorV
+
+@{
+    ViewData["Title"] = "Nuevo usuario";
+    string userId = (Model.UserId == null ? Guid.Empty.ToString() : Model.UserId + "");
+}
+
+<div id="app">
+    <div class="container-m-ny theme-bg-white mb-4">
+        <div class="card" style="margin-top: 1.5rem; margin-bottom: 0">
+            <div class="card-header">
+                <h4 class="text-success text-center mt-2 mb-2">
+                    <span v-if="Colaborador.Id">Modificar colaborador</span>
+                    <span v-else>Nuevo colaborador</span>
+                </h4>
+            </div>
+        </div>
+        <div class="media col-md-10 col-lg-8 col-xl-8 py-5 mx-auto pl-sm-4 pr-sm-4 pt-sm-4 pb-sm-4">
+            <div class="row flex-grow-1">
+                <div class="col-md-auto col-12 text-center">
+                    <div class="cui-dropzone">
+                        <form ref="dropzoneProfile" action="@Url.Action("UploadFile", "FileData", new { Area = "Core"})" class="dropzone needsclick h-100" id="dropzone-profile" :style="{'pointer-events': Colaborador.Id ? 'all' : 'none'}">
+                            <div v-if="Colaborador.Id" class="dz-message needsclick flex-column align-items-center justify-content-center flex-grow-1 p-0 m-0 h-100">
+                                <img v-if="Colaborador.ProfileImage" :src="'@Url.Action("GetFile", "FileData", new { Area = "Core"})/' + Colaborador.ProfileImage + '?width=100'" alt
+                                     class="d-block ui-w-100 rounded-circle" style="width: 100px; height: 100px">
+                                <i v-else class="ion ion-md-person d-block ui-w-100 rounded-circle mb-3" style="font-size: 80px"></i>
+                                <span>¿Quieres cambiarla?</span>
+                                <span class="note needsclick">
+                                    Arrastra la nueva foto aquí o haz clic para buscarla.
+                                </span>
+                            </div>
+                            <div v-else class="dz-message flex-column align-items-center justify-content-center flex-grow-1 p-0 m-0 h-100">
+                                <i class="ion ion-md-person d-block ui-w-100 rounded-circle mb-3" style="font-size: 80px"></i>
+                                <span>¿Subirás una foto?</span>
+                                <span class="note">
+                                    Esta opción se habilitará al crear el usuario.
+                                </span>
+                            </div>
+                            <div class="fallback">
+                                <input name="file" type="file" multiple>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-md col-12">
+                    <form>
+                        <div class="media-body pt-sm-2">
+                            <div class="row mt-1">
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Nombres</label>
+                                        <input type="text" class="form-control mb-1" v-model="Colaborador.Nombres" required>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Apellidos</label>
+                                        <input type="text" class="form-control mb-1" v-model="Colaborador.Apellidos" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mt-1">
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Nombre en Recibo</label>
+                                        <input type="text" class="form-control mb-1" v-model="Colaborador.NombreEnRecibo" required>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Celular</label>
+                                        <input type="text" class="form-control celular" inputmode="numeric" v-model="Colaborador.Celular" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mt-1">
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Cédula</label>
+                                        <input ref="fiCedula" type="text" class="form-control mb-1" v-model="Colaborador.Cedula" required>
+                                    </div>
+                                </div>
+                                <div class="col-6">
+                                    <div class="form-group">
+                                        <label class="form-label">Correo electrónico</label>
+                                        <input type="email" class="form-control mb-1" v-model="Colaborador.Correo" required :disabled="Colaborador.Id">
+                                    </div>
+                                </div>
+                            </div>
+                            <div v-if="Colaborador.Id" class="form-group text-center">
+                                <button type="submit" class="btn btn-info" v-on:click.prevent="LiberarUsuario()">Desbloquear Usuario</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <hr class="m-0">
+    </div>
+
+    <form autocomplete="off">
+        <div class="container-fluid flex-grow-1 container-p-y pt-0">
+            <div class="card">
+                <div class="row no-gutters row-bordered row-border-light overflow-visible">
+                    <div class="col-md-3 pt-0">
+                        <div class="list-group list-group-flush account-settings-links">
+                            <a ref="btnTabGeneral" class="list-group-item list-group-item-action active" data-toggle="list" href="#account-general">General</a>
+                            <a ref="btnTabPassword" class="list-group-item list-group-item-action" data-toggle="list" href="#account-change-password">Contraseña</a>
+                            <a ref="btnTabPermisos" class="list-group-item list-group-item-action" data-toggle="list" href="#permissions-box">Permisos</a>
+                        </div>
+                    </div>
+                    <div class="col-md-9">
+                        <div class="tab-content">
+                            <div class="tab-pane fade show active" id="account-general">
+                                <div class="card-body pb-3">
+                                    <div class="form-group">
+                                        <label class="form-label">Sucursal</label>
+                                        <tom-select-ajax v-once source-url="@Url.Action("Sucursales", "Catalog", new {area = "Core"})"
+                                                         label-field="nombre" :search-field="['nombre']"
+                                                         v-model="Colaborador.Sucursal" init-name="@Model.NombreSucursal"
+                                                         placeholder="Selecciona una sucursal"
+                                                         required />
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Puesto</label>
+                                        <tom-select-ajax v-once source-url="@Url.Action("Puestos", "Catalog", new {area = "Core"})"
+                                                         v-model="Colaborador.Puesto" init-name="@Model.NombrePuesto"
+                                                         label-field="nombre" :search-field="['nombre']"
+                                                         placeholder="Selecciona un puesto"
+                                                         required />
+                                    </div>
+                                    <div v-if="Colaborador.Id" class="form-group">
+                                        <label class="form-label">Estado</label>
+                                        <select class="custom-select" v-model="Colaborador.Estado">
+                                            <option value="1">Activo</option>
+                                            <option value="0">Inactivo</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">Bloquear después de arqueo?</label><br />
+                                        <label class="form-check form-check-inline">
+                                            <input class="form-check-input" id="domingo-si" type="checkbox" name="accesoDomingo" v-model="Colaborador.AccesoDomingoSi" v-on:change="uncheckDomingoSi()">
+                                            <span class="form-check-label">
+                                                Si
+                                            </span>
+                                        </label>
+                                        <label class="form-check form-check-inline">
+                                            <input class="form-check-input" id="domingo-no" type="checkbox" name="accesoDomingo" v-model="Colaborador.AccesoDomingoNo" v-on:change="uncheckDomingoNo()">
+                                            <span class="form-check-label">
+                                                No
+                                            </span>
+                                        </label>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Puede Colocar Créditos?</label><br />
+                                        <label class="form-check form-check-inline">
+                                            <input class="form-check-input" id="creditos-si" type="checkbox" name="gestionacreditos" v-model="Colaborador.GestionaCreditosSi" v-on:change="uncheckGestionaCreditosSi()">
+                                            <span class="form-check-label">
+                                                Si
+                                            </span>
+                                        </label>
+                                        <label class="form-check form-check-inline">
+                                            <input class="form-check-input" id="creditos-no" type="checkbox" name="gestionacreditos" v-model="Colaborador.GestionaCreditosNo" v-on:change="uncheckGestionaCreditosNo()">
+                                            <span class="form-check-label">
+                                                No
+                                            </span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="account-change-password">
+                                <div class="card-body pb-3">
+                                    <div v-if="Colaborador.Id && User.IsLogged" class="form-group">
+                                        <label class="form-label">Contraseña actual</label>
+                                        <input type="password" class="form-control" autocomplete="current-password" v-model="Colaborador.Contraseña"
+                                               maxlength="100" required>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">Nueva contraseña</label>
+                                        <div class="input-group">
+                                            <input type="password" class="form-control" autocomplete="new-password" v-model="Colaborador.NuevaContraseña"
+                                                   maxlength="100" required>
+                                            <span class="input-group-append">
+                                                <button class="btn btn-secondary" type="button" v-on:click="GenerarContraseña">Generar</button>
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label class="form-label">Repetir nueva contraseña</label>
+                                        <input type="password" class="form-control" autocomplete="new-password" v-model="Colaborador.ConfirmarContraseña"
+                                               maxlength="100" required>
+                                    </div>
+
+                                    <div v-if="Colaborador.ContraseñaGenerada" class="callout callout-success">
+                                        <span style="user-select: none">La contraseña generada es: </span>{{Colaborador.ContraseñaGenerada}}
+                                    </div>
+
+                                    <div v-if="Colaborador.Id" class="text-right mt-3">
+                                        <button type="button" class="btn btn-primary" v-on:click.prevent="CambiarContraseña" :disabled="!UI.EnableChangePassword">Cambiar contraseña</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab-pane fade" id="permissions-box">
+                                <div class="card-body pb-3">
+                                    <div v-if="!Colaborador.Id" class="callout callout-warning">
+                                        <span style="user-select: none">La edición de permisos se habilitará al crear el usuario.</span>
+                                    </div>
+                                    <div v-else>
+                                        <div v-if="UI.LoadingPermissions" class="text-center h-100">
+                                            <div class="spinner-border text-primary mt-2 mb-2" style="height: 2.5rem; width: 2.5rem" role="status">
+                                                <span class="sr-only">Loading...</span>
+                                            </div>
+                                            <h5 class="text-primary mb-0">Cargando permisos...</h5>
+                                        </div>
+                                        <div v-else class="card-body p-0 pb-3">
+                                            <div class="table-responsive">
+                                                <div class="table card-table mb-4" v-for="group in Permisos">
+                                                    <h5 class="text-success"><span><i :class="group[0].iconoGrupo"></i> {{group[0].grupoSistema}}</span></h5>
+                                                    <table>
+                                                        <thead>
+                                                            <tr>
+                                                                <th>Menú</th>
+                                                                <th>Tiene acceso?</th>
+                                                                <th>Descarga reportes?</th>
+                                                                <th>Puede editar?</th>
+                                                                <th>Puede eliminar?</th>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            <tr v-for="item in group" class="row-tr">
+                                                                <td><span>{{item.nombreProceso}}</span></td>
+                                                                <td>
+                                                                    <label class="switcher">
+                                                                        <input type="checkbox" v-bind:data-id="item.idProcesoSistema" class="switcher-input sw-usuario"
+                                                                               v-model="item.tienePermiso" v-on:change="CambiarPermiso(item.idProcesoSistema)">
+                                                                        <span class="switcher-indicator">
+                                                                            <span class="switcher-yes">
+                                                                                <span class="ion ion-md-checkmark"></span>
+                                                                            </span>
+                                                                            <span class="switcher-no">
+                                                                                <span class="ion ion-md-close"></span>
+                                                                            </span>
+                                                                        </span>
+                                                                    </label>
+                                                                </td>
+                                                                <td>
+                                                                    <label class="switcher">
+                                                                        <input type="checkbox" v-bind:data-id="item.idProcesoSistema" class="switcher-input sw-reportes"
+                                                                               v-model="item.descargaReportes" v-on:change="CambiarPermiso(item.idProcesoSistema)">
+                                                                        <span class="switcher-indicator">
+                                                                            <span class="switcher-yes">
+                                                                                <span class="ion ion-md-checkmark"></span>
+                                                                            </span>
+                                                                            <span class="switcher-no">
+                                                                                <span class="ion ion-md-close"></span>
+                                                                            </span>
+                                                                        </span>
+                                                                    </label>
+                                                                </td>
+
+                                                                <td>
+                                                                    <label class="switcher">
+                                                                        <input type="checkbox" v-bind:data-id="item.idProcesoSistema" class="switcher-input sw-editar"
+                                                                               v-model="item.puedeEditar" v-on:change="CambiarPermiso(item.idProcesoSistema)">
+                                                                        <span class="switcher-indicator">
+                                                                            <span class="switcher-yes">
+                                                                                <span class="ion ion-md-checkmark"></span>
+                                                                            </span>
+                                                                            <span class="switcher-no">
+                                                                                <span class="ion ion-md-close"></span>
+                                                                            </span>
+                                                                        </span>
+                                                                    </label>
+                                                                </td>
+                                                                <td>
+                                                                    <label class="switcher">
+                                                                        <input type="checkbox" v-bind:data-id="item.idProcesoSistema" class="switcher-input sw-eliminar"
+                                                                               v-model="item.puedeEliminar" v-on:change="CambiarPermiso(item.idProcesoSistema)">
+                                                                        <span class="switcher-indicator">
+                                                                            <span class="switcher-yes">
+                                                                                <span class="ion ion-md-checkmark"></span>
+                                                                            </span>
+                                                                            <span class="switcher-no">
+                                                                                <span class="ion ion-md-close"></span>
+                                                                            </span>
+                                                                        </span>
+                                                                    </label>
+                                                                </td>
+
+                                                            </tr>
+                                                        </tbody>
+                                                    </table>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-right mt-3">
+                <button v-if="Colaborador.Id" class="btn btn-primary guardar" v-on:click.prevent="ModificarUsuario" :disabled="!UI.EnableSave">
+                    <i class="ion ion-md-save mr-1"></i> Guardar cambios
+                </button>
+                <button v-else class="btn btn-primary guardar" v-on:click.prevent="CrearUsuario" :disabled="!UI.EnableSave">
+                    <i class="ion ion-md-add mr-1"></i> Crear usuario
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Styles{
+    <link rel="stylesheet" href="~/vendor/css/tom-select.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/dropzone/dropzone.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-duallistbox/bootstrap-duallistbox.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/toastr/toastr.css">
+
+    <style>
+        .cui-dropzone {
+            width: auto;
+            height: 250px;
+        }
+
+            .cui-dropzone .dropzone {
+                padding: .5rem 1rem;
+            }
+
+            .cui-dropzone > :not(.dz-started) .dz-message {
+                display: flex;
+            }
+
+            .cui-dropzone .dz-preview {
+                margin: 0;
+                width: 100%;
+            }
+
+        .account-settings-links .list-group-item.active {
+            background: transparent;
+            color: #4E5155;
+            padding: 0.85rem 1.5rem;
+            border-color: rgba(24,28,33,0.03);
+            font-weight: bold;
+        }
+
+        @@media (min-width: 768px) {
+            .cui-dropzone {
+                width: 230px;
+            }
+        }
+
+    </style>
+                }
+
+@section Scripts{
+    <script src="~/vendor/js/tom-select.complete.min.js"></script>
+    <script src="~/assets/vendor/libs/dropzone/dropzone.js"></script>
+    <script src="~/assets/vendor/libs/input-mask/jquery.inputmask.js"></script>
+
+    <script type="module">
+        const { createApp, nextTick, defineAsyncComponent } = Vue;
+        import { TomSelectAjax } from '/js/vue-components.js?v=1.0';
+        const app = createApp({
+            components: {
+                TomSelectAjax
+            },
+            data() {
+                return {
+                    UI: {
+                        EnableSave: true,
+                        EnableChangePassword: true,
+                        LoadingPermissions: true
+                    },
+                    User: {
+                        IsLogged: @(new Guid(userId) == User.GetAuthUserId() ? '1' : '0') ? true : false
+                    },
+                    Colaborador: {
+                        Id: @Model.Id,
+                        UserId: "@Model.UserId",
+                        ProfileImage: '@Model.ProfileImageName',
+                        Nombres: '@Html.Safe(Model.Nombres)',
+                        Apellidos: '@Html.Safe(Model.Apellidos)',
+                        Cedula: '@Model.Cedula',
+                        Correo: '@Model.Correo',
+                        Sucursal: @Model.Sucursal,
+                        Puesto: @Model.Puesto,
+                        Estado: @(Model.Estado.HasValue && Model.Estado.Value ? 1 : 0),
+                        Contraseña: '',
+                        NuevaContraseña: '',
+                        ConfirmarContraseña: '',
+                        ContraseñaGenerada: '',
+                        AccesoDomingoSi: @(Model.AccesoDomingo.HasValue && Model.AccesoDomingo.Value ? "true" : "false"),
+                        AccesoDomingoNo: @(Model.AccesoDomingo.HasValue && !Model.AccesoDomingo.Value ? "true" : "false"),
+                        GestionaCreditosSi: @(Model.GestionaCreditos ? "true" : "false"),
+                        GestionaCreditosNo: @(!Model.GestionaCreditos ? "true" : "false"),
+                        NombreEnRecibo: '@Html.Safe(Model.NombreEnRecibo)',
+                        Celular: '@Html.Safe(Model.Celular)'
+
+                    },
+                    Permisos: []
+                }
+            },
+            methods: {
+                uncheckDomingoSi() {
+                    this.Colaborador.AccesoDomingoNo = false;
+                },
+                uncheckDomingoNo() {
+                    this.Colaborador.AccesoDomingoSi = false;
+                },
+
+                uncheckGestionaCreditosSi() {
+                    this.Colaborador.GestionaCreditosNo = false;
+                },
+                uncheckGestionaCreditosNo() {
+                    this.Colaborador.GestionaCreditosSi = false;
+                },
+
+                GenerarContraseña() {
+                    const lower = Math.random().toString(36).slice(2);
+                    const upper = Math.random().toString(36).toUpperCase().slice(2);
+                    let characters = "$.=?-!%&()";
+                    characters = characters[Math.trunc(0 + Math.random() * (characters.length - 0))];
+                    const pass = ((lower.slice(0, 4)) + upper.slice(0, 3) + characters).split("").sort(() => Math.random() - 0.5).toString().replaceAll(',', '');
+
+                    this.Colaborador.NuevaContraseña = pass;
+                    this.Colaborador.ConfirmarContraseña = pass;
+                    this.Colaborador.ContraseñaGenerada = pass;
+                },
+                CrearUsuario() {
+                    const vue = this;
+
+                    //Verificando formularios.
+                    if (!VerificarFormularioCreacion(this, this.Colaborador))
+                        return;
+
+                    this.UI.EnableSave = false;
+
+                    fetch("@Url.Action("CrearUsuario")", {
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        method: 'POST',
+                        body: JSON.stringify(this.Colaborador)
+                    })
+                        .then(response => response.json())
+                        .then((json) => {
+                            if (json.success) {
+                                toastr.success("Usuario creado correctamente");
+                                setTimeout(function () {
+                                    location.href = "@Url.Action("Edit")" + "?id=" + json.id;
+                                }, 1500);
+                            } else if (json.statusCode == 400) {
+                                toastr.warning(json.message);
+                            }
+                            else {
+                                toastr.warning("Por favor, revise la contraseña.");
+                            }
+                        })
+                        .catch(response => toastr.error("Error al crear el colaborador."))
+                        .finally(() => vue.UI.EnableSave = true)
+                },
+                ModificarUsuario() {
+                    console.log(this.Colaborador);
+                    const vue = this;
+
+                    //Verificando formulario.
+                    if (!VerificarDatosBasicos(this, this.Colaborador))
+                        return;
+
+                    this.UI.EnableSave = false;
+
+                    fetch("@Url.Action("ModificarUsuario")", {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(this.Colaborador)
+                    }).then(response => response.json())
+                        .then((json) => {
+                            if (json.success) {
+                                toastr.success("Guardado correctamente.");
+                                setTimeout(function () {
+                                    location.reload();
+                                }, 1500)
+                            } else if (json.statusCode == 404) {
+                                toastr.warning("No se encontro el colaborador.");
+                            }
+                            else {
+                                toastr.warning("Datos no validos.");
+                            }
+                        })
+                        .catch(response => toastr.error("Error al modificar el colaborador."))
+                        .finally(() => vue.UI.EnableSave = true)
+                },
+                CambiarContraseña() {
+                    //CambiarContraseñaPropia
+                    const vue = this;
+                    this.UI.EnableChangePassword = false;
+                    const action = vue.User.IsLogged ? "@Url.Action("CambiarContraseñaPropia")" : "CambiarContraseña";
+
+                    fetch(action, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            Id: this.Colaborador.Id,
+                            Contraseña: this.Colaborador.Contraseña,
+                            NuevaContraseña: this.Colaborador.NuevaContraseña,
+                            ConfirmarContraseña: this.Colaborador.ConfirmarContraseña
+                        })
+                    }).then(response => response.json())
+                        .then((json) => {
+                            if (json.success) {
+                                vue.Colaborador.Contraseña = '';
+                                vue.Colaborador.NuevaContraseña = '';
+                                vue.Colaborador.ConfirmarContraseña = '';
+                                vue.Colaborador.ContraseñaGenerada = '';
+                                $(vue.$refs.btnTabGeneral).tab('show');
+                                toastr.success("Cambiada correctamente.");
+                            }
+                            else if (json.code == "PasswordMismatch")
+                                toastr.warning("Contraseña actual incorrecta.");
+                            else {
+                                toastr.warning("Contraseñas no validas.");
+                            }
+                        })
+                        .catch(response => toastr.error("Error al cambiar contraseña."))
+                        .finally(() => vue.UI.EnableChangePassword = true)
+                },
+                ObtenerPermisos() {
+                    const vue = this;
+                    this.UI.LoadingPermissions = true;
+
+                    fetch("@Url.Action("ObtenerPermisos", "ProcesosSistema", new {area="Core"})?userId=@Model.Id", {
+                        headers: {
+                            'Content-Type': 'application/json;charset=UTF-8'
+                        }
+                    }).then(response => response.json()).then((json) => {
+
+                        const resultGroup = Object.groupBy(json, ({ idGrupo }) => idGrupo);
+                        vue.UI.LoadingPermissions = false;
+                        vue.Permisos = resultGroup;
+
+                    }).catch(response => toastr.error("Error al obtener permisos."));
+                },
+                CambiarPermisoReporte() {
+                    alert(545);
+                },
+                CambiarPermiso(idProceso) {
+
+                    const listaProcesos = [];
+
+                    $('.sw-usuario:checked').each(function () {
+                        const row = $(this).parents('.row-tr');
+                        listaProcesos.push({
+                            IdUsuario: "@Model.Id",
+                            IdProcesoSistema: $(this).attr('data-id'),
+                            DescargaReportes: row.find('.sw-reportes').is(':checked'),
+                            PuedeEditar: row.find('.sw-editar').is(':checked'),
+                            PuedeEliminar: row.find('.sw-eliminar').is(':checked')
+                        });
+                    });
+                    const xhr = $.ajax({
+                        url: "@Url.Action("CambiarPermiso", "ProcesosSistema", new { area = "Core" })",
+                        type: "POST",
+                        data: {
+                            "seguridadMenu": listaProcesos
+                        }
+                    });
+                    xhr.done(function (response) {
+                        if (response.success) {
+                        }
+                        else {
+                            toastr.error("Se produjo un error al guardar");
+                        }
+                    });
+                    xhr.fail(function (data, textStatus) { });
+                    xhr.always(function () {
+                    });
+                },
+                LiberarUsuario() {
+                    const jqxhr = $.ajax({
+                        url: "@Url.Action("LiberarUsuario")",
+                        type: "POST",
+                        data: JSON.stringify(this.Colaborador),
+                        contentType: "application/json;charset=UTF-8",
+                    });
+                    jqxhr.done(function (response) {
+                        if (response.success) {
+                            toastr.success("Liberado correctamente.");
+                        }
+                        else {
+                            toastr.error("Se produjo un error al liberar");
+                        }
+                    });
+                    jqxhr.fail(function (data, textStatus) { });
+                    jqxhr.always(function () {
+                    });
+                }
+
+            },
+            mounted: function () {
+                const vue = this;
+
+                //Inicializando formulario.
+                $(this.$refs.fiCedula).inputmask("999-999999-9999A", {
+                    oncomplete: onInputMaskChange,
+                    onincomplete: onInputMaskChange
+                });
+
+                //Inicializando dropzone.
+                let previewTemplate =
+                    '<div class="dz-preview dz-file-preview">' +
+                    '  <div class="dz-details">' +
+                    '    <div class="dz-thumbnail">' +
+                    '      <img data-dz-thumbnail>' +
+                    '      <span class="dz-nopreview">No preview</span>' +
+                    '      <div class="dz-success-mark"></div>' +
+                    '      <div class="dz-error-mark"></div>' +
+                    '      <div class="dz-error-message"><span data-dz-errormessage></span></div>' +
+                    '      <div class="progress"><div class="progress-bar progress-bar-primary" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-dz-uploadprogress></div></div>' +
+                    '    </div>' +
+                    '    <div class="dz-filename" data-dz-name></div>' +
+                    '    <div class="dz-size" data-dz-size></div>' +
+                    '  </div>' +
+                    '</div>';
+
+                var dropzone = new Dropzone(this.$refs.dropzoneProfile, {
+                    maxFilesize: 10,
+                    thumbnailWidth: 80,
+                    thumbnailHeight: 80,
+                    parallelUploads: 1,
+                    previewTemplate: previewTemplate,
+                    autoQueue: true
+                });
+                dropzone.on("sending", function (file, xhr, data) {
+                    data.append("belongsToId", vue.Colaborador.UserId);
+                    data.append("description", "Cargado desde la modificacion de colaborador");
+                    data.append("sectionId", 0);
+                    data.append("processId", 12) //Edicion de colaboradores;
+                });
+                dropzone.on("success", function (progress) {
+                    toastr.success("Imagen subida correctamente");
+                });
+
+                //Tabs.
+                $(this.$refs.btnTabPermisos).on('show.bs.tab', function () {
+                    vue.ObtenerPermisos();
+                })
+            }
+        });
+
+        window.vueapp = app.mount('#app');
+
+        //Verificando formulario.
+        function VerificarFormularioCreacion(vue, item) {
+            //Color en formulario.
+            $('[required]').each(function (index, value) {
+                if ($(this).val() != "")
+                    $(this).removeClass("border-danger");
+                else
+                    $(this).addClass("border-danger");
+            });
+
+            return VerificarDatosBasicos(vue, item);
+        }
+        function VerificarDatosBasicos(vue, item) {
+            if (!item.Nombres.trim() || !item.Apellidos.trim()) {
+                toastr.warning("Debe especificar al menos un nombre y un apellido.");
+                return false;
+            }
+
+            if (item.Cedula.replace("_").trim().length != 16 || !EsCedulaValida(item.Cedula.trim())) {
+                toastr.warning("Debe especificar una cedula valida.");
+                return false;
+            }
+
+            if (!item.Correo.trim()) {
+                toastr.warning("Debe especificar un correo valido.");
+                return false;
+            }
+
+            if (!item.Sucursal) {
+                toastr.warning("Debe seleccionar una sucursal de la lista desplegable.");
+                $(vue.$refs.btnTabGeneral).tab('show');
+                return false;
+            }
+
+            if (!item.Puesto) {
+                toastr.warning("Debe seleccionar un puesto de la lista desplegable.");
+                $(vue.$refs.btnTabGeneral).tab('show');
+                return false;
+            }
+
+            return true;
+        }
+
+    </script>
+}

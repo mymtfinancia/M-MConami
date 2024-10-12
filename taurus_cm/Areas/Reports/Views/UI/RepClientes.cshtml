@@ -1,0 +1,180 @@
+﻿@model List<ObtenerUsuariosResult>
+
+@{
+    ViewData["Title"] = "Clientes";
+}
+
+<style>
+    div.dataTables_wrapper {
+        width: 100%;
+        margin: 0 auto;
+    }
+</style>
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="card">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-md-3" style="font-size:16px;">
+                    <span>Clientes filtrados: <b class="text-info total-clientes"></b></span>
+                    <br />
+                    <span>Saldo en cartera: <b class="text-info total-saldo"></b></span>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-control oficiales-credito">
+                        @{
+                            <option value="0" selected>** Todos los oficiales **</option>
+                            foreach (var col in Model)
+                            {
+                                <option value="@col.Id">@(col.Nombre + " " + col.Apellido)</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-control estados-cliente">
+                        @{
+                            <option value="" selected>** Todos los estados **</option>
+                            <option value="Activo">Clientes Activos</option>
+                            <option value="Inactivo">Clientes Inactivos</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <a href="@Url.Action("RepClientes", "Excel")" class="btn btn-success descargar-excel"><i class="far fa-file-excel"></i> Descargar cartera</a>
+                </div>
+            </div>
+            <div class="row filtro-cancelacion" style="display:none;">
+                <div class="col-md-3">
+                    <br />
+                    <span>Filtrar por fecha de cancelación</span>
+                </div>
+                <div class="col-md-3">
+                    <label>Fecha inicial</label>
+                    <input type="text" readonly class="form-control init-date" />
+                </div>
+                <div class="col-md-3">
+                    <label>Fecha final</label>
+                    <input type="text" readonly class="form-control end-date" />
+                </div>
+                <div class="col-md-3">
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div>
+                <table class="table table-clientes display nowrap" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Cedula</th>
+                            <th># De ciclos</th>
+                            <th>Oficial de credito</th>
+                            <th>Estado</th>
+                            <th>Fecha cancelación</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+}
+
+@section Scripts {
+
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+    <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            $('.init-date, .end-date').datepicker({
+                format: 'dd/mm/yyyy',
+                autoclose: true
+            });
+
+            let table = $(".table-clientes").DataTable({
+                serverSide: true,
+                processing: true,
+                ajax: function (data, callback, setting) {
+
+                    data.idOficialCredito = $('.oficiales-credito').val();
+                    data.estadoCliente = $('.estados-cliente').val();
+
+                    if ($(".estados-cliente").val() == 'Inactivo') {
+                        data.initDate = $('.init-date').val().ToServerStringDate();
+                        data.endDate = $('.end-date').val().ToServerStringDate();
+                    }
+
+                    $.ajax({
+                        url: "@Url.Action("RepClientesTable")",
+                        type: "POST",
+                        data: data,
+                        success: function (result) {
+                            renderTotales(result);
+                            callback(result);
+                        },
+                        error: function (xhr, error, thrown) {
+                            console.error("Error en la petición AJAX:", error);
+                        }
+                    });
+                },
+                columns: [
+                    { data: 'cliente', render: renderNombre },
+                    { data: 'cedula', autoWidth: true },
+                    { data: 'numeroDeCiclos', autoWidth: true },
+                    { data: 'promotor', autoWidth: true },
+                    { data: 'estadoDelCliente', autoWidth: true },
+                    { data: 'dateFecCancelacion', "autoWidth": true, render: RenderFecha }
+                ],
+                order: [[1, 'desc']]
+            });
+
+            $(".oficiales-credito").on("change", function () {
+                table.ajax.reload(null, false);
+            });
+            $(".estados-cliente").on("change", function () {
+                table.ajax.reload(null, false);
+                if ($(this).val() == 'Inactivo') {
+                    $('.filtro-cancelacion').show();
+                }
+                else {
+                    $('.filtro-cancelacion').hide();
+                    $('.init-date, .end-date').val("");
+                }
+            });
+
+            $('.init-date, .end-date').change(function () {
+                table.ajax.reload(null, false);
+            });
+
+            function renderTotales(result) {
+                $('.total-clientes').html(result.recordsFiltered.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 }));
+                $('.total-saldo').html(result.totalSum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+            }
+            function renderNombre(data, type, row) {
+                return `<a target="_blank" href="../../Cliente/Home/ResumenCliente?id=${row.idCliente}">${row.cliente}</a>`;
+            }
+            function RenderFecha(data, type, row) {
+
+                if (data == null)
+                    return '';
+
+                const fecha = moment(data);
+                return fecha.format("DD/MM/YYYY");
+            }
+
+        });
+    </script>
+
+}

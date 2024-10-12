@@ -1,0 +1,84 @@
+﻿@model List<CreditosProximosVencer>
+
+<style>
+    div.dataTables_wrapper {
+        width: 100%;
+        margin: 0 auto;
+    }
+</style>
+
+@{
+    if (Model.Count > 0)
+    {
+        <div>
+            <table class="table table-creditos display nowrap" style="width:100%">
+                <thead>
+                    <tr>
+                        <th>Oficial de crédito</th>
+                        <th>Cliente</th>
+                        <th>Fecha vencimiento</th>
+                        <th>Código</th>
+                        <th>Principal</th>
+                        <th>Plazo</th>
+                        <th>Cuota</th>
+                        <th>Saldo</th>
+                        <th>% Pendiente</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.Promotor</td>
+                                <td>@(item.Nombres + " " + @item.Apellidos)</td>
+                                <td>@item.FechaCancelacion.Value.ToString("dd/MM/yyyy")</td>
+                                <td>@item.CodigoCredito</td>
+                                <td>@item.MontoDesembolsado.ToString("N")</td>
+                                <td>@item.Plazo</td>
+                                <td>@item.MontoCuota.ToString("N")</td>
+                                <td>@item.Saldo.ToString("N")</td>
+                                <td>@item.PorcentajePendiente?.ToString("N")</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td><b>@(Model.Sum(a => a.MontoDesembolsado).ToString("N"))</b></td>
+                        <td></td>
+                        <td><b>@(Model.Sum(a => a.MontoCuota).ToString("N"))</b></td>
+                        <td><b>@(Model.Sum(a => a.Saldo).ToString("N"))</b></td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="text-center p-2">
+            <h2><b class="text-warning">Nota:</b> No existen registros para el rango de fecha seleccionado!</h2>
+        </div>
+    }
+
+}
+
+<script>
+
+    $(document).ready(function(){
+
+        $(".table-creditos").DataTable({
+            paging: false,
+            scrollX: true,
+            ordering: false,
+            info: false,
+        });
+
+    });
+
+</script>

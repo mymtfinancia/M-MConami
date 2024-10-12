@@ -1,0 +1,60 @@
+﻿@model List<Desembolsos>
+
+<div class="card-datatable pt-3 pb-0" style="overflow-x:scroll">
+    <table class="table display text-nowrap" style="width:90%">
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Cliente</th>
+                <th>Capital</th>
+                <th>Otros gastos</th>
+                <th>Interés</th>
+                <th>Plazo en meses</th>
+                <th>Monto de cuota</th>
+                <th>Número de cuotas</th>
+                <th>Fecha desembolso</th>
+                <th>Fecha cancelación</th>
+                <th>Sucursal</th>
+                <th>Oficial de crédito</th>
+                <th>Represtamo?</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.CodigoCredito</td>
+                    <td>@item.Nombres @item.Apellidos</td>
+                    <td>@item.MontoDesembolsado.ToString("n")</td>
+                    <td>@item.Seguro.ToString("n")</td>
+                    <td>@item.InteresDelCredito.ToString("n")</td>
+                    <td>@item.Plazo</td>
+                    <td>@item.MontoCuota.ToString("n")</td>
+                    <td>@item.NumeroDeCuotas</td>
+                    <td>@item.FechaDesembolso.ToString("dd/M/yyyy")</td>
+                    <td>@item.FechaCancelacion.ToString("dd/M/yyyy")</td>
+                    <td>@item.Sucursal</td>
+                    <td>@item.Promotor</td>
+                    <td>@(item.EsReprestamo)</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td></td>
+                <td></td>
+                <td><b>@Model.Sum(e => e.MontoDesembolsado).ToString("n")</b></td>
+                <td><b>@Model.Sum(e => e.Seguro).ToString("n")</b></td>
+                <td><b>@Model.Sum(e => e.InteresDelCredito).ToString("n")</b></td>
+                <td></td>
+                <td><b>@Model.Sum(e => e.MontoCuota).ToString("n")</b></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>

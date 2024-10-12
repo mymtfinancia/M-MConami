@@ -1,0 +1,46 @@
+﻿@model List<InformacionClienteV>
+@{
+    SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
+}
+
+<table class="datatables-demo table display nowrap" style="width:90%">
+    <thead>
+        <tr>
+            @{
+                if (securityModel.PermisoPorRecurso.PuedeEditar)
+                {
+                    <th>--</th>
+                }
+            }
+            <th># Cliente</th>
+            <th>Nombre</th>
+            <th>Cédula</th>
+            <th>Créditos activos</th>
+            <th>Oficial de crédito</th>
+        </tr>
+    </thead>
+    <tbody>
+        @{
+            foreach (var item in Model)
+            {
+                <tr>
+                    @{
+                        if (securityModel.PermisoPorRecurso.PuedeEditar)
+                        {
+                            <td>
+                                <a style="font-size:20px;" href="~/Cliente/Home/Edit?Id=@item.Id&pageAction=u_ficha"><i class="fa fa-edit text-success"></i></a>
+                            </td>
+                        }
+                    }
+                    <td><a class="view-more-info" href="~/Cliente/Home/ResumenCliente?id=@item.Id">@item.Id &nbsp;</a></td>
+                    <td><span>@(item.Nombres + " " + item.Apellidos)</span></td>
+                    <td><span>@item.Cedula</span></td>
+                    <td>
+                        <span>@item.CantidadDeCreditos</span>
+                    </td>
+                    <td><span>@item.Promotor</span></td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

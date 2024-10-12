@@ -1,0 +1,169 @@
+﻿@model InformacionClienteV
+
+@{
+    IEnumerable<FileData> files = this.ViewBag.Files;
+    List<Cartera> creditos = this.ViewBag.Creditos;
+}
+
+<div class="container-fluid flex-grow-1 container-p-y">
+
+    <ul class="search-nav nav nav-tabs tabs-alt container-m-nx container-p-x mb-4">
+        <li class="nav-item">
+            <a class="nav-link active" data-toggle="tab" href="#search-pages"><i class="fas fa-user"></i>&nbsp; Resumen</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-toggle="tab" href="#search-people"><i class="fas fa-coins"></i>&nbsp; Créditos (@creditos.Count())</a>
+        </li>
+    </ul>
+    <div class="tab-content">
+        <div class="tab-pane fade active show" id="search-pages">
+            <div class="card">
+                <div class="card-body" style="font-size:18px;">
+                    <div class="row">
+                        <div class="col-lg-4">
+                            <div><b style="font-size:18px;" class="text-info">Información general</b></div>
+                            <div class="mt-2">
+                                <span class="text-muted">Cliente #@Model.Id</span>
+                                <p><span>@(Model.Nombres + " " + Model.Apellidos)</span></p>
+                            </div>
+                            <div>
+                                <span class="text-muted">Cédula:</span>&nbsp;
+                                <p>@Model.Cedula</p>
+                            </div>
+                            <div>
+                                <span class="text-muted">Oficial de crédito:</span>&nbsp;
+                                <p>@Model.Promotor</p>
+                            </div>
+                            <div>
+                                <span class="text-muted">Sucursal:</span>&nbsp;
+                                <p>@Model.Sucursal</p>
+                            </div>
+                            <div>
+                                <span class="text-muted">Celular:</span>&nbsp;
+                                <p><a style="text-decoration:underline;" href="tel:@Model.Celular">@Model.Celular</a></p>
+                            </div>
+                            <div>
+                                <span class="text-muted">Domicilio:</span>&nbsp;
+                                <p>@Model.DireccionDomicilio</p>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div><b style="font-size:18px;" class="text-info">Información del negocio</b></div>
+                            <div class="mt-2">
+                                <span class="text-muted">Actividad económica:</span>&nbsp;
+                                <p>@Model.ActividadEconomica</p>
+                            </div>
+                            <div>
+                                <span class="text-muted">Tipo de negocio:</span>&nbsp;
+                                <p>@Model.TipoNegocio</p>
+                            </div>
+                            <div>
+                                <span class="text-muted">Dirección de negocio:</span>&nbsp;
+                                <p>@Model.DireccionNegocio</p>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4">
+                            @{
+                                if (files.Count() > 0)
+                                {
+                                    <div><b style="font-size:18px;" class="text-info">Fotos de cédula</b></div>
+                                    <div id="photoswipe-section" class="row mt-2" itemscope itemtype="http://schema.org/ImageGallery">
+                                        @{
+                                            //Fotos de la cedula.
+                                            foreach (var file in files.Where(a => a.SectionId == 1))
+                                            {
+                                                <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-6">
+                                                    <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", Id = file.FileDataId})" itemprop="contentUrl" data-size="1920x1280">
+                                                        <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", Id = file.FileDataId})" itemprop="thumbnail" alt="@file.Description">
+                                                    </a>
+                                                </figure>
+                                            }
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="text-center">
+                                        <h4>No se han cargado las fotos de cédula para este cliente!</h4>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                    <div class="text-center">
+                        <a onclick="history.back();" href="javascript:void(0);" class="btn btn-secondary btn-regresar"><i class="ion ion-md-arrow-round-back"></i> Regresar</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="tab-pane fade" id="search-people">
+            <div class="row">
+                <div class="col">
+
+                    <div style="background-color:white;">
+                        <div class="row no-gutters row-bordered ui-bordered text-center mb-4">
+                            <a href="javascript:void(0)" class="d-flex col flex-column text-body py-3">
+                                <div class="font-weight-bold">@creditos.Count()</div>
+                                <div class="text-muted small"># de créditos</div>
+                            </a>
+                            <a href="javascript:void(0)" class="d-flex col flex-column text-body py-3">
+                                <div class="font-weight-bold">@(creditos.Sum(a => a.Saldo).ToString("N"))</div>
+                                <div class="text-muted small">Saldo total</div>
+                            </a>
+                            <a href="javascript:void(0)" class="d-flex col flex-column text-body py-3">
+                                <div class="font-weight-bold">@(creditos.Sum(a => a.MontoEnMora)?.ToString("N"))</div>
+                                <div class="text-muted small">Mora total</div>
+                            </a>
+                        </div>
+                    </div>
+
+
+                    <div style="overflow-x:scroll;">
+                        <div class="card" style="min-width:1200px;">
+                            <div class="card-body">
+                                <div class="mt-2">
+                                    <div>
+                                        <table class="table">
+                                            <thead>
+                                                <tr>
+                                                    <th>Código</th>
+                                                    <th>Estado</th>
+                                                    <th>Fecha desembolso</th>
+                                                    <th>Fecha cancelación</th>
+                                                    <th>Monto capital</th>
+                                                    <th>Saldo</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @{
+                                                    foreach (var item in creditos)
+                                                    {
+                                                        <tr>
+                                                            <td><span>@item.CodigoCredito</span></td>
+                                                            <td>@item.Estado</td>
+                                                            <td>@item.FechaDesembolso.ToString("dd/MM/yyyy")</td>
+                                                            <td>@item.CanceladoEn?.ToString("dd/MM/yyyy")</td>
+                                                            <td>@item.MontoDesembolsado.ToString("N")</td>
+                                                            <td>@item.Saldo.ToString("N")</td>
+                                                        </tr>
+                                                    }
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        initPhotoSwipeFromDOM('#photoswipe-section');
+    });
+</script>

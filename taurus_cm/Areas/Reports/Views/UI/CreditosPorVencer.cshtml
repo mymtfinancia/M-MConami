@@ -1,0 +1,124 @@
+﻿@{
+    ViewData["Title"] = "Créditos por vencer";
+}
+
+<div class="container-fluid flex-grow-1 container-p-y">
+
+    <div class="form-section-container">
+
+        <div class="card">
+            <h4 class="card-header text-info">
+                Créditos próximos a vencer
+            </h4>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <label class="form-label">Fecha inicial</label>
+                        <input type="text" class="form-control" id="date-init" readonly autocomplete="off">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Fecha final</label>
+                        <input type="text" class="form-control" id="date-end" readonly autocomplete="off">
+                    </div>
+                    <div class="col-md-4 text-center">
+                        <br />
+                        <a href="javascript:void(0);" class="btn btn-success btn-refrescar">Refrescar</a>
+                        <a href="javascript:void(0);" data-url="@Url.Action("RepCreditosPorVencer", "Excel")" class="btn btn-info descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
+                    </div>
+                </div>
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="text-center h-100 p-3 loading" style="display:none;">
+                            <div class="spinner-border text-primary mt-2 mb-2" style="height: 2.5rem; width: 2.5rem" role="status">
+                                <span class="sr-only">Loading...</span>
+                            </div>
+                            <h5 class="text-primary mb-0">Cargando reporte...</h5>
+                        </div>
+                        <div class="table-content">
+                            <div class="text-center p-2">
+                                <h2>Seleccione un rango de fechas para ver un preliminar del reporte!</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Styles{
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+}
+
+@section Scripts{
+
+<script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+<script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
+<script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+
+<script>
+    $(document).ready(function(){
+
+        $('#date-init, #date-end').datepicker({
+            format: 'dd/mm/yyyy',
+            autoclose: true
+        });
+
+        $('.btn-refrescar').click(function(){
+            const fecInicio = $("#date-init").val().ToServerStringDate();
+            const fecFinal = $("#date-end").val().ToServerStringDate();
+
+            if(fecInicio != "" && fecFinal != ""){
+                cargarDatos(fecInicio, fecFinal);
+            }
+        });
+        $('#date-init, #date-end').change(function(){
+
+            const fecInicio = $("#date-init").val().ToServerStringDate();
+            const fecFinal = $("#date-end").val().ToServerStringDate();
+
+            if(fecInicio != "" && fecFinal != ""){
+                cargarDatos(fecInicio, fecFinal);
+            }
+        });
+
+        $('.descargar-excel').click(function(){
+
+            const baseUrl = $(this).attr("data-url");
+            const fecInicio = $("#date-init").val().ToServerStringDate();
+            const fecFinal = $("#date-end").val().ToServerStringDate();
+
+            window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}`);
+
+        });
+
+        const cargarDatos = (fecInicio, fecFinal) => {
+
+            $('.table-content').html("");
+                $('.loading').show();
+
+                const xhr = $.ajax({
+                    url: '@Url.Action("DetCreditosPorVencer")',
+                    type: "POST",
+                    data: {
+                        "fecInicio": fecInicio,
+                        "fecFinal": fecFinal
+                    }
+                });
+                xhr.done(function (response) {
+                    $('.table-content').html(response);
+                });
+                xhr.fail(function (data, textStatus) { });
+                xhr.always(function () { $('.loading').hide(); });
+
+        };
+
+    });
+</script>
+
+}

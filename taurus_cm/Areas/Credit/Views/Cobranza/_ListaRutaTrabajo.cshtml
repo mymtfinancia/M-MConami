@@ -1,0 +1,136 @@
+﻿@model List<ListadoRutaDeTrabajoV>
+
+@{
+    decimal sumCuotaDelDia = 0;
+    int idPuestoUsuario = this.ViewBag.IdPuesto;
+}
+
+<div class="card-body" style="min-width:1200px;">
+    <div class="row">
+        <div class="col-lg-12">
+            <table class="table table-corriente card-table display nowrap" style="width:100%">
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Estado</th>
+                        <th>Fecha vencim.</th>
+                        <th>Saldo</th>
+                        <th>Monto a pagar</th>
+                        <th>Municipio</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @{
+                        int commonData = 1;
+                        foreach (var item in Model)
+                        {
+                            decimal cuotaDelDia = item.TocaPagoHoy.Value ? item.MontoCuota : 0;
+                            sumCuotaDelDia = (sumCuotaDelDia + cuotaDelDia);
+
+                            <tr class="@(item.TotalRecibidoHoy > 0 ? "cel-selected" : "")">
+                                <td>
+                                    @{
+                                        if (item.TotalRecibidoHoy > 0)
+                                        {
+                                            <span>
+                                                <i data-common="@commonData" style="font-size:22px; cursor:pointer;" class="fa fa-plus text-success more-info"></i>
+                                                &nbsp;&nbsp;&nbsp;
+                                                <a class="ver-pago" data-monto="@item.TotalRecibidoHoy.ToString("N")" data-cliente="@(item.Nombres + " " + item.Apellidos)"
+                                                   style="text-decoration:underline;" href="javascript:void(0);">
+                                                    @(item.Nombres + " " + item.Apellidos)
+                                                </a>
+                                            </span>                                            
+                                        }
+                                        else
+                                        {
+                                            <span>
+                                                <i data-common="@commonData" style="font-size:22px; cursor:pointer;" class="fa fa-plus text-success more-info"></i>
+                                                &nbsp;&nbsp;&nbsp;@(item.Nombres + " " + item.Apellidos)
+                                            </span>
+                                        }
+                                    }
+                                </td>
+                                <td>
+                                    @{
+                                        if (item.IdEstado == 1)
+                                        {
+                                            <i class="fa fa-check text-success"></i>
+                                        }
+                                        if (item.IdEstado == 2)
+                                        {
+                                            <i class="fas fa-exclamation-triangle" style="color:#ab8e27;"></i>
+                                        }
+                                        if (item.IdEstado == 4)
+                                        {
+                                            <i class="far fa-calendar-times text-danger"></i>
+                                        }
+                                    }
+                                    @item.Estado
+                                </td>
+                                <td>@item.FechaCancelacion.ToString("dd/MM/yyyy")</td>
+                                <td>@item.Saldo.ToString("N")</td>
+                                <td><span>@((cuotaDelDia + item.MontoEnMora)?.ToString("N"))</span></td>
+                                <td>@item.Municipio</td>
+                            </tr>
+                            <tr class="@("c-" + commonData) more-info-row" style="display:none;">
+                                <td style="border-top:none;" colspan="6">
+                                    <div class="ml-3">
+                                        <span><b>Barrio/Comarca:</b> @item.BarrioComarca</span><br>
+                                        <span><b>Direc. Domicilio:</b> @item.DireccionDomicilio</span><br>
+                                        <span><b>Direc. Negocio:</b> &nbsp;&nbsp;@item.DireccionNegocio</span>
+                                        <div class="mt-2">
+                                            <a href="~/Credit/Cobranza/BuscarGestion?idCredito=@item.IdCredito" class="btn btn-primary">Realizar abono</a>
+                                        </div>                                        
+                                    </div>
+                                </td>
+                            </tr>
+
+                            commonData++;
+                        }
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td><b>@Model.Sum(a => a.Saldo).ToString("N")</b></td>
+                        <td><b>@((sumCuotaDelDia + Model.Sum(a => a.MontoEnMora))?.ToString("N"))</b></td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    $(document).ready(function () {
+
+        $('.more-info').click(function () {
+
+            const common = $(this).attr('data-common');
+            const classToFind = ('.more-info-row.c-' + common);
+            const element = $(this).parents('tbody').find(classToFind);
+
+            if ($(element).is(":visible")) {
+                $(element).hide();
+            }
+            else
+                $(element).show();
+
+        });
+        $('.totales-ruta').text("@Model.Count");
+        $('.ver-pago').click(function () {
+
+            const cliente = $(this).attr('data-cliente');
+            const montoPagado = $(this).attr('data-monto');
+
+            $('.info-cliente').text(cliente);
+            $('.info-monto').text(montoPagado);
+            $('#modals-top').modal('show');
+        });
+
+    });
+</script>

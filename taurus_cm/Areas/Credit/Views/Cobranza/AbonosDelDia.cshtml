@@ -1,0 +1,222 @@
+﻿@model List<PagosV>
+
+@{
+    ViewData["Title"] = "Abonos del dia";
+    int puesto = this.ViewBag.Puesto;
+    SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
+}
+
+<style>
+    div.dataTables_wrapper {
+        width: 100%;
+        margin: 0 auto;
+    }
+</style>
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="card">
+        <div class="card-body">
+            <div>
+                <table class="table display nowrap" style="width:100%">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Código</th>
+                            <th>Cliente</th>
+                            <th>Oficial de crédito</th>
+                            <th>Monto pagado</th>
+                            <th>Hora</th>
+                            <th>-</th>
+                            <th>-</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            int index = 1;
+                            foreach (var item in Model.OrderBy(a => a.CreadoEn))
+                            {
+                                <tr>
+                                    <td>@index</td>
+                                    <td>
+                                        @{
+                                            if (securityModel.PermisoPorRecurso.PuedeEliminar && !item.NotaCredito)
+                                            {
+                                                <a data-id="@item.Id" data-hora="@item.CreadoEn.ToString("hh:mm tt")" data-monto="@item.MontoRecibido.ToString("N")"
+                                                   data-promotor="@item.Promotor" data-name="@(item.CodigoCredito + " / " + item.Cliente)"
+                                                   class="more-info" href="javascript:void(0);">@item.CodigoCredito</a>
+                                            }
+                                            else
+                                            {
+                                                <span>@item.CodigoCredito</span>
+                                            }
+                                        }
+                                    </td>
+                                    <td>@(item.Cliente)</td>
+                                    <td>@item.Promotor</td>
+                                    <td>
+                                        @{
+                                            if (item.IdExcusa == 0)
+                                            {
+                                                <span>@item.MontoRecibido.ToString("N")</span>
+                                            }
+                                            else
+                                            {
+                                                <b class="text-danger">Excusa:</b> @item.Excusa
+                                            }
+                                        }
+                                    </td>
+                                    <td>@item.CreadoEn.ToString("hh:mm tt")</td>
+                                    <td>
+                                        @{
+                                            @if (item.DeudaActual > 0)
+                                            {
+                                                <a style="text-decoration:underline;" class="text-primary" href="~/Credit/Cobranza/AbonarPago?idCartera=@item.IdCartera&idGestion=@item.IdGestion">Nuevo abono</a>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-success">**Cancelado**</span>
+                                            }
+                                        }
+                                    </td>
+                                    <td><a style="text-decoration:underline;" href="~/Credit/Cobranza/ImprimirRecibo?idPago=@item.Id">Reimprimir</a></td>
+                                </tr>
+
+                                index = index + 1;
+                            }
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td><b>@Model.Sum(a => a.MontoRecibido).ToString("N")</b></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal credit-info modal-top fade">
+    <div class="modal-dialog">
+        <form class="modal-content" data-id="0">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <span class="text-info client-name"></span>
+                </h5>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group col">
+                        <label class="form-label">Oficial de crédito</label>
+                        <p style="font-size:15px;" class="promotor text-success"></p>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col-md-6 mb-0">
+                        <label class="form-label">Monto pagado</label>
+                        <p style="font-size:15px;" class="monto text-success"></p>
+                    </div>
+                    <div class="form-group col-md-6 mb-0">
+                        <label class="form-label">Hora</label>
+                        <p style="font-size:15px;" class="hora text-success"></p>
+                    </div>
+                    <div class="form-group col-md-12 mb-0">
+                        <label class="form-label">Ingrese una justificación</label>
+                        <textarea maxlength="200" class="form-control justificacion"></textarea>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-warning" data-dismiss="modal">Cerrar</button>
+                @{
+                    if (securityModel.PermisoPorRecurso.PuedeEliminar)
+                    {
+                        <button type="button" class="btn btn-danger eliminar-cuota"><i class="fa fa-delete"></i> Eliminar pago</button>
+                    }
+                }
+            </div>
+        </form>
+    </div>
+</div>
+
+
+@section Styles{
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+}
+
+@section Scripts{
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+
+    <script>
+
+        $(document).ready(function () {
+
+            $('.more-info').click(function () {
+
+                let idPago = $(this).attr("data-id");
+                let clientName = $(this).attr("data-name");
+                let promotor = $(this).attr("data-promotor");
+                let monto = $(this).attr("data-monto");
+                let hora = $(this).attr("data-hora");
+
+                $(".client-name").text(clientName);
+                $(".promotor").text(promotor);
+                $(".monto").text(monto);
+                $(".hora").text(hora);
+                $('.justificacion').val('');
+
+                $('.modal-content').attr('data-id', idPago);
+                $('.credit-info').modal("show");
+            });
+            $('.eliminar-cuota').click(function () {
+
+                const idPago = $('.modal-content').attr('data-id');
+                const justificacion = $('.justificacion').val();
+
+                if (justificacion == '') {
+                    toastr.warning("Debe ingresar una fustificación para eliminar el pago");
+                    return;
+                }
+
+                $('.eliminar-cuota').hide();
+                const xhr = $.ajax({
+                    url: "@Url.Action("EliminarPago")",
+                    type: "POST",
+                    data: {
+                        "idPago": idPago,
+                        "razonAnulacion": justificacion
+                    }
+                });
+
+                xhr.done(function (response) {
+                    if (response.success) {
+                        toastr.success("Pago eliminado correctamente");
+                        location.reload();
+                    }
+                    else {
+                        toastr.error("Se produjo un error al eliminar la cuota");
+                        $('.eliminar-cuota').show();
+                    }
+                });
+                xhr.fail(function (data, textStatus) { });
+                xhr.always(function () { });
+            });
+
+            $(".table").DataTable({
+                paging: false,
+                ordering: false,
+                info: false,
+                scrollX: true
+            });
+
+        });
+    </script>
+
+}

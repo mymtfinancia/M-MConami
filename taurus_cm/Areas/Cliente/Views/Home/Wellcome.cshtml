@@ -1,0 +1,183 @@
+﻿@model List<ObtenerEstadisticasResult>
+
+@{
+    ViewData["Title"] = "Inicio";
+}
+
+<style>
+    .table-reportes td {
+        padding-top: 7px !important;
+        padding-bottom: 7px !important;
+    }
+
+    .card-body{
+        padding: 0.90rem !important;
+    }
+
+
+</style>
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="container-m-nx container-m-ny theme-bg-white container-p-x py-1 mb-0">
+        <div class="row mt-2">
+            <div class="col-lg-5">
+                <center><h3 class="text-linkedin">Solicitudes de crédito</h3></center>
+                <div class="row">
+                    <div class="col-12">
+                        <div class="d-flex align-items-stretch">
+                            <div class="card d-flex w-100 mb-4">
+                                <div class="row no-gutters row-bordered h-100">
+                                    <div class="d-flex col-sm-6 col-md-4 col-lg-6 align-items-center">
+                                        <a href="~/Credit/Bandejas/Pendientes" class="card-body media align-items-center text-body">
+                                            <i style="font-size:20px;" class="far fa-edit text-danger"></i>
+                                            <span class="media-body d-block ml-3">
+                                                <span class="text-big"><span class="font-weight-bolder">@Model[0].SolPendientes</span> Pendientes</span><br>
+                                                <small class="text-muted">Pendientes de analizar</small>
+                                            </span>
+                                        </a>
+                                    </div>
+                                    <div class="d-flex col-sm-6 col-md-4 col-lg-6 align-items-center">
+                                        <a href="~/Credit/Bandejas/Aprobados" class="card-body media align-items-center text-body">
+                                            <i style="font-size:20px;"  class="fa fa-check text-info"></i>
+                                            <span class="media-body d-block ml-3">
+                                                <span class="text-big"><span class="font-weight-bolder">@Model[0].SolAprobadas</span> Aprobadas</span><br>
+                                                <small class="text-muted">En espera de desembolso</small>
+                                            </span>
+                                        </a>
+                                    </div>
+                                    <div class="d-flex col-sm-6 col-md-4 col-lg-6 align-items-center">
+                                        <a href="~/Reports/UI/Desembolsos" class="card-body media align-items-center text-body">
+                                            <i style="font-size:20px;" class="fas fa-check-double text-success"></i>
+                                            <span class="media-body d-block ml-3">
+                                                <span class="text-big"><span class="font-weight-bolder">@Model[0].CantidadDesembolsadaHoy</span> Desembolsos</span><br>
+                                                <small class="text-muted">DESEMBOLSOS DE HOY*</small>
+                                            </span>
+                                        </a>
+                                    </div>
+                                    <div class="d-flex col-sm-6 col-md-4 col-lg-6">
+                                        <a href="~/Reports/UI/Desembolsos" class="card-body media align-items-center text-body">
+                                            <i style="font-size:20px;" class="far fa-money-bill-alt text-success"></i>
+                                            <span class="media-body d-block ml-3">
+                                                <span class="text-big"><span class="font-weight-bolder">@Model[0].MontoDesembolsadoHoy?.ToString("N")</span> córdobas</span><br>
+                                                <small class="text-muted">DESEMBOLSOS DE HOY*</small>
+                                            </span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- / Stats + Links -->
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <center><h3 class="text-linkedin">Metas del día</h3></center>
+                <div class="row">
+                    <div class="col-12 table-responsive">
+                        <table class="table table-reportes" style="min-width:420px;">
+                            <thead>
+                                <tr>
+                                    <th>Oficial de crédito</th>
+                                    <th>Meta</th>
+                                    <th>Recuperado</th>
+                                    <th>%</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.OrderBy(a => a.Usuario))
+                                {
+                                    <tr>
+                                        <td>
+                                            <span class="text-facebook">@item.Usuario</span>
+                                        </td>
+                                        <td class="">
+                                            <span class="text-facebook">@item.CobrosRealizar &nbsp;<b>(@item.TotalRecuperar.ToString("N"))</b></span>
+                                        </td>
+                                        <td class="">
+                                            <span class="text-facebook">@item.CobrosHechos &nbsp;<b>(@item.TotalRecuperado?.ToString("N"))</b></span>
+                                        </td>
+                                        <td class="">
+                                            <span class="text-vimeo">@item.PorcentajeCobrado%</span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <th>
+                                        Totales
+                                    </th>
+                                    <th>@Model.Sum(a => a.CobrosRealizar) &nbsp;<b>(@Model.Sum(a => a.TotalRecuperar).ToString("N"))</b></th>
+                                    <th>@Model.Sum(a => a.CobrosHechos) &nbsp;<b>(@Model.Sum(a => a.TotalRecuperado).Value.ToString("N"))</b></th>
+                                    <th></th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>            
+        </div>
+        <div class="row mt-2">
+            <div class="col-lg-12">
+                <div class="row">
+
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card mb-4">
+                            <div class="card-body">
+                                <div class="text-center">
+                                    <span>Consulte su cartera de clientes</span>
+                                    <hr />
+                                    <a style="min-width:210px;" href="~/Reports/UI/RepClientes" class="btn btn-outline-primary"><i class="fas fa-users"></i> Reporte de clientes</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card mb-4">
+                            <div class="card-body">
+                                <div class="text-center">
+                                    <span>Estado de mora de su cartera</span>
+                                    <hr />
+                                    <a style="min-width:210px;" href="~/Reports/UI/Gerente" class="btn btn-outline-danger"><i class="fas fa-chart-line"></i> Indicadores de mora</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card mb-4">
+                            <div class="card-body">
+                                <div class="text-center">
+                                    <span>Pagos programados para hoy</span>
+                                    <hr />
+                                    <a style="min-width:210px;" href="~/Reports/Credito/CobrosDelDia" class="btn btn-outline-success"><i class="far fa-calendar-check"></i> Cobros del día</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-6 col-xl-3">
+                        <div class="card mb-4">
+                            <div class="card-body">
+                                <div class="text-center">
+                                    <span>Resumen del mes actual</span>
+                                    <hr />
+                                    <a style="min-width:210px;" href="~/Reports/UI/InformeDelMes" class="btn btn-outline-info"><i class="far fa-list-alt"></i> Resumen del mes</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts{
+    <script src="~/assets/vendor/libs/chartjs/chartjs.js"></script>
+    <script>
+        $(document).ready(function () { });
+    </script>
+}

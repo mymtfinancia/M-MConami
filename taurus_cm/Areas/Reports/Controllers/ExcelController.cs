@@ -1,0 +1,426 @@
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using OfficeOpenXml;
+using OfficeOpenXml.Style;
+using OfficeOpenXml.Table;
+using taurus_cm.Areas.Core.Controllers;
+using taurus_cm.Helpers;
+using taurus_cm.Utils;
+using taurus_data.Constants;
+using taurus_data.Models.Database;
+using taurus_data.Repositories.Reports;
+
+namespace taurus_cm.Areas.Reports.Controllers
+{
+    [SecurityFilter(actionName: "")]
+    [Area("Reports")]
+    public class ExcelController : BaseController
+    {
+        private readonly credit_managerContext _context;
+
+        public ExcelController(credit_managerContext context, IHttpContextAccessor accessor, IConfiguration configuration) : base(accessor, configuration)
+        {
+            _context = context;
+        }
+
+        public async Task<IActionResult> CreditoIndicadoresPorPromotorAsync()
+        {
+            List<IndicadoresPromotorResult> data = await _context.Procedures.IndicadoresPromotorAsync();
+
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Indicadores");
+
+            sheet.Cells["A2"].Value = "INDICADORES POR PROMOTOR";
+
+            //Cargando tabla.
+            var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            //Columnas.
+            int[] integerColumns = new[] { 3, 4, 7, 11, 14, 15, 16 };
+            int[] numberColumns = new[] { 5, 6, 8, 9, 10, 12, 13, 17 };
+
+            //Formato de columnas de tabla.
+            if (table is not null)
+            {
+                table.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet, table, integerColumns, ExcelHelper.NUMBER_PRECISION_0_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+            }
+
+            //Ajustando todas las columnas.
+            range.AutoFitColumns();
+
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Indicadores por Promotor {DateTime.Now:dd/MM/yyyy}.xlsx");
+        }
+
+        public async Task<IActionResult> CreditoReporteMora()
+        {
+            var data = await _context.Procedures.ReporteMoraAsync();
+
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Mora");
+
+            sheet.Cells["A2"].Value = "REPORTE DE MORA";
+
+            //Cargando tabla.
+            var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            //Columnas.
+            int[] numberColumns = new[] { 12, 13, 14, 15, 16, 17, 18, 19 };
+            int[] dateColumns = new[] { 9, 10 };
+
+            //Formato de columnas de tabla.
+            if (table is not null)
+            {
+                table.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+
+            //Ajustando todas las columnas.
+            range.AutoFitColumns();
+
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Report de Mora {DateTime.Now:dd/MM/yyyy}.xlsx");
+
+        }
+
+
+        public async Task<IActionResult> Desembolsos(DateTime start, DateTime end, int? promotorId, [FromServices] IReportsRepository _reports)
+        {
+            //Get data from view Desembolsos and return excel file
+            var data = await _reports.GetDesembolsosAsync(start, end, promotorId);
+
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Desembolsos");
+
+            sheet.Cells["A2"].Value = "DESEMBOLSOS";
+            sheet.Cells["A3"].Value = $"{start:dd/MM/yyyy} - {end:dd/MM/yyyy}";
+
+            //Cargando tabla.
+            var range = sheet.Cells["A5"].LoadFromCollection(data, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            //Columnas.
+            int[] numberColumns = new[] { 5, 6, 7, 9 };
+            int[] dateColumns = new[] { 11, 12 };
+
+            //Formato de columnas de tabla.
+            if (table is not null)
+            {
+                table.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+
+            //Ajustando todas las columnas.
+            range.AutoFitColumns();
+
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Desembolsos {start:dd/MM/yyyy} - {end:dd/MM/yyyy}.xlsx");
+        }
+
+        public async Task<IActionResult> RepCreditosPorVencer(DateTime fecInicio, DateTime fecFinal)
+        {
+            List<CreditosProximosVencer> data = await _context.CreditosProximosVencer
+                .Where(a => a.FechaCancelacion >= fecInicio && a.FechaCancelacion <= fecFinal)
+                .OrderBy(a => a.FechaCancelacion)
+                .ToListAsync();
+
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Creditos_Por_Vencer");
+
+            sheet.Cells["A2"].Value = "CREDITOS POR VENCER";
+            sheet.Cells["C1"].Value = "Rango seleccionado";
+            sheet.Cells["C2"].Value = $"{fecInicio:dd/MM/yyyy} - {fecFinal:dd/MM/yyyy}";
+
+            //Cargando tabla.
+            var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            //Formato de columnas de tabla.
+            if (table is not null)
+            {
+                //Columnas para sumatoria
+                int[] numberColumns = new[] { 8, 10, 11 };
+                table.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+            }
+
+            //Ajustando todas las columnas.
+            range.AutoFitColumns();
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Creditos_Por_Vencer {DateTime.Now}.xlsx");
+
+        }
+
+        public async Task<IActionResult> RepHistPagos(DateTime fecInicio, DateTime fecFinal)
+        {
+            List<HistorialPagos> data = await _context.HistorialPagos
+                .Where(a => a.Fecha.Date >= fecInicio.Date && a.Fecha.Date <= fecFinal.Date)
+                .OrderBy(a => a.Id)
+                .ToListAsync();
+
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Historial_Pagos");
+
+            sheet.Cells["A2"].Value = "HISTORIAL DE PAGOS";
+            sheet.Cells["C1"].Value = "Rango seleccionado";
+            sheet.Cells["C2"].Value = $"{fecInicio:dd/MM/yyyy} - {fecFinal:dd/MM/yyyy}";
+
+            //Cargando tabla.
+            var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            //Formato de columnas de tabla.
+            if (table is not null)
+            {
+                //Columnas para sumatoria
+                int[] numberColumns = new[] { 15, 16, 17, 18, 19, 20, 21, 23 };
+                int[] dateColumns = new[] { 10, 11, 24 };
+                int[] hourColumns = new[] { 12 };
+                table.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+                ExcelHelper.SetColumnsFormat(sheet, table, hourColumns, ExcelHelper.HOURS_FORMAT, RowFunctions.None);
+            }
+
+            //Ajustando todas las columnas.
+            range.AutoFitColumns();
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Historial_Pagos {DateTime.Now}.xlsx");
+
+        }
+
+        public async Task<IActionResult> RepClientes()
+        {
+            List<CreditosPorClienteV> data = await _context.CreditosPorClienteV
+                .OrderBy(a => a.Nombres)
+                .ThenBy(a => a.FechaDeDesembolso)
+                .ToListAsync();
+
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Clientes");
+
+            sheet.Cells["B2"].Value = $"REPORTE DE CARTERA - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
+
+            //Cargando tabla.
+            var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            //Formato de columnas de tabla.
+            if (table is not null)
+            {
+                //Columnas para sumatoria
+                int[] numberColumns = new[] { 8, 9, 10, 14, 15, 16, 17, 18};
+                int[] dateColumns = new[] {19, 20, 21};
+                table.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+
+            //Ajustando todas las columnas.
+            range.AutoFitColumns();
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Clientes {DateTime.Now}.xlsx");
+        }
+
+        public IActionResult RepRutaTrabajo()
+        {
+            List<RutaTrabajo> data = _context.RutaTrabajo
+                .OrderBy(a => a.Cliente)
+                .ToList();
+
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Clientes");
+
+            sheet.Cells["B1"].Value = (ViewData[this.SecurityKey] as SecurityFilterModel).PerfilEmpresa.NombreEmpresa;
+            sheet.Cells["C1"].Value = $"REPORTE DE RUTA - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
+            sheet.Cells["C2"].Value = $"TOTAL DE CLIENTES: {data.Count}";
+
+            //Cargando tabla.
+            var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            if (table is not null)
+            {
+                //Columnas para sumatoria
+                int[] numberColumns = new[] { 5, 6 };
+                int[] dateColumns = new[] { 3 };
+                table.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+
+            //Ajustando todas las columnas.
+            range.AutoFitColumns();
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Rutas {DateTime.Now}.xlsx");
+        }
+
+        public async Task<IActionResult> RecPorEstadoCredito(DateTime fecInicio, DateTime fecFinal, int idAnalista = 0, int idSucursal = 0)
+        {
+            List<RecuperacionPorEstadoResult> model = await _context.Procedures.RecuperacionPorEstadoAsync(fecInicio, fecFinal, idAnalista, idSucursal);
+
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Datos");
+
+            sheet.Cells["C1"].Value = (ViewData[this.SecurityKey] as SecurityFilterModel).PerfilEmpresa.NombreEmpresa;
+            sheet.Cells["C2"].Value = $"RECUPERACIONES POR ESTADO DE CREDITO - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
+
+            //Cargando tabla.
+            var range = sheet.Cells["A4"].LoadFromCollection(model, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            if (table is not null)
+            {
+                //Columnas para sumatoria
+                int[] numberColumns = new[] { 5, 6, 7, 8, 9 };
+                table.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+            }
+
+            //Ajustando todas las columnas.
+            range.AutoFitColumns();
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Recuperaciones {DateTime.Now}.xlsx");
+        }
+
+        public async Task<IActionResult> RepResumenMes(DateTime fecInicio, DateTime fecFinal, int idOficialCredito)
+        {
+            var sqlParameters = new[]
+            {
+                new Microsoft.Data.SqlClient.SqlParameter
+                {
+                    ParameterName = "Start",
+                    Value = fecInicio,
+                    SqlDbType = System.Data.SqlDbType.Date
+                },
+                new Microsoft.Data.SqlClient.SqlParameter
+                {
+                    ParameterName = "End",
+                    Value = fecFinal,
+                    SqlDbType = System.Data.SqlDbType.Date
+                }
+            };
+            var result = await _context.SqlQueryAsync<InformeDelMesResult>("EXEC Reporte.InformeDelMes @Start, @End", sqlParameters);
+
+            if (idOficialCredito > 0)
+                result = result.Where(a => a.IdPromotor == idOficialCredito).ToList();
+
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet1 = package.Workbook.Worksheets.Add("Total_Clientes");
+            using ExcelWorksheet sheet2 = package.Workbook.Worksheets.Add("Nuevos");
+            using ExcelWorksheet sheet3 = package.Workbook.Worksheets.Add("Cancelados");
+            using ExcelWorksheet sheet4 = package.Workbook.Worksheets.Add("Renovados");
+
+            sheet1.Cells["C1"].Value = (ViewData[this.SecurityKey] as SecurityFilterModel).PerfilEmpresa.NombreEmpresa;
+            sheet1.Cells["C2"].Value = $"REPORTE DE RESUMEN DE CARTERA - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
+
+            //Cargando tabla.
+            var range1 = sheet1.Cells["A4"].LoadFromCollection(result.Where(a => a.IdGrupo == 1).ToList(), true, TableStyles.Light20);
+            var table1 = sheet1.Tables.FirstOrDefault();
+
+            var range2 = sheet2.Cells["A1"].LoadFromCollection(result.Where(a => a.IdGrupo == 2).ToList(), true, TableStyles.Light20);
+            var table2 = sheet2.Tables.FirstOrDefault();
+
+            var range3 = sheet3.Cells["A1"].LoadFromCollection(result.Where(a => a.IdGrupo == 3).ToList(), true, TableStyles.Light20);
+            var table3 = sheet3.Tables.FirstOrDefault();
+
+            var range4 = sheet4.Cells["A1"].LoadFromCollection(result.Where(a => a.IdGrupo == 4).ToList(), true, TableStyles.Light20);
+            var table4 = sheet4.Tables.FirstOrDefault();
+
+            //Columnas para sumatoria
+            int[] numberColumns = new[] { 7, 8, 9, 16, 17, 23, 24 };
+            int[] dateColumns = new[] { 18, 19, 20, 21, 33 };
+
+            if (table1 is not null)
+            {
+                table1.ShowTotal = true;
+                ExcelHelper.SetColumnsFormat(sheet1, table1, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet1, table1, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+
+            if (table2 is not null)
+            {
+                table2.ShowTotal = true;
+                ExcelHelper.SetColumnsFormat(sheet2, table2, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet2, table2, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+
+            if (table3 is not null)
+            {
+                table3.ShowTotal = true;
+                ExcelHelper.SetColumnsFormat(sheet3, table3, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet3, table3, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+
+            if (table4 is not null)
+            {
+                table4.ShowTotal = true;
+                ExcelHelper.SetColumnsFormat(sheet4, table4, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet4, table4, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+
+            //Ajustando todas las columnas.
+            range1.AutoFitColumns();
+            range2.AutoFitColumns();
+            range3.AutoFitColumns();
+            range4.AutoFitColumns();
+
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Resumen_Cartera {DateTime.Now}.xlsx");
+        }
+        public async Task<IActionResult> RepPagosAnulados(DateTime fecInicio, DateTime fecFinal)
+        {
+            var data = await _context.HistAnulacionPagoV
+                             .Where(a => a.FechaAnulacion.Date >= fecInicio && a.FechaAnulacion.Date <= fecFinal.Date)
+                             .OrderBy(a => a.Id)
+                             .Select(a => new
+                             {
+                                 a.IdGestion,
+                                 a.CodigoCredito,
+                                 a.NombreCliente,
+                                 a.MontoRecibido,
+                                 a.SaldoActual,
+                                 a.MontoFavor,
+                                 a.MontoMora,
+                                 a.DistPrincipal,
+                                 a.DistInteres,
+                                 a.DistSeguro,
+                                 a.CreadoEn,
+                                 AnuladoPor = a.NombreUsuario,
+                                 a.SaldoAnterior,
+                                 a.FechaAnulacion,
+                                 a.RazonAnulacion
+                             })
+                             .ToListAsync();
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Pagos_Anulados");
+            sheet.Cells["A2"].Value = "PAGOS ANULADOS";
+            sheet.Cells["C1"].Value = "Rango seleccionado";
+            sheet.Cells["C2"].Value = $"{fecInicio:dd/MM/yyyy} - {fecFinal:dd/MM/yyyy}";
+
+            var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            if (table is not null)
+            {
+                //Columnas para sumatoria
+                int[] numberColumns = new[] { 4,5,6,7,8,9,10,13 };
+                int[] dateColumns = new[] { 11,14 };
+                table.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+
+            //Ajustando todas las columnas.
+            range.AutoFitColumns();
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Pagos_Anulados {DateTime.Now}.xlsx");
+        }
+    }
+}

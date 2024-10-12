@@ -1,0 +1,184 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>aspnet-taurus_cm-1B59145D-F126-4462-845D-9234F67834CD</UserSecretsId>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
+    <WarningLevel>5</WarningLevel>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|AnyCPU'">
+    <WarningLevel>5</WarningLevel>
+  </PropertyGroup>
+
+  <ItemGroup>
+	  
+    <Compile Remove="Areas\Arqueo\Data\**" />
+	  
+    <Compile Remove="Areas\Arqueo\Models\**" />
+	  
+    <Compile Remove="Areas\Cliente\Data\**" />
+	  
+    <Compile Remove="Areas\Cliente\Models\**" />
+	  
+    <Compile Remove="Areas\Core\Data\**" />
+	  
+    <Compile Remove="Areas\Core\Models\**" />
+	  
+    <Compile Remove="Areas\Credit\Data\**" />
+	  
+    <Compile Remove="Areas\Credit\Models\**" />
+	  
+    <Compile Remove="Areas\Reports\Data\**" />
+    <Compile Remove="Areas\Usuario\Data\**" />
+    <Compile Remove="Areas\Usuario\Models\**" />
+    <Compile Remove="wwwroot\Areas\Usuario\**" />
+    <Content Remove="Areas\Arqueo\Data\**" />
+    <Content Remove="Areas\Arqueo\Models\**" />
+    <Content Remove="Areas\Cliente\Data\**" />
+    <Content Remove="Areas\Cliente\Models\**" />
+    <Content Remove="Areas\Core\Data\**" />
+    <Content Remove="Areas\Core\Models\**" />
+    <Content Remove="Areas\Credit\Data\**" />
+    <Content Remove="Areas\Credit\Models\**" />
+    <Content Remove="Areas\Reports\Data\**" />
+    <Content Remove="Areas\Usuario\Data\**" />
+    <Content Remove="Areas\Usuario\Models\**" />
+    <Content Remove="wwwroot\Areas\Usuario\**" />
+    <EmbeddedResource Remove="Areas\Arqueo\Data\**" />
+    <EmbeddedResource Remove="Areas\Arqueo\Models\**" />
+    <EmbeddedResource Remove="Areas\Cliente\Data\**" />
+	  
+    <EmbeddedResource Remove="Areas\Cliente\Models\**" />
+	  
+    <EmbeddedResource Remove="Areas\Core\Data\**" />
+	  
+    <EmbeddedResource Remove="Areas\Core\Models\**" />
+	  
+    <EmbeddedResource Remove="Areas\Credit\Data\**" />
+	  
+    <EmbeddedResource Remove="Areas\Credit\Models\**" />
+	  
+    <EmbeddedResource Remove="Areas\Reports\Data\**" />
+    <EmbeddedResource Remove="Areas\Usuario\Data\**" />
+    <EmbeddedResource Remove="Areas\Usuario\Models\**" />
+    <EmbeddedResource Remove="wwwroot\Areas\Usuario\**" />
+    <None Remove="Areas\Arqueo\Data\**" />
+    <None Remove="Areas\Arqueo\Models\**" />
+    <None Remove="Areas\Cliente\Data\**" />
+	  
+    <None Remove="Areas\Cliente\Models\**" />
+	  
+    <None Remove="Areas\Core\Data\**" />
+	  
+    <None Remove="Areas\Core\Models\**" />
+	  
+    <None Remove="Areas\Credit\Data\**" />
+	  
+    <None Remove="Areas\Credit\Models\**" />
+	  
+    <None Remove="Areas\Reports\Data\**" />
+    <None Remove="Areas\Usuario\Data\**" />
+    <None Remove="Areas\Usuario\Models\**" />
+    <None Remove="wwwroot\Areas\Usuario\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Dapper" Version="2.1.35" />
+    <PackageReference Include="EPPlus" Version="7.1.2" />
+    <PackageReference Include="FreeSpire.Doc" Version="12.2.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="6.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="6.0.14" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="6.0.14" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="6.0.16" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Razor.RuntimeCompilation" Version="6.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="6.0.14" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="6.0.14">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.Primitives" Version="7.0.0" />
+    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="6.0.16" />
+    <PackageReference Include="Serilog" Version="3.0.0-dev-01862" />
+    <PackageReference Include="Serilog.AspNetCore" Version="6.1.1-dev-00295" />
+    <PackageReference Include="Serilog.Extensions.Hosting" Version="5.0.1" />
+    <PackageReference Include="Serilog.Extensions.Logging" Version="3.1.1-dev-10301" />
+    <PackageReference Include="Serilog.Settings.Configuration" Version="3.5.0-dev-00370" />
+    <PackageReference Include="Serilog.Sinks.Console" Version="4.1.1-dev-00907" />
+    <PackageReference Include="Serilog.Sinks.Debug" Version="2.0.0" />
+    <PackageReference Include="Serilog.Sinks.File" Version="5.0.1-dev-00947" />
+    <PackageReference Include="Serilog.Sinks.MSSqlServer" Version="6.3.0" />
+    <PackageReference Include="Serilog.Sinks.PeriodicBatching" Version="3.1.1-dev-00801" />
+    <PackageReference Include="SixLabors.ImageSharp" Version="3.0.1" />
+    <PackageReference Include="SixLabors.ImageSharp.Web" Version="3.0.1" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
+    <PackageReference Include="System.ServiceModel.Duplex" Version="4.10.*" />
+    <PackageReference Include="System.ServiceModel.Federation" Version="4.10.*" />
+    <PackageReference Include="System.ServiceModel.Http" Version="4.10.*" />
+    <PackageReference Include="System.ServiceModel.NetTcp" Version="4.10.*" />
+    <PackageReference Include="System.ServiceModel.Security" Version="4.10.*" />
+    <PackageReference Include="TelerikReporting16" Version="1.0.2" />
+    <PackageReference Include="Wangkanai.Detection" Version="7.1.1" />
+    <PackageReference Include="WebEssentials.AspNetCore.PWA" Version="1.0.85" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Areas\Cdr\Data\" />
+    <Folder Include="Areas\Cdr\Models\" />
+    <Folder Include="Areas\Notificaciones\Data\" />
+    <Folder Include="Areas\Notificaciones\Models\" />
+    <Folder Include="Areas\Notificaciones\Views\" />
+    <Folder Include="Script\" />
+    <Folder Include="wwwroot\Areas\Credito\Bandeja\" />
+	  
+    <None Include="..\.editorconfig" Link=".editorconfig" />
+	  
+    <None Include="Areas\Arqueo\Views\Home\_ListadoArqueo.cshtml" />
+	  
+    <None Include="Areas\Catalogo\Views\Departamentos\_ListaDepartamentos.cshtml" />
+	  
+    <None Include="Areas\Catalogo\Views\Municipios\_ListaMunicipios.cshtml" />
+	  
+    <None Include="Areas\Reports\Views\Recuperaciones\_ReporteProyeccionRecuperacionCartera.cshtml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\taurus_data\taurus_data.csproj" />
+    <ProjectReference Include="..\taurus_reports\taurus_reports.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Update="Areas\Catalogo\Views\Lista\TasaDeCambio.cshtml">
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
+    <UpToDateCheckInput Remove="Areas\Arqueo\Views\Home\_ListadoArqueo.cshtml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <_ContentIncludedByDefault Remove="Areas\Arqueo\Views\Home\_ListadoArqueo.cshtml" />
+    <_ContentIncludedByDefault Remove="Areas\Catalogo\Views\Departamentos\_ListaDepartamentos.cshtml" />
+    <_ContentIncludedByDefault Remove="Areas\Catalogo\Views\Municipios\_ListaMunicipios.cshtml" />
+    <_ContentIncludedByDefault Remove="Areas\Reports\Views\Recuperaciones\_ReporteProyeccionRecuperacionCartera.cshtml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <UpToDateCheckInput Remove="Areas\Catalogo\Views\Municipios\_ListaMunicipios.cshtml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <UpToDateCheckInput Remove="Areas\Catalogo\Views\Departamentos\_ListaDepartamentos.cshtml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <UpToDateCheckInput Remove="Areas\Reports\Views\Recuperaciones\_ReporteProyeccionRecuperacionCartera.cshtml" />
+  </ItemGroup>
+
+</Project>

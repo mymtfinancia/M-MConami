@@ -1,0 +1,172 @@
+﻿@model List<CobrosDelDiaV>
+
+@{
+    ViewData["Title"] = "Ventanilla de pagos";
+    int meta = @Model.Count();
+    int completadas = @Model.Where(a => a.IdEstadoCobro == 2).Count();
+}
+
+<style>
+    .row-selected {
+        background-color: #f5f5f5;
+    }
+
+    .text-estado-1 {
+        color: #02BC77 !important;
+    }
+
+    .text-estado-2 {
+        color: #d7a23f !important;
+    }
+
+    .text-estado-4, .text-estado-5 {
+        color: #d9534f !important;
+    }
+</style>
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="input-group">
+                <input id="filterClient" type="text" class="form-control" placeholder="Ingrese el nombre de un cliente">
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-lg-6 text-center">
+                    <h4 class="">Cantidad de créditos: <b>@meta</b></h4>
+                </div>
+                <div class="col-lg-6 text-center text-big">
+                    <span class="text-estado-1">Al día</span> | <span class="text-estado-2">En mora</span> | <span class="text-estado-4">Vencido</span>
+                </div>
+            </div>
+            <div style="overflow-x:scroll; min-height:400px;">
+                <div style="min-width:660px;">
+                    <table class="tabla-cartera table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>-</th>
+                                <th>Cliente</th>
+                                <th>Saldo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                foreach (var item in Model)
+                                {
+                                    <tr class="@(item.IdEstadoCobro == 2 ? "row-selected" : "") item-abono">
+                                        <td>
+                                            <i data-id="@item.Id" class="fa fa-plus view-more text-estado-@item.IdEstadoCartera" style="font-size:24px; cursor:pointer;"></i>
+                                        </td>
+                                        <td>
+                                            <a href="@Url.Action("AbonarPago", "Cobranza", new { idCartera = item.IdCartera, idGestion = item.Id})"><span class="nombre-cliente">@item.Cliente</span></a>
+                                            @if (item.IdEstadoCobro == 2)
+                                            {
+                                                <i class="fa fa-check text-success"></i>
+                                            }
+                                        </td>
+                                        <td><span>@item.Saldo.ToString("N")</span></td>
+                                    </tr>
+                                    <tr class="more-info-section more-info-@item.Id" style="display:none;">
+                                        <td colspan="5">
+                                            <div style="background-color: #f3f3f3; border-radius:4px; ">
+                                                <div style="font-size:16px; margin-left: 6px;background-color: white;padding: 4px;">
+                                                    @if (item.IdEstadoCobro == 2)
+                                                    {
+                                                        <h4>
+                                                            <i class="fa fa-check text-success"></i> Tiene un pago recibido hoy
+                                                        </h4>
+                                                        <hr />
+                                                    }
+                                                    <div>
+                                                        <span class="text-estado-@item.IdEstadoCartera">Crédito @item.EstadoCartera</span>
+                                                    </div>
+                                                    <div><span class="text-muted">Código:</span> @item.CodigoCredito</div>
+                                                    <div><span class="text-muted">Municipio:</span> @item.Municipio</div>
+                                                    <div><span class="text-muted">Domicilio:</span> @item.DireccionDomicilio</div>
+                                                    <div><span class="text-muted">Direc. negocio:</span> @item.DireccionNegocio</div>
+                                                    <hr>
+                                                    <div><span class="text-muted">Cédula:</span> @item.Cedula</div>
+                                                    <div><span class="text-muted">Teléfono:</span> <a href="tel:@item.Celular">@item.Celular</a></div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade client-info" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-body" style="overflow:scroll; padding:0;">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Regresar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/toastr/toastr.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-daterangepicker/bootstrap-daterangepicker.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+}
+
+@section Scripts {
+    <script src="~/assets/vendor/libs/moment/moment.js"></script>
+    <script src="~/assets/vendor/libs/bootstrap-daterangepicker/bootstrap-daterangepicker.js"></script>
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            $('.view-more').click(function () {
+
+                let id = $(this).attr('data-id');
+
+                //$('.more-info-section').hide();
+                let section = $(this).parents('tbody').find('.more-info-' + id);
+
+                if ($(section).is(':hidden')) {
+                    $(section).show();
+                }
+                else {
+                    $(section).hide();
+                }
+
+            });
+
+        });
+
+        $('#filterClient').on('keydown', function () {
+
+            const toSearch = $(this).val().trim();
+
+            if (toSearch == '') {
+                $('.item-abono').removeClass("d-none");
+                return;
+            }
+
+            $('.item-abono').each(function (item) {
+
+                const name = $(this).find('.nombre-cliente').text().toLowerCase();
+                if (!name.trim().includes(toSearch.toLowerCase()))
+                    $(this).addClass("d-none");
+                else
+                    $(this).removeClass("d-none");
+            })
+        })
+    </script>
+
+}

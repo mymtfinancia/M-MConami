@@ -1,0 +1,175 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
+using taurus_cm.Areas.Core.Controllers;
+using taurus_data.Models.Database;
+using taurus_cm.Utils;
+
+namespace taurus_cm.Areas.Credit.Controllers
+{
+    [SecurityFilter(actionName: "")]
+    [Area("Credit")]
+    public class NotaDeCreditoController : BaseController
+    {
+        private readonly credit_managerContext _context;
+        private readonly ILogger _logger;
+
+        public NotaDeCreditoController(IHttpContextAccessor accessor, IConfiguration configuration, credit_managerContext context, ILogger<NotaDeCreditoController> logger)
+            : base(accessor, configuration)
+        {
+            _context = context;
+            _logger = logger;
+        }
+
+        public IActionResult Index()
+        {
+            List<NotaCredito> notaCreditoList = _context.NotaCredito.ToList();
+            return View(notaCreditoList);
+        }
+
+        public async Task<IActionResult> BuscarCartera(string termino)
+        {
+            List<Cartera> carteras = await _context.Cartera
+                .Where(a => a.Cedula.Contains(termino)
+                    || a.Nombres.Contains(termino)
+                    || a.Apellidos.Contains(termino)
+                    || a.CodigoCredito.Contains(termino))
+                .OrderBy(a => a.Nombres)
+                .ToListAsync();
+
+            carteras = carteras.Where(a => a.Saldo > 0).ToList();
+            return PartialView("_DetalleCreditos", carteras);
+        }
+
+        public async Task<IActionResult> ConfirmarNotaCredito(int idCredito)
+        {
+            Cartera cartera = _context.Cartera.Where(a => a.IdCredito == idCredito).FirstOrDefault();
+
+            if (cartera == null)
+                return Json(new { success = false, message = "No existe el credito enviado como parametro" });
+
+            try
+            {
+                int idGestion = 0;
+
+                //Aplicar el abono
+                var sqlParameters = new[]
+                {
+                    new SqlParameter
+                    {
+                        ParameterName = "IdCredito",
+                        Value = idCredito,
+                        SqlDbType = System.Data.SqlDbType.Int
+                    },
+                    new SqlParameter
+                    {
+                        ParameterName = "MontoRecibido",
+                        Value = cartera.Saldo,
+                        SqlDbType = System.Data.SqlDbType.Decimal
+                    },
+                    new SqlParameter
+                    {
+                        ParameterName = "UserId",
+                        Value = this._userLoggedId,
+                        SqlDbType = System.Data.SqlDbType.UniqueIdentifier
+                    },
+                    new SqlParameter
+                    {
+                        ParameterName = "IdGestion",
+                        Value = idGestion,
+                        SqlDbType = System.Data.SqlDbType.Int
+                    },
+                    new SqlParameter
+                    {
+                        ParameterName = "NotaCredito",
+                        Value = true,
+                        SqlDbType = System.Data.SqlDbType.Bit
+                    }
+                };
+
+                var result = await _context.SqlQueryAsync<ObtenerDatosParaAbonoPagoResult>("EXEC Credito.RealizarAbono @IdCredito, @MontoRecibido, @UserId, @IdGestion, @NotaCredito", sqlParameters);
+                var resultUpdate = await _context.SqlQueryAsync<ActualizarNotaCreditoResult>("EXEC Credito.ActualizarNotaCredito @IdCredito", new[]
+                {
+                    new SqlParameter
+                    {
+                        ParameterName = "IdCredito",
+                        Value = idCredito,
+                        SqlDbType = System.Data.SqlDbType.Int
+                    }
+                });
+
+                await _context.DisposeAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al crear la nota de credito");
+                return Json(new { success = false, message = ex.Message });
+            }
+
+            return Json(new { success = true, message = "OK" });
+        }
+
+        public async Task<IActionResult> CrearNota(int idCredito, string tipoNota)
+        {
+            if (string.IsNullOrEmpty(tipoNota))
+                return Json(new { success = false, message = "El tipo de nota de credito esta vacio" });
+            
+            try
+            {
+                Cartera cartera = _context.Cartera.Where(a => a.IdCredito == idCredito).FirstOrDefault();
+
+                if (cartera == null)
+                    return Json(new { success = false, message = "No existe el credito enviado como parametro" });
+
+                NotaCredito notaCredito = new NotaCredito()
+                {
+                    Concepto = this.ConceptoNotaCredito(tipoNota.ToUpper()),
+                    CreadoEn = DateTime.Now,
+                    Fecha = DateTime.Now,
+                    IdCreadoPor = this._userLoggedId,
+                    IdReferencia = idCredito,
+                    MontoTotal = cartera.Saldo,
+                    ReferenciaNombre = cartera.Nombres + " " + cartera.Apellidos,
+                    TipoNota = tipoNota.ToUpper(),
+                    IdEstado = 1
+                };
+
+                _context.NotaCredito.Add(notaCredito);
+                await _context.SaveChangesAsync();
+                await _context.DisposeAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al crear la nota de credito");
+                return Json(new { success = false, message = ex.Message });
+            }
+
+            return Json(new { success = true, message = "OK" });
+        }
+
+        private string ConceptoNotaCredito(string tipoNota)
+        {
+            string concepto = string.Empty;
+            switch (tipoNota)
+            {
+                case "REPRESTAMO":
+                    concepto = "Cancelación de Saldo de Crédito por Represtamo";
+                    break;
+                case "REESTRUCTURACIONES":
+                    concepto = "Cancelación de Saldo de Crédito por Reestructuración";
+                    break;
+                case "DISPENSA":
+                    concepto = "Cancelación de Saldo de Crédito por dispensa de intereses";
+                    break;
+                case "OTROS":
+                    concepto = "Cancelación de Saldo de Crédito - Otros";
+                    break;
+                default: 
+                    concepto = "N/A";
+                    break;
+            }
+
+            return concepto;
+        }
+    }
+}

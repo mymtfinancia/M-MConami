@@ -1,0 +1,256 @@
+﻿@model DatosInstitucion 
+
+@{
+    ViewData["Title"] = "Perfil de empresa";
+}
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="card">
+        <h4 class="card-header text-info">
+            Perfil de la empresa
+        </h4>
+        <div class="card-body">
+            <form>
+                <div class="form-row">
+                    <div class="form-group col-md-4">
+                        <label class="form-label">Nombre de la empresa</label>
+                        <input maxlength="25" type="text" class="form-control nombre-empresa" value="@Model.Nombre" />
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label class="form-label">Slogan</label>
+                        <input maxlength="40" type="text" class="form-control slogan-empresa" value="@Model.Eslogan" />
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label class="form-label">Celular</label>
+                        <input maxlength="8" inputmode="numeric" type="text" class="form-control celular-empresa" value="@Model.Celular" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="col-md-12">
+                        <h4 class="text-info">
+                            Central de riesgo
+                        </h4>
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label class="form-label">¿Consultas a central de riesgo?</label><br />
+                        <label class="form-check form-check-inline">
+                            <input class="form-check-input" id="sr-si" type="checkbox" @(ViewBag.SinRiesgo ? "checked" : "")>
+                            <span class="form-check-label">
+                                SI
+                            </span>
+                        </label>
+                        <label class="form-check form-check-inline">
+                            <input class="form-check-input" id="sr-no" type="checkbox" @(ViewBag.SinRiesgo ? "" : "checked")>
+                            <span class="form-check-label">
+                                NO
+                            </span>
+                        </label>
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label class="form-label">Tipo de entidad</label>
+                        <input class="form-control" id="tipo-entidad" type="text" value="@Model.TipoEntidad" />
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label class="form-label">Número de correlativo</label>
+                        <input class="form-control" id="numero-correlativo" type="text" value="@Model.NumeroCorrelativo" />
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label class="form-label">Número de entidad</label>
+                        <input class="form-control" id="numero-entidad" type="text" value="@Model.NumeroEntidad" />
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="col-md-12">
+                        <h4 class="text-info">
+                            Mensajeria SMS
+                        </h4>
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label class="form-label">Mensajes SMS habilitados ?</label>
+                        <select class="form-control" id="smshabilitados">
+                            <option value="0">--</option>
+                            <option value="true" @(Model.SmsHabilitado == true ? "selected" : "")>Si</option>
+                            <option value="false" @(Model.SmsHabilitado == false ? "selected" : "")>No</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label class="form-label">Notificar creación de sol. de créd. ?</label>
+                        <select class="form-control " id="solvdecredito">
+                            <option value="0">--</option>
+                            <option value="true" @(Model.SmsNuevaSolicitud == true ? "selected" : "")>Si</option>
+                            <option value="false" @(Model.SmsNuevaSolicitud == false ? "selected" : "")>No</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label class="form-label">Notificar al recepcionar nuevo abono ?</label>
+                        <select class="form-control" id="confirmarnuevoabono">
+                            <option value="0">--</option>
+                            <option value="true" @(Model.SmsConfirmacionPago == true ? "selected" : "")>Si</option>
+                            <option value="false" @(Model.SmsConfirmacionPago == false ? "selected" : "")>No</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label class="form-label">Celular para notificar creación</label>
+                        <input class="form-control Celparanotificar" type="text" inputmode="numeric" maxlength="8" value="@Model.CelSmsNuevaSol" />
+                    </div>
+
+                </div>
+                <div class="form-row">
+                    <div class="col-md-12">
+                        <h4 class="text-info">
+                            Otros
+                        </h4>
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label class="form-label">Tipo de cuota</label>
+                        <select class="form-control" id="tipocuota">
+                            <option value="0">--</option>
+                            <option value="ABIERTA" @(Model.TipoCalculoCuoa == "ABIERTA" ? "selected" : "")>ABIERTA</option>
+                            <option value="CERRADA" @(Model.TipoCalculoCuoa == "CERRADA" ? "selected" : "")>CERRADA</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label class="form-label">Frecuencia de rastreo (En minutos)</label>
+                        <input class="form-control" id="frecuenciarastreo" inputmode="numeric" type="text" maxlength="2" value="@Model.FrecuenciaDeRastreo" />
+                    </div>
+
+                    <div class="form-group col-md-3">
+                        <label class="form-label">Habilitar geolocalizacion ?</label>
+                        <select class="form-control" id="geolocal">
+                            <option value="0">--</option>
+                            <option value="true" @(Model.Geolocalizacion == true ? "selected" : "")>Si</option>
+                            <option value="false" @(Model.Geolocalizacion == false ? "selected" : "")>No</option>
+                        </select>
+                    </div>
+
+                </div>
+                <hr />
+
+                <div class="form-row">
+                    <div class="form-group col-md-3">
+                        <a class="btn btn-success btn-guardar" href="javascript:void(0);"><i class="fa fa-save"></i> Guardar cambios</a>
+                    </div>
+                </div>
+            </form>
+            <div class="form-row mt-3">
+                <div class="form-group col-md-6">
+                    <form action="@Url.Action("UploadLogo", "PerfilEmpresa", new { Area = "Core"})" class="dropzone" id="dropzoneArea">
+                        <div class="dz-message needsclick">
+                            <i style="text-decoration:underline;">Cargar nuevo logotipo</i>
+                        </div>
+                        <div class="fallback">
+                            <input name="file" type="file" multiple>
+                        </div>
+                    </form>
+                </div>
+                <div class="form-group col-md-6 text-center pt-4">
+                    <label class="form-label">Logotipo actual</label>
+                    <div class="mt-2">
+                        <img src="@Url.Action("GetLogo")" width="210" height="174" />
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/dropzone/dropzone.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
+}
+
+@section Scripts {
+    <script src="~/assets/vendor/libs/dropzone/dropzone.js"></script>
+    <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            $("#sr-si").on("change", function () { $("#sr-no").prop("checked", false); });
+            $("#sr-no").on("change", function () { $("#sr-si").prop("checked", false); });
+        });
+        let previewTemplate =
+            '<div class="dz-preview dz-file-preview">' +
+            '  <div class="dz-details">' +
+            '    <div class="dz-thumbnail">' +
+            '      <img data-dz-thumbnail>' +
+            '      <span class="dz-nopreview">No preview</span>' +
+            '      <div class="dz-success-mark"></div>' +
+            '      <div class="dz-error-mark"></div>' +
+            '      <div class="dz-error-message"><span data-dz-errormessage></span></div>' +
+            '      <div class="progress"><div class="progress-bar progress-bar-primary" role="progressbar" aria-valuemin="0" aria-valuemax="100" data-dz-uploadprogress></div></div>' +
+            '    </div>' +
+            '    <div class="dz-filename" data-dz-name></div>' +
+            '    <div class="dz-size" data-dz-size></div>' +
+            '  </div>' +
+            '</div>';
+
+        const dropzone = new Dropzone(document.querySelector('#dropzoneArea'), {
+            maxFilesize: 10,
+            thumbnailWidth: 80,
+            thumbnailHeight: 80,
+            parallelUploads: 1,
+            resizeWidth: 3000,
+            resizeHeight: 3000,
+            previewTemplate: previewTemplate,
+            autoQueue: true
+        });
+
+        dropzone.on("success", function (progress) {
+            location.reload();
+        });
+
+        $('.btn-guardar').click(function () {
+            const nombreEmpresa = $('.nombre-empresa').val();
+            const slogan = $('.slogan-empresa').val();
+            const celular = $('.celular-empresa').val();
+            const sinRiesgo = $("#sr-si").prop("checked") ? true : false;
+            const tipoEntidad = $("#tipo-entidad").val();
+            const numCorrelativo = $("#numero-correlativo").val();
+            const numEntidad = $("#numero-entidad").val();
+            const smsHabilitado = $("#smshabilitados").val();
+            const smsnuevasol = $("#solvdecredito").val();
+            const smsconfirpago = $("#confirmarnuevoabono").val();
+            const celnuevasol = $('.Celparanotificar').val();
+            const tipocalcuota = $("#tipocuota").val();
+            const frecrastreo = $("#frecuenciarastreo").val();
+            const geolocal = $("#geolocal").val()
+            if (nombreEmpresa == '' || slogan == '') {
+                toastr.warning("Todos los campos son requeridos");
+                return;
+            }
+
+            $(this).addClass('disabled');       
+            const xhr = $.ajax({
+                url: '@Url.Action("SaveChanges")',
+                type: "POST",
+                data: {
+                    "nombreEmpresa": nombreEmpresa,
+                    "slogan": slogan,
+                    "celular": celular,
+                    "sinRiesgo": sinRiesgo,
+                    "tipoEntidad": tipoEntidad,
+                    "numCorrelativo": numCorrelativo,
+                    "numEntidad": numEntidad,
+                    "smsHabilitado": smsHabilitado,
+                    "smsnuevasol": smsnuevasol,
+                    "smsconfirpago": smsconfirpago,
+                    "celnuevasol": celnuevasol,
+                    "tipocalcuota": tipocalcuota,
+                    "frecrastreo": frecrastreo,
+                    "geolocal": geolocal
+                }
+            });
+            xhr.done(function (response) {
+                if (response.success) {
+                    toastr.success("Perfil actualizado correctamente");
+                }
+                else
+                    toastr.error("Se produjo un error al obtener la informacion");
+            });
+            xhr.fail(function (data, textStatus) { });
+            xhr.always(function () { $('.btn-guardar').removeClass('disabled'); });
+        });
+
+    </script>
+}

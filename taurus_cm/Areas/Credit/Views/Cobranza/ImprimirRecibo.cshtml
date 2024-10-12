@@ -1,0 +1,161 @@
+﻿@model ReciboPagoV
+
+@{
+    SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
+    string cecular = string.IsNullOrEmpty(Model.CelularGestor) ? securityModel.PerfilEmpresa.Celular : Model.CelularGestor;
+    Layout = "_CleanLayout";
+}
+
+<style>
+
+    .ticket {
+        width: 280px;
+        margin: 0 auto;
+    }
+
+    .header {
+        text-align: center;
+        margin-bottom: 10px;
+        font-size: 22px;
+    }
+
+    .content {
+        margin-bottom: 10px;
+        font-size: 18px;
+    }
+
+    .footer {
+        text-align: center;
+        margin-top: 60px;
+        font-size: 18px;
+    }
+
+    .layout-content {
+        color: black !important;
+        line-height: normal !important;
+    }
+
+    .table th, .table td {
+        padding: 0 !important;
+        width: 50%;
+    }
+</style>
+<div class="ticket">
+    <div class="header">
+        <div>
+            <span class="text-info">@securityModel.PerfilEmpresa.NombreEmpresa</span><br />
+            <span class="text-success"><i class="fab fa-whatsapp"></i>&nbsp;@cecular</span>
+        </div>
+    </div>
+    <div class="content">
+        <table class="">
+            <tbody>
+                <tr>
+                    <td>Fecha:</td>
+                    <td style="padding-left:10px;">@Model.Fecha.ToString("dd/MM/yyyy")</td>
+                </tr>
+                <tr>
+                    <td>Hora:</td>
+                    <td style="padding-left:10px;">@Model.Fecha.ToString("hh:mm tt")</td>
+                </tr>
+                <tr>
+                    <td>#Crédito:</td>
+                    <td style="padding-left:10px;">@Model.CodigoCredito</td>
+                </tr>
+                <tr>
+                    <td>#Transacción:</td>
+                    <td style="padding-left:10px;">@Model.NumTransaccion</td>
+                </tr>
+                <tr>
+                    <td colspan="2">Gestor: @Model.Gestor</td>
+                </tr>
+            </tbody>
+        </table>
+        <table class="mt-3">
+            <tbody>
+                <tr>
+                    <td><b>@Model.Cliente</b></td>
+                </tr>
+            </tbody>
+        </table>
+        <table class="">
+            <tbody>
+                <tr>
+                    <td>Fecha desembolso:</td>
+                    <td>@Model.FechaDesembolso.ToString("dd/MM/yyyy")</td>
+                </tr>
+                <tr>
+                    <td>Fecha vencimiento:</td>
+                    <td>@Model.FechaVencimiento.ToString("dd/MM/yyyy")</td>
+                </tr>
+                <tr>
+                    <td>Monto desembolsado:</td>
+                    <td>@Model.MontoDesembolsado.ToString("N")</td>
+                </tr>
+                <tr>
+                    <td>Saldo anterior</td>
+                    <td>@Model.SaldoAnterior?.ToString("N")</td>
+                </tr>
+                <tr>
+                    <td>Monto pagado</td>
+                    <td>@Model.MontoRecibido.ToString("N")</td>
+                </tr>
+                <tr>
+                    <td>Nuevo saldo:</td>
+                    <td>@Model.NuevoSaldo.ToString("N")</td>
+                </tr>
+                <tr>
+                    <td>Días de atraso:</td>
+                    <td>@Model.DiasAtraso</td>
+                </tr>
+                <tr>
+                    <td style="text-align:center;" colspan="2">
+                        <br />
+                        <b>**Estado actual del crédito**</b>
+                    </td>
+                </tr>
+                <tr>
+                    <td>Estado:</td>
+                    <td>@Model.EstadoActualCred</td>
+                </tr>
+                <tr>
+                    <td>Días de atraso:</td>
+                    <td>@Model.DiasMoraActual</td>
+                </tr>
+                <tr>
+                    <td>Monto en atraso:</td>
+                    <td>@Model.MontoEnMora?.ToString("N")</td>
+                </tr>
+                <tr>
+                    <td>#Cuotas atrasadas:</td>
+                    <td>@Model.CuotEnMoraActual</td>
+                </tr>
+                <tr>
+                    <td>#Cuotas pagadas:</td>
+                    <td>@Model.CuotasPagadas</td>
+                </tr>
+                <tr>
+                    <td>Deuda actual:</td>
+                    <td>@Model.SaldoActual.ToString("N")</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="footer">
+        <div>
+            -------------------------------------------------
+            <br />
+            <span>Firma del depositante</span>
+            <br />
+            <span style="font-size:12px;">Apruebo la veracidad del contenido impreso</span>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        setTimeout(function () {
+            window.print();
+        }, 1000);
+    </script>
+}

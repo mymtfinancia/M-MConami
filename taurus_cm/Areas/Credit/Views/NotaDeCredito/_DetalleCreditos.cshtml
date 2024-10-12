@@ -1,0 +1,100 @@
+﻿@model List<Cartera>
+
+<div>
+    <div style="overflow-x:scroll;">
+        <table class="table card-table" style="min-width:1200px;">
+            <thead>
+                <tr>
+                    <th>Cliente</th>
+                    <th>Oficial</th>
+                    <th>Estado</th>
+                    <th>Saldo</th>
+                    <th>-</th>
+                    <th>-</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    foreach (var item in Model)
+                    {
+                        <tr class="row-nota">
+                            <td>
+                                <span><a href="~/Credit/Home/EstadoDeCuenta?idCredito=@item.IdCredito" target="_blank">@(item.Nombres + " " + item.Apellidos)</a></span>
+                                <br /><span class="text-muted">@item.Cedula</span>
+                                <br /><span class="text-muted">@item.CodigoCredito</span>
+                            </td>
+                            <td>@item.Promotor</td>
+                            <td>
+                                @item.Estado
+                                @{
+                                    if (item.IdEstado != 1)
+                                    {
+                                        <br />
+                                        <span class="text-danger">(En atraso: @item.MontoEnMora?.ToString("N"))</span>
+                                    }
+                                }
+                            </td>
+                            <td>
+                                @item.Saldo.ToString("N")
+                                <br>
+                                <span class="text-muted">@item.PorcentajePagado% pagado</span>
+                            </td>
+                            <td>
+                                <select class="form-control tipo-nota-credito">
+                                    <option value="">**Tipo**</option>
+                                    <option value="Dispensa">Dispensa</option>
+                                    <option value="Otros">Otros</option>
+                                </select>
+                            </td>
+                            <td>
+                                <p><a data-id="@item.IdCredito" class="btn btn-success btn-crear" href="javascript:void(0);">Crear</a></p>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+
+    $(document).ready(function () {
+        $('.btn-crear').click(function () {
+
+            const tipoNota = $(this).parents('.row-nota').find('.tipo-nota-credito').val();
+            const idCredito = $(this).attr('data-id');
+
+            if (tipoNota == "") {
+                toastr.warning("Debe seleccionar el tipo de nota de credito");
+                return;
+            }
+
+            $('.btn-crear').addClass("disabled");
+
+            const xhr = $.ajax({
+                url: "@Url.Action("CrearNota")",
+                type: "POST",
+                data: {
+                    "idCredito": idCredito,
+                    "tipoNota": tipoNota
+                }
+            });
+            xhr.done(function (response) {
+                if (response.success) {
+                    toastr.success("Nota de credito creada correctamente!");
+                    setTimeout(function () {
+                        location.reload();
+                    }, 1500);
+                }
+                else {
+                    toastr.error("Se produjo un error al crear la nota de credito");
+                }
+            });
+            xhr.fail(function (data, textStatus) { });
+            xhr.always(function () {
+            });
+        });
+    });
+
+</script>
