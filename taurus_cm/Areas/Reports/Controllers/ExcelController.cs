@@ -38,21 +38,19 @@ namespace taurus_cm.Areas.Reports.Controllers
             var table = sheet.Tables.FirstOrDefault();
 
             //Columnas.
-            int[] integerColumns = new[] { 3, 4, 7, 11, 14, 15, 16 };
-            int[] numberColumns = new[] { 5, 6, 8, 9, 10, 12, 13, 17 };
+            //int[] integerColumns = new[] { 3, 4, 7, 11, 14, 15, 16 };
+            //int[] numberColumns = new[] { 5, 6, 8, 9, 10, 12, 13, 17 };
 
             //Formato de columnas de tabla.
-            if (table is not null)
-            {
-                table.ShowTotal = true;
-
-                ExcelHelper.SetColumnsFormat(sheet, table, integerColumns, ExcelHelper.NUMBER_PRECISION_0_FORMAT, RowFunctions.Sum);
-                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
-            }
+            //if (table is not null)
+            //{
+            //    table.ShowTotal = true;
+            //    ExcelHelper.SetColumnsFormat(sheet, table, integerColumns, ExcelHelper.NUMBER_PRECISION_0_FORMAT, RowFunctions.Sum);
+            //    ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+            //}
 
             //Ajustando todas las columnas.
             range.AutoFitColumns();
-
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Indicadores por Promotor {DateTime.Now:dd/MM/yyyy}.xlsx");
         }
 

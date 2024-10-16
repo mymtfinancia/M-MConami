@@ -1,5 +1,13 @@
 ﻿
-// Funciones Globales!
+document.getElementsByClassName('go-to-left')[0].addEventListener('click', function () {
+    history.back();
+}, false);
+
+document.getElementsByClassName('go-to-right')[0].addEventListener('click', function () {
+    window.history.go(1);
+}, false);
+
+
 function EsCedulaValida(cedula) {
     return true;
 }
