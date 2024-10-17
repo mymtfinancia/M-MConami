@@ -171,15 +171,17 @@
                         <!-- Divider -->
                         <hr class="d-lg-none w-100 my-2">
 
-                        @*div class="navbar-nav align-items-lg-center">
-                        <!-- Search -->
-                        <label class="nav-item navbar-text navbar-search-box p-0 active">
-                        <i class="ion ion-ios-search navbar-icon align-middle"></i>
-                        <span class="navbar-search-input pl-2">
-                        <input type="text" class="form-control navbar-text mx-2" placeholder="Search..." style="width:200px">
-                        </span>
-                        </label>
-                        </div>*@
+                        <div class="navbar-nav align-items-lg-center" style="font-size:28px;">
+                            <!-- Search -->
+                            <label class="nav-item navbar-text navbar-search-box p-0 active">
+                                <i style="cursor:pointer;" class="fa fa-arrow-left go-to-left"></i>
+                                <i style="margin-left:140px; cursor:pointer;" class="fa fa-arrow-right go-to-right"></i>
+                                @* <i class="ion ion-ios-search navbar-icon align-middle"></i>
+                                <span class="navbar-search-input pl-2">
+                                <input type="text" class="form-control navbar-text mx-2" placeholder="Search..." style="width:200px">
+                                </span> *@
+                            </label>
+                        </div>
 
                         <div class="navbar-nav align-items-lg-center ml-auto">
                             <div class="demo-navbar-user nav-item dropdown">
@@ -259,7 +261,7 @@
     <script src="~/assets/js/demo.js"></script>
 
     <!-- Archivo JS global, contiene extensiones y metodos utilitarios -->
-    <script src="~/js/site.js?v=2.2"></script>
+    <script src="~/js/site.js?v=2.3"></script>
     <script>
 
         const globalSecurityModel = @Html.Raw(Json.Serialize(@globalSecurityModel.PermisoPorRecurso));
