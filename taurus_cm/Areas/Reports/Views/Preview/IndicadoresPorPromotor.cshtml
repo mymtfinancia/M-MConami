@@ -1,6 +1,35 @@
-﻿@model List<IndicadoresPromotorResult>
+﻿@model List<IndicadoresPromotorNewResult>
 
+<style>
+   
+</style>
+
+<div class="cont-graficos">
+    <div class="row">
+        <div class="col-md-6 my-3">
+            <h6 class="text-center">Préstamos totales por Analista</h6>
+            <canvas id="clientesChart" class="small-chart"></canvas>
+        </div>
+        <div class="col-md-6 my-3">
+            <h6 class="text-center">Créditos en Mora por Analista</h6>
+            <canvas id="clientesMoraChart" class="small-chart"></canvas>
+        </div>
+    </div>
+</div>
+
+
+<div class="my-4 text-right">
+    <a class="btn btn-primary" href='@Url.Action("CreditoIndicadoresPorPromotor", "Excel")'>
+        <i class="far fa-file-excel text-big mr-1"></i>
+            Indicadores por oficial de crédito
+    </a>
+    <a class="btn btn-info" href="@Url.Action("CreditoReporteMora", "Excel")">
+        <i class="far fa-file-excel text-big mr-1"></i>
+        Indicadores de mora
+    </a>
+</div>
 <div class="card-datatable pt-3 pb-0" style="overflow-x:scroll">
+    
     <table class="table display text-nowrap" style="width:90%">
         <thead>
             <tr>
@@ -10,22 +39,22 @@
                 <th>Préstamos Totales</th>
                 <th>Saldo Cartera</th>
 
+                <th>Préstamos Al Día</th>
+                <th>Préstamos Adelantados</th>
+                <th>% Préstamos Al Día</th>
+
+                <th>Crédito Promedio</th>
                 <th>Préstamos En Mora</th>
-                <th>Mora Total</th>                
-                <th>% en Mora</th>
-                
+                <th>Mora Total</th>
+                <th>% Mora</th>
+
                 <th>N° Préstamos Mora Vigente</th>
                 <th>Mora Vigente</th>
                 <th>% Mora Vigente</th>
-                
+
                 <th>N° Préstamos Mora Vencida</th>
                 <th>Mora Vencida</th>
                 <th>% Mora Vencida</th>
-                
-                <th>Préstamos al Día</th>
-                <th>Préstamos Adelantados</th>
-                <th>% Préstamos al Día</th>
-                <th>Credito Promedio</th>
             </tr>
         </thead>
         <tbody>
@@ -38,49 +67,49 @@
                     <td>@item.PrestamosTotales</td>
                     <td>@item.SaldoCartera.ToString("N")</td>
 
-                    <td>@item.ClientesEnMora</td>
-                    <td>@item.MoraTotal.ToString("N")</td>         
-                    <td>@item.PorEnMora</td>
+                    <td>@item.PrestamosAlDia</td>
+                    <td>@item.PrestamosAdelantados</td>
+                    <td>@item.PorPrestamosAlDia.ToString("N")</td>
 
-                    <td>@item.NumClienteMoraVigente</td>
+                    <td>@item.CreditoPromedio</td>
+                    <td>@item.PrestamosEnMora</td>
+                    <td>@item.MoraTotal.ToString("N")</td>
+                    <td>@item.PorMora</td>
+
+                    <td>@item.NumPrestamosMoraVigente</td>
                     <td>@item.MoraVigente.ToString("N")</td>
                     <td>@item.PorMoraVigente</td>
 
-                    <td>@item.NumClienteMoraVencida</td>
+                    <td>@item.NumPrestamosMoraVencida</td>
                     <td>@item.MoraVencida.ToString("N")</td>
                     <td>@item.PorMoraVencida</td>
-                    
-                    <td>@item.ClienteAlDia</td>
-                    <td>@item.ClienteAdelantados</td>
-                    <td>@item.PorClienteAlDia</td>
-                    <td>@item.CreditoPromedio.ToString("N")</td>
+
                 </tr>
             }
         </tbody>
         <tfoot>
             <tr>
-                <td></td>
-                <td></td>
-                <td><b>@Model.Sum(a => a.ClientesTotales)</b></td>
-                <td><b>@Model.Sum(a => a.PrestamosTotales)</b></td>
-                <td><b>@Model.Sum(a => a.SaldoCartera).ToString("N")</b></td>
+                <th colspan="2">Totales</th>
+                <th>@Model.Sum(x => x.ClientesTotales)</th>
+                <th>@Model.Sum(x => x.PrestamosTotales)</th>
+                <th>@Model.Sum(x => x.SaldoCartera).ToString("N")</th>
 
-                <td><b>@Model.Sum(a => a.ClientesEnMora)</b></td>
-                <td><b>@Model.Sum(a => a.MoraTotal).ToString("N")</b></td>
-                <td><b>@(((Model.Sum(a => a.MoraTotal) / Model.Sum(a => a.SaldoCartera)) * 100).ToString("N"))</b></td>
+                <th>@Model.Sum(x => x.PrestamosAlDia)</th>
+                <th>@Model.Sum(x => x.PrestamosAdelantados)</th>
+                <th>@Model.Average(x => x.PorPrestamosAlDia).ToString("N")</th>
 
-                <td><b>@Model.Sum(a => a.NumClienteMoraVigente)</b></td>
-                <td><b>@Model.Sum(a => a.MoraVigente).ToString("N")</b></td>
-                <td><b>@(((Model.Sum(a => a.MoraVigente) / Model.Sum(a => a.SaldoCartera)) * 100).ToString("N"))</b></td>
-                
-                <td><b>@Model.Sum(a => a.NumClienteMoraVencida)</b></td>
-                <td><b>@Model.Sum(a => a.MoraVencida).ToString("N")</b></td>
-                <td><b>@(((Model.Sum(a => a.MoraVencida) / Model.Sum(a => a.SaldoCartera)) * 100).ToString("N"))</b></td>
-                
-                <td><b>@Model.Sum(a => a.ClienteAlDia)</b></td>
-                <td><b>@Model.Sum(a => a.ClienteAdelantados)</b></td>
-                <td><b>@(((Model.Sum(a => a.ClienteAlDia) / Model.Sum(a => a.PrestamosTotales)) * 100).ToString("N"))</b></td>
-                <td><b>@((Convert.ToDecimal(Model.Sum(a => a.SaldoCartera)) / Convert.ToDecimal(Model.Sum(a => a.PrestamosTotales))).ToString("N"))</b></td>
+                <th>@Model.Average(x => x.CreditoPromedio).ToString("N")</th>
+                <th>@Model.Sum(x => x.PrestamosEnMora)</th>
+                <th>@Model.Sum(x => x.MoraTotal).ToString("N")</th>
+                <th>@Model.Average(x => x.PorMora).ToString("N")</th>
+
+                <th>@Model.Sum(x => x.NumPrestamosMoraVigente)</th>
+                <th>@Model.Sum(x => x.MoraVigente).ToString("N")</th>
+                <th>@Model.Average(x => x.PorMoraVigente).ToString("N")</th>
+
+                <th>@Model.Sum(x => x.NumPrestamosMoraVencida)</th>
+                <th>@Model.Sum(x => x.MoraVencida).ToString("N")</th>
+                <th>@Model.Average(x => x.PorMoraVencida).ToString("N")</th>
             </tr>
         </tfoot>
     </table>

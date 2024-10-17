@@ -26,7 +26,7 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> CreditoIndicadoresPorPromotorAsync()
         {
-            List<IndicadoresPromotorResult> data = await _context.Procedures.IndicadoresPromotorAsync();
+            List<IndicadoresPromotorNewResult> data = await _context.Procedures.IndicadoresPromotorNewAsync();
 
             using var package = new ExcelPackage();
             using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Indicadores");

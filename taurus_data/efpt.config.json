@@ -2,7 +2,6 @@
    "CodeGenerationMode": 2,
    "ContextClassName": "credit_managerContext",
    "ContextNamespace": null,
-   "DefaultDacpacSchema": null,
    "FilterSchemas": false,
    "IncludeConnectionString": false,
    "ModelNamespace": null,
@@ -356,6 +355,10 @@
          "ObjectType": 1
       },
       {
+         "Name": "[Reporte].[IndicadoresPromotorNew]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Reporte].[InformeDelMes]",
          "ObjectType": 1
       },
@@ -376,8 +379,9 @@
          "ObjectType": 1
       }
    ],
-   "UiHint": "vmi1715873\\sqlexpress.desa_sacpro.dbo",
+   "UiHint": null,
    "UncountableWords": null,
+   "UseAsyncStoredProcedureCalls": true,
    "UseBoolPropertiesWithoutDefaultSql": false,
    "UseDatabaseNames": false,
    "UseDateOnlyTimeOnly": false,
