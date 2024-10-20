@@ -49,14 +49,14 @@
                                     @{
                                         foreach (var item in Model.Where(a => a.IdEstado == 2))
                                         {
-                                            <tr>
-                                                <td>@item.Id</td>
-                                                <td><a href="~/Credit/Home/EstadoDeCuenta?idCredito=@item.IdReferencia">@item.ReferenciaNombre</a></td>
-                                                <td>@item.MontoTotal.ToString("N")</td>
-                                                <td>@item.Fecha.ToString("dd/MM/yyyy")</td>
-                                                <td>@item.TipoNota</td>
-                                                <td><a href="~/Reports/Credito/NotaCredito?idNota=@item.Id">Ver reporte</a></td>
-                                            </tr>
+                                                <tr>
+                                                    <td>@item.Id</td>
+                                                    <td><a href="~/Credit/Home/EstadoDeCuenta?idCredito=@item.IdReferencia">@item.ReferenciaNombre</a></td>
+                                                    <td>@item.MontoTotal.ToString("N")</td>
+                                                    <td>@item.Fecha.ToString("dd/MM/yyyy")</td>
+                                                    <td>@item.TipoNota</td>
+                                                    <td><a href="~/Reports/Credito/NotaCredito?idNota=@item.Id">Ver reporte</a></td>
+                                                </tr>
                                         }
                                     }
                                 </tbody>
@@ -94,17 +94,28 @@
                                     @{
                                         foreach (var item in Model.Where(a => a.IdEstado == 1))
                                         {
-                                            <tr>
-                                                <td>@item.Id</td>
-                                                <td><a href="~/Credit/Home/EstadoDeCuenta?idCredito=@item.IdReferencia">@item.ReferenciaNombre</a></td>
-                                                <td>@item.TipoNota</td>
-                                                <td>@item.MontoTotal.ToString("N")</td>
-                                                <td>@item.Fecha.ToString("dd/MM/yyyy")</td>
-                                                <td>@item.Concepto</td>
-                                                <td><a data-id="@item.IdReferencia" class="btn btn-success btn-confirmar" href="javascript:void(0);"><i class="fa fa-check"></i> Confirmar</a></td>
-                                            </tr>
+                                                <tr>
+                                                    <td>@item.Id</td>
+                                                    <td><a href="~/Credit/Home/EstadoDeCuenta?idCredito=@item.IdReferencia">@item.ReferenciaNombre</a></td>
+                                                    <td>@item.TipoNota</td>
+                                                    <td>@item.MontoTotal.ToString("N")</td>
+                                                    <td>@item.Fecha.ToString("dd/MM/yyyy")</td>
+                                                    <td>@item.Concepto</td>
+                                                    <td>
+                                                        <div class="btn-group">
+                                                            <button type="button" class="btn btn btn-success dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Acciones</button>
+                                                            <div class="dropdown-menu" style="">
+                                                                <a class="dropdown-item btn-confirmar" data-idaccion="1" data-id="@item.IdReferencia" href="javascript:void(0)">Confirmar</a>
+                                                                <a class="dropdown-item btn-confirmar" data-idaccion="2" data-id="@item.Id" href="javascript:void(0)">Eliminar</a>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    
+                                                    
+
+                                                </tr>
                                         }
-                                    }
+                                      }
                                 </tbody>
                                 <tfoot>
                                     <tr>
@@ -153,7 +164,7 @@
 
     <script>
 
-        $(document).ready(function () {
+       $(document).ready(function () {
 
             const languageConfig = {
                 search: "Buscar:",
@@ -178,59 +189,111 @@
 
             $('body').on("click", ".btn-confirmar", function () {
                 $('.btn-confirmar').hide();
+                const idAccion = $(this).attr('data-idaccion');
                 const idCredito = $(this).attr('data-id');
-                const xhr = $.ajax({
-                    url: "@Url.Action("ConfirmarNotaCredito")",
-                    type: "POST",
-                    data: {
-                        "idCredito": idCredito
-                    }
-                });
-                xhr.done(function (response) {
-                    if (response.success) {
-                        toastr.success("Nota de crédito confirmada correctamente!");
-                        setTimeout(function () {
-                            location.reload();
-                        }, 1200);
-                    }
-                    else {
-                        toastr.error("Se produjo un error al confirmar la nota de crédito");
-                    }
-                });
-                xhr.fail(function (data, textStatus) { });
-                xhr.always(function () {
-                    $('.btn-confirmar').show();
-                });
-            });
-            $('.btn-buscar').click(function () {
-
-                const termino = $('.termino-busqueda').val();
-
-                if (termino == '') {
-                    const html = '<div class="text-center"><i class="ion ion-ios-people" style="font-size: 64px"></i>'
-                        + '<h3 class="m-0 mb-1">Ingrese un texto de búsqueda... cédula, nombre o número de crédito</h3></div>';
-                    $('.detail-section').html(html);
-                    return;
+                if (idAccion == 1) {
+                    // Confirmar Nota de Crédito
+                    confirmarNotaCredito(idCredito);
+                } else if (idAccion == 2) {
+                    // Eliminar Nota de Crédito
+                    eliminarNotaCredito(idCredito);
                 }
-
-                $('.btn-buscar').addClass('disabled');
-
-                const xhr = $.ajax({
-                    url: "@Url.Action("BuscarCartera")",
-                    type: "GET",
-                    data: {
-                        "termino": termino
-                    }
-                });
-                xhr.done(function (response) {
-                    $('.detail-section').html(response);
-                });
-                xhr.fail(function (data, textStatus) { });
-                xhr.always(function () {
-                    $('.btn-buscar').removeClass('disabled');
-                });
             });
-        });
+           function confirmarNotaCredito(idCredito) {
+            const xhr = $.ajax({
+                 url: "@Url.Action("ConfirmarNotaCredito")",
+                 type: "POST",
+                 data: {
+                     "idCredito": idCredito
+                 }
+            });
+                   
+            xhr.done(function (response) {
+
+                if (response.success) {
+                    toastr.success("Nota de crédito confirmada correctamente!");
+                    setTimeout(function () {
+                        location.reload();
+                    }, 1200);
+                }
+                else {
+                    toastr.error("Se produjo un error al confirmar la nota de crédito");
+                }
+            });
+            xhr.fail(function () {
+                toastr.error("Error en la solicitud");
+            });
+
+            xhr.fail(function (data, textStatus) { });
+            xhr.always(function () {
+                $('.btn-confirmar').show();
+            });
+
+            xhr.always(function () {
+                $('.btn-confirmar').show();
+            });
+           }
+
+          function eliminarNotaCredito(idCredito) {
+
+            const xhr = $.ajax({
+               url: "@Url.Action("EliminarNotaCredito")",
+               type: "POST",
+               data: {
+                   "idCredito": idCredito
+               }
+            });
+
+            xhr.done(function (response) {
+                if (response.success) {
+                    toastr.success("Nota de crédito eliminada correctamente!");
+                    setTimeout(function () {
+                        location.reload();
+                    });
+                } else {
+                    toastr.error("Se produjo un error al eliminar la nota de crédito");
+                }
+            });
+
+            xhr.fail(function () {
+                toastr.error("Error en la solicitud");
+            });
+
+            xhr.always(function () {
+                $('.btn-confirmar').show();
+            });
+          }
+
+          $('.btn-buscar').click(function () {
+
+              const termino = $('.termino-busqueda').val();
+
+              if (termino == '') {
+                  const html = '<div class="text-center"><i class="ion ion-ios-people" style="font-size: 64px"></i>'
+                      + '<h3 class="m-0 mb-1">Ingrese un texto de búsqueda... cédula, nombre o número de crédito</h3></div>';
+                  $('.detail-section').html(html);
+                  return;
+              }
+
+              $('.btn-buscar').addClass('disabled');
+
+              const xhr = $.ajax({
+                  url: "@Url.Action("BuscarCartera")",
+                  type: "GET",
+                  data: {
+                      "termino": termino
+                  }
+              });
+              xhr.done(function (response) {
+                  $('.detail-section').html(response);
+              });
+              xhr.fail(function (data, textStatus) { });
+              xhr.always(function () {
+                  $('.btn-buscar').removeClass('disabled');
+              });
+          });
+         
+       });
     </script>
 
 }
