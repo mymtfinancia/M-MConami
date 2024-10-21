@@ -65,7 +65,7 @@ namespace taurus_cm.Areas.Credit.Controllers
         public async Task<IActionResult> IngresarExcusa(int idExcusa, int idCredito, GeoData geoData)
         {
             try
-            {                
+            {
                 var sqlParameters = new[]
                 {
                     new SqlParameter("IdCredito", SqlDbType.Int) { Value = idCredito },
@@ -179,6 +179,8 @@ namespace taurus_cm.Areas.Credit.Controllers
         {
             try
             {
+                //recibir de la peticion     bool pagoQuitado
+
                 var sqlParameters = new[]
                 {
                     new SqlParameter
@@ -205,6 +207,14 @@ namespace taurus_cm.Areas.Credit.Controllers
                         Value = idGestion,
                         SqlDbType = System.Data.SqlDbType.Int
                     }
+                    //,
+                    //new SqlParameter
+                    //{
+                    //    ParameterName = "NotaDeCredito",  // Se envía como 0 o 1
+                    //    Value = notaDeCredito,
+                    //    SqlDbType = System.Data.SqlDbType.Bit
+                    //}
+                    //agregar @NotaDeCredito a los parametros del procedimiento almacenado
                 };
 
                 var result = await _context.SqlQueryAsync<ObtenerDatosParaAbonoPagoResult>("EXEC Credito.RealizarAbono @IdCredito, @MontoRecibido, @UserId, @IdGestion", sqlParameters);
