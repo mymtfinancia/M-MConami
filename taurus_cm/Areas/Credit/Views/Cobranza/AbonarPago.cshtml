@@ -239,6 +239,12 @@
                                             <label class="form-label">Monto a recibir</label>
                                             <input inputmode="numeric" value="" class="form-control total-pagar">
                                         </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" value="" type="checkbox" id="pagoQuitado" />
+                                            <label class="form-check-label" for="pagoQuitado">
+                                                ¿Este abono es nota de credito?
+                                            </label>
+                                        </div>
                                     </div>
                                     <hr />
                                     <div>
@@ -306,12 +312,6 @@
                                         <div class="form-group col-6">
                                             <label class="form-label">Monto de la cuota</label>
                                             <input type="text" class="form-control" value="@Model.MontoCuota.ToString("N")" disabled>
-                                        </div>
-                                        <div class="form-check">
-                                            <input class="form-check-input" type="checkbox" id="pagoQuitado" />
-                                            <label class="form-check-label" for="pagoQuitado">
-                                                ¿Se le quita del pago?
-                                            </label>
                                         </div>
                                     </div>
                                     <div class="tab-pane fade" id="historico">
@@ -468,7 +468,7 @@
 
                 $('.btn-pagar').click(function () {
                     let totalAPagar = $('.total-pagar').val().replace(",", "");
-                    // let pagoQuitado = $('#pagoQuitado').is(':checked');
+                    let pagoQuitado = $('#pagoQuitado').is(':checked');
 
                     if (parseFloat(totalAPagar) > saldoCliente) {
                         toastr.warning("El monto máximo a pagar no puede ser mayor al saldo del cliente");
@@ -486,11 +486,10 @@
                         data: {
                             "idCredito": "@Model.IdCredito",
                             "montoRecibido": totalAPagar,
-                            "idGestion": "@idGestion"
+                            "idGestion": "@idGestion",
+                            "pagoQuitado": pagoQuitado
                         }
                     });
-
-                    /* "pagoQuitado": pagoQuitado */
                     xhr.done(function (response) {
 
                         const pagoResponse = response;
@@ -500,17 +499,19 @@
                             const nombreCliente = "@Model.Nombres";
                             const apellidoCliente = "@Model.Apellidos";
                             const fechaHora = "@DateTime.Now.ToString("dd/MM/yyyy hh:mm tt")";
+
                             const mensajePago = `Sr(a) ${(nombreCliente + " " + apellidoCliente)}, ${perfilEmpresa.nombreEmpresa} agradece su pago por ${totalAPagar} córdobas.
 
-            Fecha de pago: ${fechaHora}
-            Saldo anterior: ${response.sAnterior}
-            Nuevo Saldo: ${response.sActual}
 
-            *ESTE MENSAJE ES AUTOMÁTICO, POR FAVOR NO RESPODERLO.*
-            Si tiene consultas o solicitudes, puede llamar o escribir al: +505 ${perfilEmpresa.celular}
+                        Fecha de pago: ${fechaHora}
+                        Saldo anterior: ${response.sAnterior}
+                        Nuevo Saldo: ${response.sActual}
 
-            *${perfilEmpresa.nombreEmpresa.toUpperCase()}*
-            *${perfilEmpresa.slogan.toUpperCase()}*`;
+                        *ESTE MENSAJE ES AUTOMÁTICO, POR FAVOR NO RESPODERLO.*
+                        Si tiene consultas o solicitudes, puede llamar o escribir al: +505 ${perfilEmpresa.celular}
+
+                        *${perfilEmpresa.nombreEmpresa.toUpperCase()}*
+                        *${perfilEmpresa.slogan.toUpperCase()}*`;
 
                             if (perfilEmpresa.smsHabilitado && perfilEmpresa.smsConfirmacionPago) {
                                 sendWhatsAppMessage(telefono.replace("-", ""), mensajePago, loadPrintPage(pagoResponse.idPago));
@@ -518,6 +519,9 @@
                             else {
                                 loadPrintPage(pagoResponse.idPago);
                             }
+                            //limpiando inputs dentro del callback
+                            $('.total-pagar').val("");
+                            $('#pagoQuitado').prop("checked", false);
                         }
                         else {
                             toastr.error("Se produjo un error al procesar el pago");

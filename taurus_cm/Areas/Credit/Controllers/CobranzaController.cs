@@ -175,7 +175,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             }
         }
 
-        public async Task<IActionResult> AccionAplicarPago(int idCredito, decimal montoRecibido, int idGestion)
+        public async Task<IActionResult> AccionAplicarPago(int idCredito, decimal montoRecibido, int idGestion, bool pagoQuitado)
         {
             try
             {
@@ -207,17 +207,17 @@ namespace taurus_cm.Areas.Credit.Controllers
                         Value = idGestion,
                         SqlDbType = System.Data.SqlDbType.Int
                     }
-                    //,
-                    //new SqlParameter
-                    //{
-                    //    ParameterName = "NotaDeCredito",  // Se envía como 0 o 1
-                    //    Value = notaDeCredito,
-                    //    SqlDbType = System.Data.SqlDbType.Bit
-                    //}
+                    ,
+                    new SqlParameter
+                    {
+                        ParameterName = "NotaDeCredito",  // Se envía como 0 o 1
+                        Value = pagoQuitado,
+                        SqlDbType = System.Data.SqlDbType.Bit
+                    }
                     //agregar @NotaDeCredito a los parametros del procedimiento almacenado
                 };
 
-                var result = await _context.SqlQueryAsync<ObtenerDatosParaAbonoPagoResult>("EXEC Credito.RealizarAbono @IdCredito, @MontoRecibido, @UserId, @IdGestion", sqlParameters);
+                var result = await _context.SqlQueryAsync<ObtenerDatosParaAbonoPagoResult>("EXEC Credito.RealizarAbono @IdCredito, @MontoRecibido, @UserId, @IdGestion, @NotaDeCredito", sqlParameters);
                 Pagos pagoRealizado = await _context.Pagos
                     .Where(a => a.IdGestion == idGestion && a.MontoRecibido == montoRecibido)
                     .OrderByDescending(a => a.Id)
