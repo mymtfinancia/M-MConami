@@ -26,7 +26,8 @@
                                 <th>Cliente</th>
                                 <th>Cedula</th>
                                 <th>Tipo crédito</th>
-                                <th>Saldo pendiente</th>
+                                <th>Saldo</th>
+                                <th>Sucursal</th>
                                 <th>Promotor</th>
                                 <th>Monto Solicitado</th>
                                 <th>Fecha</th>
@@ -54,6 +55,7 @@
             { "data": "cedula", "autoWidth": true },
             { "data": "tipoCredito", "autoWidth": true },
             { "data": "saldoPorCliente", render: $.fn.dataTable.render.number(',', '.', 0, '') },
+            { "data": "sucursal", "autoWidth": true },
             { "data": "promotorOriginal", "autoWidth": true },
             { "data": "montoSolicitado", render: $.fn.dataTable.render.number(',', '.', 0, '') },
             { "data": "fechaSolicitud", "autoWidth": true, render: $.fn.dataTable.render.moment("YYYY-MM-DDTHH:mm:ss", "DD/MM/YYYY") }

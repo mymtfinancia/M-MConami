@@ -22,7 +22,8 @@
                             <tr>
                                 <th>Código</th>                                
                                 <th>Nombre</th>
-                                <th>Cedula</th>
+                                <th>Cédula</th>
+                                <th>Sucursal</th>
                                 <th>Monto Solicitado</th>
                                 <th>Plazo</th>
                                 <th>Forma de Pago</th>
@@ -49,6 +50,7 @@
             { "data": "codCredito", "autoWidth": true },
             { "data": "nombres", "autoWidth": true, render: RenderNombre },
             { "data": "cedula", "autoWidth": true },
+            { "data": "sucursal", "autoWidth": true },
             { "data": "montoSolicitado", render: $.fn.dataTable.render.number(',', '.', 0, '') },
             { "data": "plazoMeses", "autoWidth": true },
             { "data": "formaPago", "autoWidth": true },

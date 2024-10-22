@@ -91,6 +91,8 @@ namespace taurus_data.Models.Database
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.UseCollation("SQL_Latin1_General_CP1_CI_AS");
+
             modelBuilder.Entity<Arqueos>(entity =>
             {
                 entity.ToTable("Arqueos", "Credito");
@@ -902,7 +904,11 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.Seguro).HasColumnType("decimal(12, 2)");
 
-                entity.Property(e => e.Tasa).HasColumnType("decimal(12, 2)");
+                entity.Property(e => e.Sucursal)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Tasa).HasColumnType("decimal(12, 4)");
             });
 
             modelBuilder.Entity<ConsultaCrediticia>(entity =>
@@ -1189,6 +1195,8 @@ namespace taurus_data.Models.Database
                 entity.HasComment("Tabla principal para el almacenamiento de la informacion general de los clientes.");
 
                 entity.HasIndex(e => e.Cedula, "NonClusteredIndex-Cedula");
+
+                entity.HasIndex(e => e.IdPromotor, "NonClusteredIndex-IdPromotor");
 
                 entity.Property(e => e.Apellidos)
                     .IsRequired()
@@ -2065,6 +2073,10 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.Hora).HasColumnType("datetime");
 
+                entity.Property(e => e.Latitud).HasMaxLength(255);
+
+                entity.Property(e => e.Longitud).HasMaxLength(255);
+
                 entity.Property(e => e.MontoEnMora).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.MontoRecibido).HasColumnType("decimal(12, 2)");
@@ -2441,11 +2453,16 @@ namespace taurus_data.Models.Database
 
             modelBuilder.Entity<Pagos>(entity =>
             {
+                entity.HasNoKey();
+
                 entity.ToTable("Pagos", "Credito");
 
-                entity.HasIndex(e => e.FechaDePago, "NonClusteredIndex-20240517-204548");
+                entity.HasIndex(e => e.IdCredito, "ClusteredIndex-IdCredito")
+                    .IsClustered();
 
-                entity.HasIndex(e => e.IdCredito, "NonClusteredIndex-IdCredito");
+                entity.HasIndex(e => e.FechaDePago, "NonClusteredIndex-FechaDePago");
+
+                entity.HasIndex(e => e.Id, "NonClusteredIndex-Id");
 
                 entity.HasIndex(e => e.IdGestion, "NonClusteredIndex-IdGestion");
 
@@ -2462,6 +2479,12 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.FechaAnulacion).HasColumnType("datetime");
 
                 entity.Property(e => e.FechaDePago).HasColumnType("date");
+
+                entity.Property(e => e.Id).ValueGeneratedOnAdd();
+
+                entity.Property(e => e.Latitud).HasMaxLength(255);
+
+                entity.Property(e => e.Longitud).HasMaxLength(255);
 
                 entity.Property(e => e.MontoFavor).HasColumnType("decimal(12, 2)");
 
@@ -2552,8 +2575,7 @@ namespace taurus_data.Models.Database
 
             modelBuilder.Entity<PlanDePago>(entity =>
             {
-                entity.HasKey(e => e.Id)
-                    .IsClustered(false);
+                entity.HasNoKey();
 
                 entity.ToTable("PlanDePago", "Credito");
 
@@ -2561,6 +2583,10 @@ namespace taurus_data.Models.Database
                     .IsClustered();
 
                 entity.HasIndex(e => e.FechaPago, "NonClusteredIndex-FechaPago");
+
+                entity.HasIndex(e => e.Id, "NonClusteredIndex-Id");
+
+                entity.HasIndex(e => e.NumeroCuota, "NonClusteredIndex-NumeroCuota");
 
                 entity.Property(e => e.Cuota).HasColumnType("decimal(12, 2)");
 
@@ -2572,6 +2598,8 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.FechaCreacion).HasColumnType("datetime");
 
                 entity.Property(e => e.FechaPago).HasColumnType("date");
+
+                entity.Property(e => e.Id).ValueGeneratedOnAdd();
 
                 entity.Property(e => e.IdEstadoCuota).HasDefaultValueSql("((1))");
 
