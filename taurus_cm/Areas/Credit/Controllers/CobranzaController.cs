@@ -175,11 +175,11 @@ namespace taurus_cm.Areas.Credit.Controllers
             }
         }
 
-        public async Task<IActionResult> AccionAplicarPago(int idCredito, decimal montoRecibido, int idGestion, bool pagoQuitado)
+        public async Task<IActionResult> AccionAplicarPago(int idCredito, decimal montoRecibido, int idGestion, bool notaDeCredito)
         {
             try
             {
-                //recibir de la peticion     bool pagoQuitado
+              
 
                 var sqlParameters = new[]
                 {
@@ -211,10 +211,10 @@ namespace taurus_cm.Areas.Credit.Controllers
                     new SqlParameter
                     {
                         ParameterName = "NotaDeCredito",  // Se envía como 0 o 1
-                        Value = pagoQuitado,
+                        Value = notaDeCredito,
                         SqlDbType = System.Data.SqlDbType.Bit
                     }
-                    //agregar @NotaDeCredito a los parametros del procedimiento almacenado
+                   
                 };
 
                 var result = await _context.SqlQueryAsync<ObtenerDatosParaAbonoPagoResult>("EXEC Credito.RealizarAbono @IdCredito, @MontoRecibido, @UserId, @IdGestion, @NotaDeCredito", sqlParameters);

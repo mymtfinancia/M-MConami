@@ -240,8 +240,8 @@
                                             <input inputmode="numeric" value="" class="form-control total-pagar">
                                         </div>
                                         <div class="form-check">
-                                            <input class="form-check-input" value="" type="checkbox" id="pagoQuitado" />
-                                            <label class="form-check-label" for="pagoQuitado">
+                                            <input class="form-check-input" value="" type="checkbox" id="notaDeCredito" />
+                                            <label class="form-label fw-bold fs-4" for="notaDeCredito">
                                                 ¿Este abono es nota de credito?
                                             </label>
                                         </div>
@@ -468,7 +468,7 @@
 
                 $('.btn-pagar').click(function () {
                     let totalAPagar = $('.total-pagar').val().replace(",", "");
-                    let pagoQuitado = $('#pagoQuitado').is(':checked');
+                    let notaDeCredito = $('#notaDeCredito').is(':checked');
 
                     if (parseFloat(totalAPagar) > saldoCliente) {
                         toastr.warning("El monto máximo a pagar no puede ser mayor al saldo del cliente");
@@ -487,7 +487,7 @@
                             "idCredito": "@Model.IdCredito",
                             "montoRecibido": totalAPagar,
                             "idGestion": "@idGestion",
-                            "pagoQuitado": pagoQuitado
+                            "notaDeCredito": notaDeCredito
                         }
                     });
                     xhr.done(function (response) {
@@ -519,9 +519,6 @@
                             else {
                                 loadPrintPage(pagoResponse.idPago);
                             }
-                            //limpiando inputs dentro del callback
-                            $('.total-pagar').val("");
-                            $('#pagoQuitado').prop("checked", false);
                         }
                         else {
                             toastr.error("Se produjo un error al procesar el pago");
