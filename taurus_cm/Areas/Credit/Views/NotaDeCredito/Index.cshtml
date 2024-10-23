@@ -106,13 +106,10 @@
                                                             <button type="button" class="btn btn btn-success dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Acciones</button>
                                                             <div class="dropdown-menu" style="">
                                                                 <a class="dropdown-item btn-confirmar" data-idaccion="1" data-id="@item.IdReferencia" href="javascript:void(0)">Confirmar</a>
-                                                                <a class="dropdown-item btn-confirmar" data-idaccion="2" data-id="@item.Id" href="javascript:void(0)">Eliminar</a>
+                                                                <a class="dropdown-item btn-eliminar" data-idaccion="2" data-id="@item.Id" href="javascript:void(0)">Eliminar</a>
                                                             </div>
                                                         </div>
-                                                    </td>
-                                                    
-                                                    
-
+                                                    </td>                                                                                                   
                                                 </tr>
                                         }
                                       }
@@ -187,7 +184,7 @@
                 language: languageConfig
             });
 
-            $('body').on("click", ".btn-confirmar", function () {
+            $('body').on("click", ".btn-confirmar,.btn-eliminar", function () {
                 $('.btn-confirmar').hide();
                 const idAccion = $(this).attr('data-idaccion');
                 const idCredito = $(this).attr('data-id');

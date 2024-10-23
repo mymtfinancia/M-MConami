@@ -180,6 +180,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                 if(notaCredito != null) { 
                 _context.NotaCredito.Remove(notaCredito);
                 await _context.SaveChangesAsync();
+                await _context.DisposeAsync();
                 }
 
                 return Json(new { success = true, message = "Nota de crédito eliminada correctamente" });
@@ -189,6 +190,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                 _logger.LogError(ex, "Error al eliminar la nota de crédito");
                 return Json(new { success = false, message = "Error al eliminar la nota de crédito" });
             }
+
         }
     }
 }
