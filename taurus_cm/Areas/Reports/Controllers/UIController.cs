@@ -89,12 +89,29 @@ namespace taurus_cm.Areas.Reports.Controllers
             return View(model);
         }
 
-        public IActionResult DetHistPagos(DateTime fecInicio, DateTime fecFinal)
+        public async Task<IActionResult> DetHistPagos(DateTime fecInicio, DateTime fecFinal)
         {
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
             List<HistorialPagos> model = _context.HistorialPagos
                 .Where(a => a.Fecha.Date >= fecInicio.Date && a.Fecha.Date <= fecFinal.Date)
                 .OrderBy(a => a.Id)
                 .ToList();
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    //Aplicar restriccion por sucursal.
+                    model = model.Where(a => a.IdSucursal.Equals(usuarioLogeado.Sucursal)).ToList();
+                }
+                else
+                {
+                    //Solo puede ver su cartera.
+                    model = model.Where(a => a.IdPromotor.Equals(usuarioLogeado.Id)).ToList();
+                }
+            }
 
             return PartialView("_HistorialPagosTabla", model);
         }
