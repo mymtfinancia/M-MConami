@@ -26,7 +26,24 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> CreditoIndicadoresPorPromotorAsync()
         {
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
             List<IndicadoresPromotorResult> data = await _context.Procedures.IndicadoresPromotorAsync();
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    //Aplicar restriccion por sucursal.
+                    data = data.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
+                }
+                else
+                {
+                    //Solo puede ver su cartera.
+                    string promotor = (usuarioLogeado.Nombres + usuarioLogeado.Apellidos).Replace(" ", "");
+                    data = data.Where(a => a.Analista.Replace(" ", "").Equals(promotor)).ToList();
+                }
+            }
 
             using var package = new ExcelPackage();
             using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Indicadores");
@@ -56,7 +73,24 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> CreditoReporteMora()
         {
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
             var data = await _context.Procedures.ReporteMoraAsync();
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    //Aplicar restriccion por sucursal.
+                    data = data.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
+                }
+                else
+                {
+                    //Solo puede ver su cartera.
+                    string promotor = (usuarioLogeado.Nombres + usuarioLogeado.Apellidos).Replace(" ", "");
+                    data = data.Where(a => a.Colaborador.Replace(" ", "").Equals(promotor)).ToList();
+                }
+            }
 
             using var package = new ExcelPackage();
             using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Mora");
@@ -158,10 +192,26 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> RepHistPagos(DateTime fecInicio, DateTime fecFinal)
         {
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
             List<HistorialPagos> data = await _context.HistorialPagos
                 .Where(a => a.Fecha.Date >= fecInicio.Date && a.Fecha.Date <= fecFinal.Date)
                 .OrderBy(a => a.Id)
                 .ToListAsync();
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    //Aplicar restriccion por sucursal.
+                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
+                }
+                else
+                {
+                    //Solo puede ver su cartera.
+                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
+                }
+            }
 
             using var package = new ExcelPackage();
             using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Historial_Pagos");
