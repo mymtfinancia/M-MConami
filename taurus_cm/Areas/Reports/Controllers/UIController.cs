@@ -101,6 +101,9 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public IActionResult Desembolsos()
         {
+            List<Desembolsos> sucu = _context.Desembolsos.GroupBy(x => x.Sucursal).Select(g => g.First()).ToList();
+            ViewBag.sucursal = sucu;
+
             return View();
         }
 
