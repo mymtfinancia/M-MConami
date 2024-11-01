@@ -25,15 +25,26 @@ namespace taurus_cm.Areas.Reports.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Desembolsos(DateTime? start, DateTime? end, int? promotorId, [FromServices] IReportsRepository _reports)
+        public async Task<IActionResult> Desembolsos(DateTime? start, DateTime? end, int? promotorId, string sucursal, [FromServices] IReportsRepository _reports)
         {
             if (start.HasValue && end.HasValue)
             {
-                var data = await _reports.GetDesembolsosAsync(start.Value, end.Value, promotorId);
+                var data = await _reports.GetDesembolsosAsync(start.Value, end.Value, promotorId, sucursal);
                 return PartialView(data);
             }
 
             return PartialView(new List<Desembolsos>());
+        }
+        [HttpPost]
+        public async Task<IActionResult> ActaComite(DateTime? start, DateTime? end, string sucursal, [FromServices] IReportsRepository _reports)
+        {
+            if (start.HasValue && end.HasValue)
+            {
+                var data = await _reports.GetActaComiteAsync(start.Value, end.Value, sucursal);
+                return PartialView(data);
+            }
+
+            return PartialView(new List<ActaComite>());
         }
     }
 }
