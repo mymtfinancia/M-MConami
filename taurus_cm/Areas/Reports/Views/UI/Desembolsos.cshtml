@@ -1,5 +1,7 @@
-﻿@{
+﻿
+@{
     ViewData["Title"] = "Desembolsos";
+    List<Desembolsos> sucu = ViewBag.Sucursal;
 }
 
 <div id="app" class="container-fluid flex-grow-1 container-p-y">
@@ -9,23 +11,43 @@
                 Desembolsos
             </h4>
             <div class="card-body">
-                <div class="row">
-                    <div class="col-md-4">
+                <div class="row d-flex align-items-center">
+                    <div class="col-md-2 col-6 mb-3">
                         <label class="form-label">Fecha inicial</label>
                         <input type="text" class="form-control" id="date-init" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
                     </div>
-                    <div class="col-md-4">
+
+                    <div class="col-md-2 col-6 mb-3">
                         <label class="form-label">Fecha final</label>
                         <input type="text" class="form-control" id="date-end" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
                     </div>
-                    <div class="col-md-4 text-center">
-                        <br />
-                        <a href="javascript:void(0);" class="btn btn-success btn-refrescar" v-on:click.prevent="submit">Refrescar</a>
-                        &nbsp;<a v-if="downloadParams" :href="`${downloadUrl}?${downloadParams}`" class="btn btn-info">
-                            <i class="far fa-file-excel"></i> Descargar
-                        </a>
+
+                    <div class="col-md-3 col-12 mb-3">
+                        <label class="form-label">Sucursal</label>
+                        <select  class="form-control sucursales required-field" id="sucursal">
+                            <option value="0">Todas las Sucursales</option>
+                            @foreach (var item in sucu)
+                            {
+                                <option value="@item.Sucursal">
+                                    @item.Sucursal
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-5 col-12 text-center">
+                        <div class="d-flex flex-md-row flex-column justify-content-center align-items-center gap-2">
+                            <a href="javascript:void(0);" class="btn btn-success mb-md-0 mb-2 mr-md-2 mr-2 " v-on:click.prevent="submit">Refrescar</a>
+                            <a v-if="downloadParams" :href="`${downloadUrl}?${downloadParams}`" class="btn btn-info mb-md-0 mb-2 mr-md-2 mr-2 fs-2 fs-md-4">
+                                <i class="far fa-file-excel"></i> Descargar
+                            </a>
+                            <a v-if="downloadParams" :href="`${downloadUrl}?${downloadParams}&acta=true`" class="btn btn-info mb-md-0 fs-4 fs-md-6">
+                                <i class="far fa-file-excel"></i> Acta de Comité
+                            </a>
+                        </div>
                     </div>
                 </div>
+
                 <div class="row mt-4">
                     <div class="col-12">
                         <div v-if="loading" class="text-center h-100 p-3 loading">
@@ -67,11 +89,14 @@
             const downloadUrl = '@Url.Action("Desembolsos", "Excel")';
             const downloadParams = ref();
 
+            const sucursal = ref("Todas");
+
             const dates = {
                 start: () => $("#date-init").val()?.ToServerStringDate(),
-                end: () => $("#date-end").val()?.ToServerStringDate()
+                end: () => $("#date-end").val()?.ToServerStringDate(),
+                sucursal: () => $("#sucursal").val()
             }
-
+           
             const submit = () => {
 
                 const start = dates.start();
@@ -87,10 +112,12 @@
                     type: "POST",
                     data: {
                         start: dates.start(),
-                        end: dates.end()
-                    }
+                        end: dates.end(),
+                        sucursal: dates.sucursal,
+                    },
                 })
                 .done(function (response) {
+                    console.log(response);
                     table.value = response;
                     nextTick(() => {
                         $('.card-datatable .table').DataTable({});
@@ -99,24 +126,37 @@
                 .always(function () {
                     loading.value = false;
                 });
+
             }
+            // Nueva función para activar la descarga de Acta de Comité
+                const updateDownloadParams = (isActa = false) => {
+                    const start = dates.start();
+                    const end = dates.end();
+                    const sucursal = dates.sucursal();
+
+                    downloadParams.value = start && end
+                        ? `start=${start}&end=${end}&sucursal=${sucursal}${isActa ? '&acta=true' : ''}`
+                        : '';
+                };
             return {
                 dates,
                 table,
                 loading,
                 submit,
                 downloadUrl,
-                downloadParams
+                downloadParams,
+                updateDownloadParams
             }
         },
         mounted() {
             const vue = this;
 
-            $('#date-init, #date-end').change(function () {
+            $('#date-init, #date-end, #sucursal').change(function () {
                 const start = vue.dates.start();
                 const end = vue.dates.end();
+                const sucursal = vue.dates.sucursal();
 
-                vue.downloadParams = start && end ? `start=${start}&end=${end}` : '';
+                vue.downloadParams = start && end ? `start=${start}&end=${end}&sucursal=${sucursal}` : '';
                 vue.submit();
             });
 
