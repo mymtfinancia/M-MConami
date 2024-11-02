@@ -8,6 +8,7 @@
                 <th>#</th>
                 <th>Cliente</th>
                 <th>Oficial de Crédito</th>
+                <th>Sucursal</th>
                 <th>Código</th>
                 <th>Monto de Cuota</th>
                 <th>Monto de Mora</th>
@@ -24,6 +25,7 @@
                         <td>@row</td>
                         <td>@item.Cliente</td>
                         <td>@item.Promotor</td>
+                        <td>@item.Sucursal</td>
                         <td>@item.CodigoCredito</td>
                         <td>@item.Cuota</td>
                         <td>@item.MontoEnMora?.ToString("N")</td>
@@ -37,6 +39,7 @@
         </tbody>
         <tfoot>
             <tr>
+                <td></td>
                 <td></td>
                 <td></td>
                 <td></td>

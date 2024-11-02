@@ -16,7 +16,7 @@
                 <th>Fecha cancelación</th>
                 <th>Sucursal</th>
                 <th>Oficial de crédito</th>
-                <th>Represtamo?</th>
+                <th>Tipo de crédito</th>
             </tr>
         </thead>
         <tbody>
@@ -35,7 +35,7 @@
                     <td>@item.FechaCancelacion.ToString("dd/M/yyyy")</td>
                     <td>@item.Sucursal</td>
                     <td>@item.Promotor</td>
-                    <td>@(item.EsReprestamo)</td>
+                    <td>@(item.TipoCredito)</td>
                 </tr>
             }
         </tbody>

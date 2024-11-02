@@ -352,6 +352,10 @@
          "ObjectType": 1
       },
       {
+         "Name": "[Reporte].[IndicadoresPromotor_Sum]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Reporte].[IndicadoresPromotor]",
          "ObjectType": 1
       },
@@ -376,7 +380,7 @@
          "ObjectType": 1
       }
    ],
-   "UiHint": "desktop-8187o97\\sqlexpress.wilfredo.dbo",
+   "UiHint": "vmi1715873\\sqlexpress.desa_sacpro.dbo",
    "UncountableWords": null,
    "UseBoolPropertiesWithoutDefaultSql": false,
    "UseDatabaseNames": false,

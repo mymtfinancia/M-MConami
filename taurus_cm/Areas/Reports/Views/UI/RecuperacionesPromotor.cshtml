@@ -1,7 +1,7 @@
 ﻿@model List<HistorialPagos>
 
 @{
-    List<DatosGeneralesColaborador> gestores = this.ViewBag.Gestores;
+    List<ObtenerUsuariosResult> gestores = this.ViewBag.Gestores;
     ViewData["Title"] = "Recuperaciones por promotor";
 }
 
@@ -33,7 +33,7 @@
                             <option value="0">Todos</option>
                             foreach (var item in gestores)
                             {
-                                <option value="@item.Id">@(item.Nombres + " " + item.Apellidos)</option>
+                                <option value="@item.Id">@(item.Nombre + " " + item.Apellido)</option>
                             }
                         }
                     </select>

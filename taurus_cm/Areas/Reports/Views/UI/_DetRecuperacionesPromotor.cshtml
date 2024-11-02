@@ -5,6 +5,7 @@
         <thead>
             <tr>
                 <th>Promotor</th>
+                <th>Sucursal</th>
                 <th>Cantidad de recuperaciones</th>
                 <th>Capital</th>
                 <th>Interés</th>
@@ -18,6 +19,7 @@
                 {
                     <tr>
                         <td>@item.Promotor</td>
+                        <td>DDDDDDDDDDD</td>
                         <td>@item.TotalCobros</td>
                         <td>@item.TotalPrincipal.ToString("N")</td>
                         <td>@item.TotalInteres.ToString("N")</td>
@@ -29,6 +31,7 @@
         </tbody>
         <tfoot>
             <tr>
+                <td></td>
                 <td></td>
                 <td><b>@Model.Sum(a => a.TotalCobros)</b></td>
                 <td><b>@Model.Sum(a => a.TotalPrincipal).ToString("N")</b></td>

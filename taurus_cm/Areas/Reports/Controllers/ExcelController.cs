@@ -55,16 +55,16 @@ namespace taurus_cm.Areas.Reports.Controllers
             var table = sheet.Tables.FirstOrDefault();
 
             //Columnas.
-            //int[] integerColumns = new[] { 3, 4, 7, 11, 14, 15, 16 };
-            //int[] numberColumns = new[] { 5, 6, 8, 9, 10, 12, 13, 17 };
+            int[] integerColumns = new[] { 3, 4, 7, 11, 14, 15, 16 };
+            int[] numberColumns = new[] { 5, 6, 9, 12};
 
             //Formato de columnas de tabla.
-            //if (table is not null)
-            //{
-            //    table.ShowTotal = true;
-            //    ExcelHelper.SetColumnsFormat(sheet, table, integerColumns, ExcelHelper.NUMBER_PRECISION_0_FORMAT, RowFunctions.Sum);
-            //    ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
-            //}
+            if (table is not null)
+            {
+                table.ShowTotal = true;
+                ExcelHelper.SetColumnsFormat(sheet, table, integerColumns, ExcelHelper.NUMBER_PRECISION_0_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+            }
 
             //Ajustando todas las columnas.
             range.AutoFitColumns();
@@ -124,8 +124,24 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> Desembolsos(DateTime start, DateTime end, int? promotorId, [FromServices] IReportsRepository _reports)
         {
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
             //Get data from view Desembolsos and return excel file
             var data = await _reports.GetDesembolsosAsync(start, end, promotorId);
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    //Aplicar restriccion por sucursal.                    
+                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
+                }
+                else
+                {
+                    //Solo puede ver su cartera.
+                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
+                }
+            }
 
             using var package = new ExcelPackage();
             using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Desembolsos");
@@ -246,10 +262,28 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> RepClientes()
         {
-            List<CreditosPorClienteV> data = await _context.CreditosPorClienteV
-                .OrderBy(a => a.Nombres)
-                .ThenBy(a => a.FechaDeDesembolso)
-                .ToListAsync();
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+            IQueryable<CreditosPorClienteV> data = _context.CreditosPorClienteV;
+
+            //Aplicar filtro por sucursal
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    //Aplicar restriccion por sucursal.
+                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+                    //Solo puede ver su cartera.
+                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id);
+                }
+            }
+            //List<CreditosPorClienteV> data = await _context.CreditosPorClienteV
+            //    .OrderBy(a => a.Nombres)
+            //    .ThenBy(a => a.FechaDeDesembolso)
+            //    .ToListAsync();
 
             using var package = new ExcelPackage();
             using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Clientes");
@@ -257,15 +291,15 @@ namespace taurus_cm.Areas.Reports.Controllers
             sheet.Cells["B2"].Value = $"REPORTE DE CARTERA - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
 
             //Cargando tabla.
-            var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
+            var range = sheet.Cells["A4"].LoadFromCollection(data.OrderBy(a => a.Nombres).ToList(), true, TableStyles.Light20);
             var table = sheet.Tables.FirstOrDefault();
 
             //Formato de columnas de tabla.
             if (table is not null)
             {
                 //Columnas para sumatoria
-                int[] numberColumns = new[] { 8, 9, 10, 14, 15, 16, 17, 18};
-                int[] dateColumns = new[] {19, 20, 21};
+                int[] numberColumns = new[] { 11, 12, 13, 17, 18, 19, 20, 21};
+                int[] dateColumns = new[] {22, 23, 24};
                 table.ShowTotal = true;
 
                 ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
@@ -312,7 +346,23 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> RecPorEstadoCredito(DateTime fecInicio, DateTime fecFinal, int idAnalista = 0, int idSucursal = 0)
         {
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
             List<RecuperacionPorEstadoResult> model = await _context.Procedures.RecuperacionPorEstadoAsync(fecInicio, fecFinal, idAnalista, idSucursal);
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    //Aplicar restriccion por sucursal.
+                    model = model.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
+                }
+                else
+                {
+                    //Solo puede ver su cartera.
+                    model = model.Where(a => a.IdOficialCred == usuarioLogeado.Id).ToList();
+                }
+            }
 
             using var package = new ExcelPackage();
             using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Datos");
@@ -340,6 +390,8 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> RepResumenMes(DateTime fecInicio, DateTime fecFinal, int idOficialCredito)
         {
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
             var sqlParameters = new[]
             {
                 new Microsoft.Data.SqlClient.SqlParameter
@@ -356,6 +408,21 @@ namespace taurus_cm.Areas.Reports.Controllers
                 }
             };
             var result = await _context.SqlQueryAsync<InformeDelMesResult>("EXEC Reporte.InformeDelMes @Start, @End", sqlParameters);
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    //Aplicar restriccion por sucursal.                    
+                    result = result.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
+                }
+                else
+                {
+                    //Solo puede ver su cartera.
+                    result = result.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
+                }
+            }
+
 
             if (idOficialCredito > 0)
                 result = result.Where(a => a.IdPromotor == idOficialCredito).ToList();
