@@ -8,6 +8,9 @@ namespace taurus_data.Models.Database
     public partial class PlanDePagoV
     {
         public int Id { get; set; }
+        public decimal MontoNc { get; set; }
+        public decimal MontoAdesembolzar { get; set; }
+        public decimal? TotalDesembolso { get; set; }
         public int IdCredito { get; set; }
         public string Cliente { get; set; }
         public string Cedula { get; set; }

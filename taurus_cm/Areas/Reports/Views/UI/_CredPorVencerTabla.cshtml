@@ -16,6 +16,7 @@
                     <tr>
                         <th>Oficial de crédito</th>
                         <th>Cliente</th>
+                        <th>Sucursal</th>
                         <th>Fecha vencimiento</th>
                         <th>Código</th>
                         <th>Principal</th>
@@ -32,6 +33,7 @@
                             <tr>
                                 <td>@item.Promotor</td>
                                 <td>@(item.Nombres + " " + @item.Apellidos)</td>
+                                <td>@item.Sucursal</td>
                                 <td>@item.FechaCancelacion.Value.ToString("dd/MM/yyyy")</td>
                                 <td>@item.CodigoCredito</td>
                                 <td>@item.MontoDesembolsado.ToString("N")</td>

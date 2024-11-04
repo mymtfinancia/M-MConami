@@ -356,6 +356,10 @@
          "ObjectType": 1
       },
       {
+         "Name": "[Reporte].[IndicadoresPromotor_Sum]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Reporte].[IndicadoresPromotor]",
          "ObjectType": 1
       },

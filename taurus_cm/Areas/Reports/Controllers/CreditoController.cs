@@ -59,11 +59,27 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> CobrosDelDia()
         {
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
             List<ObtenerUsuariosResult> oficial = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
-            List<CobroDelDia> data = await _context.CobroDelDia.OrderBy(a => a.Cliente).ToListAsync();
-            ViewBag.oficiales = oficial;
-            return View(data);
+            IQueryable<CobroDelDia> data = _context.CobroDelDia;//.OrderBy(a => a.Cliente).ToListAsync();
 
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    //Aplicar restriccion por sucursal.                    
+                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+                    //Solo puede ver su cartera.
+                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id);
+                }
+            }
+
+            ViewBag.oficiales = oficial;
+            return View(data.OrderBy(a => a.Cliente).ToList());
         }
 
         public async Task<IActionResult> DescargaExcel( int idPromotor)
@@ -71,19 +87,19 @@ namespace taurus_cm.Areas.Reports.Controllers
             using var package = new ExcelPackage();
             List<CobroDelDia> data = new List<CobroDelDia>();
 
-                if (idPromotor > 0)
-                {
-                    data = await _context.CobroDelDia
-                        .Where(a => a.IdPromotor == idPromotor )
-                        .OrderBy(a => a.Cliente)
-                        .ToListAsync();
-                }
-                else
-                {
-                    data = await _context.CobroDelDia
-                        .OrderBy(a => a.Cliente)
-                        .ToListAsync();
-                }
+            if (idPromotor > 0)
+            {
+                data = await _context.CobroDelDia
+                    .Where(a => a.IdPromotor == idPromotor )
+                    .OrderBy(a => a.Cliente)
+                    .ToListAsync();
+            }
+            else
+            {
+                data = await _context.CobroDelDia
+                    .OrderBy(a => a.Cliente)
+                    .ToListAsync();
+            }
         
 
             //Nombre de la hoja excel
@@ -119,13 +135,30 @@ namespace taurus_cm.Areas.Reports.Controllers
         }
         public async Task<IActionResult> FiltroReporteCobrosDelDia(int idpromotor)
         {
-            List<CobroDelDia> cobrosdia = new List<CobroDelDia>();
-            cobrosdia = await _context.CobroDelDia.OrderBy(a => a.Cliente).ToListAsync();
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+            IQueryable<CobroDelDia> data = _context.CobroDelDia;
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    //Aplicar restriccion por sucursal.                    
+                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+                    //Solo puede ver su cartera.
+                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id);
+                }
+            }
+
+            List<CobroDelDia> filtered = data.ToList();
 
             if (idpromotor > 0)
-                cobrosdia = cobrosdia.Where(a => a.IdPromotor == idpromotor).ToList();
+                filtered = filtered.Where(a => a.IdPromotor == idpromotor).ToList();
 
-            return PartialView("_ReporteCobrosDelDia", cobrosdia);
+            return PartialView("_ReporteCobrosDelDia", filtered);
         }
 
 

@@ -2702,7 +2702,15 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.FechaPago).HasColumnType("date");
 
+                entity.Property(e => e.MontoAdesembolzar)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasColumnName("MontoADesembolzar");
+
                 entity.Property(e => e.MontoInteres).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.MontoNc)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasColumnName("MontoNC");
 
                 entity.Property(e => e.MontoPendiente).HasColumnType("decimal(12, 2)");
 
@@ -2713,6 +2721,8 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.SaldoFinal).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.SaldoInicial).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.TotalDesembolso).HasColumnType("decimal(13, 2)");
             });
 
             modelBuilder.Entity<PlantillaSms>(entity =>

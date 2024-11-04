@@ -25,6 +25,7 @@
                                 <th>Código</th>
                                 <th>Cliente</th>
                                 <th>Cédula</th>
+                                <th>Sucursal</th>
                                 <th>Monto aprobado</th>
                             </tr>
                         </thead>
@@ -50,6 +51,7 @@
             { "data": "codCredito", "autoWidth": true, render: RenderCodigo },
             { "data": "nombres", "autoWidth": true, render: RenderNombre },
             { "data": "cedula", "autoWidth": true },
+            { "data": "sucursal", "autoWidth": true },
             { "data": "montoSolicitado", render: $.fn.dataTable.render.number(',', '.', 0, '') },
         ], {
             order: [[1, 'desc']]
