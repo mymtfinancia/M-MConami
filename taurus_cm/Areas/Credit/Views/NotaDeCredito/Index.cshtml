@@ -101,7 +101,15 @@
                                                 <td>@item.MontoTotal.ToString("N")</td>
                                                 <td>@item.Fecha.ToString("dd/MM/yyyy")</td>
                                                 <td>@item.Concepto</td>
-                                                <td><a data-id="@item.IdReferencia" class="btn btn-success btn-confirmar" href="javascript:void(0);"><i class="fa fa-check"></i> Confirmar</a></td>
+                                                <td>
+                                                    <div class="btn-group">
+                                                        <button type="button" class="btn btn btn-success dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Acciones</button>
+                                                        <div class="dropdown-menu" style="">
+                                                            <a class="dropdown-item btn-confirmar" data-idaccion="1" data-id="@item.IdReferencia" href="javascript:void(0)">Confirmar</a>
+                                                            <a class="dropdown-item btn-eliminar" data-idaccion="2" data-id="@item.Id" href="javascript:void(0)">Eliminar</a>
+                                                        </div>
+                                                    </div>
+                                                </td>
                                             </tr>
                                         }
                                     }
@@ -151,7 +159,7 @@
 @section Scripts{
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
 
-    <script>
+<script>
 
         $(document).ready(function () {
 
@@ -176,9 +184,19 @@
                 language: languageConfig
             });
 
-            $('body').on("click", ".btn-confirmar", function () {
+            $('body').on("click", ".btn-confirmar,.btn-eliminar", function () {
                 $('.btn-confirmar').hide();
+                const idAccion = $(this).attr('data-idaccion');
                 const idCredito = $(this).attr('data-id');
+                if (idAccion == 1) {
+                    // Confirmar Nota de Crédito
+                    confirmarNotaCredito(idCredito);
+                } else if (idAccion == 2) {
+                    // Eliminar Nota de Crédito
+                    eliminarNotaCredito(idCredito);
+                }
+            });
+            function confirmarNotaCredito(idCredito) {
                 const xhr = $.ajax({
                     url: "@Url.Action("ConfirmarNotaCredito")",
                     type: "POST",
@@ -186,7 +204,9 @@
                         "idCredito": idCredito
                     }
                 });
+
                 xhr.done(function (response) {
+
                     if (response.success) {
                         toastr.success("Nota de crédito confirmada correctamente!");
                         setTimeout(function () {
@@ -197,11 +217,50 @@
                         toastr.error("Se produjo un error al confirmar la nota de crédito");
                     }
                 });
+                xhr.fail(function () {
+                    toastr.error("Error en la solicitud");
+                });
+
                 xhr.fail(function (data, textStatus) { });
                 xhr.always(function () {
                     $('.btn-confirmar').show();
                 });
-            });
+
+                xhr.always(function () {
+                    $('.btn-confirmar').show();
+                });
+            }
+
+            function eliminarNotaCredito(idCredito) {
+
+                const xhr = $.ajax({
+                    url: "@Url.Action("EliminarNotaCredito")",
+                    type: "POST",
+                    data: {
+                        "idCredito": idCredito
+                    }
+                });
+
+                xhr.done(function (response) {
+                    if (response.success) {
+                        toastr.success("Nota de crédito eliminada correctamente!");
+                        setTimeout(function () {
+                            location.reload();
+                        });
+                    } else {
+                        toastr.error("Se produjo un error al eliminar la nota de crédito");
+                    }
+                });
+
+                xhr.fail(function () {
+                    toastr.error("Error en la solicitud");
+                });
+
+                xhr.always(function () {
+                    $('.btn-confirmar').show();
+                });
+            }
+
             $('.btn-buscar').click(function () {
 
                 const termino = $('.termino-busqueda').val();
@@ -230,7 +289,10 @@
                     $('.btn-buscar').removeClass('disabled');
                 });
             });
+
         });
-    </script>
+  
+    
+  </script>
 
 }
