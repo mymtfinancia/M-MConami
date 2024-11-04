@@ -52,7 +52,9 @@ namespace taurus_cm.Areas.Credit.Controllers
         {
             try
             {
+                //Este es el credito nuevo que se esta intentando desembolsar.
                 SolicitudCredito credito = _context.SolicitudCredito.Where(a => a.Id == idSolicitud).FirstOrDefault();
+                int creditoAnterior = 0;
 
                 if (credito == null)
                 {
@@ -64,20 +66,26 @@ namespace taurus_cm.Areas.Credit.Controllers
                     return Json(new { Success = false, Message = "El crédito debe estar en estado Aprobado" });
                 }
 
-                //Generar nota de credito
+                //Generar nota de credito. Aplica cuando el cliente tiene unicamente un unico credito activo.
                 if ((credito.TipoCredito + "").Equals("REPRESTAMO") || (credito.TipoCredito + "").Equals("REESTRUCTURACION"))
                 {
-                    Cartera creditoACancelar = await _context.Cartera
-                        .Where(a => a.IdCliente == credito.IdCliente && a.Saldo > 0).FirstOrDefaultAsync();
+                    List<Cartera> creditosActuales = await _context.Cartera
+                        .Where(a => a.IdCliente == credito.IdCliente && a.Saldo > 0).OrderBy(a => a.Id).ToListAsync();
 
-                    if (creditoACancelar != null)
-                        await this.CrearNotaDeCredito(creditoACancelar, (credito.TipoCredito + ""));
+                    //Generar nota de credito para cancelar el credito activo actual.
+                    if (creditosActuales != null && creditosActuales.Count == 1)
+                    {
+                        await this.CrearNotaDeCredito(creditosActuales.First(), (credito.TipoCredito + ""));
+                        creditoAnterior = creditosActuales.First().IdCredito;
+                    }                        
                 }
 
-                //Cambiando estado del credito.
+                //Cambiando estado del credito a activo.
                 credito.IdEstado = (int)EstadoCredito.Activo;
                 credito.ModificadoEn = DateTime.Now;
                 credito.IdModificadoPor = _userLoggedId;
+                credito.IdAnterior = creditoAnterior;
+
 
                 //Generando plan de pago y trasladandolo a cartera activa.
                 await _context.Procedures.GenerarPlanDePagoAsync(idSolicitud, _userLoggedId);

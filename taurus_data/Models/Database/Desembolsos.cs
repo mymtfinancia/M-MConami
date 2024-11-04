@@ -20,6 +20,8 @@ namespace taurus_data.Models.Database
         public DateTime FechaDesembolso { get; set; }
         public DateTime FechaCancelacion { get; set; }
         public int? IdSucursal { get; set; }
+        public string TipoCredito { get; set; }
+        public decimal MontoNc { get; set; }
         public string Sucursal { get; set; }
         public int IdPromotor { get; set; }
         public string Promotor { get; set; }
@@ -27,9 +29,6 @@ namespace taurus_data.Models.Database
         public string ApellidosDesembolsador { get; set; }
         public string NombresElaborador { get; set; }
         public string ApellidosElaborador { get; set; }
-        //public string EsReprestamo { get; set; }
-        public string TipoCredito { get; set; }
-        public decimal MontoNC { get; set; }            // Nueva propiedad para el monto de nota de crédito
-        public decimal TotalDesembolso { get; set; }
+        public decimal? TotalDesembolso { get; set; }
     }
 }

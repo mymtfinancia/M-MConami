@@ -92,41 +92,36 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> Desembolsos(DateTime start, DateTime end, int? promotorId, string sucursal, bool acta, [FromServices] IReportsRepository _reports)
         {
-
             if (acta)
             {
                 var actaData = await _reports.GetActaComiteAsync(start, end, sucursal); // Obtener otros datos
                 using var package = new ExcelPackage();
                 using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Acta de Comité");
 
-                sheet.Cells["C4"].Value = $"ACTA DE COMITÉ DE CRÉDITO {start:dd/MM/yyyy}";
-                sheet.Cells["C5"].Value = $"{start:dd/MM/yyyy} - {end:dd/MM/yyyy}";
-                
-                sheet.Cells["A5"].Style.Font.Size = 16;
-                
-                sheet.Cells["A6"].Style.Font.Size = 14;
-                
-                sheet.Cells["A5"].Style.Font.Bold = true; 
-
-                sheet.Cells["A6"].Style.Font.Italic = true;
+                sheet.Cells["C1"].Value = $"ACTA DE COMITÉ DE CRÉDITO {start:dd/MM/yyyy}";
+                sheet.Cells["C2"].Value = $"{start:dd/MM/yyyy} - {end:dd/MM/yyyy}";
+                //sheet.Cells["A5"].Style.Font.Size = 16;                
+                //sheet.Cells["A6"].Style.Font.Size = 14;                
+                //sheet.Cells["A5"].Style.Font.Bold = true; 
+                //sheet.Cells["A6"].Style.Font.Italic = true;
 
                 // Carga la imagen (coloca la ruta de tu imagen o utiliza un byte array)
-                var imagePath = "C:\\Users\\alexa\\Source\\Repos\\sacpro\\taurus_cm\\wwwroot\\images\\logo-empresa.png"; // Coloca aquí la ruta de la imagen
-                using var imageStream = new FileStream(imagePath, FileMode.Open, FileAccess.Read);
-                byte[] imageBytes = await System.IO.File.ReadAllBytesAsync(imagePath);
+                //var imagePath = "C:\\Users\\alexa\\Source\\Repos\\sacpro\\taurus_cm\\wwwroot\\images\\logo-empresa.png"; // Coloca aquí la ruta de la imagen
+                //using var imageStream = new FileStream(imagePath, FileMode.Open, FileAccess.Read);
+                //byte[] imageBytes = await System.IO.File.ReadAllBytesAsync(imagePath);
 
                 // Inserta la imagen en la celda especificada
-                var picture = sheet.Drawings.AddPicture("Logo", new MemoryStream(imageBytes));
-                picture.SetPosition(1, 10); // Posición en fila y columna, ajusta según tus necesidades
-                picture.SetSize(120, 120);
+                //var picture = sheet.Drawings.AddPicture("Logo", new MemoryStream(imageBytes));
+                //picture.SetPosition(1, 10); // Posición en fila y columna, ajusta según tus necesidades
+                //picture.SetSize(120, 120);
 
-                var range = sheet.Cells["A8"].LoadFromCollection(actaData, true, TableStyles.Light20);
+                var range = sheet.Cells["A4"].LoadFromCollection(actaData, true, TableStyles.Light20);
                 var table = sheet.Tables.FirstOrDefault();
 
                 if (table is not null)
                 {
                     table.ShowTotal = true;
-                    int[] actaNumberColumns = new[] { 6, 7,8,11 };
+                    int[] actaNumberColumns = new[] { 6, 7, 8 ,10, 11 };
                     int[] actaDateColumns = new[] { 5 };
                     ExcelHelper.SetColumnsFormat(sheet, table, actaNumberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
                     ExcelHelper.SetColumnsFormat(sheet, table, actaDateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);

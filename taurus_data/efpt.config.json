@@ -240,6 +240,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Reporte].[ActaComite]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Reporte].[CarteraRecuperacion_v]",
          "ObjectType": 3
       },
@@ -394,7 +398,6 @@
    "UseNoObjectFilter": false,
    "UseNodaTime": false,
    "UseNullableReferences": false,
-   "UsePrefixNavigationNaming": false,
    "UseSchemaFolders": false,
    "UseSchemaNamespaces": false,
    "UseSpatial": false,
