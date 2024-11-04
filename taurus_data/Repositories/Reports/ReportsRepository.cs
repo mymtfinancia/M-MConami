@@ -35,12 +35,12 @@ namespace taurus_data.Repositories.Reports
         public async Task<List<ActaComite>> GetActaComiteAsync(DateTime start, DateTime end, string sucursal)
         {
             var query = _dbContext.ActaComite
-                .Where(a => a.FAprobacion >= start.Date && a.FAprobacion <= end.Date);
+                .Where(a => a.FechaAprobacion >= start.Date && a.FechaAprobacion <= end.Date);
 
             if (sucursal != "0")
                 query = query.Where(a => a.Sucursal == sucursal);
 
-            return await query.OrderBy(a => a.FAprobacion).ToListAsync();
+            return await query.OrderBy(a => a.FechaAprobacion).ToListAsync();
 
         }
     }

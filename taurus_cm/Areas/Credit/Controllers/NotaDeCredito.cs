@@ -4,6 +4,7 @@ using Microsoft.Data.SqlClient;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_data.Models.Database;
 using taurus_cm.Utils;
+using taurus_data.Constants;
 
 namespace taurus_cm.Areas.Credit.Controllers
 {
@@ -21,10 +22,30 @@ namespace taurus_cm.Areas.Credit.Controllers
             _logger = logger;
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            List<NotaCredito> notaCreditoList = _context.NotaCredito.ToList();
-            return View(notaCreditoList);
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                  .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+            IQueryable<NotaCredito> notaCreditoList = _context.NotaCredito;
+
+            //if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            //{
+            //    if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+            //    {
+            //        //Aplicar restriccion por sucursal.
+            //        notaCreditoList = notaCreditoList.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
+            //    }
+            //    else
+            //    {
+            //        //Solo puede ver su cartera.
+            //        actaData = actaData.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
+            //    }
+            //}
+
+            var list = await notaCreditoList.ToListAsync();
+            await _context.DisposeAsync();
+
+            return View(list);
         }
 
         public async Task<IActionResult> BuscarCartera(string termino)

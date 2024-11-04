@@ -126,7 +126,10 @@ namespace taurus_cm.Areas.Reports.Controllers
         {
             if (acta)
             {
-                var actaData = await _reports.GetActaComiteAsync(start, end, sucursal); // Obtener otros datos
+                DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                  .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+                var actaData = await _reports.GetActaComiteAsync(start, end, sucursal);
+
                 using var package = new ExcelPackage();
                 using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Acta de Comité");
 
@@ -147,14 +150,28 @@ namespace taurus_cm.Areas.Reports.Controllers
                 //picture.SetPosition(1, 10); // Posición en fila y columna, ajusta según tus necesidades
                 //picture.SetSize(120, 120);
 
+                if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+                {
+                    if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                    {
+                        //Aplicar restriccion por sucursal.
+                        actaData = actaData.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
+                    }
+                    else
+                    {
+                        //Solo puede ver su cartera.
+                        actaData = actaData.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
+                    }
+                }
+
                 var range = sheet.Cells["A4"].LoadFromCollection(actaData, true, TableStyles.Light20);
                 var table = sheet.Tables.FirstOrDefault();
 
                 if (table is not null)
                 {
                     table.ShowTotal = true;
-                    int[] actaNumberColumns = new[] { 6, 7, 8 ,10, 11 };
-                    int[] actaDateColumns = new[] { 5 };
+                    int[] actaNumberColumns = new[] { 7, 8, 9, 11, 12 };
+                    int[] actaDateColumns = new[] { 6 };
                     ExcelHelper.SetColumnsFormat(sheet, table, actaNumberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
                     ExcelHelper.SetColumnsFormat(sheet, table, actaDateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
                 }
@@ -164,8 +181,23 @@ namespace taurus_cm.Areas.Reports.Controllers
             }
             else
             {
-                //Get data from view Desembolsos and return excel file
+                DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                  .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
                 var data = await _reports.GetDesembolsosAsync(start, end, promotorId, sucursal);
+
+                if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+                {
+                    if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                    {
+                        //Aplicar restriccion por sucursal.
+                        data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
+                    }
+                    else
+                    {
+                        //Solo puede ver su cartera.
+                        data = data.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
+                    }
+                }
 
                 using var package = new ExcelPackage();
                 using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Desembolsos");
@@ -178,8 +210,8 @@ namespace taurus_cm.Areas.Reports.Controllers
                 var table = sheet.Tables.FirstOrDefault();
 
                 //Columnas.
-                int[] numberColumns = new[] { 5, 6, 7, 9 };
-                int[] dateColumns = new[] { 11, 12 };
+                int[] numberColumns = new[] { 10, 11, 12, 13, 14, 16 };
+                int[] dateColumns = new[] { 18, 19 };
 
                 //Formato de columnas de tabla.
                 if (table is not null)

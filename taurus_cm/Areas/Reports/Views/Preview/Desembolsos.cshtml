@@ -4,6 +4,7 @@
     <table class="table display text-nowrap" style="width:90%">
         <thead>
             <tr>
+                <th>#</th>
                 <th>Código</th>
                 <th>Cliente</th>
                 <th>Oficial de crédito</th>
@@ -21,24 +22,29 @@
             </tr>
         </thead>
         <tbody>
-            @foreach (var item in Model)
-            {
-                <tr>
-                    <td>@item.CodigoCredito</td>
-                    <td>@item.Nombres @item.Apellidos</td>
-                    <td>@item.Promotor</td>
-                    <td>@item.Sucursal</td>
-                    
-                    <td>@item.MontoDesembolsado.ToString("n")</td>
-                    <td>@item.MontoNc.ToString("n")</td>
-                    <td>@item.TotalDesembolso?.ToString("n")</td>
+            @{
+                int index = 1;
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@index</td>
+                        <td>@item.CodigoCredito</td>
+                        <td>@item.Nombres @item.Apellidos</td>
+                        <td>@item.Promotor</td>
+                        <td>@item.Sucursal</td>
 
-                    <td>@item.Plazo</td>
-                    <td>@item.MontoCuota.ToString("n")</td>
-                    <td>@item.FechaDesembolso.ToString("dd/M/yyyy")</td>
-                    <td>@item.FechaCancelacion.ToString("dd/M/yyyy")</td>                    
-                    <td>@(item.TipoCredito)</td>
-                </tr>
+                        <td>@item.Capital.ToString("n")</td>
+                        <td>@item.MontoNc.ToString("n")</td>
+                        <td>@item.MontoEntregar?.ToString("n")</td>
+
+                        <td>@item.Plazo</td>
+                        <td>@item.MontoCuota.ToString("n")</td>
+                        <td>@item.FechaDesembolso.ToString("dd/M/yyyy")</td>
+                        <td>@item.FechaCancelacion.ToString("dd/M/yyyy")</td>
+                        <td>@(item.TipoCredito)</td>
+                    </tr>
+                    index++;
+                }                
             }
         </tbody>
         <tfoot>
@@ -48,9 +54,9 @@
                 <td></td>
                 <td></td>
 
-                <td><b>@Model.Sum(e => e.MontoDesembolsado).ToString("n")</b></td>
+                <td><b>@Model.Sum(e => e.Capital).ToString("n")</b></td>
                 <td><b>@Model.Sum(e => e.MontoNc).ToString("n")</b></td>
-                <td><b>@Model.Sum(e => e.TotalDesembolso)?.ToString("n")</b></td>
+                <td><b>@Model.Sum(e => e.MontoEntregar)?.ToString("n")</b></td>
 
                 <td></td>
                 <td><b>@Model.Sum(e => e.MontoCuota).ToString("n")</b></td>
