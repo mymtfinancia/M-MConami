@@ -72,5 +72,6 @@ namespace taurus_data.Models.Database
         public Guid CreadoPorId { get; set; }
         public DateTime ModificadoEn { get; set; }
         public Guid ModificadoPorId { get; set; }
+        public int? IdCreditoAnterior { get; set; }
     }
 }

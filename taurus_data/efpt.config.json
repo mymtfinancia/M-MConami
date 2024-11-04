@@ -240,6 +240,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Reporte].[ActaComite]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Reporte].[CarteraRecuperacion_v]",
          "ObjectType": 3
       },

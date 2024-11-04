@@ -11,7 +11,8 @@ namespace taurus_data.Repositories.Reports
 {
     public interface IReportsRepository : IRepository<ReportsRepository>
     {
-        public Task<List<Desembolsos>> GetDesembolsosAsync(DateTime start, DateTime end, int? promotorId);
+        public Task<List<Desembolsos>> GetDesembolsosAsync(DateTime start, DateTime end, int? promotorId, string sucursal); 
+        public Task<List<ActaComite>> GetActaComiteAsync(DateTime start, DateTime end, string sucursal);
     }
 
     public class ReportsRepository : Repository<ReportsRepository>, IReportsRepository
@@ -20,13 +21,27 @@ namespace taurus_data.Repositories.Reports
         {
         }
 
-        public async Task<List<Desembolsos>> GetDesembolsosAsync(DateTime start, DateTime end, int? promotorId)
+        public async Task<List<Desembolsos>> GetDesembolsosAsync(DateTime start, DateTime end, int? promotorId, string sucursal)
         {
             var query = _dbContext.Desembolsos.Where(d => d.FechaDesembolso.Date >= start.Date && d.FechaDesembolso.Date <= end.Date);
             if (promotorId.HasValue)
                 query = query.Where(d => d.IdPromotor == promotorId);
 
+            if (sucursal != "0")
+                query = query.Where(d => d.Sucursal == sucursal);
+
             return await query.OrderBy(d => d.FechaDesembolso).ToListAsync();
+        }
+        public async Task<List<ActaComite>> GetActaComiteAsync(DateTime start, DateTime end, string sucursal)
+        {
+            var query = _dbContext.ActaComite
+                .Where(a => a.FAprobacion >= start.Date && a.FAprobacion <= end.Date);
+
+            if (sucursal != "0")
+                query = query.Where(a => a.Sucursal == sucursal);
+
+            return await query.OrderBy(a => a.FAprobacion).ToListAsync();
+
         }
     }
 }

@@ -122,54 +122,79 @@ namespace taurus_cm.Areas.Reports.Controllers
         }
 
 
-        public async Task<IActionResult> Desembolsos(DateTime start, DateTime end, int? promotorId, [FromServices] IReportsRepository _reports)
+        public async Task<IActionResult> Desembolsos(DateTime start, DateTime end, int? promotorId, string sucursal, bool acta, [FromServices] IReportsRepository _reports)
         {
-            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
-                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
-
-            //Get data from view Desembolsos and return excel file
-            var data = await _reports.GetDesembolsosAsync(start, end, promotorId);
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            if (acta)
             {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                var actaData = await _reports.GetActaComiteAsync(start, end, sucursal); // Obtener otros datos
+                using var package = new ExcelPackage();
+                using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Acta de Comité");
+
+                sheet.Cells["C1"].Value = $"ACTA DE COMITÉ DE CRÉDITO {start:dd/MM/yyyy}";
+                sheet.Cells["C2"].Value = $"{start:dd/MM/yyyy} - {end:dd/MM/yyyy}";
+                //sheet.Cells["A5"].Style.Font.Size = 16;                
+                //sheet.Cells["A6"].Style.Font.Size = 14;                
+                //sheet.Cells["A5"].Style.Font.Bold = true; 
+                //sheet.Cells["A6"].Style.Font.Italic = true;
+
+                // Carga la imagen (coloca la ruta de tu imagen o utiliza un byte array)
+                //var imagePath = "C:\\Users\\alexa\\Source\\Repos\\sacpro\\taurus_cm\\wwwroot\\images\\logo-empresa.png"; // Coloca aquí la ruta de la imagen
+                //using var imageStream = new FileStream(imagePath, FileMode.Open, FileAccess.Read);
+                //byte[] imageBytes = await System.IO.File.ReadAllBytesAsync(imagePath);
+
+                // Inserta la imagen en la celda especificada
+                //var picture = sheet.Drawings.AddPicture("Logo", new MemoryStream(imageBytes));
+                //picture.SetPosition(1, 10); // Posición en fila y columna, ajusta según tus necesidades
+                //picture.SetSize(120, 120);
+
+                var range = sheet.Cells["A4"].LoadFromCollection(actaData, true, TableStyles.Light20);
+                var table = sheet.Tables.FirstOrDefault();
+
+                if (table is not null)
                 {
-                    //Aplicar restriccion por sucursal.                    
-                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
+                    table.ShowTotal = true;
+                    int[] actaNumberColumns = new[] { 6, 7, 8 ,10, 11 };
+                    int[] actaDateColumns = new[] { 5 };
+                    ExcelHelper.SetColumnsFormat(sheet, table, actaNumberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                    ExcelHelper.SetColumnsFormat(sheet, table, actaDateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
                 }
-                else
-                {
-                    //Solo puede ver su cartera.
-                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
-                }
+                
+                range.AutoFitColumns();
+                return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Acta de Comité {start:dd/MM/yyyy} - {end:dd/MM/yyyy}.xlsx");
             }
-
-            using var package = new ExcelPackage();
-            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Desembolsos");
-
-            sheet.Cells["A2"].Value = "DESEMBOLSOS";
-            sheet.Cells["A3"].Value = $"{start:dd/MM/yyyy} - {end:dd/MM/yyyy}";
-
-            //Cargando tabla.
-            var range = sheet.Cells["A5"].LoadFromCollection(data, true, TableStyles.Light20);
-            var table = sheet.Tables.FirstOrDefault();
-
-            //Columnas.
-            int[] numberColumns = new[] { 5, 6, 7, 9 };
-            int[] dateColumns = new[] { 11, 12 };
-
-            //Formato de columnas de tabla.
-            if (table is not null)
+            else
             {
-                table.ShowTotal = true;
+                //Get data from view Desembolsos and return excel file
+                var data = await _reports.GetDesembolsosAsync(start, end, promotorId, sucursal);
 
-                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
-                ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+                using var package = new ExcelPackage();
+                using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Desembolsos");
+
+                sheet.Cells["A2"].Value = "DESEMBOLSOS";
+                sheet.Cells["A3"].Value = $"{start:dd/MM/yyyy} - {end:dd/MM/yyyy}";
+
+                //Cargando tabla.
+                var range = sheet.Cells["A5"].LoadFromCollection(data, true, TableStyles.Light20);
+                var table = sheet.Tables.FirstOrDefault();
+
+                //Columnas.
+                int[] numberColumns = new[] { 5, 6, 7, 9 };
+                int[] dateColumns = new[] { 11, 12 };
+
+                //Formato de columnas de tabla.
+                if (table is not null)
+                {
+                    table.ShowTotal = true;
+
+                    ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                    ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+                }
+
+                //Ajustando todas las columnas.
+                range.AutoFitColumns();
+
+                return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Desembolsos {start:dd/MM/yyyy} - {end:dd/MM/yyyy}.xlsx");
             }
-
-            //Ajustando todas las columnas.
-            range.AutoFitColumns();
-
-            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Desembolsos {start:dd/MM/yyyy} - {end:dd/MM/yyyy}.xlsx");
         }
 
         public async Task<IActionResult> RepCreditosPorVencer(DateTime fecInicio, DateTime fecFinal)

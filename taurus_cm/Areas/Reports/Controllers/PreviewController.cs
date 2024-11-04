@@ -46,14 +46,15 @@ namespace taurus_cm.Areas.Reports.Controllers
         }
 
         [HttpPost]
-        public async Task<IActionResult> Desembolsos(DateTime? start, DateTime? end, int? promotorId, [FromServices] IReportsRepository _reports)
+        public async Task<IActionResult> Desembolsos(DateTime? start, DateTime? end, int? promotorId, string sucursal, [FromServices] IReportsRepository _reports)
         {
-            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
-                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
-
+            
             if (start.HasValue && end.HasValue)
             {
-                var data = await _reports.GetDesembolsosAsync(start.Value, end.Value, promotorId);
+                DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                  .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+                var data = await _reports.GetDesembolsosAsync(start.Value, end.Value, promotorId, sucursal);
+                
                 if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
                 {
                     if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
@@ -72,6 +73,17 @@ namespace taurus_cm.Areas.Reports.Controllers
             }
 
             return PartialView(new List<Desembolsos>());
+        }
+        [HttpPost]
+        public async Task<IActionResult> ActaComite(DateTime? start, DateTime? end, string sucursal, [FromServices] IReportsRepository _reports)
+        {
+            if (start.HasValue && end.HasValue)
+            {
+                var data = await _reports.GetActaComiteAsync(start.Value, end.Value, sucursal);
+                return PartialView(data);
+            }
+
+            return PartialView(new List<ActaComite>());
         }
     }
 }

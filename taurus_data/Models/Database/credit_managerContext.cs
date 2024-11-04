@@ -18,6 +18,7 @@ namespace taurus_data.Models.Database
         {
         }
 
+        public virtual DbSet<ActaComite> ActaComite { get; set; }
         public virtual DbSet<Arqueos> Arqueos { get; set; }
         public virtual DbSet<ArqueosV> ArqueosV { get; set; }
         public virtual DbSet<AsignacPermisoUsuarioV> AsignacPermisoUsuarioV { get; set; }
@@ -91,6 +92,52 @@ namespace taurus_data.Models.Database
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.Entity<ActaComite>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("ActaComite", "Reporte");
+
+                entity.Property(e => e.Cuota).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Entregar).HasColumnType("decimal(13, 2)");
+
+                entity.Property(e => e.FAprobacion)
+                    .HasColumnType("date")
+                    .HasColumnName("F_Aprobacion");
+
+                entity.Property(e => e.Monto).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Nc)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasColumnName("NC");
+
+                entity.Property(e => e.Nombre)
+                    .IsRequired()
+                    .HasMaxLength(201)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Plazo).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Promotor)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.SaldoTotal)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasColumnName("Saldo_Total");
+
+                entity.Property(e => e.Sucursal)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.TipoDesem)
+                    .HasMaxLength(50)
+                    .IsUnicode(false)
+                    .HasColumnName("Tipo_Desem");
+            });
+
             modelBuilder.Entity<Arqueos>(entity =>
             {
                 entity.ToTable("Arqueos", "Credito");

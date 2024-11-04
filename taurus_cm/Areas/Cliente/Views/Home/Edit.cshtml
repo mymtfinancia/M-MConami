@@ -429,8 +429,8 @@
                                 <div class="form-row">
                                     <div class="form-group col-md-3">
                                         <label class="form-label">Monto solicitado</label>
-                                        <input type="text" class="form-control monto-solicitado required-field" inputmode="numeric"
-                                               value="@(Model.SolicitudCredito.MontoSolicitado?.ToString("N"))">
+                                        <input type="text" class="form-control monto-solicitado required-field" inputmode="numeric" @(pageAction.ToLower().Equals("reestructuracion") ? "disabled" : "")
+                                               value="@(pageAction.ToLower().Equals("reestructuracion") ? totalSaldoCliente.ToString("N") : Model.SolicitudCredito.MontoSolicitado?.ToString("N"))">
                                     </div>
                                     <div class="form-group col-md-3">
                                         <label class="form-label">Plazo en meses</label>
