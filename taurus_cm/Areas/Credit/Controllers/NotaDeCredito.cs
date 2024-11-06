@@ -5,6 +5,7 @@ using taurus_cm.Areas.Core.Controllers;
 using taurus_data.Models.Database;
 using taurus_cm.Utils;
 using taurus_data.Constants;
+using Microsoft.CodeAnalysis.FlowAnalysis;
 
 namespace taurus_cm.Areas.Credit.Controllers
 {
@@ -24,25 +25,31 @@ namespace taurus_cm.Areas.Credit.Controllers
 
         public async Task<IActionResult> Index()
         {
+            // Obtener el usuario logeado
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
-                  .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
-            IQueryable<NotaCredito> notaCreditoList = _context.NotaCredito;
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+                .FirstOrDefaultAsync();
 
-            //if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            //{
-            //    if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-            //    {
-            //        //Aplicar restriccion por sucursal.
-            //        notaCreditoList = notaCreditoList.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
-            //    }
-            //    else
-            //    {
-            //        //Solo puede ver su cartera.
-            //        actaData = actaData.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
-            //    }
-            //}
+            // Obtener la lista completa de notas de crédito
+            IQueryable<NotaCreditoV> notaCreditoList = _context.NotaCreditoV;
 
-            var list = await notaCreditoList.ToListAsync();
+            // Aplicar restricciones según el tipo de usuario
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    // El Supervisor de Créditos solo puede ver las notas de su sucursal.
+                    notaCreditoList = notaCreditoList.Where(x => x.IdSucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+                  
+                    notaCreditoList = notaCreditoList.Where(x => x.IdPromotor == usuarioLogeado.Id);
+                }
+            }
+
+            // Convertir a lista y cerrar el contexto
+            var list = await notaCreditoList.OrderByDescending(a => a.Id).ToListAsync();
             await _context.DisposeAsync();
 
             return View(list);

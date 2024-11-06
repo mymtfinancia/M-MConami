@@ -68,6 +68,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<Municipios> Municipios { get; set; }
         public virtual DbSet<MunicipiosV> MunicipiosV { get; set; }
         public virtual DbSet<NotaCredito> NotaCredito { get; set; }
+        public virtual DbSet<NotaCreditoV> NotaCreditoV { get; set; }
         public virtual DbSet<Pagos> Pagos { get; set; }
         public virtual DbSet<PagosV> PagosV { get; set; }
         public virtual DbSet<Pais> Pais { get; set; }
@@ -2495,6 +2496,55 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.ReferenciaNombre)
                     .HasMaxLength(300)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.TipoNota)
+                    .HasMaxLength(20)
+                    .IsUnicode(false);
+            });
+
+            modelBuilder.Entity<NotaCreditoV>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("NotaCredito_V", "Credito");
+
+                entity.Property(e => e.Cedula)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Concepto)
+                    .IsRequired()
+                    .HasMaxLength(300)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.CreadoEn).HasColumnType("datetime");
+
+                entity.Property(e => e.CreadoPor)
+                    .HasMaxLength(510)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Estado)
+                    .IsRequired()
+                    .HasMaxLength(18)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.FechaNotaCredito).HasColumnType("date");
+
+                entity.Property(e => e.MontoTotal).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.NombreCliente)
+                    .HasMaxLength(300)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Promotor)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Sucursal)
+                    .HasMaxLength(50)
                     .IsUnicode(false);
 
                 entity.Property(e => e.TipoNota)
