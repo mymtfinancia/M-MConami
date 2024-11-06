@@ -6,13 +6,12 @@
         margin: 0 auto;
     }
 
-    .nav-link{
-        padding:14px !important;
+    .nav-link {
+        padding: 14px !important;
     }
 </style>
 
 <div class="container-fluid flex-grow-1 container-p-y">
-
     <div class="card">
         <h4 class="card-header text-primary">
             Notas de crédito
@@ -51,18 +50,18 @@
                                     @{
                                         foreach (var item in Model.Where(a => a.IdEstado == 2))
                                         {
-                                                <tr>
-                                                    <td>@item.Id</td>
-                                                    <td><a href="~/Credit/Home/EstadoDeCuenta?idCredito=@item.IdCredito">@item.NombreCliente</a></td>
-                                                    <td>@item.MontoTotal.ToString("N")</td>
-                                                    <td>@item.FechaNotaCredito.ToString("dd/MM/yyyy")</td>
+                                            <tr>
+                                                <td>@item.Id</td>
+                                                <td><a href="~/Credit/Home/EstadoDeCuenta?idCredito=@item.IdCredito">@item.NombreCliente</a></td>
+                                                <td>@item.MontoTotal.ToString("N")</td>
+                                                <td>@item.FechaNotaCredito.ToString("dd/MM/yyyy")</td>
 
-                                                    <td>@item.Sucursal</td>
-                                                    <td>@item.Promotor</td>
-                                                    <td>@item.TipoNota</td>
-                                                    <td>@item.CreadoPor</td>
-                                                    <td><a href="~/Reports/Credito/NotaCredito?idNota=@item.Id">Ver reporte</a></td>
-                                                </tr>
+                                                <td>@item.Sucursal</td>
+                                                <td>@item.Promotor</td>
+                                                <td>@item.TipoNota</td>
+                                                <td>@item.CreadoPor</td>
+                                                <td><a href="~/Reports/Credito/NotaCredito?idNota=@item.Id">Ver reporte</a></td>
+                                            </tr>
                                         }
                                     }
                                 </tbody>
@@ -95,7 +94,6 @@
                                         <th>Tipo</th>
                                         <th>Monto</th>
                                         <th>Sucursal</th>
-                                        <td>Promotor</td>
                                         <th>Fecha</th>
                                         <th>Concepto</th>
                                         <th>-</th>
@@ -107,16 +105,17 @@
                                         {
                                             <tr>
                                                 <td>@item.Id</td>
-                                                <td><a href="~/Credit/Home/EstadoDeCuenta?idCredito=@item.IdReferencia">@item.ReferenciaNombre</a></td>
+                                                <td><a href="~/Credit/Home/EstadoDeCuenta?idCredito=@item.IdCredito">@item.NombreCliente</a></td>
                                                 <td>@item.TipoNota</td>
                                                 <td>@item.MontoTotal.ToString("N")</td>
-                                                <td>@item.Fecha.ToString("dd/MM/yyyy")</td>
+                                                <td>@item.Sucursal</td>
+                                                <td>@item.FechaNotaCredito.ToString("dd/MM/yyyy")</td>
                                                 <td>@item.Concepto</td>
                                                 <td>
                                                     <div class="btn-group">
                                                         <button type="button" class="btn btn btn-success dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Acciones</button>
                                                         <div class="dropdown-menu" style="">
-                                                            <a class="dropdown-item btn-confirmar" data-idaccion="1" data-id="@item.IdReferencia" href="javascript:void(0)">Confirmar</a>
+                                                            <a class="dropdown-item btn-confirmar" data-idaccion="1" data-id="@item.Id" href="javascript:void(0)">Confirmar</a>
                                                             <a class="dropdown-item btn-eliminar" data-idaccion="2" data-id="@item.Id" href="javascript:void(0)">Eliminar</a>
                                                         </div>
                                                     </div>
@@ -129,9 +128,8 @@
                                     <tr>
                                         <td></td>
                                         <td></td>
-                                        <td><b>@Model.Where(a => a.IdEstado == 1).Sum(a => a.MontoTotal).ToString("N")</b></td>
                                         <td></td>
-                                        <td></td>
+                                        <td><b>@Model.Where(a => a.IdEstado == 1).Sum(a => a.MontoTotal).ToString("N")</b></td>                                        
                                         <td></td>
                                         <td></td>
                                         <td></td>
@@ -165,11 +163,11 @@
     </div>
 </div>
 
-@section Styles{
+@section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
 }
 
-@section Scripts{
+@section Scripts {
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
 
     <script>
@@ -301,10 +299,6 @@
                     $('.btn-buscar').removeClass('disabled');
                 });
             });
-
         });
-  
-    
-  </script>
-
+    </script>
 }
