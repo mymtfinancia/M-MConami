@@ -7,8 +7,8 @@ namespace taurus_data.Models.Database
 {
     public partial class ActaComite
     {
-        public long? Num { get; set; }
-        public int? NumCiclo { get; set; }
+        public int Num { get; set; }
+        public long? NumCiclo { get; set; }
         public string Cliente { get; set; }
         public int IdPromotor { get; set; }
         public string Promotor { get; set; }
