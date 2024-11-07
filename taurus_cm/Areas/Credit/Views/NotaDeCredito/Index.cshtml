@@ -119,8 +119,8 @@
                                                     <div class="btn-group">
                                                         <button type="button" class="btn btn btn-success dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Acciones</button>
                                                         <div class="dropdown-menu" style="">
-                                                            <a class="dropdown-item btn-confirmar" data-idaccion="1" data-id="@item.Id" href="javascript:void(0)">Confirmar</a>
-                                                            <a class="dropdown-item btn-eliminar" data-idaccion="2" data-id="@item.Id" href="javascript:void(0)">Eliminar</a>
+                                                            <a class="dropdown-item btn-confirmar" data-idcredito="@item.IdCredito" data-idaccion="1" data-id="@item.Id" href="javascript:void(0)">Confirmar</a>
+                                                            <a class="dropdown-item btn-eliminar" data-idcredito="@item.IdCredito" data-idaccion="2" data-id="@item.Id" href="javascript:void(0)">Eliminar</a>
                                                         </div>
                                                     </div>
                                                 </td>
@@ -199,15 +199,18 @@
             });
 
             $('body').on("click", ".btn-confirmar,.btn-eliminar", function () {
+                
                 $('.btn-confirmar').hide();
                 const idAccion = $(this).attr('data-idaccion');
-                const idCredito = $(this).attr('data-id');
+                const idNota = $(this).attr('data-id');
+                const idCredito = $(this).attr('data-idcredito');
+
                 if (idAccion == 1) {
                     // Confirmar Nota de Crédito
                     confirmarNotaCredito(idCredito);
                 } else if (idAccion == 2) {
                     // Eliminar Nota de Crédito
-                    eliminarNotaCredito(idCredito);
+                    eliminarNotaCredito(idNota);
                 }
             });
 
@@ -245,13 +248,13 @@
                     $('.btn-confirmar').show();
                 });
             }
-            function eliminarNotaCredito(idCredito) {
+            function eliminarNotaCredito(idNota) {
 
                 const xhr = $.ajax({
                     url: "@Url.Action("EliminarNotaCredito")",
                     type: "POST",
                     data: {
-                        "idCredito": idCredito
+                        "idNota": idNota
                     }
                 });
 

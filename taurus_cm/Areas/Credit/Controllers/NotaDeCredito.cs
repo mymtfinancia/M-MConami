@@ -201,11 +201,11 @@ namespace taurus_cm.Areas.Credit.Controllers
             return concepto;
         }
 
-        public async Task<IActionResult> EliminarNotaCredito(int idCredito)
+        public async Task<IActionResult> EliminarNotaCredito(int idNota)
         {
             try
             {
-                NotaCredito notaCredito = await _context.NotaCredito.Where(x => x.Id == idCredito).FirstOrDefaultAsync();
+                NotaCredito notaCredito = await _context.NotaCredito.Where(x => x.Id == idNota).FirstOrDefaultAsync();
                 if (notaCredito != null)
                 {
                     _context.NotaCredito.Remove(notaCredito);
