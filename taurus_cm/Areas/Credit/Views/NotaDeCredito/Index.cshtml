@@ -60,7 +60,11 @@
                                                 <td>@item.Promotor</td>
                                                 <td>@item.TipoNota</td>
                                                 <td>@item.CreadoPor</td>
-                                                <td><a href="~/Reports/Credito/NotaCredito?idNota=@item.Id">Ver reporte</a></td>
+                                                <td>
+                                                    <a href="~/Reports/Credito/NotaCredito?idNota=@item.Id">Ver reporte</a> 
+                                                    &nbsp;&nbsp;
+                                                    <a data-id="@item.Id" class="elimina-nc-confirmada text-danger" href="javascript:void(0);">Eliminar</a>
+                                                </td>
                                             </tr>
                                         }
                                     }
@@ -206,6 +210,7 @@
                     eliminarNotaCredito(idCredito);
                 }
             });
+
             function confirmarNotaCredito(idCredito) {
                 const xhr = $.ajax({
                     url: "@Url.Action("ConfirmarNotaCredito")",
@@ -240,7 +245,6 @@
                     $('.btn-confirmar').show();
                 });
             }
-
             function eliminarNotaCredito(idCredito) {
 
                 const xhr = $.ajax({
@@ -299,6 +303,38 @@
                     $('.btn-buscar').removeClass('disabled');
                 });
             });
+
+
+            $('body').on("click", ".elimina-nc-confirmada", function () {
+
+                const idNota = $(this).attr('data-id');
+                const xhr = $.ajax({
+                    url: "@Url.Action("EliminarConfirmada")",
+                    type: "POST",
+                    data: {
+                        "idNota": idNota
+                    }
+                });
+
+                xhr.done(function (response) {
+                    if (response.success) {
+                        toastr.success("Nota de crédito eliminada correctamente!");
+                        setTimeout(function () {
+                            location.reload();
+                        });
+                    } else {
+                        toastr.error("Se produjo un error al eliminar la nota de crédito");
+                    }
+                });
+
+                xhr.fail(function () {
+                    toastr.error("Error en la solicitud");
+                });
+
+                xhr.always(function () {
+                    $('.btn-confirmar').show();
+                });
+            })
         });
     </script>
 }

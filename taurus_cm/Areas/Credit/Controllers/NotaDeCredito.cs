@@ -6,6 +6,7 @@ using taurus_data.Models.Database;
 using taurus_cm.Utils;
 using taurus_data.Constants;
 using Microsoft.CodeAnalysis.FlowAnalysis;
+using SinRiesgoServices;
 
 namespace taurus_cm.Areas.Credit.Controllers
 {
@@ -211,6 +212,36 @@ namespace taurus_cm.Areas.Credit.Controllers
                     await _context.SaveChangesAsync();
                     await _context.DisposeAsync();
                 }
+                return Json(new { success = true, message = "Nota de crédito eliminada correctamente" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al eliminar la nota de crédito");
+                return Json(new { success = false, message = "Error al eliminar la nota de crédito" });
+            }
+        }
+
+        public async Task<IActionResult> EliminarConfirmada(int idNota)
+        {
+            try
+            {
+                NotaCredito notaCredito = await _context.NotaCredito.Where(x => x.Id == idNota).FirstOrDefaultAsync();
+                if (notaCredito != null)
+                {
+
+                    int result = await _context.Procedures.EliminarNotaConfirmadaAsync(idNota);
+                    //var resultUpdate = await _context.SqlQueryAsync<ActualizarNotaCreditoResult>("EXEC Credito.EliminarNotaConfirmada @IdNotaCredito", new[]
+                    //{
+                    //    new SqlParameter
+                    //    {
+                    //        ParameterName = "IdNotaCredito",
+                    //        Value = idNota,
+                    //        SqlDbType = System.Data.SqlDbType.Int
+                    //    }
+                    //});
+                    await _context.DisposeAsync();
+                }
+
                 return Json(new { success = true, message = "Nota de crédito eliminada correctamente" });
             }
             catch (Exception ex)
