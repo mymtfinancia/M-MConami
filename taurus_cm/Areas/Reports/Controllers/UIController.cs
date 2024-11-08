@@ -154,6 +154,34 @@ namespace taurus_cm.Areas.Reports.Controllers
             return PartialView("_HistorialPagosTabla", model);
         }
 
+        public async Task<IActionResult> DetHistPagosNC(DateTime fecInicio, DateTime fecFinal)
+        {
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            List<HistorialPagosNc> model = _context.HistorialPagosNc
+                .Where(a => a.Fecha.Date >= fecInicio.Date && a.Fecha.Date <= fecFinal.Date)
+                .OrderBy(a => a.Id)
+                .ToList();
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    //Aplicar restriccion por sucursal.
+                    model = model.Where(a => a.IdSucursal.Equals(usuarioLogeado.Sucursal)).ToList();
+                }
+                else
+                {
+                    //Solo puede ver su cartera.
+                    model = model.Where(a => a.IdPromotor.Equals(usuarioLogeado.Id)).ToList();
+                }
+            }
+
+            return PartialView("_HistorialPagosTablaNC", model);
+        }
+
+
         public IActionResult Desembolsos()
         {
             List<Desembolsos> sucu = _context.Desembolsos.GroupBy(x => x.Sucursal).Select(g => g.First()).ToList();
