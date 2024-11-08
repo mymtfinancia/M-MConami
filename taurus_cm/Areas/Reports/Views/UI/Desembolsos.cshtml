@@ -36,14 +36,11 @@
 
                     <div class="col-md-5 col-12 text-center">
                         <div class="d-flex flex-md-row flex-column justify-content-center align-items-center gap-2">
-                            <a href="javascript:void(0);" class="btn btn-success mb-md-0 mb-2 mr-md-2 mr-2 " v-on:click.prevent="submit">Refrescar</a>
-
-                            <a :href="`${downloadUrl}?${downloadParams}&acta=false`" class="btn btn-info mb-md-0 mb-2 mr-md-2 mr-2 fs-2 fs-md-4">
-                                <i class="far fa-file-excel"></i> Descargar
+                            <a style="min-width:130px;" href="javascript:void(0);" class="btn btn-success mb-md-0 mb-2 mr-md-2 mr-2 " v-on:click.prevent="submit">Actualizar</a>
+                            <a style="min-width:130px;" :href="`${downloadUrl}?${downloadParams}&acta=false`" class="btn btn-info mb-md-0 mb-2 mr-md-2 mr-2 fs-2 fs-md-4">
+                                Descargar
                             </a>
-                            <a :href="`${downloadUrl}?${downloadParams}&acta=true`" class="btn btn-info mb-md-0 fs-4 fs-md-6">
-                                <i class="far fa-file-excel"></i> Acta de Comité
-                            </a>
+                            <a style="min-width:130px;" :href="`${downloadUrl}?${downloadParams}&acta=true`" class="btn btn-secondary mb-md-0 fs-4 fs-md-6">Acta comité</a>
                         </div>
                     </div>
                 </div>
@@ -117,7 +114,6 @@
                         },
                     })
                         .done(function (response) {
-                            console.log(response);
                             table.value = response;
                             nextTick(() => {
                                 $('.card-datatable .table').DataTable({});

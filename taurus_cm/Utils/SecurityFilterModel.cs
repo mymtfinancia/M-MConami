@@ -11,6 +11,9 @@
         }
 
         public Guid UserLogedId { get; set; }
+        public string UserLoged { get; set; } = string.Empty;
+
+
         /// <summary>
         /// Listado del menu al que tiene acceso el usuario logeado
         /// </summary>

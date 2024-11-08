@@ -33,6 +33,7 @@ namespace taurus_cm.Utils
 
                 SecurityFilterModel menuModel = ObtenerMenu(userId, area, controlador, accion);
                 menuModel.UserLogedId = userId;
+                menuModel.UserLoged = context.HttpContext.User.Identity.Name;
 
                 if (controller.ViewData.Keys.Contains("ModeloAcceSistema"))
                     controller.ViewData.Remove("ModeloAcceSistema");
