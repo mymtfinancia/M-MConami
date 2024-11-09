@@ -54,7 +54,6 @@ namespace taurus_cm.Areas.Credit.Controllers
             {
                 //Este es el credito nuevo que se esta intentando desembolsar.
                 SolicitudCredito credito = _context.SolicitudCredito.Where(a => a.Id == idSolicitud).FirstOrDefault();
-                int creditoAnterior = 0;
 
                 if (credito == null)
                 {
@@ -76,16 +75,14 @@ namespace taurus_cm.Areas.Credit.Controllers
                     if (creditosActuales != null && creditosActuales.Count == 1)
                     {
                         await this.CrearNotaDeCredito(creditosActuales.First(), (credito.TipoCredito + ""));
-                        creditoAnterior = creditosActuales.First().IdCredito;
-                    }                        
+                        credito.IdAnterior = creditosActuales.First().IdCredito;
+                    }
                 }
 
                 //Cambiando estado del credito a activo.
                 credito.IdEstado = (int)EstadoCredito.Activo;
                 credito.ModificadoEn = DateTime.Now;
                 credito.IdModificadoPor = _userLoggedId;
-                credito.IdAnterior = creditoAnterior;
-
 
                 //Generando plan de pago y trasladandolo a cartera activa.
                 await _context.Procedures.GenerarPlanDePagoAsync(idSolicitud, _userLoggedId);
