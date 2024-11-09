@@ -236,7 +236,7 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             IQueryable<PrimerasCuotas> data = _context.PrimerasCuotas;
 
-            data = data.Where(a => a.FechaPrimerCuota >= start && a.FechaPrimerCuota <= end);
+            data = data.Where(a => a.FechaPrimerCuota >= start.Date && a.FechaPrimerCuota <= end.Date);
 
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
@@ -273,7 +273,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             if (table is not null)
             {
                 table.ShowTotal = true;
-                int[] actaDateColumns = new[] { 10, 11 }; // Columnas que contienen fechas
+                int[] actaDateColumns = new[] { 11, 12 }; // Columnas que contienen fechas
                 ExcelHelper.SetColumnsFormat(sheet, table, actaDateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
             }
 

@@ -7,6 +7,7 @@ namespace taurus_data.Models.Database
 {
     public partial class PrimerasCuotas
     {
+        public int IdCredito { get; set; }
         public int? IdSucursal { get; set; }
         public string TipoCredito { get; set; }
         public string Sucursal { get; set; }
@@ -19,6 +20,7 @@ namespace taurus_data.Models.Database
         public DateTime FechaDesembolso { get; set; }
         public DateTime? FechaPrimerCuota { get; set; }
         public string FormaDePago { get; set; }
+        public string EstadoCredito { get; set; }
         public string PrimeraPagada { get; set; }
     }
 }

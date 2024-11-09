@@ -2788,6 +2788,11 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(20)
                     .IsUnicode(false);
 
+                entity.Property(e => e.EstadoCredito)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.FechaDesembolso).HasColumnType("datetime");
 
                 entity.Property(e => e.FechaPrimerCuota).HasColumnType("datetime");
