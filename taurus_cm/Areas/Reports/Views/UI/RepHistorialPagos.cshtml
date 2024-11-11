@@ -166,14 +166,6 @@
             });
 
             $('#date-init, #date-end').change(function(){
-
-                // const fecInicio = $("#date-init").val().ToServerStringDate();
-                // const fecFinal = $("#date-end").val().ToServerStringDate();
-
-                // if(fecInicio != "" && fecFinal != ""){
-                //     cargarDatos(fecInicio, fecFinal);
-                //     cargarDatosNotadeCredito(fecInicio, fecFinal);
-                // }
                 ObtenerDatos();
             });
 
@@ -199,10 +191,6 @@
                         window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}`);
 
                     }
-
-                    // Descargar el archivo de la pestaña correspondiente
-                    //window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}`);
-
                 }
 
             });
@@ -222,9 +210,6 @@
                     cargarDatosNotadeCredito(fecInicio, fecFinal);
                 }
             }
-
-       
-     
     });
   </script>
 
