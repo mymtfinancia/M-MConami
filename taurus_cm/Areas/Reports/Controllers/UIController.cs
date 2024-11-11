@@ -158,7 +158,9 @@ namespace taurus_cm.Areas.Reports.Controllers
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
-
+            
+            
+            //DATOS QUE SE MUESTRAN EN LA TABLA PAGOS DE NOTAS DE CREDITOS
             List<HistorialPagosNc> model = _context.HistorialPagosNc
                 .Where(a => a.Fecha.Date >= fecInicio.Date && a.Fecha.Date <= fecFinal.Date)
                 .OrderBy(a => a.Id)

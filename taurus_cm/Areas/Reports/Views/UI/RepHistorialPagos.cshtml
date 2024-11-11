@@ -8,7 +8,14 @@
     div.dataTables_wrapper {
         width: 100%;
         margin: 0 auto;
-    }   
+    }
+
+    .tab-active {
+        background: mediumseagreen !important;
+        color: white;
+        
+    }
+
 </style>
 
 <div class="container-fluid flex-grow-1 container-p-y">
@@ -34,7 +41,7 @@
                 <div class="nav-tabs-top mb-4">
                     <ul class="nav nav-tabs" id="ul">
                     <li class="nav-item-success">
-                        <a class="nav-link active PagosNormales" data-toggle="tab" href="#tab-PagosNormales"><span class="text-info">Pagos Normales</span></a>
+                        <a class="nav-link PagosNormales tab-active" data-toggle="tab" href="#tab-PagosNormales"><span class="text-info">Pagos Normales</span></a>
                         </li>
                         <li class="nav-item">
                         <a class="nav-link PagosNotaDeCredito " data-toggle="tab" href="#tab-PagosNotaDeCredito"><span class="text-info">Pagos de NC</span></a>
@@ -63,7 +70,7 @@
                                         <h3>Pagos de Nota de Crédito</h3>
                                     </div>
                                     <div class="table-sectionNC table-responsive">
-                                        @* @await Html.PartialAsync("_HistorialPagosTablaNC", Model) *@
+                                       
                                     </div>
                                 </div>
                         </div>
@@ -92,46 +99,6 @@
 <script>
     $(document).ready(function(){
 
-            $('#date-init, #date-end').datepicker({
-                format: 'dd/mm/yyyy',
-                autoclose: true
-            });
-
-            //$(".table-clientes").DataTable({
-            //    scrollX: true,
-            //    "ordering": false
-            //});
-
-            $('#date-init, #date-end').change(function(){
-
-                const fecInicio = $("#date-init").val().ToServerStringDate();
-                const fecFinal = $("#date-end").val().ToServerStringDate();
-
-                if(fecInicio != "" && fecFinal != ""){
-                    cargarDatos(fecInicio, fecFinal);
-                    cargarDatosNotadeCredito(fecInicio, fecFinal);
-                }
-            });
-
-            $('.btn-refrescar').click(function(){
-                const fecInicio = $("#date-init").val().ToServerStringDate();
-                const fecFinal = $("#date-end").val().ToServerStringDate();
-
-                if(fecInicio != "" && fecFinal != ""){
-                    cargarDatos(fecInicio, fecFinal);
-                    cargarDatosNotadeCredito(fecInicio, fecFinal);
-                  
-                }
-            });
-
-            $('.descargar-excel').click(function() {
-                const baseUrl = $(this).attr("data-url");
-                const fecInicio = $("#date-init").val().ToServerStringDate();
-                const fecFinal = $("#date-end").val().ToServerStringDate();
-
-                window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}`);
-            });
-         
             const cargarDatos = (fecInicio, fecFinal) => {
 
                 $('.table-section').html("");
@@ -152,7 +119,6 @@
                 xhr.always(function () { $('.loading').hide(); });
             }
 
-
             const cargarDatosNotadeCredito = (fecInicio, fecFinal) => {
 
                 $('.table-sectionNC').html("");
@@ -172,18 +138,95 @@
                 xhr.fail(function (data, textStatus) { });
                 xhr.always(function () { $('.loading').hide(); });
             }
-            // Detectar cambio de pestaña y cargar datos de "Pagos de NC" si es necesario
-            $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
-                const target = $(e.target).attr("href"); // ID de la pestaña activa
-                const fecInicio = $("#date-init").val();
-                const fecFinal = $("#date-end").val();
 
-                if (target == "#tab-PagosNotaDeCredito" && fecInicio && fecFinal) {
-                    cargarDatosNotadeCredito(fecInicio, fecFinal);
+            const removerColorTab = (tab) => {
+                if (tab === 1) {
+                        $('.PagosNormales').addClass('tab-active');
+                        $('.PagosNotaDeCredito').removeClass('tab-active');
+                } else {
+                        $('.PagosNormales').removeClass('tab-active');
+                        $('.PagosNotaDeCredito').addClass('tab-active');
                 }
+                    
+            };
+
+            $('.PagosNormales').on('click', function () {
+                removerColorTab(1);
+                ObtenerDatos();
             });
 
-              
+            $('.PagosNotaDeCredito').on('click', function () {
+                removerColorTab(2);
+                ObtenerDatos();
+            });
+
+            $('#date-init, #date-end').datepicker({
+                format: 'dd/mm/yyyy',
+                autoclose: true
+            });
+
+            $('#date-init, #date-end').change(function(){
+
+                // const fecInicio = $("#date-init").val().ToServerStringDate();
+                // const fecFinal = $("#date-end").val().ToServerStringDate();
+
+                // if(fecInicio != "" && fecFinal != ""){
+                //     cargarDatos(fecInicio, fecFinal);
+                //     cargarDatosNotadeCredito(fecInicio, fecFinal);
+                // }
+                ObtenerDatos();
+            });
+
+            $('.btn-refrescar').click(function(){
+                // const fecInicio = $("#date-init").val().ToServerStringDate();
+                // const fecFinal = $("#date-end").val().ToServerStringDate();
+
+                // if(fecInicio != "" && fecFinal != ""){
+                //     cargarDatos(fecInicio, fecFinal);
+                //     cargarDatosNotadeCredito(fecInicio, fecFinal);
+                  
+                // }
+
+                ObtenerDatos();
+            });
+
+            $('.descargar-excel').click(function () {
+                const fecInicio = $("#date-init").val();
+                const fecFinal = $("#date-end").val();
+                const activeTab = $('ul#ul .nav-link.active').attr('href'); // Obtener la pestaña activa
+                
+                if (fecInicio && fecFinal) {
+                    let baseUrl;
+                    let tabActivo;
+                    if (activeTab === "#tab-PagosNormales") {
+                        baseUrl = '@Url.Action("RepHistPagos", "Excel")';
+                    } else if (activeTab === "#tab-PagosNotaDeCredito") {
+                        baseUrl = '@Url.Action("RepHistPagosNC", "Excel")';
+                    }
+
+                    // Descargar el archivo de la pestaña correspondiente
+                    window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}`);
+                }
+            });
+         
+            // Detectar cambio de pestaña y cargar datos de "Pagos de NC" 
+            $('a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+                ObtenerDatos();
+            });
+
+            function ObtenerDatos() {
+                const tabPagosNormalesActivo = $('.PagosNormales').hasClass('tab-active');
+                const fecInicio = $("#date-init").val();
+                const fecFinal = $("#date-end").val();
+                if (tabPagosNormalesActivo && fecInicio && fecFinal) {
+                    cargarDatos(fecInicio, fecFinal);
+                } else if (!tabPagosNormalesActivo && fecInicio && fecFinal) {
+                    cargarDatosNotadeCredito(fecInicio, fecFinal);
+                }
+            }
+
+       
+     
     });
   </script>
 
