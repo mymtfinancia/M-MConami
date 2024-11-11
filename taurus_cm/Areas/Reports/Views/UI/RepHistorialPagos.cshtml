@@ -178,35 +178,33 @@
             });
 
             $('.btn-refrescar').click(function(){
-                // const fecInicio = $("#date-init").val().ToServerStringDate();
-                // const fecFinal = $("#date-end").val().ToServerStringDate();
-
-                // if(fecInicio != "" && fecFinal != ""){
-                //     cargarDatos(fecInicio, fecFinal);
-                //     cargarDatosNotadeCredito(fecInicio, fecFinal);
-                  
-                // }
-
                 ObtenerDatos();
             });
 
             $('.descargar-excel').click(function () {
+                const tabPagosNormalesActivo = $('.PagosNormales').hasClass('tab-active'); // Obtener la pestaña activa
                 const fecInicio = $("#date-init").val();
                 const fecFinal = $("#date-end").val();
-                const activeTab = $('ul#ul .nav-link.active').attr('href'); // Obtener la pestaña activa
-                
+
                 if (fecInicio && fecFinal) {
                     let baseUrl;
-                    let tabActivo;
-                    if (activeTab === "#tab-PagosNormales") {
+                   // let tabActivo;
+
+                    if (tabPagosNormalesActivo && fecInicio && fecFinal) {
                         baseUrl = '@Url.Action("RepHistPagos", "Excel")';
-                    } else if (activeTab === "#tab-PagosNotaDeCredito") {
+                        window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}`);
+
+                    } else if (!tabPagosNormalesActivo && fecInicio && fecFinal) {
                         baseUrl = '@Url.Action("RepHistPagosNC", "Excel")';
+                        window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}`);
+
                     }
 
                     // Descargar el archivo de la pestaña correspondiente
-                    window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}`);
+                    //window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}`);
+
                 }
+
             });
          
             // Detectar cambio de pestaña y cargar datos de "Pagos de NC" 
