@@ -77,6 +77,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<PlanDePago> PlanDePago { get; set; }
         public virtual DbSet<PlanDePagoV> PlanDePagoV { get; set; }
         public virtual DbSet<PlantillaSms> PlantillaSms { get; set; }
+        public virtual DbSet<PrimerasCuotas> PrimerasCuotas { get; set; }
         public virtual DbSet<ProcesoSistema> ProcesoSistema { get; set; }
         public virtual DbSet<ProcesoSistemaV> ProcesoSistemaV { get; set; }
         public virtual DbSet<ProductoGarantia> ProductoGarantia { get; set; }
@@ -2836,6 +2837,60 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.ModificadoEn).HasColumnType("datetime");
 
                 entity.Property(e => e.Plantilla).IsUnicode(false);
+            });
+
+            modelBuilder.Entity<PrimerasCuotas>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("PrimerasCuotas", "Reporte");
+
+                entity.Property(e => e.Apellidos)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.CodigoCredito)
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.EstadoCredito)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.FechaDesembolso).HasColumnType("datetime");
+
+                entity.Property(e => e.FechaPrimerCuota).HasColumnType("datetime");
+
+                entity.Property(e => e.FormaDePago)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Nombres)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.PrimeraPagada)
+                    .IsRequired()
+                    .HasMaxLength(2)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Promotor)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Sucursal)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.TipoCredito)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
             });
 
             modelBuilder.Entity<ProcesoSistema>(entity =>

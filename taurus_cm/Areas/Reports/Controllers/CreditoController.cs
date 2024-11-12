@@ -137,6 +137,7 @@ namespace taurus_cm.Areas.Reports.Controllers
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                  .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
             IQueryable<CobroDelDia> data = _context.CobroDelDia;
 
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
@@ -160,6 +161,128 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             return PartialView("_ReporteCobrosDelDia", filtered);
         }
+        public async Task<IActionResult> PrimerasCuotas()
+        {
+
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+                .FirstOrDefaultAsync();
+
+            if (usuarioLogeado == null)
+            {
+                return NotFound("Usuario no encontrado.");
+            }
+
+            IQueryable<PrimerasCuotas> data = _context.PrimerasCuotas;
+            data = data.Where(a => a.FechaPrimerCuota.Value.Date == DateTime.Now.Date);
+
+            if (usuarioLogeado.Puesto != (int)EnumPuestos.GerenteGeneral && usuarioLogeado.Puesto != (int)EnumPuestos.SuperAdministrador)
+            {
+
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+
+                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id);
+                }
+            }
+
+            List<PrimerasCuotas> result = await data.ToListAsync();
+
+            var sucursales = await _context.Sucursal.ToListAsync();
+
+            ViewBag.Sucursal = sucursales;
+
+            return View(result);
+        }
+        public async Task<IActionResult> FiltroReportePrimerasCuotas(DateTime start, DateTime end, int sucursal)
+        {
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            IQueryable<PrimerasCuotas> data = _context.PrimerasCuotas; 
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id);
+                }
+            }
+            data = data.Where(a => a.FechaPrimerCuota.Value.Date >= start.Date && a.FechaPrimerCuota.Value.Date <= end.Date);
+
+            if (sucursal != 0)
+            {
+                data = data.Where(a => a.IdSucursal == sucursal);
+            }
+            List<PrimerasCuotas> result = await data.ToListAsync();
+
+            return PartialView("_ReportePrimerasCuotas",result);
+        }
+
+        public async Task<IActionResult> DescargaExcelPrimerasCuotas(DateTime start, DateTime end, int sucursal)
+        {
+         
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+                .FirstOrDefaultAsync();
+
+            IQueryable<PrimerasCuotas> data = _context.PrimerasCuotas;
+
+            data = data.Where(a => a.FechaPrimerCuota >= start.Date && a.FechaPrimerCuota <= end.Date);
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id);
+                }
+            }
+
+            if (sucursal != 0)
+            {
+                data = data.Where(a => a.IdSucursal == sucursal);
+            }
+
+            List<PrimerasCuotas> result = await data.ToListAsync();
+
+            // Crear el paquete de Excel
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Primeras Cuotas");
+
+            
+            sheet.Cells["C1"].Value = $"Primeras Cuotas {start:dd/MM/yyyy}";
+            sheet.Cells["C2"].Value = $"{start:dd/MM/yyyy} - {end:dd/MM/yyyy}";
+
+            // Cargar los datos en la hoja de Excel
+            var range = sheet.Cells["A4"].LoadFromCollection(result, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            // Aplicar formato de fecha a las columnas 10 y 11
+            if (table is not null)
+            {
+                table.ShowTotal = true;
+                int[] actaDateColumns = new[] { 11, 12 }; // Columnas que contienen fechas
+                ExcelHelper.SetColumnsFormat(sheet, table, actaDateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+
+        
+            range.AutoFitColumns();
+
+            // Retornar el archivo Excel
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Primeras Cuotas {start:dd/MM/yyyy} - {end:dd/MM/yyyy}.xlsx");
+        }
 
 
         public IActionResult Pagos() => View("Template", new ReportRecord("Credito/Pagos", new { }));
@@ -168,8 +291,7 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         //public IActionResult CobrosDelDia() => View("Template", new ReportRecord("Credito/CobrosDelDia", new { }));
 
-        public IActionResult PrimerasCuotas() => View("Template", new ReportRecord("Credito/PrimerasCuotas", new { }));
-
+       
         public IActionResult ClientesParaReprestamo() => View("Template", new ReportRecord("Credito/ClientesParaReprestamo", new { }));
 
         public IActionResult NotaCredito(int idNota) => View("Template", new ReportRecord("Credito/RepNotaCredito", new { IdReferencia = idNota }));

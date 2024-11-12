@@ -299,6 +299,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Reporte].[PrimerasCuotas]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Reporte].[ReciboPago_V]",
          "ObjectType": 3
       },
