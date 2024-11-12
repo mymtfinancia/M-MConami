@@ -267,6 +267,7 @@ namespace taurus_cm.Areas.Reports.Controllers
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
             List<HistorialPagos> data = await _context.HistorialPagos
                 .Where(a => a.Fecha.Date >= fecInicio.Date && a.Fecha.Date <= fecFinal.Date)
                 .OrderBy(a => a.Id)
@@ -314,6 +315,61 @@ namespace taurus_cm.Areas.Reports.Controllers
             //Ajustando todas las columnas.
             range.AutoFitColumns();
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Historial_Pagos {DateTime.Now}.xlsx");
+
+        }
+        public async Task<IActionResult> RepHistPagosNC(DateTime fecInicio, DateTime fecFinal)
+        {
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            
+            List<HistorialPagosNc> data = await _context.HistorialPagosNc
+                .Where(a => a.Fecha.Date >= fecInicio.Date && a.Fecha.Date <= fecFinal.Date)
+                .OrderBy(a => a.Id)
+                .ToListAsync();
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    //Aplicar restriccion por sucursal.
+                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
+                }
+                else
+                {
+                    //Solo puede ver su cartera.
+                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
+                }
+            }
+
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Historial_PagosNC");
+
+            sheet.Cells["A2"].Value = "HISTORIAL DE PAGOS DE NOTAS DE CREDITO";
+            sheet.Cells["C1"].Value = "Rango seleccionado";
+            sheet.Cells["C2"].Value = $"{fecInicio:dd/MM/yyyy} - {fecFinal:dd/MM/yyyy}";
+
+            //Cargando tabla.
+            var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            //Formato de columnas de tabla.
+            if (table is not null)
+            {
+                //Columnas para sumatoria
+                int[] numberColumns = new[] { 15, 16, 17, 18, 19, 20, 21, 23 };
+                int[] dateColumns = new[] { 10, 11, 24 };
+                int[] hourColumns = new[] { 12 };
+                table.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+                ExcelHelper.SetColumnsFormat(sheet, table, hourColumns, ExcelHelper.HOURS_FORMAT, RowFunctions.None);
+            }
+
+            //Ajustando todas las columnas.
+            range.AutoFitColumns();
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Historial_Pagos_NotaDeCredito {DateTime.Now}.xlsx");
 
         }
 

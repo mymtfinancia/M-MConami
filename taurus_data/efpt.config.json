@@ -13,7 +13,6 @@
    "Schemas": null,
    "SelectedHandlebarsLanguage": 0,
    "SelectedToBeGenerated": 0,
-   "T4TemplatePath": null,
    "Tables": [
       {
          "Name": "[Catalogo].[Departamentos]",
@@ -292,6 +291,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Reporte].[HistorialPagosNC]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Reporte].[ListadoRutaDeTrabajo_V]",
          "ObjectType": 3
       },
@@ -398,7 +401,6 @@
    "UseDatabaseNames": false,
    "UseDateOnlyTimeOnly": false,
    "UseDbContextSplitting": false,
-   "UseDecimalDataAnnotationForSprocResult": true,
    "UseFluentApiOnly": true,
    "UseHandleBars": false,
    "UseHierarchyId": false,
@@ -406,12 +408,10 @@
    "UseLegacyPluralizer": false,
    "UseManyToManyEntity": false,
    "UseNoDefaultConstructor": false,
-   "UseNoNavigations": false,
    "UseNoObjectFilter": false,
    "UseNodaTime": false,
    "UseNullableReferences": false,
    "UseSchemaFolders": false,
-   "UseSchemaNamespaces": false,
    "UseSpatial": false,
    "UseT4": false
 }
