@@ -1,55 +1,135 @@
-﻿@model List<HistorialPagos>
+﻿@model List<HistorialPagosCompleto>
 
-<div style="min-width:1200px;">
+@{
+    List<HistorialPagosCompleto> normales = Model.Where(a => a.TipoDePago.Equals("Normal")).ToList();
+    List<HistorialPagosCompleto> nc = Model.Where(a => a.TipoDePago.Equals("NC")).ToList();
+}
 
-    <div class="row">
-        <div class="col-4">
-            <span class="text-success">Historial de pagos </span>
-            <p><b>Totales: @Model.Count()</b></p>
+<div class="nav-tabs-top mb-4">
+    <ul class="nav nav-tabs" id="ul">
+        <li class="nav-item-success">
+            <a class="nav-link active" data-toggle="tab" href="#tab-PagosNormales"><span class="text-info">Pagos Normales</span></a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-toggle="tab" href="#tab-PagosNotaDeCredito"><span class="text-info">Pagos de NC</span></a>
+        </li>
+    </ul>
+    <div class="tab-content">
+        <div class="tab-pane fade active show" id="tab-PagosNormales">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <div style="min-width:1200px;">
+
+                        <div class="row">
+                            <div class="col-4">
+                                <span class="text-success">Historial de pagos </span>
+                                <p><b>Totales: @normales.Count()</b></p>
+                            </div>
+                            <div class="col-4">
+                                <span class="text-success">Monto recaudado: </span>
+                                <p><b>@normales.Sum(a => a.MontoRecibido).ToString("N")</b></p>
+                            </div>
+                            <div class="col-4">
+                                <span class="text-success">Intereses recaudados: </span>
+                                <p><b>@normales.Sum(a => a.DistInteres)?.ToString("N")</b></p>
+                            </div>
+                        </div>
+                        <table class="table table-clientes display nowrap" style="width:120%">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Cliente</th>
+                                    <th>Código</th>
+                                    <th>Sucursal</th>
+                                    <th>Oficial de crédito</th>
+                                    <th>Gestor</th>
+                                    <th>Fecha</th>
+                                    <th>hora</th>
+                                    <th>Monto</th>
+                                    <th>-</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    foreach (var item in normales)
+                                    {
+                                        <tr>
+                                            <td>@item.Id</td>
+                                            <td>@item.Cliente</td>
+                                            <td>@item.CodigoCredito</td>
+                                            <td>@item.Sucursal</td>
+                                            <td>@item.Promotor</td>
+                                            <td>@item.CobradoPor</td>
+                                            <td>@item.Fecha.ToString("dd/MM/yyyy")</td>
+                                            <td>@item.Fecha.ToString("hh:mm tt")</td>
+                                            <td>@item.MontoRecibido.ToString("N")</td>
+                                            <td><a href="~/Credit/Cobranza/ImprimirRecibo?idPago=@item.Id">Reimprimir</a></td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
         </div>
-        <div class="col-4">
-            <span class="text-success">Monto recaudado: </span>
-            <p><b>@Model.Sum(a => a.MontoRecibido).ToString("N")</b></p>
-        </div>
-        <div class="col-4">
-            <span class="text-success">Intereses recaudados: </span>
-            <p><b>@Model.Sum(a => a.DistInteres).Value.ToString("N")</b></p>
+        <div class="tab-pane fade" id="tab-PagosNotaDeCredito">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <div style="min-width:1200px;">
+
+                        <div class="row">
+                            <div class="col-4">
+                                <span class="text-success">Historial de pagos </span>
+                                <p><b>Totales: @nc.Count()</b></p>
+                            </div>
+                            <div class="col-4">
+                                <span class="text-success">Monto recaudado: </span>
+                                <p><b>@nc.Sum(a => a.MontoRecibido).ToString("N")</b></p>
+                            </div>
+                            <div class="col-4">
+                                <span class="text-success">Intereses recaudados: </span>
+                                <p><b>@nc.Sum(a => a.DistInteres)?.ToString("N")</b></p>
+                            </div>
+                        </div>
+                        <table class="table table-clientes display nowrap" style="width:120%">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Cliente</th>
+                                    <th>Código</th>
+                                    <th>Sucursal</th>
+                                    <th>Oficial de crédito</th>
+                                    <th>Gestor</th>
+                                    <th>Fecha</th>
+                                    <th>hora</th>
+                                    <th>Monto</th>
+                                    <th>-</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    foreach (var item in nc)
+                                    {
+                                        <tr>
+                                            <td>@item.Id</td>
+                                            <td>@item.Cliente</td>
+                                            <td>@item.CodigoCredito</td>
+                                            <td>@item.Sucursal</td>
+                                            <td>@item.Promotor</td>
+                                            <td>@item.CobradoPor</td>
+                                            <td>@item.Fecha.ToString("dd/MM/yyyy")</td>
+                                            <td>@item.Fecha.ToString("hh:mm tt")</td>
+                                            <td>@item.MontoRecibido.ToString("N")</td>
+                                            <td><a href="~/Credit/Cobranza/ImprimirRecibo?idPago=@item.Id">Reimprimir</a></td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
-    <br />
-    <table class="table table-clientes display nowrap" style="width:120%">
-        <thead>
-            <tr>
-                <th>#</th>
-                <th>Cliente</th>
-                <th>Código</th>
-                <th>Sucursal</th>
-                <th>Oficial de crédito</th>
-                <th>Gestor</th>                
-                <th>Fecha</th>
-                <th>hora</th>
-                <th>Monto</th>
-                <th>-</th>
-            </tr>
-        </thead>
-        <tbody>
-            @{
-                foreach (var item in Model)
-                {
-                    <tr>
-                        <td>@item.Id</td>
-                        <td>@item.Cliente</td>
-                        <td>@item.CodigoCredito</td>
-                        <td>@item.Sucursal</td>
-                        <td>@item.Promotor</td>
-                        <td>@item.CobradoPor</td>                        
-                        <td>@item.Fecha.ToString("dd/MM/yyyy")</td>
-                        <td>@item.Fecha.ToString("hh:mm tt")</td>
-                        <td>@item.MontoRecibido.ToString("N")</td>
-                        <td><a href="~/Credit/Cobranza/ImprimirRecibo?idPago=@item.Id">Reimprimir</a></td>
-                    </tr>
-                }
-            }
-        </tbody>
-    </table>
 </div>

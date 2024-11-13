@@ -56,7 +56,7 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             //Columnas.
             int[] integerColumns = new[] { 3, 4, 7, 11, 14, 15, 16 };
-            int[] numberColumns = new[] { 5, 6, 9, 12};
+            int[] numberColumns = new[] { 5, 6, 9, 12 };
 
             //Formato de columnas de tabla.
             if (table is not null)
@@ -175,7 +175,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                     ExcelHelper.SetColumnsFormat(sheet, table, actaNumberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
                     ExcelHelper.SetColumnsFormat(sheet, table, actaDateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
                 }
-                
+
                 range.AutoFitColumns();
                 return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Acta de Comité {start:dd/MM/yyyy} - {end:dd/MM/yyyy}.xlsx");
             }
@@ -268,52 +268,71 @@ namespace taurus_cm.Areas.Reports.Controllers
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
-            List<HistorialPagos> data = await _context.HistorialPagos
-                .Where(a => a.Fecha.Date >= fecInicio.Date && a.Fecha.Date <= fecFinal.Date)
-                .OrderBy(a => a.Id)
-                .ToListAsync();
+            IQueryable<HistorialPagosCompleto> data = _context.HistorialPagosCompleto;
+            data = data.Where(a => a.Fecha.Date >= fecInicio.Date && a.Fecha.Date <= fecFinal.Date);
 
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
                 if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
                 {
                     //Aplicar restriccion por sucursal.
-                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
+                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
                 }
                 else
                 {
                     //Solo puede ver su cartera.
-                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
+                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id);
                 }
             }
 
-            using var package = new ExcelPackage();
-            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Historial_Pagos");
+            data = data.OrderBy(a => a.Id);
 
-            sheet.Cells["A2"].Value = "HISTORIAL DE PAGOS";
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Pagos_Normales");
+            using ExcelWorksheet sheetNc = package.Workbook.Worksheets.Add("Pagos_NC");
+
+            sheet.Cells["A2"].Value = "PAGOS NORMALES";
             sheet.Cells["C1"].Value = "Rango seleccionado";
             sheet.Cells["C2"].Value = $"{fecInicio:dd/MM/yyyy} - {fecFinal:dd/MM/yyyy}";
 
+            sheetNc.Cells["A2"].Value = "PAGOS NC";
+            sheetNc.Cells["C1"].Value = "Rango seleccionado";
+            sheetNc.Cells["C2"].Value = $"{fecInicio:dd/MM/yyyy} - {fecFinal:dd/MM/yyyy}";
+
             //Cargando tabla.
-            var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
+            var range = sheet.Cells["A4"].LoadFromCollection(data.Where(a => a.TipoDePago.Equals("Normal")).ToList(), true, TableStyles.Light20);
             var table = sheet.Tables.FirstOrDefault();
+
+            var rangeNc = sheetNc.Cells["A4"].LoadFromCollection(data.Where(a => a.TipoDePago.Equals("NC")).ToList(), true, TableStyles.Light20);
+            var tableNc = sheetNc.Tables.FirstOrDefault();
+
+            //Columnas para sumatoria
+            int[] numberColumns = new[] { 15, 16, 17, 18, 19, 20, 21, 23 };
+            int[] dateColumns = new[] { 10, 11, 24 };
+            int[] hourColumns = new[] { 12 };
 
             //Formato de columnas de tabla.
             if (table is not null)
             {
-                //Columnas para sumatoria
-                int[] numberColumns = new[] { 15, 16, 17, 18, 19, 20, 21, 23 };
-                int[] dateColumns = new[] { 10, 11, 24 };
-                int[] hourColumns = new[] { 12 };
                 table.ShowTotal = true;
 
                 ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
                 ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
                 ExcelHelper.SetColumnsFormat(sheet, table, hourColumns, ExcelHelper.HOURS_FORMAT, RowFunctions.None);
             }
+            if (tableNc is not null)
+            {
+                tableNc.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheetNc, tableNc, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheetNc, tableNc, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+                ExcelHelper.SetColumnsFormat(sheetNc, tableNc, hourColumns, ExcelHelper.HOURS_FORMAT, RowFunctions.None);
+            }
 
             //Ajustando todas las columnas.
             range.AutoFitColumns();
+            rangeNc.AutoFitColumns();
+
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Historial_Pagos {DateTime.Now}.xlsx");
 
         }
@@ -322,7 +341,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
-            
+
             List<HistorialPagosNc> data = await _context.HistorialPagosNc
                 .Where(a => a.Fecha.Date >= fecInicio.Date && a.Fecha.Date <= fecFinal.Date)
                 .OrderBy(a => a.Id)
@@ -411,8 +430,8 @@ namespace taurus_cm.Areas.Reports.Controllers
             if (table is not null)
             {
                 //Columnas para sumatoria
-                int[] numberColumns = new[] { 11, 12, 13, 17, 18, 19, 20, 21};
-                int[] dateColumns = new[] {22, 23, 24};
+                int[] numberColumns = new[] { 11, 12, 13, 17, 18, 19, 20, 21 };
+                int[] dateColumns = new[] { 22, 23, 24 };
                 table.ShowTotal = true;
 
                 ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
@@ -638,8 +657,8 @@ namespace taurus_cm.Areas.Reports.Controllers
             if (table is not null)
             {
                 //Columnas para sumatoria
-                int[] numberColumns = new[] { 4,5,6,7,8,9,10,13 };
-                int[] dateColumns = new[] { 11,14 };
+                int[] numberColumns = new[] { 4, 5, 6, 7, 8, 9, 10, 13 };
+                int[] dateColumns = new[] { 11, 14 };
                 table.ShowTotal = true;
 
                 ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);

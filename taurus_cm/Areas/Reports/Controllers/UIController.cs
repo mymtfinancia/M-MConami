@@ -105,7 +105,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
-            List<HistorialPagos> model = await _context.HistorialPagos
+            List<HistorialPagosCompleto> model = await _context.HistorialPagosCompleto
                 .Where(a => a.Fecha.Date == DateTime.Now.Date)
                 .OrderBy(a => a.Id)
                 .ToListAsync();
@@ -132,7 +132,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
-            List<HistorialPagos> model = _context.HistorialPagos
+            List<HistorialPagosCompleto> model = _context.HistorialPagosCompleto
                 .Where(a => a.Fecha.Date >= fecInicio.Date && a.Fecha.Date <= fecFinal.Date)
                 .OrderBy(a => a.Id)
                 .ToList();
