@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Historial de pagos";
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
 }
 
 <style>
@@ -28,7 +29,12 @@
                 <div class="col-md-4 text-center">
                     <br />
                     <a href="javascript:void(0);" class="btn btn-success btn-refrescar">Refrescar</a>
-                    <a href="javascript:void(0);" data-url="@Url.Action("RepHistPagos", "Excel")" class="btn btn-info descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
+                    @{
+                        if (securityModel.PermisoPorRecurso.DescargaReportes)
+                        {  
+                            <a href="javascript:void(0);" data-url="@Url.Action("RepHistPagos", "Excel")" class="btn btn-info descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
+                        }
+                    }
                 </div>
             </div>
             <div class="">
@@ -112,6 +118,35 @@
                 });
                 xhr.fail(function (data, textStatus) { });
                 xhr.always(function () { $('.loading').hide(); });
+            };
+
+            // Evento de click en los botones "Cambiar Estado" en la vista parcial
+            $(document).on('click', '.btn-cambiar', function () {
+                const idPago = $(this).data('idpago');
+                console.log("ID de Pago seleccionado:", idPago);
+                CambiarEstadoPago(idPago);
+            });
+
+            const CambiarEstadoPago = (idPago) => {
+                $.ajax({
+                    url: '@Url.Action("CambiarPagoNotaCredito")', // URL de tu acción en el controlador
+                    type: 'POST',
+                    data: {
+                        idPago: idPago,
+                        notaCredito:false
+                    },
+                    success: function (response) {
+                        console.log("Estado cambiado correctamente:", response);
+
+                        const fecInicio = $("#date-init").val().ToServerStringDate();
+                        const fecFinal = $("#date-end").val().ToServerStringDate();
+                        cargarDatos(fecInicio, fecFinal);
+                        // Aquí puedes actualizar la UI, mostrar un mensaje, etc.
+                    },
+                    error: function (xhr, status, error) {
+                        console.error("Error al cambiar el estado:", error);
+                    }
+                });
             };
 
         });
