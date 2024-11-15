@@ -3,6 +3,7 @@
 @{
     List<HistorialPagosCompleto> normales = Model.Where(a => a.TipoDePago.Equals("Normal")).ToList();
     List<HistorialPagosCompleto> nc = Model.Where(a => a.TipoDePago.Equals("NC")).ToList();
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
 }
 
 <div class="nav-tabs-top mb-4">
@@ -56,7 +57,7 @@
                                         <tr>
                                             <td>@item.Id</td>
                                             <td>@item.Cliente</td>
-                                            <td>@item.CodigoCredito</td>
+                                            <td><a target="_blank" href="~/Credit/Home/EstadoDeCuenta?idCredito=@item.IdCredito">@item.CodigoCredito</a></td>
                                             <td>@item.Sucursal</td>
                                             <td>@item.Promotor</td>
                                             <td>@item.CobradoPor</td>
@@ -114,14 +115,26 @@
                                         <tr>
                                             <td>@item.Id</td>
                                             <td>@item.Cliente</td>
-                                            <td>@item.CodigoCredito</td>
+                                            <td><a target="_blank" href="~/Credit/Home/EstadoDeCuenta?idCredito=@item.IdCredito">@item.CodigoCredito</a></td>
                                             <td>@item.Sucursal</td>
                                             <td>@item.Promotor</td>
                                             <td>@item.CobradoPor</td>
                                             <td>@item.Fecha.ToString("dd/MM/yyyy")</td>
                                             <td>@item.Fecha.ToString("hh:mm tt")</td>
                                             <td>@item.MontoRecibido.ToString("N")</td>
-                                            <td><a href="~/Credit/Cobranza/ImprimirRecibo?idPago=@item.Id">Reimprimir</a></td>
+                                            <td>
+                                                <button type="button" class="btn btn btn-success dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Acciones</button>
+                                                <div class="dropdown-menu" style="">
+                                                    <a class="dropdown-item " href="~/Credit/Cobranza/ImprimirRecibo?idPago=@item.Id">Reimprimir</a>
+                                                    @{
+                                                        if (securityModel.PermisoPorRecurso.PuedeEditar)
+                                                        {
+                                                            
+                                                            <a class="dropdown-item btn-cambiar" data-idpago="@item.Id" href="javascript:void(0)">Cambiar a Pago Normal</a>
+                                                        }
+                                                    }
+                                                </div>
+                                            </td>
                                         </tr>
                                     }
                                 }

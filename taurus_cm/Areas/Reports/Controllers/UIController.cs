@@ -127,6 +127,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             return View(model);
         }
 
+        [SecurityFilter("RepHistorialPagos")]
         public async Task<IActionResult> DetHistPagos(DateTime fecInicio, DateTime fecFinal)
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
@@ -182,7 +183,55 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             return PartialView("_HistorialPagosTablaNC", model);
         }
+        public async Task<IActionResult> CambiarPagoNotaCredito(int idPago, bool notaCredito)
+        {
+            try
+            {
+                DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+               .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+                // Definir los parámetros para el procedimiento almacenado
+                var sqlParameters = new[]
+                {
+            new SqlParameter
+            {
+                ParameterName = "@IdPago",
+                Value = idPago,
+                SqlDbType = System.Data.SqlDbType.Int
+            },
+            new SqlParameter
+            {
+                ParameterName = "@UserId",
+                Value = usuarioLogeado.UserId,  // El ID del usuario que ejecuta la acción
+                SqlDbType = System.Data.SqlDbType.NVarChar,
+                Size = 200  // Ajusta el tamaño si es necesario
+            },
+            new SqlParameter
+            {
+                ParameterName = "@NotaCredito",
+                Value = notaCredito,
+                SqlDbType = System.Data.SqlDbType.Bit
+            }
+        };
 
+                // Ejecutar el procedimiento almacenado (no se espera valor de retorno)
+                await _context.Database.ExecuteSqlRawAsync("EXEC dbo.CambiarPagoNotaCredito @IdPago, @UserId, @NotaCredito", sqlParameters);
+
+                // Retornar respuesta en caso de éxito
+                return Json(new
+                {
+                    Success = true
+                });
+            }
+            catch (Exception ex)
+            {
+                // Retornar respuesta en caso de error
+                return Json(new
+                {
+                    Success = false,
+                    Message = ex.Message
+                });
+            }
+        }
 
         public IActionResult Desembolsos()
         {
