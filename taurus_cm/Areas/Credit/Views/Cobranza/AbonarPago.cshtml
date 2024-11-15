@@ -314,62 +314,62 @@
                                             <input type="text" class="form-control" value="@Model.MontoCuota.ToString("N")" disabled>
                                         </div>
                                     </div>
-                                    <div class="tab-pane fade" id="historico">
-                                        <div class="row mb-2">
-                                            <div class="col-8">
-                                                <select class="form-control" id="idExcusa">
-                                                    <option value="">** SELECCIONAR EXCUSA **</option>
+                                </div>
+                                <div class="tab-pane fade" id="historico">
+                                    <div class="row mb-2">
+                                        <div class="col-8">
+                                            <select class="form-control" id="idExcusa">
+                                                <option value="">** SELECCIONAR EXCUSA **</option>
+                                                @{
+                                                    foreach (var item in excusas)
+                                                    {
+                                                        <option value="@item.Id">@item.Nombre</option>
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="col-4">
+                                            <button class="btn btn-primary" id="btnGuardarExcusa">Guardar</button>
+                                        </div>
+                                    </div>
+                                    <div style="overflow-x:scroll;">
+                                        <div style="min-width:700px;">
+                                            <table class="table">
+                                                <thead>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>Fecha pago</th>
+                                                        <th>Hora</th>
+                                                        <th>Monto abonado</th>
+                                                        <th>Excusa</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
                                                     @{
-                                                        foreach (var item in excusas)
+                                                        int index = 1;
+                                                        foreach (var it in pagos.OrderBy(a => a.Id))
                                                         {
-                                                            <option value="@item.Id">@item.Nombre</option>
+                                                            <tr>
+                                                                <td>@index</td>
+                                                                <td><span>@it.CreadoEn.ToString("dd/MM/yyyy")</span></td>
+                                                                <td><span>@it.CreadoEn.ToString("hh:mm tt")</span></td>
+                                                                <td>@it.MontoRecibido.ToString("N")</td>
+                                                                <td>@it.Excusa</td>
+                                                            </tr>
+                                                            index++;
                                                         }
                                                     }
-                                                </select>
-                                            </div>
-                                            <div class="col-4">
-                                                <button class="btn btn-primary" id="btnGuardarExcusa">Guardar</button>
-                                            </div>
-                                        </div>
-                                        <div style="overflow-x:scroll;">
-                                            <div style="min-width:700px;">
-                                                <table class="table">
-                                                    <thead>
-                                                        <tr>
-                                                            <th>#</th>
-                                                            <th>Fecha pago</th>
-                                                            <th>Hora</th>
-                                                            <th>Monto abonado</th>
-                                                            <th>Excusa</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        @{
-                                                            int index = 1;
-                                                            foreach (var it in pagos.OrderBy(a => a.Id))
-                                                            {
-                                                                <tr>
-                                                                    <td>@index</td>
-                                                                    <td><span>@it.CreadoEn.ToString("dd/MM/yyyy")</span></td>
-                                                                    <td><span>@it.CreadoEn.ToString("hh:mm tt")</span></td>
-                                                                    <td>@it.MontoRecibido.ToString("N")</td>
-                                                                    <td>@it.Excusa</td>
-                                                                </tr>
-                                                                index++;
-                                                            }
-                                                        }
-                                                    </tbody>
-                                                    <tfoot>
-                                                        <tr>
-                                                            <td></td>
-                                                            <td></td>
-                                                            <td></td>
-                                                            <td><b>@pagos.Sum(a => a.MontoRecibido).ToString("N")</b></td>
-                                                            <td></td>
-                                                        </tr>
-                                                    </tfoot>
-                                                </table>
-                                            </div>
+                                                </tbody>
+                                                <tfoot>
+                                                    <tr>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td></td>
+                                                        <td><b>@pagos.Sum(a => a.MontoRecibido).ToString("N")</b></td>
+                                                        <td></td>
+                                                    </tr>
+                                                </tfoot>
+                                            </table>
                                         </div>
                                     </div>
                                 </div>
@@ -503,15 +503,15 @@
                             const mensajePago = `Sr(a) ${(nombreCliente + " " + apellidoCliente)}, ${perfilEmpresa.nombreEmpresa} agradece su pago por ${totalAPagar} córdobas.
 
 
-                        Fecha de pago: ${fechaHora}
-                        Saldo anterior: ${response.sAnterior}
-                        Nuevo Saldo: ${response.sActual}
+                                    Fecha de pago: ${fechaHora}
+                                    Saldo anterior: ${response.sAnterior}
+                                    Nuevo Saldo: ${response.sActual}
 
-                        *ESTE MENSAJE ES AUTOMÁTICO, POR FAVOR NO RESPODERLO.*
-                        Si tiene consultas o solicitudes, puede llamar o escribir al: +505 ${perfilEmpresa.celular}
+                                    *ESTE MENSAJE ES AUTOMÁTICO, POR FAVOR NO RESPODERLO.*
+                                    Si tiene consultas o solicitudes, puede llamar o escribir al: +505 ${perfilEmpresa.celular}
 
-                        *${perfilEmpresa.nombreEmpresa.toUpperCase()}*
-                        *${perfilEmpresa.slogan.toUpperCase()}*`;
+                                    *${perfilEmpresa.nombreEmpresa.toUpperCase()}*
+                                    *${perfilEmpresa.slogan.toUpperCase()}*`;
 
                             if (perfilEmpresa.smsHabilitado && perfilEmpresa.smsConfirmacionPago) {
                                 sendWhatsAppMessage(telefono.replace("-", ""), mensajePago, loadPrintPage(pagoResponse.idPago));
