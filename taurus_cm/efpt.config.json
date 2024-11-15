@@ -19,6 +19,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Credito].[SolicitudCredito_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Reporte].[HistorialPagosNC]",
          "ObjectType": 3
       }

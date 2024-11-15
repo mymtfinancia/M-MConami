@@ -3348,6 +3348,12 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.MontoDesembolsado).HasColumnType("decimal(12, 2)");
 
+                entity.Property(e => e.MontoEntregar).HasColumnType("decimal(13, 2)");
+
+                entity.Property(e => e.MontoNc)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasColumnName("MontoNC");
+
                 entity.Property(e => e.MontoSolicitado).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.MontoTotalDelCredito).HasColumnType("decimal(12, 2)");
@@ -3385,7 +3391,7 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(50)
                     .IsUnicode(false);
 
-                entity.Property(e => e.TasaMensual).HasColumnType("decimal(12, 2)");
+                entity.Property(e => e.TasaMensual).HasColumnType("decimal(12, 4)");
 
                 entity.Property(e => e.TipoCredito)
                     .HasMaxLength(50)

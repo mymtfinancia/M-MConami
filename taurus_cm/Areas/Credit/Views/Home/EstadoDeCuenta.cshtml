@@ -2,7 +2,7 @@
 
 @{
     ViewData["Title"] = "Informacion de credito";
-
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
     List<PlanDePago> planPago = this.ViewBag.PlanPago;
     List<Pagos> pagos = this.ViewBag.Pagos;
     List<FileData> files = this.ViewBag.Files;
@@ -351,7 +351,7 @@
                             }                            
                         </div>
                         @{
-                            if (Model.IdEstado != 3 && Model.PorcentajePagado == 0)
+                            if (Model.IdEstado != 3 && Model.PorcentajePagado == 0 && securityModel.PermisoPorRecurso.PuedeEditar)
                             {
                                 <h3>Acciones</h3>
                                 <hr />
@@ -415,6 +415,7 @@
                         xhr.fail(function (data, textStatus) { });
                         xhr.always(function () {
                         });
+
                     });
                 });
 
