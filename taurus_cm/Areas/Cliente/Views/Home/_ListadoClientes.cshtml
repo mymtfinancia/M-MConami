@@ -15,6 +15,7 @@
             <th># Cliente</th>
             <th>Nombre</th>
             <th>Cédula</th>
+            <th>Sucursal</th>
             <th>Créditos activos</th>
             <th>Oficial de crédito</th>
         </tr>
@@ -35,6 +36,7 @@
                     <td><a class="view-more-info" href="~/Cliente/Home/ResumenCliente?id=@item.Id">@item.Id &nbsp;</a></td>
                     <td><span>@(item.Nombres + " " + item.Apellidos)</span></td>
                     <td><span>@item.Cedula</span></td>
+                    <td><span>@item.Sucursal</span></td>
                     <td>
                         <span>@item.CantidadDeCreditos</span>
                     </td>

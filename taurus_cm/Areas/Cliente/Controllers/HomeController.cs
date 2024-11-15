@@ -8,6 +8,7 @@ using taurus_data.Interfaces;
 using taurus_data.Models.Cliente;
 using taurus_data.Models.Database;
 using Wangkanai.Detection.Services;
+using Wangkanai.Extensions;
 
 namespace taurus_cm.Areas.Cliente.Controllers
 {
@@ -73,49 +74,66 @@ namespace taurus_cm.Areas.Cliente.Controllers
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            DatosGeneralesColaborador col = _context.DatosGeneralesColaborador
-                .Where(a => a.UserId.ToLower().Equals(this._userLoggedId + "".ToLower())).FirstOrDefault();
-            List<InformacionClienteV> infoClienteResult = await _context.InformacionClienteV.OrderByDescending(a => a.Id).Take(25).ToListAsync();
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+            IQueryable<InformacionClienteV> infoClienteResult = _context.InformacionClienteV;
 
-            if (!(col.Puesto == (int)EnumPuestos.GerenteGeneral
-                || col.Puesto == (int)EnumPuestos.SuperAdministrador
-                || col.Puesto == (int)EnumPuestos.SupervisorDeCreditos))
+            infoClienteResult = infoClienteResult.Where(a => a.CantidadDeCreditos > 0);
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
-                infoClienteResult = infoClienteResult.Where(a => a.IdPromotor == col.Id).ToList();
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    //Aplicar restriccion por sucursal.                    
+                    infoClienteResult = infoClienteResult.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+                    //Solo puede ver su cartera.
+                    infoClienteResult = infoClienteResult.Where(a => a.IdPromotor == usuarioLogeado.Id);
+                }
             }
 
-            return View(infoClienteResult);
+            infoClienteResult = infoClienteResult.Take(25);
+            var model = infoClienteResult.OrderByDescending(a => a.Id).ToList();
+
+            return View(model);
         }
        
 
         [SecurityFilter(actionName: "Index")]
         public async Task<IActionResult> ListadoClientes(string search)
         {
-            DatosGeneralesColaborador col = _context.DatosGeneralesColaborador
-                .Where(a => a.UserId.ToLower().Equals(this._userLoggedId + "".ToLower())).FirstOrDefault();
-            List<InformacionClienteV> infoClienteResult = new List<InformacionClienteV>();
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+            IQueryable<InformacionClienteV> infoClienteResult = _context.InformacionClienteV;
+                        
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    //Aplicar restriccion por sucursal.                    
+                    infoClienteResult = infoClienteResult.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+                    //Solo puede ver su cartera.
+                    infoClienteResult = infoClienteResult.Where(a => a.IdPromotor == usuarioLogeado.Id);
+                }
+            }
 
             if (!string.IsNullOrEmpty(search))
             {
-                infoClienteResult = await _context.InformacionClienteV
-                    .Where(a => a.Nombres.Contains(search) || a.Apellidos.Contains(search) || a.Cedula.Contains(search))
-                    .ToListAsync();
+                infoClienteResult = infoClienteResult.Where(a => a.Nombres.Contains(search) || a.Apellidos.Contains(search) || a.Cedula.Contains(search));
             }
             else
             {
-                infoClienteResult = await _context.InformacionClienteV.OrderByDescending(a => a.Id).Take(25).ToListAsync();
+                //Solo se aplica delimitacion cuado no hay valores en la busqueda.
+                infoClienteResult = infoClienteResult.Take(25);
             }
+            
+            var model = infoClienteResult.OrderByDescending(a => a.Id).ToList();
 
-
-            //Aplicar filtro por datos.
-            if (!(col.Puesto == (int)EnumPuestos.GerenteGeneral
-                || col.Puesto == (int)EnumPuestos.SuperAdministrador
-                || col.Puesto == (int)EnumPuestos.SupervisorDeCreditos))
-            {
-                infoClienteResult = infoClienteResult.Where(a => a.IdPromotor == col.Id).ToList();
-            }
-
-            return PartialView("_ListadoClientes", infoClienteResult);
+            return PartialView("_ListadoClientes", model);
         }
 
         /// <summary>
