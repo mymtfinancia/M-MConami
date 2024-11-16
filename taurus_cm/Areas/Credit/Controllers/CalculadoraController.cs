@@ -4,12 +4,6 @@ using Microsoft.Data.SqlClient;
 using taurus_data.Interfaces;
 using taurus_data.Models.Database;
 using taurus_cm.Areas.Core.Controllers;
-using Microsoft.EntityFrameworkCore;
-using taurus_cm.Models.Cliente;
-using DocumentFormat.OpenXml.Office2010.Excel;
-using Dapper;
-using System.Data;
-using DocumentFormat.OpenXml.InkML;
 
 namespace taurus_cm.Areas.Credit.Controllers
 {
@@ -28,34 +22,33 @@ namespace taurus_cm.Areas.Credit.Controllers
             _logger = logger;
             _context = context;
         }
-        public async Task<IActionResult> CalculadoraDePrestamo()
+        public IActionResult CalculadoraDePrestamo()
         {
-           
-            return View();  
+            return View();
         }
 
         public async Task<IActionResult> CalcularCuotas(int modalidad, decimal capital, decimal seguro, decimal interesMensual, decimal plazoMeses,
            decimal cuotaDigitada, int diasDeCredito)
         {
-             try
+            try
             {
                 SP_CalcularCuotaResult model = await _unitOfWork.DatosGeneralesCliente
-                .CalcularCuota(modalidad, capital, seguro, interesMensual, plazoMeses, cuotaDigitada, diasDeCredito);
+                    .CalcularCuota(modalidad, capital, seguro, interesMensual, plazoMeses, cuotaDigitada, diasDeCredito);
 
-             _unitOfWork.Dispose();
+                _unitOfWork.Dispose();
 
                 return Json(new
                 {
-                success = true,
-                message = "OK",
-                numeroCuotas = model.NumeroCuotas,
-                totalCouta = model.Cuota.Value.ToString("N"),
-                interesMensual = model.InteresMensual
+                    success = true,
+                    message = "OK",
+                    numeroCuotas = model.NumeroCuotas,
+                    totalCouta = model.Cuota?.ToString("N"),
+                    interesMensual = model.InteresMensual
                 });
-                }
-             catch (Exception ex)
-              {
-                  return Json(new { success = false, message = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
             }
         }
 
@@ -93,12 +86,4 @@ namespace taurus_cm.Areas.Credit.Controllers
             }
         }
     }
-
-
 }
-
-
-    
-
-
-

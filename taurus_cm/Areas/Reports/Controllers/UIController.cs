@@ -101,30 +101,8 @@ namespace taurus_cm.Areas.Reports.Controllers
         }
 
         public async Task<IActionResult> RepHistorialPagos()
-        {
-            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
-                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
-
-            List<HistorialPagosCompleto> model = await _context.HistorialPagosCompleto
-                .Where(a => a.Fecha.Date == DateTime.Now.Date)
-                .OrderBy(a => a.Id)
-                .ToListAsync();
-
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    //Aplicar restriccion por sucursal.
-                    model = model.Where(a => a.IdSucursal.Equals(usuarioLogeado.Sucursal)).ToList();
-                }
-                else
-                {
-                    //Solo puede ver su cartera.
-                    model = model.Where(a => a.IdPromotor.Equals(usuarioLogeado.Id)).ToList();
-                }
-            }
-
-            return View(model);
+        {            
+            return View();
         }
 
         [SecurityFilter("RepHistorialPagos")]
@@ -133,26 +111,25 @@ namespace taurus_cm.Areas.Reports.Controllers
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
-            List<HistorialPagosCompleto> model = _context.HistorialPagosCompleto
-                .Where(a => a.Fecha.Date >= fecInicio.Date && a.Fecha.Date <= fecFinal.Date)
-                .OrderBy(a => a.Id)
-                .ToList();
+            IQueryable<HistorialPagosCompleto> model = _context.HistorialPagosCompleto;
+            model = model.Where(a => a.Fecha.Date >= fecInicio.Date && a.Fecha.Date <= fecFinal.Date);
 
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
                 if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
                 {
                     //Aplicar restriccion por sucursal.
-                    model = model.Where(a => a.IdSucursal.Equals(usuarioLogeado.Sucursal)).ToList();
+                    model = model.Where(a => a.IdSucursal.Equals(usuarioLogeado.Sucursal));
                 }
                 else
                 {
                     //Solo puede ver su cartera.
-                    model = model.Where(a => a.IdPromotor.Equals(usuarioLogeado.Id)).ToList();
+                    model = model.Where(a => a.IdPromotor.Equals(usuarioLogeado.Id));
                 }
             }
 
-            return PartialView("_HistorialPagosTabla", model);
+            var data = model.OrderByDescending(a => a.Id).ToList();
+            return PartialView("_HistorialPagosTabla", data);
         }
 
         public async Task<IActionResult> DetHistPagosNC(DateTime fecInicio, DateTime fecFinal)
