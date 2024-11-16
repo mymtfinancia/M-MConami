@@ -87,7 +87,7 @@ namespace taurus_cm.Areas.Arqueo.Controllers
                 return NotFound();
             }
 
-            pagosDelDia = await _context.PagosV.Where(a => a.IdPromotor == colaborador.Id && a.CreadoEn.Date == DateTime.Now.Date && a.IdExcusa.Value == 0).ToListAsync();
+            pagosDelDia = await _context.PagosV.Where(a => a.IdPromotor == colaborador.Id && a.CreadoEn.Date == DateTime.Now.Date && a.IdExcusa == 0).ToListAsync();
 
             //Si ya existe al menos un arqueo confirmado hecho en sistema.
             //if (ultimoArqueoHecho != null)

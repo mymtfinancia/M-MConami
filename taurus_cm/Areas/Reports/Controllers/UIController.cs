@@ -30,11 +30,14 @@ namespace taurus_cm.Areas.Reports.Controllers
     {
         private readonly credit_managerContext _context;
         private readonly IConfiguration _configuration;
+        private readonly ILogger<UIController> _logger;
 
-        public UIController(credit_managerContext context, IHttpContextAccessor accessor, IConfiguration configuration) : base(accessor, configuration)
+        public UIController(credit_managerContext context, IHttpContextAccessor accessor, IConfiguration configuration, ILogger<UIController> logger)
+            : base(accessor, configuration)
         {
             _context = context;
             _configuration = configuration;
+            _logger = logger;
         }
 
         public IActionResult Gerente()
@@ -95,13 +98,13 @@ namespace taurus_cm.Areas.Reports.Controllers
             var dataTableResult = await model.GetPaginatedForDataTable(dataTable,
                 (x => x.Cliente.Contains(dataTable.Search) || x.Cedula.Contains(dataTable.Search)),
                 x => x.SaldoCliente);
-            
+
 
             return Json(dataTableResult);
         }
 
         public async Task<IActionResult> RepHistorialPagos()
-        {            
+        {
             return View();
         }
 
@@ -136,8 +139,8 @@ namespace taurus_cm.Areas.Reports.Controllers
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
-            
-            
+
+
             //DATOS QUE SE MUESTRAN EN LA TABLA PAGOS DE NOTAS DE CREDITOS
             List<HistorialPagosNc> model = _context.HistorialPagosNc
                 .Where(a => a.Fecha.Date >= fecInicio.Date && a.Fecha.Date <= fecFinal.Date)
@@ -164,34 +167,32 @@ namespace taurus_cm.Areas.Reports.Controllers
         {
             try
             {
-                DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
-               .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
                 // Definir los parámetros para el procedimiento almacenado
                 var sqlParameters = new[]
                 {
-            new SqlParameter
-            {
-                ParameterName = "@IdPago",
-                Value = idPago,
-                SqlDbType = System.Data.SqlDbType.Int
-            },
-            new SqlParameter
-            {
-                ParameterName = "@UserId",
-                Value = usuarioLogeado.UserId,  // El ID del usuario que ejecuta la acción
-                SqlDbType = System.Data.SqlDbType.NVarChar,
-                Size = 200  // Ajusta el tamaño si es necesario
-            },
-            new SqlParameter
-            {
-                ParameterName = "@NotaCredito",
-                Value = notaCredito,
-                SqlDbType = System.Data.SqlDbType.Bit
-            }
-        };
+                    new SqlParameter
+                    {
+                        ParameterName = "@IdPago",
+                        Value = idPago,
+                        SqlDbType = System.Data.SqlDbType.Int
+                    },
+                    new SqlParameter
+                    {
+                        ParameterName = "@UserId",
+                        Value = _userLoggedId,
+                        SqlDbType = System.Data.SqlDbType.UniqueIdentifier,
+                        Size = 200  // Ajusta el tamaño si es necesario
+                    },
+                    new SqlParameter
+                    {
+                        ParameterName = "@NotaCredito",
+                        Value = notaCredito,
+                        SqlDbType = System.Data.SqlDbType.Bit
+                    }
+                };
 
                 // Ejecutar el procedimiento almacenado (no se espera valor de retorno)
-                await _context.Database.ExecuteSqlRawAsync("EXEC dbo.CambiarPagoNotaCredito @IdPago, @UserId, @NotaCredito", sqlParameters);
+                await _context.Database.ExecuteSqlRawAsync("EXEC Credito.CambiarPagosNC @IdPago, @UserId, @NotaCredito", sqlParameters);
 
                 // Retornar respuesta en caso de éxito
                 return Json(new
@@ -202,6 +203,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             catch (Exception ex)
             {
                 // Retornar respuesta en caso de error
+                _logger.LogError(ex, "Error al cambiar un pago de tipo NC");
                 return Json(new
                 {
                     Success = false,
