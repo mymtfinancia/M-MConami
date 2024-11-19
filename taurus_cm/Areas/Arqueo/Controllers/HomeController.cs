@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Data.SqlClient;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Utils;
+using taurus_data.Constants;
 using taurus_data.Models.Database;
 
 namespace taurus_cm.Areas.Arqueo.Controllers
@@ -26,11 +27,29 @@ namespace taurus_cm.Areas.Arqueo.Controllers
             _userManager = userManager;
         }
 
-        public ActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            List<InfoArqueosPromotorV> colaboradores = _context.InfoArqueosPromotorV.OrderBy(a => a.Nombres).ToList();
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+               .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            IQueryable<InfoArqueosPromotorV> query = _context.InfoArqueosPromotorV.OrderBy(a => a.Nombres);
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    //Aplicar restriccion por sucursal.
+                    query = query.Where(a => a.Idsucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+                    query = query.Where(a => a.Id == usuarioLogeado.Id);
+                }
+            }
+            List<InfoArqueosPromotorV> colaboradores = await query.ToListAsync();
             return View(colaboradores);
         }
+
 
         public ActionResult Historico()
         {
