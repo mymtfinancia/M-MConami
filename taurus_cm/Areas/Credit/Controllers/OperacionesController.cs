@@ -97,10 +97,11 @@ namespace taurus_cm.Areas.Credit.Controllers
                 return Json(new { Success = false, ex.Message });
             }
         }
-
+        
         public record RetornarEstadoPendienteRequest(int IdSolicitud, string Comentario);
 
         [HttpPost]
+
         public async Task<IActionResult> RetornarEstadoPendiente([FromBody] RetornarEstadoPendienteRequest request)
         {
             try
@@ -230,6 +231,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                 return Json(new { success = false, message = ex.Message });
             }
         }
+
 
         public async Task<IActionResult> DevolverDesembolso(int idCredito)
         {

@@ -31,7 +31,7 @@ namespace taurus_cm.Areas.Credit.Controllers
 
             return View(creditos);
         }
-
+        [SecurityFilter("Activos")]
         public async Task<IActionResult> EstadoDeCuenta(int idCredito)
         {
             EstadoCuentaCartera cartera = _context.EstadoCuentaCartera.Where(a => a.IdCredito == idCredito).FirstOrDefault();

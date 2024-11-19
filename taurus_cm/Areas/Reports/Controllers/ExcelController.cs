@@ -262,7 +262,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Creditos_Por_Vencer {DateTime.Now}.xlsx");
 
         }
-
+       
         public async Task<IActionResult> RepHistPagos(DateTime fecInicio, DateTime fecFinal)
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
