@@ -263,7 +263,7 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         }
        
-        public async Task<IActionResult> RepHistPagos(DateTime fecInicio, DateTime fecFinal)
+        public async Task<IActionResult> RepHistPagos(DateTime fecInicio, DateTime fecFinal,int sucursal)
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
@@ -284,7 +284,10 @@ namespace taurus_cm.Areas.Reports.Controllers
                     data = data.Where(a => a.IdPromotor == usuarioLogeado.Id);
                 }
             }
-
+            if (sucursal != 0)
+            {
+                data = data.Where(a => a.IdSucursal == sucursal);
+            }
             data = data.OrderBy(a => a.Id);
 
             using var package = new ExcelPackage();
