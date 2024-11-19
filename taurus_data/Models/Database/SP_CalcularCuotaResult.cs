@@ -8,9 +8,9 @@ namespace taurus_data.Models.Database
     public partial class SP_CalcularCuotaResult
     {
         public int? NumeroCuotas { get; set; }
-        [Column(TypeName = "decimal(12,4)")]
+        [Column("InteresMensual", TypeName = "decimal(12,4)")]
         public decimal? InteresMensual { get; set; }
-        [Column(TypeName = "decimal(12,2)")]
+        [Column("Cuota", TypeName = "decimal(12,2)")]
         public decimal? Cuota { get; set; }
         public string Modalidad { get; set; }
     }
