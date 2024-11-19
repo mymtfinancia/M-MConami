@@ -30,11 +30,14 @@ namespace taurus_cm.Areas.Reports.Controllers
     {
         private readonly credit_managerContext _context;
         private readonly IConfiguration _configuration;
+        private readonly ILogger<UIController> _logger;
 
-        public UIController(credit_managerContext context, IHttpContextAccessor accessor, IConfiguration configuration) : base(accessor, configuration)
+        public UIController(credit_managerContext context, IHttpContextAccessor accessor, IConfiguration configuration, ILogger<UIController> logger)
+            : base(accessor, configuration)
         {
             _context = context;
             _configuration = configuration;
+            _logger = logger;
         }
 
         public IActionResult Gerente()
@@ -95,71 +98,49 @@ namespace taurus_cm.Areas.Reports.Controllers
             var dataTableResult = await model.GetPaginatedForDataTable(dataTable,
                 (x => x.Cliente.Contains(dataTable.Search) || x.Cedula.Contains(dataTable.Search)),
                 x => x.SaldoCliente);
-            
+
 
             return Json(dataTableResult);
         }
 
         public async Task<IActionResult> RepHistorialPagos()
         {
-            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
-                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
-
-            List<HistorialPagosCompleto> model = await _context.HistorialPagosCompleto
-                .Where(a => a.Fecha.Date == DateTime.Now.Date)
-                .OrderBy(a => a.Id)
-                .ToListAsync();
-
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    //Aplicar restriccion por sucursal.
-                    model = model.Where(a => a.IdSucursal.Equals(usuarioLogeado.Sucursal)).ToList();
-                }
-                else
-                {
-                    //Solo puede ver su cartera.
-                    model = model.Where(a => a.IdPromotor.Equals(usuarioLogeado.Id)).ToList();
-                }
-            }
-
-            return View(model);
+            return View();
         }
 
+        [SecurityFilter("RepHistorialPagos")]
         public async Task<IActionResult> DetHistPagos(DateTime fecInicio, DateTime fecFinal)
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
-            List<HistorialPagosCompleto> model = _context.HistorialPagosCompleto
-                .Where(a => a.Fecha.Date >= fecInicio.Date && a.Fecha.Date <= fecFinal.Date)
-                .OrderBy(a => a.Id)
-                .ToList();
+            IQueryable<HistorialPagosCompleto> model = _context.HistorialPagosCompleto;
+            model = model.Where(a => a.Fecha.Date >= fecInicio.Date && a.Fecha.Date <= fecFinal.Date);
 
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
                 if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
                 {
                     //Aplicar restriccion por sucursal.
-                    model = model.Where(a => a.IdSucursal.Equals(usuarioLogeado.Sucursal)).ToList();
+                    model = model.Where(a => a.IdSucursal.Equals(usuarioLogeado.Sucursal));
                 }
                 else
                 {
                     //Solo puede ver su cartera.
-                    model = model.Where(a => a.IdPromotor.Equals(usuarioLogeado.Id)).ToList();
+                    model = model.Where(a => a.IdPromotor.Equals(usuarioLogeado.Id));
                 }
             }
 
-            return PartialView("_HistorialPagosTabla", model);
+            var data = model.OrderByDescending(a => a.Id).ToList();
+            return PartialView("_HistorialPagosTabla", data);
         }
 
         public async Task<IActionResult> DetHistPagosNC(DateTime fecInicio, DateTime fecFinal)
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
-            
-            
+
+
             //DATOS QUE SE MUESTRAN EN LA TABLA PAGOS DE NOTAS DE CREDITOS
             List<HistorialPagosNc> model = _context.HistorialPagosNc
                 .Where(a => a.Fecha.Date >= fecInicio.Date && a.Fecha.Date <= fecFinal.Date)
@@ -182,7 +163,54 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             return PartialView("_HistorialPagosTablaNC", model);
         }
+        public async Task<IActionResult> CambiarPagoNotaCredito(int idPago, bool notaCredito)
+        {
+            try
+            {
+                // Definir los parámetros para el procedimiento almacenado
+                var sqlParameters = new[]
+                {
+                    new SqlParameter
+                    {
+                        ParameterName = "@IdPago",
+                        Value = idPago,
+                        SqlDbType = System.Data.SqlDbType.Int
+                    },
+                    new SqlParameter
+                    {
+                        ParameterName = "@UserId",
+                        Value = _userLoggedId,
+                        SqlDbType = System.Data.SqlDbType.UniqueIdentifier,
+                        Size = 200  // Ajusta el tamaño si es necesario
+                    },
+                    new SqlParameter
+                    {
+                        ParameterName = "@NotaCredito",
+                        Value = notaCredito,
+                        SqlDbType = System.Data.SqlDbType.Bit
+                    }
+                };
 
+                // Ejecutar el procedimiento almacenado (no se espera valor de retorno)
+                await _context.Database.ExecuteSqlRawAsync("EXEC Credito.CambiarPagosNC @IdPago, @UserId, @NotaCredito", sqlParameters);
+
+                // Retornar respuesta en caso de éxito
+                return Json(new
+                {
+                    Success = true
+                });
+            }
+            catch (Exception ex)
+            {
+                // Retornar respuesta en caso de error
+                _logger.LogError(ex, "Error al cambiar un pago de tipo NC");
+                return Json(new
+                {
+                    Success = false,
+                    Message = ex.Message
+                });
+            }
+        }
 
         public IActionResult Desembolsos()
         {

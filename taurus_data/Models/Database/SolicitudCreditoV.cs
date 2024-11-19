@@ -24,7 +24,7 @@ namespace taurus_data.Models.Database
         public string DepartamentoCliente { get; set; }
         public string BarrioComarca { get; set; }
         public decimal? MontoSolicitado { get; set; }
-        public decimal? MontoNc { get; set; }
+        public decimal MontoNc { get; set; }
         public decimal? MontoDesembolsado { get; set; }
         public decimal? MontoEntregar { get; set; }
         public decimal? MontoTotalDelCredito { get; set; }

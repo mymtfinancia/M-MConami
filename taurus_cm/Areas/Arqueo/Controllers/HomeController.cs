@@ -69,11 +69,11 @@ namespace taurus_cm.Areas.Arqueo.Controllers
             List<PagosV> pagosDelDia = new List<PagosV>();
 
             DatosGeneralesColaborador colaborador = _context.DatosGeneralesColaborador.Where(a => a.Id == userId).FirstOrDefault();
-            TasaDeCambio tasa = _context.TasaDeCambio.OrderByDescending(a => a.Id).FirstOrDefault();            
+            TasaDeCambio tasa = _context.TasaDeCambio.OrderByDescending(a => a.Id).FirstOrDefault();
             Arqueos arqueoDeHoy = _context.Arqueos.Where(a => a.IdPromotor == userId && a.CreadoEn.Date == DateTime.Now.Date).FirstOrDefault();
-            Arqueos ultimoArqueoHecho = _context.Arqueos
-                .Where(a => a.IdPromotor == userId && a.IdEstado == 2)
-                .OrderByDescending(a => a.Id).FirstOrDefault();
+            //Arqueos ultimoArqueoHecho = _context.Arqueos
+            //    .Where(a => a.IdPromotor == userId && a.IdEstado == 2)
+            //    .OrderByDescending(a => a.Id).FirstOrDefault();
             
             if (colaborador == null)
             {
@@ -87,21 +87,22 @@ namespace taurus_cm.Areas.Arqueo.Controllers
                 return NotFound();
             }
 
+            pagosDelDia = await _context.PagosV.Where(a => a.IdPromotor == colaborador.Id && a.CreadoEn.Date == DateTime.Now.Date && a.IdExcusa == 0).ToListAsync();
 
             //Si ya existe al menos un arqueo confirmado hecho en sistema.
-            if (ultimoArqueoHecho != null)
-            {
-                //Obtener todos pagos realizados pendientes de arquear desde la ultima fecha de arqueo.
-                pagosDelDia = await _context.PagosV
-                    .Where(a => a.IdPromotor == colaborador.Id && a.CreadoEn.Date > ultimoArqueoHecho.CreadoEn.Date && !a.NotaCredito)
-                    .ToListAsync();
-            }
-            else {
-                //Obtener todos pagos realizados en el dia actual. Ya que jamas antes se ha realizado un arqueo en sistema.
-                pagosDelDia = await _context.PagosV
-                    .Where(a => a.IdPromotor == colaborador.Id && a.CreadoEn.Date == DateTime.Now.Date && !a.NotaCredito)
-                    .ToListAsync();
-            }
+            //if (ultimoArqueoHecho != null)
+            //{
+            //    //Obtener todos pagos realizados pendientes de arquear desde la ultima fecha de arqueo.
+            //    pagosDelDia = await _context.PagosV
+            //        .Where(a => a.IdPromotor == colaborador.Id && a.CreadoEn.Date > ultimoArqueoHecho.CreadoEn.Date && !a.NotaCredito)
+            //        .ToListAsync();
+            //}
+            //else {
+            //    //Obtener todos pagos realizados en el dia actual. Ya que jamas antes se ha realizado un arqueo en sistema.
+            //    pagosDelDia = await _context.PagosV
+            //        .Where(a => a.IdPromotor == colaborador.Id && a.CreadoEn.Date == DateTime.Now.Date && !a.NotaCredito)
+            //        .ToListAsync();
+            //}
 
             if (arqueoDeHoy == null)
             {
@@ -109,19 +110,28 @@ namespace taurus_cm.Areas.Arqueo.Controllers
                 var userIdentity = await _userManager.FindByNameAsync(colaborador.Correo);
                 await _userManager.UpdateSecurityStampAsync(userIdentity);
                 await _context.Database.ExecuteSqlRawAsync($"UPDATE Colaborador.DatosGeneralesColaborador SET Idestado = 2 WHERE Id = {userId}");
+
+                arqueoDeHoy = new Arqueos
+                {
+                    CreadoEn = DateTime.Now,
+                    TotalAbonos = (pagosDelDia != null ? pagosDelDia.Sum(a => a.MontoRecibido) : 0),
+                    TasaCambio = tasa.Valor,
+                    IdPromotor = userId,
+                    NombrePromotor = $"{colaborador.Nombres} {colaborador.Apellidos}"
+                };
             }
 
-            arqueoDeHoy ??= new Arqueos
-            {
-                CreadoEn = DateTime.Now,
-                TotalAbonos = (pagosDelDia != null ? pagosDelDia.Sum(a => a.MontoRecibido) : 0),
-                TasaCambio = tasa.Valor,
-                IdPromotor = userId,
-                NombrePromotor = $"{colaborador.Nombres} {colaborador.Apellidos}"
-            };
+            //arqueoDeHoy ??= new Arqueos
+            //{
+            //    CreadoEn = DateTime.Now,
+            //    TotalAbonos = (pagosDelDia != null ? pagosDelDia.Sum(a => a.MontoRecibido) : 0),
+            //    TasaCambio = tasa.Valor,
+            //    IdPromotor = userId,
+            //    NombrePromotor = $"{colaborador.Nombres} {colaborador.Apellidos}"
+            //};
 
             await _context.DisposeAsync();
-            this.ViewBag.UltimoArqueo = (ultimoArqueoHecho != null ? ultimoArqueoHecho.CreadoEn.Date : DateTime.Now.Date);
+            //this.ViewBag.UltimoArqueo = (ultimoArqueoHecho != null ? ultimoArqueoHecho.CreadoEn.Date : DateTime.Now.Date);
 
             return View(arqueoDeHoy);
         }

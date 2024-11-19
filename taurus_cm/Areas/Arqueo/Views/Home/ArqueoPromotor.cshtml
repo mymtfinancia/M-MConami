@@ -1,7 +1,6 @@
 ﻿@model Arqueos
-
 @{
-    DateTime ultimoArqueo = ViewBag.UltimoArqueo;
+    //DateTime ultimoArqueo = ViewBag.UltimoArqueo;
     ViewData["Title"] = "Arqueo promotores";
 }
 
@@ -40,16 +39,7 @@
                         <div class="form-group col-lg-4">
                             <label class="form-label">Oficial de crédito</label>
                             <p class="text-info">@Model.NombrePromotor</p>
-                        </div>
-                        @{
-                            if (ultimoArqueo != DateTime.MinValue)
-                            {
-                                <div class="form-group col-lg-3">
-                                    <label class="form-label">Último arqueo hecho</label>
-                                    <p>@ultimoArqueo.ToString("dd/MM/yyyy")</p>
-                                </div>
-                            }
-                        }
+                        </div>                        
                         <div class="form-group col-lg-2">
                             <label class="form-label">Fecha de arqueo</label>
                             <p>@Model.CreadoEn.ToString("dd/MM/yyyy")</p>
