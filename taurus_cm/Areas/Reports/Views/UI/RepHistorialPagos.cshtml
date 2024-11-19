@@ -1,6 +1,7 @@
 ﻿@{
     ViewData["Title"] = "Historial de pagos";
     taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+    List<Sucursal> sucu = ViewBag.Sucursal;
 }
 
 <style>
@@ -20,14 +21,27 @@
 
         <div class="card">
             <div class="row card-header text-info">
-                <div class="col-md-4">
+                <div class="col-md-2">
                     <label class="form-label">Fecha inicial</label>
                     <input type="text" class="form-control" id="date-init" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")">
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-2">
                     <label class="form-label">Fecha final</label>
                     <input type="text" class="form-control" id="date-end" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")">
                 </div>
+                <div class="col-md-2 6 mb-3">
+                    <label class="form-label">Sucursal</label>
+                    <select class="form-control sucursales required-field" id="sucursal">
+                        <option value=0>Todas las Sucursales</option>
+                        @foreach (var item in sucu)
+                        {
+                            <option value="@item.Id">
+                                @item.Nombre
+                            </option>
+                        }
+                    </select>
+                </div>
+
                 <div class="col-md-4 text-center">
                     <br />
                     <a href="javascript:void(0);" class="btn btn-success btn-refrescar">Refrescar</a>
@@ -75,25 +89,28 @@
 
                 const fecInicio = $("#date-init").val().ToServerStringDate();
                 const fecFinal = $("#date-end").val().ToServerStringDate();
+                const sucursal = $("#sucursal").val();
 
                 if (fecInicio != "" && fecFinal != "") {
-                    cargarDatos(fecInicio, fecFinal);
+                    cargarDatos(fecInicio, fecFinal,sucursal);
                 }
             });
             $('.btn-refrescar').click(function () {
                 const fecInicio = $("#date-init").val().ToServerStringDate();
                 const fecFinal = $("#date-end").val().ToServerStringDate();
+                const sucursal = $("#sucursal").val();
 
                 if (fecInicio != "" && fecFinal != "") {
-                    cargarDatos(fecInicio, fecFinal);
+                    cargarDatos(fecInicio, fecFinal, sucursal);
                 }
             });
             $('.descargar-excel').click(function () {
                 const baseUrl = $(this).attr("data-url");
                 const fecInicio = $("#date-init").val().ToServerStringDate();
                 const fecFinal = $("#date-end").val().ToServerStringDate();
+                const sucursal = $("#sucursal").val();
 
-                window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}`);
+                window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&sucursal=${sucursal}`);
             });
             // Evento de click en los botones "Cambiar Estado" en la vista parcial
             $(document).on('click', '.btn-cambiar', function () {
@@ -102,7 +119,7 @@
                 CambiarEstadoPago(idPago);
             });
 
-            const cargarDatos = (fecInicio, fecFinal) => {
+            const cargarDatos = (fecInicio, fecFinal,sucursal) => {
 
                 $('.loading').show();
                 $('.table-section').html("");
@@ -112,7 +129,8 @@
                     type: "GET",
                     data: {
                         "fecInicio": fecInicio,
-                        "fecFinal": fecFinal
+                        "fecFinal": fecFinal,
+                        "sucursal":sucursal
                     }
                 });
                 xhr.done(function (response) {
@@ -132,7 +150,9 @@
                     success: function (response) {
                         const fecInicio = $("#date-init").val().ToServerStringDate();
                         const fecFinal = $("#date-end").val().ToServerStringDate();
-                        cargarDatos(fecInicio, fecFinal);
+                        const sucursal = $("#sucursal").val();
+
+                        cargarDatos(fecInicio, fecFinal,sucursal);
                         // Aquí puedes actualizar la UI, mostrar un mensaje, etc.
                     },
                     error: function (xhr, status, error) {
@@ -145,7 +165,9 @@
             //Carga de datos inicial.
             const fecInicio = $("#date-init").val().ToServerStringDate();
             const fecFinal = $("#date-end").val().ToServerStringDate();
-            cargarDatos(fecInicio, fecFinal);
+            const sucursal = $("#sucursal").val();
+
+            cargarDatos(fecInicio, fecFinal, sucursal);
 
         });
     </script>

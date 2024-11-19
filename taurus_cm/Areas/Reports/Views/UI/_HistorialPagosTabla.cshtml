@@ -118,7 +118,7 @@
                                                 <div class="dropdown-menu" style="">
                                                     <a class="dropdown-item text-info" href="~/Credit/Cobranza/ImprimirRecibo?idPago=@item.Id">Reimprimir</a>
                                                     @{
-                                                        if (securityModel.PermisoPorRecurso.PuedeEditar)
+                                                        if (securityModel.PermisoPorRecurso.PuedeEditar && item.Fecha.Date == DateTime.Now.Date)
                                                         {
                                                             <a class="dropdown-item btn-cambiar text-danger" data-idpago="@item.Id" href="javascript:void(0)">Cambiar a Pago Normal</a>
                                                         }
