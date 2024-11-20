@@ -643,6 +643,10 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.SaldoTotal).HasColumnType("decimal(12, 2)");
 
+                entity.Property(e => e.Sucursal)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.Tasa).HasColumnType("decimal(12, 4)");
             });
 
@@ -2332,6 +2336,10 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(255)
                     .IsUnicode(false);
 
+                entity.Property(e => e.Sucursal)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.UltimoArqueo).HasColumnType("datetime");
 
                 entity.Property(e => e.UserId)
@@ -3347,12 +3355,6 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.MontoDeSeguro).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.MontoDesembolsado).HasColumnType("decimal(12, 2)");
-
-                entity.Property(e => e.MontoEntregar).HasColumnType("decimal(13, 2)");
-
-                entity.Property(e => e.MontoNc)
-                    .HasColumnType("decimal(12, 2)")
-                    .HasColumnName("MontoNC");
 
                 entity.Property(e => e.MontoSolicitado).HasColumnType("decimal(12, 2)");
 
