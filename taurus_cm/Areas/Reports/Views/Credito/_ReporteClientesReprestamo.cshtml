@@ -1,0 +1,64 @@
+﻿@model List<ClientesReprestamo>
+@{
+}
+<div class="card-datatable pt-3 pb-0" style="overflow-x:auto">
+    <table id="clienteRepres-cuotas-table" class="table display text-nowrap" style="width:90%">
+        <thead>
+            <tr>
+
+                <th>Código</th>
+                <th>Cliente</th>
+                <th>Promotor</th>
+
+                <th>Sucursal</th>
+                <th>Capital</th>
+                <th>Cuota</th>
+                <th>Estado</th>
+
+                <th>Saldo</th>
+                <th>% Pendiente</th>
+                <th>Acciones</th>
+
+
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.CodigoCredito</td>
+                        <td><a target="_blank" href="~/Credit/Home/EstadoDeCuenta?idCredito=@item.IdCredito">@item.Nombres @item.Apellidos</a></td>
+                        <td>@item.Promotor</td>
+                        <td>@item.Sucursal</td>
+                        <td>@item.MontoDesembolsado.ToString("N2")</td>
+                        <td>@item.MontoCuota.ToString("N2")</td>
+                        <td>@item.Situacion</td>
+
+                        <td>@item.Saldo</td>
+                        <td>@item.PorcentajePendiente %</td>
+                        <td>
+                            <a class="btn btn-primary" target="_blank" href="~/Cliente/Home/Edit?Id=@item.IdCliente&idSolicitud=0&pageAction=represtamo">Represtamo</a>
+                        </td>
+                    </tr>
+                }
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td></td>
+                <td></td>
+                <td></td>
+
+                <td></td>
+                <td>@Model.Sum(a => a.MontoDesembolsado).ToString("N2")</td>
+                <td></td>
+
+                <td></td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+
