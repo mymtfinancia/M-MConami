@@ -32,33 +32,52 @@ namespace taurus_cm.Areas.Reports.Controllers
         {
             //List<CarteraRecuperacionV> rec = await _context.CarteraRecuperacionV.OrderBy(a => a.NombreCompleto).ToListAsync();
             List<ObtenerUsuariosResult> oficial = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+            var sucursales = await _context.Sucursal.ToListAsync();
+
             ViewBag.oficiales = oficial;
+            ViewBag.Sucursal = sucursales;
             //ViewBag.recuperacion = rec;
             return View();
         }
-        public async Task<IActionResult> DescargaExcel(DateTime? fecInicio, DateTime? fecFinal, int idPromotor)
+        public async Task<IActionResult> DescargaExcel(DateTime? fecInicio, DateTime? fecFinal, int idPromotor, int sucursal)
         {
-            using var package = new ExcelPackage();
-            List<CarteraRecuperacionV> data = new List<CarteraRecuperacionV>();
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+              .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+              .FirstOrDefaultAsync();
 
-            if (fecInicio.HasValue && fecFinal.HasValue)
+            using var package = new ExcelPackage();
+            var query = _context.CarteraRecuperacionV
+                        .Where(a => a.FechaPago.Date >= fecInicio.Value.Date && a.FechaPago.Date <= fecFinal.Value.Date)
+                        .AsQueryable();
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
-                if (idPromotor > 0)
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
                 {
-                    data = await _context.CarteraRecuperacionV
-                        .Where(a => a.IdPromotor == idPromotor && a.FechaPago >= fecInicio.Value.Date && a.FechaPago <= fecFinal.Value.Date)
-                        .OrderBy(a => a.FechaPago)
-                        .ToListAsync();
+                    query = query.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
                 }
                 else
                 {
-                    data = await _context.CarteraRecuperacionV
-                        .Where(a => a.FechaPago >= fecInicio.Value.Date && a.FechaPago <= fecFinal.Value.Date)
-                        .OrderBy(a => a.FechaPago)
-                        .ToListAsync();
+                    query = query.Where(a => a.IdPromotor == usuarioLogeado.Id);
                 }
             }
 
+            // Aplicar filtros adicionales
+            if (idPromotor > 0)
+            {
+                query = query.Where(a => a.IdPromotor == idPromotor);
+            }
+
+            if (sucursal != 0)
+            {
+                query = query.Where(a => a.IdSucursal == sucursal);
+            }
+
+            var data = await query
+                        .OrderBy(a => a.FechaPago)
+                        .ThenBy(a => a.Nombres)
+                        .ToListAsync();
+           
             //Nombre de la hoja excel
             using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("RecuperaciondeCreditos");
 
@@ -70,8 +89,8 @@ namespace taurus_cm.Areas.Reports.Controllers
             var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
             var table = sheet.Tables.FirstOrDefault();
 
-            int[] numberColumns = new[] { 8, 9, 10, 11, 12, 13, 14, 15, 22, 23, 24, 25, 28 };
-            int[] dateColumns = new[] { 16, 21 };
+            int[] numberColumns = new[] {10, 11, 12, 13, 14, 15,16,17, 24, 25,26,27,30};
+            int[] dateColumns = new[] { 18, 23 };
 
             //Formato de columnas de tabla.
             if (table is not null)
@@ -89,15 +108,40 @@ namespace taurus_cm.Areas.Reports.Controllers
         }
 
         // Filtro de Proyeccion de Recuperacion de Cartera de un rango de fecha
-        public async Task<IActionResult> CarteraProyeccionFiltro(DateTime fecInicio, DateTime fecFinal, int OficialCredito)
+        public async Task<IActionResult> CarteraProyeccionFiltro(DateTime fecInicio, DateTime fecFinal, int OficialCredito,int sucursal)
         {
-            List<CarteraRecuperacionV> recuperacioncart = new List<CarteraRecuperacionV>();
-            recuperacioncart = await _context.CarteraRecuperacionV.Where(x => x.FechaPago.Date >= fecInicio.Date && x.FechaPago.Date <= fecFinal.Date)
-                .OrderBy(a => a.FechaPago)
-                .ThenBy(a => a.Nombres).ToListAsync();
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+               .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+               .FirstOrDefaultAsync();
+
+            var query = _context.CarteraRecuperacionV
+                      .Where(x => x.FechaPago.Date >= fecInicio.Date && x.FechaPago.Date <= fecFinal.Date)
+                      .AsQueryable();
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    query = query.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+                    query = query.Where(a => a.IdPromotor == usuarioLogeado.Id);
+                }
+            }
 
             if (OficialCredito > 0)
-                recuperacioncart = recuperacioncart.Where(a => a.IdPromotor == OficialCredito).ToList();
+                query = query.Where(a => a.IdPromotor == OficialCredito);
+
+            if (sucursal != 0)
+            {
+                query = query.Where(a => a.IdSucursal == sucursal);
+            }
+
+            var recuperacioncart = await query
+                   .OrderBy(a => a.FechaPago)
+                   .ThenBy(a => a.Nombres)
+                   .ToListAsync();
 
             return PartialView("_ReporteProyeccionRecuperacionCartera", recuperacioncart);
         }
