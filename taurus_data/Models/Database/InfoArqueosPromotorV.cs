@@ -13,6 +13,8 @@ namespace taurus_data.Models.Database
         public string Apellidos { get; set; }
         public string Correo { get; set; }
         public string Cedula { get; set; }
+        public int Idsucursal { get; set; }
+        public string Sucursal { get; set; }
         public DateTime? UltimoArqueo { get; set; }
         public bool? ArqueadoHoy { get; set; }
     }

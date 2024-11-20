@@ -12,17 +12,17 @@ namespace taurus_data.Models.Database
         public int NumeroCuota { get; set; }
         public string DiaPago { get; set; }
         public DateTime FechaPago { get; set; }
-        [Column(TypeName = "decimal(12,2)")]
+        [Column("MontoPrincipal", TypeName = "decimal(12,2)")]
         public decimal MontoPrincipal { get; set; }
-        [Column(TypeName = "decimal(12,2)")]
+        [Column("MontoInteres", TypeName = "decimal(12,2)")]
         public decimal MontoInteres { get; set; }
-        [Column(TypeName = "decimal(12,2)")]
+        [Column("MontoSeguro", TypeName = "decimal(12,2)")]
         public decimal MontoSeguro { get; set; }
-        [Column(TypeName = "decimal(12,2)")]
+        [Column("Cuota", TypeName = "decimal(12,2)")]
         public decimal Cuota { get; set; }
-        [Column(TypeName = "decimal(12,2)")]
+        [Column("SaldoInicial", TypeName = "decimal(12,2)")]
         public decimal SaldoInicial { get; set; }
-        [Column(TypeName = "decimal(12,2)")]
+        [Column("SaldoFinal", TypeName = "decimal(12,2)")]
         public decimal SaldoFinal { get; set; }
         public int IdEstadoCuota { get; set; }
         public Guid IdCreadoPor { get; set; }
