@@ -284,7 +284,141 @@ namespace taurus_cm.Areas.Reports.Controllers
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Primeras Cuotas {start:dd/MM/yyyy} - {end:dd/MM/yyyy}.xlsx");
         }
 
+        public async Task<IActionResult> ClientesParaReprestamo()
+        {
 
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+                .FirstOrDefaultAsync();
+
+            var promotores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+
+            if (usuarioLogeado == null)
+            {
+                return NotFound("Usuario no encontrado.");
+            }
+
+            IQueryable<ClientesReprestamo> data = _context.ClientesReprestamo;
+
+
+            if (usuarioLogeado.Puesto != (int)EnumPuestos.GerenteGeneral && usuarioLogeado.Puesto != (int)EnumPuestos.SuperAdministrador)
+            {
+
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+
+                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id);
+                }
+            }
+
+            List<ClientesReprestamo> result = await data.ToListAsync();
+
+            var sucursales = await _context.Sucursal.ToListAsync();
+
+            ViewBag.Sucursal = sucursales;
+            this.ViewBag.Promotores = promotores;
+
+            return View(result);
+        }
+
+        public async Task<IActionResult> FiltroClientesReprestamo(int sucursal, int promotor)
+        {
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            IQueryable<ClientesReprestamo> data = _context.ClientesReprestamo;
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id);
+                }
+            }
+
+
+            if (sucursal != 0)
+            {
+                data = data.Where(a => a.IdSucursal == sucursal);
+            }
+
+            if (promotor != 0)
+            {
+                data = data.Where(a => a.IdPromotor == promotor);
+            }
+
+            List<ClientesReprestamo> result = await data.ToListAsync();
+
+            return PartialView("_ReporteClientesReprestamo", result);
+        }
+
+        public async Task<IActionResult> DescargaExcelClientesRepres(int sucursal, int promotor)
+        {
+
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+                .FirstOrDefaultAsync();
+
+            IQueryable<ClientesReprestamo> data = _context.ClientesReprestamo;
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id);
+                }
+            }
+
+            if (sucursal != 0)
+            {
+                data = data.Where(a => a.IdSucursal == sucursal);
+            }
+
+            if (promotor != 0)
+            {
+                data = data.Where(a => a.IdPromotor == promotor);
+            }
+
+            List<ClientesReprestamo> result = await data.ToListAsync();
+
+            // Crear el paquete de Excel
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Clientes para Represtamo");
+
+
+            sheet.Cells["C1"].Value = $"Clientes para Represtamo";
+
+            // Cargar los datos en la hoja de Excel
+            var range = sheet.Cells["A4"].LoadFromCollection(result, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            // Aplicar formato de fecha a las columnas 10 y 11
+            if (table is not null)
+            {
+                table.ShowTotal = true;
+                int[] actaNumberColumns = new[] { 10, 12 };
+                int[] actaDateColumns = new[] { 16, 17 }; // Columnas que contienen fechas
+                ExcelHelper.SetColumnsFormat(sheet, table, actaNumberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, actaDateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+
+            range.AutoFitColumns();
+
+            // Retornar el archivo Excel
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Clientes para Represtamo {DateTime.Now}.xlsx");
+        }
         public IActionResult Pagos() => View("Template", new ReportRecord("Credito/Pagos", new { }));
 
         public IActionResult PagosPorPromotor() => View("Template", new ReportRecord("Credito/PagosPorPromotor", new { }));
@@ -292,7 +426,7 @@ namespace taurus_cm.Areas.Reports.Controllers
         //public IActionResult CobrosDelDia() => View("Template", new ReportRecord("Credito/CobrosDelDia", new { }));
 
        
-        public IActionResult ClientesParaReprestamo() => View("Template", new ReportRecord("Credito/ClientesParaReprestamo", new { }));
+        //public IActionResult ClientesParaReprestamo() => View("Template", new ReportRecord("Credito/ClientesParaReprestamo", new { }));
 
         public IActionResult NotaCredito(int idNota) => View("Template", new ReportRecord("Credito/RepNotaCredito", new { IdReferencia = idNota }));
     }

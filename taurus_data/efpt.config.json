@@ -259,6 +259,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Reporte].[ClientesReprestamo]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Reporte].[CobroDelDia]",
          "ObjectType": 3
       },
