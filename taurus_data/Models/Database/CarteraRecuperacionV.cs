@@ -14,6 +14,8 @@ namespace taurus_data.Models.Database
         public string Cedula { get; set; }
         public int IdPromotor { get; set; }
         public string Promotor { get; set; }
+        public int? IdSucursal { get; set; }
+        public string Sucursal { get; set; }
         public decimal MontoDesembolsado { get; set; }
         public decimal InteresDelCredito { get; set; }
         public decimal OtrosGastosDelCredito { get; set; }

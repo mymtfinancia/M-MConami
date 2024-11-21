@@ -644,6 +644,10 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.SaldoTotal).HasColumnType("decimal(12, 2)");
 
+                entity.Property(e => e.Sucursal)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.Tasa).HasColumnType("decimal(12, 4)");
             });
 

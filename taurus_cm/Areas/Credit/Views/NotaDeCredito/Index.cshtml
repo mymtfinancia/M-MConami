@@ -1,5 +1,7 @@
 ﻿@model List<NotaCreditoV>
-
+@{
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+}
 <style>
     div.dataTables_wrapper {
         width: 90%;
@@ -63,7 +65,11 @@
                                                 <td>
                                                     <a href="~/Reports/Credito/NotaCredito?idNota=@item.Id">Ver reporte</a> 
                                                     &nbsp;&nbsp;
+                                                    @if (securityModel.PermisoPorRecurso.PuedeEliminar)
+                                                    {
+                                                        
                                                     <a data-id="@item.Id" class="elimina-nc-confirmada text-danger" href="javascript:void(0);">Eliminar</a>
+                                                    }
                                                 </td>
                                             </tr>
                                         }
@@ -120,7 +126,10 @@
                                                         <button type="button" class="btn btn btn-success dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Acciones</button>
                                                         <div class="dropdown-menu" style="">
                                                             <a class="dropdown-item btn-confirmar" data-idcredito="@item.IdCredito" data-idaccion="1" data-id="@item.Id" href="javascript:void(0)">Confirmar</a>
+                                                            @if(securityModel.PermisoPorRecurso.PuedeEliminar){
+
                                                             <a class="dropdown-item btn-eliminar" data-idcredito="@item.IdCredito" data-idaccion="2" data-id="@item.Id" href="javascript:void(0)">Eliminar</a>
+                                                            }
                                                         </div>
                                                     </div>
                                                 </td>

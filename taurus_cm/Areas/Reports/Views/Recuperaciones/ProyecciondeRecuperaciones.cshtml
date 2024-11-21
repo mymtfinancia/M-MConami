@@ -1,6 +1,8 @@
 ﻿@{
     ViewData["Title"] = "Reporte Proyeccion de Recuperaciones";
     List<ObtenerUsuariosResult> Nombresdeoficiales = ViewBag.oficiales;
+    List<Sucursal> sucu = ViewBag.Sucursal;
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel; 
 }
 
 <style>
@@ -27,15 +29,28 @@
             <div class="card-body">
                 <div>
                     <div class="row">
-                        <div class="col-md-3">
+                        <div class="col-md-2">
                             <label class="form-label">Fecha Inicial</label>
                             <input type="text" class="form-control" readonly id="date-init" value="@DateTime.Now.ToString("dd/MM/yyyy")">
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-2">
                             <label class="form-label">Fecha Final</label>
-                            <input type="text" class="form-control" readonly id="date-end">
+                            <input type="text" class="form-control" readonly id="date-end" value="@DateTime.Now.ToString("dd/MM/yyyy")">
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-2 mb-3">
+                            <label class="form-label">Sucursal</label>
+                            <select class="form-control sucursales required-field" id="sucursal">
+                                <option value=0>Todas las Sucursales</option>
+                                @foreach (var item in sucu)
+                                {
+                                    <option value="@item.Id">
+                                        @item.Nombre
+                                    </option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-2">
 
                             <label class="form-label">Oficial de Crédito</label>
                             <select class="form-control filtro-promotores">
@@ -52,7 +67,11 @@
                             <label class="text-primary form-label">Proyección de recuperaciones</label>
                             <div>
                                 <a href="javascript:void(0);" class="btn btn-success btn-filtrar">Generar</a>
+                                @if (securityModel.PermisoPorRecurso.DescargaReportes)
+                                {
+                                    
                                 <a href="javascript:void(0);" data-url="@Url.Action("DescargaExcel", "Recuperaciones")" class="btn btn-info descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
+                                }
                             </div>
                         </div>
                     </div>
@@ -81,28 +100,40 @@
             format: 'dd/mm/yyyy',
             autoclose: true
         });
-        $('.btn-filtrar').click(function () {
+        $('#date-init, #date-end').change(function () {
 
             const fecInicio = $("#date-init").val().ToServerStringDate();
             const fecFinal = $("#date-end").val().ToServerStringDate();
             const OficialCredito = $('.filtro-promotores').val();
+            const sucursal = $('#sucursal').val();
 
             if (fecInicio != "" && fecFinal != "") {
-                cargarDatos(fecInicio, fecFinal, OficialCredito);
+                cargarDatos(fecInicio, fecFinal, OficialCredito,sucursal);
             }
         });
 
-        $('.descargar-excel').click(function(){
+        $('.descargar-excel').click(function () {
 
             const baseUrl = $(this).attr("data-url");
             const fecInicio = $("#date-init").val().ToServerStringDate();
             const fecFinal = $("#date-end").val().ToServerStringDate();
             const OficialCredito = $('.filtro-promotores').val();
+            const sucursal = $('#sucursal').val();
 
-            window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&idPromotor=${OficialCredito}`);
+            window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&idPromotor=${OficialCredito}&sucursal=${sucursal}`);
         })
 
-        const cargarDatos = (fecInicio, fecFinal, OficialCredito) => {
+        $('.btn-filtrar').click(function () {
+            const fecInicio = $("#date-init").val().ToServerStringDate();
+            const fecFinal = $("#date-end").val().ToServerStringDate();
+            const OficialCredito = $('.filtro-promotores').val();
+            const sucursal = $('#sucursal').val();
+
+            if (fecInicio != "" && fecFinal != "") {
+                cargarDatos(fecInicio, fecFinal, OficialCredito, sucursal);
+            }
+        });
+        const cargarDatos = (fecInicio, fecFinal, OficialCredito,sucursal) => {
 
             $('.table-container').html("");
             $('.loading').show();
@@ -113,7 +144,8 @@
                 data: {
                     "fecInicio": fecInicio,
                     "fecFinal": fecFinal,
-                    "OficialCredito": OficialCredito
+                    "OficialCredito": OficialCredito,
+                    "sucursal":sucursal
                 }
             });
             xhr.done(function (response) {
@@ -121,6 +153,13 @@
             });
 
         };
+
+        const fecInicio = $("#date-init").val().ToServerStringDate();
+        const fecFinal = $("#date-end").val().ToServerStringDate();
+        const OficialCredito = $('.filtro-promotores').val();
+        const sucursal = $('#sucursal').val();
+
+        cargarDatos(fecInicio, fecFinal, OficialCredito, sucursal)
     });
 
 </script>
