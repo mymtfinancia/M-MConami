@@ -78,7 +78,7 @@
                                     <div class="col-lg-3">
                                         <label class="text-muted">Barrio/Comarca</label>
                                         <p class="p-0">@Model.BarrioComarca</p>
-                                    </div>                                    
+                                    </div>
                                 </div>
 
                                 <hr />
@@ -348,7 +348,7 @@
                                         </a>
                                     </div>
                                 }
-                            }                            
+                            }
                         </div>
                         @{
                             if (Model.IdEstado != 3 && Model.PorcentajePagado == 0 && securityModel.PermisoPorRecurso.PuedeEditar)
@@ -372,7 +372,8 @@
     </div>
 </div>
 
-@section Scripts{
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script type="module">
         const { createApp, nextTick, ref, onMounted } = Vue;
         import { Gallery } from '/js/vue-components.js?v=1.0';
@@ -387,35 +388,54 @@
                     Garantias: @Json.Serialize(files.Where(a => a.SectionId == 2)),
                     Desembolso: @Json.Serialize(files.Where(a => a.SectionId == 3)),
                     Negocio: @Json.Serialize(files.Where(a => a.SectionId == 5))
-                });
+                        });
 
                 //Inicializaciones varias.
                 onMounted(() => {
                     initPhotoSwipeFromDOM('.photoswipe-section');
                     $('.btn-ret-desemb').click(function () {
-                        $('.btn-ret-desemb').addClass("disabled");
-                        const xhr = $.ajax({
-                            url: "@Url.Action("DevolverDesembolso", "Operaciones", new { Area = "Credit" })",
-                            type: "POST",
-                            data: {
-                                "idCredito": "@Model.IdCredito"
+                        Swal.fire({
+                            title: '¿Estás seguro?',
+                            text: "Esta acción devolverá el desembolso. ¿Deseas continuar?",
+                            icon: 'warning',
+                            showCancelButton: true,
+                            confirmButtonColor: '#3085d6',
+                            cancelButtonColor: '#d33',
+                            confirmButtonText: 'Sí, continuar',
+                            cancelButtonText: 'Cancelar'
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                $('.btn-ret-desemb').addClass("disabled");
+                                const xhr = $.ajax({
+                                    url: "@Url.Action("DevolverDesembolso", "Operaciones", new { Area = "Credit" })",
+                                    type: "POST",
+                                    data: {
+                                        "idCredito": "@Model.IdCredito"
+                                    }
+                                });
+                                xhr.done(function (response) {
+                                    if (response.success) {
+                                        toastr.success("Realizado correctamente!");
+                                        setTimeout(function () {
+                                            location.href = "@Url.Action("Pendientes", "Bandejas", new { Area = "Credit" })";
+                                        }, 1300);
+                                    }
+                                    else {
+                                        toastr.error("Se produjo un error al crear la nota de credito");
+                                    }
+                                });
+                                xhr.fail(function (data, textStatus) {
+                                    Swal.fire(
+                                        'Error',
+                                        'Ocurrió un problema al procesar la solicitud.',
+                                        'error'
+                                    );
+                                });
+                                xhr.always(function () {
+                                    $('.btn-ret-desemb').removeClass("disabled");
+                                });
                             }
-                        });
-                        xhr.done(function (response) {
-                            if (response.success) {
-                                toastr.success("Realizado correctamente!");
-                                setTimeout(function () {
-                                    location.href = "@Url.Action("Pendientes", "Bandejas", new { Area = "Credit" })";
-                                }, 1300);
-                            }
-                            else {
-                                toastr.error("Se produjo un error al crear la nota de credito");
-                            }
-                        });
-                        xhr.fail(function (data, textStatus) { });
-                        xhr.always(function () {
-                        });
-
+                        })
                     });
                 });
 

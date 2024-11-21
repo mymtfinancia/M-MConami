@@ -63,12 +63,12 @@
                                                 <td>@item.TipoNota</td>
                                                 <td>@item.CreadoPor</td>
                                                 <td>
-                                                    <a href="~/Reports/Credito/NotaCredito?idNota=@item.Id">Ver reporte</a> 
+                                                    <a href="~/Reports/Credito/NotaCredito?idNota=@item.Id">Ver reporte</a>
                                                     &nbsp;&nbsp;
                                                     @if (securityModel.PermisoPorRecurso.PuedeEliminar)
                                                     {
-                                                        
-                                                    <a data-id="@item.Id" class="elimina-nc-confirmada text-danger" href="javascript:void(0);">Eliminar</a>
+
+                                                        <a data-id="@item.Id" class="elimina-nc-confirmada text-danger" href="javascript:void(0);">Eliminar</a>
                                                     }
                                                 </td>
                                             </tr>
@@ -125,10 +125,11 @@
                                                     <div class="btn-group">
                                                         <button type="button" class="btn btn btn-success dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Acciones</button>
                                                         <div class="dropdown-menu" style="">
-                                                            <a class="dropdown-item btn-confirmar" data-idcredito="@item.IdCredito" data-idaccion="1" data-id="@item.Id" href="javascript:void(0)">Confirmar</a>
-                                                            @if(securityModel.PermisoPorRecurso.PuedeEliminar){
+                                                            <a class="dropdown-item btn-confirmar text-info" data-idcredito="@item.IdCredito" data-idaccion="1" data-id="@item.Id" href="javascript:void(0)">Confirmar</a>
+                                                            @if (securityModel.PermisoPorRecurso.PuedeEliminar)
+                                                            {
 
-                                                            <a class="dropdown-item btn-eliminar" data-idcredito="@item.IdCredito" data-idaccion="2" data-id="@item.Id" href="javascript:void(0)">Eliminar</a>
+                                                                <a class="dropdown-item btn-eliminar text-danger" data-idcredito="@item.IdCredito" data-idaccion="2" data-id="@item.Id" href="javascript:void(0)">Eliminar</a>
                                                             }
                                                         </div>
                                                     </div>
@@ -142,7 +143,7 @@
                                         <td></td>
                                         <td></td>
                                         <td></td>
-                                        <td><b>@Model.Where(a => a.IdEstado == 1).Sum(a => a.MontoTotal).ToString("N")</b></td>                                        
+                                        <td><b>@Model.Where(a => a.IdEstado == 1).Sum(a => a.MontoTotal).ToString("N")</b></td>
                                         <td></td>
                                         <td></td>
                                         <td></td>
@@ -208,7 +209,7 @@
             });
 
             $('body').on("click", ".btn-confirmar,.btn-eliminar", function () {
-                
+
                 $('.btn-confirmar').hide();
                 const idAccion = $(this).attr('data-idaccion');
                 const idNota = $(this).attr('data-id');
