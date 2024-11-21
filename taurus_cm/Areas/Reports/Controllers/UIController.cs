@@ -105,11 +105,13 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> RepHistorialPagos()
         {
+            var sucursales = await _context.Sucursal.ToListAsync();
+            ViewBag.Sucursal = sucursales;
             return View();
         }
 
         [SecurityFilter("RepHistorialPagos")]
-        public async Task<IActionResult> DetHistPagos(DateTime fecInicio, DateTime fecFinal)
+        public async Task<IActionResult> DetHistPagos(DateTime fecInicio, DateTime fecFinal, int sucursal)
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
@@ -129,6 +131,10 @@ namespace taurus_cm.Areas.Reports.Controllers
                     //Solo puede ver su cartera.
                     model = model.Where(a => a.IdPromotor.Equals(usuarioLogeado.Id));
                 }
+            }
+            if (sucursal != 0)
+            {
+                model = model.Where(a => a.IdSucursal == sucursal);
             }
 
             var data = model.OrderByDescending(a => a.Id).ToList();
