@@ -44,7 +44,7 @@
 
                 <!-- Renderizado de la vista parcial de tabla -->
                 <div class="row mt-4">
-                    <div class="col-12">
+                    <div class="col-12 card-table-section">
                         @await Html.PartialAsync("_ReportePrimerasCuotas", Model)
                     </div>
                 </div>
@@ -74,22 +74,22 @@
                 const submit = () => {
                     const start = $("#date-init").val()?.ToServerStringDate();
                     const end = $("#date-end").val()?.ToServerStringDate();
-                    const sucursal = $("#sucursal").val(); 
+                    const sucursal = $("#sucursal").val();
 
                     if (!start || !end) return;
 
-                    loading.value = true; 
+                    loading.value = true;
 
                     $.ajax({
                         url: '@Url.Action("FiltroReportePrimerasCuotas")',
                         type: "GET",
-                        data: { start, end, sucursal } 
+                        data: { start, end, sucursal }
                     })
                         .done(function (response) {
                             console.log(start)
-                            table.value = response; 
-                            nextTick(() => { 
-                                $('.card-datatable .table').html(response);
+                            table.value = response;
+                            nextTick(() => {
+                                $('.card-table-section').html(response);
                             });
                         })
                         .always(function () {
@@ -102,20 +102,17 @@
         }).mount('#app');
 
         $(document).ready(function () {
-            
+
             $('#date-init').datepicker({
-                format: 'dd/mm/yyyy', 
-                autoclose: true        
+                format: 'dd/mm/yyyy',
+                autoclose: true
             });
 
             $('#date-end').datepicker({
-                format: 'dd/mm/yyyy', 
-                autoclose: true        
+                format: 'dd/mm/yyyy',
+                autoclose: true
             });
-            $('#primeras-cuotas-table').DataTable({
-                pageLength: 10
-            });
-
+            
             $('.descargar-excel').click(function () {
 
                 const baseUrl = $(this).attr("data-url");
@@ -124,7 +121,7 @@
                 const sucursal = $("#sucursal").val();
 
                 window.open(`${baseUrl}?start=${start}&end=${end}&sucursal=${sucursal}`);
-            })
+            });
         });
     </script>
 }

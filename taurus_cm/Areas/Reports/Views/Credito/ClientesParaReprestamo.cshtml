@@ -49,7 +49,7 @@
 
                 <!-- Renderizado de la vista parcial de tabla -->
                 <div class="row mt-4">
-                    <div class="col-12">
+                    <div class="col-12 card-datatable-container">
                         @await Html.PartialAsync("_ReporteClientesReprestamo", Model)
                     </div>
                 </div>
@@ -89,7 +89,7 @@
                         .done(function (response) {
                             table.value = response;
                             nextTick(() => {
-                                $('.card-datatable .table').html(response);
+                                $('.card-datatable-container').html(response);
                             });
                         })
                         .always(function () {
@@ -101,12 +101,7 @@
             }
         }).mount('#app');
 
-        $(document).ready(function () {
-
-            $('#clienteRepres-cuotas-table').DataTable({
-                pageLength: 10
-            });
-
+        $(document).ready(function () {            
             $('.descargar-excel').click(function () {
                 const baseUrl = $(this).attr("data-url");
                 const sucursal = $("#sucursal").val();

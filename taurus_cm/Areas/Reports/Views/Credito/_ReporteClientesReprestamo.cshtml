@@ -2,7 +2,7 @@
 @{
 }
 <div class="card-datatable pt-3 pb-0" style="overflow-x:auto">
-    <table id="clienteRepres-cuotas-table" class="table display text-nowrap" style="width:90%">
+    <table id="clienteRepres-cuotas-table" class="table display text-nowrap">
         <thead>
             <tr>
 
@@ -62,3 +62,12 @@
 </div>
 
 
+<script>
+
+    $(document).ready(function () {
+        $('#clienteRepres-cuotas-table').DataTable({
+            pageLength: 10
+        });
+    });
+
+</script>
