@@ -2332,6 +2332,10 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(255)
                     .IsUnicode(false);
 
+                entity.Property(e => e.Sucursal)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.UltimoArqueo).HasColumnType("datetime");
 
                 entity.Property(e => e.UserId)
