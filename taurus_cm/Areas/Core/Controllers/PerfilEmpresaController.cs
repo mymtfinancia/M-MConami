@@ -56,6 +56,7 @@ namespace taurus_cm.Areas.Core.Controllers
                 model.TipoCalculoCuoa = data.tipocalcuota;
                 model.FrecuenciaDeRastreo = data.frecrastreo;
                 model.Geolocalizacion = data.geolocal;
+                model.PorcentageReprestamos = data.porcentageReprestamo;
                 await _context.SaveChangesAsync();
                 await _context.DisposeAsync();
                 return Json(new { Success = true, Message = "OK" });
