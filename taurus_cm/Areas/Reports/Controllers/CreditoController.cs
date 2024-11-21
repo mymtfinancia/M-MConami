@@ -273,8 +273,10 @@ namespace taurus_cm.Areas.Reports.Controllers
             if (table is not null)
             {
                 table.ShowTotal = true;
+                int[] numberColumns = new[] { 13};
                 int[] actaDateColumns = new[] { 11, 12 }; // Columnas que contienen fechas
                 ExcelHelper.SetColumnsFormat(sheet, table, actaDateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
             }
 
         

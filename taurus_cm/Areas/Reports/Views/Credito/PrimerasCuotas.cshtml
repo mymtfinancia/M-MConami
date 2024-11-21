@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "PrimerasCuotas";
     List<Sucursal> sucu = ViewBag.Sucursal;
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
 }
 
 <div id="app" class="container-fluid flex-grow-1 container-p-y">
@@ -35,9 +36,13 @@
                     <div class="col-md-5 col-12 text-center">
                         <div class="d-flex flex-md-row flex-column justify-content-center align-items-center gap-2">
                             <a href="javascript:void(0);" class="btn btn-success mb-md-0 mb-2 mr-md-2 mr-2" v-on:click.prevent="submit">Refrescar</a>
+                            @if (securityModel.PermisoPorRecurso.DescargaReportes)
+                            {
+                                
                             <a href="javascript:void(0);" data-url="@Url.Action("DescargaExcelPrimerasCuotas", "Credito")" class="btn btn-info mb-md-0 mb-2 mr-md-2 mr-2 fs-2 fs-md-4 descargar-excel">
                                 <i class="far fa-file-excel"></i> Descargar
                             </a>
+                            }
                         </div>
                     </div>
                 </div>
