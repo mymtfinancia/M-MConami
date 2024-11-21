@@ -1492,6 +1492,10 @@ namespace taurus_data.Models.Database
                     .IsUnicode(false)
                     .IsFixedLength();
 
+                entity.Property(e => e.PorcentageReprestamos)
+                    .HasColumnType("decimal(10, 2)")
+                    .HasDefaultValueSql("((35))");
+
                 entity.Property(e => e.SinRiesgo).HasDefaultValueSql("((0))");
 
                 entity.Property(e => e.TipoCalculoCuoa)
@@ -2985,6 +2989,8 @@ namespace taurus_data.Models.Database
                     .IsRequired()
                     .HasMaxLength(20)
                     .IsUnicode(false);
+
+                entity.Property(e => e.Cuota).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.EstadoCredito)
                     .IsRequired()
