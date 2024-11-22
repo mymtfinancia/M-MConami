@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = "Arqueo promotores";
     List<DatosGeneralesColaborador> promotores = ViewBag.Promotores;
-
+    List<Sucursal> sucu = ViewBag.Sucursal;
 }
 
 <style>
@@ -33,16 +33,16 @@
             </h4>
             <div class="row card-header text-info">
 
-                <div class="col-md-3 text-center">
+                <div class="col-md-2 text-center">
                     <label class="form-label">Fecha Inicial</label>
-                    <input type="text" class="form-control" id="date-init" readonly value="@DateTime.Now.AddDays(-30).ToString("dd/MM/yyyy")">
+                    <input type="text" class="form-control" id="date-init" readonly value="@DateTime.Now.AddDays(-7).ToString("dd/MM/yyyy")">
                 </div>
 
-                <div class="col-md-3 text-center">
+                <div class="col-md-2 text-center">
                     <label class="form-label">Fecha Final</label>
                     <input type="text" class="form-control" id="date-end" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")">
                 </div>
-                <div class="col-md-3 text-center">
+                <div class="col-md-2 text-center">
 
                     <label class="form-label">Oficial de Credito</label>
                     <select class="form-control filtro-promotores">
@@ -52,6 +52,18 @@
                             {
                                 <option value="@item.Id">@(item.Nombres + " " + item.Apellidos)</option>
                             }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2 col-6 mb-3">
+                    <label class="form-label">Sucursal</label>
+                    <select class="form-control sucursales required-field" id="sucursal">
+                        <option value="0">Todas las Sucursales</option>
+                        @foreach (var item in sucu)
+                        {
+                            <option value="@item.Id">
+                                @item.Nombre
+                            </option>
                         }
                     </select>
                 </div>
@@ -76,6 +88,7 @@
                                 <th>Oficial de Crédito</th>
                                 <th>Arqueado por</th>
                                 <th>Fecha Arqueo</th>
+                                <th>Sucursal</th>
                                 <th>Estado</th>
                                 <th></th>
                             </tr>
@@ -101,55 +114,83 @@
     <script src="~/assets/vendor/libs/moment/moment.js"></script>
 
     <script>
-
         $(document).ready(function () {
-            const cargarDatos = (fecInicio, fecFinal, idPromotor) => {
 
-                $('.btn-refrescar').hide();
-                $('.tabla-arqueos tbody').html("");
-                $('.loading').show();
+            // Inicialización de los campos de fecha con el formato y autocierre
+            $('#date-init, #date-end').datepicker({
+                format: 'dd/mm/yyyy',
+                autoclose: true
+            });
+
+            // Función para cargar los datos con las fechas seleccionadas
+            const cargarDatos = (fecInicio, fecFinal, idOficialCredito, sucursal) => {
+                $('.btn-refrescar').hide(); // Oculta el botón de refresco durante la carga
+                $('.tabla-arqueos tbody').html(""); // Limpia los datos existentes
+                $('.loading').show(); // Muestra el indicador de carga
 
                 const xhr = $.ajax({
-                    url: '@Url.Action("ArqueoFiltro")',
+                    url: '@Url.Action("ArqueoFiltro")', 
                     type: "GET",
                     data: {
                         "fecInicio": fecInicio,
                         "fecFinal": fecFinal,
-                        "idOficialCredito": idPromotor
+                        "idOficialCredito": idOficialCredito ,
+                        "sucursal": sucursal
                     }
                 });
+
                 xhr.done(function (response) {
                     $('.tabla-arqueos tbody').html(response);
                 });
-                xhr.fail(function (data, textStatus) { });
+                xhr.fail(function (data, textStatus) {
+                    console.error('Error al cargar los datos:', textStatus);
+                });
                 xhr.always(function () {
                     $('.loading').hide();
                     $('.btn-refrescar').show();
                 });
             };
 
-            $('#date-init, #date-end').datepicker({
-                format: 'dd/mm/yyyy',
-                autoclose: true
+            $('#date-init, #date-end').change(function () {
+                const fecInicio = $("#date-init").val().ToServerStringDate();
+                const fecFinal = $("#date-end").val().ToServerStringDate();
+                const idOficialCredito = $('.filtro-promotores').val();
+                const sucursal = $('#sucursal').val();
+
+                if (fecInicio && fecFinal) {
+                    cargarDatos(fecInicio, fecFinal, idOficialCredito, sucursal);
+                }
             });
 
             $('.btn-refrescar').click(function () {
                 const fecInicio = $("#date-init").val().ToServerStringDate();
                 const fecFinal = $("#date-end").val().ToServerStringDate();
                 const idOficialCredito = $('.filtro-promotores').val();
+                const sucursal = $('#sucursal').val();
 
-                if (fecInicio != "" && fecFinal != "") {
-                    cargarDatos(fecInicio, fecFinal, idOficialCredito);
+                if (fecInicio && fecFinal) {
+                    cargarDatos(fecInicio, fecFinal, idOficialCredito,sucursal)
                 }
             });
 
             $("table").on("click", ".btnExportar", function () {
-                let id = $(this).data("id");
-                let params = `scrollbars=no,resizable=no,status=no,location=no,toolbar=no,menubar=no,
-                                width=0,height=0,left=-1000,top=-1000`;
+                const id = $(this).data("id");
+                const params = `scrollbars=no,resizable=no,status=no,location=no,toolbar=no,menubar=no,
+                                    width=0,height=0,left=-1000,top=-1000`;
                 window.open(`@Url.Action("ToPDF", "Export", new { area = "Reports", report = "Operaciones/Arqueo" })&IdArqueo=${id}`, params);
             });
+
+            const fecInicio = $("#date-init").val().ToServerStringDate();
+            const fecFinal = $("#date-end").val().ToServerStringDate();
+            const idOficialCredito = $('.filtro-promotores').val();
+            const sucursal = $('#sucursal').val();
+
+            // Carga los datos inicialmente
+            if (fecInicio && fecFinal) {
+                cargarDatos(fecInicio, fecFinal, idOficialCredito, sucursal);
+            }
         });
     </script>
+
 
 }

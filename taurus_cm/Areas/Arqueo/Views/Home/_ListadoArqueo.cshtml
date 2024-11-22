@@ -1,6 +1,6 @@
 ﻿@model List<ArqueosV>
 @{
- 
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
 }
 
 @{
@@ -9,7 +9,8 @@
         <tr>
             <td><a href="@Url.Action("VerArqueo", new { id = item.Id})">@item.NombrePromotor</a></td>
             <td>@item.ArqueadoPor</td>
-            <td>@item.CreadoEn.ToString("dd/MM/yyyy")</td>  
+            <td>@item.CreadoEn.ToString("dd/MM/yyyy")</td>
+            <td>@item.Sucursal</td>
             <td>
                 @{
                     if (item.IdEstado == 1)
@@ -22,7 +23,10 @@
                     }
                 }
             </td>
-            <td><button class="btn btn-info btn-sm btnExportar" id="btnExportar-@item.Id" data-id="@item.Id"><i class="fa fa-file-pdf"></i> Exportar</button></td>
+            @if (securityModel.PermisoPorRecurso.DescargaReportes)
+            { 
+                <td><button class="btn btn-info btn-sm btnExportar" id="btnExportar-@item.Id" data-id="@item.Id"><i class="fa fa-file-pdf"></i> Exportar</button></td>
+            }
         </tr>
     }
 }
