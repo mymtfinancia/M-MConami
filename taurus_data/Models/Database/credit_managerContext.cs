@@ -277,6 +277,10 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(200)
                     .IsUnicode(false);
 
+                entity.Property(e => e.Sucursal)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.TasaCambio).HasColumnType("decimal(12, 4)");
 
                 entity.Property(e => e.TotalAbonos).HasColumnType("decimal(12, 2)");

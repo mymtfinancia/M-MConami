@@ -12,6 +12,8 @@ namespace taurus_data.Models.Database
         public string NombrePromotor { get; set; }
         public int IdArqueadoPor { get; set; }
         public string ArqueadoPor { get; set; }
+        public int Idsucursal { get; set; }
+        public string Sucursal { get; set; }
         public decimal? TasaCambio { get; set; }
         public decimal TotalAbonos { get; set; }
         public decimal TotalDepositos { get; set; }
