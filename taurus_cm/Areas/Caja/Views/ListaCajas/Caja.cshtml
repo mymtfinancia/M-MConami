@@ -1,0 +1,147 @@
+﻿<div class="sb-nav-fixed">
+    <div id="layoutSidenav_content">
+        <main>
+            <div class="container-fluid px-4">
+                <div class="row justify-content-between align-items-center pt-3">
+                    <h1 class="">Caja</h1>
+                    <div class="row g-2 mb-3 mb-sm-0" style="margin:0">
+                        <div class="btn-group">
+                            <button type="button" class="btn btn btn-success dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Acciones</button>
+                            <div class="dropdown-menu" style="">
+                                <a class="dropdown-item btn-confirmar text-info"   href="javascript:void(0)">Iniciar Caja</a>
+                                <a class="dropdown-item btn-eliminar text-danger"  href="javascript:void(0)">Cerrar Caja</a>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <a href="@Url.Action("HistorialCaja", new { id = 1 })" class="btn btn-primary text-white" href="#">Historial</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-xl-3 col-md-6">
+                        <div class="card bg-primary text-white mb-4">
+                            <div class="card-body">Monto Inicial</div>
+                            <div class="card-footer d-flex align-items-center justify-content-between">
+                                <a class="small text-white stretched-link" href="#">Monto Inicial</a>
+                                <div class="small text-white"><i class="fas fa-angle-right"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="card bg-danger text-white mb-4">
+                            <div class="card-body">Total Egresos</div>
+                            <div class="card-footer d-flex align-items-center justify-content-between">
+                                <a class="small text-white stretched-link" href="#">View Details</a>
+                                <div class="small text-white"><i class="fas fa-angle-right"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="card bg-success text-white mb-4">
+                            <div class="card-body">Total Ingresos</div>
+                            <div class="card-footer d-flex align-items-center justify-content-between">
+                                <a class="small text-white stretched-link" href="#">View Details</a>
+                                <div class="small text-white"><i class="fas fa-angle-right"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="card bg-primary text-white mb-4">
+                            <div class="card-body">Total Actual de Caja</div>
+                            <div class="card-footer d-flex align-items-center justify-content-between">
+                                <a class="small text-white stretched-link" href="#">View Details</a>
+                                <div class="small text-white"><i class="fas fa-angle-right"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card mb-4">
+
+                    <div class="card-body " style="overflow-x:auto">
+                        <table id="datatablesSimple">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Tipo de Transacción</th>
+                                    <th>Movimiento</th>
+                                    <th>Monto</th>
+                                    <th>Fecha de Transacción</th>
+                                    <th>Responsable</th>
+                                </tr>
+                            </thead>
+                            <tfoot>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Tipo de Transacción</th>
+                                    <th>Movimiento</th>
+                                    <th>Monto</th>
+                                    <th>Fecha de Transacción</th>
+                                    <th>Responsable</th>
+                                </tr>
+                            </tfoot>
+                            <tbody>
+                                <tr>
+                                    <td>1</td>
+                                    <td>Servicios</td>
+                                    <td><span class="badge bg-success text-white">Ingreso</span></td>
+                                    <td>C$500.00</td>
+                                    <td>2024-11-20 09:00:00</td>
+                                    <td>Juan Pérez</td>
+                                </tr>
+                                <tr>
+                                    <td>2</td>
+                                    <td>Traslado sucursal</td>
+                                    <td><span class="badge bg-danger text-white">Egreso</span></td>
+                                    <td>C$200.00</td>
+                                    <td>2024-11-20 11:30:00</td>
+                                    <td>María López</td>
+                                </tr>
+                                <tr>
+                                    <td>3</td>
+                                    <td>Servicios</td>
+                                    <td><span class="badge bg-success text-white">Ingreso</span></td>
+                                    <td>C$750.00</td>
+                                    <td>2024-11-20 14:00:00</td>
+                                    <td>Juan Pérez</td>
+                                </tr>
+                                <tr>
+                                    <td>4</td>
+                                    <td>Pago de proveedores</td>
+                                    <td><span class="badge bg-danger text-white">Egreso</span></td>
+                                    <td>C$300.00</td>
+                                    <td>2024-11-20 16:45:00</td>
+                                    <td>Carlos Jiménez</td>
+                                </tr>
+                                <tr>
+                                    <td>5</td>
+                                    <td>Depósito</td>
+                                    <td><span class="badge bg-success text-white">Ingreso</span></td>
+                                    <td>C$100.00</td>
+                                    <td>2024-11-21 10:15:00</td>
+                                    <td>Juan Pérez</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</div>
+
+@section Styles {
+    <link href="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/style.min.css" rel="stylesheet" />
+}
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
+
+    <script>
+        $(document).ready(function () {
+            const datatablesSimple = $('#datatablesSimple');
+            if (datatablesSimple.length) {
+                new simpleDatatables.DataTable(datatablesSimple[0]);
+            }
+        });
+    </script>
+}
