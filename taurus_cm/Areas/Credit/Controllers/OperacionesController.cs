@@ -97,7 +97,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                 return Json(new { Success = false, ex.Message });
             }
         }
-        
+
         public record RetornarEstadoPendienteRequest(int IdSolicitud, string Comentario);
 
         [HttpPost]
@@ -244,10 +244,16 @@ namespace taurus_cm.Areas.Credit.Controllers
                         ParameterName = "IdCredito",
                         Value = idCredito,
                         SqlDbType = System.Data.SqlDbType.Int
+                    },
+                    new Microsoft.Data.SqlClient.SqlParameter
+                    {
+                        ParameterName = "UserId",
+                        Value = _userLoggedId,
+                        SqlDbType = System.Data.SqlDbType.UniqueIdentifier,
                     }
                 };
 
-                var result = await _context.Database.ExecuteSqlRawAsync("EXEC Credito.RetornarDesembolso @IdCredito", sqlParameters);
+                var result = await _context.Database.ExecuteSqlRawAsync("EXEC Credito.RetornarDesembolso @IdCredito,@UserId", sqlParameters);
                 return Json(new { success = true, message = "OK" });
             }
             catch (Exception ex)

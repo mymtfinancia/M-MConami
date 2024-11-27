@@ -1,4 +1,4 @@
-﻿@model DatosInstitucion 
+﻿@model DatosInstitucion
 
 @{
     ViewData["Title"] = "Perfil de empresa";
@@ -122,6 +122,10 @@
                             <option value="false" @(Model.Geolocalizacion == false ? "selected" : "")>No</option>
                         </select>
                     </div>
+                    <div class="form-group col-md-3">
+                        <label class="form-label">% Represtamo</label>
+                        <input class="form-control" id="porcentageRepres" inputmode="numeric" type="text" maxlength="2" value="@Model.PorcentageReprestamos.ToString("0")" />
+                    </div>
 
                 </div>
                 <hr />
@@ -215,12 +219,13 @@
             const tipocalcuota = $("#tipocuota").val();
             const frecrastreo = $("#frecuenciarastreo").val();
             const geolocal = $("#geolocal").val()
+            const porcentageReprestamo = $("#porcentageRepres").val();
             if (nombreEmpresa == '' || slogan == '') {
                 toastr.warning("Todos los campos son requeridos");
                 return;
             }
 
-            $(this).addClass('disabled');       
+            $(this).addClass('disabled');
             const xhr = $.ajax({
                 url: '@Url.Action("SaveChanges")',
                 type: "POST",
@@ -238,7 +243,8 @@
                     "celnuevasol": celnuevasol,
                     "tipocalcuota": tipocalcuota,
                     "frecrastreo": frecrastreo,
-                    "geolocal": geolocal
+                    "geolocal": geolocal,
+                    "porcentageReprestamo": porcentageReprestamo
                 }
             });
             xhr.done(function (response) {
