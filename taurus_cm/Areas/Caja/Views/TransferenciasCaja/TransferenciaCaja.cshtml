@@ -1,0 +1,138 @@
+﻿
+@{
+    ViewData["Title"] = "Transferencias de Caja";
+}
+<style>
+    .dashboard-item {
+        flex: 1; /* Hace que ambos elementos ocupen el mismo ancho */
+        display: flex; /* Activa el modelo flex para el diseño interno */
+        justify-content: center; /* Centra el contenido */
+        align-items: center; /* Alinea verticalmente */
+        padding: 16px; /* Espaciado interno */
+    }
+</style>
+
+
+<div class="form-section-container">
+    <div class="card mb-2">
+        <div class="card-body">
+            <h4 class="card-header">
+                Nueva Transacción
+            </h4>
+
+            <div class="container mt-5">
+                <div class="row">
+                    <div class="col-md-6  border">
+                        <div class="row justify-content-center mt-4">
+                            <div class="col-6">
+                                <label class="form-label required-field text-sm-center">Tipo de Transacción</label>
+                                <select class="form-control TiposdeTransacción required-field">
+                                    <option>Pago de internet</option>
+                                    <option>Transferencia de fondos</option>
+                                    <option>Ingreso por recepción de abonos</option>
+                                </select>
+                            </div>
+
+                            <div class="col-6">
+                                <label class="form-label required-field text-sm-center">Movimiento</label>
+                                <select class="form-control TipodeMovimiento required-field">
+                                    <option>Ingreso</option>
+                                    <option>Egreso</option>
+                                </select>
+                            </div>
+                        </div>
+
+
+                        <div class="row justify-content-center mt-4">
+                            <div class="col-6">
+                                <label class="form-label required-field text-sm-center">Monto</label>
+                                <input type="text" class="form-control Monto" inputmode="numeric" value="0.00">
+                            </div>
+
+                            <div class="col-6">
+                                <label class="form-label required-field  text-sm-center">Fecha de Transacción</label>
+                                <input type="text" class="form-control" id="date-transacción" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
+                            </div>
+                        </div>
+
+                        <div class="row justify-content-center mt-4">
+                            <div class="col-6">
+                                <label class="form-label required-field  text-sm-center">Descripción</label>
+                                <textarea class="form-control" placeholder="Describa el motivo de la  creación de la transacción"></textarea>
+                            </div>
+                            
+                            <div class="col-6">
+                                <label class="form-label required-field  text-sm-center">Referencia</label>
+                                <input type="text" class="form-control referencia">
+                            </div>
+                        </div>
+
+
+                        <div class="row justify-content-center mt-4">
+                            <div class="col-6">
+                                <label class="form-label required-field  text-sm-center">Creado Por</label>
+                                <select class="form-control Creado-Por required-field">
+                                    <option>Juan</option>
+                                    <option>Carlos</option>
+                                </select>
+                            </div>                     
+                            <div class="col-6">
+                                <br />
+                                <center> <a href="javascript:void(0);" class="btn btn-success btn-calcular">Crear Transacción</a></center>
+                            </div>
+                        </div>
+
+
+                    </div>
+
+                    <div class="col-md-6 border">
+
+                        <div class="callout callout-success">
+                            <h5>Ingresos</h5>
+                            <h3>40,000.</h3>
+                            <label class="form-label required-field  text-sm-right">@DateTime.Now.ToString("dd/MM/yyyy")</label>
+                        </div>
+                        <br />
+                        <div class="callout callout-success">
+                            <h5>Egresos</h5>
+                            <h3>40,000.</h3>
+                            <label class="form-label required-field  text-sm-right">@DateTime.Now.ToString("dd/MM/yyyy")</label>
+                        </div>
+                        <br />
+                        <div>
+                            <center><button type="button" class="btn btn-xl btn-default">Ver todas las transacciones</button></center>
+                        </div>
+                    </div>
+
+
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+</div>
+
+
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+}
+
+@section Scripts {
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+
+    <script type="module">
+
+
+        $('#date-transacción').datepicker({
+            format: 'dd/mm/yyyy',
+            autoclose: true,
+            orientation: 'bottom'
+        });
+
+
+
+
+    </script>
+
+}
