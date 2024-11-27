@@ -26,9 +26,13 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> CreditoIndicadoresPorPromotorAsync()
         {
+
+            //List<IndicadoresPromotorNewResult> data = await _context.Procedures.IndicadoresPromotorNewAsync();
+
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
             List<IndicadoresPromotorResult> data = await _context.Procedures.IndicadoresPromotorAsync();
+
 
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {

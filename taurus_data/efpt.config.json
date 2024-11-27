@@ -391,6 +391,10 @@
          "ObjectType": 1
       },
       {
+         "Name": "[Reporte].[IndicadoresPromotorNew]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Reporte].[InformeDelMes]",
          "ObjectType": 1
       },

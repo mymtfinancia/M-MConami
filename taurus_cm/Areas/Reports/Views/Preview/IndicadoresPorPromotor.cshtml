@@ -1,6 +1,35 @@
-﻿@model List<IndicadoresPromotorResult>
+﻿@model List<IndicadoresPromotorNewResult>
 
+<style>
+   
+</style>
+
+<div class="cont-graficos">
+    <div class="row">
+        <div class="col-md-6 my-3">
+            <h6 class="text-center">Préstamos totales por Analista</h6>
+            <canvas id="clientesChart" class="small-chart"></canvas>
+        </div>
+        <div class="col-md-6 my-3">
+            <h6 class="text-center">Créditos en Mora por Analista</h6>
+            <canvas id="clientesMoraChart" class="small-chart"></canvas>
+        </div>
+    </div>
+</div>
+
+
+<div class="my-4 text-right">
+    <a class="btn btn-primary my-2" href='@Url.Action("CreditoIndicadoresPorPromotor", "Excel")'>
+        <i class="far fa-file-excel text-big mr-1"></i>
+            Indicadores por oficial de crédito
+    </a>
+    <a class="btn btn-info my-2" href="@Url.Action("CreditoReporteMora", "Excel")">
+        <i class="far fa-file-excel text-big mr-1"></i>
+        Indicadores de mora
+    </a>
+</div>
 <div class="card-datatable pt-3 pb-0" style="overflow-x:scroll">
+    
     <table class="table display text-nowrap" style="width:90%">
         <thead>
             <tr>
@@ -10,22 +39,22 @@
                 <th>Préstamos Totales</th>
                 <th>Saldo Cartera</th>
 
+                <th>Préstamos Al Día</th>
+                <th>Préstamos Adelantados</th>
+                <th>% Préstamos Al Día</th>
+
+                <th>Crédito Promedio</th>
                 <th>Préstamos En Mora</th>
-                <th>Mora Total</th>                
-                <th>% en Mora</th>
-                
+                <th>Mora Total</th>
+                <th>% Mora</th>
+
                 <th>N° Préstamos Mora Vigente</th>
                 <th>Mora Vigente</th>
                 <th>% Mora Vigente</th>
-                
+
                 <th>N° Préstamos Mora Vencida</th>
                 <th>Mora Vencida</th>
                 <th>% Mora Vencida</th>
-                
-                <th>Préstamos al Día</th>
-                <th>Préstamos Adelantados</th>
-                <th>% Préstamos al Día</th>
-                <th>Credito Promedio</th>
             </tr>
         </thead>
         <tbody>
@@ -38,22 +67,23 @@
                     <td>@item.PrestamosTotales</td>
                     <td>@item.SaldoCartera.ToString("N")</td>
 
-                    <td>@item.ClientesEnMora</td>
-                    <td>@item.MoraTotal.ToString("N")</td>         
-                    <td>@item.PorEnMora</td>
+                    <td>@item.PrestamosAlDia</td>
+                    <td>@item.PrestamosAdelantados</td>
+                    <td>@item.PorPrestamosAlDia.ToString("N")</td>
 
-                    <td>@item.NumClienteMoraVigente</td>
+                    <td>@item.CreditoPromedio</td>
+                    <td>@item.PrestamosEnMora</td>
+                    <td>@item.MoraTotal.ToString("N")</td>
+                    <td>@item.PorMora</td>
+
+                    <td>@item.NumPrestamosMoraVigente</td>
                     <td>@item.MoraVigente.ToString("N")</td>
                     <td>@item.PorMoraVigente</td>
 
-                    <td>@item.NumClienteMoraVencida</td>
+                    <td>@item.NumPrestamosMoraVencida</td>
                     <td>@item.MoraVencida.ToString("N")</td>
                     <td>@item.PorMoraVencida</td>
-                    
-                    <td>@item.ClienteAlDia</td>
-                    <td>@item.ClienteAdelantados</td>
-                    <td>@item.PorClienteAlDia</td>
-                    <td>@item.CreditoPromedio.ToString("N")</td>
+
                 </tr>
             }
         </tbody>

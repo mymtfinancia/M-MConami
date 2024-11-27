@@ -40,9 +40,10 @@ namespace taurus_cm.Areas.Reports.Controllers
             _logger = logger;
         }
 
-        public IActionResult Gerente()
+        public async Task<IActionResult> GerenteAsync()
         {
-            return View();
+            var data = await _context.Procedures.IndicadoresPromotorNewAsync();
+            return View(data);
         }
 
         public IActionResult CreditosPorVencer()
