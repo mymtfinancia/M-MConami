@@ -16,8 +16,8 @@
 <div class="form-section-container">
     <div class="card mb-2">
         <div class="card-body">
-            <h4 class="card-header">
-                Nueva Transacción
+            <h4 class="card-header text-success">
+                <i class="fas fa-check-double"></i> Nueva Transacción
             </h4>
 
             <div class="container mt-5">
@@ -50,9 +50,13 @@
                             </div>
 
                             <div class="col-6">
-                                <label class="form-label required-field  text-sm-center">Fecha de Transacción</label>
-                                <input type="text" class="form-control" id="date-transacción" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
+                                <label class="form-label required-field  text-sm-center">Tipo de Moneda</label>
+                                <select class="form-control Creado-Por required-field">
+                                    <option>$-Dólares</option>
+                                    <option>C$-Córdobas</option>
+                                </select>
                             </div>
+
                         </div>
 
                         <div class="row justify-content-center mt-4">
@@ -60,11 +64,12 @@
                                 <label class="form-label required-field  text-sm-center">Descripción</label>
                                 <textarea class="form-control" placeholder="Describa el motivo de la  creación de la transacción"></textarea>
                             </div>
-                            
+
                             <div class="col-6">
                                 <label class="form-label required-field  text-sm-center">Referencia</label>
                                 <input type="text" class="form-control referencia">
                             </div>
+                           
                         </div>
 
 
@@ -75,13 +80,14 @@
                                     <option>Juan</option>
                                     <option>Carlos</option>
                                 </select>
-                            </div>                     
-                            <div class="col-6">
-                                <br />
-                                <center> <a href="javascript:void(0);" class="btn btn-success btn-calcular">Crear Transacción</a></center>
                             </div>
-                        </div>
 
+                            <div class="col-6">
+                                <label class="form-label required-field  text-sm-center">Fecha de Transacción</label>
+                                <input type="text" class="form-control" id="date-transacción" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
+                            </div>
+                                                   
+                        </div>
 
                     </div>
 
@@ -99,9 +105,21 @@
                             <label class="form-label required-field  text-sm-right">@DateTime.Now.ToString("dd/MM/yyyy")</label>
                         </div>
                         <br />
-                        <div>
-                            <center><button type="button" class="btn btn-xl btn-default">Ver todas las transacciones</button></center>
+
+                        <div class="row justify-content-center mt-4">
+                            <div class="col-6">
+                                <center> <a href="javascript:void(0);" class="btn btn-success btn-calcular">Crear Transacción</a></center>                      
+                            </div>
+
+                            <div class="col-6">
+                                <center><button type="button" class="btn btn-outline-primary"><i class="fas fa-users"></i> >Ver todas las transacciones</button></center>
+                            </div>
+
                         </div>
+
+
+
+
                     </div>
 
 
