@@ -2768,13 +2768,7 @@ namespace taurus_data.Models.Database
                 entity.HasIndex(e => e.IdCredito, "ClusteredIndex-IdCredito")
                     .IsClustered();
 
-
                 entity.HasIndex(e => e.FechaDePago, "NonClusteredIndex-FechaDePago");
-
-
-
-                entity.HasIndex(e => e.FechaDePago, "NonClusteredIndex-FechaDePago");
-
 
                 entity.HasIndex(e => e.Id, "NonClusteredIndex-Id");
 

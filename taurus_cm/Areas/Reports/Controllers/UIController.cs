@@ -42,7 +42,7 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> GerenteAsync()
         {
-            var data = await _context.Procedures.IndicadoresPromotorNewAsync();
+            var data = await _context.Procedures.IndicadoresPromotorAsync();
             return View(data);
         }
 

@@ -1,4 +1,4 @@
-﻿@model List<IndicadoresPromotorNewResult>
+﻿@model List<IndicadoresPromotorResult>
 @{
     ViewData["Title"] = "Reportes en excel";
 }
@@ -8,81 +8,81 @@
             <h4 class="card-header text-info">
                 Indicadores de Mora
             </h4>
-            <div class="card-body">               
-                    @await Html.PartialAsync("../Preview/IndicadoresPorPromotor", Model)
+            <div class="card-body">
+                @await Html.PartialAsync("../Preview/IndicadoresPorPromotor", Model)
             </div>
         </div>
     </div>
 </div>
 
 @section Styles {
-        <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
 }
 
 @section Scripts {
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
     <script src="~/assets/vendor/libs/chartjs/chartjs.js"></script>
-        <script>             
-            let labels = @Html.Raw(Json.Serialize(Model.Select(x => x.Analista)));
-            let data = @Html.Raw(Json.Serialize(Model.Select(x => x.PrestamosTotales)));
-            let dataMora = @Html.Raw(Json.Serialize(Model.Select(x => x.PrestamosEnMora)))
+    <script>
+        let labels = @Html.Raw(Json.Serialize(Model.Select(x => x.Analista)));
+        let data = @Html.Raw(Json.Serialize(Model.Select(x => x.ClientesTotales)));
+        let dataMora = @Html.Raw(Json.Serialize(Model.Select(x => x.ClientesEnMora)))
 
-            let ctx = document.getElementById('clientesChart').getContext('2d');
-            let ctx2 = document.getElementById('clientesMoraChart').getContext('2d');
-            let clientesChart = new Chart(ctx, {
-                type: 'pie',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: 'Prestamos Totales por Analista',
-                        data: data,
-                        backgroundColor: [
-                            'rgba(255, 99, 132, 1)',
-                            'rgba(54, 162, 235, 1)',
-                            'rgba(255, 206, 86, 1)',
-                            'rgba(75, 192, 192, 1)',
-                            'rgba(153, 102, 255, 1)',
-                            'rgba(255, 159, 64, 1)'
-                        ],
-                        borderWidth: 1
-                    }]
-                },
-                options: {                    
-                    responsive: true,
-                    plugins: {
-                        legend: {
-                            position: 'top',
-                        },
-                    }
+        let ctx = document.getElementById('clientesChart').getContext('2d');
+        let ctx2 = document.getElementById('clientesMoraChart').getContext('2d');
+        let clientesChart = new Chart(ctx, {
+            type: 'pie',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Clientes Totales por Analista',
+                    data: data,
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 1)',
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(255, 206, 86, 1)',
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(153, 102, 255, 1)',
+                        'rgba(255, 159, 64, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
                 }
-            });
-            let clientesMoraChart = new Chart(ctx2,{
-                    type: 'doughnut',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: 'Prestamos Totales por Analista',
-                            data: dataMora,
-                        backgroundColor: [
-                            'rgba(255, 99, 132, 1)',
-                            'rgba(54, 162, 235, 1)',
-                            'rgba(255, 206, 86, 1)',
-                            'rgba(75, 192, 192, 1)',
-                            'rgba(153, 102, 255, 1)',
-                            'rgba(255, 159, 64, 1)'
-                        ],
-                        borderWidth: 1
-                    }]
-                },
-                options: {                    
-                    responsive: true,
-                    plugins: {
-                        legend: {
-                            position: 'top',
-                        },
-                    }
+            }
+        });
+        let clientesMoraChart = new Chart(ctx2, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Clientes en mora por Analista',
+                    data: dataMora,
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 1)',
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(255, 206, 86, 1)',
+                        'rgba(75, 192, 192, 1)',
+                        'rgba(153, 102, 255, 1)',
+                        'rgba(255, 159, 64, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
                 }
-            });
-        </script>
+            }
+        });
+    </script>
 
 }

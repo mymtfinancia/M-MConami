@@ -1,8 +1,5 @@
-﻿@model List<IndicadoresPromotorNewResult>
+﻿@model List<IndicadoresPromotorResult>
 
-<style>
-   
-</style>
 
 <div class="cont-graficos">
     <div class="row">
@@ -39,14 +36,9 @@
                 <th>Préstamos Totales</th>
                 <th>Saldo Cartera</th>
 
-                <th>Préstamos Al Día</th>
-                <th>Préstamos Adelantados</th>
-                <th>% Préstamos Al Día</th>
-
-                <th>Crédito Promedio</th>
                 <th>Préstamos En Mora</th>
                 <th>Mora Total</th>
-                <th>% Mora</th>
+                <th>% en Mora</th>
 
                 <th>N° Préstamos Mora Vigente</th>
                 <th>Mora Vigente</th>
@@ -55,6 +47,11 @@
                 <th>N° Préstamos Mora Vencida</th>
                 <th>Mora Vencida</th>
                 <th>% Mora Vencida</th>
+
+                <th>Préstamos al Día</th>
+                <th>Préstamos Adelantados</th>
+                <th>% Préstamos al Día</th>
+                <th>Credito Promedio</th>
             </tr>
         </thead>
         <tbody>
@@ -67,23 +64,22 @@
                     <td>@item.PrestamosTotales</td>
                     <td>@item.SaldoCartera.ToString("N")</td>
 
-                    <td>@item.PrestamosAlDia</td>
-                    <td>@item.PrestamosAdelantados</td>
-                    <td>@item.PorPrestamosAlDia.ToString("N")</td>
-
-                    <td>@item.CreditoPromedio</td>
-                    <td>@item.PrestamosEnMora</td>
+                    <td>@item.ClientesEnMora</td>
                     <td>@item.MoraTotal.ToString("N")</td>
-                    <td>@item.PorMora</td>
+                    <td>@item.PorEnMora</td>
 
-                    <td>@item.NumPrestamosMoraVigente</td>
+                    <td>@item.NumClienteMoraVigente</td>
                     <td>@item.MoraVigente.ToString("N")</td>
                     <td>@item.PorMoraVigente</td>
 
-                    <td>@item.NumPrestamosMoraVencida</td>
+                    <td>@item.NumClienteMoraVencida</td>
                     <td>@item.MoraVencida.ToString("N")</td>
                     <td>@item.PorMoraVencida</td>
 
+                    <td>@item.ClienteAlDia</td>
+                    <td>@item.ClienteAdelantados</td>
+                    <td>@item.PorClienteAlDia</td>
+                    <td>@item.CreditoPromedio.ToString("N")</td>
                 </tr>
             }
         </tbody>
