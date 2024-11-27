@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Data.SqlClient;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Utils;
+using taurus_data.Constants;
 using taurus_data.Models.Database;
 
 namespace taurus_cm.Areas.Arqueo.Controllers
@@ -26,19 +27,40 @@ namespace taurus_cm.Areas.Arqueo.Controllers
             _userManager = userManager;
         }
 
-        public ActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            List<InfoArqueosPromotorV> colaboradores = _context.InfoArqueosPromotorV.OrderBy(a => a.Nombres).ToList();
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+               .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            IQueryable<InfoArqueosPromotorV> query = _context.InfoArqueosPromotorV.OrderBy(a => a.Nombres);
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    //Aplicar restriccion por sucursal.
+                    query = query.Where(a => a.Idsucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+                    query = query.Where(a => a.Id == usuarioLogeado.Id);
+                }
+            }
+            List<InfoArqueosPromotorV> colaboradores = await query.ToListAsync();
             return View(colaboradores);
         }
 
-        public ActionResult Historico()
+
+        public async Task<IActionResult> Historico()
         {
             DateTime fecha_actual = DateTime.Now.Date.AddDays(-30);
             List<ArqueosV> arqueos = _context.ArqueosV.Where(x => x.CreadoEn.Date >= fecha_actual.Date).OrderByDescending(a => a.CreadoEn).ThenByDescending(a => a.Id).ToList();
 
             List<DatosGeneralesColaborador> promotores = _context.DatosGeneralesColaborador.Where(a => a.Estado.Value && a.Puesto == 1).ToList();
             
+            var sucursales = await _context.Sucursal.ToListAsync();
+
+            ViewBag.Sucursal = sucursales;
             this.ViewBag.Promotores = promotores;
             return View(arqueos);
         }
@@ -69,11 +91,11 @@ namespace taurus_cm.Areas.Arqueo.Controllers
             List<PagosV> pagosDelDia = new List<PagosV>();
 
             DatosGeneralesColaborador colaborador = _context.DatosGeneralesColaborador.Where(a => a.Id == userId).FirstOrDefault();
-            TasaDeCambio tasa = _context.TasaDeCambio.OrderByDescending(a => a.Id).FirstOrDefault();            
+            TasaDeCambio tasa = _context.TasaDeCambio.OrderByDescending(a => a.Id).FirstOrDefault();
             Arqueos arqueoDeHoy = _context.Arqueos.Where(a => a.IdPromotor == userId && a.CreadoEn.Date == DateTime.Now.Date).FirstOrDefault();
-            Arqueos ultimoArqueoHecho = _context.Arqueos
-                .Where(a => a.IdPromotor == userId && a.IdEstado == 2)
-                .OrderByDescending(a => a.Id).FirstOrDefault();
+            //Arqueos ultimoArqueoHecho = _context.Arqueos
+            //    .Where(a => a.IdPromotor == userId && a.IdEstado == 2)
+            //    .OrderByDescending(a => a.Id).FirstOrDefault();
             
             if (colaborador == null)
             {
@@ -87,21 +109,22 @@ namespace taurus_cm.Areas.Arqueo.Controllers
                 return NotFound();
             }
 
+            pagosDelDia = await _context.PagosV.Where(a => a.IdPromotor == colaborador.Id && a.CreadoEn.Date == DateTime.Now.Date && a.IdExcusa == 0).ToListAsync();
 
             //Si ya existe al menos un arqueo confirmado hecho en sistema.
-            if (ultimoArqueoHecho != null)
-            {
-                //Obtener todos pagos realizados pendientes de arquear desde la ultima fecha de arqueo.
-                pagosDelDia = await _context.PagosV
-                    .Where(a => a.IdPromotor == colaborador.Id && a.CreadoEn.Date > ultimoArqueoHecho.CreadoEn.Date && !a.NotaCredito)
-                    .ToListAsync();
-            }
-            else {
-                //Obtener todos pagos realizados en el dia actual. Ya que jamas antes se ha realizado un arqueo en sistema.
-                pagosDelDia = await _context.PagosV
-                    .Where(a => a.IdPromotor == colaborador.Id && a.CreadoEn.Date == DateTime.Now.Date && !a.NotaCredito)
-                    .ToListAsync();
-            }
+            //if (ultimoArqueoHecho != null)
+            //{
+            //    //Obtener todos pagos realizados pendientes de arquear desde la ultima fecha de arqueo.
+            //    pagosDelDia = await _context.PagosV
+            //        .Where(a => a.IdPromotor == colaborador.Id && a.CreadoEn.Date > ultimoArqueoHecho.CreadoEn.Date && !a.NotaCredito)
+            //        .ToListAsync();
+            //}
+            //else {
+            //    //Obtener todos pagos realizados en el dia actual. Ya que jamas antes se ha realizado un arqueo en sistema.
+            //    pagosDelDia = await _context.PagosV
+            //        .Where(a => a.IdPromotor == colaborador.Id && a.CreadoEn.Date == DateTime.Now.Date && !a.NotaCredito)
+            //        .ToListAsync();
+            //}
 
             if (arqueoDeHoy == null)
             {
@@ -109,19 +132,28 @@ namespace taurus_cm.Areas.Arqueo.Controllers
                 var userIdentity = await _userManager.FindByNameAsync(colaborador.Correo);
                 await _userManager.UpdateSecurityStampAsync(userIdentity);
                 await _context.Database.ExecuteSqlRawAsync($"UPDATE Colaborador.DatosGeneralesColaborador SET Idestado = 2 WHERE Id = {userId}");
+
+                arqueoDeHoy = new Arqueos
+                {
+                    CreadoEn = DateTime.Now,
+                    TotalAbonos = (pagosDelDia != null ? pagosDelDia.Sum(a => a.MontoRecibido) : 0),
+                    TasaCambio = tasa.Valor,
+                    IdPromotor = userId,
+                    NombrePromotor = $"{colaborador.Nombres} {colaborador.Apellidos}"
+                };
             }
 
-            arqueoDeHoy ??= new Arqueos
-            {
-                CreadoEn = DateTime.Now,
-                TotalAbonos = (pagosDelDia != null ? pagosDelDia.Sum(a => a.MontoRecibido) : 0),
-                TasaCambio = tasa.Valor,
-                IdPromotor = userId,
-                NombrePromotor = $"{colaborador.Nombres} {colaborador.Apellidos}"
-            };
+            //arqueoDeHoy ??= new Arqueos
+            //{
+            //    CreadoEn = DateTime.Now,
+            //    TotalAbonos = (pagosDelDia != null ? pagosDelDia.Sum(a => a.MontoRecibido) : 0),
+            //    TasaCambio = tasa.Valor,
+            //    IdPromotor = userId,
+            //    NombrePromotor = $"{colaborador.Nombres} {colaborador.Apellidos}"
+            //};
 
             await _context.DisposeAsync();
-            this.ViewBag.UltimoArqueo = (ultimoArqueoHecho != null ? ultimoArqueoHecho.CreadoEn.Date : DateTime.Now.Date);
+            //this.ViewBag.UltimoArqueo = (ultimoArqueoHecho != null ? ultimoArqueoHecho.CreadoEn.Date : DateTime.Now.Date);
 
             return View(arqueoDeHoy);
         }
@@ -202,15 +234,41 @@ namespace taurus_cm.Areas.Arqueo.Controllers
 
 
         #region Filtro
-        public async Task<IActionResult> ArqueoFiltro(DateTime fecInicio, DateTime fecFinal, int idOficialCredito)
+        [SecurityFilter("Historico")]
+        public async Task<IActionResult> ArqueoFiltro(DateTime fecInicio, DateTime fecFinal, int idOficialCredito,int sucursal)
         {
-            List<ArqueosV> arqueos = new List<ArqueosV>();
-            arqueos = await _context.ArqueosV.Where(x => x.CreadoEn.Date >= fecInicio.Date && x.CreadoEn.Date <= fecFinal.Date)
-                .OrderByDescending(a => a.CreadoEn)
-                .ThenByDescending(a => a.Id).ToListAsync();
+           
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
+            IQueryable<ArqueosV> arqueosQuery = _context.ArqueosV;
+
+            arqueosQuery = arqueosQuery.Where(x => x.CreadoEn.Date >= fecInicio.Date && x.CreadoEn.Date <= fecFinal.Date);
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    arqueosQuery = arqueosQuery.Where(a => a.Idsucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+                    arqueosQuery = arqueosQuery.Where(a => a.Id == usuarioLogeado.Id);
+                }
+            }
+
+            if (sucursal != 0)
+            {
+                arqueosQuery = arqueosQuery.Where(a => a.Idsucursal == sucursal);
+            }
             if (idOficialCredito > 0)
-                arqueos = arqueos.Where(a => a.IdPromotor == idOficialCredito).ToList();
+            {
+                arqueosQuery = arqueosQuery.Where(a => a.IdPromotor == idOficialCredito);
+            }
+
+            arqueosQuery = arqueosQuery.OrderByDescending(a => a.CreadoEn).ThenByDescending(a => a.Id);
+
+            List<ArqueosV> arqueos = await arqueosQuery.ToListAsync();
 
             return PartialView("_ListadoArqueo", arqueos);
         }

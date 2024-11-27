@@ -219,6 +219,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Credito].[NotaCredito_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Credito].[Pagos_V]",
          "ObjectType": 3
       },
@@ -239,6 +243,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Reporte].[ActaComite]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Reporte].[CarteraRecuperacion_v]",
          "ObjectType": 3
       },
@@ -248,6 +256,10 @@
       },
       {
          "Name": "[Reporte].[Clientes2_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[ClientesReprestamo]",
          "ObjectType": 3
       },
       {
@@ -283,7 +295,19 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Reporte].[HistorialPagosCompleto]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[HistorialPagosNC]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Reporte].[ListadoRutaDeTrabajo_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[PrimerasCuotas]",
          "ObjectType": 3
       },
       {
@@ -319,11 +343,19 @@
          "ObjectType": 1
       },
       {
+         "Name": "[Credito].[CambiarPagosNC]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Credito].[CambiarPromotor]",
          "ObjectType": 1
       },
       {
          "Name": "[Credito].[EliminarAbono]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Credito].[EliminarNotaConfirmada]",
          "ObjectType": 1
       },
       {
@@ -348,6 +380,10 @@
       },
       {
          "Name": "[Credito].[SP_CalcularCuota]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Reporte].[IndicadoresPromotor_Sum]",
          "ObjectType": 1
       },
       {

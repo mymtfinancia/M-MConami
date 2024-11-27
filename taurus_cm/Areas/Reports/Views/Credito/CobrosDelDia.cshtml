@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Cobros del día";
     List<ObtenerUsuariosResult> oficiales = ViewBag.oficiales;
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
 }
 
 
@@ -52,7 +53,11 @@
                             <div>
                                 <br /><br />
                                 <a href="javascript:void(0);" class="btn btn-success btn-filtrar">Generar</a>
+                                @if (securityModel.PermisoPorRecurso.DescargaReportes)
+                                {
+                                    
                                 <a href="javascript:void(0);" data-url="@Url.Action("DescargaExcel", "Credito")" class="btn btn-info descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
+                                }
                             </div>
                         </div>
                     </div>

@@ -38,6 +38,7 @@
                                 <th>Nombres</th>
                                 <th>Cédula</th>
                                 <th>Tipo de crédito</th>
+                                <th>Sucursal</th>
                                 <th>Promotor</th>
                                 <th>Oficial de crédito</th>
                                 <th>Monto aprobado</th>
@@ -66,6 +67,7 @@
             { "data": "nombres", "autoWidth": true, render: RenderNombre },
             { "data": "cedula", "autoWidth": true },
             { "data": "tipoCredito", "autoWidth": true },
+            { "data": "sucursal", "autoWidth": true },
             { "data": "promotorOriginal", "autoWidth": true },
             { "data": "promotor", "autoWidth": true },
             { "data": "montoSolicitado", render: $.fn.dataTable.render.number(',', '.', 0, '') },

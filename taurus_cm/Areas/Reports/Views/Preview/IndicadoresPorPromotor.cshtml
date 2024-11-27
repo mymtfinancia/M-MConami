@@ -87,30 +87,36 @@
                 </tr>
             }
         </tbody>
-        <tfoot>
-            <tr>
-                <th colspan="2">Totales</th>
-                <th>@Model.Sum(x => x.ClientesTotales)</th>
-                <th>@Model.Sum(x => x.PrestamosTotales)</th>
-                <th>@Model.Sum(x => x.SaldoCartera).ToString("N")</th>
+        @{
+            if (Model.Count() > 0)
+            {
+                <tfoot>
+                    <tr>
+                        <td></td>
+                        <td></td>
+                        <td><b>@Model.Sum(a => a.ClientesTotales)</b></td>
+                        <td><b>@Model.Sum(a => a.PrestamosTotales)</b></td>
+                        <td><b>@Model.Sum(a => a.SaldoCartera).ToString("N")</b></td>
 
-                <th>@Model.Sum(x => x.PrestamosAlDia)</th>
-                <th>@Model.Sum(x => x.PrestamosAdelantados)</th>
-                <th>@Model.Average(x => x.PorPrestamosAlDia).ToString("N")</th>
+                        <td><b>@Model.Sum(a => a.ClientesEnMora)</b></td>
+                        <td><b>@Model.Sum(a => a.MoraTotal).ToString("N")</b></td>
+                        <td><b>@(((Model.Sum(a => a.MoraTotal) / Model.Sum(a => a.SaldoCartera)) * 100).ToString("N"))</b></td>
 
-                <th>@Model.Average(x => x.CreditoPromedio).ToString("N")</th>
-                <th>@Model.Sum(x => x.PrestamosEnMora)</th>
-                <th>@Model.Sum(x => x.MoraTotal).ToString("N")</th>
-                <th>@Model.Average(x => x.PorMora).ToString("N")</th>
+                        <td><b>@Model.Sum(a => a.NumClienteMoraVigente)</b></td>
+                        <td><b>@Model.Sum(a => a.MoraVigente).ToString("N")</b></td>
+                        <td><b>@(((Model.Sum(a => a.MoraVigente) / Model.Sum(a => a.SaldoCartera)) * 100).ToString("N"))</b></td>
 
-                <th>@Model.Sum(x => x.NumPrestamosMoraVigente)</th>
-                <th>@Model.Sum(x => x.MoraVigente).ToString("N")</th>
-                <th>@Model.Average(x => x.PorMoraVigente).ToString("N")</th>
+                        <td><b>@Model.Sum(a => a.NumClienteMoraVencida)</b></td>
+                        <td><b>@Model.Sum(a => a.MoraVencida).ToString("N")</b></td>
+                        <td><b>@(((Model.Sum(a => a.MoraVencida) / Model.Sum(a => a.SaldoCartera)) * 100).ToString("N"))</b></td>
 
-                <th>@Model.Sum(x => x.NumPrestamosMoraVencida)</th>
-                <th>@Model.Sum(x => x.MoraVencida).ToString("N")</th>
-                <th>@Model.Average(x => x.PorMoraVencida).ToString("N")</th>
-            </tr>
-        </tfoot>
+                        <td><b>@Model.Sum(a => a.ClienteAlDia)</b></td>
+                        <td><b>@Model.Sum(a => a.ClienteAdelantados)</b></td>
+                        <td><b>@(((Model.Sum(a => a.ClienteAlDia) / Model.Sum(a => a.PrestamosTotales)) * 100).ToString("N"))</b></td>
+                        <td><b>@((Convert.ToDecimal(Model.Sum(a => a.SaldoCartera)) / Convert.ToDecimal(Model.Sum(a => a.PrestamosTotales))).ToString("N"))</b></td>
+                    </tr>
+                </tfoot>
+            }
+        }        
     </table>
 </div>

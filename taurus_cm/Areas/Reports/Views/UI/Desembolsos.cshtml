@@ -1,5 +1,6 @@
 ﻿@{
     ViewData["Title"] = "Desembolsos";
+    List<Desembolsos> sucu = ViewBag.Sucursal;
 }
 
 <div id="app" class="container-fluid flex-grow-1 container-p-y">
@@ -9,23 +10,41 @@
                 Desembolsos
             </h4>
             <div class="card-body">
-                <div class="row">
-                    <div class="col-md-4">
+                <div class="row d-flex align-items-center">
+                    <div class="col-md-2 col-6 mb-3">
                         <label class="form-label">Fecha inicial</label>
                         <input type="text" class="form-control" id="date-init" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
                     </div>
-                    <div class="col-md-4">
+
+                    <div class="col-md-2 col-6 mb-3">
                         <label class="form-label">Fecha final</label>
                         <input type="text" class="form-control" id="date-end" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
                     </div>
-                    <div class="col-md-4 text-center">
-                        <br />
-                        <a href="javascript:void(0);" class="btn btn-success btn-refrescar" v-on:click.prevent="submit">Refrescar</a>
-                        &nbsp;<a v-if="downloadParams" :href="`${downloadUrl}?${downloadParams}`" class="btn btn-info">
-                            <i class="far fa-file-excel"></i> Descargar
-                        </a>
+
+                    <div class="col-md-3 col-12 mb-3">
+                        <label class="form-label">Sucursal</label>
+                        <select class="form-control sucursales required-field" id="sucursal">
+                            <option value="0">Todas las Sucursales</option>
+                            @foreach (var item in sucu)
+                            {
+                                <option value="@item.Sucursal">
+                                    @item.Sucursal
+                                </option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-5 col-12 text-center">
+                        <div class="d-flex flex-md-row flex-column justify-content-center align-items-center gap-2">
+                            <a style="min-width:130px;" href="javascript:void(0);" class="btn btn-success mb-md-0 mb-2 mr-md-2 mr-2 " v-on:click.prevent="submit">Actualizar</a>
+                            <a style="min-width:130px;" :href="`${downloadUrl}?${downloadParams}&acta=false`" class="btn btn-info mb-md-0 mb-2 mr-md-2 mr-2 fs-2 fs-md-4">
+                                Descargar
+                            </a>
+                            <a style="min-width:130px;" :href="`${downloadUrl}?${downloadParams}&acta=true`" class="btn btn-secondary mb-md-0 fs-4 fs-md-6">Acta comité</a>
+                        </div>
                     </div>
                 </div>
+
                 <div class="row mt-4">
                     <div class="col-12">
                         <div v-if="loading" class="text-center h-100 p-3 loading">
@@ -48,88 +67,113 @@
     </div>
 </div>
 
-@section Styles{
-<link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
-<link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
 }
 
-@section Scripts{
-<script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
-<script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+@section Scripts {
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
 
-<script type="module">
-    const { createApp, ref, nextTick, computed, watch } = Vue;
-    const app = createApp({
-        setup() {
+    <script type="module">
+        const { createApp, ref, nextTick, computed, watch } = Vue;
+        const app = createApp({
+            setup() {
 
-            const loading = ref(false);
-            const table = ref();
-            const downloadUrl = '@Url.Action("Desembolsos", "Excel")';
-            const downloadParams = ref();
+                const loading = ref(false);
+                const table = ref();
+                const downloadUrl = '@Url.Action("Desembolsos", "Excel")';
+                const downloadParams = ref();
 
-            const dates = {
-                start: () => $("#date-init").val()?.ToServerStringDate(),
-                end: () => $("#date-end").val()?.ToServerStringDate()
-            }
+                const sucursal = ref("Todas");
 
-            const submit = () => {
+                const dates = {
+                    start: () => $("#date-init").val()?.ToServerStringDate(),
+                    end: () => $("#date-end").val()?.ToServerStringDate(),
+                    sucursal: () => $("#sucursal").val()
+                }
 
-                const start = dates.start();
-                const end = dates.end();
+                const submit = () => {
 
-                if (!start || !end)
-                    return;
+                    const start = dates.start();
+                    const end = dates.end();
 
-                loading.value = true;
+                    if (!start || !end)
+                        return;
 
-                const xhr = $.ajax({
-                    url: '@Url.Action("Desembolsos", "Preview")',
-                    type: "POST",
-                    data: {
-                        start: dates.start(),
-                        end: dates.end()
-                    }
-                })
-                .done(function (response) {
-                    table.value = response;
-                    nextTick(() => {
-                        $('.card-datatable .table').DataTable({});
-                    });
-                })
-                .always(function () {
-                    loading.value = false;
+                    loading.value = true;
+
+                    const xhr = $.ajax({
+                        url: '@Url.Action("Desembolsos", "Preview")',
+                        type: "POST",
+                        data: {
+                            start: dates.start(),
+                            end: dates.end(),
+                            sucursal: dates.sucursal,
+                        },
+                    })
+                        .done(function (response) {
+                            table.value = response;
+                            nextTick(() => {
+                                $('.card-datatable .table').DataTable({});
+                            });
+                        })
+                        .always(function () {
+                            loading.value = false;
+                        });
+
+                }
+                // Nueva función para activar la descarga de Acta de Comité
+                const updateDownloadParams = (isActa = false) => {
+
+                    const start = dates.start();
+                    const end = dates.end();
+                    const sucursal = dates.sucursal();
+
+                    downloadParams.value = start && end
+                        ? `start=${start}&end=${end}&sucursal=${sucursal}${isActa ? '&acta=true' : ''}`
+                        : '';
+                };
+                return {
+                    dates,
+                    table,
+                    loading,
+                    submit,
+                    downloadUrl,
+                    downloadParams,
+                    updateDownloadParams
+                }
+            },
+            mounted() {
+                const vue = this;
+
+                $('#date-init, #date-end, #sucursal').change(function () {
+                    const start = vue.dates.start();
+                    const end = vue.dates.end();
+                    const sucursal = vue.dates.sucursal();
+
+                    vue.downloadParams = start && end ? `start=${start}&end=${end}&sucursal=${sucursal}` : '';
+                    vue.submit();
                 });
+
+                $('#date-init, #date-end').datepicker({
+                    format: 'dd/mm/yyyy',
+                    autoclose: true
+                });
+
+                setTimeout(function () {
+
+                    const start = $("#date-init").val()?.ToServerStringDate();
+                    const end = $("#date-end").val()?.ToServerStringDate();
+                    const sucursal = $("#sucursal").val();
+
+                    vue.downloadParams = start && end ? `start=${start}&end=${end}&sucursal=${sucursal}` : '';
+                    vue.submit();
+
+                }, 500);
             }
-            return {
-                dates,
-                table,
-                loading,
-                submit,
-                downloadUrl,
-                downloadParams
-            }
-        },
-        mounted() {
-            const vue = this;
-
-            $('#date-init, #date-end').change(function () {
-                const start = vue.dates.start();
-                const end = vue.dates.end();
-
-                vue.downloadParams = start && end ? `start=${start}&end=${end}` : '';
-                vue.submit();
-            });
-
-            $('#date-init, #date-end').datepicker({
-                format: 'dd/mm/yyyy',
-                autoclose: true
-            });
-
-            setTimeout(function(){
-                vue.submit();
-            }, 500);
-        }
-    }).mount('#app');
-</script>
+        }).mount('#app');
+    </script>
 
 }

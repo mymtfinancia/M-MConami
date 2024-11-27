@@ -120,13 +120,13 @@
                                 grupoClass = "open active";
                             }
 
-                            <li class="sidenav-item @grupoClass">
-                                <a href="javascript:void(0)" class="sidenav-link sidenav-toggle">
-                                    <i class="sidenav-icon @grupo.IconoGrupo"></i>
-                                    <div>@grupo.NombreGrupo</div>
-                                </a>
-                                <ul class="sidenav-menu" style="@(grupo.IdGrupo == 8 ? "overflow-y:scroll; max-height:210px;" : "")">
-                                    @{
+                                <li class="sidenav-item @grupoClass">
+                                    <a href="javascript:void(0)" class="sidenav-link sidenav-toggle">
+                                        <i class="sidenav-icon @grupo.IconoGrupo"></i>
+                                        <div>@grupo.NombreGrupo</div>
+                                    </a>
+                                    <ul class="sidenav-menu" style="@(grupo.IdGrupo == 8 ? "overflow-y:scroll; max-height:210px;" : "")">
+                                        @{
                                         foreach (var proce in globalSecurityModel.ListaMenu.Where(a => a.IdGrupo == grupo.IdGrupo).ToList())
                                         {
                                             string menuClass = string.Empty;
@@ -135,15 +135,15 @@
                                                 menuClass = "active";
                                             }
 
-                                            <li class="sidenav-item">
-                                                <a href="~/@proce.Area/@proce.Controlador/@proce.Accion?Id=0" class="sidenav-link @menuClass">
-                                                    <div>@proce.NombreProceso</div>
-                                                </a>
-                                            </li>
+                                                    <li class="sidenav-item">
+                                                        <a href="~/@proce.Area/@proce.Controlador/@proce.Accion?Id=0" class="sidenav-link @menuClass">
+                                                            <div>@proce.NombreProceso</div>
+                                                        </a>
+                                                    </li>
                                         }
-                                    }
-                                </ul>
-                            </li>
+                                        }
+                                    </ul>
+                                </li>
                         }
                     }
                 </ul>
@@ -266,6 +266,8 @@
 
         const globalSecurityModel = @Html.Raw(Json.Serialize(@globalSecurityModel.PermisoPorRecurso));
         const perfilEmpresa = @Html.Raw(Json.Serialize(@globalSecurityModel.PerfilEmpresa));
+        const userLoged = @Html.Raw(Json.Serialize(@globalSecurityModel.UserLoged));
+
         let basePath = "@this.Context.Request.PathBase";
         basePath = (basePath == "" ? "/" : (basePath + "/"));
 
@@ -276,11 +278,13 @@
                     setInterval(saveCurrentGeoData, perfilEmpresa.frecuenciaDeRastreo * 60 * 1000);
                 })
                 .catch((error) => {
-                    $('.modal-geo-data-1').modal({
-                        show: true,
-                        keyboard: false,
-                        backdrop: 'static'
-                    });
+                    if (userLoged !== "admin@admin.com") { 
+                        $('.modal-geo-data-1').modal({
+                            show: true,
+                            keyboard: false,
+                            backdrop: 'static'
+                        });
+                    }                    
                 });
         }
     </script>

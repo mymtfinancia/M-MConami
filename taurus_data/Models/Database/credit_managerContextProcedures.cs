@@ -42,7 +42,11 @@ namespace taurus_data.Models.Database
             modelBuilder.Entity<Hoja1Result>().HasNoKey().ToView(null);
             modelBuilder.Entity<Hoja2Result>().HasNoKey().ToView(null);
             modelBuilder.Entity<IndicadoresPromotorResult>().HasNoKey().ToView(null);
+
             modelBuilder.Entity<IndicadoresPromotorNewResult>().HasNoKey().ToView(null);
+
+            modelBuilder.Entity<IndicadoresPromotor_SumResult>().HasNoKey().ToView(null);
+
             modelBuilder.Entity<InformeDelMesResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<ObtenerDatosParaAbonoPagoResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<ObtenerEstadisticasResult>().HasNoKey().ToView(null);
@@ -116,6 +120,45 @@ namespace taurus_data.Models.Database
             };
             var _ = await _context.SqlQueryAsync<ActualizarNotaCreditoResult>("EXEC @returnValue = [Credito].[ActualizarNotaCredito] @IdCredito = @IdCredito", sqlParameters, cancellationToken);
 
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
+        public virtual async Task<int> CambiarPagosNCAsync(int? IdPago, Guid? UserId, bool? NotaCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "IdPago",
+                    Value = IdPago ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "UserId",
+                    Value = UserId ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.UniqueIdentifier,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "NotaCredito",
+                    Value = NotaCredito ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Bit,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Credito].[CambiarPagosNC] @IdPago = @IdPago, @UserId = @UserId, @NotaCredito = @NotaCredito", sqlParameters, cancellationToken);
+
             returnValue?.SetValue(parameterreturnValue.Value);
 
             return _;
@@ -180,6 +223,34 @@ namespace taurus_data.Models.Database
                 parameterreturnValue,
             };
             var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Credito].[EliminarAbono] @IdPago = @IdPago, @UserId = @UserId, @RazonAnulacion = @RazonAnulacion", sqlParameters, cancellationToken);
+
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
+        public virtual async Task<int> EliminarNotaConfirmadaAsync(int? IdNotaCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "IdNotaCredito",
+                    Value = IdNotaCredito ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Credito].[EliminarNotaConfirmada] @IdNotaCredito = @IdNotaCredito", sqlParameters, cancellationToken);
+
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
@@ -352,7 +423,11 @@ namespace taurus_data.Models.Database
             return _;
         }
 
+
         public virtual async Task<List<IndicadoresPromotorNewResult>> IndicadoresPromotorNewAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+
+        public virtual async Task<List<IndicadoresPromotor_SumResult>> IndicadoresPromotor_SumAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -365,7 +440,11 @@ namespace taurus_data.Models.Database
             {
                 parameterreturnValue,
             };
+
             var _ = await _context.SqlQueryAsync<IndicadoresPromotorNewResult>("EXEC @returnValue = [Reporte].[IndicadoresPromotorNew]", sqlParameters, cancellationToken);
+
+            var _ = await _context.SqlQueryAsync<IndicadoresPromotor_SumResult>("EXEC @returnValue = [Reporte].[IndicadoresPromotor_Sum]", sqlParameters, cancellationToken);
+
 
             returnValue?.SetValue(parameterreturnValue.Value);
 

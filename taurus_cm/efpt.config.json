@@ -17,6 +17,14 @@
       {
          "Name": "[Catalogo].[Municipios_v]",
          "ObjectType": 3
+      },
+      {
+         "Name": "[Credito].[SolicitudCredito_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[HistorialPagosNC]",
+         "ObjectType": 3
       }
    ],
    "UiHint": "vmi1715873\\sqlexpress.desa_sacpro.dbo",

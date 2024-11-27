@@ -4,6 +4,9 @@ using Microsoft.Data.SqlClient;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_data.Models.Database;
 using taurus_cm.Utils;
+using taurus_data.Constants;
+using Microsoft.CodeAnalysis.FlowAnalysis;
+using SinRiesgoServices;
 
 namespace taurus_cm.Areas.Credit.Controllers
 {
@@ -21,10 +24,36 @@ namespace taurus_cm.Areas.Credit.Controllers
             _logger = logger;
         }
 
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            List<NotaCredito> notaCreditoList = _context.NotaCredito.ToList();
-            return View(notaCreditoList);
+            // Obtener el usuario logeado
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+                .FirstOrDefaultAsync();
+
+            // Obtener la lista completa de notas de crédito
+            IQueryable<NotaCreditoV> notaCreditoList = _context.NotaCreditoV;
+
+            // Aplicar restricciones según el tipo de usuario
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    // El Supervisor de Créditos solo puede ver las notas de su sucursal.
+                    notaCreditoList = notaCreditoList.Where(x => x.IdSucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+                  
+                    notaCreditoList = notaCreditoList.Where(x => x.IdPromotor == usuarioLogeado.Id);
+                }
+            }
+
+            // Convertir a lista y cerrar el contexto
+            var list = await notaCreditoList.OrderByDescending(a => a.Id).ToListAsync();
+            await _context.DisposeAsync();
+
+            return View(list);
         }
 
         public async Task<IActionResult> BuscarCartera(string termino)
@@ -170,6 +199,56 @@ namespace taurus_cm.Areas.Credit.Controllers
             }
 
             return concepto;
+        }
+
+        public async Task<IActionResult> EliminarNotaCredito(int idNota)
+        {
+            try
+            {
+                NotaCredito notaCredito = await _context.NotaCredito.Where(x => x.Id == idNota).FirstOrDefaultAsync();
+                if (notaCredito != null)
+                {
+                    _context.NotaCredito.Remove(notaCredito);
+                    await _context.SaveChangesAsync();
+                    await _context.DisposeAsync();
+                }
+                return Json(new { success = true, message = "Nota de crédito eliminada correctamente" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al eliminar la nota de crédito");
+                return Json(new { success = false, message = "Error al eliminar la nota de crédito" });
+            }
+        }
+
+        public async Task<IActionResult> EliminarConfirmada(int idNota)
+        {
+            try
+            {
+                NotaCredito notaCredito = await _context.NotaCredito.Where(x => x.Id == idNota).FirstOrDefaultAsync();
+                if (notaCredito != null)
+                {
+
+                    int result = await _context.Procedures.EliminarNotaConfirmadaAsync(idNota);
+                    //var resultUpdate = await _context.SqlQueryAsync<ActualizarNotaCreditoResult>("EXEC Credito.EliminarNotaConfirmada @IdNotaCredito", new[]
+                    //{
+                    //    new SqlParameter
+                    //    {
+                    //        ParameterName = "IdNotaCredito",
+                    //        Value = idNota,
+                    //        SqlDbType = System.Data.SqlDbType.Int
+                    //    }
+                    //});
+                    await _context.DisposeAsync();
+                }
+
+                return Json(new { success = true, message = "Nota de crédito eliminada correctamente" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al eliminar la nota de crédito");
+                return Json(new { success = false, message = "Error al eliminar la nota de crédito" });
+            }
         }
     }
 }

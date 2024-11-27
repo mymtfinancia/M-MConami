@@ -52,6 +52,7 @@ namespace taurus_cm.Areas.Credit.Controllers
         {
             try
             {
+                //Este es el credito nuevo que se esta intentando desembolsar.
                 SolicitudCredito credito = _context.SolicitudCredito.Where(a => a.Id == idSolicitud).FirstOrDefault();
 
                 if (credito == null)
@@ -64,17 +65,21 @@ namespace taurus_cm.Areas.Credit.Controllers
                     return Json(new { Success = false, Message = "El crédito debe estar en estado Aprobado" });
                 }
 
-                //Generar nota de credito
+                //Generar nota de credito. Aplica cuando el cliente tiene unicamente un unico credito activo.
                 if ((credito.TipoCredito + "").Equals("REPRESTAMO") || (credito.TipoCredito + "").Equals("REESTRUCTURACION"))
                 {
-                    Cartera creditoACancelar = await _context.Cartera
-                        .Where(a => a.IdCliente == credito.IdCliente && a.Saldo > 0).FirstOrDefaultAsync();
+                    List<Cartera> creditosActuales = await _context.Cartera
+                        .Where(a => a.IdCliente == credito.IdCliente && a.Saldo > 0).OrderBy(a => a.Id).ToListAsync();
 
-                    if (creditoACancelar != null)
-                        await this.CrearNotaDeCredito(creditoACancelar, (credito.TipoCredito + ""));
+                    //Generar nota de credito para cancelar el credito activo actual.
+                    if (creditosActuales != null && creditosActuales.Count == 1)
+                    {
+                        await this.CrearNotaDeCredito(creditosActuales.First(), (credito.TipoCredito + ""));
+                        credito.IdAnterior = creditosActuales.First().IdCredito;
+                    }
                 }
 
-                //Cambiando estado del credito.
+                //Cambiando estado del credito a activo.
                 credito.IdEstado = (int)EstadoCredito.Activo;
                 credito.ModificadoEn = DateTime.Now;
                 credito.IdModificadoPor = _userLoggedId;
@@ -96,6 +101,7 @@ namespace taurus_cm.Areas.Credit.Controllers
         public record RetornarEstadoPendienteRequest(int IdSolicitud, string Comentario);
 
         [HttpPost]
+
         public async Task<IActionResult> RetornarEstadoPendiente([FromBody] RetornarEstadoPendienteRequest request)
         {
             try
@@ -226,6 +232,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             }
         }
 
+
         public async Task<IActionResult> DevolverDesembolso(int idCredito)
         {
             try
@@ -237,10 +244,16 @@ namespace taurus_cm.Areas.Credit.Controllers
                         ParameterName = "IdCredito",
                         Value = idCredito,
                         SqlDbType = System.Data.SqlDbType.Int
+                    },
+                    new Microsoft.Data.SqlClient.SqlParameter
+                    {
+                        ParameterName = "UserId",
+                        Value = _userLoggedId,
+                        SqlDbType = System.Data.SqlDbType.UniqueIdentifier,
                     }
                 };
 
-                var result = await _context.Database.ExecuteSqlRawAsync("EXEC Credito.RetornarDesembolso @IdCredito", sqlParameters);
+                var result = await _context.Database.ExecuteSqlRawAsync("EXEC Credito.RetornarDesembolso @IdCredito,@UserId", sqlParameters);
                 return Json(new { success = true, message = "OK" });
             }
             catch (Exception ex)

@@ -1,0 +1,55 @@
+﻿@model List<HistorialPagosNc>
+
+<div style="min-width:1200px;">
+
+    <div class="row">
+        <div class="col-4">
+            <span class="text-success">Historial de pagos </span>
+            <p><b>Totales: @Model.Count()</b></p>
+        </div>
+        <div class="col-4">
+            <span class="text-success">Monto recaudado: </span>
+            <p><b>@Model.Sum(a => a.MontoRecibido).ToString("N")</b></p>
+        </div>
+        <div class="col-4">
+            <span class="text-success">Intereses recaudados: </span>
+            <p><b>@Model.Sum(a => a.DistInteres).Value.ToString("N")</b></p>
+        </div>
+    </div>
+    <br />
+    <table class="table table-clientes display nowrap" style="width:110%">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Cliente</th>
+                <th>Código</th>
+                <th>Sucursal</th>
+                <th>Oficial de crédito</th>
+                <th>Gestor</th>
+                <th>Fecha</th>
+                <th>hora</th>
+                <th>Monto</th>
+                <th>-</th>
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Id</td>
+                        <td>@item.Cliente</td>
+                        <td>@item.CodigoCredito</td>
+                        <td>@item.Sucursal</td>
+                        <td>@item.Promotor</td>
+                        <td>@item.CobradoPor</td>
+                        <td>@item.Fecha.ToString("dd/MM/yyyy")</td>
+                        <td>@item.Fecha.ToString("hh:mm tt")</td>
+                        <td>@item.MontoRecibido.ToString("N")</td>
+                        <td><a href="~/Credit/Cobranza/ImprimirRecibo?idPago=@item.Id">Reimprimir</a></td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+</div>

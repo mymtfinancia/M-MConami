@@ -13,6 +13,8 @@ namespace taurus_data.Models.Database
         public string CodigoCredito { get; set; }
         public string Cliente { get; set; }
         public string Cedula { get; set; }
+        public int IdSucursal { get; set; }
+        public string Sucursal { get; set; }
         public string Municipio { get; set; }
         public string BarrioComarca { get; set; }
         public string DireccionDomicilio { get; set; }

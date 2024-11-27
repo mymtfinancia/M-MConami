@@ -127,9 +127,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                 return NotFound();
             }
 
-            if (usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral
-                || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador
-                || usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+            if (usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador)
             {
                 cartera = await _context.CobrosDelDiaV
                     .Where(a => a.FechaDeCobro == DateTime.Now.Date && a.Saldo > 0 && a.IdEstadoCobro == 1)
@@ -137,10 +135,22 @@ namespace taurus_cm.Areas.Credit.Controllers
             }
             else
             {
-                cartera = await _context.CobrosDelDiaV
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    //Aplicar restriccion por sucursal.
+                    cartera = await _context.CobrosDelDiaV
+                    .Where(a => a.FechaDeCobro == DateTime.Now.Date && a.Saldo > 0 && a.IdEstadoCobro == 1 && a.IdSucursal == usuarioLogeado.Sucursal)
+                    .OrderBy(a => a.Cliente)
+                    .ToListAsync();
+                }
+                else
+                {
+                    //Solo puede ver su cartera.
+                    cartera = await _context.CobrosDelDiaV
                     .Where(a => a.FechaDeCobro == DateTime.Now.Date && a.Saldo > 0 && a.IdEstadoCobro == 1 && a.PromotorUserId == this._userLoggedId)
                     .OrderBy(a => a.Cliente)
                     .ToListAsync();
+                }                
             }
 
             return View(cartera);
@@ -175,7 +185,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             }
         }
 
-        public async Task<IActionResult> AccionAplicarPago(int idCredito, decimal montoRecibido, int idGestion)
+        public async Task<IActionResult> AccionAplicarPago(int idCredito, decimal montoRecibido, int idGestion, bool notaDeCredito)
         {
             try
             {
@@ -204,10 +214,18 @@ namespace taurus_cm.Areas.Credit.Controllers
                         ParameterName = "IdGestion",
                         Value = idGestion,
                         SqlDbType = System.Data.SqlDbType.Int
+                    },
+                    new SqlParameter
+                    {
+                        ParameterName = "NotaDeCredito",
+                        Value = notaDeCredito,
+                        SqlDbType = System.Data.SqlDbType.Bit
                     }
                 };
 
-                var result = await _context.SqlQueryAsync<ObtenerDatosParaAbonoPagoResult>("EXEC Credito.RealizarAbono @IdCredito, @MontoRecibido, @UserId, @IdGestion", sqlParameters);
+                var result = await _context
+                    .SqlQueryAsync<ObtenerDatosParaAbonoPagoResult>("EXEC Credito.RealizarAbono @IdCredito, @MontoRecibido, @UserId, @IdGestion, @NotaDeCredito", sqlParameters);
+
                 Pagos pagoRealizado = await _context.Pagos
                     .Where(a => a.IdGestion == idGestion && a.MontoRecibido == montoRecibido)
                     .OrderByDescending(a => a.Id)
@@ -250,15 +268,24 @@ namespace taurus_cm.Areas.Credit.Controllers
             DatosGeneralesColaborador colaborador = await _context.DatosGeneralesColaborador
                 .Where(a => a.UserId.ToLower() == _userLoggedId.ToString().ToLower()).FirstOrDefaultAsync();
 
-            if (colaborador.Puesto == (int)EnumPuestos.GerenteGeneral
-                || colaborador.Puesto == (int)EnumPuestos.SuperAdministrador
-                || colaborador.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+            if (colaborador.Puesto == (int)EnumPuestos.GerenteGeneral || colaborador.Puesto == (int)EnumPuestos.SuperAdministrador)
             {
                 pagos = _context.PagosV.Where(a => a.CreadoEn.Date == DateTime.Now.Date).ToList();
             }
             else
             {
-                pagos = _context.PagosV.Where(a => a.IdPromotor == colaborador.Id && a.CreadoEn.Date == DateTime.Now.Date).ToList();
+                if (colaborador.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    pagos = _context.PagosV
+                        .Where(a => a.IdSucursal == colaborador.Sucursal && a.CreadoEn.Date == DateTime.Now.Date)
+                        .ToList();
+                }
+                else
+                {
+                    pagos = _context.PagosV
+                        .Where(a => a.IdPromotor == colaborador.Id && a.CreadoEn.Date == DateTime.Now.Date)
+                        .ToList();
+                }                
             }
 
             this.ViewBag.Puesto = colaborador.Puesto;
@@ -320,8 +347,6 @@ namespace taurus_cm.Areas.Credit.Controllers
             DatosGeneralesColaborador usuarioLogeado = await _context.DatosGeneralesColaborador
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
             var promotores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
-            //List<DatosGeneralesColaborador> promotores = await _context.DatosGeneralesColaborador
-            //    .Where(a => a.Puesto == (int)EnumPuestos.OficialDeCredito && a.Estado.Value).OrderBy(a => a.Nombres).ToListAsync();
 
             if (usuarioLogeado == null)
             {
@@ -332,19 +357,24 @@ namespace taurus_cm.Areas.Credit.Controllers
             //Todos los clientes que les toca pago hoy, sin importar si el credito esta o no en atraso.
             List<ListadoRutaDeTrabajoV> model = new List<ListadoRutaDeTrabajoV>();
 
-            if (usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador
-                || usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos
-                || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral)
-            {
-                //Ver todos los datos de todas las rutas.
-                //Todos los clientes que les toca pago hoy, sin importar si el credito esta o no en atraso.
+            //Ver todos los datos de todas las rutas.
+            //Todos los clientes que les toca pago hoy, sin importar si el credito esta o no en atraso. 
+            if (usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral)
                 model = await _context.ListadoRutaDeTrabajoV.ToListAsync();
-            }
             else
             {
-                //Solo los datos que le pertenecen al usuario logueado.
-                model = _context.ListadoRutaDeTrabajoV.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
-                promotores = promotores.Where(a => a.Id == usuarioLogeado.Id).ToList();
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    model = await _context.ListadoRutaDeTrabajoV
+                        .Where(a => a.IdSucursalPromotor == usuarioLogeado.Sucursal).ToListAsync();
+                    promotores = promotores.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
+                }
+                else
+                {
+                    //Solo los datos que le pertenecen al usuario logueado.
+                    model = _context.ListadoRutaDeTrabajoV.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
+                    promotores = promotores.Where(a => a.Id == usuarioLogeado.Id).ToList();
+                }                
             }
 
             await _context.DisposeAsync();
@@ -370,14 +400,21 @@ namespace taurus_cm.Areas.Credit.Controllers
 
             //Aplicar seguridad por datos.
             //Filtrar solo la cartera que le pertenece al usuario logueado.
-            if (usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador
-                || usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos
-                || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral)
-            {
+            if (usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral)
                 model = await _context.ListadoRutaDeTrabajoV.ToListAsync();
-            }
             else
-                model = _context.ListadoRutaDeTrabajoV.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    model = await _context.ListadoRutaDeTrabajoV
+                        .Where(a => a.IdSucursalPromotor == usuarioLogeado.Sucursal).ToListAsync();
+                }
+                else
+                {
+                    //Solo los datos que le pertenecen al usuario logueado.
+                    model = _context.ListadoRutaDeTrabajoV.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
+                }
+            }
 
 
             //Aplicar filtros, si es que hay alguno seleccionado en pantalla.

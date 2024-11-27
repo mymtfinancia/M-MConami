@@ -59,11 +59,27 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> CobrosDelDia()
         {
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
             List<ObtenerUsuariosResult> oficial = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
-            List<CobroDelDia> data = await _context.CobroDelDia.OrderBy(a => a.Cliente).ToListAsync();
-            ViewBag.oficiales = oficial;
-            return View(data);
+            IQueryable<CobroDelDia> data = _context.CobroDelDia;//.OrderBy(a => a.Cliente).ToListAsync();
 
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    //Aplicar restriccion por sucursal.                    
+                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+                    //Solo puede ver su cartera.
+                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id);
+                }
+            }
+
+            ViewBag.oficiales = oficial;
+            return View(data.OrderBy(a => a.Cliente).ToList());
         }
 
         public async Task<IActionResult> DescargaExcel( int idPromotor)
@@ -71,19 +87,19 @@ namespace taurus_cm.Areas.Reports.Controllers
             using var package = new ExcelPackage();
             List<CobroDelDia> data = new List<CobroDelDia>();
 
-                if (idPromotor > 0)
-                {
-                    data = await _context.CobroDelDia
-                        .Where(a => a.IdPromotor == idPromotor )
-                        .OrderBy(a => a.Cliente)
-                        .ToListAsync();
-                }
-                else
-                {
-                    data = await _context.CobroDelDia
-                        .OrderBy(a => a.Cliente)
-                        .ToListAsync();
-                }
+            if (idPromotor > 0)
+            {
+                data = await _context.CobroDelDia
+                    .Where(a => a.IdPromotor == idPromotor )
+                    .OrderBy(a => a.Cliente)
+                    .ToListAsync();
+            }
+            else
+            {
+                data = await _context.CobroDelDia
+                    .OrderBy(a => a.Cliente)
+                    .ToListAsync();
+            }
         
 
             //Nombre de la hoja excel
@@ -119,25 +135,300 @@ namespace taurus_cm.Areas.Reports.Controllers
         }
         public async Task<IActionResult> FiltroReporteCobrosDelDia(int idpromotor)
         {
-            List<CobroDelDia> cobrosdia = new List<CobroDelDia>();
-            cobrosdia = await _context.CobroDelDia.OrderBy(a => a.Cliente).ToListAsync();
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            IQueryable<CobroDelDia> data = _context.CobroDelDia;
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    //Aplicar restriccion por sucursal.                    
+                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+                    //Solo puede ver su cartera.
+                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id);
+                }
+            }
+
+            List<CobroDelDia> filtered = data.ToList();
 
             if (idpromotor > 0)
-                cobrosdia = cobrosdia.Where(a => a.IdPromotor == idpromotor).ToList();
+                filtered = filtered.Where(a => a.IdPromotor == idpromotor).ToList();
 
-            return PartialView("_ReporteCobrosDelDia", cobrosdia);
+            return PartialView("_ReporteCobrosDelDia", filtered);
+        }
+        public async Task<IActionResult> PrimerasCuotas()
+        {
+
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+                .FirstOrDefaultAsync();
+
+            if (usuarioLogeado == null)
+            {
+                return NotFound("Usuario no encontrado.");
+            }
+
+            IQueryable<PrimerasCuotas> data = _context.PrimerasCuotas;
+            data = data.Where(a => a.FechaPrimerCuota.Value.Date == DateTime.Now.Date);
+
+            if (usuarioLogeado.Puesto != (int)EnumPuestos.GerenteGeneral && usuarioLogeado.Puesto != (int)EnumPuestos.SuperAdministrador)
+            {
+
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+
+                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id);
+                }
+            }
+
+            List<PrimerasCuotas> result = await data.ToListAsync();
+
+            var sucursales = await _context.Sucursal.ToListAsync();
+
+            ViewBag.Sucursal = sucursales;
+
+            return View(result);
+        }
+        public async Task<IActionResult> FiltroReportePrimerasCuotas(DateTime start, DateTime end, int sucursal)
+        {
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            IQueryable<PrimerasCuotas> data = _context.PrimerasCuotas; 
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id);
+                }
+            }
+            data = data.Where(a => a.FechaPrimerCuota.Value.Date >= start.Date && a.FechaPrimerCuota.Value.Date <= end.Date);
+
+            if (sucursal != 0)
+            {
+                data = data.Where(a => a.IdSucursal == sucursal);
+            }
+            List<PrimerasCuotas> result = await data.ToListAsync();
+
+            return PartialView("_ReportePrimerasCuotas",result);
         }
 
+        public async Task<IActionResult> DescargaExcelPrimerasCuotas(DateTime start, DateTime end, int sucursal)
+        {
+         
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+                .FirstOrDefaultAsync();
 
+            IQueryable<PrimerasCuotas> data = _context.PrimerasCuotas;
+
+            data = data.Where(a => a.FechaPrimerCuota >= start.Date && a.FechaPrimerCuota <= end.Date);
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id);
+                }
+            }
+
+            if (sucursal != 0)
+            {
+                data = data.Where(a => a.IdSucursal == sucursal);
+            }
+
+            List<PrimerasCuotas> result = await data.ToListAsync();
+
+            // Crear el paquete de Excel
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Primeras Cuotas");
+
+            
+            sheet.Cells["C1"].Value = $"Primeras Cuotas {start:dd/MM/yyyy}";
+            sheet.Cells["C2"].Value = $"{start:dd/MM/yyyy} - {end:dd/MM/yyyy}";
+
+            // Cargar los datos en la hoja de Excel
+            var range = sheet.Cells["A4"].LoadFromCollection(result, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            // Aplicar formato de fecha a las columnas 10 y 11
+            if (table is not null)
+            {
+                table.ShowTotal = true;
+                int[] numberColumns = new[] { 13};
+                int[] actaDateColumns = new[] { 11, 12 }; // Columnas que contienen fechas
+                ExcelHelper.SetColumnsFormat(sheet, table, actaDateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+            }
+
+        
+            range.AutoFitColumns();
+
+            // Retornar el archivo Excel
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Primeras Cuotas {start:dd/MM/yyyy} - {end:dd/MM/yyyy}.xlsx");
+        }
+
+        public async Task<IActionResult> ClientesParaReprestamo()
+        {
+
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+                .FirstOrDefaultAsync();
+
+            var promotores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+
+            if (usuarioLogeado == null)
+            {
+                return NotFound("Usuario no encontrado.");
+            }
+
+            IQueryable<ClientesReprestamo> data = _context.ClientesReprestamo;
+
+
+            if (usuarioLogeado.Puesto != (int)EnumPuestos.GerenteGeneral && usuarioLogeado.Puesto != (int)EnumPuestos.SuperAdministrador)
+            {
+
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+
+                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id);
+                }
+            }
+
+            List<ClientesReprestamo> result = await data.ToListAsync();
+
+            var sucursales = await _context.Sucursal.ToListAsync();
+
+            ViewBag.Sucursal = sucursales;
+            this.ViewBag.Promotores = promotores;
+
+            return View(result);
+        }
+
+        public async Task<IActionResult> FiltroClientesReprestamo(int sucursal, int promotor)
+        {
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            IQueryable<ClientesReprestamo> data = _context.ClientesReprestamo;
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id);
+                }
+            }
+
+
+            if (sucursal != 0)
+            {
+                data = data.Where(a => a.IdSucursal == sucursal);
+            }
+
+            if (promotor != 0)
+            {
+                data = data.Where(a => a.IdPromotor == promotor);
+            }
+
+            List<ClientesReprestamo> result = await data.ToListAsync();
+
+            return PartialView("_ReporteClientesReprestamo", result);
+        }
+
+        public async Task<IActionResult> DescargaExcelClientesRepres(int sucursal, int promotor)
+        {
+
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+                .FirstOrDefaultAsync();
+
+            IQueryable<ClientesReprestamo> data = _context.ClientesReprestamo;
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id);
+                }
+            }
+
+            if (sucursal != 0)
+            {
+                data = data.Where(a => a.IdSucursal == sucursal);
+            }
+
+            if (promotor != 0)
+            {
+                data = data.Where(a => a.IdPromotor == promotor);
+            }
+
+            List<ClientesReprestamo> result = await data.ToListAsync();
+
+            // Crear el paquete de Excel
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Clientes para Represtamo");
+
+
+            sheet.Cells["C1"].Value = $"Clientes para Represtamo";
+
+            // Cargar los datos en la hoja de Excel
+            var range = sheet.Cells["A4"].LoadFromCollection(result, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            // Aplicar formato de fecha a las columnas 10 y 11
+            if (table is not null)
+            {
+                table.ShowTotal = true;
+                int[] actaNumberColumns = new[] { 10, 12 };
+                int[] actaDateColumns = new[] { 16, 17 }; // Columnas que contienen fechas
+                ExcelHelper.SetColumnsFormat(sheet, table, actaNumberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, actaDateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+
+            range.AutoFitColumns();
+
+            // Retornar el archivo Excel
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Clientes para Represtamo {DateTime.Now}.xlsx");
+        }
         public IActionResult Pagos() => View("Template", new ReportRecord("Credito/Pagos", new { }));
 
         public IActionResult PagosPorPromotor() => View("Template", new ReportRecord("Credito/PagosPorPromotor", new { }));
 
         //public IActionResult CobrosDelDia() => View("Template", new ReportRecord("Credito/CobrosDelDia", new { }));
 
-        public IActionResult PrimerasCuotas() => View("Template", new ReportRecord("Credito/PrimerasCuotas", new { }));
-
-        public IActionResult ClientesParaReprestamo() => View("Template", new ReportRecord("Credito/ClientesParaReprestamo", new { }));
+       
+        //public IActionResult ClientesParaReprestamo() => View("Template", new ReportRecord("Credito/ClientesParaReprestamo", new { }));
 
         public IActionResult NotaCredito(int idNota) => View("Template", new ReportRecord("Credito/RepNotaCredito", new { IdReferencia = idNota }));
     }

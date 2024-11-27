@@ -11,7 +11,10 @@ namespace taurus_data.Models.Database
         public string Nombres { get; set; }
         public string Apellidos { get; set; }
         public string Cedula { get; set; }
+        public int IdPromotor { get; set; }
         public string Promotor { get; set; }
+        public int IdSucursal { get; set; }
+        public string Sucursal { get; set; }
         public string Departamento { get; set; }
         public string Municipio { get; set; }
         public decimal Capital { get; set; }
