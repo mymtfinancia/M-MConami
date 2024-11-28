@@ -5,15 +5,97 @@
 <div class="container-fluid flex-grow-1 container-p-y">
     <div class="form-section-container">
         <div class="card mb-2">
-            <h4 class="card-header text-info">
-                Indicadores de Mora
-            </h4>
+            <div class="card-header d-flex justify-content-between">
+                <h4 class="text-info mt-3">Indicadores de Mora</h4>
+                <div class="">
+                    <a class="btn btn-primary my-2" href='@Url.Action("CreditoIndicadoresPorPromotor", "Excel")'>
+                        <i class="far fa-file-excel text-big mr-1"></i>
+                        Indicadores por oficial de crédito
+                    </a>
+                    <a class="btn btn-info my-2" href="@Url.Action("CreditoReporteMora", "Excel")">
+                        <i class="far fa-file-excel text-big mr-1"></i>
+                        Indicadores de mora
+                    </a>
+                </div>
+            </div>
             <div class="card-body">
-                @await Html.PartialAsync("../Preview/IndicadoresPorPromotor", Model)
+                <div class="nav-tabs-top mb-4">
+                    <ul class="nav nav-tabs">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-toggle="tab" href="#navs-top-home">Resumen estadístico  </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#navs-top-profile">Estadísticas por promotor</a>
+                        </li>
+                    </ul>
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="navs-top-home">
+                            <div class="card-body">
+                                <div class="row">
+                                    @foreach (var item in Model)
+                                    {
+                                        
+                                        <div class="col-md-4">
+                                            <div class="card shadow-sm border-0 mb-4" style="border-radius: 12px; overflow: hidden;">
+                                                <div class="card-header bg-primary text-white d-flex justify-content-between p-3">
+                                                    <i class="fas fa-user-circle fa-lg me-2 fs-4"></i>
+                                                    <h5 class="card-title mb-0 fw-bold">@item.Analista</h5>
+                                                </div>
+                                                <div class="card-body p-0">
+                                                    <ul class="list-group list-group-flush">
+                                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                            <span>
+                                                                <i class="fas fa-wallet text-success me-2"></i>
+                                                                <strong class="text-dark">Cartera Activa:</strong>
+                                                            </span>
+                                                            <span class="badge badge-pill badge-success">$<span id="saldoCartera">@item.SaldoCartera.ToString("N")</span></span>
+                                                        </li>
+                                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                            <span>
+                                                                <i class="fas fa-clipboard-list text-primary me-2"></i>
+                                                                <strong class="text-dark">Créditos:</strong>
+                                                            </span>
+                                                            <span class="badge badge-pill badge-primary"><span id="numCreditosTotales">@item.PrestamosTotales</span></span>
+                                                        </li>
+                                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                            <span>
+                                                                <i class="fas fa-percentage text-info me-2"></i>
+                                                                <strong class="text-dark">Porcentaje de Mora:</strong>
+                                                            </span>
+                                                            <span class="badge badge-pill badge-info"><span id="porcentajeMora">@item.PorEnMora</span>%</span>
+                                                        </li>
+                                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                            <span>
+                                                                <i class="fas fa-calendar-times text-danger me-2"></i>
+                                                                <strong class="text-dark">Créditos Vencidos:</strong>
+                                                            </span>
+                                                            <span class="badge badge-pill badge-danger text-white"><span id="numCreditosVencidos">@item.NumClienteMoraVencida</span></span>
+                                                        </li>
+                                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                            <span>
+                                                                <i class="fas fa-coins text-warning me-2"></i>
+                                                                <strong class="text-dark">Monto Recuperado:</strong>
+                                                            </span>
+                                                            <span class="badge badge-pill badge-warning">$<span id="montoRecuperado">45,000</span></span>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }                                    
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tab-pane fade" id="navs-top-profile">
+                            @await Html.PartialAsync("../Preview/IndicadoresPorPromotor", Model)
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </div>
+
 
 @section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
@@ -27,7 +109,7 @@
         let data = @Html.Raw(Json.Serialize(Model.Select(x => x.ClientesTotales)));
         let dataMora = @Html.Raw(Json.Serialize(Model.Select(x => x.ClientesEnMora)))
 
-        let ctx = document.getElementById('clientesChart').getContext('2d');
+            let ctx = document.getElementById('clientesChart').getContext('2d');
         let ctx2 = document.getElementById('clientesMoraChart').getContext('2d');
         let clientesChart = new Chart(ctx, {
             type: 'pie',
@@ -42,7 +124,12 @@
                         'rgba(255, 206, 86, 1)',
                         'rgba(75, 192, 192, 1)',
                         'rgba(153, 102, 255, 1)',
-                        'rgba(255, 159, 64, 1)'
+                        'rgba(255, 159, 64, 1)',
+                        'rgba(201, 203, 207, 1)',
+                        'rgba(255, 140, 0, 1)',
+                        'rgba(0, 128, 128, 1)',
+                        'rgba(128, 0, 128, 1)',
+                        'rgba(255, 223, 186, 1)'
                     ],
                     borderWidth: 1
                 }]
@@ -69,7 +156,12 @@
                         'rgba(255, 206, 86, 1)',
                         'rgba(75, 192, 192, 1)',
                         'rgba(153, 102, 255, 1)',
-                        'rgba(255, 159, 64, 1)'
+                        'rgba(255, 159, 64, 1)',
+                        'rgba(201, 203, 207, 1)',
+                        'rgba(255, 140, 0, 1)',
+                        'rgba(0, 128, 128, 1)',
+                        'rgba(128, 0, 128, 1)',
+                        'rgba(255, 223, 186, 1)'
                     ],
                     borderWidth: 1
                 }]
