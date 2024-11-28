@@ -8,46 +8,80 @@
                         <div class="btn-group">
                             <button type="button" class="btn btn btn-success dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Acciones</button>
                             <div class="dropdown-menu" style="">
-                                <a class="dropdown-item btn-confirmar text-info"   href="javascript:void(0)">Iniciar Caja</a>
-                                <a class="dropdown-item btn-eliminar text-danger"  href="javascript:void(0)">Cerrar Caja</a>
+                                <a class="dropdown-item btn-confirmar text-info" href="javascript:void(0)">Iniciar Caja</a>
+                                <a class="dropdown-item btn-eliminar text-success" href="~/Credit/Cobranza/Cartera">Abonar</a>
+                                <a class="dropdown-item btn-eliminar text-danger" href="javascript:void(0)">Cerrar Caja</a>
                             </div>
                         </div>
                         <div class="col-auto">
-                            <a href="@Url.Action("HistorialCaja", new { id = 1 })" class="btn btn-primary text-white" href="#">Historial</a>
+                            <a href="@Url.Action("HistorialCaja", new { id = 1 })" class="btn btn-primary text-white" href="#">Historial Caja</a>
                         </div>
                     </div>
                 </div>
                 <div class="row">
                     <div class="col-xl-3 col-md-6">
                         <div class="card bg-primary text-white mb-4">
-                            <div class="card-body">Monto Inicial</div>
+                            <div class="card-body d-flex align-items-center justify-content-between">
+                                <p>Monto Inicial</p>
+                                <div class=" text-white">
+                                    <p class="fs-1">50,000</p>
+                                </div>
+                            </div>
                             <div class="card-footer d-flex align-items-center justify-content-between">
-                                <a class="small text-white stretched-link" href="#">Monto Inicial</a>
+                                <a class="small text-white stretched-link" href="#">View Details</a>
                                 <div class="small text-white"><i class="fas fa-angle-right"></i></div>
                             </div>
+
                         </div>
                     </div>
                     <div class="col-xl-3 col-md-6">
                         <div class="card bg-danger text-white mb-4">
-                            <div class="card-body">Total Egresos</div>
+                            <div class="card-body d-flex align-items-center justify-content-between">
+                                <p>Monto Total Egresos</p>
+                                <div class="text-white">
+                                    <p class="fs-1">20,000</p>
+                                </div>
+                            </div>
                             <div class="card-footer d-flex align-items-center justify-content-between">
-                                <a class="small text-white stretched-link" href="#">View Details</a>
+                                <a href="javascript:void(0)"
+                                   class="small text-white stretched-link"
+                                   data-toggle="modal"
+                                   data-target="#exampleModal"
+                                   data-type="egresos"
+                                   data-id="1">Registro de Egresos</a>
                                 <div class="small text-white"><i class="fas fa-angle-right"></i></div>
                             </div>
                         </div>
                     </div>
+
                     <div class="col-xl-3 col-md-6">
                         <div class="card bg-success text-white mb-4">
-                            <div class="card-body">Total Ingresos</div>
+                            <div class="card-body d-flex align-items-center justify-content-between">
+                                <p>Monto Total Ingresos</p>
+                                <div class="text-white">
+                                    <p class="fs-1">10,000</p>
+                                </div>
+                            </div>
                             <div class="card-footer d-flex align-items-center justify-content-between">
-                                <a class="small text-white stretched-link" href="#">View Details</a>
+                                <a href="javascript:void(0)"
+                                   class="small text-white stretched-link"
+                                   data-toggle="modal"
+                                   data-target="#exampleModal"
+                                   data-type="ingresos"
+                                   data-id="2">Registro de Ingresos</a>
                                 <div class="small text-white"><i class="fas fa-angle-right"></i></div>
                             </div>
                         </div>
                     </div>
+
                     <div class="col-xl-3 col-md-6">
                         <div class="card bg-primary text-white mb-4">
-                            <div class="card-body">Total Actual de Caja</div>
+                            <div class="card-body d-flex align-items-center justify-content-between">
+                                <p>Balance de Caja</p>
+                                <div class=" text-white">
+                                    <p class="fs-1">40,000</p>
+                                </div>
+                            </div>
                             <div class="card-footer d-flex align-items-center justify-content-between">
                                 <a class="small text-white stretched-link" href="#">View Details</a>
                                 <div class="small text-white"><i class="fas fa-angle-right"></i></div>
@@ -130,6 +164,36 @@
 </div>
 </div>
 
+<div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">Título del Modal</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>Monto</th>
+                            <th>Fecha</th>
+                            <th>Descripción</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modalContent">
+                    </tbody>
+                </table>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
 @section Styles {
     <link href="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/style.min.css" rel="stylesheet" />
 }
@@ -137,11 +201,49 @@
     <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
 
     <script>
+                const datosPrueba = {
+            ingresos: [
+                { monto: "5000", fecha: "2024-11-20", descripcion: "Pago de cliente A" },
+                { monto: "10000", fecha: "2024-11-21", descripcion: "Depósito bancario" }
+            ],
+            egresos: [
+                { monto: "3000", fecha: "2024-11-19", descripcion: "Compra de insumos" },
+                { monto: "2000", fecha: "2024-11-20", descripcion: "Pago a proveedor" }
+            ]
+        };
         $(document).ready(function () {
             const datatablesSimple = $('#datatablesSimple');
             if (datatablesSimple.length) {
                 new simpleDatatables.DataTable(datatablesSimple[0]);
             }
+        });
+        $(document).on('click', '[data-toggle="modal"]', function () {
+            var type = $(this).data('type'); 
+            var id = $(this).data('id'); 
+
+            var title = type === "ingresos" ? "Registro de Ingresos" : "Registro de Egresos";
+            $('#modalTitle').text(title);
+
+            $('#modalContent').html('<tr><td colspan="3">Cargando datos...</td></tr>');
+
+            setTimeout(function () {
+                const datos = datosPrueba[type] || [];
+                if (datos.length > 0) {
+                    var rows = '';
+                    datos.forEach(function (item) {
+                        rows += `
+                            <tr>
+                                <td>${item.monto}</td>
+                                <td>${item.fecha}</td>
+                                <td>${item.descripcion}</td>
+                            </tr>
+                        `;
+                    });
+                    $('#modalContent').html(rows);
+                } else {
+                    $('#modalContent').html('<tr><td colspan="3">No hay datos disponibles.</td></tr>');
+                }
+            }, 500); 
         });
     </script>
 }
