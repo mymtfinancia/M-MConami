@@ -18,6 +18,8 @@ namespace taurus_data.Models.Database
         [Column(name: "SALDO_CARTERA")]
         public decimal SaldoCartera { get; set; }
         [Column(name: "MORA_TOTAL")]
+        public decimal MontoRecuperadoMes { get; set; }
+        [Column(name: "MONTO_RECUPERADO_MES")]
         public decimal MoraTotal { get; set; }
         [Column(name: "CLIENTES_EN_MORA")]
         public decimal ClientesEnMora { get; set; }
