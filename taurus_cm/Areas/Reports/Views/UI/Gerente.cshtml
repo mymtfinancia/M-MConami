@@ -5,17 +5,23 @@
 <div class="container-fluid flex-grow-1 container-p-y">
     <div class="form-section-container">
         <div class="card mb-2">
-            <div class="card-header d-flex justify-content-between">
-                <h4 class="text-info mt-3">Indicadores de Mora</h4>
-                <div class="">
-                    <a class="btn btn-primary my-2" href='@Url.Action("CreditoIndicadoresPorPromotor", "Excel")'>
-                        <i class="far fa-file-excel text-big mr-1"></i>
-                        Indicadores por oficial de crédito
-                    </a>
-                    <a class="btn btn-info my-2" href="@Url.Action("CreditoReporteMora", "Excel")">
-                        <i class="far fa-file-excel text-big mr-1"></i>
-                        Indicadores de mora
-                    </a>
+            <div class="card-header">
+                <div class="row">
+                    <div class="col-md-3">
+                        <h4 class="text-info mt-3">Reporte de Indicadores</h4>
+                    </div>
+                    <div class="col-md-3">
+                        <a class="btn btn-success my-2 pull-right" href='@Url.Action("CreditoIndicadoresPorPromotor", "Excel")'>
+                            <i class="far fa-file-excel text-big mr-1"></i>
+                            Indicadores por analista
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a class="btn btn-warning my-2 pull-right" href="@Url.Action("CreditoReporteMora", "Excel")">
+                            <i class="far fa-file-excel text-big mr-1"></i>
+                            Indicadores de mora
+                        </a>
+                    </div>
                 </div>
             </div>
             <div class="card-body" style="padding:6px;">
@@ -32,13 +38,15 @@
                         <div class="tab-pane fade show active" id="navs-top-home">
                             <div class="card-body">
                                 <div class="row">
-                                    @foreach (var item in Model.OrderBy(a => a.Analista))
+                                    @foreach (var item in Model)
                                     {
                                         <div class="col-md-4">
                                             <div class="card shadow-sm border-0 mb-4" style="border-radius: 12px; overflow: hidden;">
-                                                <div class="card-header bg-dark text-white d-flex justify-content-between p-3">
-                                                    <i class="fas fa-user-circle fa-lg me-2 fs-4"></i>
-                                                    <h5 class="card-title mb-0 fw-bold">@item.Analista</h5>
+                                                <div class="card-header bg-secondary text-white">
+                                                    <h5 class="card-title mb-0 fw-bold">@(item.Analista)</h5>
+                                                    <div>
+                                                        <span>@item.Sucursal</span>
+                                                    </div>
                                                 </div>
                                                 <div class="card-body p-0">
                                                     <ul class="list-group list-group-flush">
@@ -104,56 +112,56 @@
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
     <script src="~/assets/vendor/libs/chartjs/chartjs.js"></script>
     <script>
-        let labels = @Html.Raw(Json.Serialize(Model.Select(x => x.Analista)));
-        let data = @Html.Raw(Json.Serialize(Model.Select(x => x.ClientesTotales)));
-        let dataMora = @Html.Raw(Json.Serialize(Model.Select(x => x.ClientesEnMora)))
+        // let labels = @Html.Raw(Json.Serialize(Model.Select(x => x.Analista)));
+        // let data = @Html.Raw(Json.Serialize(Model.Select(x => x.ClientesTotales)));
+        // let dataMora = @Html.Raw(Json.Serialize(Model.Select(x => x.ClientesEnMora)))
 
-        let ctx = document.getElementById('clientesChart').getContext('2d');
-        let ctx2 = document.getElementById('clientesMoraChart').getContext('2d');
+        // let ctx = document.getElementById('clientesChart').getContext('2d');
+        // let ctx2 = document.getElementById('clientesMoraChart').getContext('2d');
 
-        let colors = generateColors(data.length);
-        let colorsMora = generateColors(dataMora.length);
+        // let colors = generateColors(data.length);
+        // let colorsMora = generateColors(dataMora.length);
 
-        let clientesChart = new Chart(ctx, {
-            type: 'pie',
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: 'Clientes Totales por Analista',
-                    data: data,
-                    backgroundColor: colors,
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: {
-                        position: 'top',
-                    },
-                }
-            }
-        });
-        let clientesMoraChart = new Chart(ctx2, {
-            type: 'doughnut',
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: 'Clientes en mora por Analista',
-                    data: dataMora,
-                    backgroundColor: colorsMora,
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                responsive: true,
-                plugins: {
-                    legend: {
-                        position: 'top',
-                    },
-                }
-            }
-        });
+        // let clientesChart = new Chart(ctx, {
+        //     type: 'pie',
+        //     data: {
+        //         labels: labels,
+        //         datasets: [{
+        //             label: 'Clientes Totales por Analista',
+        //             data: data,
+        //             backgroundColor: colors,
+        //             borderWidth: 1
+        //         }]
+        //     },
+        //     options: {
+        //         responsive: true,
+        //         plugins: {
+        //             legend: {
+        //                 position: 'top',
+        //             },
+        //         }
+        //     }
+        // });
+        // let clientesMoraChart = new Chart(ctx2, {
+        //     type: 'doughnut',
+        //     data: {
+        //         labels: labels,
+        //         datasets: [{
+        //             label: 'Clientes en mora por Analista',
+        //             data: dataMora,
+        //             backgroundColor: colorsMora,
+        //             borderWidth: 1
+        //         }]
+        //     },
+        //     options: {
+        //         responsive: true,
+        //         plugins: {
+        //             legend: {
+        //                 position: 'top',
+        //             },
+        //         }
+        //     }
+        // });
         function generateColors(count) {
             const colors = [];
             for (let i = 0; i < count; i++) {
