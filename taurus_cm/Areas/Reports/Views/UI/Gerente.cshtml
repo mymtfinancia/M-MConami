@@ -18,23 +18,22 @@
                     </a>
                 </div>
             </div>
-            <div class="card-body">
+            <div class="card-body" style="padding:6px;">
                 <div class="nav-tabs-top mb-4">
                     <ul class="nav nav-tabs">
                         <li class="nav-item">
-                            <a class="nav-link active" data-toggle="tab" href="#navs-top-home">Resumen estadístico  </a>
+                            <a class="nav-link active" data-toggle="tab" href="#navs-top-home">Resumen</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" data-toggle="tab" href="#navs-top-profile">Estadísticas por promotor</a>
+                            <a class="nav-link" data-toggle="tab" href="#navs-top-profile">Estadísticas</a>
                         </li>
                     </ul>
                     <div class="tab-content">
                         <div class="tab-pane fade show active" id="navs-top-home">
                             <div class="card-body">
                                 <div class="row">
-                                    @foreach (var item in Model)
+                                    @foreach (var item in Model.OrderBy(a => a.Analista))
                                     {
-
                                         <div class="col-md-4">
                                             <div class="card shadow-sm border-0 mb-4" style="border-radius: 12px; overflow: hidden;">
                                                 <div class="card-header bg-dark text-white d-flex justify-content-between p-3">
@@ -46,14 +45,14 @@
                                                         <li class="list-group-item d-flex justify-content-between align-items-center">
                                                             <span>
                                                                 <i class="fas fa-wallet text-success me-2"></i>
-                                                                <strong class="text-dark">Cartera Activa:</strong>
+                                                                <strong class="text-dark">Saldo de cartera:</strong>
                                                             </span>
                                                             <span class="">C$<span id="saldoCartera">@item.SaldoCartera.ToString("N")</span></span>
                                                         </li>
                                                         <li class="list-group-item d-flex justify-content-between align-items-center">
                                                             <span>
                                                                 <i class="fas fa-clipboard-list text-primary me-2"></i>
-                                                                <strong class="text-dark">Créditos:</strong>
+                                                                <strong class="text-dark">Préstamos Totales:</strong>
                                                             </span>
                                                             <span class=""><span id="numCreditosTotales">@item.PrestamosTotales</span></span>
                                                         </li>
@@ -74,7 +73,7 @@
                                                         <li class="list-group-item d-flex justify-content-between align-items-center">
                                                             <span>
                                                                 <i class="fas fa-coins text-warning me-2"></i>
-                                                                <strong class="text-dark">Monto Recup. Mes:</strong>
+                                                                <strong class="text-dark">Recuperac. del Mes:</strong>
                                                             </span>
                                                             <span class="">C$<span id="montoRecuperado">@item.MontoRecuperadoMes.ToString("N")</span></span>
                                                         </li>
@@ -109,7 +108,7 @@
         let data = @Html.Raw(Json.Serialize(Model.Select(x => x.ClientesTotales)));
         let dataMora = @Html.Raw(Json.Serialize(Model.Select(x => x.ClientesEnMora)))
 
-            let ctx = document.getElementById('clientesChart').getContext('2d');
+        let ctx = document.getElementById('clientesChart').getContext('2d');
         let ctx2 = document.getElementById('clientesMoraChart').getContext('2d');
 
         let colors = generateColors(data.length);

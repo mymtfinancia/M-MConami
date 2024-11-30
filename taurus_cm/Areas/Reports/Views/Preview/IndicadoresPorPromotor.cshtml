@@ -14,8 +14,6 @@
     </div>
 </div>
 
-
-
 <div class="card-datatable pt-3 pb-0" style="overflow-x:scroll">
 
     <table class="table display text-nowrap" style="width:90%">
@@ -26,6 +24,7 @@
                 <th>Clientes Totales</th>
                 <th>Préstamos Totales</th>
                 <th>Saldo Cartera</th>
+                <th>Recup. del Mes</th>
 
                 <th>Préstamos En Mora</th>
                 <th>Mora Total</th>
@@ -46,7 +45,7 @@
             </tr>
         </thead>
         <tbody>
-            @foreach (var item in Model)
+            @foreach (var item in Model.OrderBy(a => a.Analista))
             {
                 <tr>
                     <td>@item.Analista</td>
@@ -54,6 +53,7 @@
                     <td>@item.ClientesTotales</td>
                     <td>@item.PrestamosTotales</td>
                     <td>@item.SaldoCartera.ToString("N")</td>
+                    <td>@item.MontoRecuperadoMes.ToString("N")</td>
 
                     <td>@item.ClientesEnMora</td>
                     <td>@item.MoraTotal.ToString("N")</td>
@@ -84,6 +84,7 @@
                         <td><b>@Model.Sum(a => a.ClientesTotales)</b></td>
                         <td><b>@Model.Sum(a => a.PrestamosTotales)</b></td>
                         <td><b>@Model.Sum(a => a.SaldoCartera).ToString("N")</b></td>
+                        <td><b>@Model.Sum(a => a.MontoRecuperadoMes).ToString("N")</b></td>
 
                         <td><b>@Model.Sum(a => a.ClientesEnMora)</b></td>
                         <td><b>@Model.Sum(a => a.MoraTotal).ToString("N")</b></td>

@@ -59,8 +59,8 @@ namespace taurus_cm.Areas.Reports.Controllers
             var table = sheet.Tables.FirstOrDefault();
 
             //Columnas.
-            int[] integerColumns = new[] { 3, 4, 7, 11, 14, 15, 16 };
-            int[] numberColumns = new[] { 5, 6, 9, 12 };
+            int[] integerColumns = new[] { 3, 4, 7, 10, 13, 16, 17 };
+            int[] numberColumns = new[] { 5, 6, 8, 11, 14 };
 
             //Formato de columnas de tabla.
             if (table is not null)
@@ -266,8 +266,8 @@ namespace taurus_cm.Areas.Reports.Controllers
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Creditos_Por_Vencer {DateTime.Now}.xlsx");
 
         }
-       
-        public async Task<IActionResult> RepHistPagos(DateTime fecInicio, DateTime fecFinal,int sucursal)
+
+        public async Task<IActionResult> RepHistPagos(DateTime fecInicio, DateTime fecFinal, int sucursal)
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
