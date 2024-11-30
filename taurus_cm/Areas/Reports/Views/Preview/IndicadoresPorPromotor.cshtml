@@ -1,7 +1,7 @@
 ﻿@model List<IndicadoresPromotorResult>
 
 
-<div class="cont-graficos">
+@* <div class="cont-graficos">
     <div class="row">
         <div class="col-md-6 my-3">
             <h6 class="text-center">Préstamos totales por Analista</h6>
@@ -12,21 +12,10 @@
             <canvas id="clientesMoraChart" class="small-chart"></canvas>
         </div>
     </div>
-</div>
+</div> *@
 
-
-<div class="my-4 text-right">
-    <a class="btn btn-primary my-2" href='@Url.Action("CreditoIndicadoresPorPromotor", "Excel")'>
-        <i class="far fa-file-excel text-big mr-1"></i>
-            Indicadores por oficial de crédito
-    </a>
-    <a class="btn btn-info my-2" href="@Url.Action("CreditoReporteMora", "Excel")">
-        <i class="far fa-file-excel text-big mr-1"></i>
-        Indicadores de mora
-    </a>
-</div>
 <div class="card-datatable pt-3 pb-0" style="overflow-x:scroll">
-    
+
     <table class="table display text-nowrap" style="width:90%">
         <thead>
             <tr>
@@ -35,6 +24,7 @@
                 <th>Clientes Totales</th>
                 <th>Préstamos Totales</th>
                 <th>Saldo Cartera</th>
+                <th>Recup. del Mes</th>
 
                 <th>Préstamos En Mora</th>
                 <th>Mora Total</th>
@@ -55,7 +45,7 @@
             </tr>
         </thead>
         <tbody>
-            @foreach (var item in Model)
+            @foreach (var item in Model.OrderBy(a => a.Analista))
             {
                 <tr>
                     <td>@item.Analista</td>
@@ -63,6 +53,7 @@
                     <td>@item.ClientesTotales</td>
                     <td>@item.PrestamosTotales</td>
                     <td>@item.SaldoCartera.ToString("N")</td>
+                    <td>@item.MontoRecuperadoMes.ToString("N")</td>
 
                     <td>@item.ClientesEnMora</td>
                     <td>@item.MoraTotal.ToString("N")</td>
@@ -93,6 +84,7 @@
                         <td><b>@Model.Sum(a => a.ClientesTotales)</b></td>
                         <td><b>@Model.Sum(a => a.PrestamosTotales)</b></td>
                         <td><b>@Model.Sum(a => a.SaldoCartera).ToString("N")</b></td>
+                        <td><b>@Model.Sum(a => a.MontoRecuperadoMes).ToString("N")</b></td>
 
                         <td><b>@Model.Sum(a => a.ClientesEnMora)</b></td>
                         <td><b>@Model.Sum(a => a.MoraTotal).ToString("N")</b></td>
@@ -113,6 +105,7 @@
                     </tr>
                 </tfoot>
             }
-        }        
+        }
     </table>
 </div>
+
