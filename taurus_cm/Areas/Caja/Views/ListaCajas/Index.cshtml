@@ -1,55 +1,146 @@
-﻿@{
+﻿@model List<ListaCajas>
+@{
     ViewData["Title"] = "Cajas";
+    List<Sucursal> sucu = ViewBag.Sucursal;
+    List<DatosGeneralesColaborador> datosColaboradores = ViewBag.DatosGeneralesColaborador;
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
 }
 
 <!-- Usar una Card para contener la tabla -->
 <div class="container mt-5" style="max-width: 100%; ">
     <div class="row justify-content-center">
-        <!-- Modificado para usar el 90% del ancho -->
         <div class="col-12 col-lg-10" style="max-width: 100%; ">
+            <div class="mb-3 " style="text-align: end" ;>
+                <a href="javascript:void(0)"
+                   class="btn btn-success"
+                   data-toggle="modal"
+                   data-target="#exampleModal">
+                    Crear Caja
+                </a>
+            </div>
             <div class="card shadow-sm">
                 <div class="card-header bg-primary text-white">
                     <h3 class="mb-0">Cajas</h3>
                 </div>
                 <div class="card-body " style="overflow-x:auto;">
-                    <table id="cajaTable" class="display table table-striped table-hover table-bordered">
-                        <thead >
-                            <tr>
-                                <th>ID</th>
-                                <th>CÓDIGO DE CAJA</th>
-                                <th>CAJERO</th>
-                                <th>SUCURSAL</th>
-                                <th>BALANCE</th>
-                                <th>ESTADO</th>
-                                <th>Acciones</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>1</td>
-                                <td>A001</td>
-                                <td>Juan Pérez</td>
-                                <td>Sucursal 1</td>
-                                <td>$1000</td>
-                                <td><span class="badge text-dark" style="background-color: #A8E6CF;">Activo</span></td>
-                                <td>
-                                    <a href="@Url.Action("Caja", new { id = 1 })" class="btn btn-primary btn-sm">Ir a Caja</a>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>2</td>
-                                <td>A002</td>
-                                <td>María López</td>
-                                <td>Sucursal 2</td>
-                                <td>$1500</td>
-                                <td><span class="badge text-dark" style="background-color: #f9635c;">Inactivo</span></td>
-                                <td>
-                                    <a href="@Url.Action("Caja", new { id = 2 })" class="btn btn-primary btn-sm">Ir a Caja</a>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
+                   <div style="width:1200px;">
+                        <table id="cajaTable" class="display table table-striped table-hover table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Fecha Inicio</th>
+                                    <th>Cajero</th>
+                                    <th>Sucursal</th>
+                                    <th>Monto Inicial</th>
+                                    <th>Monto Dolares</th>
+                                    <th>Balance</th>
+                                    <th>Estado Actual</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model.Count == 0)
+                                {
+                                    <tr>
+                                        <td colspan="7" class="text-center">No hay registros disponibles.</td>
+                                    </tr>
+                                }
+                                else
+                                {
+                                    @foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td><a href="@Url.Action("Caja", new { id = item.Id })" class="btn  text-primary">@item.Id</a></td>
+                                            <td>@item.FechaCreacion.ToString("dd/MM/yyyy")</td>
+                                            <td>@($"{item.NombreCajero} {item.ApellidoCajero}".Trim())</td>
+                                            <td>@item.NombreSucursal</td>
+                                            <td>C$ @item.MontoInicial.ToString("N")</td>
+                                            <td>$ @item.MontoTotalDolares.ToString("N")</td>
+                                            <td>@(item.Balance.HasValue ? ("C$ " + item.Balance.Value.ToString("N")) : ("C$ 0.00"))</td>
+                                            <td>
+                                                <span class="badge text-dark" style="background-color: @(item.IdEstado == 1 ? "#A8E6CF" : "#FF8A80");">
+                                                    @item.EstadoDescripcion
+                                                </span>
+                                            </td>
+                                            <td>
+                                                <div class="btn-group">
+                                                    <button type="button" class="btn btn btn-success dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Acciones</button>
+                                                    <div class="dropdown-menu" style="">
+                                                        @if (securityModel.PermisoPorRecurso.PuedeEditar)
+                                                        {
+                                                            <a class="dropdown-item btn-movimiento text-success" href="javascript:void(0);" data-id="@item.Id">Crear Movimiento</a>
+                                                            <a class="dropdown-item btn-historial text-success" href="javascript:void(0);" data-id="@item.Id">Historial</a>
+                                                            <a class="dropdown-item btn-descargarInforme text-success" href="javascript:void(0);" data-id="@item.Id">Descarga de informe</a>
+                                                            <a class="dropdown-item btn-inactivar text-danger" href="javascript:void(0);" data-id="@item.Id">Inactivar Caja</a>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                            </tbody>
+                        </table>
+                   </div>
                 </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">Crear Caja</h5> <!-- Título dinámico -->
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="formCrearCaja">
+                    <input type="hidden" id="CajaId" name="CajaId" />
+
+                    <div class="form-group">
+                        <label for="IdSucursal">Sucursal</label>
+                        <select id="IdSucursal" name="IdSucursal" class="form-control form-control-lg">
+                            <option value="0">Seleccionar Sucursal</option>
+                            @foreach (var item in sucu)
+                            {
+                                <option value="@item.Id">@item.Nombre</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="IdCajero">Cajero</label>
+                        <select id="IdCajero" name="IdCajero" class="form-control form-control-lg">
+                            <option value="0">Seleccionar Cajero</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="fechaInicio">Fecha de Inicio de Caja</label>
+                        <input type="date" id="fechaInicio" name="fechaInicio" class="form-control form-control-lg"
+                               value="@DateTime.Now.ToString("yyyy-MM-dd")" readonly />
+                    </div>
+                    <div class="form-group">
+                        <label for="MontoInicial">Monto Inicial</label>
+                        <input type="number" id="MontoInicial" name="MontoInicial" class="form-control form-control-lg" value="0" readonly />
+                    </div>
+                    <div class="form-group">
+                        <label for="MontoDolares">Monto Dolares</label>
+                        <input type="number" id="MontoDolares" name="MontoDolares" class="form-control form-control-lg" value="0" readonly/>
+                    </div>
+                    <div class="form-group text-end">
+                        <!-- Botones separados para Crear y Actualizar -->
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <button type="button" id="submitCrearCaja" class="btn btn-primary btn-lg" style="display: inline-block;">Crear Caja</button>
+                            <button type="button" class="btn btn-secondary btn-lg" data-dismiss="modal" aria-label="Close" style="display: inline-block;">
+                                <span aria-hidden="true">Cerrar</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
@@ -58,14 +149,126 @@
 @section Scripts {
     <script>
         $(document).ready(function () {
-            $('#cajaTable').DataTable({
-                "paging": true,
-                "searching": true,
-                "ordering": true,
-                "info": true,
-                "lengthChange": true,
-                "pageLength": 5 // Cambia el número de filas por página según tus necesidades
+            function resetModal() {
+                // Restablecer el formulario
+                $('#CajaId').val('');
+                $('#IdSucursal').val('0').prop('disabled', false);
+                $('#fechaInicio').val('@DateTime.Now.ToString("yyyy-MM-dd")');
+                $('#IdCajero').val('0');
+
+                // Restablecer los botones
+                $('#modalTitle').text('Crear Caja');
+                $('#submitCrearCaja').show(); 
+                $('#submitActualizarCaja').hide(); 
+            }
+
+            $('#submitCrearCaja').click(function () {
+                var sucursal = $('#IdSucursal').val();
+                var cajero = $('#IdCajero').val();
+
+                // Validar que los campos
+                var error = validarCampos(sucursal, cajero);
+                if (error) {
+                    toastr.warning(error);
+                    return;
+                }
+                // Realizar la petición Ajax
+                $.ajax({
+                    url: '@Url.Action("RegistrarCaja", "ListaCajas")',
+                    type: 'POST',
+                    data: {
+                        IdSucursal: sucursal,
+                        IdCajero: cajero,
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            $('#exampleModal').modal('hide');
+                            toastr.success(response.message);
+                            setTimeout(function () {
+                                location.reload();
+                            }, 1200);
+                        } else {
+                            toastr.error(response.message);
+                        }
+                    },
+                    error: function () {
+                        alert("Error en la petición. Intenta nuevamente.");
+                    }
+                });
             });
+
+            $(".btn-inactivar").click(function () {
+            
+                const IdCaja = $(this).data('id')
+
+                Swal.fire({
+                    title: "Estas seguro?",
+                    text: "quieres Inactivar esta Caja!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#3085d6",
+                    cancelButtonColor: "#d33",
+                    confirmButtonText: "Sí, quiero hacerlo!"
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: '@Url.Action("InactivarCaja")',
+                            type:'POST',
+                            data:{
+                                IdCaja : IdCaja
+                            },
+                            success: function (response) {
+                                if (response.success) {
+                                    $('#exampleModal').modal('hide');
+                                    toastr.success(response.message);
+                                    setTimeout(function () {
+                                        location.reload();
+                                    }, 1200);
+                                } else {
+                                    toastr.error(response.message);
+                                }
+                            }
+                        })
+                    }
+                })
+                
+            })
+
+            $('#IdSucursal').change(function () {
+                var idSucursal = $(this).val();
+                var cajeroSelect = $('#IdCajero');
+
+                cajeroSelect.html('<option value="0">Seleccionar Cajero</option>');
+
+                if (idSucursal && idSucursal !== "0") {
+                    $.ajax({
+                        url: '@Url.Action("ObtenerCajerosPorSucursal")',
+                        type: 'GET',
+                        data: { idSucursal: idSucursal },
+                        success: function (data) {
+                            $.each(data, function (index, cajero) {
+                                cajeroSelect.append('<option value="' + cajero.id + '">' + cajero.nombres + ' ' + cajero.apellidos + '</option>');
+                            });
+                        },
+                        error: function (xhr, status, error) {
+                            console.error('Error al obtener los cajeros:', error);
+                        }
+                    });
+                }
+            });
+
+            //funcion para validar
+            function validarCampos(sucursal, cajero) {
+                if (!sucursal || sucursal == "0") return "Seleccione una sucursal válida.";
+                if (!cajero || cajero == "0") return "Seleccione un cajero válido.";
+                return null; // Todo está bien.
+            }
+
+            $('#exampleModal').on('hidden.bs.modal', function () {
+                resetModal();
+            });
+
+            resetModal();
         });
     </script>
 }
