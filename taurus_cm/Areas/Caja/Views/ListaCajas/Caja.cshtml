@@ -1,9 +1,11 @@
-﻿<div class="sb-nav-fixed">
+﻿@model ListaCajas
+
+<div class="sb-nav-fixed">
     <div id="layoutSidenav_content">
         <main>
             <div class="container-fluid px-4">
                 <div class="row justify-content-between align-items-center pt-3">
-                    <h1 class="">Caja</h1>
+                    <h1 class="">Caja - Bienvenido @Model.NombreCajero</h1>
                     <div class="row g-2 mb-3 mb-sm-0" style="margin:0">
                         <div class="btn-group">
                             <button type="button" class="btn btn btn-success dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Acciones</button>
@@ -24,7 +26,7 @@
                             <div class="card-body d-flex align-items-center justify-content-between">
                                 <p>Monto Inicial</p>
                                 <div class=" text-white">
-                                    <p class="fs-1">50,000</p>
+                                    <p class="fs-1">C$ @Model.MontoInicial.ToString("N")</p>
                                 </div>
                             </div>
                             <div class="card-footer d-flex align-items-center justify-content-between">
