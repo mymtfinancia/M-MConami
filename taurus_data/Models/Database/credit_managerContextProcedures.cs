@@ -42,7 +42,6 @@ namespace taurus_data.Models.Database
             modelBuilder.Entity<Hoja1Result>().HasNoKey().ToView(null);
             modelBuilder.Entity<Hoja2Result>().HasNoKey().ToView(null);
             modelBuilder.Entity<IndicadoresPromotorResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<IndicadoresPromotor_SumResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<InformeDelMesResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<ObtenerDatosParaAbonoPagoResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<ObtenerEstadisticasResult>().HasNoKey().ToView(null);
@@ -179,6 +178,46 @@ namespace taurus_data.Models.Database
                 parameterreturnValue,
             };
             var _ = await _context.SqlQueryAsync<CambiarPromotorResult>("EXEC @returnValue = [Credito].[CambiarPromotor] @IdCliente = @IdCliente", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
+        public virtual async Task<int> CrearCajaAsync(int? IdSucursal, decimal? MontoInicial, int? IdCajero, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "IdSucursal",
+                    Value = IdSucursal ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "MontoInicial",
+                    Precision = 10,
+                    Scale = 2,
+                    Value = MontoInicial ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Decimal,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "IdCajero",
+                    Value = IdCajero ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Caja].[CrearCaja] @IdSucursal = @IdSucursal, @MontoInicial = @MontoInicial, @IdCajero = @IdCajero", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
@@ -410,26 +449,6 @@ namespace taurus_data.Models.Database
                 parameterreturnValue,
             };
             var _ = await _context.SqlQueryAsync<IndicadoresPromotorResult>("EXEC @returnValue = [Reporte].[IndicadoresPromotor]", sqlParameters, cancellationToken);
-
-            returnValue?.SetValue(parameterreturnValue.Value);
-
-            return _;
-        }
-
-        public virtual async Task<List<IndicadoresPromotor_SumResult>> IndicadoresPromotor_SumAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
-        {
-            var parameterreturnValue = new SqlParameter
-            {
-                ParameterName = "returnValue",
-                Direction = System.Data.ParameterDirection.Output,
-                SqlDbType = System.Data.SqlDbType.Int,
-            };
-
-            var sqlParameters = new []
-            {
-                parameterreturnValue,
-            };
-            var _ = await _context.SqlQueryAsync<IndicadoresPromotor_SumResult>("EXEC @returnValue = [Reporte].[IndicadoresPromotor_Sum]", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 

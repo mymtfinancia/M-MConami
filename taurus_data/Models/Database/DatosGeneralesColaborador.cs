@@ -7,6 +7,11 @@ namespace taurus_data.Models.Database
 {
     public partial class DatosGeneralesColaborador
     {
+        public DatosGeneralesColaborador()
+        {
+            Cajas = new HashSet<Cajas>();
+        }
+
         public int Id { get; set; }
         public string UserId { get; set; }
         public string Nombres { get; set; }
@@ -24,5 +29,6 @@ namespace taurus_data.Models.Database
 
         public virtual Puesto PuestoNavigation { get; set; }
         public virtual Sucursal SucursalNavigation { get; set; }
+        public virtual ICollection<Cajas> Cajas { get; set; }
     }
 }

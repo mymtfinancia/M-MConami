@@ -15,7 +15,15 @@
    "T4TemplatePath": null,
    "Tables": [
       {
+         "Name": "[Caja].[Cajas]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Catalogo].[Departamentos]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Catalogo].[EstadoCaja]",
          "ObjectType": 0
       },
       {
@@ -165,6 +173,10 @@
       {
          "Name": "[Reporte].[HistoricoConsultasCdr]",
          "ObjectType": 0
+      },
+      {
+         "Name": "[Caja].[ListaCajas]",
+         "ObjectType": 3
       },
       {
          "Name": "[Catalogo].[Feriados_v]",
@@ -319,6 +331,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Caja].[CrearCaja]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Cobranza].[SP_InsertarMensajesEnviados]",
          "ObjectType": 1
       },
@@ -380,10 +396,6 @@
       },
       {
          "Name": "[Credito].[SP_CalcularCuota]",
-         "ObjectType": 1
-      },
-      {
-         "Name": "[Reporte].[IndicadoresPromotor_Sum]",
          "ObjectType": 1
       },
       {

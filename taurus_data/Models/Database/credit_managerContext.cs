@@ -22,6 +22,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<Arqueos> Arqueos { get; set; }
         public virtual DbSet<ArqueosV> ArqueosV { get; set; }
         public virtual DbSet<AsignacPermisoUsuarioV> AsignacPermisoUsuarioV { get; set; }
+        public virtual DbSet<Cajas> Cajas { get; set; }
         public virtual DbSet<Cartera> Cartera { get; set; }
         public virtual DbSet<CarteraPromotoresV> CarteraPromotoresV { get; set; }
         public virtual DbSet<CarteraRecuperacionV> CarteraRecuperacionV { get; set; }
@@ -44,6 +45,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<DatosParaCobranza> DatosParaCobranza { get; set; }
         public virtual DbSet<Departamentos> Departamentos { get; set; }
         public virtual DbSet<Desembolsos> Desembolsos { get; set; }
+        public virtual DbSet<EstadoCaja> EstadoCaja { get; set; }
         public virtual DbSet<EstadoCuentaCartera> EstadoCuentaCartera { get; set; }
         public virtual DbSet<Excusas> Excusas { get; set; }
         public virtual DbSet<Feriados> Feriados { get; set; }
@@ -64,6 +66,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<HistoricoConsultasCdr> HistoricoConsultasCdr { get; set; }
         public virtual DbSet<InfoArqueosPromotorV> InfoArqueosPromotorV { get; set; }
         public virtual DbSet<InformacionClienteV> InformacionClienteV { get; set; }
+        public virtual DbSet<ListaCajas> ListaCajas { get; set; }
         public virtual DbSet<ListadoRutaDeTrabajoV> ListadoRutaDeTrabajoV { get; set; }
         public virtual DbSet<Logs> Logs { get; set; }
         public virtual DbSet<MarcaGarantia> MarcaGarantia { get; set; }
@@ -331,6 +334,47 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.Nombres)
                     .HasMaxLength(255)
                     .IsUnicode(false);
+            });
+
+            modelBuilder.Entity<Cajas>(entity =>
+            {
+                entity.ToTable("Cajas", "Caja");
+
+                entity.Property(e => e.Balance)
+                    .HasColumnType("decimal(10, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.FechaCreacion).HasColumnType("datetime");
+
+                entity.Property(e => e.MontoInicial).HasColumnType("decimal(10, 2)");
+
+                entity.Property(e => e.MontoTotalDolares).HasColumnType("decimal(10, 2)");
+
+                entity.Property(e => e.TotalEgresos)
+                    .HasColumnType("decimal(10, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.TotalIngresos)
+                    .HasColumnType("decimal(10, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.HasOne(d => d.IdCajeroNavigation)
+                    .WithMany(p => p.Cajas)
+                    .HasForeignKey(d => d.IdCajero)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("FK_Cajas_Colaborador");
+
+                entity.HasOne(d => d.IdEstadoNavigation)
+                    .WithMany(p => p.Cajas)
+                    .HasForeignKey(d => d.IdEstado)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("FK_Cajas_EstadoCaja");
+
+                entity.HasOne(d => d.IdSucursalNavigation)
+                    .WithMany(p => p.Cajas)
+                    .HasForeignKey(d => d.IdSucursal)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("FK_Cajas_Sucursal");
             });
 
             modelBuilder.Entity<Cartera>(entity =>
@@ -1650,6 +1694,25 @@ namespace taurus_data.Models.Database
                     .IsUnicode(false);
             });
 
+            modelBuilder.Entity<EstadoCaja>(entity =>
+            {
+                entity.ToTable("EstadoCaja", "Catalogo");
+
+                entity.HasIndex(e => e.Nombre, "UQ__EstadoCa__75E3EFCF47AF870E")
+                    .IsUnique();
+
+                entity.Property(e => e.Id).ValueGeneratedNever();
+
+                entity.Property(e => e.Descripcion)
+                    .HasMaxLength(255)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Nombre)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+            });
+
             modelBuilder.Entity<EstadoCuentaCartera>(entity =>
             {
                 entity.HasNoKey();
@@ -2502,6 +2565,42 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.TipoNegocio)
                     .HasMaxLength(300)
                     .IsUnicode(false);
+            });
+
+            modelBuilder.Entity<ListaCajas>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("ListaCajas", "Caja");
+
+                entity.Property(e => e.ApellidoCajero)
+                    .HasMaxLength(255)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Balance).HasColumnType("decimal(10, 2)");
+
+                entity.Property(e => e.EstadoDescripcion)
+                    .IsRequired()
+                    .HasMaxLength(8)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.FechaCreacion).HasColumnType("datetime");
+
+                entity.Property(e => e.MontoInicial).HasColumnType("decimal(10, 2)");
+
+                entity.Property(e => e.MontoTotalDolares).HasColumnType("decimal(10, 2)");
+
+                entity.Property(e => e.NombreCajero)
+                    .HasMaxLength(255)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.NombreSucursal)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.TotalEgresos).HasColumnType("decimal(10, 2)");
+
+                entity.Property(e => e.TotalIngresos).HasColumnType("decimal(10, 2)");
             });
 
             modelBuilder.Entity<ListadoRutaDeTrabajoV>(entity =>
