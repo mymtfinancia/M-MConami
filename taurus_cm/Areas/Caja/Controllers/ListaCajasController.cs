@@ -1,8 +1,11 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Data.SqlClient;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Utils;
+using taurus_data.Constants;
 using taurus_data.Models.Database;
 
 namespace taurus_cm.Areas.Caja.Controllers
@@ -25,29 +28,197 @@ namespace taurus_cm.Areas.Caja.Controllers
             _userManager = userManager;
         }
         // GET: ListaCajasController
-        public ActionResult Index()
+        public async Task<ActionResult> Index()
         {
-            return View();
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            IQueryable<ListaCajas> model = _context.ListaCajas;
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    //Aplicar restriccion por sucursal.
+                    model = model.Where(a => a.IdSucursal.Equals(usuarioLogeado.Sucursal));
+                }
+            }
+            var data = model.OrderByDescending(a => a.Id).ToList();
+            var sucursales = await _context.Sucursal.ToListAsync();
+            var datosColaboradores = await _context.DatosGeneralesColaborador.ToListAsync();
+
+            ViewBag.DatosGeneralesColaborador = datosColaboradores;
+            ViewBag.Sucursal = sucursales;
+            return View(data);
+        }
+        [HttpPost]
+        public async Task<ActionResult> RegistrarCaja(int IdSucursal, int IdCajero)
+        {
+            try
+            {
+                var CajeroMismaSucursal = _context.DatosGeneralesColaborador
+                   .FirstOrDefault(d => d.Sucursal == IdSucursal && d.Id == IdCajero);
+
+                if (CajeroMismaSucursal == null)
+                {
+                    return Json(new
+                    {
+                        Success = false,
+                        Message = "El cajero no pertenece a esta sucursal. Seleccione un cajero válido."
+                    });
+                }
+
+                var cajaExistente = _context.Cajas
+                    .Where(c => c.IdSucursal == IdSucursal) 
+                    .OrderByDescending(c => c.FechaCreacion) 
+                    .FirstOrDefault(); 
+
+                if (cajaExistente != null && cajaExistente.IdEstado != 2) 
+                {
+                    return Json(new
+                    {
+                        Success = false,
+                        Message = "La sucursal ya tiene una caja activa. La caja anterior debe estar Inactiva para crear una nueva."
+                    });
+                }
+
+                var cajaCajero = _context.Cajas
+                    .Where(c => c.IdCajero == IdCajero && c.IdSucursal == IdSucursal) 
+                    .OrderByDescending(c => c.FechaCreacion) 
+                    .FirstOrDefault(); 
+
+                if (cajaCajero != null && cajaCajero.IdEstado != 2) 
+                {
+                    return Json(new
+                    {
+                        Success = false,
+                        Message = "Este cajero ya tiene una caja activa en esta sucursal. La caja anterior debe estar Inactiva para crear una nueva."
+                    });
+                }
+
+               
+                var nuevaCaja = new Cajas
+                {
+                    FechaCreacion = DateTime.Now,
+                    IdSucursal = IdSucursal,
+                    IdEstado = 1,
+                    IdCajero = IdCajero,
+                    MontoInicial = 0,
+                    MontoTotalDolares=0,
+                    TotalIngresos = 0,
+                    TotalEgresos = 0,
+                    Balance = 0
+                };
+
+                _context.Cajas.Add(nuevaCaja);
+                await _context.SaveChangesAsync();
+                await _context.DisposeAsync();
+
+                // Retornar respuesta en caso de éxito
+                return Json(new
+                {
+                    Success = true,
+                    Message = "Caja creada exitosamente."
+                });
+            }
+            catch (Exception ex)
+            {
+
+                _logger.LogError(ex, "Error al crear la Caja. Excepción: {ExceptionMessage}, StackTrace: {StackTrace}", ex.Message, ex.StackTrace);
+
+
+                return Json(new
+                {
+                    Success = false,
+                    Message = ex.Message,
+                    StackTrace = ex.StackTrace
+                });
+            }
+        }
+        [HttpGet]
+        public JsonResult ObtenerCajerosPorSucursal(int idSucursal)
+        {
+            var cajeros = _context.DatosGeneralesColaborador
+                .Where(c => c.Sucursal == idSucursal)
+                .Select(c => new { c.Id, c.Nombres ,c.Apellidos })
+                .ToList();
+
+            return Json(cajeros);
         }
 
-        // GET: ListaCajasController/Details/5
-        public ActionResult Details(int id)
+       
+        [HttpGet]
+        public async Task<ActionResult> Caja(int id)
         {
-            return View();
+            var caja = await _context.ListaCajas
+                .Where(c => c.Id == id)
+                .FirstOrDefaultAsync();
+
+            if (caja == null)
+            {
+                return Json(new { success = false });
+            }
+
+            return View(caja);
         }
-        public ActionResult Caja(int id)
+        [HttpPost]
+        public async Task<JsonResult> InactivarCaja(int IdCaja)
         {
-            return View();
+            try
+            {
+                // Buscar la caja
+                var caja = await _context.Cajas.FirstOrDefaultAsync(c => c.Id == IdCaja);
+
+                // Validar si la caja existe
+                if (caja == null)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "La caja no existe o ya fue eliminada."
+                    });
+                }
+
+                if (caja.IdEstado == 2)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "No se puede inactivar una caja que esta Inactiva."
+                    });
+                }
+
+                caja.IdEstado = 2;
+
+                await _context.SaveChangesAsync();
+
+                await _context.DisposeAsync();
+
+                return Json(new
+                {
+                    success = true,
+                    message = "Esta caja se ha inactivado correctamente."
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "Ocurrió un error al intentar inactivar la caja. Inténtalo de nuevo.",
+                    error = ex.Message 
+                });
+            }
         }
+
+
+
+
         public ActionResult HistorialCaja(int id)
         {
             return View();
         }
-        // GET: ListaCajasController/Create
-        public ActionResult Create()
-        {
-            return View();
-        }
+      
 
         // POST: ListaCajasController/Create
         [HttpPost]
