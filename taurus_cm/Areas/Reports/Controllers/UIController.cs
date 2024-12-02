@@ -42,7 +42,26 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> GerenteAsync()
         {
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
             var data = await _context.Procedures.IndicadoresPromotorAsync();
+
+            //Aplicar filtro por sucursal
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    //Aplicar restriccion por sucursal.                    
+                    data = data.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
+                }
+                else
+                {
+                    //Solo puede ver su cartera.
+                    data = data.Where(a => a.Analista.Equals(usuarioLogeado.Nombres + " " + usuarioLogeado.Apellidos)).ToList();
+                }
+            }
+
+
             return View(data);
         }
 
