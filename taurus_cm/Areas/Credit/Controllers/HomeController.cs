@@ -226,7 +226,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                 dCredito.IdFormaPago = credito.IdFormaPago;
                 dCredito.ComentarioAprobador = credito.ComentarioAprobador;
                 dCredito.NumeroCuotas = modelCuota.NumeroCuotas;
-                dCredito.CuotaCalculada = modelCuota.Cuota.Value;
+                dCredito.CuotaCalculada = credito.CuotaCalculada;
                 dCredito.FecPrimeraCuotaSolicitada = credito.FecPrimeraCuotaSolicitada;
                 dCredito.FecDesembolsoSolicitada = credito.FecDesembolsoSolicitada;
                 dCredito.DiasCredito = credito.DiasCredito;
