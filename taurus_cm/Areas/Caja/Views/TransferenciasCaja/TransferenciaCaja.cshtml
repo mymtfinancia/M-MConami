@@ -10,6 +10,11 @@
         align-items: center; /* Alinea verticalmente */
         padding: 16px; /* Espaciado interno */
     }
+/* 
+    .datepicker.datepicker-dropdown {
+        z-index: 1600 !important;
+    } */
+    
 </style>
 
 
@@ -84,7 +89,7 @@
 
                             <div class="col-6">
                                 <label class="form-label required-field  text-sm-center">Fecha de Transacción</label>
-                                <input type="text" class="form-control" id="date-transacción" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
+                                <input type="text" class="form-control" id="date-transaccion" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
                             </div>
                                                    
                         </div>
@@ -104,21 +109,17 @@
                             <h3>40,000.</h3>
                             <label class="form-label required-field  text-sm-right">@DateTime.Now.ToString("dd/MM/yyyy")</label>
                         </div>
-                        <br />
 
                         <div class="row justify-content-center mt-4">
                             <div class="col-6">
                                 <center> <a href="javascript:void(0);" class="btn btn-success btn-calcular">Crear Transacción</a></center>                      
                             </div>
 
-                            <div class="col-6">
-                                <center><button type="button" class="btn btn-outline-primary"><i class="fas fa-users"></i> >Ver todas las transacciones</button></center>
-                            </div>
+                          @*   <div class="col-6">
+                                <center><button type="button" class="btn btn-outline-primary" data-toggle="modal" data-target="#modal_VerTransaciones"><i class="fas fa-users"></i>Ver todas las transacciones</button></center>
+                            </div> *@
 
                         </div>
-
-
-
 
                     </div>
 
@@ -131,6 +132,64 @@
     </div>
 </div>
 
+<!-- Modal template -->
+@* <div class="modal fade" id="modal_VerTransaciones">
+    <div class="modal-dialog">
+        <form class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    Transacciones<br />
+                    <small class="text-muted">Lista de Transacciones entre sucursales </small>
+                </h5>              
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="col-md-3">
+                        <label class="form-label">Fecha inicial</label>
+                        <input type="text" class="form-control" id="date-init" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Fecha final</label>
+                        <input type="text" class="form-control datepicker" id="date-end"  readonly value="@DateTime.Now.ToString("dd/MM/yyyy")">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Sucursal</label>
+                        <select class="form-control sucursales">
+                            <option>Leon</option>
+                            <option>Chinandega</option>
+                            <option>Matagalpa</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 text-center">
+                        <br />
+                        <a href="javascript:void(0);" class="btn btn-success btn-refrescar">Ver listado</a>
+                    </div>
+                </div>
+
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Fecha</th>
+                            <th>Monto</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transaccionesBody">
+                        <!-- Aquí se llenarán los datos dinámicamente -->
+                    </tbody>
+                </table>
+
+
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
+            </div>
+        </form>
+    </div>
+</div> *@
+
+
 
 @section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
@@ -139,16 +198,34 @@
 @section Scripts {
     <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
 
-    <script type="module">
+    <script>
+         $(document).ready(function () {
 
 
-        $('#date-transacción').datepicker({
-            format: 'dd/mm/yyyy',
-            autoclose: true,
-            orientation: 'bottom'
-        });
+                  $('#date-transaccion').datepicker({
+                       format: 'dd/mm/yyyy',
+                       autoclose: true,
+                       orientation: 'bottom'
+                   });
 
 
+                  //$('#modal_VerTransaciones').on('shown.bs.modal', function () {
+                        $('#date-init, #date-end').datepicker({
+                            format: 'dd/mm/yyyy',
+                            autoclose: true
+                        });
+                  //});
+
+                  $('[data-target="#modal_VerTransaciones"]').on('click', function () {
+                    // Mostrar un indicador de carga (opcional)
+                   
+                    $('#transaccionesBody').html('<tr><td colspan="4" class="text-center">Cargando...</td></tr>');
+
+                  });
+
+                  
+
+         });
 
 
     </script>

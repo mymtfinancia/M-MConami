@@ -27,5 +27,10 @@ namespace taurus_cm.Areas.Caja.Controllers
         {
             return View();
         }
+        [HttpGet]
+        public IActionResult ListadodeTransferencias()
+        {
+            return View();
+        }
     }
 }
