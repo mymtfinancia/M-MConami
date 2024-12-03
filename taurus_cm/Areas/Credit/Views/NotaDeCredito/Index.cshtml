@@ -52,26 +52,26 @@
                                     @{
                                         foreach (var item in Model.Where(a => a.IdEstado == 2))
                                         {
-                                            <tr>
-                                                <td>@item.Id</td>
-                                                <td><a href="~/Credit/Home/EstadoDeCuenta?idCredito=@item.IdCredito">@item.NombreCliente</a></td>
-                                                <td>@item.MontoTotal.ToString("N")</td>
-                                                <td>@item.FechaNotaCredito.ToString("dd/MM/yyyy")</td>
+                                                <tr>
+                                                    <td>@item.Id</td>
+                                                    <td><a href="~/Credit/Home/EstadoDeCuenta?idCredito=@item.IdCredito">@item.NombreCliente</a></td>
+                                                    <td>@item.MontoTotal.ToString("N")</td>
+                                                    <td>@item.FechaNotaCredito.ToString("dd/MM/yyyy")</td>
 
-                                                <td>@item.Sucursal</td>
-                                                <td>@item.Promotor</td>
-                                                <td>@item.TipoNota</td>
-                                                <td>@item.CreadoPor</td>
-                                                <td>
-                                                    <a href="~/Reports/Credito/NotaCredito?idNota=@item.Id">Ver reporte</a>
-                                                    &nbsp;&nbsp;
-                                                    @if (securityModel.PermisoPorRecurso.PuedeEliminar)
+                                                    <td>@item.Sucursal</td>
+                                                    <td>@item.Promotor</td>
+                                                    <td>@item.TipoNota</td>
+                                                    <td>@item.CreadoPor</td>
+                                                    <td>
+                                                        <a href="~/Reports/Credito/NotaCredito?idNota=@item.Id">Ver reporte</a>
+                                                        &nbsp;&nbsp;
+                                                        @if (securityModel.PermisoPorRecurso.PuedeEliminar)
                                                     {
 
-                                                        <a data-id="@item.Id" class="elimina-nc-confirmada text-danger" href="javascript:void(0);">Eliminar</a>
+                                                            <a data-id="@item.Id" class="elimina-nc-confirmada text-danger" href="javascript:void(0);">Eliminar</a>
                                                     }
-                                                </td>
-                                            </tr>
+                                                    </td>
+                                                </tr>
                                         }
                                     }
                                 </tbody>
@@ -113,28 +113,28 @@
                                     @{
                                         foreach (var item in Model.Where(a => a.IdEstado == 1))
                                         {
-                                            <tr>
-                                                <td>@item.Id</td>
-                                                <td><a href="~/Credit/Home/EstadoDeCuenta?idCredito=@item.IdCredito">@item.NombreCliente</a></td>
-                                                <td>@item.TipoNota</td>
-                                                <td>@item.MontoTotal.ToString("N")</td>
-                                                <td>@item.Sucursal</td>
-                                                <td>@item.FechaNotaCredito.ToString("dd/MM/yyyy")</td>
-                                                <td>@item.Concepto</td>
-                                                <td>
-                                                    <div class="btn-group">
-                                                        <button type="button" class="btn btn btn-success dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Acciones</button>
-                                                        <div class="dropdown-menu" style="">
-                                                            <a class="dropdown-item btn-confirmar text-info" data-idcredito="@item.IdCredito" data-idaccion="1" data-id="@item.Id" href="javascript:void(0)">Confirmar</a>
-                                                            @if (securityModel.PermisoPorRecurso.PuedeEliminar)
+                                                <tr>
+                                                    <td>@item.Id</td>
+                                                    <td><a href="~/Credit/Home/EstadoDeCuenta?idCredito=@item.IdCredito">@item.NombreCliente</a></td>
+                                                    <td>@item.TipoNota</td>
+                                                    <td>@item.MontoTotal.ToString("N")</td>
+                                                    <td>@item.Sucursal</td>
+                                                    <td>@item.FechaNotaCredito.ToString("dd/MM/yyyy")</td>
+                                                    <td>@item.Concepto</td>
+                                                    <td>
+                                                        <div class="btn-group">
+                                                            <button type="button" class="btn btn btn-success dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Acciones</button>
+                                                            <div class="dropdown-menu" style="">
+                                                                <a class="dropdown-item btn-confirmar text-info" data-idcredito="@item.IdCredito" data-idaccion="1" data-id="@item.Id" href="javascript:void(0)">Confirmar</a>
+                                                                @if (securityModel.PermisoPorRecurso.PuedeEliminar)
                                                             {
 
-                                                                <a class="dropdown-item btn-eliminar text-danger" data-idcredito="@item.IdCredito" data-idaccion="2" data-id="@item.Id" href="javascript:void(0)">Eliminar</a>
+                                                                    <a class="dropdown-item btn-eliminar text-danger" data-idcredito="@item.IdCredito" data-idaccion="2" data-id="@item.Id" href="javascript:void(0)">Eliminar</a>
                                                             }
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                </td>
-                                            </tr>
+                                                    </td>
+                                                </tr>
                                         }
                                     }
                                 </tbody>
@@ -179,10 +179,12 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+
 }
 
 @section Scripts {
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
     <script>
         $(document).ready(function () {
@@ -259,33 +261,44 @@
                 });
             }
             function eliminarNotaCredito(idNota) {
-
-                const xhr = $.ajax({
-                    url: "@Url.Action("EliminarNotaCredito")",
-                    type: "POST",
-                    data: {
-                        "idNota": idNota
-                    }
-                });
-
-                xhr.done(function (response) {
-                    if (response.success) {
-                        toastr.success("Nota de crédito eliminada correctamente!");
-                        setTimeout(function () {
-                            location.reload();
+                Swal.fire({
+                    title: "¿Estás seguro?",
+                    text: "¿Realmente quieres eliminar esta nota de crédito?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#d33",
+                    confirmButtonText: "Sí, quiero hacerlo!"
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        const xhr = $.ajax({
+                            url: "@Url.Action("EliminarNotaCredito")",
+                            type: "POST",
+                            data: {
+                                "idNota": idNota
+                            }
                         });
-                    } else {
-                        toastr.error("Se produjo un error al eliminar la nota de crédito");
+
+                        xhr.done(function (response) {
+                            if (response.success) {
+                                toastr.success("Nota de crédito eliminada correctamente!");
+                                setTimeout(function () {
+                                    location.reload();
+                                });
+                            } else {
+                                toastr.error("Se produjo un error al eliminar la nota de crédito");
+                            }
+                        });
+
+                        xhr.fail(function () {
+                            toastr.error("Error en la solicitud");
+                        });
+
+                        xhr.always(function () {
+                            $('.btn-confirmar').show();
+                        });
                     }
-                });
-
-                xhr.fail(function () {
-                    toastr.error("Error en la solicitud");
-                });
-
-                xhr.always(function () {
-                    $('.btn-confirmar').show();
-                });
+                })
+                
             }
 
             $('.btn-buscar').click(function () {
@@ -319,34 +332,46 @@
 
 
             $('body').on("click", ".elimina-nc-confirmada", function () {
-
-                const idNota = $(this).attr('data-id');
-                const xhr = $.ajax({
-                    url: "@Url.Action("EliminarConfirmada")",
-                    type: "POST",
-                    data: {
-                        "idNota": idNota
-                    }
-                });
-
-                xhr.done(function (response) {
-                    if (response.success) {
-                        toastr.success("Nota de crédito eliminada correctamente!");
-                        setTimeout(function () {
-                            location.reload();
+                Swal.fire({
+                    title: "¿Estás seguro?",
+                    text: "¿Realmente quieres eliminar esta nota de crédito?",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#d33",
+                    confirmButtonText: "Sí, quiero hacerlo!"
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        const idNota = $(this).attr('data-id');
+                        const xhr = $.ajax({
+                            url: "@Url.Action("EliminarConfirmada")",
+                            type: "POST",
+                            data: {
+                                "idNota": idNota
+                            }
                         });
-                    } else {
-                        toastr.error("Se produjo un error al eliminar la nota de crédito");
+
+                        xhr.done(function (response) {
+                            if (response.success) {
+                                toastr.success("Nota de crédito eliminada correctamente!");
+                                setTimeout(function () {
+                                    location.reload();
+                                });
+                            } else {
+                                toastr.error("Se produjo un error al eliminar la nota de crédito");
+                            }
+                        });
+
+                        xhr.fail(function () {
+                            toastr.error("Error en la solicitud");
+                        });
+
+                        xhr.always(function () {
+                            $('.btn-confirmar').show();
+                        });
                     }
                 });
 
-                xhr.fail(function () {
-                    toastr.error("Error en la solicitud");
-                });
-
-                xhr.always(function () {
-                    $('.btn-confirmar').show();
-                });
+                
             })
         });
     </script>
