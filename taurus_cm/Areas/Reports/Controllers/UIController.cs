@@ -46,8 +46,11 @@ namespace taurus_cm.Areas.Reports.Controllers
             return View(data);
         }
 
-        public IActionResult CreditosPorVencer()
+        public async Task<IActionResult> CreditosPorVencer()
         {
+            var sucursales = await _context.Sucursal.ToListAsync();
+
+            ViewBag.Sucursal = sucursales;
             return View();
         }
 
@@ -227,7 +230,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             return View();
         }
 
-        public async Task<IActionResult> DetCreditosPorVencer(DateTime fecInicio, DateTime fecFinal)
+        public async Task<IActionResult> DetCreditosPorVencer(DateTime fecInicio, DateTime fecFinal,int sucursal)
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
@@ -249,6 +252,11 @@ namespace taurus_cm.Areas.Reports.Controllers
                     //Solo puede ver su cartera.
                     model = model.Where(a => a.IdPromotor.Equals(usuarioLogeado.Id)).ToList();
                 }
+            }
+
+            if (sucursal != 0)
+            {
+                model = model.Where(a => a.IdSucursal == sucursal).ToList();
             }
 
             _context.Dispose();
