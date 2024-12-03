@@ -204,7 +204,11 @@
                                         </div>
                                         <div class="form-group col-lg-6">
                                             <label class="text-muted">Fecha de primera cuota</label>
-                                            <input class="form-control fecha-primer-cuota" readonly type="text" inputmode="numeric" value="@Model.FecPrimeraCuotaSolicitada?.ToString("dd/MM/yyyy")" />
+                                            <input class="form-control fecha-primer-cuota"  type="text" inputmode="numeric" value="@Model.FecPrimeraCuotaSolicitada?.ToString("dd/MM/yyyy")" />
+                                        </div>
+                                        <div class="form-group col-lg-6">
+                                            <label class="text-muted">Monto cuota</label>
+                                            <input class="form-control monto-cuota" type="text" inputmode="numeric" value="@Model.CuotaCalculada.Value.ToString("N")" />
                                         </div>
                                     </div>
 
@@ -678,6 +682,7 @@
                     FecPrimeraCuotaSolicitada: fechaCuota,
                     FecDesembolsoSolicitada: null,
                     ComentarioAprobador: $('.comentario-aprobador').val().toUpperCase(),
+                    CuotaCalculada: $('.monto-cuota').val(),
                     DiasCredito: $('.dias-credito').val(),
                     IdPromotor: idOficialCredito,
                     IdCliente: "@Model.IdCliente"
