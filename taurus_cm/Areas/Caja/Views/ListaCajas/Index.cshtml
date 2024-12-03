@@ -1,79 +1,206 @@
 ﻿@model List<ListaCajas>
 @{
     ViewData["Title"] = "Cajas";
+    List<ListaCajas> abiertas = Model.Where(c => c.IdEstado == 1).ToList();
+    List<ListaCajas> cerradas = Model.Where(c => c.IdEstado == 2).ToList();
     List<Sucursal> sucu = ViewBag.Sucursal;
     List<DatosGeneralesColaborador> datosColaboradores = ViewBag.DatosGeneralesColaborador;
     taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
 }
 
 <!-- Usar una Card para contener la tabla -->
-<div class="container mt-5" style="max-width: 100%; ">
-    <div class="row justify-content-center">
-        <div class="col-12 col-lg-10" style="max-width: 100%; ">
-            <div class="mb-3 " style="text-align: end" ;>
-                <a href="javascript:void(0)"
-                   class="btn btn-success"
-                   data-toggle="modal"
-                   data-target="#exampleModal">
-                    Crear Caja
-                </a>
-            </div>
-            <div class="card shadow-sm">
-                <div class="card-header bg-primary text-white">
-                    <h3 class="mb-0">Cajas</h3>
+<div class="container mt-4">
+    <div class="nav-tabs-top mb-4">
+        <ul class="nav nav-tabs">
+            <li class="nav-item">
+                <a class="nav-link active" data-toggle="tab" href="#tab-cajas-abiertas">Cajas Abiertas</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#tab-cajas-cerradas">Cajas Cerradas</a>
+            </li>
+        </ul>
+        <div class="tab-content">
+            <!-- Tab para cajas abiertas -->
+            <div class="tab-pane fade show active" id="tab-cajas-abiertas">
+                <div class="card mt-3">
+                    <div class="card-header bg-success text-white d-flex alig-item-center justify-content-between">
+                        <h5>Cajas Abiertas</h5>
+                        <div class="mb-3 " style="text-align: end" ;>
+                            <a href="javascript:void(0)"
+                               class="btn btn-primary"
+                               data-toggle="modal"
+                               data-target="#exampleModal">
+                                Crear Caja
+                            </a>
+                        </div>
+                    </div>
+                    <div class="card-body" style="height:220px;">
+                        <div style="overflow-x:auto; width:100%; height:100%">
+                            <table id="cajaTable" class="display table table-striped table-hover table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Fecha Inicio</th>
+                                        <th>Cajero</th>
+                                        <th>Sucursal</th>
+                                        <th>Monto Inicial</th>
+                                        <th>Monto Dolares</th>
+                                        <th>Balance</th>
+                                        <th>Estado Actual</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (abiertas.Count == 0)
+                                    {
+                                        <tr>
+                                            <td colspan="9" class="text-center">No hay registros disponibles.</td>
+                                        </tr>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var item in abiertas)
+                                        {
+                                            <tr>
+                                                <td><a href="@Url.Action("Caja", new { id = item.Id })" class="btn text-primary">@item.Id</a></td>
+                                                <td>@item.FechaCreacion.ToString("dd/MM/yyyy")</td>
+                                                <td>@($"{item.NombreCajero} {item.ApellidoCajero}".Trim())</td>
+                                                <td>@item.NombreSucursal</td>
+                                                <td>C$ @item.MontoInicial.ToString("N")</td>
+                                                <td>$ @item.MontoTotalDolares.ToString("N")</td>
+                                                <td>@(item.Balance.HasValue ? ("C$ " + item.Balance.Value.ToString("N")) : "C$ 0.00")</td>
+                                                <td>
+                                                    <span class="badge text-dark" style="background-color: @(item.IdEstado == 1 ? "#A8E6CF" : "#FF8A80");">
+                                                        @item.EstadoDescripcion
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <div class="btn-group dropend">
+                                                        <button type="button" class="btn btn-success dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                                                            Acciones
+                                                        </button>
+                                                        <ul class="dropdown-menu" style="max-height: 200px; overflow-y: auto;">
+                                                            @if (securityModel.PermisoPorRecurso.PuedeEditar)
+                                                            {
+                                                                <li><a class="dropdown-item btn-movimiento text-success" href="javascript:void(0);" data-id="@item.Id">Crear Movimiento</a></li>
+                                                                <li><a class="dropdown-item btn-historial text-success" href="javascript:void(0);" data-id="@item.Id">Historial</a></li>
+                                                                <li><a class="dropdown-item btn-descargarInforme text-success" href="javascript:void(0);" data-id="@item.Id">Descarga de informe</a></li>
+                                                                <li><a class="dropdown-item btn-inactivar text-danger" href="javascript:void(0);" data-id="@item.Id">Inactivar Caja</a></li>
+                                                            }
+                                                        </ul>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
                 </div>
-                <div class="card-body " style="overflow-x:auto;">
-                   <div style="width:1200px;">
-                        <table id="cajaTable" class="display table table-striped table-hover table-bordered">
+            </div>
+
+            <!-- Tab para cajas cerradas -->
+            <div class="tab-pane fade" id="tab-cajas-cerradas">
+                <div class="card mt-3">
+                    <div class="card-header bg-danger text-white">
+                        <h5>Cajas Cerradas</h5>
+                    </div>
+                    <div class="card-body">
+                        <div style="overflow-x:auto; width:100%;">
+                            <table id="cajaCerradaTable" class="display table table-striped table-hover table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Fecha Cierre</th>
+                                        <th>Cajero</th>
+                                        <th>Sucursal</th>
+                                        <th>Balance</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (cerradas.Count == 0)
+                                    {
+                                        <tr>
+                                            <td colspan="6" class="text-center">No hay cajas cerradas.</td>
+                                        </tr>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var caja in cerradas)
+                                        {
+                                            <tr>
+                                                <td>@caja.Id</td>
+                                                <td>@caja.FechaCreacion.ToString("dd/MM/yyyy")</td>
+                                                <td>@($"{caja.NombreCajero} {caja.ApellidoCajero}".Trim())</td>
+                                                <td>@caja.NombreSucursal</td>
+                                                <td>C$ @caja.Balance?.ToString("N")</td>
+                                                <td>
+                                                    <a class="btn btn-info btn-sm" href="#">Detalles</a>
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+            <!-- Tab para cajas cerradas -->
+        <div class="tab-pane fade" id="tab-cajas-cerradas">
+            <div class="card mt-3">
+                <div class="card-header bg-danger text-white">
+                    <h5>Cajas Cerradas</h5>
+                </div>
+                <div class="card-body">
+                    <div style="overflow-x:auto; width:100%;">
+                        <table id="cajaCerradaTable" class="display table table-striped table-hover table-bordered">
                             <thead>
                                 <tr>
                                     <th>ID</th>
-                                    <th>Fecha Inicio</th>
+                                    <th>Fecha Cierre</th>
                                     <th>Cajero</th>
                                     <th>Sucursal</th>
-                                    <th>Monto Inicial</th>
-                                    <th>Monto Dolares</th>
                                     <th>Balance</th>
-                                    <th>Estado Actual</th>
                                     <th>Acciones</th>
                                 </tr>
                             </thead>
                             <tbody>
-                                @if (Model.Count == 0)
+                                @if (cerradas.Count == 0)
                                 {
                                     <tr>
-                                        <td colspan="7" class="text-center">No hay registros disponibles.</td>
+                                        <td colspan="6" class="text-center">No hay cajas cerradas.</td>
                                     </tr>
                                 }
                                 else
                                 {
-                                    @foreach (var item in Model)
+                                    @foreach (var caja in cerradas)
                                     {
                                         <tr>
-                                            <td><a href="@Url.Action("Caja", new { id = item.Id })" class="btn  text-primary">@item.Id</a></td>
-                                            <td>@item.FechaCreacion.ToString("dd/MM/yyyy")</td>
-                                            <td>@($"{item.NombreCajero} {item.ApellidoCajero}".Trim())</td>
-                                            <td>@item.NombreSucursal</td>
-                                            <td>C$ @item.MontoInicial.ToString("N")</td>
-                                            <td>$ @item.MontoTotalDolares.ToString("N")</td>
-                                            <td>@(item.Balance.HasValue ? ("C$ " + item.Balance.Value.ToString("N")) : ("C$ 0.00"))</td>
+                                            <td>@caja.Id</td>
+                                            <td>@caja.FechaCreacion.ToString("dd/MM/yyyy")</td>
+                                            <td>@($"{caja.NombreCajero} {caja.ApellidoCajero}".Trim())</td>
+                                            <td>@caja.NombreSucursal</td>
+                                            <td>C$ @caja.Balance?.ToString("N")</td>
                                             <td>
-                                                <span class="badge text-dark" style="background-color: @(item.IdEstado == 1 ? "#A8E6CF" : "#FF8A80");">
-                                                    @item.EstadoDescripcion
-                                                </span>
-                                            </td>
-                                            <td>
-                                                <div class="btn-group">
-                                                    <button type="button" class="btn btn btn-success dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Acciones</button>
-                                                    <div class="dropdown-menu" style="">
+                                                <div class="btn-group dropend">
+                                                    <button type="button" class="btn btn-success dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                                                        Acciones
+                                                    </button>
+                                                    <ul class="dropdown-menu">
                                                         @if (securityModel.PermisoPorRecurso.PuedeEditar)
                                                         {
-                                                            <a class="dropdown-item btn-movimiento text-success" href="javascript:void(0);" data-id="@item.Id">Crear Movimiento</a>
-                                                            <a class="dropdown-item btn-historial text-success" href="javascript:void(0);" data-id="@item.Id">Historial</a>
-                                                            <a class="dropdown-item btn-descargarInforme text-success" href="javascript:void(0);" data-id="@item.Id">Descarga de informe</a>
-                                                            <a class="dropdown-item btn-inactivar text-danger" href="javascript:void(0);" data-id="@item.Id">Inactivar Caja</a>
+                                                            <li><a class="dropdown-item btn-movimiento text-success" href="javascript:void(0);" data-id="@caja.Id">Crear Movimiento</a></li>
+                                                            <li><a class="dropdown-item btn-historial text-success" href="javascript:void(0);" data-id="@caja.Id">Historial</a></li>
+                                                            <li><a class="dropdown-item btn-descargarInforme text-success" href="javascript:void(0);" data-id="@caja.Id">Descarga de informe</a></li>
+                                                            <li><a class="dropdown-item btn-inactivar text-danger" href="javascript:void(0);" data-id="@caja.Id">Inactivar Caja</a></li>
                                                         }
-                                                    </div>
+                                                    </ul>
                                                 </div>
                                             </td>
                                         </tr>
@@ -81,7 +208,7 @@
                                 }
                             </tbody>
                         </table>
-                   </div>
+                    </div>
                 </div>
             </div>
         </div>
