@@ -147,7 +147,7 @@ namespace taurus_data.Repositories
                         {
                             item.Id = 0;
                             item.IdCredito = credito.Id;
-                            item.CreadoEn = DateTime.Now;                              
+                            item.CreadoEn = DateTime.Now;
                         }
 
                         await this._dbContext.Garantias.AddRangeAsync(credito.Garantias);
@@ -157,13 +157,25 @@ namespace taurus_data.Repositories
                         foreach (var item in credito.ConsultaCrediticia)
                         {
                             item.Id = 0;
-                            item.IdCredito = credito.Id;                            
-                            item.CreadoEn = DateTime.Now;                            
+                            item.IdCredito = credito.Id;
+                            item.CreadoEn = DateTime.Now;
                         }
 
                         await this._dbContext.ConsultaCrediticia.AddRangeAsync(credito.ConsultaCrediticia);
                     }
-                    
+                    if (credito.ReferenciasPersonales != null && credito.ReferenciasPersonales.Count() > 0)
+                    {
+                        foreach (var item in credito.ReferenciasPersonales)
+                        {
+                            item.IdSolicitudCredito = credito.Id;
+                            item.IdCreadoPor = _userId;
+                            item.CreadoEn = DateTime.Now;
+                            item.IdModificadoPor = _userId;
+                            item.ModificadoEn = DateTime.Now;
+                            await this._dbContext.ReferenciasPersonales.AddAsync(item);
+                        }
+                    }
+
                     await _dbContext.SaveChangesAsync();
                 }
             }
@@ -321,7 +333,7 @@ namespace taurus_data.Repositories
                         {
                             item.Id = 0;
                             item.IdCredito = credito.Id;
-                            item.CreadoEn = DateTime.Now;                            
+                            item.CreadoEn = DateTime.Now;
                         }
 
                         await this._dbContext.Garantias.AddRangeAsync(credito.Garantias);
@@ -334,18 +346,37 @@ namespace taurus_data.Repositories
                         {
                             _dbContext.ConsultaCrediticia.RemoveRange(consultasCred);
                             await _dbContext.SaveChangesAsync();
-                        }                        
+                        }
 
                         foreach (var item in credito.ConsultaCrediticia)
                         {
                             item.Id = 0;
                             item.IdCredito = credito.Id;
-                            item.CreadoEn = DateTime.Now;                            
+                            item.CreadoEn = DateTime.Now;
                         }
 
                         await this._dbContext.ConsultaCrediticia.AddRangeAsync(credito.ConsultaCrediticia);
                         await _dbContext.SaveChangesAsync();
                     }
+                }
+                if (credito.ReferenciasPersonales != null && credito.ReferenciasPersonales.Count() > 0)
+                {
+                    List<ReferenciasPersonales> referenciasPersonales = _dbContext.ReferenciasPersonales.Where(a => a.IdSolicitudCredito == credito.Id).ToList();
+                    if (referenciasPersonales != null && referenciasPersonales.Count() >0) 
+                    {
+                        _dbContext.ReferenciasPersonales.RemoveRange(referenciasPersonales); 
+                        await _dbContext.SaveChangesAsync();
+                    }
+                    foreach (var item in credito.ReferenciasPersonales)
+                    {
+                        item.IdSolicitudCredito = credito.Id;
+                        item.CreadoEn = DateTime.Now;
+                        item.ModificadoEn = DateTime.Now;
+                        item.IdCreadoPor = _userId;
+                        item.IdModificadoPor = _userId;
+                    }
+                    await this._dbContext.ReferenciasPersonales.AddRangeAsync(credito.ReferenciasPersonales);
+                    await _dbContext.SaveChangesAsync();
                 }
 
                 if (temCliente != null)
@@ -402,7 +433,7 @@ namespace taurus_data.Repositories
             return modelo;
         }
 
-        public async Task<SP_CalcularCuotaResult> CalcularCuota(int modalidad, decimal capital, decimal seguro, decimal interesMensual, 
+        public async Task<SP_CalcularCuotaResult> CalcularCuota(int modalidad, decimal capital, decimal seguro, decimal interesMensual,
             decimal plazoMeses, decimal cuotaDigitada, int diasDeCredito)
         {
             SP_CalcularCuotaResult model = new();
@@ -466,10 +497,10 @@ namespace taurus_data.Repositories
                     //Trasaladar las garantias del ultimo credito.
                     modelo.Garantias = _dbContext.Garantias.Where(a => a.IdCredito == cred.Id).ToList();
                 }
-                
+
                 modelo.SolicitudCredito = new SolicitudCredito();
                 modelo.Garantias ??= new List<Garantias>();
-                modelo.DatosDelFiador = new DatosDelFiador();                
+                modelo.DatosDelFiador = new DatosDelFiador();
                 modelo.DatosDelNegocio ??= new DatosDelNegocio();
                 modelo.DatosConyugue ??= new DatosConyugue();
             }

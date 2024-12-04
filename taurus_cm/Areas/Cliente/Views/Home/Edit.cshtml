@@ -319,7 +319,39 @@
                 </div>
             </div>
         </div>
-
+        <div class="section-referencias-personales">
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between">
+                    <h5 class="text-info"><i class="fas fa-user"></i> Referencias personales</h5>                    
+                </div>                
+                <div class="card-body" id="form-container">
+                    <form id="form-referencias-personales" class="reference-form" data-id="" autocomplete="off">
+                        <a href="javascript:void(0)" class="btn-remove text-danger d-none"><i class="fas fa-trash fa-lg"></i></a>
+                        <div class="form-row">
+                            <div class="form-group col-md-4">
+                                <label class="form-label">Nombres</label>
+                                <input type="text" class="form-control nombres-referencia" maxlength="100" value="" />
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label class="form-label">Apellidos</label>
+                                <input type="text" class="form-control apellidos-referencia" maxlength="100" value="" />
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label class="form-label">Celular</label>
+                                <input type="text" class="form-control celular-referencia" maxlength="100" value="" />
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-12">
+                                <label class="form-label">Dirección</label>
+                                <textarea type="text" class="form-control direccion-referencia" rows="2" maxlength="100"></textarea>
+                            </div>
+                        </div>
+                    </form>
+                    <button id="add-reference-btn" class="btn btn-sm btn-success"><i class="fas fa-plus"></i> OTRA REFERENCIA</button>
+                </div>
+            </div>
+        </div>
         @{
             if (!pageAction.ToLower().Equals("u_ficha"))
             {
@@ -445,14 +477,14 @@
                                             <option value="2" @(Model.SolicitudCredito.IdFormaPago == 2 ? "selected" : "")>Semanal</option>
                                             <option value="7" @(Model.SolicitudCredito.IdFormaPago == 7 ? "selected" : "")>Catorcenal</option>
                                             <option value="3" @(Model.SolicitudCredito.IdFormaPago == 3 ? "selected" : "")>Quincenal</option>
-                                            <option value="4" @(Model.SolicitudCredito.IdFormaPago == 4 ? "selected" : "")>Mensual</option>                                            
+                                            <option value="4" @(Model.SolicitudCredito.IdFormaPago == 4 ? "selected" : "")>Mensual</option>
                                         </select>
                                     </div>
                                     <div class="form-group col-md-3 div-base-dias">
                                         <label class="form-label">Base de días</label>
                                         <input type="text" class="form-control dias-credito" inputmode="numeric"
                                                value="@(Model.SolicitudCredito.DiasCredito > 0 ? Model.SolicitudCredito.DiasCredito : 20)">
-                                    </div>                                    
+                                    </div>
                                 </div>
                                 <div class="form-row mt-2">
                                     <div class="form-group col-md-3">
@@ -466,15 +498,15 @@
                                     </div>
                                     <div class="form-group col-md-3">
                                         <label class="form-label">Monto de cuota</label>
-                                        <input type="text" value="@Model.SolicitudCredito.CuotaCalculada?.ToString("N")" 
-                                            class="required-field form-control cuota-calculada">
+                                        <input type="text" value="@Model.SolicitudCredito.CuotaCalculada?.ToString("N")"
+                                               class="required-field form-control cuota-calculada">
                                         <input type="hidden" value="@Model.SolicitudCredito.NumeroCuotas" class="numero-cuotas">
                                     </div>
                                     <div class="form-group col-md-3">
                                         <label class="form-label">Fecha de primera cuota</label>
                                         <input class="form-control fec-prim-cuota" type="text"
                                                value="@Model.SolicitudCredito.FecPrimeraCuotaSolicitada?.ToString("dd/MM/yyyy")">
-                                    </div>                                    
+                                    </div>
                                     <div class="form-group col-md-12">
                                         <div class="text-center info-cuotas mt-2">
                                             @{
@@ -762,7 +794,7 @@
 
 </div>
 
-@section Styles{
+@section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/dropzone/dropzone.css">
@@ -772,7 +804,7 @@
     <link rel="stylesheet" href="~/Areas/Cliente/Home/home.css?v=2.0">
 }
 
-@section Scripts{
+@section Scripts {
 
     <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
     <script src="~/assets/vendor/libs/input-mask/jquery.inputmask.js"></script>
@@ -784,8 +816,8 @@
     <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
 
     <script>
-        const fileUrl = "@Url.Action("SimpleFileList", "FileData", new { Area = "Core"})";
-        const cdrUrl = "@Url.Action("ConsultarCliente", "Home", new { Area = "Cdr"})";
+        const fileUrl = "@Url.Action("SimpleFileList", "FileData", new { Area = "Core" })";
+        const cdrUrl = "@Url.Action("ConsultarCliente", "Home", new { Area = "Cdr" })";
         const pageAction = "@pageAction";
     </script>
 

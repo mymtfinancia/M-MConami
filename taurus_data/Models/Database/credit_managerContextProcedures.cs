@@ -41,8 +41,6 @@ namespace taurus_data.Models.Database
             modelBuilder.Entity<Hoja1Result>().HasNoKey().ToView(null);
             modelBuilder.Entity<Hoja2Result>().HasNoKey().ToView(null);
             modelBuilder.Entity<IndicadoresPromotorResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<IndicadoresPromotor_SumResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<IndicadoresPromotorNewResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<InformeDelMesResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<ObtenerDatosParaAbonoPagoResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<ObtenerEstadisticasResult>().HasNoKey().ToView(null);
@@ -410,46 +408,6 @@ namespace taurus_data.Models.Database
                 parameterreturnValue,
             };
             var _ = await _context.SqlQueryAsync<IndicadoresPromotorResult>("EXEC @returnValue = [Reporte].[IndicadoresPromotor]", sqlParameters, cancellationToken);
-
-            returnValue?.SetValue(parameterreturnValue.Value);
-
-            return _;
-        }
-
-        public virtual async Task<List<IndicadoresPromotor_SumResult>> IndicadoresPromotor_SumAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
-        {
-            var parameterreturnValue = new SqlParameter
-            {
-                ParameterName = "returnValue",
-                Direction = System.Data.ParameterDirection.Output,
-                SqlDbType = System.Data.SqlDbType.Int,
-            };
-
-            var sqlParameters = new []
-            {
-                parameterreturnValue,
-            };
-            var _ = await _context.SqlQueryAsync<IndicadoresPromotor_SumResult>("EXEC @returnValue = [Reporte].[IndicadoresPromotor_Sum]", sqlParameters, cancellationToken);
-
-            returnValue?.SetValue(parameterreturnValue.Value);
-
-            return _;
-        }
-
-        public virtual async Task<List<IndicadoresPromotorNewResult>> IndicadoresPromotorNewAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
-        {
-            var parameterreturnValue = new SqlParameter
-            {
-                ParameterName = "returnValue",
-                Direction = System.Data.ParameterDirection.Output,
-                SqlDbType = System.Data.SqlDbType.Int,
-            };
-
-            var sqlParameters = new []
-            {
-                parameterreturnValue,
-            };
-            var _ = await _context.SqlQueryAsync<IndicadoresPromotorNewResult>("EXEC @returnValue = [Reporte].[IndicadoresPromotorNew]", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
