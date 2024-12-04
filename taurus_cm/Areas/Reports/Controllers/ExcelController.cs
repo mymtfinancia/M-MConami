@@ -233,13 +233,34 @@ namespace taurus_cm.Areas.Reports.Controllers
             }
         }
 
-        public async Task<IActionResult> RepCreditosPorVencer(DateTime fecInicio, DateTime fecFinal)
+        public async Task<IActionResult> RepCreditosPorVencer(DateTime fecInicio, DateTime fecFinal,int sucursal)
         {
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
             List<CreditosProximosVencer> data = await _context.CreditosProximosVencer
                 .Where(a => a.FechaCancelacion >= fecInicio && a.FechaCancelacion <= fecFinal)
                 .OrderBy(a => a.FechaCancelacion)
                 .ToListAsync();
 
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    //Aplicar restriccion por sucursal.
+                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
+                }
+                else
+                {
+                    //Solo puede ver su cartera.
+                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
+                }
+            }
+
+            if (sucursal != 0)
+            {
+                data = data.Where(a => a.IdSucursal == sucursal).ToList();
+            }
             using var package = new ExcelPackage();
             using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Creditos_Por_Vencer");
 
@@ -256,9 +277,11 @@ namespace taurus_cm.Areas.Reports.Controllers
             {
                 //Columnas para sumatoria
                 int[] numberColumns = new[] { 8, 10, 11 };
+                int[] dateColumns = new[] { 14,15 };
                 table.ShowTotal = true;
 
                 ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
             }
 
             //Ajustando todas las columnas.

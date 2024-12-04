@@ -18,16 +18,18 @@
     .alert-text {
         color: red;
     }
-    #contenedor-nombre{
+
+    #contenedor-nombre {
         display: flex;
         justify-content: space-between;
     }
-    @@media screen and (max-width: 1500px) { 
-    #contenedor-nombre {
-        display: flex;
-        flex-direction: column;
+
+    @@media screen and (max-width: 1500px) {
+        #contenedor-nombre {
+            display: flex;
+            flex-direction: column;
+        }
     }
-}
 </style>
 <div class="container-fluid flex-grow-1 container-p-y">
     <ul class="search-nav nav nav-tabs tabs-alt container-m-nx container-p-x mb-4">
@@ -205,6 +207,10 @@
                                         <div class="form-group col-lg-6">
                                             <label class="text-muted">Fecha de primera cuota</label>
                                             <input class="form-control fecha-primer-cuota" readonly type="text" inputmode="numeric" value="@Model.FecPrimeraCuotaSolicitada?.ToString("dd/MM/yyyy")" />
+                                        </div>
+                                        <div class="form-group col-lg-6">
+                                            <label class="text-muted">Monto cuota</label>
+                                            <input class="form-control monto-cuota" type="text" inputmode="numeric" value="@Model.CuotaCalculada.Value.ToString("N")" />
                                         </div>
                                     </div>
 
@@ -475,13 +481,12 @@
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <form class="modal-content">
             @* <div class="modal-header">
-                <h4 class="modal-title text-primary">
-                    <i class="fa fa-file"></i> Histórico de créditos.
-                </h4>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">×</button>
+            <h4 class="modal-title text-primary">
+            <i class="fa fa-file"></i> Histórico de créditos.
+            </h4>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close">×</button>
             </div> *@
             <div class="modal-body">
-               
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-danger" data-dismiss="modal">Cerrar</button>
@@ -651,11 +656,24 @@
                 xhr.always(function (response) {
                 });
             });
+
+            let tasaEditada = false;
+            let cuotaEditada = false;
+
+            // Detectar cuando el campo tasa-mensual cambia
+            $('.tasa-mensual').change(function () {
+                tasaEditada = true;
+            });
+
+            // Detectar cuando el campo monto-cuota cambia
+            $('.monto-cuota').change(function () {
+                cuotaEditada = true;
+            });
             $('.btn-guardar').click(function () {
 
                 let fechaCuota = $('.fecha-primer-cuota').val().ToServerStringDate();
                 const idOficialCredito = $('.oficiales-credito').val();
-
+              
                 if (idOficialCredito == "0") {
                     toastr.warning("Primero debe seleccionar el oficial de crédito");
                     return;
@@ -670,7 +688,7 @@
                     Id: '@Model.IdSolicitudCredito',
                     MontoSolicitado: $('.mon-solicitado').val(),
                     PlazoMeses: $('.plazo-meses').val(),
-                    TasaMensual: $('.tasa-mensual').val(),
+                    TasaMensual: cuotaEditada ? 0 : $('.tasa-mensual').val(),
                     MontoDeSeguro: $('.monto-seguro').val(),
                     IdFormaPago: $('.forma-pago').val(),
                     CuotaCalculada: '0',
@@ -678,11 +696,12 @@
                     FecPrimeraCuotaSolicitada: fechaCuota,
                     FecDesembolsoSolicitada: null,
                     ComentarioAprobador: $('.comentario-aprobador').val().toUpperCase(),
+                    CuotaCalculada: tasaEditada ? 0 : $('.monto-cuota').val(),
                     DiasCredito: $('.dias-credito').val(),
                     IdPromotor: idOficialCredito,
                     IdCliente: "@Model.IdCliente"
                 }
-
+ 
                 const xhr = $.ajax({
                     url: "@Url.Action("ActualizarSolicitud")",
                     type: "POST",
