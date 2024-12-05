@@ -417,7 +417,7 @@ $(document).ready(function () {
         $('#add-reference-btn').appendTo('#form-container');
     };
 
-    $('#add-reference-btn').on('click', function () {
+    $('#add-reference-btn').on('click', function () {        
         const forms = $('.reference-form');
         if (forms.length < 2) {
             const newForm = forms.first().clone();

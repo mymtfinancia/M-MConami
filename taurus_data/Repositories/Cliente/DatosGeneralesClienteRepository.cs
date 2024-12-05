@@ -415,11 +415,12 @@ namespace taurus_data.Repositories
                 modelo.DatosDelFiador = await _dbContext.DatosDelFiador.Where(a => a.IdCliente == id && a.IdSolicitudCredito == idSolicitud).FirstOrDefaultAsync();
                 modelo.Garantias = await _dbContext.Garantias.Where(a => a.IdCredito == idSolicitud).ToListAsync();
                 modelo.ConsultaCrediticia = await _dbContext.ConsultaCrediticia.Where(a => a.IdCredito == idSolicitud).ToListAsync();
+                modelo.ReferenciasPersonales = await _dbContext.ReferenciasPersonales.Where(a => a.IdSolicitudCredito == idSolicitud).ToListAsync();
 
                 modelo.DatosConyugue ??= new DatosConyugue();
                 modelo.DatosDelNegocio ??= new DatosDelNegocio();
                 modelo.DatosDelFiador ??= new DatosDelFiador();
-                modelo.SolicitudCredito = await _dbContext.SolicitudCredito.Where(a => a.IdCliente == id && a.Id == idSolicitud).FirstOrDefaultAsync();
+                modelo.SolicitudCredito = await _dbContext.SolicitudCredito.Where(a => a.IdCliente == id && a.Id == idSolicitud).FirstOrDefaultAsync();                
             }
             catch (Exception ex)
             {
@@ -489,6 +490,7 @@ namespace taurus_data.Repositories
                 modelo.DatosDelNegocio = await _dbContext.DatosDelNegocio
                     .Where(a => a.IdCliente == id && a.IdTipoNegocio > 0).OrderByDescending(a => a.IdSolicitudCredito).FirstOrDefaultAsync();
                 modelo.Garantias = new List<Garantias>();
+                modelo.ReferenciasPersonales = new List<ReferenciasPersonales>();
 
                 //Obtener la ultima solicitud de credito que el cliente ha tramitado
                 SolicitudCredito cred = _dbContext.SolicitudCredito.Where(a => a.IdCliente == id).OrderByDescending(a => a.Id).FirstOrDefault();
@@ -496,6 +498,7 @@ namespace taurus_data.Repositories
                 {
                     //Trasaladar las garantias del ultimo credito.
                     modelo.Garantias = _dbContext.Garantias.Where(a => a.IdCredito == cred.Id).ToList();
+                    modelo.ReferenciasPersonales = _dbContext.ReferenciasPersonales.Where(a => a.IdSolicitudCredito == cred.Id).ToList();
                 }
 
                 modelo.SolicitudCredito = new SolicitudCredito();
@@ -503,6 +506,7 @@ namespace taurus_data.Repositories
                 modelo.DatosDelFiador = new DatosDelFiador();
                 modelo.DatosDelNegocio ??= new DatosDelNegocio();
                 modelo.DatosConyugue ??= new DatosConyugue();
+                modelo.ReferenciasPersonales ??= new List<ReferenciasPersonales>();
             }
             catch (Exception ex)
             {
