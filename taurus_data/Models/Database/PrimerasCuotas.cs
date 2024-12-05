@@ -19,6 +19,7 @@ namespace taurus_data.Models.Database
         public int? NumCreditos { get; set; }
         public DateTime FechaDesembolso { get; set; }
         public DateTime? FechaPrimerCuota { get; set; }
+        public decimal Cuota { get; set; }
         public string FormaDePago { get; set; }
         public string EstadoCredito { get; set; }
         public string PrimeraPagada { get; set; }

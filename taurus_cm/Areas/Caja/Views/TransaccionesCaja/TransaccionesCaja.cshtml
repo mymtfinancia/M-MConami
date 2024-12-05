@@ -1,0 +1,157 @@
+﻿@model TipoTransaccion
+@{
+
+    ViewData["Title"] = "Transferencias de Caja";
+    List<TipoTransaccion> tipotransaccion = ViewBag.TipoTransaccion;
+    List<Sucursal> sucursales = ViewBag.Sucursal;
+}
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+}
+<style>
+    .dashboard-item {
+        flex: 1; /* Hace que ambos elementos ocupen el mismo ancho */
+        display: flex; /* Activa el modelo flex para el diseño interno */
+        justify-content: center; /* Centra el contenido */
+        align-items: center; /* Alinea verticalmente */
+        padding: 16px; /* Espaciado interno */
+    }
+/* 
+    .datepicker.datepicker-dropdown {
+        z-index: 1600 !important;
+    } */
+    
+</style>
+
+
+<div class="form-section-container">
+    <div class="card mb-2">
+        <div class="card-body">
+            <h4 class="card-header text-success">
+                <i class="fas fa-check-double"></i> Nueva Transacción
+            </h4>
+
+        <div class="container mt-5">
+              <div class="row">
+                 <div class="col-md-6  border">
+                        <div class="row justify-content-center mt-4">
+                            <div class="col-6">
+                                <h5>
+                                  Seleccione el tipo de Transacción que desea realizar
+                                </h5>                              
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label required-field text-sm-center">Tipo de Transacción</label>
+                                <select class="form-control TiposdeTransaccion required-field">
+                                    <option value="0">--</option>
+                                    @{
+                                        foreach (var item in tipotransaccion)
+                                        {
+                                            <option value="@item.Id">@(item.Nombre)</option>
+                                        }
+                                    }
+                                </select>
+                            </div>                        
+                        </div>
+                    
+                        <div class="row justify-content-center mt-4">
+                            <div class="col-6">
+                                <label class="form-label required-field text-sm-center">Movimiento</label>
+                                <select class="form-control TipodeMovimiento required-field" disabled>
+                                    <option value="0">--</option>
+                                    <option value="1">Ingreso</option>
+                                    <option value="2">Egreso</option>
+                                </select>
+                            </div>
+
+                            <div class="col-6">
+                                <label class="form-label required-field text-sm-center">Monto</label>
+                                <input type="text" class="form-control Monto" inputmode="numeric" value="0.00">
+                            </div>
+                     
+                        </div>
+
+                        <div class="row justify-content-center mt-4">
+                            <div class="col-6">
+                                <label class="form-label required-field  text-sm-center">Tipo de Moneda</label>
+                                <select class="form-control Moneda required-field">
+                                    <option>$-Dólares</option>
+                                    <option>C$-Córdobas</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label required-field  text-sm-center">Descripción</label>
+                                <textarea class="form-control Descripcion" placeholder="Describa el motivo de la  creación de la transacción"></textarea>
+                            </div>                          
+                        </div>
+
+
+                        <div class="row justify-content-center mt-4">
+                            <div class="col-6">
+                                <label class="form-label required-field  text-sm-center">Referencia</label>
+                                <input type="text" class="form-control Referencia">
+                            </div>
+                            <div class="col-6">
+                                <div class="row seccionSucursal d-none">
+                                <label class="form-label required-field  text-sm-center">Sucursales</label>
+                                <select class="form-control Sucursales required-field">
+                                    <option value="0">--</option>
+                                    @{
+                                        foreach (var item in sucursales)
+                                        {
+                                            <option value="@item.Id">@(item.Nombre)</option>
+                                        }
+                                    }
+                                </select>
+                                </div>
+                            </div>
+                           
+                            <div class="col-6">
+                                <br />
+                                <label class="form-label required-field">Fecha de Transacción</label>
+                                <input type="text" class="form-control" id="date-transaccion" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
+                            </div>
+                            <div class="col-6">
+                               
+                            </div>
+
+                        </div>
+                 </div>
+
+                    <div class="col-md-6 border">
+
+                        <div class="callout callout-success">
+                            <h5>Ingresos</h5>
+                            <h3>40,000.</h3>
+                            <label class="form-label required-field  text-sm-right">@DateTime.Now.ToString("dd/MM/yyyy")</label>
+                        </div>
+                        <br />
+                        <div class="callout callout-success">
+                            <h5>Egresos</h5>
+                            <h3>40,000.</h3>
+                            <label class="form-label required-field  text-sm-right">@DateTime.Now.ToString("dd/MM/yyyy")</label>
+                        </div>
+
+                        <div class="row justify-content-center mt-4">
+                            <div class="col-6">
+                                <center> <a href="javascript:void(0);" class="btn btn-success btn-guardar">Crear Transacción</a></center>                      
+                            </div>
+
+                         
+                        </div>
+
+                    </div>
+
+
+              </div>
+           
+          </div>
+
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+    <script src="~/areas/caja/transacciones/edit.js"></script>
+}

@@ -2,6 +2,7 @@
    "CodeGenerationMode": 2,
    "ContextClassName": "credit_managerContext",
    "ContextNamespace": null,
+   "DefaultDacpacSchema": null,
    "FilterSchemas": false,
    "IncludeConnectionString": false,
    "ModelNamespace": null,
@@ -12,10 +13,29 @@
    "Schemas": null,
    "SelectedHandlebarsLanguage": 0,
    "SelectedToBeGenerated": 0,
-   "T4TemplatePath": null,
    "Tables": [
       {
+         "Name": "[Caja].[BilletajeArqueo]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Caja].[Cajas]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Caja].[HistorialCierresCaja]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Caja].[TransaccionesCaja]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Catalogo].[Departamentos]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Catalogo].[EstadoCaja]",
          "ObjectType": 0
       },
       {
@@ -28,6 +48,14 @@
       },
       {
          "Name": "[Catalogo].[MarcaGarantia]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Catalogo].[Moneda]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Catalogo].[Movimiento]",
          "ObjectType": 0
       },
       {
@@ -68,6 +96,10 @@
       },
       {
          "Name": "[Catalogo].[TipoNegocio]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Catalogo].[TipoTransaccion]",
          "ObjectType": 0
       },
       {
@@ -383,10 +415,6 @@
          "ObjectType": 1
       },
       {
-         "Name": "[Reporte].[IndicadoresPromotor_Sum]",
-         "ObjectType": 1
-      },
-      {
          "Name": "[Reporte].[IndicadoresPromotor]",
          "ObjectType": 1
       },
@@ -411,14 +439,12 @@
          "ObjectType": 1
       }
    ],
-   "UiHint": null,
+   "UiHint": "vmi1715873\\sqlexpress.desa_sacpro.dbo",
    "UncountableWords": null,
-   "UseAsyncStoredProcedureCalls": true,
    "UseBoolPropertiesWithoutDefaultSql": false,
    "UseDatabaseNames": false,
    "UseDateOnlyTimeOnly": false,
    "UseDbContextSplitting": false,
-   "UseDecimalDataAnnotationForSprocResult": true,
    "UseFluentApiOnly": true,
    "UseHandleBars": false,
    "UseHierarchyId": false,
@@ -426,13 +452,10 @@
    "UseLegacyPluralizer": false,
    "UseManyToManyEntity": false,
    "UseNoDefaultConstructor": false,
-   "UseNoNavigations": false,
    "UseNoObjectFilter": false,
    "UseNodaTime": false,
    "UseNullableReferences": false,
-   "UsePrefixNavigationNaming": false,
    "UseSchemaFolders": false,
-   "UseSchemaNamespaces": false,
    "UseSpatial": false,
    "UseT4": false
 }

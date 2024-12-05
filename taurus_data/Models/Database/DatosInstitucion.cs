@@ -28,5 +28,6 @@ namespace taurus_data.Models.Database
         public int? DiaDePago { get; set; }
         public DateTime? FechaPago { get; set; }
         public bool? HaPagado { get; set; }
+        public decimal PorcentageReprestamos { get; set; }
     }
 }
