@@ -101,6 +101,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<TasaDeCambio> TasaDeCambio { get; set; }
         public virtual DbSet<TipoNegocio> TipoNegocio { get; set; }
         public virtual DbSet<TipoTransaccion> TipoTransaccion { get; set; }
+        public virtual DbSet<TransaccionV> TransaccionV { get; set; }
         public virtual DbSet<TransaccionesCaja> TransaccionesCaja { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -3792,6 +3793,45 @@ namespace taurus_data.Models.Database
                     .IsUnicode(false);
 
                 entity.Property(e => e.Nombre)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+            });
+
+            modelBuilder.Entity<TransaccionV>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("Transaccion_v", "Caja");
+
+                entity.Property(e => e.CreadoEn).HasColumnType("datetime");
+
+                entity.Property(e => e.CreadoPor)
+                    .HasMaxLength(255)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Descripcion)
+                    .HasMaxLength(300)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.FechaTransaccion).HasColumnType("datetime");
+
+                entity.Property(e => e.Moneda)
+                    .IsRequired()
+                    .HasMaxLength(50);
+
+                entity.Property(e => e.MontoTransaccion).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Movimiento)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Referencia)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.TipodeTransaccion)
                     .IsRequired()
                     .HasMaxLength(50)
                     .IsUnicode(false);
