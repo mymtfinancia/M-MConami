@@ -9,14 +9,18 @@ namespace taurus_data.Models.Database
     {
         public int Id { get; set; }
         public int IdCaja { get; set; }
+        public int TipoTransaccionId { get; set; }
+        public string TipodeTransaccion { get; set; }
+        public int MovimientoId { get; set; }
+        public string Movimiento { get; set; }
+        public int IdMoneda { get; set; }
+        public string Moneda { get; set; }
         public decimal MontoTransaccion { get; set; }
         public DateTime FechaTransaccion { get; set; }
         public string Descripcion { get; set; }
         public string Referencia { get; set; }
+        public int CreadoPorId { get; set; }
         public string CreadoPor { get; set; }
         public DateTime CreadoEn { get; set; }
-        public string TipodeTransaccion { get; set; }
-        public string Movimiento { get; set; }
-        public string Moneda { get; set; }
     }
 }

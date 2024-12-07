@@ -28,7 +28,7 @@ namespace taurus_cm.Areas.Caja.Controllers
         }
         public IActionResult TransaccionesCaja()
         {
-            decimal totalIngresos =(decimal)_context.Cajas.Sum(c => c.TotalIngresos);
+            decimal totalIngresos = (decimal) _context.Cajas.Sum(c => c.TotalIngresos);
             decimal totalEgresos = (decimal) _context.Cajas.Sum(c => c.TotalEgresos);
 
 
@@ -51,25 +51,25 @@ namespace taurus_cm.Areas.Caja.Controllers
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                  .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
                  .FirstOrDefaultAsync();
-            IQueryable<TransaccionV> transacciones = _context.TransaccionV;
+            List<TransaccionV> transacciones = _context.TransaccionV.ToList();
 
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
                 if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
                 {
                     //Aplicar restriccion por sucursal.                    
-                    transacciones = transacciones.Where(a => a.Id == usuarioLogeado.Id);
+                    transacciones = transacciones.Where(a => a.CreadoPorId == usuarioLogeado.Id).ToList();
                 }
                 else
                 {
                     //Solo puede ver su cartera.
-                    transacciones = transacciones.Where(a => a.Id == usuarioLogeado.Id);
+                    transacciones = transacciones.Where(a => a.CreadoPorId == usuarioLogeado.Id).ToList();
                 }
             }
             return View(transacciones.OrderBy(a => a.Id).ToList());
         }
           
-        public async Task<IActionResult> GuardarTransaccion(int TipoDeTransaccion, int Movimiento, decimal Monto, int Moneda, string Descripcion, string Referencia, DateTime FechaTransaccion, string Sucursal)
+        public async Task<IActionResult> GuardarTransaccion(int TipoTransaccion, int Movimiento, decimal Monto, int Moneda, string Descripcion, string Referencia, DateTime FechaTransaccion, string Sucursal)
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                  .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
@@ -97,7 +97,7 @@ namespace taurus_cm.Areas.Caja.Controllers
                     new Microsoft.Data.SqlClient.SqlParameter
                     {
                         ParameterName = "TipoTransaccionId",
-                        Value = TipoDeTransaccion,
+                        Value = TipoTransaccion,
                         SqlDbType = System.Data.SqlDbType.Int
                     },
                     new Microsoft.Data.SqlClient.SqlParameter

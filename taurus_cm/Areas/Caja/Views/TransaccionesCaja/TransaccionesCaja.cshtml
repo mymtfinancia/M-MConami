@@ -4,11 +4,12 @@
     ViewData["Title"] = "Transferencias de Caja";
     List<TipoTransaccion> tipotransaccion = ViewBag.TipoTransaccion;
     List<Sucursal> sucursales = ViewBag.Sucursal;
-    var totalingreso = ViewBag.TotalIngresos;
-    var totalegreso = ViewBag.TotalEgresos;
+    var totalingreso = 0;
+    var totalegreso = 0;
     
 }
 
+<link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
 <style>
     .dashboard-item {
         flex: 1; /* Hace que ambos elementos ocupen el mismo ancho */
@@ -78,8 +79,8 @@
                             <div class="col-6">
                                 <label class="form-label required-field  text-sm-center">Tipo de Moneda</label>
                                 <select class="form-control Moneda required-field">
-                                    <option>C$-Córdobas</option>
-                                    <option>$-Dólares</option>
+                                    <option value="1" selected>C$-Córdobas</option>
+                                    <option value="2">$-Dólares</option>
                                 </select>
                             </div>
                             <div class="col-6">
@@ -153,5 +154,110 @@
 </div>
 
 @section Scripts {
-    <script src="~/areas/caja/Transacciones/transacciones.js"></script>
+    <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
+   <script>
+
+$(document).ready(function () {
+
+   const guardarTransaccion = ()=>{
+        // Obtener los valores para la transacción
+        let tipodetransaccion = $('.TiposdeTransaccion').val();
+        let movimiento = $('.TipodeMovimiento').val();
+        let monto = $('.Monto').val();
+        let tipodemoneda = $('.Moneda').val();;
+        let descripcion = $('.Descripcion').val();
+        let referencia = $('.Referencia').val();
+        let fechadetransaccion = $("#date-transaccion").val();
+        let sucursal = $('.Sucursales').val();
+
+        
+        //Realizar la petición AJAX
+        $.ajax({
+            url: '/Caja/TransaccionesCaja/GuardarTransaccion', // Ruta al método en el controlador
+            type: 'POST',
+            data: {
+                TipoTransaccion: tipodetransaccion,
+                Movimiento: movimiento,
+                Monto: monto,
+                Moneda: tipodemoneda,
+                Descripcion: descripcion,
+                Referencia: referencia,
+                FechaTransaccion: fechadetransaccion,
+                Sucursal: sucursal
+            },
+            success: function (response) {
+
+                if (response.success) {
+                    //alert("Transacción guardada exitosamente: ");
+                    Swal.fire('Transacción guardada exitosamente!');
+
+                } else {
+                    alert("Error al guardar la transacción");
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error("Error en la petición AJAX:", error);
+                alert("Ocurrió un error al guardar la transacción");
+            }
+        });
+   }
+        
+   function limpiarCaja() {
+       $('.TiposdeTransaccion').val("");
+       $('.TipodeMovimiento').val("");
+       $('.Monto').val("");
+       $('.Moneda').val("");;
+       $('.Descripcion').val("");
+       $('.Referencia').val("");
+       $("#date-transaccion").val("");
+       $('.Sucursales').val("");
+       $(selector).val(""); // Limpia el contenido del input seleccionado
+   }
+
+   // Captura el evento click del botón
+   $('.btn-guardar').on('click', () => {
+
+           Swal.fire({
+             title: 'Ajax request example',
+             text: 'Submit to run ajax request',
+             icon: 'info',
+             showCancelButton: true,
+             showLoaderOnConfirm: true,
+             allowOutsideClick: function () {
+               return !Swal.isLoading();
+             },
+             preConfirm: function() {
+               guardarTransaccion();
+             }
+           });     
+   });
+
+   $('.TiposdeTransaccion').on('change', () => {
+       let tipotransaccionid = $(".TiposdeTransaccion option:selected").val();
+
+       if (tipotransaccionid === '1') {
+           $('.TipodeMovimiento option[value="2"]').prop('selected', 'selected');
+           if (!$('.seccionSucursal').hasClass('d-none')) {
+               $('.seccionSucursal').addClass('d-none');
+           }
+           $('.seccionSucursal option[value="0"]').prop('selected', 'selected');
+       } else if (tipotransaccionid === '2') {
+           $('.TipodeMovimiento option[value="2"]').prop('selected', 'selected');
+           $('.seccionSucursal').removeClass('d-none');
+       } else if (tipotransaccionid === '3') {
+           $('.TipodeMovimiento option[value="1"]').prop('selected', 'selected');
+           if (!$('.seccionSucursal').hasClass('d-none')) {
+               $('.seccionSucursal').addClass('d-none');
+           }
+           $('.seccionSucursal option[value="0"]').prop('selected', 'selected');
+       } else {
+           $('.TipodeMovimiento option[value="0"]').prop('selected', 'selected');
+           if (!$('.seccionSucursal').hasClass('d-none')) {
+               $('.seccionSucursal').addClass('d-none');
+           }
+           $('.seccionSucursal option[value="0"]').prop('selected', 'selected');
+       }
+   });
+});
+    </script>
 }
