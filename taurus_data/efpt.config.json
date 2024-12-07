@@ -335,6 +335,10 @@
          "ObjectType": 1
       },
       {
+         "Name": "[Caja].[sp_TransaccionesPorCaja]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Cobranza].[SP_InsertarMensajesEnviados]",
          "ObjectType": 1
       },
