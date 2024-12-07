@@ -153,12 +153,18 @@ namespace taurus_cm.Areas.Caja.Controllers
             var caja = await _context.ListaCajas
                 .Where(c => c.Id == id)
                 .FirstOrDefaultAsync();
+            var cajaTransacciones = await _context.Procedures.sp_TransaccionesPorCajaAsync(id);
 
+            if (cajaTransacciones == null)
+            {
+                return Json(new { success = false });
+            }
             if (caja == null)
             {
                 return Json(new { success = false });
             }
 
+            ViewBag.sp_TransaccionesPorCajaResult = cajaTransacciones;
             return View(caja);
         }
         [HttpPost]
