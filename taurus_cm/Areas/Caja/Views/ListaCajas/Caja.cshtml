@@ -20,9 +20,15 @@
                                 Acciones
                             </button>
                             <div class="dropdown-menu">
-                                <a class="dropdown-item btn-confirmar text-info" href="javascript:void(0)">Iniciar Caja</a>
+                                @if(@Model.IdEstado == 1)
+                                {
                                 <a class="dropdown-item btn-eliminar text-success" href="~/Credit/Cobranza/Cartera">Abonar</a>
                                 <a class="dropdown-item btn-eliminar text-danger" href="javascript:void(0)">Cerrar Caja</a>
+                                    
+                                }else{
+
+                                <a class="dropdown-item btn-confirmar text-info" href="javascript:void(0)">Iniciar Caja</a>
+                                }
                             </div>
                         </div>
                         <a href="@Url.Action("HistorialCaja", new { id = 1 })" class="btn btn-primary text-white ms-2">Historial Caja</a>
@@ -49,10 +55,7 @@
                                 </div>
                             </div>
 
-                            <div class="card-footer d-flex align-items-center justify-content-between">
-                                <a class="small text-white stretched-link" href="#">View Details</a>
-                                <div class="small text-white"><i class="fas fa-angle-right"></i></div>
-                            </div>
+                           
 
                         </div>
                     </div>
@@ -74,15 +77,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="card-footer d-flex align-items-center justify-content-between">
-                                <a href="javascript:void(0)"
-                                   class="small text-white stretched-link"
-                                   data-toggle="modal"
-                                   data-target="#exampleModal"
-                                   data-type="egresos"
-                                   data-id="1">Registro de Egresos</a>
-                                <div class="small text-white"><i class="fas fa-angle-right"></i></div>
-                            </div>
+                           
                         </div>
                     </div>
 
@@ -103,15 +98,6 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="card-footer d-flex align-items-center justify-content-between">
-                                <a href="javascript:void(0)"
-                                   class="small text-white stretched-link"
-                                   data-toggle="modal"
-                                   data-target="#exampleModal"
-                                   data-type="ingresos"
-                                   data-id="2">Registro de Ingresos</a>
-                                <div class="small text-white"><i class="fas fa-angle-right"></i></div>
-                            </div>
                         </div>
                     </div>
 
@@ -131,10 +117,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="card-footer d-flex align-items-center justify-content-between">
-                                <a class="small text-white stretched-link" href="#">View Details</a>
-                                <div class="small text-white"><i class="fas fa-angle-right"></i></div>
-                            </div>
+                           
                         </div>
                     </div>
                 </div>
@@ -191,36 +174,6 @@
 </div>
 </div>
 
-<div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-scrollable" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="modalTitle">Título del Modal</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <table class="table table-bordered table-striped">
-                    <thead>
-                        <tr>
-                            <th>Monto</th>
-                            <th>Fecha</th>
-                            <th>Descripción</th>
-                        </tr>
-                    </thead>
-                    <tbody id="modalContent">
-                    </tbody>
-                </table>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-
 @section Styles {
     <link href="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/style.min.css" rel="stylesheet" />
 }
@@ -228,49 +181,13 @@
     <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
 
     <script>
-        const datosPrueba = {
-            ingresos: [
-                { monto: "5000", fecha: "2024-11-20", descripcion: "Pago de cliente A" },
-                { monto: "10000", fecha: "2024-11-21", descripcion: "Depósito bancario" }
-            ],
-            egresos: [
-                { monto: "3000", fecha: "2024-11-19", descripcion: "Compra de insumos" },
-                { monto: "2000", fecha: "2024-11-20", descripcion: "Pago a proveedor" }
-            ]
-        };
+        
         $(document).ready(function () {
             const datatablesSimple = $('#datatablesSimple');
             if (datatablesSimple.length) {
                 new simpleDatatables.DataTable(datatablesSimple[0]);
             }
         });
-        $(document).on('click', '[data-toggle="modal"]', function () {
-            var type = $(this).data('type');
-            var id = $(this).data('id');
-
-            var title = type === "ingresos" ? "Registro de Ingresos" : "Registro de Egresos";
-            $('#modalTitle').text(title);
-
-            $('#modalContent').html('<tr><td colspan="3">Cargando datos...</td></tr>');
-
-            setTimeout(function () {
-                const datos = datosPrueba[type] || [];
-                if (datos.length > 0) {
-                    var rows = '';
-                    datos.forEach(function (item) {
-                        rows += `
-                                    <tr>
-                                        <td>${item.monto}</td>
-                                        <td>${item.fecha}</td>
-                                        <td>${item.descripcion}</td>
-                                    </tr>
-                                `;
-                    });
-                    $('#modalContent').html(rows);
-                } else {
-                    $('#modalContent').html('<tr><td colspan="3">No hay datos disponibles.</td></tr>');
-                }
-            }, 500);
-        });
+      
     </script>
 }

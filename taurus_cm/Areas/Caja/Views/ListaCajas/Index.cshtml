@@ -250,14 +250,6 @@
                         <input type="date" id="fechaInicio" name="fechaInicio" class="form-control form-control-lg"
                                value="@DateTime.Now.ToString("yyyy-MM-dd")" readonly />
                     </div>
-                    <div class="form-group">
-                        <label for="MontoInicial">Monto Inicial</label>
-                        <input type="number" id="MontoInicial" name="MontoInicial" class="form-control form-control-lg" value="0" readonly />
-                    </div>
-                    <div class="form-group">
-                        <label for="MontoDolares">Monto Dolares</label>
-                        <input type="number" id="MontoDolares" name="MontoDolares" class="form-control form-control-lg" value="0" readonly/>
-                    </div>
                     <div class="form-group text-end">
                         <!-- Botones separados para Crear y Actualizar -->
                         <div class="d-flex justify-content-between align-items-center mt-3">
@@ -283,8 +275,6 @@
                 $('#fechaInicio').val('@DateTime.Now.ToString("yyyy-MM-dd")');
                 $('#IdCajero').val('0');
 
-                // Restablecer los botones
-                $('#modalTitle').text('Crear Caja');
                 $('#submitCrearCaja').show(); 
                 $('#submitActualizarCaja').hide(); 
             }
