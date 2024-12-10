@@ -131,7 +131,7 @@
                                         @foreach (var caja in cerradas)
                                         {
                                             <tr>
-                                                <td>@caja.Id</td>
+                                                <td><a href="@Url.Action("Caja", new { id = caja.Id })" class="btn text-danger">@caja.Id</a></td>
                                                 <td>@caja.FechaCreacion.ToString("dd/MM/yyyy")</td>
                                                 <td>@($"{caja.NombreCajero} {caja.ApellidoCajero}".Trim())</td>
                                                 <td>@caja.NombreSucursal</td>
