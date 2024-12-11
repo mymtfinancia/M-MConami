@@ -28,20 +28,12 @@ namespace taurus_cm.Areas.Caja.Controllers
         }
         public IActionResult TransaccionesCaja()
         {
-            decimal totalIngresos = (decimal) _context.Cajas.Sum(c => c.TotalIngresos);
-            decimal totalEgresos = (decimal) _context.Cajas.Sum(c => c.TotalEgresos);
-
-
-            List<TipoTransaccion> tipoTransaccion = _context.TipoTransaccion.ToList();
-            List<Sucursal> sucursales = _context.Sucursal.ToList();
-
-            // Pasa el valor al ViewBag
-            this.ViewBag.TotalIngresos = totalIngresos;
-            this.ViewBag.TotalEgresos = totalEgresos;
-            this.ViewBag.TipoTransaccion = tipoTransaccion;
-            this.ViewBag.Sucursal = sucursales;
-
+            List<Cajas> saldoinicial = _context.Cajas.ToList();
+            List<Sucursal> Sucursales = _context.Sucursal.ToList();
+            this.ViewBag.Sucursal = Sucursales;
+            this.ViewBag.Cajas = saldoinicial;
             return View();
+           
         }
 
         [HttpGet]

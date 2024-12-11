@@ -1,263 +1,299 @@
-﻿@model Cajas
+﻿@model List<Cajas>
 @{
 
-    ViewData["Title"] = "Transferencias de Caja";
-    List<TipoTransaccion> tipotransaccion = ViewBag.TipoTransaccion;
-    List<Sucursal> sucursales = ViewBag.Sucursal;
-    var totalingreso = 0;
-    var totalegreso = 0;
-    
+    ViewData["Title"] = "Transacciones entre sucursales";
+    List<Sucursal> Sucursales = ViewBag.Sucursal;   
 }
 
 <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
 <style>
-    .dashboard-item {
-        flex: 1; /* Hace que ambos elementos ocupen el mismo ancho */
-        display: flex; /* Activa el modelo flex para el diseño interno */
-        justify-content: center; /* Centra el contenido */
-        align-items: center; /* Alinea verticalmente */
-        padding: 16px; /* Espaciado interno */
-    }
+   
 
 </style>
-
-
 <div class="form-section-container">
     <div class="card mb-2">
         <div class="card-body">
-            <h4 class="card-header text-success">
-                <i class="fas fa-check-double"></i> Nueva Transacción
+            <h4 class="card-header text-success text-center">
+                Transacciones entre Cajas-Sucursales
             </h4>
-
-        <div class="container mt-5">
-              <div class="row">
-                 <div class="col-md-6  border">
-                        <div class="row justify-content-center mt-4">
-                            <div class="col-6 text-info">
-                                <h5>
-                                  ¿Qué tipo de Transacción desea realizar?
-                                </h5>                              
-                            </div>
-                            <div class="col-6">
-                                <label class="form-label required-field text-sm-center">Tipo de Transacción</label>
-                                <select class="form-control TiposdeTransaccion required-field">
-                                    <option value="0">--</option>
-                                    @{
-                                        foreach (var item in tipotransaccion)
-                                        {
-                                            <option value="@item.Id">@(item.Nombre)</option>
-                                        }
-                                    }
-                                </select>
-                            </div>
-                                    
-                        </div>
-                    
-                        <div class="row justify-content-center mt-4">
-                          
-                            <div class="col-6">
-                                <label class="form-label required-field text-sm-center">Movimiento</label>
-                                <select class="form-control TipodeMovimiento required-field" disabled>
-                                    <option value="0">--</option>
-                                    <option value="1">Ingreso</option>
-                                    <option value="2">Egreso</option>
-                                </select>
-                            </div>
-
-                            <div class="col-6">
-                                <label class="form-label required-field">Fecha de Transacción</label>
-                                <input type="text" class="form-control" id="date-transaccion" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
-                            </div>
-                     
-                        </div>
-
-                        <div class="row justify-content-center mt-4">
-                            <div class="col-6">
-                                <label class="form-label required-field text-sm-center">Monto</label>
-                                <input type="text" class="form-control Monto" inputmode="numeric" value="0.00">
-                            </div>
-                            <div class="col-6">
-                                <label class="form-label required-field  text-sm-center">Tipo de Moneda</label>
-                                <select class="form-control Moneda required-field">
-                                    <option value="1" selected>C$-Córdobas</option>
-                                    <option value="2">$-Dólares</option>
-                                </select>
-                            </div>
-                            <div class="col-6">
-                                <label class="form-label required-field  text-sm-center">Descripción</label>
-                                <textarea class="form-control Descripcion" placeholder="Describa el motivo de la  creación de la transacción"></textarea>
-                            </div>
-                            <div class="col-6">
-                                <label class="form-label required-field  text-sm-center">Referencia</label>
-                                <textarea class="form-control Referencia"></textarea>
-                            </div>
-                        </div>
-
-
-                        <div class="row seccionSucursal d-none justify-content-center mt-4">                          
-                            <div class="col-6">
-                              
-                                <label class="form-label required-field  text-sm-center">Sucursales</label>
-                                <select class="form-control Sucursales required-field">
-                                    <option value="0">--</option>
-                                    @{
-                                        foreach (var item in sucursales)
-                                        {
-                                            <option value="@item.Id">@(item.Nombre)</option>
-                                        }
-                                    }
-                                </select>
-                                </div>
-                            <div class="col-6">                             
-                            </div>
-                        </div>
-                 </div>
-
-                    <div class="col-md-6 border">
-                        <div class="card bg-success border-0 text-white mb-4">
-                            <div class="card-body d-flex justify-content-between align-items-center">
-                                <div>
-                                    <div class="small opacity-75"><h3>Ingresos</h3></div>
-                                    <div class="text-xlarge">@totalingreso.ToString("N")</div>
-                                </div>
-                                <i class=" ion ion-logo-usd text-xlarge opacity-75"></i>
-                            </div>
-                            <!-- </div> -->
-
-                        </div>
-                        <br />
-                        <div class="card bg-info  border-0 text-white mb-4">
-                            <div class="card-body d-flex justify-content-between align-items-center">
-                                <div>
-                                    <div class="small opacity-75"><h3>Egresos</h3></div>
-                                    <div class="text-xlarge">@totalegreso.ToString("N")</div>
-                                </div>
-                                <i class=" ion ion-logo-usd text-xlarge opacity-75"></i>
-                            </div>
-                            <!-- </div> -->
-
-                        </div>
-
-                        <div class="row justify-content-center mt-4">
-                            <div class="col-6">
-                                <center> <a href="javascript:void(0);" class="btn btn-success btn-guardar">Crear Transacción</a></center>                      
-                            </div>                        
-                        </div>
-
+            <br />
+            <div class="container">
+                <div class="row">
+                    <div class="col">
+                        <label class="form-label required-field text-sm-center">Seleccione Caja-Sucursal Origen</label>
+                        <select class="form-control Sucursal-Origen required-field">
+                            <option value="0">--</option>
+                            @{
+                                foreach (var item in Sucursales)
+                                {
+                                    <option value="@item.Id">@(item.Nombre)</option>
+                                }
+                            }
+                        </select>
+                        
                     </div>
-              </div>
-           
-          </div>
+                    <div class="col">
+                        <label class="form-label required-field text-sm-center">Seleccione Caja-Sucursal Destino</label>
+                        <select class="form-control Sucursal-Destino required-field">
+                            <option value="0">--</option>
+                            @{
+                                foreach (var item in Sucursales)
+                                {
+                                    <option value="@item.Id">@(item.Nombre)</option>
+                                }
+                            }
+                        </select>
+                    </div>                
+                </div>
+                <br />              
+                <div class="card mb-4">
+                    <div class="table-responsive">
+                        <table class="table card-table secciontabla1 d-none">
+                            <thead>
+                                <tr class="table-success">
+                                    <th>Efectivos de la Caja-Origen</th>
+                                    <th>C$</th>
+                                    <th>$</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                  
+                                    <td class="align-middle">
+                                        <a href="javascript:void(0)" class="text-body">Monto Inicial</a>
+                                    </td>
+                                    <td class="align-middle">$480.00</td>
+                                    <td class="align-middle">123</td>                                  
+                                </tr>
+                                <tr>
+                                   
+                                    <td class="align-middle">
+                                        <a href="javascript:void(0)" class="text-body">Total de Ingresos</a>
+                                    </td>
+                                    <td class="align-middle">$57.55</td>
+                                    <td class="align-middle">222</td>   
+                                </tr>
+                                <tr>                                
+                                    <td class="align-middle">
+                                        <a href="javascript:void(0)" class="text-body">Total de Egresos</a>
+                                    </td>
+                                    <td class="align-middle">$235.55</td>
+                                    <td class="align-middle">43</td>                                   
+                                </tr>                                                         
+                            </tbody>
+                        </table>                       
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col">
+                        <h5 class="card-header text-success">
+                            <i class="fas fa-check-double"></i>Ingrese los datos de la transacción:
+                        </h5>
+                    </div>
+                    <div class="col">
+                        <label class="form-label required-field">Fecha de Transacción</label>
+                        <input type="text" class="form-control" id="date-transaccion" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">                       
+                    </div>
+                </div>
+                <div class="row">                                 
+                    <div class="col">                    
+                            <label class="form-label required-field text-sm-center">Monto</label>
+                            <input type="text" class="form-control Monto" inputmode="numeric" placeholder="0.00">
+                    </div>
+                    <div class="col">
+                        <label class="form-label required-field  text-sm-center">Moneda</label>
+                        <select class="form-control Moneda required-field">
+                            <option value="1" selected>C$-Córdobas</option>
+                            <option value="2">$-Dólares</option>
+                        </select>
+                    </div>                
+                </div>
+
+                <div class="row">
+                    
+                    <div class="col-6">
+                       <label class="form-label required-field  text-sm-center">Descripción</label>
+                        <textarea class="form-control Descripcion"></textarea>
+                    </div>
+                    <div class="col-6">
+
+                        <label class="form-label required-field  text-sm-center">Referencia</label>
+                        <textarea class="form-control Referencia"></textarea>
+                    </div>
+                </div>
+                <br />
+               
+            </div>
+
+            <div class="row justify-content-center mt-4">
+                <div class="col-6">
+                    <center> <a href="javascript:void(0);" class="btn btn-success btn-guardar">Crear Transacción</a></center>
+                </div>
+            </div>
 
         </div>
-    </div>
-</div>
 
+
+
+
+
+
+
+                
+           
+
+            
+
+   
+   </div>
+</div>
+                    
+                  
 @section Scripts {
     <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
    <script>
 
-$(document).ready(function () {
+      $(document).ready(function () {
 
-   const guardarTransaccion = ()=>{
-        // Obtener los valores para la transacción
-        let tipodetransaccion = $('.TiposdeTransaccion').val();
-        let movimiento = $('.TipodeMovimiento').val();
-        let monto = $('.Monto').val();
-        let tipodemoneda = $('.Moneda').val();;
-        let descripcion = $('.Descripcion').val();
-        let referencia = $('.Referencia').val();
-        let fechadetransaccion = $("#date-transaccion").val();
-        let sucursal = $('.Sucursales').val();
+        const guardarTransaccion = ()=>{
+             // Obtener los valores para la transacción
+             let tipodetransaccion = $('.TiposdeTransaccion').val();
+             let movimiento = $('.TipodeMovimiento').val();
+             let monto = $('.Monto').val();
+             let tipodemoneda = $('.Moneda').val();;
+             let descripcion = $('.Descripcion').val();
+             let referencia = $('.Referencia').val();
+             let fechadetransaccion = $("#date-transaccion").val();
+             let sucursal = $('.Sucursales').val();
+                 if (tipodetransaccion == '--' || monto == '' || monto <= '0' || descripcion == ''  || referencia== '' || sucursal == '--') {
+                        $('.TiposdeTransaccion,.Monto,.Descripcion,.Referencia,.Sucursales').css({ 'border': '2px solid red' });
+                        toastr.warning("Ingrese todos los datos para guardar la transaacción");
+                        return;
+                 } else {
+                   $('.TiposdeTransaccion,.Monto,.Descripcion,.Referencia,.Sucursales').css({ 'border': '2px solid #f0f0f0' });
+                 }
+             //Realizar la petición AJAX
+             $.ajax({
+                 url: '/Caja/TransaccionesCaja/GuardarTransaccion', // Ruta al método en el controlador
+                 type: 'POST',
+                 data: {
+                     TipoTransaccion: tipodetransaccion,
+                     Movimiento: movimiento,
+                     Monto: monto,
+                     Moneda: tipodemoneda,
+                     Descripcion: descripcion,
+                     Referencia: referencia,
+                     FechaTransaccion: fechadetransaccion,
+                     Sucursal: sucursal
+                 },
+                 success: function (response) {
 
-        
-        //Realizar la petición AJAX
-        $.ajax({
-            url: '/Caja/TransaccionesCaja/GuardarTransaccion', // Ruta al método en el controlador
-            type: 'POST',
-            data: {
-                TipoTransaccion: tipodetransaccion,
-                Movimiento: movimiento,
-                Monto: monto,
-                Moneda: tipodemoneda,
-                Descripcion: descripcion,
-                Referencia: referencia,
-                FechaTransaccion: fechadetransaccion,
-                Sucursal: sucursal
-            },
-            success: function (response) {
+                     if (response.success) {
+                         Swal.fire('Transacción guardada exitosamente!');
 
-                if (response.success) {
-                    //alert("Transacción guardada exitosamente: ");
-                    Swal.fire('Transacción guardada exitosamente!');
-
-                } else {
-                    alert("Error al guardar la transacción");
-                }
-            },
-            error: function (xhr, status, error) {
-                console.error("Error en la petición AJAX:", error);
-                alert("Ocurrió un error al guardar la transacción");
-            }
-        });
-   }
-        
-   function limpiarCaja() {
-       $('.TiposdeTransaccion').val("");
-       $('.TipodeMovimiento').val("");
-       $('.Monto').val("");
-       $('.Moneda').val("");;
-       $('.Descripcion').val("");
-       $('.Referencia').val("");
-       $("#date-transaccion").val("");
-       $('.Sucursales').val("");
-       $(selector).val(""); // Limpia el contenido del input seleccionado
-   }
-
-   // Captura el evento click del botón
-   $('.btn-guardar').on('click', () => {
-
-           Swal.fire({
-             title: 'Ajax request example',
-             text: 'Submit to run ajax request',
-             icon: 'info',
-             showCancelButton: true,
-             showLoaderOnConfirm: true,
-             allowOutsideClick: function () {
-               return !Swal.isLoading();
-             },
-             preConfirm: function() {
-               guardarTransaccion();
-             }
-           });     
-   });
-
-   $('.TiposdeTransaccion').on('change', () => {
-       let tipotransaccionid = $(".TiposdeTransaccion option:selected").val();
-
-       if (tipotransaccionid === '1') {
-           $('.TipodeMovimiento option[value="2"]').prop('selected', 'selected');
-           if (!$('.seccionSucursal').hasClass('d-none')) {
-               $('.seccionSucursal').addClass('d-none');
-           }
-           $('.seccionSucursal option[value="0"]').prop('selected', 'selected');
-       } else if (tipotransaccionid === '2') {
-           $('.TipodeMovimiento option[value="2"]').prop('selected', 'selected');
-           $('.seccionSucursal').removeClass('d-none');
-       } else if (tipotransaccionid === '3') {
-           $('.TipodeMovimiento option[value="1"]').prop('selected', 'selected');
-           if (!$('.seccionSucursal').hasClass('d-none')) {
-               $('.seccionSucursal').addClass('d-none');
-           }
-           $('.seccionSucursal option[value="0"]').prop('selected', 'selected');
-       } else {
-           $('.TipodeMovimiento option[value="0"]').prop('selected', 'selected');
-           if (!$('.seccionSucursal').hasClass('d-none')) {
-               $('.seccionSucursal').addClass('d-none');
-           }
-           $('.seccionSucursal option[value="0"]').prop('selected', 'selected');
+                     } else {
+                         alert("Error al guardar la transacción");
+                     }
+                 },
+                 error: function (xhr, status, error) {
+                     console.error("Error en su petición:", error);
+                     alert("Ocurrió un error al guardar la transacción");
+                 }
+             });
+             LimpiarCaja();
+        }
+      
+       function LimpiarCaja() {
+           $('.TiposdeTransaccion').val("");
+           $('.Monto').val("");
+           $('.Moneda').val("");;
+           $('.Descripcion').val("");
+           $('.Referencia').val("");
+           $('.Sucursales').val("");
+           $(selector).val(""); // Limpia el contenido del input seleccionado
        }
-   });
-});
-    </script>
+       function validarInputs() {
+                  if (tipodetransaccion == '--' || monto == '' || monto <= '0' || descripcion == ''  || referencia== '' || sucursal == '--') {
+                    $('.TiposdeTransaccion,.Monto,.Descripcion,.Referencia,.Sucursales').css({ 'border': '2px solid red' });
+                    toastr.warning("Ingrese todos los datos para guardar la transaacción");
+                    return;
+                  } else {
+                    $('.TiposdeTransaccion,.Monto,.Descripcion,.Referencia,.Sucursales').css({ 'border': '2px solid #f0f0f0' });
+                  }
+       }
+       
+           // Captura el evento click del botón
+        $('.btn-guardar').on('click', () => {
+           Swal.fire({
+              title: 'Guardando su transacción',
+              text: 'Confirmar',
+              icon: 'info',
+              showCancelButton: true,
+              showLoaderOnConfirm: true,
+              allowOutsideClick: function () {
+                return !Swal.isLoading();
+              },
+              preConfirm: function() {
+                return new Promise((resolve) => {
+                  // Simula guardar la transacción
+                  guardarTransaccion().then(() => {
+                    resolve(true);
+                }).catch(() => {
+                    resolve(false);
+                  });
+                });
+              }
+             }).then((result) => {
+              if (result.isConfirmed) {
+                // Solo se ejecuta si el usuario confirmó
+                Swal.fire('Éxito', 'La transacción fue guardada con éxito.', 'success');
+              } else if (result.isDismissed) {
+                // El usuario canceló, puedes agregar lógica adicional aquí si lo necesitas
+                Swal.fire('Cancelado', 'La transacción no se guardó.', 'error');
+              }
+           });
+        });
+          $('.Sucursal-Origen').on('change', () => {
+            let sucursalorigen = $("Sucursal-Origen option:selected").val();
+      
+
+              if (sucursalorigen === 'Leon')          
+              {
+                 $('.secciontabla1').removeClass('d-none');
+                 $('.texto1').removeClass('d-none');
+              }
+              else if(sucursalorigen === 'Managua') 
+              {
+                 $('.secciontabla1').removeClass('d-none');
+                 $('.texto1').removeClass('d-none');
+              }
+              else  (sucursalorigen === 'Chinandega')    
+              {
+                $('.secciontabla1').removeClass('d-none');
+                $('.texto1').removeClass('d-none');
+              }
+          });
+          $('.Sucursal-Destino').on('change', () => {
+            let sucursalD = $("Sucursal-Destino option:selected").val();
+
+              if (sucursalD === 'Leon')
+              {
+                 $('.secciontabla2').removeClass('d-none');
+                 $('.texto2').removeClass('d-none');
+              }
+              else if(sucursalD === 'Managua')
+              {
+
+                 $('.secciontabla2').removeClass('d-none');
+                 $('.texto2').removeClass('d-none');
+              }
+              else  (sucursalD === 'Chinandega')
+              {
+                $('.secciontabla2').removeClass('d-none');
+                $('.texto2').removeClass('d-none');
+              }
+          });
+          
+      });
+   </script>
 }
