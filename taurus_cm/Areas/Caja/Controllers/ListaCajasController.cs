@@ -105,9 +105,12 @@ namespace taurus_cm.Areas.Caja.Controllers
                     IdCajero = IdCajero,
                     MontoInicial = 0,
                     MontoTotalDolares=0,
+                    TotalEgresosDolares=0,
+                    TotalIngresosDolares = 0,
                     TotalIngresos = 0,
                     TotalEgresos = 0,
-                    Balance = 0
+                    Balance = 0,
+                    BalanceDolares=0
                 };
 
                 _context.Cajas.Add(nuevaCaja);
@@ -153,18 +156,22 @@ namespace taurus_cm.Areas.Caja.Controllers
             var caja = await _context.ListaCajas
                 .Where(c => c.Id == id)
                 .FirstOrDefaultAsync();
+
+            // Obtener las transacciones asociadas a la caja
             var cajaTransacciones = await _context.Procedures.sp_TransaccionesPorCajaAsync(id);
 
-            if (cajaTransacciones == null)
-            {
-                return Json(new { success = false });
-            }
-            if (caja == null)
+            // Filtrar las transacciones por la fecha actual
+            cajaTransacciones = cajaTransacciones
+                .Where(a => a.FechaTransaccion.Date == DateTime.Now.Date)
+                .ToList();  // Asegúrate de convertirlo a lista si necesitas hacerlo
+
+            if (cajaTransacciones == null || caja == null)
             {
                 return Json(new { success = false });
             }
 
             ViewBag.sp_TransaccionesPorCajaResult = cajaTransacciones;
+
             return View(caja);
         }
         [HttpPost]
@@ -217,7 +224,29 @@ namespace taurus_cm.Areas.Caja.Controllers
             }
         }
 
+        [HttpPost]
+        public async Task<JsonResult> iniciarCaja(int IdCaja)
+        {
+            try
+            {
+                var caja = _context.Procedures.AbrirCajaAsync(IdCaja);
 
+                return Json(new
+                {
+                    success = true,
+                    message = "Esta caja se ha iniciado correctamente."
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "Ocurrió un error al intentar iniciar la caja. Inténtalo de nuevo.",
+                    error = ex.Message
+                });
+            }
+        }
 
 
         public ActionResult HistorialCaja(int id)

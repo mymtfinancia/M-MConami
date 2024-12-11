@@ -344,6 +344,10 @@ namespace taurus_data.Models.Database
                     .HasColumnType("decimal(10, 2)")
                     .HasDefaultValueSql("((0))");
 
+                entity.Property(e => e.BalanceDolares)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasDefaultValueSql("((0))");
+
                 entity.Property(e => e.FechaCreacion).HasColumnType("datetime");
 
                 entity.Property(e => e.MontoInicial).HasColumnType("decimal(10, 2)");
@@ -354,8 +358,16 @@ namespace taurus_data.Models.Database
                     .HasColumnType("decimal(10, 2)")
                     .HasDefaultValueSql("((0))");
 
+                entity.Property(e => e.TotalEgresosDolares)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasDefaultValueSql("((0))");
+
                 entity.Property(e => e.TotalIngresos)
                     .HasColumnType("decimal(10, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.TotalIngresosDolares)
+                    .HasColumnType("decimal(12, 2)")
                     .HasDefaultValueSql("((0))");
 
                 entity.HasOne(d => d.IdCajeroNavigation)
@@ -2579,9 +2591,11 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.Balance).HasColumnType("decimal(10, 2)");
 
+                entity.Property(e => e.BalanceDolares).HasColumnType("decimal(12, 2)");
+
                 entity.Property(e => e.EstadoDescripcion)
                     .IsRequired()
-                    .HasMaxLength(8)
+                    .HasMaxLength(50)
                     .IsUnicode(false);
 
                 entity.Property(e => e.FechaCreacion).HasColumnType("datetime");
@@ -2600,7 +2614,11 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.TotalEgresos).HasColumnType("decimal(10, 2)");
 
+                entity.Property(e => e.TotalEgresosDolares).HasColumnType("decimal(12, 2)");
+
                 entity.Property(e => e.TotalIngresos).HasColumnType("decimal(10, 2)");
+
+                entity.Property(e => e.TotalIngresosDolares).HasColumnType("decimal(12, 2)");
             });
 
             modelBuilder.Entity<ListadoRutaDeTrabajoV>(entity =>

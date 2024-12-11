@@ -13,6 +13,7 @@ namespace taurus_data.Models.Database
 {
     public partial interface Icredit_managerContextProcedures
     {
+        Task<int> AbrirCajaAsync(int? IdCaja, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<int> ActualizarCarteraAsync(int? IdCredito, DateTime? FechaDeCierre, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<List<ActualizarNotaCreditoResult>> ActualizarNotaCreditoAsync(int? IdCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<int> CambiarPagosNCAsync(int? IdPago, Guid? UserId, bool? NotaCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);

@@ -15,6 +15,9 @@ namespace taurus_data.Models.Database
         public string EstadoDescripcion { get; set; }
         public int IdCajero { get; set; }
         public decimal MontoTotalDolares { get; set; }
+        public decimal? TotalIngresosDolares { get; set; }
+        public decimal? TotalEgresosDolares { get; set; }
+        public decimal? BalanceDolares { get; set; }
         public decimal MontoInicial { get; set; }
         public decimal? TotalIngresos { get; set; }
         public decimal? TotalEgresos { get; set; }

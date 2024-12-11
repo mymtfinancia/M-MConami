@@ -1,7 +1,7 @@
 ﻿@model List<ListaCajas>
 @{
     ViewData["Title"] = "Cajas";
-    List<ListaCajas> abiertas = Model.Where(c => c.IdEstado == 1).ToList();
+    List<ListaCajas> abiertas = Model.Where(c => c.IdEstado == 1 || c.IdEstado == 3).ToList();
     List<ListaCajas> cerradas = Model.Where(c => c.IdEstado == 2).ToList();
     List<Sucursal> sucu = ViewBag.Sucursal;
     List<DatosGeneralesColaborador> datosColaboradores = ViewBag.DatosGeneralesColaborador;
@@ -13,10 +13,10 @@
     <div class="nav-tabs-top mb-4">
         <ul class="nav nav-tabs">
             <li class="nav-item">
-                <a class="nav-link active" data-toggle="tab" href="#tab-cajas-abiertas">Cajas Abiertas</a>
+                <a class="nav-link active" data-toggle="tab" href="#tab-cajas-abiertas">Cajas</a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" data-toggle="tab" href="#tab-cajas-cerradas">Cajas Cerradas</a>
+                <a class="nav-link" data-toggle="tab" href="#tab-cajas-cerradas">Cajas Inactivas</a>
             </li>
         </ul>
         <div class="tab-content">
@@ -24,7 +24,7 @@
             <div class="tab-pane fade show active" id="tab-cajas-abiertas">
                 <div class="card mt-3">
                     <div class="card-header bg-success text-white d-flex alig-item-center justify-content-between">
-                        <h5>Cajas Abiertas</h5>
+                        <h5>Caja</h5>
                         <div class="mb-3 " style="text-align: end" ;>
                             <a href="javascript:void(0)"
                                class="btn btn-primary"
@@ -70,7 +70,7 @@
                                                 <td>$ @item.MontoTotalDolares.ToString("N")</td>
                                                 <td>@(item.Balance.HasValue ? ("C$ " + item.Balance.Value.ToString("N")) : "C$ 0.00")</td>
                                                 <td>
-                                                    <span class="badge text-dark" style="background-color: @(item.IdEstado == 1 ? "#A8E6CF" : "#FF8A80");">
+                                                    <span class="badge text-dark" style="background-color: @(item.IdEstado == 1 ? "#A8E6CF" : "#AFB2B7");">
                                                         @item.EstadoDescripcion
                                                     </span>
                                                 </td>
@@ -80,13 +80,32 @@
                                                             Acciones
                                                         </button>
                                                         <ul class="dropdown-menu" style="max-height: 200px; overflow-y: auto;">
+                                                            @if (item.IdEstado == 1)
+                                                            {
+                                                                <li>
+                                                                    <a class="dropdown-item btn-movimiento text-success" href="javascript:void(0);" data-id="@item.Id">Crear Movimiento</a>
+                                                                </li>
+                                                            }
+                                                            else
+                                                            {
+                                                                <li>
+                                                                    <a class="dropdown-item btn-iniciar text-primary" href="javascript:void(0);" data-id="@item.Id">Iniciar Caja</a>
+                                                                </li>
+                                                            }
+
                                                             @if (securityModel.PermisoPorRecurso.PuedeEditar)
                                                             {
-                                                                <li><a class="dropdown-item btn-movimiento text-success" href="javascript:void(0);" data-id="@item.Id">Crear Movimiento</a></li>
-                                                                <li><a class="dropdown-item btn-historial text-success" href="javascript:void(0);" data-id="@item.Id">Historial</a></li>
-                                                                <li><a class="dropdown-item btn-descargarInforme text-success" href="javascript:void(0);" data-id="@item.Id">Descarga de informe</a></li>
-                                                                <li><a class="dropdown-item btn-inactivar text-danger" href="javascript:void(0);" data-id="@item.Id">Inactivar Caja</a></li>
+                                                                <li>
+                                                                    <a class="dropdown-item btn-inactivar text-danger" href="javascript:void(0);" data-id="@item.Id">Inactivar Caja</a>
+                                                                </li>
                                                             }
+
+                                                            <li>
+                                                                <a class="dropdown-item btn-historial text-success" href="javascript:void(0);" data-id="@item.Id">Historial</a>
+                                                            </li>
+                                                            <li>
+                                                                <a class="dropdown-item btn-descargarInforme text-success" href="javascript:void(0);" data-id="@item.Id">Descarga de informe</a>
+                                                            </li>
                                                         </ul>
                                                     </div>
                                                 </td>
@@ -104,7 +123,7 @@
             <div class="tab-pane fade" id="tab-cajas-cerradas">
                 <div class="card mt-3">
                     <div class="card-header bg-danger text-white">
-                        <h5>Cajas Cerradas</h5>
+                        <h5>Cajas Inactivas</h5>
                     </div>
                     <div class="card-body">
                         <div style="overflow-x:auto; width:100%;">
@@ -374,6 +393,41 @@
                 }
             });
 
+            $('.btn-iniciar').click(function () {
+
+                const IdCaja = $(this).data('id')
+
+                Swal.fire({
+                    title: "Estas seguro?",
+                    text: "quieres iniciar esta Caja!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#3085d6",
+                    cancelButtonColor: "#d33",
+                    confirmButtonText: "Sí, quiero hacerlo!"
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: '@Url.Action("iniciarCaja")',
+                            type: 'POST',
+                            data: {
+                                IdCaja: IdCaja
+                            },
+                            success: function (response) {
+                                if (response.success) {
+                                    $('#exampleModal').modal('hide');
+                                    toastr.success(response.message);
+                                    setTimeout(function () {
+                                        location.reload();
+                                    }, 1200);
+                                } else {
+                                    toastr.error(response.message);
+                                }
+                            }
+                        })
+                    }
+                })
+            })
             //funcion para validar
             function validarCampos(sucursal, cajero) {
                 if (!sucursal || sucursal == "0") return "Seleccione una sucursal válida.";

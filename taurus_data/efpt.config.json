@@ -331,6 +331,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Caja].[AbrirCaja]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Caja].[CrearCaja]",
          "ObjectType": 1
       },
