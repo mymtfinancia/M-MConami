@@ -45,45 +45,55 @@
                         </select>
                     </div>                
                 </div>
-                <br />              
-                <div class="card mb-4">
-                    <div class="table-responsive">
-                        <table class="table card-table secciontabla1 d-none">
-                            <thead>
-                                <tr class="table-success">
-                                    <th>Efectivos de la Caja-Origen</th>
-                                    <th>C$</th>
-                                    <th>$</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                  
-                                    <td class="align-middle">
-                                        <a href="javascript:void(0)" class="text-body">Monto Inicial</a>
-                                    </td>
-                                    <td class="align-middle">$480.00</td>
-                                    <td class="align-middle">123</td>                                  
-                                </tr>
-                                <tr>
-                                   
-                                    <td class="align-middle">
-                                        <a href="javascript:void(0)" class="text-body">Total de Ingresos</a>
-                                    </td>
-                                    <td class="align-middle">$57.55</td>
-                                    <td class="align-middle">222</td>   
-                                </tr>
-                                <tr>                                
-                                    <td class="align-middle">
-                                        <a href="javascript:void(0)" class="text-body">Total de Egresos</a>
-                                    </td>
-                                    <td class="align-middle">$235.55</td>
-                                    <td class="align-middle">43</td>                                   
-                                </tr>                                                         
-                            </tbody>
-                        </table>                       
+                <br /> 
+              
+                <div class="row">
+                  <div class="col DetallesSucursal-O" style="display: none;">
+                    <div class="col-6 col-xl-5 text-muted mb-3">Total sales</div>
+                    <div class="col-6 col-xl-7 mb-3">
+                        <span class="text-big">10,332</span>
+                    
                     </div>
+                    <div class="col-6 col-xl-5 text-muted mb-3">Income amount</div>
+                    <div class="col-6 col-xl-7 mb-3">
+                        <span class="text-big">$1,534</span>
+                        
+                    </div>
+                    <div class="col-6 col-xl-5 text-muted mb-3">Total budget</div>
+                    <div class="col-6 col-xl-7 mb-3">
+                        <span class="text-big">$10,534</span>
+                       
+                    </div>
+                    <div class="col-6 col-xl-5 text-muted mb-3">Page views</div>
+                    <div class="col-6 col-xl-7 mb-3">
+                        <span class="text-big">21,332</span>
+                       
+                    </div>
+                  </div>
+                  <div class="col DetallesSucursal-D" style="display: none;">
+                      <div class="col-6 col-xl-5 text-muted mb-3">Total sales</div>
+                      <div class="col-6 col-xl-7 mb-3">
+                          <span class="text-big">10,332</span>
+                          
+                      </div>
+                      <div class="col-6 col-xl-5 text-muted mb-3">Income amount</div>
+                      <div class="col-6 col-xl-7 mb-3">
+                          <span class="text-big">$1,534</span>
+                         
+                      </div>
+                      <div class="col-6 col-xl-5 text-muted mb-3">Total budget</div>
+                      <div class="col-6 col-xl-7 mb-3">
+                          <span class="text-big">$10,534</span>
+                          
+                      </div>
+                      <div class="col-6 col-xl-5 text-muted mb-3">Page views</div>
+                      <div class="col-6 col-xl-7 mb-3">
+                          <span class="text-big">21,332</span>
+                         
+                      </div>                     
+                  </div>                                   
                 </div>
+                <br />
                 <div class="row">
                     <div class="col">
                         <h5 class="card-header text-success">
@@ -130,27 +140,14 @@
                     <center> <a href="javascript:void(0);" class="btn btn-success btn-guardar">Crear Transacción</a></center>
                 </div>
             </div>
-
         </div>
-
-
-
-
-
-
-
-                
-           
-
-            
-
-   
    </div>
 </div>
                     
                   
 @section Scripts {
     <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
    <script>
 
       $(document).ready(function () {
@@ -253,47 +250,23 @@
               }
            });
         });
-          $('.Sucursal-Origen').on('change', () => {
-            let sucursalorigen = $("Sucursal-Origen option:selected").val();
-      
 
-              if (sucursalorigen === 'Leon')          
-              {
-                 $('.secciontabla1').removeClass('d-none');
-                 $('.texto1').removeClass('d-none');
-              }
-              else if(sucursalorigen === 'Managua') 
-              {
-                 $('.secciontabla1').removeClass('d-none');
-                 $('.texto1').removeClass('d-none');
-              }
-              else  (sucursalorigen === 'Chinandega')    
-              {
-                $('.secciontabla1').removeClass('d-none');
-                $('.texto1').removeClass('d-none');
-              }
-          });
-          $('.Sucursal-Destino').on('change', () => {
-            let sucursalD = $("Sucursal-Destino option:selected").val();
+        function toggleDetalles() {
+            // Ocultar ambas secciones inicialmente
+            $('.DetallesSucursal-O').hide();
+            $('.DetallesSucursal-D').hide();
 
-              if (sucursalD === 'Leon')
-              {
-                 $('.secciontabla2').removeClass('d-none');
-                 $('.texto2').removeClass('d-none');
-              }
-              else if(sucursalD === 'Managua')
-              {
-
-                 $('.secciontabla2').removeClass('d-none');
-                 $('.texto2').removeClass('d-none');
-              }
-              else  (sucursalD === 'Chinandega')
-              {
-                $('.secciontabla2').removeClass('d-none');
-                $('.texto2').removeClass('d-none');
-              }
-          });
-          
+            // Mostrar secciones según los valores de los selectores
+            if ($('.Sucursal-Origen').val() !== '0') {
+                $('.DetallesSucursal-O').show(); // Mostrar contenedor para origen
+            }
+            if ($('.Sucursal-Destino').val() !== '0') {
+                $('.DetallesSucursal-D').show(); // Mostrar contenedor para destino
+            }
+        }
+        // Escuchar cambios en los selectores
+        $('.Sucursal-Origen, .Sucursal-Destino').change(toggleDetalles);
       });
+      
    </script>
 }
