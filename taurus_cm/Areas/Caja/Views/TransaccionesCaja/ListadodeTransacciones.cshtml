@@ -1,56 +1,73 @@
 ﻿@model List<TransaccionV>
 @{
     ViewData["Title"] = "Listado de Transferencias";
+    List<Sucursal> Sucursales = ViewBag.Sucursal;
+    List<ObtenerUsuariosResult> NombresdeCajeros = ViewBag.oficiales;
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
 }
 
 <div class="container-fluid flex-grow-1 container-p-y">
-  <div class="card">
-    <div class="card-body">
-            <div class="card-header text-success">
-                 <h4>
-                     <i class="fas fa-check-double"></i> Lista de Transacciones de Cajas
-                 </h4>
-            </div>
-            <div class="form-row">
-                <div class="form-group col-md-3">
-                   
+    <div class="form-section-container">
+        <div class="card">
+            <h4 class="card-header text-info">
+                <i class="fas fa-check-double"></i> Lista de Transacciones de Cajas
+            </h4>
+            <div class="card-body">
+                <div class="row d-flex align-items-center">
+                    <div class="col-md-2 col-6">
                         <label class="form-label">Fecha inicial</label>
-                        <input type="text" class="form-control" id="date-init" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")">
-                    
-                </div>
-               <div class="form-group col-md-3">
-                   
-                        <label class="form-label">Fecha final</label>
-                        <input type="text" class="form-control datepicker" id="date-end" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")">
-                  
-               </div>
-
-                <div class="form-group col-md-3">
-                   
-                        <label class="form-label">Sucursal</label>
-                        <select class="form-control sucursales">
-                            <option>Leon</option>
-                            <option>Chinandega</option>
-                            <option>Matagalpa</option>
-                        </select>
-                   
-                </div>
-                <div class="form-group col-md-3">
-                    <div class="col-mt-2 text-center">
-                            <br />
-                            <a href="javascript:void(0);" class="btn btn-success btn-refrescar">Ver listado</a>
+                        <input type="text" class="form-control" id="date-init" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
                     </div>
-                </div>
-            </div>
 
+                    <div class="col-md-2 col-6">
+                        <label class="form-label">Fecha final</label>
+                        <input type="text" class="form-control" id="date-end" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <label class="form-label">Nombre de Cajera(o)</label>
+                        <select class="form-control filtro-cajeros">
+                            <option value="0">**Cajeros**</option>
+                            @{
+                                foreach (var item in NombresdeCajeros.OrderBy(a => a.Nombre))
+                                {
+                                    <option value="@item.Id">@(item.Nombre + " " + item.Apellido)</option>
+                                }
+                            }
+                        </select>                    
+                    </div>
 
-            <div style="overflow-x:scroll;">
-                <div class="card" style="min-width:1580px;">
-                    <div class="card-body">
-                        <div class="mt-2">
-                            <div class="table-responsive mb-4">
-                                <table class="table table-bordered mb-0">
-                    
+                    <div class="col-md-3 col-6">
+                        <label class="form-label">Sucursal</label>
+                        <select class="form-control sucursales required-field" id="sucursal">
+                            <option value=0>Todas las Sucursales</option>
+                            @foreach (var item in Sucursales)
+                            {
+                                <option value="@item.Id">
+                                    @item.Nombre
+                                </option>
+                            }
+                        </select>
+                    </div>        
+                    <div class="col-md-3 col-12 text-center">
+                        <div class="d-flex flex-md-row flex-column justify-content-center align-items-center gap-2">
+                         
+                            <a   href="javascript:void(0);" class="btn btn-success mb-md-0 mb-2 mr-md-2 mr-2  btn-filtrar">Generar</a>
+                        
+                            @if (securityModel.PermisoPorRecurso.DescargaReportes)
+                            {
+                                <br />
+                                <a  href="javascript:void(0);" data-url="@Url.Action("DescargaExcel", "Recuperaciones")" class=" btn btn-info descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
+                            }
+                        </div>
+                    </div>
+                </div>           
+                <div style="overflow-x:scroll;">
+                    <div class="card" style="min-width:1580px;">
+                        <div class="card-body">
+                            <div class="mt-2">
+                                <div class="table-responsive mb-4">
+                                    <table class="table table-bordered mb-0">
+
                                         <thead>
                                             <tr class="table-success">
 
@@ -61,43 +78,44 @@
                                                 <th>Tipo de movimiento</th>
                                                 <th>Monto de la transacción</th>
                                                 <th>Moneda</th>
-                                                                                                                                    
-                                                
+
+
                                                 <th>Descripción</th>
                                                 <th>Referencia</th>
 
                                             </tr>
                                         </thead>
-                                       <tbody>
-                                           @{
-                                              foreach (var item in Model)
-                                              { 
-                                                 <tr>
-                                                    <td>@item.CreadoPor</td>
-                                                    <td>@item.FechaTransaccion</td>
-                                                    <td>@item.TipodeTransaccion</td>
+                                        <tbody>
+                                            @{
+                                                foreach (var item in Model)
+                                                {
+                                                    <tr>
+                                                        <td>@item.CreadoPor</td>
+                                                        <td>@item.FechaTransaccion</td>
+                                                        <td>@item.TipodeTransaccion</td>
 
 
-                                                    <td>@item.Movimiento</td>
-                                                    <td>@item.MontoTransaccion.ToString("N")</td>
-                                                    <td>@item.Moneda</td>
+                                                        <td>@item.Movimiento</td>
+                                                        <td>@item.MontoTransaccion.ToString("N")</td>
+                                                        <td>@item.Moneda</td>
 
-                                                    <td>@item.Descripcion</td>
-                                                    <td>@item.Referencia</td>
-                                                 </tr>
-                                              }
-                                           }
-                                       </tbody>
-                                </table>
+                                                        <td>@item.Descripcion</td>
+                                                        <td>@item.Referencia</td>
+                                                    </tr>
+                                                }
+                                            }
+                                        </tbody>
+                                    </table>
+                                       
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-            
-        
+        </div>
+
     </div>
-  </div>
 </div>
 
 @section Styles {

@@ -469,6 +469,10 @@ namespace taurus_data.Models.Database
                     .HasColumnType("decimal(10, 2)")
                     .HasDefaultValueSql("((0))");
 
+                entity.Property(e => e.BalanceDolares)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasDefaultValueSql("((0))");
+
                 entity.Property(e => e.FechaCreacion).HasColumnType("datetime");
 
                 entity.Property(e => e.MontoInicial).HasColumnType("decimal(10, 2)");
@@ -479,8 +483,16 @@ namespace taurus_data.Models.Database
                     .HasColumnType("decimal(10, 2)")
                     .HasDefaultValueSql("((0))");
 
+                entity.Property(e => e.TotalEgresosDolares)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasDefaultValueSql("((0))");
+
                 entity.Property(e => e.TotalIngresos)
                     .HasColumnType("decimal(10, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.TotalIngresosDolares)
+                    .HasColumnType("decimal(12, 2)")
                     .HasDefaultValueSql("((0))");
 
                 entity.HasOne(d => d.IdCajeroNavigation)
