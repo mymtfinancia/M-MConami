@@ -79,6 +79,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Catalogo].[TipoTransaccion]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Cliente].[DatosConyugue]",
          "ObjectType": 0
       },
@@ -336,6 +340,10 @@
       },
       {
          "Name": "[Caja].[CrearCaja]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Caja].[CrearTransaccion]",
          "ObjectType": 1
       },
       {

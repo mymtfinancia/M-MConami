@@ -251,6 +251,78 @@ namespace taurus_data.Models.Database
             return _;
         }
 
+        public virtual async Task<int> CrearTransaccionAsync(decimal? MontoTransaccion, int? MovimientoId, int? IdMoneda, string Descripcion, string Referencia, DateTime? FechaTransaccion, int? TipoTransaccionId, Guid? UsuarioId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "MontoTransaccion",
+                    Precision = 12,
+                    Scale = 2,
+                    Value = MontoTransaccion ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Decimal,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "MovimientoId",
+                    Value = MovimientoId ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "IdMoneda",
+                    Value = IdMoneda ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "Descripcion",
+                    Size = 100,
+                    Value = Descripcion ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.VarChar,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "Referencia",
+                    Size = 50,
+                    Value = Referencia ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.VarChar,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "FechaTransaccion",
+                    Value = FechaTransaccion ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.DateTime,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "TipoTransaccionId",
+                    Value = TipoTransaccionId ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "UsuarioId",
+                    Value = UsuarioId ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.UniqueIdentifier,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Caja].[CrearTransaccion] @MontoTransaccion = @MontoTransaccion, @MovimientoId = @MovimientoId, @IdMoneda = @IdMoneda, @Descripcion = @Descripcion, @Referencia = @Referencia, @FechaTransaccion = @FechaTransaccion, @TipoTransaccionId = @TipoTransaccionId, @UsuarioId = @UsuarioId", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
         public virtual async Task<int> EliminarAbonoAsync(int? IdPago, Guid? UserId, string RazonAnulacion, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter

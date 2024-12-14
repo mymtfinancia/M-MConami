@@ -97,6 +97,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<Sucursal> Sucursal { get; set; }
         public virtual DbSet<TasaDeCambio> TasaDeCambio { get; set; }
         public virtual DbSet<TipoNegocio> TipoNegocio { get; set; }
+        public virtual DbSet<TipoTransaccion> TipoTransaccion { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -3622,6 +3623,25 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.Nombre)
                     .HasMaxLength(300)
+                    .IsUnicode(false);
+            });
+
+            modelBuilder.Entity<TipoTransaccion>(entity =>
+            {
+                entity.ToTable("TipoTransaccion", "Catalogo");
+
+                entity.HasIndex(e => e.Nombre, "UQ__TipoTran__75E3EFCFBFE2CF4B")
+                    .IsUnique();
+
+                entity.Property(e => e.Id).ValueGeneratedNever();
+
+                entity.Property(e => e.Descripcion)
+                    .HasMaxLength(255)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Nombre)
+                    .IsRequired()
+                    .HasMaxLength(50)
                     .IsUnicode(false);
             });
 
