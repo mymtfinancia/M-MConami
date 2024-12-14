@@ -2,8 +2,7 @@
 @{
     ViewData["Title"] = "Listado de Transferencias";
     List<Sucursal> Sucursales = ViewBag.Sucursal;
-    List<ObtenerUsuariosResult> NombresdeCajeros = ViewBag.oficiales;
-    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+    List<DatosGeneralesColaborador> NombresdeCajeros = ViewBag.DatosGeneralesColaborador;
 }
 
 <div class="container-fluid flex-grow-1 container-p-y">
@@ -25,12 +24,12 @@
                     </div>
                     <div class="col-md-2 col-6">
                         <label class="form-label">Nombre de Cajera(o)</label>
-                        <select class="form-control filtro-cajeros">
+                        <select class="form-control cajeros">
                             <option value="0">**Cajeros**</option>
                             @{
-                                foreach (var item in NombresdeCajeros.OrderBy(a => a.Nombre))
+                                foreach (var item in NombresdeCajeros.OrderBy(a => a.Nombres))
                                 {
-                                    <option value="@item.Id">@(item.Nombre + " " + item.Apellido)</option>
+                                    <option value="@item.Id">@(item.Nombres + " " + item.Apellidos)</option>
                                 }
                             }
                         </select>                    
@@ -47,97 +46,140 @@
                                 </option>
                             }
                         </select>
-                    </div>        
-                    <div class="col-md-3 col-12 text-center">
-                        <div class="d-flex flex-md-row flex-column justify-content-center align-items-center gap-2">
-                         
-                            <a   href="javascript:void(0);" class="btn btn-success mb-md-0 mb-2 mr-md-2 mr-2  btn-filtrar">Generar</a>
+                    </div>
+
+                   @*  <div class="col-md-3 col-12 text-center">
+                        <a href="@Url.Action("ListadodeTransacciones", "Excel")" class="btn btn-success descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
                         
-                            @if (securityModel.PermisoPorRecurso.DescargaReportes)
-                            {
-                                <br />
-                                <a  href="javascript:void(0);" data-url="@Url.Action("DescargaExcel", "Recuperaciones")" class=" btn btn-info descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
-                            }
-                        </div>
+                    </div> *@
+                </div> 
+                <div class="card-datatable">
+                    <div style="overflow-x:scroll; min-height:400%;">
+                        <table class="table table-transaccionescajacaja table-bordered display nowrap" style="width:100%">
+                            <thead>
+                                <tr class="table-success">
+
+                                    <th>Creado por</th>
+                                    <th>Fecha de la transacción</th>
+                                    <th>Tipo de transacción</th>
+
+                                    <th>Tipo de movimiento</th>
+                                    <th>Monto de la transacción</th>
+                                    <th>Moneda</th>
+
+
+                                    <th>Descripción</th>
+                                    <th>Referencia</th>
+
+                                </tr>
+                            </thead>
+                        </table>
                     </div>
-                </div>           
-                <div style="overflow-x:scroll;">
-                    <div class="card" style="min-width:1580px;">
-                        <div class="card-body">
-                            <div class="mt-2">
-                                <div class="table-responsive mb-4">
-                                    <table class="table table-bordered mb-0">
-
-                                        <thead>
-                                            <tr class="table-success">
-
-                                                <th>Creado por</th>
-                                                <th>Fecha de la transacción</th>
-                                                <th>Tipo de transacción</th>
-
-                                                <th>Tipo de movimiento</th>
-                                                <th>Monto de la transacción</th>
-                                                <th>Moneda</th>
-
-
-                                                <th>Descripción</th>
-                                                <th>Referencia</th>
-
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @{
-                                                foreach (var item in Model)
-                                                {
-                                                    <tr>
-                                                        <td>@item.CreadoPor</td>
-                                                        <td>@item.FechaTransaccion</td>
-                                                        <td>@item.TipodeTransaccion</td>
-
-
-                                                        <td>@item.Movimiento</td>
-                                                        <td>@item.MontoTransaccion.ToString("N")</td>
-                                                        <td>@item.Moneda</td>
-
-                                                        <td>@item.Descripcion</td>
-                                                        <td>@item.Referencia</td>
-                                                    </tr>
-                                                }
-                                            }
-                                        </tbody>
-                                    </table>
-                                       
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                </div>             
             </div>
         </div>
 
     </div>
 </div>
-
-@section Styles {
+@section Styles{
     <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
 }
 
-@section Scripts {
+@section Scripts{
+
     <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+    <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
 
-    <script>
-        $(document).ready(function () {
+  <script>
+        $(document).ready(function(){
+            $("#date-init, #date-end").datepicker({
+                format: 'dd/mm/yyyy',
+                autoclose: true
+            });
 
-           $('#date-init, #date-end').datepicker({
-               format: 'dd/mm/yyyy',
-               autoclose: true
-           });
+            // $('.btn-filtrar').click(function(){
+            //     const fecInicio = $("#date-init").val();
+            //     const fecFinal = $("#date-end").val();
+            //     const cajeros = $('.cajeros').val();
+            //     const sucursal = $('.Sucursales').val();
 
-          
-                 
+            //     if(fecInicio != "" && fecFinal != ""){
+            //         cargarDatos(fecInicio, fecFinal,cajeros,sucursal);
+            //     }
+            // });
+            // $("#date-init, #date-end").change(function(){
+
+            //     const fecInicio = $("#date-init").val();
+            //     const fecFinal = $("#date-end").val();              
+            //     const cajeros = $('.cajeros').val();
+            //     const sucursal = $('.Sucursales').val();
+
+            //     if(fecInicio != "" && fecFinal != ""){
+            //     cargarDatos(fecInicio, fecFinal,cajeros,sucursal);
+            //     }
+            // });
+            let table = $('.table-transaccionescajacaja').DataTable({
+                serverSide: true,
+                processing: true,
+                ajax: function (data, callback, setting) {
+
+                    fecInicio = $("#date-init").val();
+                    fecFinal = $("#date-end").val();
+                    cajeros = $('.cajeros').val();
+                    sucursal = $('.Sucursales').val();
+
+                    if ($('.cajeros').val() !== '0') {
+                        data.fecInicio = $('.date-init').val().ToServerStringDate();
+                        data.fecFinal = $('.date-end').val().ToServerStringDate();
+                    }
+                    if ($('.sucursales').val() !== '0') {
+                        data.fecInicio = $('.date-init').val().ToServerStringDate();
+                        data.fecFinal = $('.date-end').val().ToServerStringDate();
+                    }
+
+                    $.ajax({
+                        url: "@Url.Action("RepTransaccionescajacajaTable")",
+                        type: "POST",
+                        data: data,
+                        success: function (result) {
+                            renderTotales(result);
+                            callback(result);
+                        },
+                        error: function (xhr, error, thrown) {
+                            console.error("Error en la petición AJAX:", error);
+                        }
+                    });
+                },
+                columns: [
+                    { data: 'creadoPor', render: renderNombre },
+                    { data: 'fechaDeTransaccion',"autoWidth": true, render: RenderFecha},
+                    { data: 'tipoDeTransaccion', autoWidth: true },
+                    { data: 'tipoDeMovimiento', autoWidth: true },
+                    { data: 'MontoDeTransaccion', autoWidth: true },
+                    { data: 'moneda', autoWidth: true },
+                    { data: 'descripcion', autoWidth: true },
+                    { data: 'referencia', autoWidth: true }
+                    
+                ],
+                order: [[1, 'desc']]
+            });
+             $('.sucursales').on("change", function () {
+                table.ajax.reload(null, false);
+            });
+
+            $('.cajeros').on("change", function () {
+                table.ajax.reload(null, false);
+            });
+            $("#date-init, #date-end").change(function () {
+                table.ajax.reload(null, false);
+            });
+            
+
+            
+
         });
-
-
-    </script>
-
+  </script>
 }

@@ -22,5 +22,6 @@ namespace taurus_data.Models.Database
         public int CreadoPorId { get; set; }
         public string CreadoPor { get; set; }
         public DateTime CreadoEn { get; set; }
+        public int Sucursal { get; set; }
     }
 }
