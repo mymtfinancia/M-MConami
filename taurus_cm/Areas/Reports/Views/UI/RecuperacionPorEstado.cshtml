@@ -6,9 +6,9 @@
 }
 
 <style>
-    div.dataTables_wrapper {
-        width: 100%;
-        margin: 0 auto;
+    .modal-dialog {
+        width: 90% !important;
+        max-width: none !important;
     }
 </style>
 
@@ -17,20 +17,20 @@
     <div class="form-section-container">
 
         <div class="card">
-            <h4 class="card-header text-info">
-                Recuperaciones por estado de crédito
-            </h4>
-            <div class="row card-header text-success">
-                <div class="col-md-2">
-                    <h5>Fecha inicial</h5>
+            @* <h4 class="card-header text-info">
+            Recuperaciones por estado
+            </h4> *@
+            <div class="row card-header">
+                <div class="col-md-2 mt-3">
+                    <h5 class="text-info" style="margin:0;">Fecha inicial</h5>
                     <input type="text" class="form-control" id="date-init" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")">
                 </div>
-                <div class="col-md-2">
-                    <h5>Fecha final</h5>
+                <div class="col-md-2 mt-3">
+                    <h5 class="text-info" style="margin:0;">Fecha final</h5>
                     <input type="text" class="form-control" id="date-end" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")">
                 </div>
-                <div class="col-md-2">
-                    <h5>Oficial de crédito</h5>
+                <div class="col-md-4 mt-3">
+                    <h5 class="text-info" style="margin:0;">Oficial de crédito</h5>
                     <select class="form-control promotor">
                         <option value="0">**Todos**</option>
                         @{
@@ -41,15 +41,8 @@
                         }
                     </select>
                 </div>
-                @* <div class="col-md-2">
-                    <h5>Sucursal</h5>
-                    <select class="form-control sucursal">
-                        <option value="0">**Todas**</option>
-                        <option value="3">Chinandega</option>
-                    </select>
-                </div> *@
-                <div class="col-md-4 text-center">
-                    <br />
+                <div class="col-md-4 text-center mt-3">
+                    <h5 class="text-success" style="margin:0;">Reporte de Recuperaciones por Estado</h5>
                     <a href="javascript:void(0);" class="btn btn-success btn-refrescar">Refrescar</a>
                     <a href="javascript:void(0);" data-url="@Url.Action("RecPorEstadoCredito", "Excel")" class="btn btn-info descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
                 </div>
@@ -70,13 +63,26 @@
 </div>
 
 
-@section Styles{
+<div class="modal modal-detalle" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-body body-det-pagos">
+            </div>
+            <div class="modal-footer" style="padding:10px;">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
 }
 
-@section Scripts{
+@section Scripts {
 
     <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
     <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
@@ -120,7 +126,7 @@
                 const fecFinal = $("#date-end").val().ToServerStringDate();
                 const idPromotor = $('.promotor').val();
                 const idSucursal = $('.sucursal').val();
-                
+
                 window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&idAnalista=${idPromotor}&idSucursal=${idSucursal}`);
             });
 

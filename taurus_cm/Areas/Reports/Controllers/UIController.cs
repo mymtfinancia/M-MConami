@@ -331,6 +331,15 @@ namespace taurus_cm.Areas.Reports.Controllers
             await _context.DisposeAsync();
             return PartialView("_RecPorEstadoTabla", model);
         }
+        public async Task<IActionResult> DetPagosPorEstado(int idEstado, DateTime fecInicio, DateTime fecFinal, int idAnalista)
+        {
+            List<PagosV> model = await _context.PagosV
+                .Where(a => a.IdEstadoEnRuta == idEstado && a.IdPromotor == idAnalista && (a.CreadoEn.Date >= fecInicio.Date && a.CreadoEn.Date <= fecFinal.Date))
+                .ToListAsync();
+
+            await _context.DisposeAsync();
+            return PartialView("_PagosPorEstadoTabla", model);
+        }
 
         public async Task<IActionResult> InformeDelMes()
         {

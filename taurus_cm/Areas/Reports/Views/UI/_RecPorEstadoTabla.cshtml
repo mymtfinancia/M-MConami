@@ -4,7 +4,7 @@
     <table class="table table-clientes display nowrap" style="width:100%">
         <thead>
             <tr>
-                <th>Oficial de crédito</th>
+                <th>Oficial de créd.</th>
                 <th>Rec. Clientes del día</th>
                 <th>Rec. Clientes en mora</th>
                 <th>Rec. Clientes vencidos</th>
@@ -13,18 +13,16 @@
             </tr>
         </thead>
         <tbody>
-            @{
-                foreach (var item in Model)
-                {
-                    <tr>
-                        <td>@item.OficialCredito</td>
-                        <td>@item.RecDelDia.ToString("N")</td>
-                        <td>@item.RecMora.ToString("N")</td>
-                        <td>@item.RecVencidos.ToString("N")</td>
-                        <td>@item.RecOtros.ToString("N")</td>
-                        <td>@item.TotalRec.ToString("N")</td>
-                    </tr>
-                }
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.OficialCredito</td>
+                    <td><a data-idestado="1" data-idpromotor="@item.IdOficialCred" class="view-detail" href="javascript:void(0);">@item.RecDelDia.ToString("N")</a></td>
+                    <td><a data-idestado="2" data-idpromotor="@item.IdOficialCred" class="view-detail" href="javascript:void(0);">@item.RecMora.ToString("N")</a></td>
+                    <td><a data-idestado="3" data-idpromotor="@item.IdOficialCred" class="view-detail" href="javascript:void(0);">@item.RecVencidos.ToString("N")</a></td>
+                    <td><a data-idestado="4" data-idpromotor="@item.IdOficialCred" class="view-detail" href="javascript:void(0);">@item.RecOtros.ToString("N")</a></td>
+                    <td>@item.TotalRec.ToString("N")</td>
+                </tr>
             }
         </tbody>
         <tfoot>
@@ -39,3 +37,54 @@
         </tfoot>
     </table>
 </div>
+
+<script>
+    $(document).ready(function () {
+        $('.view-detail').click(function () {
+
+            const idPromotor = $(this).attr("data-idpromotor");
+            const idEstado = $(this).attr('data-idestado');
+            const fecInicio = $("#date-init").val().ToServerStringDate();
+            const fecFinal = $("#date-end").val().ToServerStringDate();
+
+            const xhr = $.ajax({
+                url: '@Url.Action("DetPagosPorEstado")',
+                type: "GET",
+                data: {
+                    "idEstado": idEstado,
+                    "fecInicio": fecInicio,
+                    "fecFinal": fecFinal,
+                    "idAnalista": idPromotor
+                }
+            });
+            xhr.done(function (data) {
+
+                $('.body-det-pagos').html(data);
+                $('.modal-detalle').modal('show');
+                $('.table-det-pagos').DataTable({
+                    order: [],
+                    pageLength: 100,
+                    language: {
+                        search: "Buscar:",
+                        lengthMenu: "Mostrar _MENU_ registros",
+                        info: "Mostrando registros del _START_ al _END_ de un total de _TOTAL_",
+                        infoEmpty: "Mostrando 0 registros",
+                        infoFiltered: "(filtrados de un total de _MAX_ registros)",
+                        zeroRecords: "No se encontraron registros",
+                        emptyTable: "No existen registros asociados",
+                        processing: "Procesando...",
+                        loadingRecords: "Obteniendo registros...",
+                        paginate: {
+                            first: "Primero",
+                            previous: "Anterior",
+                            next: "Siguiente",
+                            last: "Último"
+                        }
+                    }
+                });
+            });
+            xhr.fail(function (data, textStatus) { });
+            xhr.always(function () { $('.loading').hide(); });
+        })
+    })
+</script>
