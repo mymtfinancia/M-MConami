@@ -3112,6 +3112,11 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.DeudaActual).HasColumnType("decimal(12, 2)");
 
+                entity.Property(e => e.EstadoActualCredito)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.Excusa)
                     .HasMaxLength(100)
                     .IsUnicode(false);

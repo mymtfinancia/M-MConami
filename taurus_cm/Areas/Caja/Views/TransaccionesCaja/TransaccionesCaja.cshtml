@@ -291,12 +291,14 @@
 
         const guardarTransaccion = ()=>{    
              let monto = $('.Monto').val();
-             let tipodemoneda = $('.Moneda').val();;
+             let tipodemoneda = $('.Moneda').val();
              let descripcion = $('.Descripcion').val();
              let referencia = $('.Referencia').val();
              let fechadetransaccion = $("#date-transaccion").val();
-             let sucursal = $('.Sucursal-Origen').val()
-             if (monto == '' || monto <= '0' || descripcion == ''  || referencia== '' ||  sucursal == '' ) {
+             let SucuralOrigenId = $('.Sucursal-Origen').val();
+             let SucursalDestinoId = $('.Sucursal-Destino').val();
+
+             if (monto == '' || descripcion == ''  || referencia== '' ||  SucuralOrigenId == '' ||  SucursalDestinoId == '') {
              $('.Monto,.Descripcion,.Referencia, .Sucursal-Origen').css({ 'border': '2px solid red' });
              toastr.warning("Ingrese todos los datos para guardar la transaacción");
              return;
@@ -308,13 +310,13 @@
                  url: '/Caja/TransaccionesCaja/GuardarTransaccion', // Ruta al método en el controlador
                  type: 'POST',
                  data: {
-                     SucuralOrigenId: $('.Sucursal-Origen').val(),
-                     SucursalDestinoId: $('.Sucursal-Destino').val(),
+                     SucuralOrigenId:SucuralOrigenId,
+                     SucursalDestinoId: SucursalDestinoId,
                      Monto: monto,
                      Moneda: tipodemoneda,
                      Descripcion: descripcion,
                      Referencia: referencia,
-                     FechaTransaccion: fechadetransaccion
+                     FechaTransaccion: fechadetransaccion.ToServerStringDate()
                  },
                  success: function (response) {
 
@@ -338,38 +340,13 @@
            $('.Moneda').val("");;
            $('.Descripcion').val("");
            $('.Referencia').val("");
-           $(selector).val(""); // Limpia el contenido del input seleccionado
+           $('.Sucursal-Origen').val("");
+           $('.Sucursal-Destino').val("");
+          // Limpia el contenido del input seleccionado
        }
            // Captura el evento click del botón
         $('.btn-guardar').on('click', () => {
-           Swal.fire({
-              title: 'Guardando su transacción',
-              text: 'Confirmar',
-              icon: 'info',
-              showCancelButton: true,
-              showLoaderOnConfirm: true,
-              allowOutsideClick: function () {
-                return !Swal.isLoading();
-              },
-              preConfirm: function() {
-                return new Promise((resolve) => {
-                  // Simula guardar la transacción
-                  guardarTransaccion().then(() => {
-                    resolve(true);
-                }).catch(() => {
-                    resolve(false);
-                  });
-                });
-              }
-             }).then((result) => {
-              if (result.isConfirmed) {
-                // Solo se ejecuta si el usuario confirmó
-                Swal.fire('Éxito', 'La transacción fue guardada con éxito.', 'success');
-              } else if (result.isDismissed) {
-                // El usuario canceló, puedes agregar lógica adicional aquí si lo necesitas
-                Swal.fire('Cancelado', 'La transacción no se guardó.', 'error');
-              }
-           });
+             guardarTransaccion();
         });
         function Seccioninfocajas(sucursalid, esorigen, datos) {
             // Mostrar secciones según los valores de los selectores

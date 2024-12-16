@@ -3,13 +3,18 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using OfficeOpenXml.Table;
+using OfficeOpenXml;
 using taurus_cm.Areas.Core.Controllers;
+using taurus_cm.Helpers;
 using taurus_cm.Models;
 using taurus_cm.Utils;
 using taurus_data.Constants;
 using taurus_data.Extensions;
 using taurus_data.Models.Database;
 using taurus_data.Models.Vendor;
+using Wangkanai.Extensions;
 
 namespace taurus_cm.Areas.Caja.Controllers
 {
@@ -43,44 +48,59 @@ namespace taurus_cm.Areas.Caja.Controllers
         public IActionResult ListadodeTransacciones(/*DateTime fecInicio, DateTime fecFinal, int cajeros, int sucursal*/)
         {
             List<Sucursal> Sucursales = _context.Sucursal.ToList();
-            var usuario =  _context.DatosGeneralesColaborador.ToListAsync();
-
-            //IQueryable<TransaccionV> model = _context.TransaccionV;
-
-            //model = model.Where(a => a.FechaTransaccion.Date >= fecInicio.Date && a.FechaTransaccion.Date <= fecFinal.Date);   
-            
-            //if (sucursal != 0)
-            //{
-            //    model = model.Where(a => a.Sucursal == sucursal);
-            //}
+            var usuario =  _context.DatosGeneralesColaborador.ToListAsync();          
             this.ViewBag.Sucursal = Sucursales;
-            this.ViewBag.DatosGeneralesColaborador = usuario;
+            this.ViewBag.DatosGeneralesColaborador = usuario.Result;
 
-            return View(); //("_TablaTransaccionescajacaja",model);
+            return View();
         }
        public async Task<IActionResult> RepTransaccionescajacajaTable(DataTableAjaxRequest dataTableRequest, DateTime? fecInicio, DateTime? fecFinal,int cajeros, int sucursal)
-        {
+       {
             var dataTable = dataTableRequest.GetProcessed();
-            IQueryable<Clientes> model = _context.Clientes;
+            IQueryable<TransaccionV> model = _context.TransaccionV;
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
             //Filtros personalizados
-            if (!string.IsNullOrEmpty())
+            if (sucursal != 0)
             {
-                model = model.Where(a => a.EstadoDelCliente.Equals(estadoCliente));
+                model = model.Where(a => a.Sucursal.Equals(sucursal));
             }
-            if (idOficialCredito > 0)
+            if (cajeros > 0)
             {
-                model = model.Where(a => a.IdPromotor == idOficialCredito);
+                model = model.Where(a => a.CreadoPorId == cajeros);
             }
-            if (initDate != null && endDate != null)
+            if (fecInicio != null && fecFinal != null)
             {
-                model = model.Where(a => a.DateFecCancelacion.HasValue
-                    && a.DateFecCancelacion.Value.Date >= initDate.Value.Date && a.DateFecCancelacion.Value.Date <= endDate.Value.Date);
+                model = model.Where(a => a.FechaTransaccion.Date >= fecInicio && a.FechaTransaccion.Date <= fecFinal);
             }
+            //Aplicar filtro por sucursal
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    //Aplicar restriccion por sucursal.                    
+                    model = model.Where(a => a.Sucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+                    //Solo puede ver su cartera.
+                    model = model.Where(a => a.CreadoPorId == usuarioLogeado.Id);
+                }
+            }
+                var dataTableResult = await model.GetPaginatedForDataTable(dataTable,
+                    (x => x.Descripcion.Contains(dataTable.Search) || x.Referencia.Contains(dataTable.Search)),
+                    x => x.MontoTransaccion);
 
+                return Json(dataTableResult);
+    
+       }
 
+        public async Task<IActionResult> ExcelListadoTransaccionescajacaja()
+        {
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+            IQueryable<TransaccionV> data = _context.TransaccionV;
 
             //Aplicar filtro por sucursal
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
@@ -88,22 +108,35 @@ namespace taurus_cm.Areas.Caja.Controllers
                 if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
                 {
                     //Aplicar restriccion por sucursal.                    
-                    model = model.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
+                    data = data.Where(a => a.Sucursal == usuarioLogeado.Sucursal);
                 }
                 else
                 {
                     //Solo puede ver su cartera.
-                    model = model.Where(a => a.IdPromotor == usuarioLogeado.Id);
+                    data = data.Where(a => a.CreadoPorId == usuarioLogeado.Id);
                 }
             }
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Transacciones entre Caja-Sucursales");
 
-            var dataTableResult = await model.GetPaginatedForDataTable(dataTable,
-                (x => x.Cliente.Contains(dataTable.Search) || x.Cedula.Contains(dataTable.Search)),
-                x => x.SaldoCliente);
+            sheet.Cells["B2"].Value = $"REPORTE DE TRANSACCIONES ENTRE SUCURSALES - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
 
+            //Cargando tabla.
+            var range = sheet.Cells["A4"].LoadFromCollection(data.OrderBy(a => a.FechaTransaccion).ToList(), true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
 
-            return Json(dataTableResult);
+            //Formato de columnas de tabla.
+            if (table is not null)
+            {
+                //Columnas para sumatoria             
+                table.ShowTotal = true;
+            }
+
+            //Ajustando todas las columnas.
+            range.AutoFitColumns();
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Transaccione_Caja_Sucursales {DateTime.Now}.xlsx");
         }
+
         public async Task<IActionResult> GuardarTransaccion(int SucuralOrigenId, int SucursalDestinoId, decimal Monto, int Moneda, string Descripcion, string Referencia, DateTime FechaTransaccion)
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV

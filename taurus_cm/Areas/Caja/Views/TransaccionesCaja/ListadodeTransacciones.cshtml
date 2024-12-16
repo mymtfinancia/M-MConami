@@ -38,7 +38,7 @@
                     <div class="col-md-3 col-6">
                         <label class="form-label">Sucursal</label>
                         <select class="form-control sucursales required-field" id="sucursal">
-                            <option value=0>Todas las Sucursales</option>
+                            <option value="0">Todas las Sucursales</option>
                             @foreach (var item in Sucursales)
                             {
                                 <option value="@item.Id">
@@ -48,10 +48,11 @@
                         </select>
                     </div>
 
-                   @*  <div class="col-md-3 col-12 text-center">
-                        <a href="@Url.Action("ListadodeTransacciones", "Excel")" class="btn btn-success descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
+                    <div class="col-md-3 col-12 text-center">
+                        <br />
+                        <a href="@Url.Action("ExcelListadoTransaccionescajacaja", "TransaccionesCaja")" class="btn btn-success descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
                         
-                    </div> *@
+                    </div>
                 </div> 
                 <div class="card-datatable">
                     <div style="overflow-x:scroll; min-height:400%;">
@@ -59,7 +60,7 @@
                             <thead>
                                 <tr class="table-success">
 
-                                    <th>Creado por</th>
+                                   @*   <th>Creado por</th> *@
                                     <th>Fecha de la transacción</th>
                                     <th>Tipo de transacción</th>
 
@@ -68,7 +69,7 @@
                                     <th>Moneda</th>
 
 
-                                    <th>Descripción</th>
+                                    @* <th>Descripción</th> *@
                                     <th>Referencia</th>
 
                                 </tr>
@@ -124,28 +125,22 @@
             let table = $('.table-transaccionescajacaja').DataTable({
                 serverSide: true,
                 processing: true,
-                ajax: function (data, callback, setting) {
+                ajax: function (data, callback, setting) {                   
+                    const fecInicio = $("#date-init").val();
+                    const fecFinal = $("#date-end").val();
+                    const cajeros = $('.cajeros').val();
+                    const sucursal = $('.sucursales').val();
 
-                    fecInicio = $("#date-init").val();
-                    fecFinal = $("#date-end").val();
-                    cajeros = $('.cajeros').val();
-                    sucursal = $('.Sucursales').val();
-
-                    if ($('.cajeros').val() !== '0') {
-                        data.fecInicio = $('.date-init').val().ToServerStringDate();
-                        data.fecFinal = $('.date-end').val().ToServerStringDate();
-                    }
-                    if ($('.sucursales').val() !== '0') {
-                        data.fecInicio = $('.date-init').val().ToServerStringDate();
-                        data.fecFinal = $('.date-end').val().ToServerStringDate();
-                    }
-
+                    data.fecInicio = $("#date-init").val().ToServerStringDate();
+                    data.fecFinal = $("#date-end").val().ToServerStringDate();
+                    data.cajeros = cajeros;
+                    data.sucursal = sucursal;               
                     $.ajax({
                         url: "@Url.Action("RepTransaccionescajacajaTable")",
                         type: "POST",
                         data: data,
                         success: function (result) {
-                            renderTotales(result);
+                            console.log(result);
                             callback(result);
                         },
                         error: function (xhr, error, thrown) {
@@ -153,20 +148,26 @@
                         }
                     });
                 },
-                columns: [
-                    { data: 'creadoPor', render: renderNombre },
-                    { data: 'fechaDeTransaccion',"autoWidth": true, render: RenderFecha},
-                    { data: 'tipoDeTransaccion', autoWidth: true },
-                    { data: 'tipoDeMovimiento', autoWidth: true },
-                    { data: 'MontoDeTransaccion', autoWidth: true },
+                 columns: [
+                    {
+                        data: 'fechaTransaccion',
+                        autoWidth: true,
+                        render: function (data, type, row) {
+                             if (!data) return ''; // Manejar valores nulos
+                             const fecha = moment(data);
+                            return fecha.format("DD/MM/YYYY");
+                        }
+                    },
+                    { data: 'tipodeTransaccion', autoWidth: true },
+                    { data: 'movimiento', autoWidth: true },
+                    { data: 'montoTransaccion', autoWidth: true },
                     { data: 'moneda', autoWidth: true },
-                    { data: 'descripcion', autoWidth: true },
                     { data: 'referencia', autoWidth: true }
-                    
-                ],
-                order: [[1, 'desc']]
+                 ],
+                    order: [[1, 'desc']]    
             });
-             $('.sucursales').on("change", function () {
+
+            $('.sucursales').on("change", function () {
                 table.ajax.reload(null, false);
             });
 
@@ -175,11 +176,7 @@
             });
             $("#date-init, #date-end").change(function () {
                 table.ajax.reload(null, false);
-            });
-            
-
-            
-
+            });          
         });
   </script>
 }
