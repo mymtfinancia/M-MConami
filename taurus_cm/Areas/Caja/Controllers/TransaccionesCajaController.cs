@@ -45,7 +45,7 @@ namespace taurus_cm.Areas.Caja.Controllers
         }
 
         [HttpGet]
-        public IActionResult ListadodeTransacciones(/*DateTime fecInicio, DateTime fecFinal, int cajeros, int sucursal*/)
+        public IActionResult ListadodeTransacciones()
         {
             List<Sucursal> Sucursales = _context.Sucursal.ToList();
             var usuario =  _context.DatosGeneralesColaborador.ToListAsync();          
@@ -54,7 +54,7 @@ namespace taurus_cm.Areas.Caja.Controllers
 
             return View();
         }
-       public async Task<IActionResult> RepTransaccionescajacajaTable(DataTableAjaxRequest dataTableRequest, DateTime? fecInicio, DateTime? fecFinal,int cajeros, int sucursal)
+       public async Task<IActionResult> RepTransaccionesEntreSucursalesTable(DataTableAjaxRequest dataTableRequest, DateTime? fecInicio, DateTime? fecFinal,int cajeros, int sucursal)
        {
             var dataTable = dataTableRequest.GetProcessed();
             IQueryable<TransaccionV> model = _context.TransaccionV;
@@ -96,7 +96,7 @@ namespace taurus_cm.Areas.Caja.Controllers
     
        }
 
-        public async Task<IActionResult> ExcelListadoTransaccionescajacaja()
+        public async Task<IActionResult> ExcelListadoTransaccionesEntreSucursales()
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
@@ -139,6 +139,7 @@ namespace taurus_cm.Areas.Caja.Controllers
 
         public async Task<IActionResult> GuardarTransaccion(int SucuralOrigenId, int SucursalDestinoId, decimal Monto, int Moneda, string Descripcion, string Referencia, DateTime FechaTransaccion)
         {
+           
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                  .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
                  .FirstOrDefaultAsync();
@@ -159,7 +160,41 @@ namespace taurus_cm.Areas.Caja.Controllers
             }
 
             try
-            {
+            {             
+                var cajaOrigen = await _context.Cajas
+                    .Where(c => c.IdSucursal == SucuralOrigenId)
+                    .FirstOrDefaultAsync();
+
+                if (cajaOrigen == null)
+                {
+                    return Json(new { success = false, message = "La sucursal de origen no tiene una caja asociada." });
+                }
+                      
+                if (cajaOrigen == null || cajaOrigen.IdEstado != 1)
+                {
+                    return Json(new { success = false, message = "La caja de origen no está activa o esta cerrada." });
+                }
+
+                // Validar caja de destino
+                var cajaDestino = await _context.Cajas
+                    .Where(c => c.IdSucursal == SucursalDestinoId)
+                    .FirstOrDefaultAsync();
+
+                if (cajaDestino == null || cajaDestino.IdEstado != 1)
+                {
+                    return Json(new { success = false, message = "La caja de destino no está activa o esta cerrada." });
+                }
+
+                // Verificar si el monto a transferir es mayor que el balance disponible
+                decimal balanceDisponible = Moneda == 1
+                  ? Convert.ToDecimal(cajaOrigen.Balance)
+                  : Convert.ToDecimal(cajaOrigen.BalanceDolares);
+
+                if (Monto > balanceDisponible)
+                {
+                    return Json(new { success = false, message = "El monto a transferir excede al disponible en la caja." });
+                }
+
                 var sqlParameters = new[]
                 {
                                       
@@ -218,7 +253,7 @@ namespace taurus_cm.Areas.Caja.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al ejecutar la accion de usuario");
-                return Json(new { success = false });
+                return Json(new { success = false, message = "Ocurrio un error al guardar los datos" });
             }
         }
         public async Task<IActionResult> ObtenerInformacionCaja(int SucursalId)

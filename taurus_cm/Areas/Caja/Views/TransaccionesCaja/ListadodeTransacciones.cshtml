@@ -50,13 +50,13 @@
 
                     <div class="col-md-3 col-12 text-center">
                         <br />
-                        <a href="@Url.Action("ExcelListadoTransaccionescajacaja", "TransaccionesCaja")" class="btn btn-success descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
+                        <a href="@Url.Action("ExcelListadoTransaccionesEntreSucursales", "TransaccionesCaja")" class="btn btn-success descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
                         
                     </div>
                 </div> 
                 <div class="card-datatable">
                     <div style="overflow-x:scroll; min-height:400%;">
-                        <table class="table table-transaccionescajacaja table-bordered display nowrap" style="width:100%">
+                        <table class="table table-Transaccionesentresucursales table-bordered display nowrap" style="width:100%">
                             <thead>
                                 <tr class="table-success">
 
@@ -100,29 +100,7 @@
                 format: 'dd/mm/yyyy',
                 autoclose: true
             });
-
-            // $('.btn-filtrar').click(function(){
-            //     const fecInicio = $("#date-init").val();
-            //     const fecFinal = $("#date-end").val();
-            //     const cajeros = $('.cajeros').val();
-            //     const sucursal = $('.Sucursales').val();
-
-            //     if(fecInicio != "" && fecFinal != ""){
-            //         cargarDatos(fecInicio, fecFinal,cajeros,sucursal);
-            //     }
-            // });
-            // $("#date-init, #date-end").change(function(){
-
-            //     const fecInicio = $("#date-init").val();
-            //     const fecFinal = $("#date-end").val();              
-            //     const cajeros = $('.cajeros').val();
-            //     const sucursal = $('.Sucursales').val();
-
-            //     if(fecInicio != "" && fecFinal != ""){
-            //     cargarDatos(fecInicio, fecFinal,cajeros,sucursal);
-            //     }
-            // });
-            let table = $('.table-transaccionescajacaja').DataTable({
+            let table = $('.table-Transaccionesentresucursales').DataTable({
                 serverSide: true,
                 processing: true,
                 ajax: function (data, callback, setting) {                   
@@ -136,7 +114,7 @@
                     data.cajeros = cajeros;
                     data.sucursal = sucursal;               
                     $.ajax({
-                        url: "@Url.Action("RepTransaccionescajacajaTable")",
+                        url: "@Url.Action("RepTransaccionesEntreSucursalesTable")",
                         type: "POST",
                         data: data,
                         success: function (result) {
@@ -160,7 +138,13 @@
                     },
                     { data: 'tipodeTransaccion', autoWidth: true },
                     { data: 'movimiento', autoWidth: true },
-                    { data: 'montoTransaccion', autoWidth: true },
+                    {
+                     data: 'montoTransaccion',
+                     render: function(data, type, row) {
+                         return parseFloat(data).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                     }
+                    },
+                    //{ data: 'montoTransaccion', autoWidth: true },
                     { data: 'moneda', autoWidth: true },
                     { data: 'referencia', autoWidth: true }
                  ],

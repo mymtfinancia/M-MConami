@@ -222,12 +222,12 @@
 
         <div class="col-md-6">
             <label class="form-label required-field  text-sm-center">Descripción</label>
-            <textarea class="form-control Descripcion"></textarea>
+            <textarea class="form-control Descripcion" maxlength="50"></textarea>
         </div>
         <div class="col-md-6">
 
             <label class="form-label required-field  text-sm-center">Referencia</label>
-            <textarea class="form-control Referencia"></textarea>
+            <textarea class="form-control Referencia" maxlength="50"></textarea>
         </div>
         </div>
             <div class="row justify-content-center mt-4">
@@ -324,12 +324,12 @@
                          Swal.fire('Transacción guardada exitosamente!');
 
                      } else {
-                         alert("Error al guardar la transacción");
+                            toastr.warning(response.message);
                      }
                  },
                  error: function (xhr, status, error) {
                      console.error("Error en su petición:", error);
-                     alert("Ocurrió un error al guardar la transacción");
+                     toastr.warning("Ocurrió un error al guardar la transacción");
                  }
              });
              LimpiarCaja();
@@ -342,6 +342,8 @@
            $('.Referencia').val("");
            $('.Sucursal-Origen').val("");
            $('.Sucursal-Destino').val("");
+           $('.DetallesSucursal-O').removeClass('DetallesSucursal-O').hide();
+           $('.DetallesSucursal-D').removeClass()('.DetallesSucursal-O').hide();
           // Limpia el contenido del input seleccionado
        }
            // Captura el evento click del botón
