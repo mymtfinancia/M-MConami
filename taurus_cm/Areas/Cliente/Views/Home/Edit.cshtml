@@ -321,70 +321,63 @@
         </div>
         <div class="section-referencias-personales">
             <div class="card mb-4">
-                <div class="card-header d-flex justify-content-between">
-                    <h5 class="text-info"><i class="fas fa-user"></i> Referencias personales</h5>
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="text-info"><i class="fas fa-user-group"></i> Referencias personales</h5>
                 </div>
                 <div class="card-body" id="form-container">
-                    @if (Model.ReferenciasPersonales != null && Model.ReferenciasPersonales.Any())
-                    {
-                        @foreach (var referencia in Model.ReferenciasPersonales)
-                        {
-                            <form id="form-referencias-personales" class="reference-form" data-id="@referencia.Id" autocomplete="off">
-                                <a href="javascript:void(0)" class="btn-remove text-danger d-none"><i class="fas fa-trash fa-lg"></i></a>
-                                <div class="form-row">
-                                    <div class="form-group col-md-4">
-                                        <label class="form-label">Nombres</label>
-                                        <input type="text" class="form-control nombres-referencia" maxlength="100" value="@referencia.Nombres" />
-                                    </div>
-                                    <div class="form-group col-md-4">
-                                        <label class="form-label">Apellidos</label>
-                                        <input type="text" class="form-control apellidos-referencia" maxlength="100" value="@referencia.Apellidos" />
-                                    </div>
-                                    <div class="form-group col-md-4">
-                                        <label class="form-label">Celular</label>
-                                        <input type="text" class="form-control celular-referencia" maxlength="100" value="@referencia.Celular" />
-                                    </div>
-                                </div>
-                                <div class="form-row">
-                                    <div class="form-group col-md-12">
-                                        <label class="form-label">Dirección</label>
-                                        <textarea type="text" class="form-control direccion-referencia" rows="2" maxlength="100">@referencia.Direccion</textarea>
-                                    </div>
-                                </div>
-                            </form>
-                        }
-                    }
-                    else
-                    {
-                        <form id="form-referencias-personales" class="reference-form" data-id="" autocomplete="off">
-                            <a href="javascript:void(0)" class="btn-remove text-danger d-none"><i class="fas fa-trash fa-lg"></i></a>
+                    <form id="form-referencias-personales" class="reference-form" data-id="" autocomplete="off">
+                        <!-- Primera referencia -->
+                        <div class="card p-3 mb-3">
+                            <h6 class="card-header text-info"><i class="fa fa-phone"></i> Referencia #1</h6>
                             <div class="form-row">
                                 <div class="form-group col-md-4">
-                                    <label class="form-label">Nombres</label>
-                                    <input type="text" class="form-control nombres-referencia" maxlength="100" value="" />
+                                    <label class="form-label font-weight-bold">Nombres</label>
+                                    <input type="text" class="form-control nombres-referencia" maxlength="100" placeholder="Ingrese nombres" />
                                 </div>
                                 <div class="form-group col-md-4">
-                                    <label class="form-label">Apellidos</label>
-                                    <input type="text" class="form-control apellidos-referencia" maxlength="100" value="" />
+                                    <label class="form-label font-weight-bold">Apellidos</label>
+                                    <input type="text" class="form-control apellidos-referencia" maxlength="100" placeholder="Ingrese apellidos" />
                                 </div>
                                 <div class="form-group col-md-4">
-                                    <label class="form-label">Celular</label>
-                                    <input type="text" class="form-control celular-referencia" maxlength="100" value="" />
+                                    <label class="form-label font-weight-bold">Celular</label>
+                                    <input type="text" class="form-control celular-referencia celular" maxlength="15" inputmode="numeric" placeholder="Ingrese número celular" />
                                 </div>
                             </div>
                             <div class="form-row">
                                 <div class="form-group col-md-12">
-                                    <label class="form-label">Dirección</label>
-                                    <textarea type="text" class="form-control direccion-referencia" rows="2" maxlength="100"></textarea>
+                                    <label class="form-label font-weight-bold">Dirección</label>
+                                    <textarea class="form-control direccion-referencia" rows="2" maxlength="300" placeholder="Ingrese dirección completa"></textarea>
                                 </div>
                             </div>
-                        </form>
-                    }
-                    <button id="add-reference-btn" class="btn btn-sm btn-success"><i class="fas fa-plus"></i> OTRA REFERENCIA</button>
+                        </div>
+                        <!-- Segunda referencia -->
+                        <div class="card p-3 mb-3">
+                            <h6 class="card-header text-info"><i class="fa fa-phone"></i> Referencia #2</h6>
+                            <div class="form-row">
+                                <div class="form-group col-md-4">
+                                    <label class="form-label font-weight-bold">Nombres</label>
+                                    <input type="text" class="form-control nombres-referencia" maxlength="100" placeholder="Ingrese nombres" />
+                                </div>
+                                <div class="form-group col-md-4">
+                                    <label class="form-label font-weight-bold">Apellidos</label>
+                                    <input type="text" class="form-control apellidos-referencia" maxlength="100" placeholder="Ingrese apellidos" />
+                                </div>
+                                <div class="form-group col-md-4">
+                                    <label class="form-label font-weight-bold">Celular</label>
+                                    <input type="text" class="form-control celular-referencia celular" maxlength="15" inputmode="numeric" placeholder="Ingrese número celular" />
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group col-md-12">
+                                    <label class="form-label font-weight-bold">Dirección</label>
+                                    <textarea class="form-control direccion-referencia" rows="2" maxlength="300" placeholder="Ingrese dirección completa"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
-
         @{
             if (!pageAction.ToLower().Equals("u_ficha"))
             {

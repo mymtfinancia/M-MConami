@@ -410,30 +410,6 @@ $(document).ready(function () {
         $(rowElement).addClass('new-row');
     });
 
-    const updateUI = () => {
-        const forms = $('.reference-form');
-        $('#add-reference-btn').toggle(forms.length < 2);
-        $('.btn-remove').toggleClass('d-none', forms.length <= 1);        
-        $('#add-reference-btn').appendTo('#form-container');
-    };
-
-    $('#add-reference-btn').on('click', function () {        
-        const forms = $('.reference-form');
-        if (forms.length < 2) {
-            const newForm = forms.first().clone();
-            newForm.find('input, textarea').val('');
-            newForm.appendTo('#form-container');
-            updateUI();
-        }
-    });
-
-    $('#form-container').on('click', '.btn-remove', function () {
-        $(this).closest('.reference-form').remove();
-        updateUI();
-    });
-
-    updateUI();
-
     $('.forma-pago').change(function () {
 
         const selectedValue = $(this).val();
@@ -750,13 +726,13 @@ function crearObjetoNuevoCliente() {
             }            
         })
 
-        $('.reference-form').each(function () {
+        $('.reference-form .card').each(function () {
             credito.ReferenciasPersonales.push({
                 Nombres: $(this).find('.nombres-referencia').val(),
                 Apellidos: $(this).find('.apellidos-referencia').val(),
                 Celular: $(this).find('.celular-referencia').val(),
-                direccion: $(this).find('.direccion-referencia').val()
-            });            
+                Direccion: $(this).find('.direccion-referencia').val()
+            });
         });
     }
 
