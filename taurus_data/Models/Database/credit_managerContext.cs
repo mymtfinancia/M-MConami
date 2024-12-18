@@ -440,9 +440,16 @@ namespace taurus_data.Models.Database
                     .HasColumnType("decimal(12, 2)")
                     .HasDefaultValueSql("((0))");
 
+                entity.Property(e => e.NombreCajero)
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.TasaCambio).HasColumnType("decimal(12, 4)");
 
                 entity.Property(e => e.ToalDelArqueo).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.TotalAbonos).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.TotalArquear).HasColumnType("decimal(12, 2)");
 
@@ -3822,10 +3829,6 @@ namespace taurus_data.Models.Database
                 entity.ToView("Transaccion_v", "Caja");
 
                 entity.Property(e => e.CreadoEn).HasColumnType("datetime");
-
-                entity.Property(e => e.CreadoPor)
-                    .HasMaxLength(255)
-                    .IsUnicode(false);
 
                 entity.Property(e => e.Descripcion)
                     .HasMaxLength(300)

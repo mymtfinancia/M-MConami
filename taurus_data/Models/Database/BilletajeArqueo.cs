@@ -9,7 +9,7 @@ namespace taurus_data.Models.Database
     {
         public int Id { get; set; }
         public int IdCaja { get; set; }
-        public decimal TasaCambio { get; set; }
+        public decimal? TasaCambio { get; set; }
         public int? Cordobas1000 { get; set; }
         public int? Cordobas500 { get; set; }
         public int? Cordobas200 { get; set; }
@@ -47,6 +47,9 @@ namespace taurus_data.Models.Database
         public decimal ToalDelArqueo { get; set; }
         public decimal Diferencia { get; set; }
         public DateTime CreadoEn { get; set; }
+        public int IdEstado { get; set; }
+        public decimal TotalAbonos { get; set; }
+        public string NombreCajero { get; set; }
 
         public virtual Cajas IdCajaNavigation { get; set; }
     }

@@ -300,7 +300,7 @@
 
              if (monto == '' || descripcion == ''  || referencia== '' ||  SucuralOrigenId == '' ||  SucursalDestinoId == '') {
              $('.Monto,.Descripcion,.Referencia, .Sucursal-Origen').css({ 'border': '2px solid red' });
-             toastr.warning("Ingrese todos los datos para guardar la transaacción");
+             toastr.warning("Ingrese todos los datos para guardar la transacción");
              return;
              } else {
                $('.Monto,.Descripcion,.Referencia,.Sucursal-Origen').css({ 'border': '2px solid #f0f0f0' });
@@ -374,7 +374,7 @@
         }
         function ObtenerInformacionCaja(sucursalid, origen){
               $.ajax({
-                     url: '/Caja/TransaccionesCaja/ObtenerInformacionCaja', // Ruta al método en el controlador
+                   url: '/Caja/TransaccionesCaja/ObtenerInformacionCaja', // Ruta al método en el controlador
                    type: 'POST',
                    data: {
                          SucursalId: sucursalid

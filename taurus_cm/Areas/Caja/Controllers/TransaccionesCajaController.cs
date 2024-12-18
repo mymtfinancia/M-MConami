@@ -47,8 +47,10 @@ namespace taurus_cm.Areas.Caja.Controllers
         [HttpGet]
         public IActionResult ListadodeTransacciones()
         {
-            List<Sucursal> Sucursales = _context.Sucursal.ToList();                 
-            this.ViewBag.Sucursal = Sucursales;      
+            List<Sucursal> Sucursales = _context.Sucursal.ToList();
+            var usuario = _context.DatosGeneralesColaborador.ToListAsync();
+            this.ViewBag.Sucursal = Sucursales;
+            this.ViewBag.DatosGeneralesColaborador = usuario.Result;
 
             return View();
         }
@@ -59,35 +61,23 @@ namespace taurus_cm.Areas.Caja.Controllers
             //IQueryable<DatosGeneralesColaborador>  = _context.DatosGeneralesColaborador;
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
-
-            if (sucursal != 0)
-            {
-                model = model.Where(a => a.Sucursal == sucursal);
-            }
-            if (cajeros > 0)
-            {
-                model = model.Where(a => a.CreadoPorId == cajeros);
-            }
-
             //Filtros personalizados
-            //if (sucursal != 0 && cajeros != 0)
-            //{
-            //    // Si tanto sucursal como cajero están seleccionados
-            //    model = model.Where(a => a.Sucursal == sucursal && a.IdColaborador == cajeros);
-            //}
-            //else if (sucursal != 0)
-            //{
-            //    // Solo filtrar por sucursal
-            //    model = model.Where(a => a.Sucursal == sucursal);
-            //}
-            //else if (cajeros != 0)
-            //{
-            //    // Solo filtrar por cajero
-            //    model = model.Where(a => a.IdColaborador == cajeros);
-            //}
-            //
-
-            if (fecInicio != null && fecFinal != null)
+            if (sucursal != 0 && cajeros > 0)
+            {
+            //    Si tanto sucursal como cajero están seleccionados
+                model = model.Where(a => a.Sucursal == sucursal && a.IdColaborador == cajeros);
+            }
+            else if (sucursal != 0)
+            {
+                // Solo filtrar por sucursal
+                model = model.Where(a => a.Sucursal.Equals(sucursal));
+            }
+            else if (cajeros != 0)
+            {
+               // Solo filtrar por cajero
+               model = model.Where(a => a.IdColaborador == cajeros);
+            }
+              if (fecInicio != null && fecFinal != null)
             {
                 model = model.Where(a => a.FechaTransaccion.Date >= fecInicio && a.FechaTransaccion.Date <= fecFinal);
             }

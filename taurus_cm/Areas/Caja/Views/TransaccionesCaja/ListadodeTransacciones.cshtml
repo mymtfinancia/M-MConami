@@ -2,7 +2,7 @@
 @{
     ViewData["Title"] = "Listado de Transferencias";
     List<Sucursal> Sucursales = ViewBag.Sucursal;
-    List<DatosGeneralesColaborador> NombresdeCajeros = ViewBag.DatosGeneralesColaborador;
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
 }
 
 <div class="container-fluid flex-grow-1 container-p-y">
@@ -21,20 +21,7 @@
                     <div class="col-md-2 col-6">
                         <label class="form-label">Fecha final</label>
                         <input type="text" class="form-control" id="date-end" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
-                    </div>
-                    <div class="col-md-2 col-6">
-                        <label class="form-label">Nombre de Cajera(o)</label>
-                        <select class="form-control cajeros">
-                            <option value="0">**Cajeros**</option>
-                            @{
-                                foreach (var item in NombresdeCajeros.OrderBy(a => a.Nombres))
-                                {
-                                    <option value="@item.Id">@(item.Nombres + " " + item.Apellidos)</option>
-                                }
-                            }
-                        </select>                    
-                    </div>
-
+                    </div>                  
                     <div class="col-md-3 col-6">
                         <label class="form-label">Sucursal</label>
                         <select class="form-control sucursales required-field" id="sucursal">
@@ -47,11 +34,20 @@
                             }
                         </select>
                     </div>
+                    <div class="col-md-2 col-6">
+                        <label class="form-label">Nombre de Cajera(o)</label>
+                        <select id="cajeros" class="form-control cajero">
+                            <option value="0">**Cajeros**</option>
+                            <!-- Este contenido será reemplazado dinámicamente -->
+                        </select>
+                    </div>
 
                     <div class="col-md-3 col-12 text-center">
-                        <br />
-                        <a href="@Url.Action("ExcelListadoTransaccionesEntreSucursales", "TransaccionesCaja")" class="btn btn-success descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
-                        
+                        @if (securityModel.PermisoPorRecurso.DescargaReportes)
+                        {
+                            <br />
+                            <a href="@Url.Action("ExcelListadoTransaccionesEntreSucursales", "TransaccionesCaja")" class="btn btn-success descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
+                        }
                     </div>
                 </div> 
                 <div class="card-datatable">
@@ -96,23 +92,24 @@
 
   <script>
         $(document).ready(function(){
+            $("#cajeros").prop("disabled", true);
             $("#date-init, #date-end").datepicker({
                 format: 'dd/mm/yyyy',
                 autoclose: true
-            });
+            });           
             let table = $('.table-Transaccionesentresucursales').DataTable({
                 serverSide: true,
                 processing: true,
                 ajax: function (data, callback, setting) {                   
                     const fecInicio = $("#date-init").val();
                     const fecFinal = $("#date-end").val();
-                    const cajeros = $('.cajeros').val();
-                    const sucursal = $('.sucursales').val();
+                    const cajeros = $("#cajeros").val();
+                    const sucursal = $("#sucursal").val();
 
                     data.fecInicio = $("#date-init").val().ToServerStringDate();
                     data.fecFinal = $("#date-end").val().ToServerStringDate();
-                    data.cajeros = cajeros;
-                    data.sucursal = sucursal;               
+                    data.cajeros = cajeros
+                    data.sucursal =  sucursal
                     $.ajax({
                         url: "@Url.Action("RepTransaccionesEntreSucursalesTable")",
                         type: "POST",
@@ -148,14 +145,54 @@
                     { data: 'moneda', autoWidth: true },
                     { data: 'referencia', autoWidth: true }
                  ],
-                    order: [[1, 'desc']]    
+                 order: [[1, 'desc']],
+                 language: {
+                             "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+                 }
             });
+             // Escuchar cambios en los selectores
+           $('.sucursales').change(function () {
+            const sucursalId = $(this).val();
+            console.log('Sucursal seleccionada:', sucursalId);          
+            const cajerosSelect = $("#cajeros");
 
-            $('.sucursales').on("change", function () {
+            // Limpia el selector de cajeros
+            cajerosSelect.html('<option value="0">Seleccionar Cajero</option>');
+
+             if (sucursalId !== "0") {
+                // Llama al endpoint para obtener los cajeros
+                $.ajax({
+                    url: '@Url.Action("ObtenerCajerosPorSucursal")',
+                    type: 'POST',
+                    data: { sucursalId: sucursalId },
+                    success: function (response) {
+                        console.log(response)                        
+                            // Itera sobre los cajeros y los agrega al selector
+                            $.each(response, function (index, cajero) {
+                               cajerosSelect.append('<option value="' + cajero.id + '">' +cajero.nombreCompleto+'</option>');
+                            });                       
+                    },
+                    error: function () {
+                        alert('Error al cargar los cajeros. Intente nuevamente.');
+                    }
+                });
+             }
+           });
+
+           $("#sucursal").on("change", function () {
+                const sucursalId = $(this).val(); // Obtener el valor seleccionado
+                if (sucursalId !== "0") {
+                    $("#cajeros").prop("disabled", false); // Habilitar el input
+                } else {
+                    $("#cajeros").prop("disabled", true); // Deshabilitar el input
+                }
+           });
+
+            $("#sucursal").on("change", function () {
                 table.ajax.reload(null, false);
             });
 
-            $('.cajeros').on("change", function () {
+            $("#cajeros").on("change", function () {
                 table.ajax.reload(null, false);
             });
             $("#date-init, #date-end").change(function () {
