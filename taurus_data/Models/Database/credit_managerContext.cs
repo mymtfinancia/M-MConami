@@ -2830,6 +2830,11 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.DeudaActual).HasColumnType("decimal(12, 2)");
 
+                entity.Property(e => e.EstadoActualCredito)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.Excusa)
                     .HasMaxLength(100)
                     .IsUnicode(false);
@@ -3220,19 +3225,13 @@ namespace taurus_data.Models.Database
             {
                 entity.ToTable("ReferenciasPersonales", "Credito");
 
-                entity.Property(e => e.Apellidos)
-                    .IsRequired()
-                    .HasMaxLength(200);
+                entity.Property(e => e.Apellidos).HasMaxLength(200);
 
-                entity.Property(e => e.Celular)
-                    .IsRequired()
-                    .HasMaxLength(20);
+                entity.Property(e => e.Celular).HasMaxLength(20);
 
                 entity.Property(e => e.CreadoEn).HasColumnType("datetime");
 
-                entity.Property(e => e.Direccion)
-                    .IsRequired()
-                    .HasMaxLength(255);
+                entity.Property(e => e.Direccion).HasMaxLength(255);
 
                 entity.Property(e => e.ModificadoEn).HasColumnType("datetime");
 

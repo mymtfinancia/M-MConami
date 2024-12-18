@@ -727,13 +727,19 @@ function crearObjetoNuevoCliente() {
         })
 
         $('.reference-form .card').each(function () {
-            credito.ReferenciasPersonales.push({
-                Nombres: $(this).find('.nombres-referencia').val(),
-                Apellidos: $(this).find('.apellidos-referencia').val(),
-                Celular: $(this).find('.celular-referencia').val(),
-                Direccion: $(this).find('.direccion-referencia').val()
-            });
+            let referencia = {
+                Nombres: $(this).find('.nombres-referencia').val()?.trim(),
+                Apellidos: $(this).find('.apellidos-referencia').val()?.trim(),
+                Celular: $(this).find('.celular-referencia').val()?.trim(),
+                Direccion: $(this).find('.direccion-referencia').val()?.trim()
+            };
+
+            if (referencia.Nombres || referencia.Apellidos || referencia.Celular || referencia.Direccion) {
+                credito.ReferenciasPersonales.push(referencia);
+            }
         });
+
+
     }
 
     model.cliente = cliente;

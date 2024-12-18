@@ -33,5 +33,7 @@ namespace taurus_data.Models.Database
         public decimal DeudaActual { get; set; }
         public int IdExcusa { get; set; }
         public string Excusa { get; set; }
+        public int? IdEstadoEnRuta { get; set; }
+        public string EstadoActualCredito { get; set; }
     }
 }

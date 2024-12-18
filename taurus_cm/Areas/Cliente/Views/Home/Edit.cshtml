@@ -325,59 +325,77 @@
                     <h5 class="text-info"><i class="fas fa-user-group"></i> Referencias personales</h5>
                 </div>
                 <div class="card-body" id="form-container">
-                    <form id="form-referencias-personales" class="reference-form" data-id="" autocomplete="off">
-                        <!-- Primera referencia -->
-                        <div class="card p-3 mb-3">
-                            <h6 class="card-header text-info"><i class="fa fa-phone"></i> Referencia #1</h6>
-                            <div class="form-row">
-                                <div class="form-group col-md-4">
-                                    <label class="form-label font-weight-bold">Nombres</label>
-                                    <input type="text" class="form-control nombres-referencia" maxlength="100" placeholder="Ingrese nombres" />
+                    <form id="form-referencias-personales" class="reference-form" autocomplete="off">
+                        @{                            
+                            int referenciaCount = Model.ReferenciasPersonales?.Count() ?? 0;
+                            int formulariosAdicionales = referenciaCount < 2 ? 2 - referenciaCount : 0;
+                            
+                            if (Model.ReferenciasPersonales != null && Model.ReferenciasPersonales.Any())
+                            {
+                                for (int i = 0; i < Model.ReferenciasPersonales.Count; i++)
+                                {
+                                    <div class="card p-3 mb-3">
+                                        <h6 class="card-header text-info">
+                                            <i class="fa fa-phone"></i> Referencia #@(i + 1)
+                                        </h6>
+                                        <div class="form-row">
+                                            <div class="form-group col-md-4">
+                                                <label class="form-label font-weight-bold">Nombres</label>
+                                                <input type="text" class="form-control nombres-referencia" name="ReferenciasPersonales[@i].Nombres" value="@Model.ReferenciasPersonales[i].Nombres" maxlength="100" />
+                                            </div>
+                                            <div class="form-group col-md-4">
+                                                <label class="form-label font-weight-bold">Apellidos</label>
+                                                <input type="text" class="form-control apellidos-referencia" name="ReferenciasPersonales[@i].Apellidos" value="@Model.ReferenciasPersonales[i].Apellidos" maxlength="100" />
+                                            </div>
+                                            <div class="form-group col-md-4">
+                                                <label class="form-label font-weight-bold">Celular</label>
+                                                <input type="text" class="form-control celular-referencia celular" name="ReferenciasPersonales[@i].Celular" value="@Model.ReferenciasPersonales[i].Celular" maxlength="15" />
+                                            </div>
+                                        </div>
+                                        <div class="form-row">
+                                            <div class="form-group col-md-12">
+                                                <label class="form-label font-weight-bold">Dirección</label>
+                                                <textarea class="form-control direccion-referencia" name="ReferenciasPersonales[@i].Direccion" rows="2" maxlength="300">@Model.ReferenciasPersonales[i].Direccion</textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                            
+                            for (int i = referenciaCount; i < referenciaCount + formulariosAdicionales; i++)
+                            {
+                                <div class="card p-3 mb-3">
+                                    <h6 class="card-header text-info">
+                                        <i class="fa fa-phone"></i> Referencia #@(i + 1)
+                                    </h6>
+                                    <div class="form-row">
+                                        <div class="form-group col-md-4">
+                                            <label class="form-label font-weight-bold">Nombres</label>
+                                            <input type="text" class="form-control nombres-referencia" maxlength="100" placeholder="Ingrese nombres" />
+                                        </div>
+                                        <div class="form-group col-md-4">
+                                            <label class="form-label font-weight-bold">Apellidos</label>
+                                            <input type="text" class="form-control apellidos-referencia" maxlength="100" placeholder="Ingrese apellidos" />
+                                        </div>
+                                        <div class="form-group col-md-4">
+                                            <label class="form-label font-weight-bold">Celular</label>
+                                            <input type="text" class="form-control celular-referencia celular" maxlength="15" placeholder="Ingrese número celular" />
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group col-md-12">
+                                            <label class="form-label font-weight-bold">Dirección</label>
+                                            <textarea class="form-control direccion-referencia" rows="2" maxlength="300" placeholder="Ingrese dirección completa"></textarea>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="form-group col-md-4">
-                                    <label class="form-label font-weight-bold">Apellidos</label>
-                                    <input type="text" class="form-control apellidos-referencia" maxlength="100" placeholder="Ingrese apellidos" />
-                                </div>
-                                <div class="form-group col-md-4">
-                                    <label class="form-label font-weight-bold">Celular</label>
-                                    <input type="text" class="form-control celular-referencia celular" maxlength="15" inputmode="numeric" placeholder="Ingrese número celular" />
-                                </div>
-                            </div>
-                            <div class="form-row">
-                                <div class="form-group col-md-12">
-                                    <label class="form-label font-weight-bold">Dirección</label>
-                                    <textarea class="form-control direccion-referencia" rows="2" maxlength="300" placeholder="Ingrese dirección completa"></textarea>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- Segunda referencia -->
-                        <div class="card p-3 mb-3">
-                            <h6 class="card-header text-info"><i class="fa fa-phone"></i> Referencia #2</h6>
-                            <div class="form-row">
-                                <div class="form-group col-md-4">
-                                    <label class="form-label font-weight-bold">Nombres</label>
-                                    <input type="text" class="form-control nombres-referencia" maxlength="100" placeholder="Ingrese nombres" />
-                                </div>
-                                <div class="form-group col-md-4">
-                                    <label class="form-label font-weight-bold">Apellidos</label>
-                                    <input type="text" class="form-control apellidos-referencia" maxlength="100" placeholder="Ingrese apellidos" />
-                                </div>
-                                <div class="form-group col-md-4">
-                                    <label class="form-label font-weight-bold">Celular</label>
-                                    <input type="text" class="form-control celular-referencia celular" maxlength="15" inputmode="numeric" placeholder="Ingrese número celular" />
-                                </div>
-                            </div>
-                            <div class="form-row">
-                                <div class="form-group col-md-12">
-                                    <label class="form-label font-weight-bold">Dirección</label>
-                                    <textarea class="form-control direccion-referencia" rows="2" maxlength="300" placeholder="Ingrese dirección completa"></textarea>
-                                </div>
-                            </div>
-                        </div>
+                            }
+                        }
                     </form>
                 </div>
             </div>
         </div>
+
         @{
             if (!pageAction.ToLower().Equals("u_ficha"))
             {

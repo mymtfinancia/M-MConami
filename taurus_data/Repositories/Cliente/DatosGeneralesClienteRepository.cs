@@ -163,18 +163,22 @@ namespace taurus_data.Repositories
 
                         await this._dbContext.ConsultaCrediticia.AddRangeAsync(credito.ConsultaCrediticia);
                     }
-                    if (credito.ReferenciasPersonales != null && credito.ReferenciasPersonales.Count() > 0)
+                    if (credito.ReferenciasPersonales != null && credito.ReferenciasPersonales.Any())
                     {
                         foreach (var item in credito.ReferenciasPersonales)
-                        {
-                            item.IdSolicitudCredito = credito.Id;
-                            item.IdCreadoPor = _userId;
-                            item.CreadoEn = DateTime.Now;
-                            item.IdModificadoPor = _userId;
-                            item.ModificadoEn = DateTime.Now;
-                            await this._dbContext.ReferenciasPersonales.AddAsync(item);
+                        {                            
+                            if (!string.IsNullOrEmpty(item.Nombres))
+                            {
+                                item.IdSolicitudCredito = credito.Id;
+                                item.IdCreadoPor = _userId;
+                                item.CreadoEn = DateTime.Now;
+                                item.IdModificadoPor = _userId;
+                                item.ModificadoEn = DateTime.Now;
+                                await this._dbContext.ReferenciasPersonales.AddAsync(item);
+                            }
                         }
                     }
+
 
                     await _dbContext.SaveChangesAsync();
                 }
@@ -359,24 +363,52 @@ namespace taurus_data.Repositories
                         await _dbContext.SaveChangesAsync();
                     }
                 }
-                if (credito.ReferenciasPersonales != null && credito.ReferenciasPersonales.Count() > 0)
+
+                if (credito.ReferenciasPersonales == null || !credito.ReferenciasPersonales.Any())
                 {
-                    List<ReferenciasPersonales> referenciasPersonales = _dbContext.ReferenciasPersonales.Where(a => a.IdSolicitudCredito == credito.Id).ToList();
-                    if (referenciasPersonales != null && referenciasPersonales.Count() >0) 
+                    var referenciasExistentes = _dbContext.ReferenciasPersonales
+                        .Where(a => a.IdSolicitudCredito == credito.Id)
+                        .ToList();
+
+                    if (referenciasExistentes.Any())
                     {
-                        _dbContext.ReferenciasPersonales.RemoveRange(referenciasPersonales); 
+                        _dbContext.ReferenciasPersonales.RemoveRange(referenciasExistentes);
                         await _dbContext.SaveChangesAsync();
                     }
+                }
+                else
+                {
+                    var referenciasExistentes = _dbContext.ReferenciasPersonales
+                        .Where(a => a.IdSolicitudCredito == credito.Id)
+                        .ToList();
+
+                    if (referenciasExistentes.Any())
+                    {
+                        _dbContext.ReferenciasPersonales.RemoveRange(referenciasExistentes);
+                        await _dbContext.SaveChangesAsync();
+                    }
+
+                    var referenciasValidas = new List<ReferenciasPersonales>();
+
                     foreach (var item in credito.ReferenciasPersonales)
                     {
-                        item.IdSolicitudCredito = credito.Id;
-                        item.CreadoEn = DateTime.Now;
-                        item.ModificadoEn = DateTime.Now;
-                        item.IdCreadoPor = _userId;
-                        item.IdModificadoPor = _userId;
+                        if (!string.IsNullOrEmpty(item.Nombres))
+                        {
+                            item.IdSolicitudCredito = credito.Id;
+                            item.CreadoEn = DateTime.Now;
+                            item.ModificadoEn = DateTime.Now;
+                            item.IdCreadoPor = _userId;
+                            item.IdModificadoPor = _userId;
+
+                            referenciasValidas.Add(item);
+                        }
                     }
-                    await this._dbContext.ReferenciasPersonales.AddRangeAsync(credito.ReferenciasPersonales);
-                    await _dbContext.SaveChangesAsync();
+
+                    if (referenciasValidas.Any())
+                    {
+                        await _dbContext.ReferenciasPersonales.AddRangeAsync(referenciasValidas);
+                        await _dbContext.SaveChangesAsync();
+                    }
                 }
 
                 if (temCliente != null)
