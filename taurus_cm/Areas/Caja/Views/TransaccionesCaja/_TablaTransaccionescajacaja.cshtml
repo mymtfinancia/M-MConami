@@ -1,0 +1,122 @@
+﻿@model List<TransaccionV>
+
+
+<style>
+    div.dataTables_wrapper {
+        width: 100%;
+        margin: 0 auto;
+    }
+</style>
+
+
+  
+        <div>
+            <table class="table table-transaccionescajacaja display nowrap" style="width:100%">
+               
+                <tbody>
+                    @{
+                        foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>@item.CreadoPorId</td>
+                                <td>@item.FechaTransaccion</td>
+                                <td>@item.TipodeTransaccion</td>
+
+
+                                <td>@item.Movimiento</td>
+                                <td>@item.MontoTransaccion.ToString("N")</td>
+                                <td>@item.Moneda</td>
+
+                                <td>@item.Descripcion</td>
+                                <td>@item.Referencia</td>
+                            </tr>
+                        }
+                    }
+                </tbody>              
+            </table>
+        </div>   
+        <div class="text-center p-2">
+            <h2><b class="text-warning">Nota:</b> No existen registros para el rango de fecha seleccionado!</h2>
+        </div>   
+
+<script>
+
+    $(document).ready(function(){
+
+        $(".table-creditos").DataTable({
+            paging: false,
+            scrollX: true,
+            ordering: false,
+            info: false,
+        });
+
+    });
+
+</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                   
+          
