@@ -34,8 +34,8 @@
                             </a>
                         </div>
                     </div>
-                    <div class="card-body" style="min-height:220px;">
-                        <div style="overflow-x:auto; width:100%; min-height:170px">
+                    <div class="card-body" style="min-height:250px;">
+                        <div style="overflow-x:auto; width:100%; min-height:200px">
                             <table id="cajaTable" class="display table table-striped table-hover table-bordered">
                                 <thead>
                                     <tr>
@@ -83,7 +83,10 @@
                                                             @if (item.IdEstado == 1)
                                                             {
                                                                 <li>
-                                                                    <a class="dropdown-item btn-movimiento text-success" href="javascript:void(0);" data-id="@item.Id">Crear Movimiento</a>
+                                                                    <a class="dropdown-item btn-movimiento text-success" href="@Url.Action("TransaccionesManuales", new { IdCaja = item.Id })" data-id="@item.Id">Crear Movimiento</a>
+                                                                </li>
+                                                                <li>
+                                                                    <a class="dropdown-item btn-historial text-primary" href="@Url.Action("ArqueoCaja", new { IdCaja = item.Id, IdCajero = item.IdCajero})" data-id="@item.Id">Iniciar Arqueo</a>
                                                                 </li>
                                                             }
                                                             else
@@ -103,6 +106,7 @@
                                                             <li>
                                                                 <a class="dropdown-item btn-historial text-success" href="javascript:void(0);" data-id="@item.Id">Historial</a>
                                                             </li>
+                                                            
                                                             <li>
                                                                 <a class="dropdown-item btn-descargarInforme text-success" href="javascript:void(0);" data-id="@item.Id">Descarga de informe</a>
                                                             </li>
