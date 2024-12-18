@@ -1,0 +1,159 @@
+﻿
+@{
+    ViewData["Title"] = "Historial de Caja";
+    
+}
+
+
+<style>
+    table {
+        border-collapse: collapse;
+    }
+
+    th {
+        background: #F8F9F9;
+    }
+
+    th, td {
+        border: 1px solid;
+        padding: 10px;
+    }
+</style>
+
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="form-section-container">
+        <div class="card mb-2">
+            <div class="card-body">
+                <div>
+                    <div class="row justify-content-between">
+                        <div class="col-md-3">
+                            <center>
+                                <span style="color:deepskyblue; font-size:18px;">Historial de Caja</span><br />
+                                @* <b>@DateTime.Now.ToString("dd/MM/yyyy")</b> *@
+                            </center>
+                        </div>
+                        @* <div class="col-md-3">
+                            <br />
+                            <center>
+                                <label class="form-label">Oficial de Crédito</label>
+                            </center>
+                            <select class="form-control filtro-promotores">
+                                <option value="0">**Todos los oficiales**</option>
+                                @{
+                                    foreach (var item in oficiales.OrderBy(a => a.Nombre))
+                                    {
+                                        <option value="@item.Id">@(item.Nombre + " " + item.Apellido)</option>
+                                    }
+                                }
+                            </select>
+                        </div> *@
+                        <div class="col-md-3 text-center">
+                            <div>
+                                <br /><br />
+                                <a href="javascript:void(0);" class="btn btn-success btn-filtrar">Generar</a>
+                                    <a href="javascript:void(0);" data-url="@Url.Action("DescargaExcel", "Credito")" class="btn btn-info descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
+                                 @* @if (securityModel.PermisoPorRecurso.DescargaReportes)
+                                 {
+
+                                 } *@
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-2 table-container" style="overflow:scroll;">
+                        <div class="table-responsive" style="min-width:1300px;">
+                            <table class="table tabla-proyeccion">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Fecha Cierre</th>
+                                        <th>Total Ingresos</th>
+                                        <th>Total Egresos</th>
+                                        <th>Balance</th>
+                                        <th>Descripción</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    
+                                    <tr>
+                                        <td>1</td>
+                                        <td>2024-11-01</td>
+                                        <td>1500.00</td>
+                                        <td>500.00</td>
+                                        <td>1000.00</td>
+                                        <td>Cierre Diario</td>
+                                    </tr>
+                                    <tr>
+                                        <td>2</td>
+                                        <td>2024-11-02</td>
+                                        <td>1200.00</td>
+                                        <td>700.00</td>
+                                        <td>500.00</td>
+                                        <td>Cierre Diario</td>
+                                    </tr>
+                                    <tr>
+                                        <td>3</td>
+                                        <td>2024-11-03</td>
+                                        <td>1800.00</td>
+                                        <td>400.00</td>
+                                        <td>1400.00</td>
+                                        <td>Cierre Diario</td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <td></td>
+                                        <td>Total</td>
+                                        <td>4500.00</td>
+                                        <td>1600.00</td>
+                                        <td>2900.00</td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<script>
+
+    $(document).ready(function () {
+
+        $('.btn-filtrar').click(function () {
+            const idPromotor = $('.filtro-promotores').val();
+            cargarDatos(idPromotor);
+        });
+
+        $('.descargar-excel').click(function () {
+
+            const baseUrl = $(this).attr("data-url");
+            const idPromotor = $('.filtro-promotores').val();
+
+            window.open(`${baseUrl}?&idPromotor=${idPromotor}`);
+        })
+
+        const cargarDatos = (idPromotor) => {
+
+            $('.table-container').html("");
+            $('.loading').show();
+
+            const xhr = $.ajax({
+                url: '@Url.Action("FiltroReporteCobrosDelDia")',
+                type: "GET",
+                data: {
+                    "idPromotor": idPromotor
+                }
+            });
+            xhr.done(function (response) {
+                $('.table-container').html(response);
+            });
+        };
+    });
+
+</script>

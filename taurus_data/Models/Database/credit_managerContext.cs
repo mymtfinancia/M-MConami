@@ -66,8 +66,10 @@ namespace taurus_data.Models.Database
         public virtual DbSet<HistorialPagosCompleto> HistorialPagosCompleto { get; set; }
         public virtual DbSet<HistorialPagosNc> HistorialPagosNc { get; set; }
         public virtual DbSet<HistoricoConsultasCdr> HistoricoConsultasCdr { get; set; }
+        public virtual DbSet<InfoArqueoPorCajaV> InfoArqueoPorCajaV { get; set; }
         public virtual DbSet<InfoArqueosPromotorV> InfoArqueosPromotorV { get; set; }
         public virtual DbSet<InformacionClienteV> InformacionClienteV { get; set; }
+        public virtual DbSet<ListaCajas> ListaCajas { get; set; }
         public virtual DbSet<ListadoRutaDeTrabajoV> ListadoRutaDeTrabajoV { get; set; }
         public virtual DbSet<Logs> Logs { get; set; }
         public virtual DbSet<MarcaGarantia> MarcaGarantia { get; set; }
@@ -102,7 +104,9 @@ namespace taurus_data.Models.Database
         public virtual DbSet<TipoNegocio> TipoNegocio { get; set; }
         public virtual DbSet<TipoTransaccion> TipoTransaccion { get; set; }
         public virtual DbSet<TransaccionV> TransaccionV { get; set; }
+
         public virtual DbSet<TransaccionesCaja> TransaccionesCaja { get; set; }
+
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -449,9 +453,13 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.ToalDelArqueo).HasColumnType("decimal(12, 2)");
 
-                entity.Property(e => e.TotalAbonos).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.TotalArquear).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.TotalBalanceCordobas).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.TotalBalanceDolares).HasColumnType("decimal(12, 2)");
+
 
                 entity.Property(e => e.TotalCordobas)
                     .HasColumnType("decimal(12, 2)")
@@ -2616,6 +2624,39 @@ namespace taurus_data.Models.Database
                     .IsUnicode(false);
             });
 
+            modelBuilder.Entity<InfoArqueoPorCajaV>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("InfoArqueoPorCaja_V", "Caja");
+
+                entity.Property(e => e.Balance).HasColumnType("decimal(10, 2)");
+
+                entity.Property(e => e.BalanceDolares).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.MontoInicial).HasColumnType("decimal(10, 2)");
+
+                entity.Property(e => e.MontoTotalDolares).HasColumnType("decimal(10, 2)");
+
+                entity.Property(e => e.NombreCajero)
+                    .HasMaxLength(511)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.NombreSucursal)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.TotalEgresos).HasColumnType("decimal(10, 2)");
+
+                entity.Property(e => e.TotalEgresosDolares).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.TotalIngresos).HasColumnType("decimal(10, 2)");
+
+                entity.Property(e => e.TotalIngresosDolares).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.UltimoArqueo).HasColumnType("datetime");
+            });
+
             modelBuilder.Entity<InfoArqueosPromotorV>(entity =>
             {
                 entity.HasNoKey();
@@ -2746,6 +2787,48 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.TipoNegocio)
                     .HasMaxLength(300)
                     .IsUnicode(false);
+            });
+
+            modelBuilder.Entity<ListaCajas>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("ListaCajas", "Caja");
+
+                entity.Property(e => e.ApellidoCajero)
+                    .HasMaxLength(255)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Balance).HasColumnType("decimal(10, 2)");
+
+                entity.Property(e => e.BalanceDolares).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.EstadoDescripcion)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.FechaCreacion).HasColumnType("datetime");
+
+                entity.Property(e => e.MontoInicial).HasColumnType("decimal(10, 2)");
+
+                entity.Property(e => e.MontoTotalDolares).HasColumnType("decimal(10, 2)");
+
+                entity.Property(e => e.NombreCajero)
+                    .HasMaxLength(255)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.NombreSucursal)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.TotalEgresos).HasColumnType("decimal(10, 2)");
+
+                entity.Property(e => e.TotalEgresosDolares).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.TotalIngresos).HasColumnType("decimal(10, 2)");
+
+                entity.Property(e => e.TotalIngresosDolares).HasColumnType("decimal(12, 2)");
             });
 
             modelBuilder.Entity<ListadoRutaDeTrabajoV>(entity =>
@@ -3857,6 +3940,7 @@ namespace taurus_data.Models.Database
                     .IsUnicode(false);
             });
 
+
             modelBuilder.Entity<TransaccionesCaja>(entity =>
             {
                 entity.ToTable("TransaccionesCaja", "Caja");
@@ -3905,6 +3989,7 @@ namespace taurus_data.Models.Database
                     .OnDelete(DeleteBehavior.ClientSetNull)
                     .HasConstraintName("FK_TransaccionesCaja_TipoTransaccion");
             });
+
 
             OnModelCreatingGeneratedProcedures(modelBuilder);
             OnModelCreatingPartial(modelBuilder);
