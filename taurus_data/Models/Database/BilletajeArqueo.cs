@@ -48,11 +48,9 @@ namespace taurus_data.Models.Database
         public decimal Diferencia { get; set; }
         public DateTime CreadoEn { get; set; }
         public int IdEstado { get; set; }
-
         public string NombreCajero { get; set; }
         public decimal TotalBalanceCordobas { get; set; }
         public decimal TotalBalanceDolares { get; set; }
-
 
         public virtual Cajas IdCajaNavigation { get; set; }
     }

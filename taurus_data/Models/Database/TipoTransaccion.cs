@@ -7,11 +7,6 @@ namespace taurus_data.Models.Database
 {
     public partial class TipoTransaccion
     {
-
-        public int Id { get; set; }
-        public string Nombre { get; set; }
-        public string Descripcion { get; set; }
-
         public TipoTransaccion()
         {
             TransaccionesCaja = new HashSet<TransaccionesCaja>();
@@ -22,6 +17,5 @@ namespace taurus_data.Models.Database
         public string Descripcion { get; set; }
 
         public virtual ICollection<TransaccionesCaja> TransaccionesCaja { get; set; }
-
     }
 }

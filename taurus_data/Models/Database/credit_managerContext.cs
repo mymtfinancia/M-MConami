@@ -104,9 +104,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<TipoNegocio> TipoNegocio { get; set; }
         public virtual DbSet<TipoTransaccion> TipoTransaccion { get; set; }
         public virtual DbSet<TransaccionV> TransaccionV { get; set; }
-
         public virtual DbSet<TransaccionesCaja> TransaccionesCaja { get; set; }
-
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -453,13 +451,11 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.ToalDelArqueo).HasColumnType("decimal(12, 2)");
 
-
                 entity.Property(e => e.TotalArquear).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.TotalBalanceCordobas).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.TotalBalanceDolares).HasColumnType("decimal(12, 2)");
-
 
                 entity.Property(e => e.TotalCordobas)
                     .HasColumnType("decimal(12, 2)")
@@ -3940,7 +3936,6 @@ namespace taurus_data.Models.Database
                     .IsUnicode(false);
             });
 
-
             modelBuilder.Entity<TransaccionesCaja>(entity =>
             {
                 entity.ToTable("TransaccionesCaja", "Caja");
@@ -3989,7 +3984,6 @@ namespace taurus_data.Models.Database
                     .OnDelete(DeleteBehavior.ClientSetNull)
                     .HasConstraintName("FK_TransaccionesCaja_TipoTransaccion");
             });
-
 
             OnModelCreatingGeneratedProcedures(modelBuilder);
             OnModelCreatingPartial(modelBuilder);

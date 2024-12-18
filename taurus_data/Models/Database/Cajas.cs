@@ -10,10 +10,8 @@ namespace taurus_data.Models.Database
         public Cajas()
         {
             BilletajeArqueo = new HashSet<BilletajeArqueo>();
-
             HistorialCierresCaja = new HashSet<HistorialCierresCaja>();
             TransaccionesCaja = new HashSet<TransaccionesCaja>();
-
         }
 
         public int Id { get; set; }
@@ -34,9 +32,7 @@ namespace taurus_data.Models.Database
         public virtual EstadoCaja IdEstadoNavigation { get; set; }
         public virtual Sucursal IdSucursalNavigation { get; set; }
         public virtual ICollection<BilletajeArqueo> BilletajeArqueo { get; set; }
-
         public virtual ICollection<HistorialCierresCaja> HistorialCierresCaja { get; set; }
         public virtual ICollection<TransaccionesCaja> TransaccionesCaja { get; set; }
-
     }
 }
