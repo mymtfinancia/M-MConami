@@ -1,6 +1,6 @@
 ﻿@model ListaCajas
 @{
-    List<sp_TransaccionesPorCajaResult> cajaTransacciones = ViewBag.sp_TransaccionesPorCajaResult;
+
 }
 <div class="sb-nav-fixed">
     <div id="layoutSidenav_content">
@@ -10,7 +10,7 @@
                     <!-- Título -->
                     <div class="col-12 col-lg-auto text-center text-lg-start mb-3 mb-lg-0">
                         <h4>
-                            Caja @Model.Id - @Model.NombreCajero @Model.ApellidoCajero - @DateTime.Now.ToString("dd-MM-yyyy")
+                            Caja <span class="idCaja">@Model.Id</span>  - @Model.NombreCajero @Model.ApellidoCajero - @DateTime.Now.ToString("dd-MM-yyyy")
                         </h4>
                     </div>
                     <!-- Botones -->
@@ -32,7 +32,7 @@
                     </div>
                 </div>
                 <div class="row">
-                    <div class="col-xl-3 col-md-6">
+                     <div class="col-xl-3 col-md-6">
                         <div class="card bg-primary text-white mb-4">
                             <div class="card-body">
                                 <h3 class="mb-4 text-center">
@@ -50,7 +50,7 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </div> 
 
                     <div class="col-xl-3 col-md-6">
                         <div class="card bg-danger text-white mb-4">
@@ -112,72 +112,101 @@
                         </div>
                     </div>
                 </div>
+   
                 <div class="card mb-4">
                     <div class="card-body " style="overflow-x:auto">
-                        <table id="datatablesSimple">
-                            <thead>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Tipo de Transacción</th>
-                                    <th>Movimiento</th>
-                                    <th>Monto</th>
-                                    <th>Moneda</th>
-                                    <th>Fecha de Transacción</th>
-                                    <th>Responsable</th>
-                                </tr>
-                            </thead>
-                            <tfoot>
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Tipo de Transacción</th>
-                                    <th>Movimiento</th>
-                                    <th>Monto</th>
-                                    <th>Moneda</th>
-                                    <th>Fecha de Transacción</th>
-                                    <th>Responsable</th>
-                                </tr>
-                            </tfoot>
-                            <tbody>
-                                @foreach (var item in cajaTransacciones)
-                                {
-                                    <tr>
-                                        <td>@item.IdTransaccion</td>
-                                        <td>@item.NombreTipoTransaccion</td>
-                                        <td>
-                                            <span class="badge text-white @(item.MovimientoId == 1 ? "bg-success" : "bg-danger")">
-                                                @item.NombreMovimiento
-                                            </span>
-                                        </td>
-                                        <td>@item.SimboloMoneda @item.MontoTransaccion.ToString("N")</td>
-                                        <th>@item.NombreMoneda</th>
-                                        <td>@item.FechaTransaccion.ToString("dd-MM-yyyy ")</td>
-                                        <td>@item.NombreColaborador</td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
+                        <div class="card-datatable">
+                            <div style="overflow-x:scroll; min-height:400%;">
+                                <table class="table table-transaccionescajacaja table-bordered display nowrap" style="width:100%">
+                                    <thead>
+                                        <tr class="table-primary">
+
+                                            <th>ID</th>
+                                            <th>Tipo de Transacción</th>
+                                            <th>Movimiento</th>
+                                            <th>Monto</th>
+                                            <th>Moneda</th>
+                                            <th>Fecha de Transacción</th>
+                                            <th>creadopor</th>
+ 
+                                         </tr>
+                                    </thead>
+                                </table>
+                            </div>
+                        </div>         
                     </div>
                 </div>
+
             </div>
         </main>
     </div>
 </div>
 </div>
 
+
+ 
 @section Styles {
-    <link href="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/style.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
 }
 @section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js" crossorigin="anonymous"></script>
+    
+    <!-- Cargar el JS de DataTables -->
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
 
     <script>
+        $(document).ready(function(){        
+            let table = $('.table-transaccionescajacaja').DataTable({
+                serverSide: true,
+                processing: true,
+                ajax: function (data, callback, setting) {                   
+                    const IdCaja = 8;
 
-        $(document).ready(function () {
-            const datatablesSimple = $('#datatablesSimple');
-            if (datatablesSimple.length) {
-                new simpleDatatables.DataTable(datatablesSimple[0]);
-            }
+                    data.Idcaja = IdCaja;
+                    $.ajax({
+                        url: "@Url.Action("TransaccionesCaja")",
+                        type: "POST",
+                        data: data,
+                        success: function (result) {
+                            console.log(result);
+                            callback(result);
+                        },
+                        error: function (xhr, error, thrown) {
+                            console.error("Error en la petición AJAX:", error);
+                        }
+                    });
+                },
+                 columns: [
+                    { data: 'id', autoWidth: true },
+                    { data: 'tipodeTransaccion', autoWidth: true },
+                    {
+                data: 'movimientoId',
+                autoWidth: true,
+                render: function (data, type, row) {
+                    const badgeClass = data == 1 ? "bg-success" : "bg-danger";
+                    return `<span class="badge text-white ${badgeClass}">${row.movimiento}</span>`;
+                }
+            },
+                    { data: 'montoTransaccion', autoWidth: true },
+                    { data: 'moneda', autoWidth: true },
+                    {
+                        data: 'fechaTransaccion',
+                        autoWidth: true,
+                        render: function (data, type, row) {
+                             if (!data) return ''; // Manejar valores nulos
+                             const fecha = moment(data);
+                            return fecha.format("DD/MM/YYYY");
+                        }
+                    },
+                    { data: 'creadoPor', autoWidth: true }
+                 ],
+                    order: [[1, 'desc']],
+                language: {
+                    "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+                }
+            });
+
         });
-
-    </script>
+</script>
 }
+
+
