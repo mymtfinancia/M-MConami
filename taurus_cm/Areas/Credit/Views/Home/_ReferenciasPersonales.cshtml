@@ -3,5 +3,40 @@
 @if (Model != null && Model.Any())
 {
     <span class="text-success" style="font-size: 18px;">Referencias Personales</span>
-    <h5 class="text-info"></h5>
+    <hr/>
+    <div class="row d-flex justify-content-center">
+        @for (var i = 0; i < Model.Count; i++)
+        {
+            var item = Model[i];
+            <div class="col-md-5">
+                <div class="card my-4 shadow-sm border-0 rounded-lg">
+                    <div class="card-header text-white bg-primary rounded-top">
+                        <h5><i class="bi bi-person"></i> Referencia #@(i + 1)</h5>
+                    </div>
+                    <div class="card-body bg-light">
+                        <div class="mb-2">
+                            <span class="text-muted">Nombres:</span> @item.Nombres
+                        </div>
+                        <div class="mb-2">
+                            <span class="text-muted">Apellidos:</span> @item.Apellidos
+                        </div>
+                        <div class="mb-2">
+                            <span class="text-muted">Celular:</span> @item.Celular
+                        </div>
+                        <div class="mb-2">
+                            <span class="text-muted">Dirección:</span> @item.Direccion
+                        </div>
+                        
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="text-center">
+        <h2 class="text-info"><i class="fa fa-exclamation"></i></h2>
+        <h2 class="text-info">El cliente actual no tiene referencias personales.</h2>
+    </div>
 }

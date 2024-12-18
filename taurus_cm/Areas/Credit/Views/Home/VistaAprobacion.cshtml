@@ -56,12 +56,16 @@
                     <div class="col-lg-6">
                         <div class="card mb-4">
                             <div class="card-body">
-                                <div id="contenedor-nombre" class="text-center">
-                                    <h4><span class="text-success">@(Model.Nombres + " " + Model.Apellidos)</span></h4>
-                                    <a href="javascript:void(0);" id="verHistorialCredito"><i
-                                            class="lnr lnr-calendar-full"></i> Ver Historial</a>
-                                    <a href="javascript:void(0);" id="verReferencias"><i class="lnr lnr-users"></i> Ver
-                                        referencias</a>
+                                <div id="contenedor-nombre" class="text-center my-4">
+                                    <h4><span class="text-success fw-bold">@($"{Model.Nombres} {Model.Apellidos}")</span></h4>
+                                    <div class="d-flex justify-content-center">
+                                        <a href="javascript:void(0);" id="verHistorialCredito" class="btn btn-outline-primary mx-2">
+                                            <i class="lnr lnr-calendar-full"></i> Ver Historial
+                                        </a>
+                                        <a href="javascript:void(0);" id="verReferencias" class="btn btn-outline-secondary mx-2">
+                                            <i class="lnr lnr-users"></i> Ver Referencias
+                                        </a>
+                                    </div>
                                 </div>
                                 <div class="mt-2" style="font-size:15px; min-height:460px;">
                                     <table class="table borderless">
