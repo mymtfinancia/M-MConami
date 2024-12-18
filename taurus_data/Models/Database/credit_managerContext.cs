@@ -22,6 +22,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<Arqueos> Arqueos { get; set; }
         public virtual DbSet<ArqueosV> ArqueosV { get; set; }
         public virtual DbSet<AsignacPermisoUsuarioV> AsignacPermisoUsuarioV { get; set; }
+        public virtual DbSet<BilletajeArqueo> BilletajeArqueo { get; set; }
         public virtual DbSet<Cajas> Cajas { get; set; }
         public virtual DbSet<Cartera> Cartera { get; set; }
         public virtual DbSet<CarteraPromotoresV> CarteraPromotoresV { get; set; }
@@ -64,6 +65,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<HistorialPagosCompleto> HistorialPagosCompleto { get; set; }
         public virtual DbSet<HistorialPagosNc> HistorialPagosNc { get; set; }
         public virtual DbSet<HistoricoConsultasCdr> HistoricoConsultasCdr { get; set; }
+        public virtual DbSet<InfoArqueoPorCajaV> InfoArqueoPorCajaV { get; set; }
         public virtual DbSet<InfoArqueosPromotorV> InfoArqueosPromotorV { get; set; }
         public virtual DbSet<InformacionClienteV> InformacionClienteV { get; set; }
         public virtual DbSet<ListaCajas> ListaCajas { get; set; }
@@ -98,6 +100,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<TasaDeCambio> TasaDeCambio { get; set; }
         public virtual DbSet<TipoNegocio> TipoNegocio { get; set; }
         public virtual DbSet<TipoTransaccion> TipoTransaccion { get; set; }
+        public virtual DbSet<TransaccionV> TransaccionV { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -335,6 +338,134 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.Nombres)
                     .HasMaxLength(255)
                     .IsUnicode(false);
+            });
+
+            modelBuilder.Entity<BilletajeArqueo>(entity =>
+            {
+                entity.ToTable("BilletajeArqueo", "Caja");
+
+                entity.Property(e => e.Cordobas1).HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.Cordobas10).HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.Cordobas100).HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.Cordobas1000).HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.Cordobas20).HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.Cordobas200).HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.Cordobas5).HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.Cordobas50).HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.Cordobas500).HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.CreadoEn).HasColumnType("datetime");
+
+                entity.Property(e => e.Diferencia).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Dolares1).HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.Dolares10).HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.Dolares100).HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.Dolares20).HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.Dolares5).HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.Dolares50).HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.MontoCordobas1)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.MontoCordobas10)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.MontoCordobas100)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.MontoCordobas1000)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.MontoCordobas20)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.MontoCordobas200)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.MontoCordobas5)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.MontoCordobas50)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.MontoCordobas500)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.MontoDolares1)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.MontoDolares10)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.MontoDolares100)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.MontoDolares20)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.MontoDolares5)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.MontoDolares50)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.NombreCajero)
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.TasaCambio).HasColumnType("decimal(12, 4)");
+
+                entity.Property(e => e.ToalDelArqueo).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.TotalArquear).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.TotalBalanceCordobas).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.TotalBalanceDolares).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.TotalCordobas)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.TotalDolares).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.TotalEfectivo).HasColumnType("decimal(12, 2)");
+
+                entity.HasOne(d => d.IdCajaNavigation)
+                    .WithMany(p => p.BilletajeArqueo)
+                    .HasForeignKey(d => d.IdCaja)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("FK_BilletajeArqueo_Cajas");
             });
 
             modelBuilder.Entity<Cajas>(entity =>
@@ -2448,6 +2579,39 @@ namespace taurus_data.Models.Database
                     .IsUnicode(false);
             });
 
+            modelBuilder.Entity<InfoArqueoPorCajaV>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("InfoArqueoPorCaja_V", "Caja");
+
+                entity.Property(e => e.Balance).HasColumnType("decimal(10, 2)");
+
+                entity.Property(e => e.BalanceDolares).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.MontoInicial).HasColumnType("decimal(10, 2)");
+
+                entity.Property(e => e.MontoTotalDolares).HasColumnType("decimal(10, 2)");
+
+                entity.Property(e => e.NombreCajero)
+                    .HasMaxLength(511)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.NombreSucursal)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.TotalEgresos).HasColumnType("decimal(10, 2)");
+
+                entity.Property(e => e.TotalEgresosDolares).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.TotalIngresos).HasColumnType("decimal(10, 2)");
+
+                entity.Property(e => e.TotalIngresosDolares).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.UltimoArqueo).HasColumnType("datetime");
+            });
+
             modelBuilder.Entity<InfoArqueosPromotorV>(entity =>
             {
                 entity.HasNoKey();
@@ -2946,6 +3110,11 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.CreadoEn).HasColumnType("datetime");
 
                 entity.Property(e => e.DeudaActual).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.EstadoActualCredito)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
 
                 entity.Property(e => e.Excusa)
                     .HasMaxLength(100)
@@ -3640,6 +3809,41 @@ namespace taurus_data.Models.Database
                     .IsUnicode(false);
 
                 entity.Property(e => e.Nombre)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+            });
+
+            modelBuilder.Entity<TransaccionV>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("Transaccion_v", "Caja");
+
+                entity.Property(e => e.CreadoEn).HasColumnType("datetime");
+
+                entity.Property(e => e.Descripcion)
+                    .HasMaxLength(300)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.FechaTransaccion).HasColumnType("datetime");
+
+                entity.Property(e => e.Moneda)
+                    .IsRequired()
+                    .HasMaxLength(50);
+
+                entity.Property(e => e.MontoTransaccion).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Movimiento)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Referencia)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.TipodeTransaccion)
                     .IsRequired()
                     .HasMaxLength(50)
                     .IsUnicode(false);

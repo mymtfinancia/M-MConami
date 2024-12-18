@@ -7,6 +7,11 @@ namespace taurus_data.Models.Database
 {
     public partial class Cajas
     {
+        public Cajas()
+        {
+            BilletajeArqueo = new HashSet<BilletajeArqueo>();
+        }
+
         public int Id { get; set; }
         public DateTime FechaCreacion { get; set; }
         public int IdSucursal { get; set; }
@@ -24,5 +29,6 @@ namespace taurus_data.Models.Database
         public virtual DatosGeneralesColaborador IdCajeroNavigation { get; set; }
         public virtual EstadoCaja IdEstadoNavigation { get; set; }
         public virtual Sucursal IdSucursalNavigation { get; set; }
+        public virtual ICollection<BilletajeArqueo> BilletajeArqueo { get; set; }
     }
 }

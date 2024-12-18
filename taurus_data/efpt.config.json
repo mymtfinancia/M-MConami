@@ -15,6 +15,10 @@
    "T4TemplatePath": null,
    "Tables": [
       {
+         "Name": "[Caja].[BilletajeArqueo]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Caja].[Cajas]",
          "ObjectType": 0
       },
@@ -179,7 +183,15 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Caja].[InfoArqueoPorCaja_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Caja].[ListaCajas]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Caja].[Transaccion_v]",
          "ObjectType": 3
       },
       {
