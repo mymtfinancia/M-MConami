@@ -1,0 +1,570 @@
+﻿@model BilletajeArqueo
+@{
+    //DateTime ultimoArqueo = ViewBag.UltimoArqueo;
+    ViewData["Title"] = "Arqueo Caja";
+}
+
+<style>
+    .desgloce-cordoba .input-group-prepend .input-group-text {
+        border-color: #28c3d7 !important;
+    }
+
+    .desgloce-dolares .input-group-prepend .input-group-text {
+        border-color: #02BC77 !important;
+    }
+
+    .desgloce-cordoba .input-group span {
+        min-width: 92px;
+    }
+
+    .desgloce-dolares .input-group-append span {
+        min-width: 90px;
+    }
+
+    .desgloce-dolares .input-group-prepend span {
+        min-width: 68px;
+    }
+
+    .input-group-append .input-group-text {
+        background-color: #eaeced;
+    }
+</style>
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="card">
+        <div style="padding:10px;">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="form-row" style="font-size:18px;">
+                        <div class="form-group col-lg-4">
+                            <label class="form-label">Nombre de Cajero</label>
+                            <p class="text-info">@Model.NombreCajero</p>
+                        </div>
+                        <div class="form-group col-lg-2">
+                            <label class="form-label">Fecha de arqueo</label>
+                            <p>@Model.CreadoEn.ToString("dd/MM/yyyy")</p>
+                        </div>
+                        <div class="form-group col-lg-3">
+                            <label class="form-label">Estado</label>
+                            @{
+                                if (Model.IdEstado == 0)
+                                {   
+                                            <h4 class="text-info">Pendiente</h4>
+                                }
+                                if (Model.IdEstado == 1)
+                                {
+                                            <h4 class="text-secondary">En procceso</h4>
+                                }
+                                if (Model.IdEstado == 2)
+                                {
+                                            <h4 class="text-success">Finalizado <i class="fa fa-check"></i></h4>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="form-row">
+                        <div class="form-group col-lg-2">
+                            <label class="form-label">Balance en cordobas</label>
+                            <input type="text" inputmode="numeric" disabled class="form-control total-abonos"
+                                   value="@Model.TotalBalanceCordobas.ToString("N")" />
+                        </div>
+                        <div class="form-group col-lg-2">
+                            <label class="form-label">Balance en Dolares</label>
+                            <input type="text" inputmode="numeric" disabled class="form-control total-abonos" value="@Model.TotalBalanceDolares.ToString("N")" />
+                        </div>
+                        <div class="form-group col-lg-3">
+                            <label class="form-label">Depositos/Transferencias</label>
+                            <input type="text" inputmode="numeric" class="form-control input-depositos" />
+                        </div>
+                        <div class="form-group col-lg-3">
+                            <button type="button" class="btn btn-info mt-0 mt-md-4 " data-toggle="modal" data-target="#conversionModal">
+                                <i class="fas fa-exchange-alt"></i> 
+                                Reconversión de Moneda
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-lg-12">
+                    <div class="form-row">
+                        <div class="form-group col-lg-6 desgloce-cordoba">
+                            <h4 class="text-info">Córdobas</h4>
+
+                            <div class="input-group mb-2">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">C$ 1,000</span>
+                                </div>
+                                <input data-value="1000" type="text" class="form-control" value="@(Convert.ToInt32(Model.Cordobas1000))">
+                                <div class="input-group-append">
+                                    <span class="input-group-text val-1000">@Model.MontoCordobas1000?.ToString("N")</span>
+                                </div>
+                            </div>
+                            <div class="input-group mb-2">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">C$ 500</span>
+                                </div>
+                                <input data-value="500" type="text" class="form-control" value="@(Convert.ToInt32(Model.Cordobas500))">
+                                <div class="input-group-append">
+                                    <span class="input-group-text val-500">@Model.MontoCordobas500?.ToString("N")</span>
+                                </div>
+                            </div>
+                            <div class="input-group mb-2">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">C$ 200</span>
+                                </div>
+                                <input data-value="200" type="text" class="form-control" value="@(Convert.ToInt32(Model.Cordobas200))">
+                                <div class="input-group-append">
+                                    <span class="input-group-text val-200">@Model.MontoCordobas200?.ToString("N")</span>
+                                </div>
+                            </div>
+                            <div class="input-group mb-2">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">C$ 100</span>
+                                </div>
+                                <input data-value="100" type="text" class="form-control" value="@(Convert.ToInt32(Model.Cordobas100))">
+                                <div class="input-group-append">
+                                    <span class="input-group-text val-100">@Model.MontoCordobas100?.ToString("N")</span>
+                                </div>
+                            </div>
+                            <div class="input-group mb-2">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">C$ 50</span>
+                                </div>
+                                <input data-value="50" type="text" class="form-control" value="@(Convert.ToInt32(Model.Cordobas50))">
+                                <div class="input-group-append">
+                                    <span class="input-group-text val-50">@Model.MontoCordobas50?.ToString("N")</span>
+                                </div>
+                            </div>
+                            <div class="input-group mb-2">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">C$ 20</span>
+                                </div>
+                                <input data-value="20" type="text" class="form-control" value="@(Convert.ToInt32(Model.Cordobas20))">
+                                <div class="input-group-append">
+                                    <span class="input-group-text val-20">@Model.MontoCordobas20?.ToString("N")</span>
+                                </div>
+                            </div>
+                            <div class="input-group mb-2">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">C$ 10</span>
+                                </div>
+                                <input data-value="10" type="text" class="form-control" value="@(Convert.ToInt32(Model.Cordobas10))">
+                                <div class="input-group-append">
+                                    <span class="input-group-text val-10">@Model.MontoCordobas10?.ToString("N")</span>
+                                </div>
+                            </div>
+                            <div class="input-group mb-2">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">C$ 5</span>
+                                </div>
+                                <input data-value="5" type="text" class="form-control" value="@(Convert.ToInt32(Model.Cordobas5))">
+                                <div class="input-group-append">
+                                    <span class="input-group-text val-5">@Model.MontoCordobas5?.ToString("N")</span>
+                                </div>
+                            </div>
+                            <div class="input-group mb-2">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">C$ 1</span>
+                                </div>
+                                <input data-value="1" type="text" class="form-control" value="@(Convert.ToInt32(Model.Cordobas5))">
+                                <div class="input-group-append">
+                                    <span class="input-group-text val-1">@Model.MontoCordobas1?.ToString("N")</span>
+                                </div>
+                            </div>
+                            <div class="input-group mb-2">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">Córdobas</span>
+                                </div>
+                                <input type="text" class="text-center form-control text-info" value="TOTAL CÓRDOBAS" disabled>
+                                <div class="input-group-append">
+                                    <span class="input-group-text total-cordobas" data-value="0">@Model.TotalCordobas?.ToString("N")</span>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="form-group col-lg-6 desgloce-dolares">
+                            <h4 class="text-primary">Dólares . Tasa cambio: <b> @Model.TasaCambio</b></h4>
+                            <div class="input-group mb-2">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">$ 100</span>
+                                </div>
+                                <input data-value="100" type="text" class="form-control" value="@(Convert.ToInt32(Model.Dolares100))">
+                                <div class="input-group-append">
+                                    <span class="input-group-text text-value-dolares val-100">@Model.MontoDolares100?.ToString("N")</span>
+                                </div>
+                                <div class="input-group-append">
+                                    <span class="input-group-text text-tasa-cambio val-100"></span>
+                                </div>
+                            </div>
+                            <div class="input-group mb-2">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">$ 50</span>
+                                </div>
+                                <input data-value="50" type="text" class="form-control" value="@(Convert.ToInt32(Model.Dolares50))">
+                                <div class="input-group-append">
+                                    <span class="input-group-text text-value-dolares val-50">@Model.MontoDolares50?.ToString("N")</span>
+                                </div>
+                                <div class="input-group-append">
+                                    <span class="input-group-text text-tasa-cambio val-50"></span>
+                                </div>
+                            </div>
+                            <div class="input-group mb-2">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">$ 20</span>
+                                </div>
+                                <input data-value="20" type="text" class="form-control" value="@(Convert.ToInt32(Model.Dolares20))">
+                                <div class="input-group-append">
+                                    <span class="input-group-text text-value-dolares val-20">@Model.MontoDolares20?.ToString("N")</span>
+                                </div>
+                                <div class="input-group-append">
+                                    <span class="input-group-text text-tasa-cambio val-20"></span>
+                                </div>
+                            </div>
+                            <div class="input-group mb-2">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">$ 10</span>
+                                </div>
+                                <input data-value="10" type="text" class="form-control" value="@(Convert.ToInt32(Model.Dolares10))">
+                                <div class="input-group-append">
+                                    <span class="input-group-text text-value-dolares val-10">@Model.MontoDolares10?.ToString("N")</span>
+                                </div>
+                                <div class="input-group-append">
+                                    <span class="input-group-text text-tasa-cambio val-10"></span>
+                                </div>
+                            </div>
+                            <div class="input-group mb-2">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">$ 5</span>
+                                </div>
+                                <input data-value="5" type="text" class="form-control" value="@(Convert.ToInt32(Model.Dolares5))">
+                                <div class="input-group-append">
+                                    <span class="input-group-text text-value-dolares val-5">@Model.MontoDolares5?.ToString("N")</span>
+                                </div>
+                                <div class="input-group-append">
+                                    <span class="input-group-text text-tasa-cambio val-5"></span>
+                                </div>
+                            </div>
+                            <div class="input-group mb-2">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">$ 1</span>
+                                </div>
+                                <input data-value="1" type="text" class="form-control" value="@(Convert.ToInt32(Model.Dolares1))">
+                                <div class="input-group-append">
+                                    <span class="input-group-text text-value-dolares val-1">@Model.MontoDolares1?.ToString("N")</span>
+                                </div>
+                                <div class="input-group-append">
+                                    <span class="input-group-text text-tasa-cambio val-1"></span>
+                                </div>
+                            </div>
+                            <div class="input-group mb-2">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">Dólar</span>
+                                </div>
+                                <input type="text" class="text-center form-control text-success" value="TOTAL DÓLARES" disabled>
+                                <div class="input-group-append">
+                                    <span class="input-group-text total-dolares" data-value="0">@Model.TotalDolares.ToString("N")</span>
+                                </div>
+                                <div class="input-group-append">
+                                    <span class="input-group-text total-dolares-cambio" data-value="0"></span>
+                                </div>
+                            </div>
+                            <div class=" container row">
+                                <div class="col-0 col-md-6 text-center mt-4">
+                                    <table class="table table-sm" style="font-size:14px; width: auto; margin: auto;">
+                                        <thead>
+                                            <tr>
+                                                <th colspan="2" class="text-center h5">Cordobas</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <tr>
+                                                <td>Total a arquear:</td>
+                                                <td><span class="total-a-arquear"></span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Total de arqueo:</td>
+                                                <td><span class="total-arqueado"></span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Diferencia:</td>
+                                                @{
+                                                    if (@Model.Diferencia > 0)
+                                                    {
+                                                                <td class="text-danger"><b class="total-diferencia">Sobrante @Model.Diferencia.ToString("N")</b></td>
+                                                    }
+                                                    else if (@Model.Diferencia < 0)
+                                                    {
+                                                                <td class="text-danger"><b class="total-diferencia">Faltante @Model.Diferencia.ToString("N")</b></td>
+                                                    }
+                                                    else
+                                                    {
+                                                                <td class="text-success"><b class="total-diferencia">@Model.Diferencia.ToString("N")</b></td>
+                                                    }
+                                                }
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class=" col-0 col-md-6 text-center mt-4">
+                                    <table class="table" style="font-size:16px;">
+                                        <h4>Dolares</h4>
+                                        <tbody>
+                                            <tr>
+                                                <td>Total a arquear:</td>
+                                                <td><span class="total-a-arquearDolar"></span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Total de arqueo:</td>
+                                                <td><span class="total-arqueadoDolar"></span></td>
+                                            </tr>
+                                            <tr>
+                                                <td>Diferencia:</td>
+                                                @{
+                                                    if (@Model.Diferencia > 0)
+                                                    {
+                                                        <td class="text-danger"><b class="total-diferenciaDolar">Sobrante @Model.Diferencia.ToString("N")</b></td>
+                                                    }
+                                                    if (@Model.Diferencia < 0)
+                                                    {
+                                                        <td class="text-danger"><b class="total-diferenciaDolar">Faltante @Model.Diferencia.ToString("N")</b></td>
+                                                    }
+                                                    if (@Model.Diferencia == 0)
+                                                    {
+                                                        <td class="text-success"><b class="total-diferenciaDolar">@Model.Diferencia.ToString("N")</b></td>
+                                                    }
+                                                }
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <hr />
+                            <div class="p2 text-center">
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="conversionModal" tabindex="-1" role="dialog" aria-labelledby="conversionModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="conversionModalLabel">Reconversión de Moneda</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="conversionForm">
+                    <div class="form-group">
+                        <label for="monto">Monto a reconvertir</label>
+                        <input type="number" class="form-control" id="monto" placeholder="Ingrese el monto" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="monedaOrigen">Moneda de origen</label>
+                        <select class="form-control" id="monedaOrigen">
+                            <option value="cordobas">Córdobas</option>
+                            <option value="dolares">Dólares</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="tasaCambio">Tasa de cambio</label>
+                        <input type="number" class="form-control" id="tasaCambio" placeholder="Ejemplo: 37.00" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="convertirBtn">Convertir</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        const tasaCambio = "@Model.TasaCambio";
+
+        $('.desgloce-cordoba input.form-control').change(function () {
+
+            const denominacion = $(this).attr('data-value');
+            const value = $(this).val();
+            let totalByCurrency = 0;
+
+            if (!isNaN(denominacion) && !isNaN(value)) {
+                const total = parseFloat(denominacion * value).toFixed(2);
+                const element = $(this).parents('.input-group').find('.input-group-append .input-group-text');
+
+                $(element).text(formatNumer(total));
+                $(element).attr('data-total', total);
+            }
+
+            $('.desgloce-cordoba .input-group-append .input-group-text').each(function () {
+                let totalByItem = $(this).attr('data-total');
+                if (totalByItem != undefined) {
+                    totalByCurrency = parseFloat(totalByCurrency) + parseFloat(totalByItem);
+                }
+            });
+
+            $('.total-cordobas').text(formatNumer(totalByCurrency));
+            $('.total-cordobas').attr("data-value", totalByCurrency);
+
+            totalArqueado($('.total-cordobas').attr("data-value"), $('.total-dolares-cambio').attr('data-value'));
+        });
+
+        $('.desgloce-dolares input.form-control').change(function () {
+            const denominacion = $(this).attr('data-value');
+            const value = $(this).val();
+            let totalByCurrency = 0;
+
+            if (!isNaN(denominacion) && !isNaN(value)) {
+                const total = parseFloat(denominacion * value).toFixed(2);
+                const element = $(this).parents('.input-group').find('.input-group-append .text-value-dolares');
+                const elementTasa = $(this).parents('.input-group').find('.input-group-append .text-tasa-cambio');
+
+                $(element).text(formatNumer(total));
+                $(element).attr('data-total', total);
+
+                $(elementTasa).text(formatNumer(total * tasaCambio));
+                $(elementTasa).attr('data-total', (total * tasaCambio).toFixed(2));
+            }
+
+            $('.desgloce-dolares .input-group-append .text-value-dolares').each(function () {
+                let totalByItem = $(this).attr('data-total');
+                if (totalByItem != undefined) {
+                    totalByCurrency = parseFloat(totalByCurrency) + parseFloat(totalByItem);
+                }
+            });
+
+            let cordobasDolares = parseFloat(totalByCurrency * tasaCambio).toFixed(2);
+
+            console.log("coversion", cordobasDolares)
+            $('.total-dolares').text(formatNumer(totalByCurrency));
+            $('.total-dolares').attr('data-value', totalByCurrency);
+            $('.total-dolares-cambio').text(formatNumer(cordobasDolares));
+            $('.total-dolares-cambio').attr('data-value', cordobasDolares);
+
+            totalArqueadoDolar($('.total-cordobas').attr("data-value"), $('.total-dolares').attr('data-value'));
+        });
+
+        function totalArqueado(cordobas, dolaresCordobas, total) {
+
+            let valorCord = 0;
+            let totalBalanceCordobas = total ? total : "@Model.TotalBalanceCordobas";
+
+            if (!isNaN(cordobas))
+                valorCord = cordobas;
+
+            // if (!isNaN(dolaresCordobas))
+            //     valorCordDola = dolaresCordobas;
+
+            let totalMonedas = parseFloat(parseFloat(valorCord)).toFixed(2);
+            let depositos = 0;
+            let autoFondeo = 0;
+
+            if ($('.input-depositos').val() != "") {
+                depositos = $('.input-depositos').val().replace(',', '');
+            }
+
+            $('.total-a-arquear').text(formatNumer(parseFloat(totalBalanceCordobas) - parseFloat(depositos) - parseFloat(autoFondeo)));
+            let diferencia = parseFloat(totalMonedas) - (parseFloat(totalBalanceCordobas) - parseFloat(depositos) - parseFloat(autoFondeo));
+
+            if (diferencia != 0) {
+                $('.total-diferencia').css('color', 'red');
+            }
+            else {
+                $('.total-diferencia').css('color', 'green');
+            }
+
+            let textoIndicador = "";
+            if (diferencia < 0) {
+                textoIndicador = "Faltante";
+            }
+            if (diferencia > 0) {
+                textoIndicador = "Sobrante";
+            }
+
+            $('.total-diferencia').attr('data-value', diferencia);
+            $('.total-diferencia').text(textoIndicador + " " + formatNumer(diferencia));
+            $('.total-arqueado').text(formatNumer(totalMonedas));
+            $('.total-arqueado').attr('data-value', totalMonedas);
+        }
+        function totalArqueadoDolar(cordobas, dolaresCordobas, total) {
+
+            let valorCord = 0;
+            let totalBalanceDolares = total ? total : "@Model.TotalBalanceDolares";
+
+            // if (!isNaN(cordobas))
+            //     valorCord = cordobas;
+
+            if (!isNaN(dolaresCordobas))
+                valorCordDola = dolaresCordobas;
+
+            let totalMonedas = parseFloat(parseFloat(valorCordDola)).toFixed(2);
+            let depositos = 0;
+            let autoFondeo = 0;
+
+            if ($('.input-depositos').val() != "") {
+                depositos = $('.input-depositos').val().replace(',', '');
+            }
+
+            $('.total-a-arquearDolar').text(formatNumer(parseFloat(totalBalanceDolares) - parseFloat(depositos) - parseFloat(autoFondeo)));
+            let diferencia = parseFloat(totalMonedas) - (parseFloat(totalBalanceDolares) - parseFloat(depositos) - parseFloat(autoFondeo));
+
+            if (diferencia != 0) {
+                $('.total-diferenciaDolar').css('color', 'red');
+            }
+            else {
+                $('.total-diferenciaDolar').css('color', 'green');
+            }
+
+            let textoIndicador = "";
+            if (diferencia < 0) {
+                textoIndicador = "Faltante";
+            }
+            if (diferencia > 0) {
+                textoIndicador = "Sobrante";
+            }
+
+            $('.total-diferenciaDolar').attr('data-value', diferencia);
+            $('.total-diferenciaDolar').text(textoIndicador + " " + formatNumer(diferencia));
+            $('.total-arqueadoDolar').text(formatNumer(totalMonedas));
+            $('.total-arqueadoDolar').attr('data-value', totalMonedas);
+        }
+
+        $("#convertirBtn").on("click", function () {
+            // Obtener los valores del formulario
+            const monto = $("#monto").val();
+            const monedaOrigen = $("#monedaOrigen").val();
+            const tasaCambio = $("#tasaCambio").val();
+
+            // Verificar si todos los campos están completos
+            if (!monto || !tasaCambio) {
+                alert("Por favor, complete todos los campos.");
+                return;
+            }
+
+            // Simular la conversión (solo para fines de demostración)
+            const resultado = (monedaOrigen === "cordobas")
+                ? (monto / tasaCambio).toFixed(2) + " Dólares"
+                : (monto * tasaCambio).toFixed(2) + " Córdobas";
+
+            // Mostrar el resultado
+            alert("Conversión realizada: " + resultado);
+
+            // Cerrar el modal
+            $("#conversionModal").modal("hide");
+        });
+    });
+</script>
