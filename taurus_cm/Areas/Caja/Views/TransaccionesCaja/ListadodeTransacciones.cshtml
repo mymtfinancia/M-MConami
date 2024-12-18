@@ -1,0 +1,203 @@
+﻿@model List<TransaccionV>
+@{
+    ViewData["Title"] = "Listado de Transferencias";
+    List<Sucursal> Sucursales = ViewBag.Sucursal;
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+}
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="form-section-container">
+        <div class="card">
+            <h4 class="card-header text-info">
+                <i class="fas fa-check-double"></i> Lista de Transacciones de Cajas
+            </h4>
+            <div class="card-body">
+                <div class="row d-flex align-items-center">
+                    <div class="col-md-2 col-6">
+                        <label class="form-label">Fecha inicial</label>
+                        <input type="text" class="form-control" id="date-init" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
+                    </div>
+
+                    <div class="col-md-2 col-6">
+                        <label class="form-label">Fecha final</label>
+                        <input type="text" class="form-control" id="date-end" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
+                    </div>                  
+                    <div class="col-md-3 col-6">
+                        <label class="form-label">Sucursal</label>
+                        <select class="form-control sucursales required-field" id="sucursal">
+                            <option value="0">Todas las Sucursales</option>
+                            @foreach (var item in Sucursales)
+                            {
+                                <option value="@item.Id">
+                                    @item.Nombre
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <label class="form-label">Nombre de Cajera(o)</label>
+                        <select id="cajeros" class="form-control cajero">
+                            <option value="0">**Cajeros**</option>
+                            <!-- Este contenido será reemplazado dinámicamente -->
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 col-12 text-center">
+                        @if (securityModel.PermisoPorRecurso.DescargaReportes)
+                        {
+                            <br />
+                            <a href="@Url.Action("ExcelListadoTransaccionesEntreSucursales", "TransaccionesCaja")" class="btn btn-success descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
+                        }
+                    </div>
+                </div> 
+                <div class="card-datatable">
+                    <div style="overflow-x:scroll; min-height:400%;">
+                        <table class="table table-Transaccionesentresucursales table-bordered display nowrap" style="width:100%">
+                            <thead>
+                                <tr class="table-success">
+
+                                   @*   <th>Creado por</th> *@
+                                    <th>Fecha de la transacción</th>
+                                    <th>Tipo de transacción</th>
+
+                                    <th>Tipo de movimiento</th>
+                                    <th>Monto de la transacción</th>
+                                    <th>Moneda</th>
+
+
+                                    @* <th>Descripción</th> *@
+                                    <th>Referencia</th>
+
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                </div>             
+            </div>
+        </div>
+
+    </div>
+</div>
+@section Styles{
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+}
+
+@section Scripts{
+
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+    <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+
+  <script>
+        $(document).ready(function(){
+            $("#cajeros").prop("disabled", true);
+            $("#date-init, #date-end").datepicker({
+                format: 'dd/mm/yyyy',
+                autoclose: true
+            });           
+            let table = $('.table-Transaccionesentresucursales').DataTable({
+                serverSide: true,
+                processing: true,
+                ajax: function (data, callback, setting) {                   
+                    const fecInicio = $("#date-init").val();
+                    const fecFinal = $("#date-end").val();
+                    const cajeros = $("#cajeros").val();
+                    const sucursal = $("#sucursal").val();
+
+                    data.fecInicio = $("#date-init").val().ToServerStringDate();
+                    data.fecFinal = $("#date-end").val().ToServerStringDate();
+                    data.cajeros = cajeros
+                    data.sucursal =  sucursal
+                    $.ajax({
+                        url: "@Url.Action("RepTransaccionesEntreSucursalesTable")",
+                        type: "POST",
+                        data: data,
+                        success: function (result) {
+                            console.log(result);
+                            callback(result);
+                        },
+                        error: function (xhr, error, thrown) {
+                            console.error("Error en la petición AJAX:", error);
+                        }
+                    });
+                },
+                 columns: [
+                    {
+                        data: 'fechaTransaccion',
+                        autoWidth: true,
+                        render: function (data, type, row) {
+                             if (!data) return ''; // Manejar valores nulos
+                             const fecha = moment(data);
+                            return fecha.format("DD/MM/YYYY");
+                        }
+                    },
+                    { data: 'tipodeTransaccion', autoWidth: true },
+                    { data: 'movimiento', autoWidth: true },
+                    {
+                     data: 'montoTransaccion',
+                     render: function(data, type, row) {
+                         return parseFloat(data).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                     }
+                    },
+                    //{ data: 'montoTransaccion', autoWidth: true },
+                    { data: 'moneda', autoWidth: true },
+                    { data: 'referencia', autoWidth: true }
+                 ],
+                 order: [[1, 'desc']],
+                 language: {
+                             "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+                 }
+            });
+             // Escuchar cambios en los selectores
+           $('.sucursales').change(function () {
+            const sucursalId = $(this).val();
+            console.log('Sucursal seleccionada:', sucursalId);          
+            const cajerosSelect = $("#cajeros");
+
+            // Limpia el selector de cajeros
+            cajerosSelect.html('<option value="0">Seleccionar Cajero</option>');
+
+             if (sucursalId !== "0") {
+                // Llama al endpoint para obtener los cajeros
+                $.ajax({
+                    url: '@Url.Action("ObtenerCajerosPorSucursal")',
+                    type: 'POST',
+                    data: { sucursalId: sucursalId },
+                    success: function (response) {
+                        console.log(response)                        
+                            // Itera sobre los cajeros y los agrega al selector
+                            $.each(response, function (index, cajero) {
+                               cajerosSelect.append('<option value="' + cajero.id + '">' +cajero.nombreCompleto+'</option>');
+                            });                       
+                    },
+                    error: function () {
+                        alert('Error al cargar los cajeros. Intente nuevamente.');
+                    }
+                });
+             }
+           });
+
+           $("#sucursal").on("change", function () {
+                const sucursalId = $(this).val(); // Obtener el valor seleccionado
+                if (sucursalId !== "0") {
+                    $("#cajeros").prop("disabled", false); // Habilitar el input
+                } else {
+                    $("#cajeros").prop("disabled", true); // Deshabilitar el input
+                }
+           });
+
+            $("#sucursal").on("change", function () {
+                table.ajax.reload(null, false);
+            });
+
+            $("#cajeros").on("change", function () {
+                table.ajax.reload(null, false);
+            });
+            $("#date-init, #date-end").change(function () {
+                table.ajax.reload(null, false);
+            });          
+        });
+  </script>
+}

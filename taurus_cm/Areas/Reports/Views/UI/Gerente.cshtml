@@ -1,87 +1,111 @@
-﻿@{
+﻿@model List<IndicadoresPromotorResult>
+@{
     ViewData["Title"] = "Reportes en excel";
 }
-
-<div id="app">
-    <div class="container-fluid flex-grow-1 container-p-y">
-
-        <div class="row">
-            <div class="col-sm-6 col-xl-4">
-                <div class="card mb-4">
-                    <div class="card-body">
-                        <h5 class="mb-3">
-                            <a href="javascript:void(0)" class="text-body mr-2">Indicadores por oficial de crédito</a>
-                        </h5>
-
-                        <p class="text-muted mb-3">
-                            Reporte generado a partir de los datos de cartera del dia actual.
-                        </p>
-                        <div class="media">
-                            <button class="btn btn-success w-100" v-on:click="previewReport(
-                                'Indicadores por oficial de crédito',
-                                '@Url.Action("CreditoIndicadoresPorPromotor", "Excel")',
-                                '@Url.Action("IndicadoresPorPromotor", "Preview")'
-                                )">
-                                <i class="far fa-eye text-big mr-1"></i>
-                                Visualizar
-                            </button>
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="form-section-container">
+        <div class="card mb-2">
+            <div class="card-header">
+                <div class="row">
+                    <div class="col-md-3">
+                        <h4 class="text-info mt-3">Reporte de Indicadores</h4>
+                    </div>
+                    <div class="col-md-3">
+                        <a class="btn btn-success my-2 pull-right" href='@Url.Action("CreditoIndicadoresPorPromotor", "Excel")'>
+                            <i class="far fa-file-excel text-big mr-1"></i>
+                            Indicadores por analista
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a class="btn btn-warning my-2 pull-right" href="@Url.Action("CreditoReporteMora", "Excel")">
+                            <i class="far fa-file-excel text-big mr-1"></i>
+                            Indicadores de mora
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body" style="padding:6px;">
+                <div class="nav-tabs-top mb-4">
+                    <ul class="nav nav-tabs">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-toggle="tab" href="#navs-top-home">Resumen</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#navs-top-profile">Estadísticas</a>
+                        </li>
+                    </ul>
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="navs-top-home">
+                            <div class="card-body">
+                                <div class="row">
+                                    @foreach (var item in Model)
+                                    {
+                                        <div class="col-md-4">
+                                            <div class="card shadow-sm border-0 mb-4" style="border-radius: 12px; overflow: hidden;">
+                                                <div class="card-header bg-secondary text-white">
+                                                    <h5 class="card-title mb-0 fw-bold">@(item.Analista)</h5>
+                                                    <div>
+                                                        <span>@item.Sucursal</span>
+                                                    </div>
+                                                </div>
+                                                <div class="card-body p-0">
+                                                    <ul class="list-group list-group-flush">
+                                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                            <span>
+                                                                <i class="fas fa-wallet text-success me-2"></i>
+                                                                <strong class="text-dark">Saldo de cartera:</strong>
+                                                            </span>
+                                                            <span class="">C$<span id="saldoCartera">@item.SaldoCartera.ToString("N")</span></span>
+                                                        </li>
+                                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                            <span>
+                                                                <i class="fas fa-clipboard-list text-primary me-2"></i>
+                                                                <strong class="text-dark">Préstamos Totales:</strong>
+                                                            </span>
+                                                            <span class=""><span id="numCreditosTotales">@item.PrestamosTotales</span></span>
+                                                        </li>
+                                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                            <span>
+                                                                <i class="fas fa-percentage text-info me-2"></i>
+                                                                <strong class="text-dark">Porcentaje de Mora:</strong>
+                                                            </span>
+                                                            <span class=""><span id="porcentajeMora">@item.PorEnMora</span>%</span>
+                                                        </li>
+                                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                            <span>
+                                                                <i class="fas fa-exclamation-triangle text-info me-2"></i>
+                                                                <strong class="text-dark">Monto en Mora:</strong>
+                                                            </span>
+                                                            <span class="">C$<span id="porcentajeMora">@item.MoraTotal.ToString("N")</span></span>
+                                                        </li>
+                                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                            <span>
+                                                                <i class="fas fa-calendar-times text-danger me-2"></i>
+                                                                <strong class="text-dark">Créditos Vencidos:</strong>
+                                                            </span>
+                                                            <span class=""><span id="numCreditosVencidos">@item.NumClienteMoraVencida</span></span>
+                                                        </li>
+                                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                            <span>
+                                                                <i class="fas fa-coins text-warning me-2"></i>
+                                                                <strong class="text-dark">Recuperac. del Mes:</strong>
+                                                            </span>
+                                                            <span class="">C$<span id="montoRecuperado">@item.MontoRecuperadoMes.ToString("N")</span></span>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        <div class="tab-pane fade" id="navs-top-profile">
+                            @await Html.PartialAsync("../Preview/IndicadoresPorPromotor", Model)
                         </div>
                     </div>
                 </div>
             </div>
-
-            <div class="col-sm-6 col-xl-4">
-                <div class="card mb-4">
-                    <div class="card-body">
-                        <h5 class="mb-3">
-                            <a href="javascript:void(0)" class="text-body mr-2">Indicadores de mora</a>
-                        </h5>
-
-                        <p class="text-muted mb-3">
-                            Reporte generado a partir de los datos de cartera del dia actual.
-                        </p>
-                        <div class="media">
-                            <a class="btn btn-success w-100" href="@Url.Action("CreditoReporteMora", "Excel")">
-                                <i class="far fa-file-excel text-big mr-1"></i>
-                                Descargar
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="modal fade" id="preview-modal" style="display: none;" aria-hidden="true">
-        <div class="modal-dialog modal-xl">
-            <form class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">
-                        {{report.title}}
-                        <br>
-                        <small class="text-muted">Previsualización de datos</small>
-                    </h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">×</button>
-                </div>
-                <div class="modal-body p-0">
-                    <div v-if="loadingPreview" class="text-center h-100 p-3">
-                        <div class="spinner-border text-primary mt-2 mb-2" style="height: 2.5rem; width: 2.5rem" role="status">
-                            <span class="sr-only">Loading...</span>
-                        </div>
-                        <h5 class="text-primary mb-0">Cargando reporte...</h5>
-                    </div>
-                    <div v-else>
-                        <div v-html="report.table">
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
-                    <a class="btn btn-success" :href="report.downloadUrl" disabled="loadingPreview">
-                        <i class="far fa-file-excel text-big mr-1"></i> Descargar Excel
-                    </a>
-                </div>
-            </form>
         </div>
     </div>
 </div>
@@ -93,53 +117,68 @@
 
 @section Scripts {
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script src="~/assets/vendor/libs/chartjs/chartjs.js"></script>
+    <script>
+        // let labels = @Html.Raw(Json.Serialize(Model.Select(x => x.Analista)));
+        // let data = @Html.Raw(Json.Serialize(Model.Select(x => x.ClientesTotales)));
+        // let dataMora = @Html.Raw(Json.Serialize(Model.Select(x => x.ClientesEnMora)))
 
-    <script type="module">
-        const { createApp, ref, nextTick } = Vue;
+        // let ctx = document.getElementById('clientesChart').getContext('2d');
+        // let ctx2 = document.getElementById('clientesMoraChart').getContext('2d');
 
-        const modalElement = '#preview-modal';
+        // let colors = generateColors(data.length);
+        // let colorsMora = generateColors(dataMora.length);
 
-        const app = createApp({
-            setup(props) {
-                const report = ref({});
-                const loadingPreview = ref(true);
-
-                function previewReport(name, download, preview) {
-                    loadingPreview.value = true;
-
-                    report.value = {
-                        title: name,
-                        downloadUrl: download,
-                        table: 'hola'
-                    }
-
-                    fetch(preview, {
-                        method: 'POST'
-                    })
-                        .then(response => response.text())
-                        .then(text => {
-                            report.value.table = text;
-                            loadingPreview.value = false;
-
-                            nextTick(() => {
-                                $('.card-datatable .table').DataTable({});
-                            });
-                        })
-                        .catch(error => {
-                            loadingPreview.value = false;
-                            console.log(error);
-                        });
-
-                    $(modalElement).modal()
-                }
-
-                return {
-                    report,
-                    loadingPreview,
-                    previewReport
-                }
+        // let clientesChart = new Chart(ctx, {
+        //     type: 'pie',
+        //     data: {
+        //         labels: labels,
+        //         datasets: [{
+        //             label: 'Clientes Totales por Analista',
+        //             data: data,
+        //             backgroundColor: colors,
+        //             borderWidth: 1
+        //         }]
+        //     },
+        //     options: {
+        //         responsive: true,
+        //         plugins: {
+        //             legend: {
+        //                 position: 'top',
+        //             },
+        //         }
+        //     }
+        // });
+        // let clientesMoraChart = new Chart(ctx2, {
+        //     type: 'doughnut',
+        //     data: {
+        //         labels: labels,
+        //         datasets: [{
+        //             label: 'Clientes en mora por Analista',
+        //             data: dataMora,
+        //             backgroundColor: colorsMora,
+        //             borderWidth: 1
+        //         }]
+        //     },
+        //     options: {
+        //         responsive: true,
+        //         plugins: {
+        //             legend: {
+        //                 position: 'top',
+        //             },
+        //         }
+        //     }
+        // });
+        function generateColors(count) {
+            const colors = [];
+            for (let i = 0; i < count; i++) {
+                const r = Math.floor(Math.random() * 255);
+                const g = Math.floor(Math.random() * 255);
+                const b = Math.floor(Math.random() * 255);
+                colors.push(`rgba(${r}, ${g}, ${b}, 1)`);
             }
-        });
-        app.mount('#app');
+            return colors;
+        }
     </script>
+
 }

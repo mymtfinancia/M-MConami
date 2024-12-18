@@ -16,7 +16,7 @@
                         <th>Fecha vencim.</th>
                         <th>Saldo</th>
                         <th>Monto a pagar</th>
-                        <th>Municipio</th>
+                        <th>Telefono</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -70,7 +70,7 @@
                                 <td>@item.FechaCancelacion.ToString("dd/MM/yyyy")</td>
                                 <td>@item.Saldo.ToString("N")</td>
                                 <td><span>@((cuotaDelDia + item.MontoEnMora)?.ToString("N"))</span></td>
-                                <td>@item.Municipio</td>
+                                <td>@item.Celular</td>
                             </tr>
                             <tr class="@("c-" + commonData) more-info-row" style="display:none;">
                                 <td style="border-top:none;" colspan="6">

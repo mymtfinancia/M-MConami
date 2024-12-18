@@ -51,13 +51,16 @@ namespace taurus_cm.Areas.Arqueo.Controllers
         }
 
 
-        public ActionResult Historico()
+        public async Task<IActionResult> Historico()
         {
             DateTime fecha_actual = DateTime.Now.Date.AddDays(-30);
             List<ArqueosV> arqueos = _context.ArqueosV.Where(x => x.CreadoEn.Date >= fecha_actual.Date).OrderByDescending(a => a.CreadoEn).ThenByDescending(a => a.Id).ToList();
 
             List<DatosGeneralesColaborador> promotores = _context.DatosGeneralesColaborador.Where(a => a.Estado.Value && a.Puesto == 1).ToList();
             
+            var sucursales = await _context.Sucursal.ToListAsync();
+
+            ViewBag.Sucursal = sucursales;
             this.ViewBag.Promotores = promotores;
             return View(arqueos);
         }
@@ -231,15 +234,41 @@ namespace taurus_cm.Areas.Arqueo.Controllers
 
 
         #region Filtro
-        public async Task<IActionResult> ArqueoFiltro(DateTime fecInicio, DateTime fecFinal, int idOficialCredito)
+        [SecurityFilter("Historico")]
+        public async Task<IActionResult> ArqueoFiltro(DateTime fecInicio, DateTime fecFinal, int idOficialCredito,int sucursal)
         {
-            List<ArqueosV> arqueos = new List<ArqueosV>();
-            arqueos = await _context.ArqueosV.Where(x => x.CreadoEn.Date >= fecInicio.Date && x.CreadoEn.Date <= fecFinal.Date)
-                .OrderByDescending(a => a.CreadoEn)
-                .ThenByDescending(a => a.Id).ToListAsync();
+           
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
+            IQueryable<ArqueosV> arqueosQuery = _context.ArqueosV;
+
+            arqueosQuery = arqueosQuery.Where(x => x.CreadoEn.Date >= fecInicio.Date && x.CreadoEn.Date <= fecFinal.Date);
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    arqueosQuery = arqueosQuery.Where(a => a.Idsucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+                    arqueosQuery = arqueosQuery.Where(a => a.Id == usuarioLogeado.Id);
+                }
+            }
+
+            if (sucursal != 0)
+            {
+                arqueosQuery = arqueosQuery.Where(a => a.Idsucursal == sucursal);
+            }
             if (idOficialCredito > 0)
-                arqueos = arqueos.Where(a => a.IdPromotor == idOficialCredito).ToList();
+            {
+                arqueosQuery = arqueosQuery.Where(a => a.IdPromotor == idOficialCredito);
+            }
+
+            arqueosQuery = arqueosQuery.OrderByDescending(a => a.CreadoEn).ThenByDescending(a => a.Id);
+
+            List<ArqueosV> arqueos = await arqueosQuery.ToListAsync();
 
             return PartialView("_ListadoArqueo", arqueos);
         }

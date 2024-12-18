@@ -1,0 +1,401 @@
+﻿@model List<Cajas>
+@{
+
+    ViewData["Title"] = "Transacciones entre sucursales";
+    List<Sucursal> Sucursales = ViewBag.Sucursal;   
+}
+
+<link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
+<style>
+    .small-middle-container {
+        margin: auto;
+        width: 82%;
+    }
+
+</style>
+<div class="container-fluid flex-grow-1 container-p-y">
+  <div class="form-section-container">
+    <div class="card mb-2">
+      <div class="card-body">
+          <h4 class="card-header text-success">
+          Transacciones entre Cajas-Sucursales
+      </h4>
+          <br />
+        <div class="container">
+          <div class="row">
+            <div class="col-md-4">
+             <label class="form-label required-field text-sm-center"> Caja-Sucursal Origen</label>
+             <select class="form-control Sucursal-Origen required-field">
+                 <option value="0">--</option>
+                 @{
+                     foreach (var item in Sucursales)
+                     {
+                         <option value="@item.Id">@(item.Nombre)</option>
+                     }
+                 }
+             </select>
+           
+            </div>
+            <div class="col-md-4">
+             <b class="text-success suc-viejo text-big"></b>
+             <center><h5 class="text-info"><i>Seleccione la sucursal actual y la sucursal destino</i></h5>
+                 <i style="font-size:30px;" class="fas fa-arrows-alt-h text-success"></i>
+             </center>
+            </div>
+            <div class="col-md-4">
+          
+             <label class="form-label required-field text-sm-center">Caja-Sucursal Destino</label>
+             <select class="form-control Sucursal-Destino required-field">
+                 <option value="0">--</option>
+                 @{
+                     foreach (var item in Sucursales)
+                     {
+                         <option value="@item.Id">@(item.Nombre)</option>
+                     }
+                 }
+             </select>
+
+            </div>
+          </div>
+          <br />           
+        </div>
+      </div>
+      <div class="container">
+        <div class="DetallesSucursal-O d-none" id-caja="">
+          <div class="card mb-4">
+              <h6 class="card-header text-info" style="background-color:#e8e8e9;">
+                  Efectivos de caja origen
+              </h6>
+              <div class="card-body" style="padding:0px;">
+                  <div class="row">                            
+                      <div class="col-sm-2 col-md-2 col-lg-2 col-xl-2">
+                          <div class="d-flex align-items-center container-p-x py-4">
+                              <div><h5>C$</h5></div>
+                              <div class="ml-3">
+                                  <div class="text-muted small">Ingresos</div>
+                                  <div class="text-large monto-ingreso-origen">0</div>
+                              </div>
+                          </div>
+                      </div>
+                      <div class="col-sm-2 col-md-2 col-lg-2 col-xl-2">
+                          <div class="d-flex align-items-center container-p-x py-4">
+                              <div><h5>$</h5></div>
+                              <div class="ml-3">
+                                  <div class="text-muted small">Ingresos</div>
+                                  <div class="text-large monto-ingreso-origen-dolares">0</div>
+                              </div>
+                          </div>
+                      </div>
+                      <div class="col-sm-2 col-md-2 col-lg-2 col-xl-2">
+                          <div class="d-flex align-items-center container-p-x py-4">
+                              <div><h5>C$</h5></div>
+                              <div class="ml-3">
+                                  <div class="text-muted small">Egresos</div>
+                                  <div class="text-large monto-egreso-origen">0</div>
+                              </div>
+                          </div>
+                      </div>
+                      <div class="col-sm-2 col-md-2 col-lg-2 col-xl-2">
+                          <div class="d-flex align-items-center container-p-x py-4">
+                              <div><h5>$</h5></div>
+                              <div class="ml-3">
+                                  <div class="text-muted small">Egresos</div>
+                                  <div class="text-large monto-egreso-origen-dolares">0</div>
+                              </div>
+                          </div>
+                      </div>
+                      <div class="col-sm-2 col-md-2 col-lg-2 col-xl-2">
+                          <div class="d-flex align-items-center container-p-x py-4">
+                              <div><h5>C$</h5></div>
+                              <div class="ml-3">
+                                  <div class="text-muted small">Balance</div>
+                                  <div class="text-large monto-origen-balanceC">0</div>
+                              </div>
+                          </div>
+                      </div>
+                      <div class="col-sm-2 col-md-2 col-lg-2 col-xl-2">
+                          <div class="d-flex align-items-center container-p-x py-4">
+                              <div><h5>$</h5></div>
+                              <div class="ml-3">
+                                  <div class="text-muted small">Balance</div>
+                                  <div class="text-large monto-origen-balanceD">0</div>
+                              </div>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+          </div>          
+        </div>
+  
+        <div class="DetallesSucursal-D d-none" id-caja="">
+          <div class="card mb-4">
+              <h6 class="card-header text-success" style="background-color:#e8e8e9;">
+                  Efectivos de caja destino
+              </h6>
+              <div class="card-body" style="padding:0px;">
+                  <div class="row">                             
+                      <div class="col-sm-2 col-md-2 col-lg-2 col-xl-2">
+                          <div class="d-flex align-items-center container-p-x py-4">
+                              <div><h5>C$</h5></div>
+                              <div class="ml-3">
+                                  <div class="text-muted small">Ingresos</div>
+                                  <div class="text-large monto-ingreso-destino">0</div>
+                              </div>
+                          </div>
+                      </div>
+                      <div class="col-sm-2 col-md-2 col-lg-2 col-xl-2">
+                          <div class="d-flex align-items-center container-p-x py-4">
+                              <div><h5>$</h5></div>
+                              <div class="ml-3">
+                                  <div class="text-muted small">Ingreso</div>
+                                  <div class="text-large monto-ingreso-destino-dolares">0</div>
+                              </div>
+                          </div>
+                      </div>
+                      <div class="col-sm-2 col-md-2 col-lg-2 col-xl-2">
+                          <div class="d-flex align-items-center container-p-x py-4">
+                              <div><h5>C$</h5></div>
+                              <div class="ml-3">
+                                  <div class="text-muted small">Egresos</div>
+                                  <div class="text-large monto-egreso-destino">0</div>
+                              </div>
+                          </div>
+                      </div>
+                      <div class="col-sm-2 col-md-2 col-lg-2 col-xl-2">
+                          <div class="d-flex align-items-center container-p-x py-4">
+                              <div><h5>$</h5></div>
+                              <div class="ml-3">
+                                  <div class="text-muted small">Egresos</div>
+                                  <div class="text-large monto-egreso-destino-dolares">0</div>
+                              </div>
+                          </div>
+                      </div>
+                      <div class="col-sm-2 col-md-2 col-lg-2 col-xl-2">
+                          <div class="d-flex align-items-center container-p-x py-4">
+                              <div><h5>C$</h5></div>
+                              <div class="ml-3">
+                                  <div class="text-muted small">Balance</div>
+                                  <div class="text-large monto-destino-balanceC">0</div>
+                              </div>
+                          </div>
+                      </div>
+                      <div class="col-sm-2 col-md-2 col-lg-2 col-xl-2">
+                          <div class="d-flex align-items-center container-p-x py-4">
+                              <div><h5>$</h5></div>
+                              <div class="ml-3">
+                                  <div class="text-muted small">Balance</div>
+                                  <div class="text-large monto-destino-balanceD">0</div>
+                              </div>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+          </div>
+            
+        </div>
+      </div>
+      <div class="container">
+        <div class="row">
+            <h5 class="card-header text-success">
+                <i class="fas fa-check-double"></i>Ingrese los datos de la transacción:
+            </h5>
+        </div>
+        <div class="row">
+        <div class="col-md-4">
+            <label class="form-label required-field">Fecha de Transacción</label>
+            <input type="text" class="form-control" id="date-transaccion" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label required-field text-sm-center">Monto</label>
+            <input type="text" class="form-control Monto" inputmode="numeric" placeholder="0.00">
+            <small class="text-danger" id="errorMonto" style="display: none;">El monto no puede ser 0.</small>
+        </div>
+        <div class="col-md-4">
+            <label class="form-label required-field  text-sm-center">Moneda</label>
+            <select class="form-control Moneda required-field">
+              <option value="1" selected>C$-Córdobas</option>
+              <option value="2">$-Dólares</option>
+            </select>
+        </div>
+        </div>
+        <div class="row">
+
+        <div class="col-md-6">
+            <label class="form-label required-field  text-sm-center">Descripción</label>
+            <textarea class="form-control Descripcion" maxlength="50"></textarea>
+        </div>
+        <div class="col-md-6">
+
+            <label class="form-label required-field  text-sm-center">Referencia</label>
+            <textarea class="form-control Referencia" maxlength="50"></textarea>
+        </div>
+        </div>
+            <div class="row justify-content-center mt-4">
+            <div class="col-md-12">
+                <center> <a href="javascript:void(0);" class="btn btn-success btn-guardar">Crear Transacción</a></center>
+            </div>
+        </div>
+        <br />
+      </div>
+    </div>        
+  </div>
+</div>
+
+@section Scripts {
+    <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+   <script>
+
+      $(document).ready(function () {
+          $('.Monto').on('input', function () {
+              const value = $(this).val().trim(); // Capturar valor del input
+
+              // Validar si el valor ingresado es 0
+              if (value === '0') {
+                  $("#errorMonto").show(); // Mostrar mensaje de error
+                  $(this).val(''); // Limpiar el campo
+              } else {
+                  $("#errorMonto").hide(); // Ocultar mensaje de error
+              }
+          });
+          function ActualizarSucursales() {
+            const origenValue = $('.Sucursal-Origen').val();
+            const destinoValue = $('.Sucursal-Destino').val();
+
+            // Actualizar opciones del selector "Sucursal Origen"
+            $('.Sucursal-Origen option').each(function () {
+                const optionValue = $(this).val();
+                if (optionValue === destinoValue && optionValue !== "0") {
+                    $(this).prop('disabled', true);
+                } else {
+                    $(this).prop('disabled', false);
+                }
+            });
+
+            // Actualizar opciones del selector "Sucursal Destino"
+            $('.Sucursal-Destino option').each(function () {
+                const optionValue = $(this).val();
+                if (optionValue === origenValue && optionValue !== "0") {
+                    $(this).prop('disabled', true);
+                } else {
+                    $(this).prop('disabled', false);
+                }
+            });
+          }
+
+          // Escuchar cambios en ambos selects
+            $('.Sucursal-Origen, .Sucursal-Destino').on('change', ActualizarSucursales);
+
+          // Inicializar validaciones al cargar la página
+           ActualizarSucursales();
+
+        const guardarTransaccion = ()=>{    
+             let monto = $('.Monto').val();
+             let tipodemoneda = $('.Moneda').val();
+             let descripcion = $('.Descripcion').val();
+             let referencia = $('.Referencia').val();
+             let fechadetransaccion = $("#date-transaccion").val();
+             let SucuralOrigenId = $('.Sucursal-Origen').val();
+             let SucursalDestinoId = $('.Sucursal-Destino').val();
+
+             if (monto == '' || descripcion == ''  || referencia== '' ||  SucuralOrigenId == '' ||  SucursalDestinoId == '') {
+             $('.Monto,.Descripcion,.Referencia, .Sucursal-Origen').css({ 'border': '2px solid red' });
+             toastr.warning("Ingrese todos los datos para guardar la transacción");
+             return;
+             } else {
+               $('.Monto,.Descripcion,.Referencia,.Sucursal-Origen').css({ 'border': '2px solid #f0f0f0' });
+             }
+             //Realizar la petición AJAX
+             $.ajax({
+                 url: '/Caja/TransaccionesCaja/GuardarTransaccion', // Ruta al método en el controlador
+                 type: 'POST',
+                 data: {
+                     SucuralOrigenId:SucuralOrigenId,
+                     SucursalDestinoId: SucursalDestinoId,
+                     Monto: monto,
+                     Moneda: tipodemoneda,
+                     Descripcion: descripcion,
+                     Referencia: referencia,
+                     FechaTransaccion: fechadetransaccion.ToServerStringDate()
+                 },
+                 success: function (response) {
+
+                     if (response.success) {
+                         Swal.fire('Transacción guardada exitosamente!');
+
+                     } else {
+                            toastr.warning(response.message);
+                     }
+                 },
+                 error: function (xhr, status, error) {
+                     console.error("Error en su petición:", error);
+                     toastr.warning("Ocurrió un error al guardar la transacción");
+                 }
+             });
+             LimpiarCaja();
+        }
+      
+       function LimpiarCaja() {
+           $('.Monto').val("");
+           $('.Moneda').val("");;
+           $('.Descripcion').val("");
+           $('.Referencia').val("");
+           $('.Sucursal-Origen').val("");
+           $('.Sucursal-Destino').val("");
+           $('.DetallesSucursal-O').removeClass('DetallesSucursal-O').hide();
+           $('.DetallesSucursal-D').removeClass()('.DetallesSucursal-O').hide();
+          // Limpia el contenido del input seleccionado
+       }
+           // Captura el evento click del botón
+        $('.btn-guardar').on('click', () => {
+             guardarTransaccion();
+        });
+        function Seccioninfocajas(sucursalid, esorigen, datos) {
+            // Mostrar secciones según los valores de los selectores
+              if (sucursalid !== '0' && esorigen) {
+                console.info(datos);
+                $('.monto-ingreso-origen').text(datos.totalIngresos);
+                $('.monto-ingreso-origen-dolares').text(datos.totalIngresosDolares);
+                $('.monto-egreso-origen').text(datos.totalEgresos);
+                $('.monto-egreso-origen-dolares').text(datos.totalEgresosDolares);
+                $('.monto-origen-balanceC').text(datos.balance);
+                $('.monto-origen-balanceD').text(datos.balanceDolares);
+                $('.DetallesSucursal-O').removeClass().addClass('.DetallesSucursal-O'); // Mostrar contenedor para origen
+              }
+              if (sucursalid !== '0' && !esorigen) {
+               $('.monto-ingreso-destino').text(datos.totalIngresos);
+               $('.monto-ingreso-destino-dolares').text(datos.totalIngresosDolares);
+               $('.monto-egreso-destino').text(datos.totalEgresos);
+               $('.monto-egreso-destino-dolares').text(datos.totalEgresosDolares);           
+               $('.monto-destino-balanceC').text(datos.balance);
+               $('.monto-destino-balanceD').text(datos.balanceDolares);
+               $('.DetallesSucursal-D').removeClass().addClass('.DetallesSucursal-O');  // Mostrar contenedor para destino
+              }
+        }
+        function ObtenerInformacionCaja(sucursalid, origen){
+              $.ajax({
+                   url: '/Caja/TransaccionesCaja/ObtenerInformacionCaja', // Ruta al método en el controlador
+                   type: 'POST',
+                   data: {
+                         SucursalId: sucursalid
+                   },
+                   success: function (response) {
+                         Seccioninfocajas(sucursalid, origen, response.data);                     
+                   },
+                   error: function (xhr, status, error) {
+                   }
+               });
+        }
+        // Escuchar cambios en los selectores
+            $('.Sucursal-Origen').on('change', ()=> {
+                  let sucursalid = $('.Sucursal-Origen').val();
+                  ObtenerInformacionCaja(sucursalid, true);                 
+            });
+            $('.Sucursal-Destino').on('change', ()=> {
+                let sucursalid = $('.Sucursal-Destino').val();
+                ObtenerInformacionCaja(sucursalid, false);
+            });
+      });
+      
+   </script>
+}

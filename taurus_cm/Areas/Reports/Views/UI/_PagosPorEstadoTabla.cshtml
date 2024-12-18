@@ -1,0 +1,73 @@
+﻿@model List<PagosV>
+
+@{
+    string estadoEnRuta = string.Empty;
+    if (Model != null && Model.Count > 0)
+    {
+        switch (Model.First().IdEstadoEnRuta.Value)
+        {
+            case 1:
+                estadoEnRuta = "Cobros de Clientes del día";
+                break;
+            case 2:
+                estadoEnRuta = "Cobros de Clientes en mora";
+                break;
+            case 3:
+                estadoEnRuta = "Cobros de Clientes vencidos";
+                break;
+            case 4:
+                estadoEnRuta = "Cobros Otros";
+                break;
+        }
+    }
+}
+
+@if (Model != null && Model.Count > 0)
+{
+    <div class="p-3" style="overflow:scroll;;">
+        <div style="min-width:1000px; height:380px;">
+            <div>
+                <span style="font-size:16px;">@Model.First().Promotor . <b>@estadoEnRuta</b> . Total recuperado: <b>@Model.Sum(a => a.MontoRecibido).ToString("N")</b></span>
+            </div>
+            <hr />
+            <table class="table table-det-pagos display nowrap" style="width:100%">
+                <thead>
+                    <tr>
+                        <th>Codigo</th>
+                        <th>Cliente</th>
+                        <th>Fecha . Hora</th>
+                        <th>Estado actual</th>
+                        <th>Monto recibido</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.CodigoCredito</td>
+                            <td>@item.Cliente</td>
+                            <td>@item.CreadoEn.ToString("dd/MM/yyyy") . @item.CreadoEn.ToString("hh:mm tt")</td>
+                            <td>@item.EstadoActualCredito</td>
+                            <td>@item.MontoRecibido</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td><b>@Model.Sum(a => a.MontoRecibido).ToString("N")</b></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <div class="text-center">
+        <h2><b>Alerta:</b> No hay detalle de pagos a mostrar</h2>
+    </div>
+}
