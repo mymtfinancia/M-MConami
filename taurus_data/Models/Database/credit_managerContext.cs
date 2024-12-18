@@ -3909,6 +3909,10 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.CreadoEn).HasColumnType("datetime");
 
+                entity.Property(e => e.CreadoPor)
+                    .HasMaxLength(510)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.Descripcion)
                     .HasMaxLength(300)
                     .IsUnicode(false);

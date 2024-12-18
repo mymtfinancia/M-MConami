@@ -20,6 +20,7 @@ namespace taurus_data.Models.Database
         public string Descripcion { get; set; }
         public string Referencia { get; set; }
         public int CreadoPorId { get; set; }
+        public string CreadoPor { get; set; }
         public int IdColaborador { get; set; }
         public DateTime CreadoEn { get; set; }
         public int Sucursal { get; set; }
