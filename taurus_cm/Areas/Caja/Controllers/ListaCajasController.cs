@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using DocumentFormat.OpenXml.Office2010.Excel;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -6,7 +7,9 @@ using System.Data.SqlClient;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Utils;
 using taurus_data.Constants;
+using taurus_data.Extensions;
 using taurus_data.Models.Database;
+using taurus_data.Models.Vendor;
 
 namespace taurus_cm.Areas.Caja.Controllers
 {
@@ -14,7 +17,6 @@ namespace taurus_cm.Areas.Caja.Controllers
     [Area("Caja")]
     public class ListaCajasController : BaseController
     {
-
         private readonly ILogger<ListaCajasController> _logger;
         private readonly credit_managerContext _context;
         private readonly UserManager<IdentityUser> _userManager;
@@ -157,23 +159,25 @@ namespace taurus_cm.Areas.Caja.Controllers
                 .Where(c => c.Id == id)
                 .FirstOrDefaultAsync();
 
-            // Obtener las transacciones asociadas a la caja
-            var cajaTransacciones = await _context.Procedures.sp_TransaccionesPorCajaAsync(id);
-
-            // Filtrar las transacciones por la fecha actual
-            cajaTransacciones = cajaTransacciones
-                .Where(a => a.FechaTransaccion.Date == DateTime.Now.Date)
-                .ToList();  // Asegúrate de convertirlo a lista si necesitas hacerlo
-
-            if (cajaTransacciones == null || caja == null)
-            {
-                return Json(new { success = false });
-            }
-
-            ViewBag.sp_TransaccionesPorCajaResult = cajaTransacciones;
-
             return View(caja);
         }
+
+        [HttpPost]
+        public async Task<ActionResult> TransaccionesCaja(int IdCaja, DataTableAjaxRequest dataTableRequest)
+        {
+            var dataTable = dataTableRequest.GetProcessed();
+
+            var transacciones = _context.TransaccionV.Where(a => a.IdCaja == IdCaja && a.FechaTransaccion.Date == DateTime.Now.Date);
+           
+            return Json(await transacciones.GetPaginatedForDataTable(dataTable,
+            //Filtro que se aplicara si es necesario hacer una busqueda.
+                x => x.Descripcion.Contains(dataTable.Search)
+                    || x.TipodeTransaccion.Contains(dataTable.Search)
+                    || x.Referencia.Contains(dataTable.Search)));
+
+        }
+
+        
         [HttpPost]
         public async Task<JsonResult> InactivarCaja(int IdCaja)
         {
@@ -248,7 +252,147 @@ namespace taurus_cm.Areas.Caja.Controllers
             }
         }
 
+        public async Task<ActionResult> TransaccionesManuales(int IdCaja)
+        {
+            try
+            {
+                Cajas caja = new();
 
+                List<TipoTransaccion> tipoTransaccion = _context.TipoTransaccion.ToList();
+
+                caja = await _context.Cajas.Where(x => x.Id ==IdCaja ).FirstOrDefaultAsync();
+
+                this.ViewBag.TipoTransaccion = tipoTransaccion;
+
+                this.ViewBag.Cajas = caja;
+
+                return View();
+            }
+            catch (Exception ex)
+            {
+                return Json(new { MessagePack = ex.Message });
+            }
+
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> CrearTransaccion(int TipoTransaccion, int movimiento, decimal monto, int Moneda, string descripcion, string referencia)
+        {
+            try
+            {
+
+                //validacion que el monto no puede ser mayor al balance o el valor que diga de las ganancias
+
+                DateTime fechaActual = DateTime.Now;
+
+                if (monto <= 0)
+                {
+                    return Json(new
+                    {
+                        Success = false,
+                        Message = "El monto es invalido."
+                    });
+                }
+
+                var respuesta = await _context.Procedures.CrearTransaccionAsync(monto, movimiento, Moneda, descripcion, referencia, fechaActual, TipoTransaccion, this._userLoggedId);
+
+                // Validar respuesta del procedimiento
+                if (respuesta == null)
+                {
+                    return Json(new
+                    {
+                        Success = false,
+                        Message = "No se pudo crear la transacción. Por favor, inténtelo de nuevo."
+                    });
+                }
+
+                return Json(new
+                {
+                    Success = true,
+                    Message = "Transacción creada exitosamente."
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al obtener los montos a arquear.");
+                return Json(new { MessagePack = ex.Message });
+            }
+
+        }
+
+        public async Task<ActionResult> ArqueoCaja(int IdCaja, int IdCajero)
+        {
+            List<TransaccionV> TransaccionesDelDia = new List<TransaccionV>();
+
+            DatosGeneralesColaborador colaborador = _context.DatosGeneralesColaborador.Where(a => a.Id == IdCajero).FirstOrDefault();
+            Cajas cajas = _context.Cajas.Where(a => a.Id == IdCaja).FirstOrDefault();
+            TasaDeCambio tasa = _context.TasaDeCambio.OrderByDescending(a => a.Id).FirstOrDefault();
+            BilletajeArqueo arqueoDeHoy = _context.BilletajeArqueo.Where(a => a.IdCaja == IdCaja && a.CreadoEn.Date == DateTime.Now.Date).FirstOrDefault();
+            //Arqueos ultimoArqueoHecho = _context.Arqueos
+            //    .Where(a => a.IdPromotor == userId && a.IdEstado == 2)
+            //    .OrderByDescending(a => a.Id).FirstOrDefault();
+
+            //if (colaborador == null)
+            //{
+            //    _logger.LogError("El colaborar a arquear no fue encontrado");
+            //    return NotFound();
+            //}
+
+            if (tasa == null)
+            {
+                _logger.LogError("No existe tasa de cambio configurada");
+                return NotFound();
+            }
+
+            TransaccionesDelDia = await _context.TransaccionV.Where(a => a.IdCaja == IdCaja && a.CreadoEn.Date == DateTime.Now.Date).ToListAsync();
+
+            //Si ya existe al menos un arqueo confirmado hecho en sistema.
+            //if (ultimoArqueoHecho != null)www
+            //{
+            //    //Obtener todos pagos realizados pendientes de arquear desde la ultima fecha de arqueo.
+            //    pagosDelDia = await _context.PagosV
+            //        .Where(a => a.IdPromotor == colaborador.Id && a.CreadoEn.Date > ultimoArqueoHecho.CreadoEn.Date && !a.NotaCredito)
+            //        .ToListAsync();
+            //}
+            //else {
+            //    //Obtener todos pagos realizados en el dia actual. Ya que jamas antes se ha realizado un arqueo en sistema.
+            //    pagosDelDia = await _context.PagosV
+            //        .Where(a => a.IdPromotor == colaborador.Id && a.CreadoEn.Date == DateTime.Now.Date && !a.NotaCredito)
+            //        .ToListAsync();
+            //}
+
+            if (arqueoDeHoy == null)
+            {
+                //Cerrar la sesion en todos los dispositivos para el usuario al que se le hara el arqueo.
+                //var userIdentity = await _userManager.FindByNameAsync(colaborador.Correo);
+                //await _userManager.UpdateSecurityStampAsync(userIdentity);
+                //await _context.Database.ExecuteSqlRawAsync($"UPDATE Colaborador.DatosGeneralesColaborador SET Idestado = 2 WHERE Id = {userId}");
+
+                arqueoDeHoy = new BilletajeArqueo
+                {
+                    CreadoEn = DateTime.Now,
+                    TasaCambio = tasa.Valor,
+                    IdCaja = IdCaja,
+                    TotalBalanceCordobas = cajas.Balance.Value ,
+                    TotalBalanceDolares = cajas.BalanceDolares.Value,
+                    NombreCajero = $"{colaborador.Nombres} {colaborador.Apellidos}"
+                };
+            }
+
+            //arqueoDeHoy ??= new Arqueos
+            //{
+            //    CreadoEn = DateTime.Now,
+            //    TotalAbonos = (pagosDelDia != null ? pagosDelDia.Sum(a => a.MontoRecibido) : 0),
+            //    TasaCambio = tasa.Valor,
+            //    IdPromotor = userId,
+            //    NombrePromotor = $"{colaborador.Nombres} {colaborador.Apellidos}"
+            //};
+
+            await _context.DisposeAsync();
+            //this.ViewBag.UltimoArqueo = (ultimoArqueoHecho != null ? ultimoArqueoHecho.CreadoEn.Date : DateTime.Now.Date);
+
+            return View(arqueoDeHoy);
+        }
         public ActionResult HistorialCaja(int id)
         {
             return View();
