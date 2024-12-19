@@ -733,13 +733,13 @@
                 });
             });
 
-            let tasaEditada = false;
+            //let tasaEditada = false;
             let cuotaEditada = false;
 
             // Detectar cuando el campo tasa-mensual cambia
-            $('.tasa-mensual').change(function () {
-                tasaEditada = true;
-            });
+            // $('.tasa-mensual').change(function () {
+            //     tasaEditada = true;
+            // });
 
             // Detectar cuando el campo monto-cuota cambia
             $('.monto-cuota').change(function () {
@@ -767,12 +767,11 @@
                     TasaMensual: cuotaEditada ? 0 : $('.tasa-mensual').val(),
                     MontoDeSeguro: $('.monto-seguro').val(),
                     IdFormaPago: $('.forma-pago').val(),
-                    CuotaCalculada: '0',
                     NumeroCuotas: '0',
                     FecPrimeraCuotaSolicitada: fechaCuota,
                     FecDesembolsoSolicitada: null,
                     ComentarioAprobador: $('.comentario-aprobador').val().toUpperCase(),
-                    CuotaCalculada: tasaEditada ? 0 : $('.monto-cuota').val(),
+                    CuotaCalculada: cuotaEditada ? $('.monto-cuota').val() : 0,
                     DiasCredito: $('.dias-credito').val(),
                     IdPromotor: idOficialCredito,
                     IdCliente: "@Model.IdCliente"

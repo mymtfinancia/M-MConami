@@ -214,14 +214,14 @@ namespace taurus_cm.Areas.Credit.Controllers
 
                 //Recalcular la informacion de las cuotas.
                 SP_CalcularCuotaResult modelCuota = await _unitOfWork.DatosGeneralesCliente.CalcularCuota(credito.IdFormaPago.Value, credito.MontoSolicitado.Value,
-                    credito.MontoDeSeguro.Value, credito.TasaMensual.Value, credito.PlazoMeses.Value, 0, credito.DiasCredito);
+                    credito.MontoDeSeguro.Value, credito.TasaMensual.Value, credito.PlazoMeses.Value, credito.CuotaCalculada.Value, credito.DiasCredito);
 
                 dCredito.ModificadoEn = DateTime.Now;
                 dCredito.IdModificadoPor = this._userLoggedId;
                 //
                 dCredito.MontoSolicitado = credito.MontoSolicitado;
                 dCredito.PlazoMeses = credito.PlazoMeses;
-                dCredito.TasaMensual = credito.TasaMensual;
+                dCredito.TasaMensual = modelCuota.InteresMensual;
                 dCredito.MontoDeSeguro = credito.MontoDeSeguro;
                 dCredito.IdFormaPago = credito.IdFormaPago;
                 dCredito.ComentarioAprobador = credito.ComentarioAprobador;
