@@ -370,6 +370,8 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.Diferencia).HasColumnType("decimal(12, 2)");
 
+                entity.Property(e => e.DiferenciaDolares).HasColumnType("decimal(12, 2)");
+
                 entity.Property(e => e.Dolares1).HasDefaultValueSql("((0))");
 
                 entity.Property(e => e.Dolares10).HasDefaultValueSql("((0))");
@@ -451,7 +453,11 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.ToalDelArqueo).HasColumnType("decimal(12, 2)");
 
+                entity.Property(e => e.ToalDelArqueoDolares).HasColumnType("decimal(12, 2)");
+
                 entity.Property(e => e.TotalArquear).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.TotalArquearDolares).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.TotalBalanceCordobas).HasColumnType("decimal(12, 2)");
 
@@ -462,8 +468,6 @@ namespace taurus_data.Models.Database
                     .HasDefaultValueSql("((0))");
 
                 entity.Property(e => e.TotalDolares).HasColumnType("decimal(12, 2)");
-
-                entity.Property(e => e.TotalEfectivo).HasColumnType("decimal(12, 2)");
 
                 entity.HasOne(d => d.IdCajaNavigation)
                     .WithMany(p => p.BilletajeArqueo)
