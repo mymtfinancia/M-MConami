@@ -319,6 +319,82 @@
                 </div>
             </div>
         </div>
+        <div class="section-referencias-personales">
+            <div class="card mb-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="text-info"><i class="fas fa-user-group"></i> Referencias personales</h5>
+                </div>
+                <div class="card-body" id="form-container">
+                    <form id="form-referencias-personales" class="reference-form" autocomplete="off">
+                        @{                            
+                            int referenciaCount = Model.ReferenciasPersonales?.Count() ?? 0;
+                            int formulariosAdicionales = referenciaCount < 2 ? 2 - referenciaCount : 0;
+                            
+                            if (Model.ReferenciasPersonales != null && Model.ReferenciasPersonales.Any())
+                            {
+                                for (int i = 0; i < Model.ReferenciasPersonales.Count; i++)
+                                {
+                                    <div class="card p-3 mb-3">
+                                        <h6 class="card-header text-success" style="padding:4px;">
+                                            <i class="fa fa-phone"></i> Referencia #@(i + 1)
+                                        </h6>
+                                        <div class="form-row">
+                                            <div class="form-group col-md-4">
+                                                <label class="form-label font-weight-bold">Nombres</label>
+                                                <input type="text" class="form-control nombres-referencia" name="ReferenciasPersonales[@i].Nombres" value="@Model.ReferenciasPersonales[i].Nombres" maxlength="100" />
+                                            </div>
+                                            <div class="form-group col-md-4">
+                                                <label class="form-label font-weight-bold">Apellidos</label>
+                                                <input type="text" class="form-control apellidos-referencia" name="ReferenciasPersonales[@i].Apellidos" value="@Model.ReferenciasPersonales[i].Apellidos" maxlength="100" />
+                                            </div>
+                                            <div class="form-group col-md-4">
+                                                <label class="form-label font-weight-bold">Celular</label>
+                                                <input type="text" class="form-control celular-referencia celular" name="ReferenciasPersonales[@i].Celular" value="@Model.ReferenciasPersonales[i].Celular" maxlength="15" />
+                                            </div>
+                                        </div>
+                                        <div class="form-row">
+                                            <div class="form-group col-md-12">
+                                                <label class="form-label font-weight-bold">Dirección</label>
+                                                <textarea class="form-control direccion-referencia" name="ReferenciasPersonales[@i].Direccion" rows="2" maxlength="300">@Model.ReferenciasPersonales[i].Direccion</textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            }
+                            
+                            for (int i = referenciaCount; i < referenciaCount + formulariosAdicionales; i++)
+                            {
+                                <div class="card p-3 mb-3">
+                                    <h6 class="card-header text-success" style="padding:4px;">
+                                        <i class="fa fa-phone"></i> Referencia #@(i + 1)
+                                    </h6>
+                                    <div class="form-row">
+                                        <div class="form-group col-md-4">
+                                            <label class="form-label font-weight-bold">Nombres</label>
+                                            <input type="text" class="form-control nombres-referencia" maxlength="100" placeholder="Ingrese nombres" />
+                                        </div>
+                                        <div class="form-group col-md-4">
+                                            <label class="form-label font-weight-bold">Apellidos</label>
+                                            <input type="text" class="form-control apellidos-referencia" maxlength="100" placeholder="Ingrese apellidos" />
+                                        </div>
+                                        <div class="form-group col-md-4">
+                                            <label class="form-label font-weight-bold">Celular</label>
+                                            <input type="text" class="form-control celular-referencia celular" maxlength="15" placeholder="Ingrese número celular" />
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group col-md-12">
+                                            <label class="form-label font-weight-bold">Dirección</label>
+                                            <textarea class="form-control direccion-referencia" rows="2" maxlength="300" placeholder="Ingrese dirección completa"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        }
+                    </form>
+                </div>
+            </div>
+        </div>
 
         @{
             if (!pageAction.ToLower().Equals("u_ficha"))
@@ -445,14 +521,14 @@
                                             <option value="2" @(Model.SolicitudCredito.IdFormaPago == 2 ? "selected" : "")>Semanal</option>
                                             <option value="7" @(Model.SolicitudCredito.IdFormaPago == 7 ? "selected" : "")>Catorcenal</option>
                                             <option value="3" @(Model.SolicitudCredito.IdFormaPago == 3 ? "selected" : "")>Quincenal</option>
-                                            <option value="4" @(Model.SolicitudCredito.IdFormaPago == 4 ? "selected" : "")>Mensual</option>                                            
+                                            <option value="4" @(Model.SolicitudCredito.IdFormaPago == 4 ? "selected" : "")>Mensual</option>
                                         </select>
                                     </div>
                                     <div class="form-group col-md-3 div-base-dias">
                                         <label class="form-label">Base de días</label>
                                         <input type="text" class="form-control dias-credito" inputmode="numeric"
                                                value="@(Model.SolicitudCredito.DiasCredito > 0 ? Model.SolicitudCredito.DiasCredito : 20)">
-                                    </div>                                    
+                                    </div>
                                 </div>
                                 <div class="form-row mt-2">
                                     <div class="form-group col-md-3">
@@ -466,15 +542,15 @@
                                     </div>
                                     <div class="form-group col-md-3">
                                         <label class="form-label">Monto de cuota</label>
-                                        <input type="text" value="@Model.SolicitudCredito.CuotaCalculada?.ToString("N")" 
-                                            class="required-field form-control cuota-calculada">
+                                        <input type="text" value="@Model.SolicitudCredito.CuotaCalculada?.ToString("N")"
+                                               class="required-field form-control cuota-calculada">
                                         <input type="hidden" value="@Model.SolicitudCredito.NumeroCuotas" class="numero-cuotas">
                                     </div>
                                     <div class="form-group col-md-3">
                                         <label class="form-label">Fecha de primera cuota</label>
                                         <input class="form-control fec-prim-cuota" type="text"
                                                value="@Model.SolicitudCredito.FecPrimeraCuotaSolicitada?.ToString("dd/MM/yyyy")">
-                                    </div>                                    
+                                    </div>
                                     <div class="form-group col-md-12">
                                         <div class="text-center info-cuotas mt-2">
                                             @{
@@ -762,7 +838,7 @@
 
 </div>
 
-@section Styles{
+@section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/dropzone/dropzone.css">
@@ -772,7 +848,7 @@
     <link rel="stylesheet" href="~/Areas/Cliente/Home/home.css?v=2.0">
 }
 
-@section Scripts{
+@section Scripts {
 
     <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
     <script src="~/assets/vendor/libs/input-mask/jquery.inputmask.js"></script>
@@ -784,8 +860,8 @@
     <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
 
     <script>
-        const fileUrl = "@Url.Action("SimpleFileList", "FileData", new { Area = "Core"})";
-        const cdrUrl = "@Url.Action("ConsultarCliente", "Home", new { Area = "Cdr"})";
+        const fileUrl = "@Url.Action("SimpleFileList", "FileData", new { Area = "Core" })";
+        const cdrUrl = "@Url.Action("ConsultarCliente", "Home", new { Area = "Cdr" })";
         const pageAction = "@pageAction";
     </script>
 

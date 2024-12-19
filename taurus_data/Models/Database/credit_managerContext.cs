@@ -87,6 +87,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<PromotoresV> PromotoresV { get; set; }
         public virtual DbSet<Puesto> Puesto { get; set; }
         public virtual DbSet<ReciboPagoV> ReciboPagoV { get; set; }
+        public virtual DbSet<ReferenciasPersonales> ReferenciasPersonales { get; set; }
         public virtual DbSet<RutaTrabajo> RutaTrabajo { get; set; }
         public virtual DbSet<SituacionCredito> SituacionCredito { get; set; }
         public virtual DbSet<SolicitudCredito> SolicitudCredito { get; set; }
@@ -3218,6 +3219,31 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.SaldoActual).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.SaldoAnterior).HasColumnType("decimal(12, 2)");
+            });
+
+            modelBuilder.Entity<ReferenciasPersonales>(entity =>
+            {
+                entity.ToTable("ReferenciasPersonales", "Credito");
+
+                entity.Property(e => e.Apellidos).HasMaxLength(200);
+
+                entity.Property(e => e.Celular).HasMaxLength(20);
+
+                entity.Property(e => e.CreadoEn).HasColumnType("datetime");
+
+                entity.Property(e => e.Direccion).HasMaxLength(255);
+
+                entity.Property(e => e.ModificadoEn).HasColumnType("datetime");
+
+                entity.Property(e => e.Nombres)
+                    .IsRequired()
+                    .HasMaxLength(200);
+
+                entity.HasOne(d => d.IdSolicitudCreditoNavigation)
+                    .WithMany(p => p.ReferenciasPersonales)
+                    .HasForeignKey(d => d.IdSolicitudCredito)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("FK_SolicitudCredito_ReferenciasPersonales");
             });
 
             modelBuilder.Entity<RutaTrabajo>(entity =>

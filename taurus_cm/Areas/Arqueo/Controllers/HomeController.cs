@@ -50,7 +50,9 @@ namespace taurus_cm.Areas.Arqueo.Controllers
             return View(colaboradores);
         }
 
-
+        public async Task<IActionResult> Test() {
+            return View();
+        }
         public async Task<IActionResult> Historico()
         {
             DateTime fecha_actual = DateTime.Now.Date.AddDays(-30);

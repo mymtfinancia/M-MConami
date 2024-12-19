@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Utils;
@@ -214,14 +214,14 @@ namespace taurus_cm.Areas.Credit.Controllers
 
                 //Recalcular la informacion de las cuotas.
                 SP_CalcularCuotaResult modelCuota = await _unitOfWork.DatosGeneralesCliente.CalcularCuota(credito.IdFormaPago.Value, credito.MontoSolicitado.Value,
-                    credito.MontoDeSeguro.Value, credito.TasaMensual.Value, credito.PlazoMeses.Value, credito.CuotaCalculada.Value, credito.DiasCredito);
+                    credito.MontoDeSeguro.Value, credito.TasaMensual.Value, credito.PlazoMeses.Value, 0, credito.DiasCredito);
 
                 dCredito.ModificadoEn = DateTime.Now;
                 dCredito.IdModificadoPor = this._userLoggedId;
                 //
                 dCredito.MontoSolicitado = credito.MontoSolicitado;
                 dCredito.PlazoMeses = credito.PlazoMeses;
-                dCredito.TasaMensual = modelCuota.InteresMensual;
+                dCredito.TasaMensual = credito.TasaMensual;
                 dCredito.MontoDeSeguro = credito.MontoDeSeguro;
                 dCredito.IdFormaPago = credito.IdFormaPago;
                 dCredito.ComentarioAprobador = credito.ComentarioAprobador;
@@ -269,7 +269,13 @@ namespace taurus_cm.Areas.Credit.Controllers
                                           .ToListAsync();
             return PartialView("_HistoricoDeCredito", historico); // Asegúrate de que es una vista parcial
         }
-
+        
+        public async Task<IActionResult> ReferenciasPersonales(int idSolicitud)
+        {
+            var referencias = await _context.ReferenciasPersonales.Where(a => a.IdSolicitudCredito == idSolicitud)
+                .ToListAsync();
+            return PartialView("_ReferenciasPersonales", referencias);
+        }
 
     }
 }

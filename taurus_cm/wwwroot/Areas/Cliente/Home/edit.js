@@ -293,7 +293,7 @@ $(document).ready(function () {
          *******************************************/
         const valorCedula = $('.cedula-cliente').val();
         let urlValue = "";
-        const modelo = crearObjetoNuevoCliente();
+        const modelo = crearObjetoNuevoCliente();        
         const geoData = {
             Latitud: "",
             Longitud: "",
@@ -409,6 +409,7 @@ $(document).ready(function () {
         $(rowElement).removeClass('tr-template');
         $(rowElement).addClass('new-row');
     });
+
     $('.forma-pago').change(function () {
 
         const selectedValue = $(this).val();
@@ -583,7 +584,8 @@ function crearObjetoNuevoCliente() {
         DatosDelFiador: [],
         DatosDelNegocio: [],
         Garantias: [],
-        ConsultaCrediticia: []
+        ConsultaCrediticia: [],
+        ReferenciasPersonales: []
     }
 
     let cedula = document.querySelector('#form-datos-generales .cedula-cliente').value;
@@ -723,11 +725,25 @@ function crearObjetoNuevoCliente() {
                 });
             }            
         })
+
+        $('.reference-form .card').each(function () {
+            let referencia = {
+                Nombres: $(this).find('.nombres-referencia').val()?.trim(),
+                Apellidos: $(this).find('.apellidos-referencia').val()?.trim(),
+                Celular: $(this).find('.celular-referencia').val()?.trim(),
+                Direccion: $(this).find('.direccion-referencia').val()?.trim()
+            };
+
+            if (referencia.Nombres || referencia.Apellidos || referencia.Celular || referencia.Direccion) {
+                credito.ReferenciasPersonales.push(referencia);
+            }
+        });
+
+
     }
 
     model.cliente = cliente;
-    model.credito = credito;
-
+    model.credito = credito;    
     return model;
 }
 function refreshImageSection(guidCredito, guidCliente) {
