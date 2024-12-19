@@ -250,7 +250,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<int> CrearTransaccionAsync(decimal? MontoTransaccion, int? MovimientoId, int? IdMoneda, string Descripcion, string Referencia, DateTime? FechaTransaccion, int? TipoTransaccionId, Guid? UsuarioId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<int> CrearTransaccionAsync(int? IdCaja, decimal? MontoTransaccion, int? MovimientoId, int? IdMoneda, string Descripcion, string Referencia, DateTime? FechaTransaccion, int? TipoTransaccionId, Guid? UsuarioId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -261,6 +261,12 @@ namespace taurus_data.Models.Database
 
             var sqlParameters = new []
             {
+                new SqlParameter
+                {
+                    ParameterName = "IdCaja",
+                    Value = IdCaja ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
                 new SqlParameter
                 {
                     ParameterName = "MontoTransaccion",
@@ -315,7 +321,7 @@ namespace taurus_data.Models.Database
                 },
                 parameterreturnValue,
             };
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Caja].[CrearTransaccion] @MontoTransaccion, @MovimientoId, @IdMoneda, @Descripcion, @Referencia, @FechaTransaccion, @TipoTransaccionId, @UsuarioId", sqlParameters, cancellationToken);
+            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Caja].[CrearTransaccion] @IdCaja = @IdCaja, @MontoTransaccion = @MontoTransaccion, @MovimientoId = @MovimientoId, @IdMoneda = @IdMoneda, @Descripcion = @Descripcion, @Referencia = @Referencia, @FechaTransaccion = @FechaTransaccion, @TipoTransaccionId = @TipoTransaccionId, @UsuarioId = @UsuarioId", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 

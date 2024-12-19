@@ -68,12 +68,12 @@
                     <div class="form-row">
                         <div class="form-group col-lg-2">
                             <label class="form-label">Balance en cordobas</label>
-                            <input type="text" inputmode="numeric" disabled class="form-control total-abonos"
+                            <input type="text" inputmode="numeric" disabled class="form-control balance-cordobas"
                                    value="@Model.TotalBalanceCordobas.ToString("N")" />
                         </div>
                         <div class="form-group col-lg-2">
                             <label class="form-label">Balance en Dolares</label>
-                            <input type="text" inputmode="numeric" disabled class="form-control total-abonos" value="@Model.TotalBalanceDolares.ToString("N")" />
+                            <input type="text" inputmode="numeric" disabled class="form-control balance-dolares" value="@Model.TotalBalanceDolares.ToString("N")" />
                         </div>
                         <div class="form-group col-lg-3">
                             <label class="form-label">Depositos/Transferencias</label>
@@ -196,9 +196,6 @@
                                 <div class="input-group-append">
                                     <span class="input-group-text text-value-dolares val-100">@Model.MontoDolares100?.ToString("N")</span>
                                 </div>
-                                <div class="input-group-append">
-                                    <span class="input-group-text text-tasa-cambio val-100"></span>
-                                </div>
                             </div>
                             <div class="input-group mb-2">
                                 <div class="input-group-prepend">
@@ -207,9 +204,6 @@
                                 <input data-value="50" type="text" class="form-control" value="@(Convert.ToInt32(Model.Dolares50))">
                                 <div class="input-group-append">
                                     <span class="input-group-text text-value-dolares val-50">@Model.MontoDolares50?.ToString("N")</span>
-                                </div>
-                                <div class="input-group-append">
-                                    <span class="input-group-text text-tasa-cambio val-50"></span>
                                 </div>
                             </div>
                             <div class="input-group mb-2">
@@ -220,9 +214,6 @@
                                 <div class="input-group-append">
                                     <span class="input-group-text text-value-dolares val-20">@Model.MontoDolares20?.ToString("N")</span>
                                 </div>
-                                <div class="input-group-append">
-                                    <span class="input-group-text text-tasa-cambio val-20"></span>
-                                </div>
                             </div>
                             <div class="input-group mb-2">
                                 <div class="input-group-prepend">
@@ -231,9 +222,6 @@
                                 <input data-value="10" type="text" class="form-control" value="@(Convert.ToInt32(Model.Dolares10))">
                                 <div class="input-group-append">
                                     <span class="input-group-text text-value-dolares val-10">@Model.MontoDolares10?.ToString("N")</span>
-                                </div>
-                                <div class="input-group-append">
-                                    <span class="input-group-text text-tasa-cambio val-10"></span>
                                 </div>
                             </div>
                             <div class="input-group mb-2">
@@ -244,9 +232,6 @@
                                 <div class="input-group-append">
                                     <span class="input-group-text text-value-dolares val-5">@Model.MontoDolares5?.ToString("N")</span>
                                 </div>
-                                <div class="input-group-append">
-                                    <span class="input-group-text text-tasa-cambio val-5"></span>
-                                </div>
                             </div>
                             <div class="input-group mb-2">
                                 <div class="input-group-prepend">
@@ -256,9 +241,6 @@
                                 <div class="input-group-append">
                                     <span class="input-group-text text-value-dolares val-1">@Model.MontoDolares1?.ToString("N")</span>
                                 </div>
-                                <div class="input-group-append">
-                                    <span class="input-group-text text-tasa-cambio val-1"></span>
-                                </div>
                             </div>
                             <div class="input-group mb-2">
                                 <div class="input-group-prepend">
@@ -267,10 +249,7 @@
                                 <input type="text" class="text-center form-control text-success" value="TOTAL DÓLARES" disabled>
                                 <div class="input-group-append">
                                     <span class="input-group-text total-dolares" data-value="0">@Model.TotalDolares.ToString("N")</span>
-                                </div>
-                                <div class="input-group-append">
-                                    <span class="input-group-text total-dolares-cambio" data-value="0"></span>
-                                </div>
+                                </div
                             </div>
                             <div class=" container row">
                                 <div class="col-0 col-md-6 text-center mt-4">
@@ -344,7 +323,19 @@
                             </div>
                             <hr />
                             <div class="p2 text-center">
-                                
+                                @{
+                                    if (Model.IdEstado != 2)
+                                    {
+                                        <a href="javascript:void(0);" class="btn btn-success btn-completar"><i class="fa fa-check"></i> Completar</a>
+
+                                    }
+                                    // if (Model.IdEstado == 2)
+                                    // {
+                                    //     <button class="btn btn-success btn-print">
+                                    //         <i class="fas fa-print"></i> <span class="ml-1">Imprimir</span>
+                                    //     </button>
+                                    // }
+                                }
                             </div>
                         </div>
                     </div>
@@ -374,14 +365,18 @@
                     <div class="form-group">
                         <label for="monedaOrigen">Moneda de origen</label>
                         <select class="form-control" id="monedaOrigen">
-                            <option value="cordobas">Córdobas</option>
-                            <option value="dolares">Dólares</option>
+                            <option value="1">Córdobas</option>
+                            <option value="2">Dólares</option>
                         </select>
                     </div>
                     <div class="form-group">
                         <label for="tasaCambio">Tasa de cambio</label>
-                        <input type="number" class="form-control" id="tasaCambio" placeholder="Ejemplo: 37.00" required>
+                        <input type="number" class="form-control" id="tasaCambio" readonly value="@Model.TasaCambio">
                     </div>
+                   <div class="form-group">
+                        <label for="monto-convertido">Monto Convertido</label>
+                        <input type="number" class="form-control" id="monto-convertido" readonly>
+                   </div>
                 </form>
             </div>
             <div class="modal-footer">
@@ -396,32 +391,14 @@
     $(document).ready(function () {
         const tasaCambio = "@Model.TasaCambio";
 
-        $('.desgloce-cordoba input.form-control').change(function () {
+         
 
-            const denominacion = $(this).attr('data-value');
-            const value = $(this).val();
-            let totalByCurrency = 0;
+         $("#monto, #monedaOrigen").on("change keyup", actualizarMontoConvertido);
 
-            if (!isNaN(denominacion) && !isNaN(value)) {
-                const total = parseFloat(denominacion * value).toFixed(2);
-                const element = $(this).parents('.input-group').find('.input-group-append .input-group-text');
 
-                $(element).text(formatNumer(total));
-                $(element).attr('data-total', total);
-            }
-
-            $('.desgloce-cordoba .input-group-append .input-group-text').each(function () {
-                let totalByItem = $(this).attr('data-total');
-                if (totalByItem != undefined) {
-                    totalByCurrency = parseFloat(totalByCurrency) + parseFloat(totalByItem);
-                }
+         $('.btn-completar').click(function () {
+                ejecutarSalvado(2);
             });
-
-            $('.total-cordobas').text(formatNumer(totalByCurrency));
-            $('.total-cordobas').attr("data-value", totalByCurrency);
-
-            totalArqueado($('.total-cordobas').attr("data-value"), $('.total-dolares-cambio').attr('data-value'));
-        });
 
         $('.desgloce-dolares input.form-control').change(function () {
             const denominacion = $(this).attr('data-value');
@@ -452,16 +429,79 @@
             console.log("coversion", cordobasDolares)
             $('.total-dolares').text(formatNumer(totalByCurrency));
             $('.total-dolares').attr('data-value', totalByCurrency);
-            $('.total-dolares-cambio').text(formatNumer(cordobasDolares));
-            $('.total-dolares-cambio').attr('data-value', cordobasDolares);
 
-            totalArqueadoDolar($('.total-cordobas').attr("data-value"), $('.total-dolares').attr('data-value'));
+            totalArqueadoDolar($('.total-dolares').attr('data-value'));
         });
-
-        function totalArqueado(cordobas, dolaresCordobas, total) {
+        function totalArqueadoDolar(dolaresCordobas) {
 
             let valorCord = 0;
-            let totalBalanceCordobas = total ? total : "@Model.TotalBalanceCordobas";
+            let totalBalanceDolares = "@Model.TotalBalanceDolares";
+
+            if (!isNaN(dolaresCordobas)) valorCordDola = dolaresCordobas;
+
+            let totalMonedas = parseFloat(parseFloat(valorCordDola)).toFixed(2);
+            let depositos = 0;
+            let autoFondeo = 0;
+
+            if ($('.input-depositos').val() != "") {
+                depositos = $('.input-depositos').val().replace(',', '');
+            }
+
+            $('.total-a-arquearDolar').text(formatNumer(parseFloat(totalBalanceDolares) - parseFloat(depositos) - parseFloat(autoFondeo)));
+            let diferencia = parseFloat(totalMonedas) - (parseFloat(totalBalanceDolares) - parseFloat(depositos) - parseFloat(autoFondeo));
+
+            if (diferencia != 0) {
+                $('.total-diferenciaDolar').css('color', 'red');
+            }
+            else {
+                $('.total-diferenciaDolar').css('color', 'green');
+            }
+
+            let textoIndicador = "";
+            if (diferencia < 0) {
+                textoIndicador = "Faltante";
+            }
+            if (diferencia > 0) {
+                textoIndicador = "Sobrante";
+            }
+
+            $('.total-diferenciaDolar').attr('data-value', diferencia);
+            $('.total-diferenciaDolar').text(textoIndicador + " " + formatNumer(diferencia));
+            $('.total-arqueadoDolar').text(formatNumer(totalMonedas));
+            $('.total-arqueadoDolar').attr('data-value', totalMonedas);
+        }
+
+        $('.desgloce-cordoba input.form-control').change(function () {
+
+            const denominacion = $(this).attr('data-value');
+            const value = $(this).val();
+            let totalByCurrency = 0;
+
+            if (!isNaN(denominacion) && !isNaN(value)) {
+                const total = parseFloat(denominacion * value).toFixed(2);
+                const element = $(this).parents('.input-group').find('.input-group-append .input-group-text');
+
+                $(element).text(formatNumer(total));
+                $(element).attr('data-total', total);
+            }
+
+            $('.desgloce-cordoba .input-group-append .input-group-text').each(function () {
+                let totalByItem = $(this).attr('data-total');
+                if (totalByItem != undefined) {
+                    totalByCurrency = parseFloat(totalByCurrency) + parseFloat(totalByItem);
+                }
+            });
+
+            $('.total-cordobas').text(formatNumer(totalByCurrency));
+            $('.total-cordobas').attr("data-value", totalByCurrency);
+
+            totalArqueado($('.total-cordobas').attr("data-value"));
+        });
+
+        function totalArqueado(cordobas, total) {
+
+            let valorCord = 0;
+            let totalBalanceCordobas = "@Model.TotalBalanceCordobas";
 
             if (!isNaN(cordobas))
                 valorCord = cordobas;
@@ -500,71 +540,159 @@
             $('.total-arqueado').text(formatNumer(totalMonedas));
             $('.total-arqueado').attr('data-value', totalMonedas);
         }
-        function totalArqueadoDolar(cordobas, dolaresCordobas, total) {
-
-            let valorCord = 0;
-            let totalBalanceDolares = total ? total : "@Model.TotalBalanceDolares";
-
-            // if (!isNaN(cordobas))
-            //     valorCord = cordobas;
-
-            if (!isNaN(dolaresCordobas))
-                valorCordDola = dolaresCordobas;
-
-            let totalMonedas = parseFloat(parseFloat(valorCordDola)).toFixed(2);
-            let depositos = 0;
-            let autoFondeo = 0;
-
-            if ($('.input-depositos').val() != "") {
-                depositos = $('.input-depositos').val().replace(',', '');
-            }
-
-            $('.total-a-arquearDolar').text(formatNumer(parseFloat(totalBalanceDolares) - parseFloat(depositos) - parseFloat(autoFondeo)));
-            let diferencia = parseFloat(totalMonedas) - (parseFloat(totalBalanceDolares) - parseFloat(depositos) - parseFloat(autoFondeo));
-
-            if (diferencia != 0) {
-                $('.total-diferenciaDolar').css('color', 'red');
-            }
-            else {
-                $('.total-diferenciaDolar').css('color', 'green');
-            }
-
-            let textoIndicador = "";
-            if (diferencia < 0) {
-                textoIndicador = "Faltante";
-            }
-            if (diferencia > 0) {
-                textoIndicador = "Sobrante";
-            }
-
-            $('.total-diferenciaDolar').attr('data-value', diferencia);
-            $('.total-diferenciaDolar').text(textoIndicador + " " + formatNumer(diferencia));
-            $('.total-arqueadoDolar').text(formatNumer(totalMonedas));
-            $('.total-arqueadoDolar').attr('data-value', totalMonedas);
-        }
 
         $("#convertirBtn").on("click", function () {
             // Obtener los valores del formulario
             const monto = $("#monto").val();
-            const monedaOrigen = $("#monedaOrigen").val();
-            const tasaCambio = $("#tasaCambio").val();
+            const Cambio = $("#monto-convertido").val();
 
             // Verificar si todos los campos están completos
-            if (!monto || !tasaCambio) {
-                alert("Por favor, complete todos los campos.");
+            if (!monto ) {
+                toastr.warning("Por favor, ingresa el monto a comvertir.");
                 return;
             }
-
-            // Simular la conversión (solo para fines de demostración)
-            const resultado = (monedaOrigen === "cordobas")
-                ? (monto / tasaCambio).toFixed(2) + " Dólares"
-                : (monto * tasaCambio).toFixed(2) + " Córdobas";
-
-            // Mostrar el resultado
-            alert("Conversión realizada: " + resultado);
-
-            // Cerrar el modal
+            alert(`su comvercion fue exitosa ${Cambio}`)
+            
             $("#conversionModal").modal("hide");
         });
+
+        function ejecutarSalvado(idEstado) {
+                const modelo = {
+                    Id: "@Model.Id",
+                    IdCaja: "@Model.IdCaja",
+                    TasaCambio: tasaCambio,
+                    Cordobas1000: $('.desgloce-cordoba input[data-value=1000]').val(),
+                    Cordobas500: $('.desgloce-cordoba input[data-value=500]').val(),
+                    Cordobas200: $('.desgloce-cordoba input[data-value=200]').val(),
+                    Cordobas100: $('.desgloce-cordoba input[data-value=100]').val(),
+                    Cordobas50: $('.desgloce-cordoba input[data-value=50]').val(),
+                    Cordobas20: $('.desgloce-cordoba input[data-value=20]').val(),
+                    Cordobas10: $('.desgloce-cordoba input[data-value=10]').val(),
+                    Cordobas5: $('.desgloce-cordoba input[data-value=5]').val(),
+                    Cordobas1: $('.desgloce-cordoba input[data-value=1]').val(),
+                    MontoCordobas1000: $('.desgloce-cordoba .input-group-append .val-1000').attr('data-total'),
+                    MontoCordobas500: $('.desgloce-cordoba .input-group-append .val-500').attr('data-total'),
+                    MontoCordobas200: $('.desgloce-cordoba .input-group-append .val-200').attr('data-total'),
+                    MontoCordobas100: $('.desgloce-cordoba .input-group-append .val-100').attr('data-total'),
+                    MontoCordobas50: $('.desgloce-cordoba .input-group-append .val-50').attr('data-total'),
+                    MontoCordobas20: $('.desgloce-cordoba .input-group-append .val-20').attr('data-total'),
+                    MontoCordobas10: $('.desgloce-cordoba .input-group-append .val-10').attr('data-total'),
+                    MontoCordobas5: $('.desgloce-cordoba .input-group-append .val-5').attr('data-total'),
+                    MontoCordobas1: $('.desgloce-cordoba .input-group-append .val-1').attr('data-total'),
+                    TotalCordobas: $('.total-cordobas').attr('data-value'),
+                    Dolares100: $('.desgloce-dolares input[data-value=100]').val(),
+                    Dolares50: $('.desgloce-dolares input[data-value=50]').val(),
+                    Dolares20: $('.desgloce-dolares input[data-value=20]').val(),
+                    Dolares10: $('.desgloce-dolares input[data-value=10]').val(),
+                    Dolares5: $('.desgloce-dolares input[data-value=5]').val(),
+                    Dolares1: $('.desgloce-dolares input[data-value=1]').val(),
+                    MontoDolares100: $('.desgloce-dolares .text-value-dolares.val-100').attr('data-total'),
+                    MontoDolares50: $('.desgloce-dolares .text-value-dolares.val-50').attr('data-total'),
+                    MontoDolares20: $('.desgloce-dolares .text-value-dolares.val-20').attr('data-total'),
+                    MontoDolares10: $('.desgloce-dolares .text-value-dolares.val-10').attr('data-total'),
+                    MontoDolares5: $('.desgloce-dolares .text-value-dolares.val-5').attr('data-total'),
+                    MontoDolares1: $('.desgloce-dolares .text-value-dolares.val-1').attr('data-total'),
+
+                    TotalDolares: $('.total-dolares').attr('data-value'),
+
+                    //revisar 
+                    
+                    // (TotalEfectivo: $('.total-efectivo').attr('data-value') //revisar en la tabla de arqueo caja),
+
+                    //agregar estas tres pero en dolares a la tabla en sql
+                    TotalArquear: $('.total-a-arquear').text(),
+                    ToalDelArqueo: $('.total-arqueado').attr('data-value'),
+                    Diferencia: $('.total-diferencia').attr('data-value'),
+
+                    // columnas agregadas
+                    TotalArquearDolares: $('.total-a-arquearDolar').text(),
+                    ToalDelArqueoDolares: $('.total-arqueadoDolar').attr('data-value'),
+                    DiferenciaDolares: $('.total-diferenciaDolar').attr('data-value'),
+
+                    CreadoEn: new Date().toISOString(),
+                    IdEstado: idEstado,
+                    NombreCajero: "@Model.NombreCajero",
+                    TotalBalanceCordobas: $('.balance-cordobas').val(),
+                    TotalBalanceDolares: $('.balance-dolares').val()
+                };
+
+                
+
+                // Configurar mensaje de SweetAlert
+                let mensaje = "";
+
+                if(modelo.TotalBalanceCordobas > 0){
+                    if(modelo.ToalDelArqueo == 0){
+                        mensaje = `no agregaste la informacion de cordobas`;
+                    }
+                }
+
+                if(modelo.TotalBalanceDolares > 0){
+                    if(modelo.ToalDelArqueoDolares == 0){
+                        mensaje = `no agregaste la informacion de dolares`;
+                    }
+                }
+
+                // Verificar si algún valor clave es undefined
+                if (modelo.Diferencia === undefined ) {
+                    mensaje = `¿Estás seguro de que quieres guardar esta caja? No se ha agregado ningún valor.`;
+                } else {
+                    mensaje = modelo.Diferencia != 0
+                        ? `La caja no está cuadrada. Diferencia: <span style="color: red; font-size: 1.5em;">${modelo.Diferencia}</span>`
+                        : "Caja cuadrada correctamente";
+                }
+
+                Swal.fire({
+                    title: "¿Estás seguro?",
+                    html: mensaje, 
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#3085d6",
+                    cancelButtonColor: "#d33",
+                    confirmButtonText: "Sí, confirmar"
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: '@Url.Action("GuardarArqueo")',
+                            type: "POST",
+                            data: { modelo: modelo },
+                            success: function (response) {
+                                if (response.success) {
+                                    toastr.success("¡Acción ejecutada correctamente!");
+
+                                    setTimeout(function () {
+                                        location.reload();
+                                    }, 1200);
+                                    $('.btn-completar, .btn-liberar, .btn-refrescar').hide();
+                                } else {
+                                    console.log(response)
+                                    toastr.error("Se produjo un error al guardar.");
+                                }
+                            },
+                            error: function () {
+                                toastr.error("Ocurrió un error durante la solicitud.");
+                            },
+                            complete: function () {
+                                // Aquí puedes agregar cualquier acción adicional que ocurra siempre
+                            }
+                        });
+                    }
+                });
+                
+            }
+
+            function actualizarMontoConvertido() {
+                const monedaOrigen = $("#monedaOrigen").val();
+                const montoCambio = parseFloat($("#monto").val()) || 0; 
+                let montoConvertido = 0;
+
+                if (monedaOrigen == 1) {
+                    montoConvertido = montoCambio / tasaCambio; 
+                } else {
+                    montoConvertido = montoCambio * tasaCambio;
+                }
+
+                $("#monto-convertido").val(montoConvertido.toFixed(2));
+            }
     });
 </script>

@@ -6,7 +6,6 @@
 }
 
 <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
-<link rel="stylesheet" href="~/Areas/box/transacciones/style.css">
 <style>
     .dashboard-item {
         flex: 1; /* Hace que ambos elementos ocupen el mismo ancho */
@@ -18,7 +17,7 @@
 </style>
 <div class="form-section-container">
     <div class="card mb-2">
-        <div class="card-body prueba  h-xl-100">
+        <div class="card-body  h-xl-100">
             <h4 class="card-header text-success">
                 <i class="fas fa-check-double"></i> Nueva Transacción
             </h4>
@@ -140,6 +139,7 @@
                 let tipodemoneda = $('.Moneda').val();
                 let descripcion = $('.Descripcion').val();
                 let referencia = $('.Referencia').val();
+                var IdCaja = "@caja.Id";
 
                 var error = validarCampos(tipodetransaccion, movimiento, monto, tipodemoneda, descripcion, referencia);
                 if (error) {
@@ -166,7 +166,8 @@
                                 Monto: monto,
                                 Moneda: tipodemoneda,
                                 Descripcion: descripcion,
-                                Referencia: referencia
+                                Referencia: referencia,
+                                IdCaja: IdCaja
                             },
                             success: function (response) {
 

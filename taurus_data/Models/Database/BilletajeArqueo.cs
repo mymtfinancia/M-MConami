@@ -42,7 +42,6 @@ namespace taurus_data.Models.Database
         public decimal? MontoDolares5 { get; set; }
         public decimal? MontoDolares1 { get; set; }
         public decimal TotalDolares { get; set; }
-        public decimal TotalEfectivo { get; set; }
         public decimal TotalArquear { get; set; }
         public decimal ToalDelArqueo { get; set; }
         public decimal Diferencia { get; set; }
@@ -51,6 +50,10 @@ namespace taurus_data.Models.Database
         public string NombreCajero { get; set; }
         public decimal TotalBalanceCordobas { get; set; }
         public decimal TotalBalanceDolares { get; set; }
+        public decimal TotalArquearDolares { get; set; }
+        public decimal ToalDelArqueoDolares { get; set; }
+        public decimal DiferenciaDolares { get; set; }
+        public Guid IdCreadoPor { get; set; }
 
         public virtual Cajas IdCajaNavigation { get; set; }
     }
