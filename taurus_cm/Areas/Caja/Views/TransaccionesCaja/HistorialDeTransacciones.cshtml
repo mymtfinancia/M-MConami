@@ -1,6 +1,6 @@
 ﻿@model List<TransaccionV>
 @{
-    ViewData["Title"] = "Listado de Transferencias";
+    ViewData["Title"] = "Historial de Transacciones";
     List<Sucursal> Sucursales = ViewBag.Sucursal;
     taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
 }
@@ -9,7 +9,7 @@
     <div class="form-section-container">
         <div class="card">
             <h4 class="card-header text-info">
-                <i class="fas fa-check-double"></i> Lista de Transacciones de Cajas
+                <i class="fas fa-check-double"></i> Historial de Transacciones 
             </h4>
             <div class="card-body">
                 <div class="row d-flex align-items-center">
@@ -46,7 +46,7 @@
                         @if (securityModel.PermisoPorRecurso.DescargaReportes)
                         {
                             <br />
-                            <a href="@Url.Action("ExcelListadoTransaccionesEntreSucursales", "TransaccionesCaja")" class="btn btn-success descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
+                            <a href="javascript:void(0);" data-url="@Url.Action("ExcelListadoTransaccionesEntreSucursales", "TransaccionesCaja")" class="btn btn-success descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
                         }
                     </div>
                 </div> 
@@ -56,17 +56,16 @@
                             <thead>
                                 <tr class="table-success">
 
-                                   @*   <th>Creado por</th> *@
-                                    <th>Fecha de la transacción</th>
-                                    <th>Tipo de transacción</th>
+                                    <th>Fecha</th>
+                                    <th>Tipo</th>
+                                    <th>movimiento</th>
 
-                                    <th>Tipo de movimiento</th>
-                                    <th>Monto de la transacción</th>
                                     <th>Moneda</th>
+                                    <th>Monto</th>
+                                    <th>Sucursal</th>
 
-
-                                    @* <th>Descripción</th> *@
                                     <th>Referencia</th>
+                                    
 
                                 </tr>
                             </thead>
@@ -91,12 +90,12 @@
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
 
   <script>
-        $(document).ready(function(){
+       $(document).ready(function(){
             $("#cajeros").prop("disabled", true);
             $("#date-init, #date-end").datepicker({
                 format: 'dd/mm/yyyy',
                 autoclose: true
-            });           
+            }); 
             let table = $('.table-Transaccionesentresucursales').DataTable({
                 serverSide: true,
                 processing: true,
@@ -135,20 +134,33 @@
                     },
                     { data: 'tipodeTransaccion', autoWidth: true },
                     { data: 'movimiento', autoWidth: true },
+                    { data: 'moneda', autoWidth: true },
                     {
                      data: 'montoTransaccion',
                      render: function(data, type, row) {
                          return parseFloat(data).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                      }
                     },
+                    { data: 'nombreSucursal', autoWidth: true },
                     //{ data: 'montoTransaccion', autoWidth: true },
-                    { data: 'moneda', autoWidth: true },
+                    
                     { data: 'referencia', autoWidth: true }
                  ],
                  order: [[1, 'desc']],
                  language: {
                              "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
                  }
+            });
+
+            $('.descargar-excel').on('click', function () {
+
+                 const baseUrl = $(this).attr("data-url");
+                 const fecInicio = $("#date-init").val().ToServerStringDate();
+                 const fecFinal = $("#date-end").val().ToServerStringDate();
+                 const cajeros = $("#cajeros").val();
+                 const sucursal = $('#sucursal').val();
+
+                 window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&sucursalId=${sucursal}&cajeros=${cajeros}`);
             });
              // Escuchar cambios en los selectores
            $('.sucursales').change(function () {
@@ -158,27 +170,25 @@
 
             // Limpia el selector de cajeros
             cajerosSelect.html('<option value="0">Seleccionar Cajero</option>');
-
-             if (sucursalId !== "0") {
-                // Llama al endpoint para obtener los cajeros
-                $.ajax({
-                    url: '@Url.Action("ObtenerCajerosPorSucursal")',
-                    type: 'POST',
-                    data: { sucursalId: sucursalId },
-                    success: function (response) {
-                        console.log(response)                        
-                            // Itera sobre los cajeros y los agrega al selector
-                            $.each(response, function (index, cajero) {
-                               cajerosSelect.append('<option value="' + cajero.id + '">' +cajero.nombreCompleto+'</option>');
-                            });                       
-                    },
-                    error: function () {
-                        alert('Error al cargar los cajeros. Intente nuevamente.');
-                    }
-                });
-             }
-           });
-
+                 if (sucursalId !== "0") {
+                    // Llama al endpoint para obtener los cajeros
+                    $.ajax({
+                        url: '@Url.Action("ObtenerCajerosPorSucursal")',
+                        type: 'POST',
+                        data: { sucursalId: sucursalId },
+                        success: function (response) {
+                          console.log(response)                        
+                          // Itera sobre los cajeros y los agrega al selector
+                          $.each(response, function (index, cajero) {
+                             cajerosSelect.append('<option value="' + cajero.id + '">' +cajero.nombreCompleto+'</option>');
+                          });                       
+                        },
+                        error: function () {
+                            alert('Error al cargar los cajeros. Intente nuevamente.');
+                        }
+                     });
+                 }
+            });
            $("#sucursal").on("change", function () {
                 const sucursalId = $(this).val(); // Obtener el valor seleccionado
                 if (sucursalId !== "0") {
@@ -187,7 +197,6 @@
                     $("#cajeros").prop("disabled", true); // Deshabilitar el input
                 }
            });
-
             $("#sucursal").on("change", function () {
                 table.ajax.reload(null, false);
             });
@@ -198,6 +207,6 @@
             $("#date-init, #date-end").change(function () {
                 table.ajax.reload(null, false);
             });          
-        });
+       });
   </script>
 }

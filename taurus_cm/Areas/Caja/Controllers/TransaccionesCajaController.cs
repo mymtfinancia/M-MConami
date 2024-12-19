@@ -34,18 +34,17 @@ namespace taurus_cm.Areas.Caja.Controllers
             _context = context;
             _userManager = userManager;
         }
-        public IActionResult TransaccionesCaja()
-        {
-            List<Cajas> saldoinicial = _context.Cajas.ToList();
+        public IActionResult TransaccionesEntreSucursales()
+        {  
             List<Sucursal> Sucursales = _context.Sucursal.ToList();
             this.ViewBag.Sucursal = Sucursales;
-            this.ViewBag.Cajas = saldoinicial;
+        
             return View();
            
         }
 
         [HttpGet]
-        public IActionResult ListadodeTransacciones()
+        public IActionResult HistorialDeTransacciones()
         {
             List<Sucursal> Sucursales = _context.Sucursal.ToList();
             var usuario = _context.DatosGeneralesColaborador.ToListAsync();
@@ -54,7 +53,7 @@ namespace taurus_cm.Areas.Caja.Controllers
 
             return View();
         }
-       public async Task<IActionResult> RepTransaccionesEntreSucursalesTable(DataTableAjaxRequest dataTableRequest, DateTime? fecInicio, DateTime? fecFinal,int cajeros, int sucursal)
+       public async Task<IActionResult> RepTransaccionesEntreSucursalesTable(DataTableAjaxRequest dataTableRequest, DateTime? fecInicio, DateTime? fecFinal,int cajeros, int sucursal, string nombreSucursal)
        {
             var dataTable = dataTableRequest.GetProcessed();
             IQueryable<TransaccionV> model = _context.TransaccionV;
@@ -103,45 +102,73 @@ namespace taurus_cm.Areas.Caja.Controllers
     
        }
 
-        public async Task<IActionResult> ExcelListadoTransaccionesEntreSucursales()
+        public async Task<IActionResult> ExcelListadoTransaccionesEntreSucursales(int sucursal, int cajeros, DateTime? fecInicio, DateTime? fecFinal)
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
-                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
-            IQueryable<TransaccionV> data = _context.TransaccionV;
+              .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+              .FirstOrDefaultAsync();
 
-            //Aplicar filtro por sucursal
+            using var package = new ExcelPackage();
+            var query = _context.TransaccionV
+                 .Where(a => a.FechaTransaccion.Date >= fecInicio.Value.Date && a.FechaTransaccion.Date <= fecFinal.Value.Date).AsQueryable();
+
+
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
                 if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
                 {
-                    //Aplicar restriccion por sucursal.                    
-                    data = data.Where(a => a.Sucursal == usuarioLogeado.Sucursal);
+                    //Aplicar restriccion por sucursal.                   
+                    query = query.Where(a => a.Sucursal == usuarioLogeado.Sucursal);
                 }
                 else
                 {
                     //Solo puede ver su cartera.
-                    data = data.Where(a => a.CreadoPorId == usuarioLogeado.Id);
+                    query = query.Where(a => a.CreadoPorId == usuarioLogeado.Id);
                 }
             }
-            using var package = new ExcelPackage();
+
+            // Aplicar filtros adicionales
+            if (sucursal != 0 && cajeros > 0)
+            {
+                query = query.Where(a => a.Sucursal == sucursal && a.IdColaborador == cajeros);
+            }
+            if (sucursal != 0)
+            {
+                query = query.Where(a => a.Sucursal == sucursal && a.IdColaborador == cajeros);
+            }
+            if (cajeros != 0)
+            {
+                query = query.Where(a => a.IdColaborador == cajeros);
+            }
+
+            var data = await query
+                        .OrderBy(a => a.FechaTransaccion.Date)
+                        .ThenBy(a => a.NombreSucursal)
+                        .ToListAsync();
+
+            //Nombre de la hoja excel
             using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Transacciones entre Caja-Sucursales");
 
-            sheet.Cells["B2"].Value = $"REPORTE DE TRANSACCIONES ENTRE SUCURSALES - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
+            //Columna y Fila donde se escribe el Titulo del Reporte.
+            sheet.Cells["A2"].Value = $"REPORTE DE TRANSACCIONES - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
 
-            //Cargando tabla.
-            var range = sheet.Cells["A4"].LoadFromCollection(data.OrderBy(a => a.FechaTransaccion).ToList(), true, TableStyles.Light20);
+            var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
             var table = sheet.Tables.FirstOrDefault();
-
+     
             //Formato de columnas de tabla.
             if (table is not null)
             {
-                //Columnas para sumatoria             
+                //Columnas para sumatoria
+                int[] numberColumns = new[] {9 };
+                int[] dateColumns = new[] { 10,16};
                 table.ShowTotal = true;
-            }
 
+                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
             //Ajustando todas las columnas.
             range.AutoFitColumns();
-            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Transaccione_Caja_Sucursales {DateTime.Now}.xlsx");
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Transaccione_Caja_Sucursales {DateTime.Now}.xlsx"); 
         }
 
         public async Task<IActionResult> GuardarTransaccion(int SucuralOrigenId, int SucursalDestinoId, decimal Monto, int Moneda, string Descripcion, string Referencia, DateTime FechaTransaccion)
