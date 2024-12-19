@@ -422,9 +422,6 @@
                 totalArqueado($('.total-cordobas').attr("data-value"), $('.total-dolares-cambio').attr('data-value'));
             });
 
-            $('.btn-completar').click(function () {
-                ejecutarSalvado(2);
-            });
             $('.btn-liberar, .btn-refrescar').click(function () {
                 fetch("@Url.Action("ObtenerDatosArqueo", new { userId = Model.IdPromotor })", {
                     method: 'GET',
@@ -438,6 +435,9 @@
                     }).catch(error => {
                         toastr.error("Error al actualizar el arqueo!");
                     })
+            });
+            $('.btn-completar').click(function () {
+                ejecutarSalvado(2);
             });
 
             function ejecutarSalvado(idEstado) {
@@ -496,30 +496,56 @@
                     IdEstado: idEstado
                 }
 
-                $('.btn-completar, .btn-liberar, .btn-refrescar').hide();
+                
 
-                const xhr = $.ajax({
-                    url: "@Url.Action("GuardarArqueo")",
-                    type: "POST",
-                    data: {
-                        "modelo": modelo
+                // Configurar mensaje de SweetAlert
+                let mensaje = "";
+
+                // Verificar si algún valor clave es undefined
+                if (modelo.Diferencia === undefined) {
+                    mensaje = `¿Estás seguro de que quieres guardar esta caja? No se ha agregado ningún valor.`;
+                } else {
+                    mensaje = modelo.Diferencia != 0
+                        ? `La caja no está cuadrada. Diferencia: <span style="color: red; font-size: 1.5em;">${modelo.Diferencia}</span>`
+                        : "Caja cuadrada correctamente";
+                }
+
+                Swal.fire({
+                    title: "¿Estás seguro?",
+                    html: mensaje, 
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#3085d6",
+                    cancelButtonColor: "#d33",
+                    confirmButtonText: "Sí, confirmar"
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: '@Url.Action("GuardarArqueo")',
+                            type: "POST",
+                            data: { modelo: modelo },
+                            success: function (response) {
+                                if (response.success) {
+                                    toastr.success("¡Acción ejecutada correctamente!");
+
+                                    setTimeout(function () {
+                                        location.reload();
+                                    }, 1200);
+                                    $('.btn-completar, .btn-liberar, .btn-refrescar').hide();
+                                } else {
+                                    toastr.error("Se produjo un error al guardar.");
+                                }
+                            },
+                            error: function () {
+                                toastr.error("Ocurrió un error durante la solicitud.");
+                            },
+                            complete: function () {
+                                // Aquí puedes agregar cualquier acción adicional que ocurra siempre
+                            }
+                        });
                     }
                 });
-                xhr.done(function (response) {
-                    if (response.success) {
-
-                        toastr.success("Accion ejecutada correctamente!");
-
-                        setTimeout(function () {
-                            location.reload();
-                        }, 1200);
-                    }
-                    else {
-                        toastr.error("Se produjo un error al guardar");
-                    }
-                });
-                xhr.fail(function (data, textStatus) { });
-                xhr.always(function () { });
+                
             }
 
             function totalArqueado(cordobas, dolaresCordobas, total) {
