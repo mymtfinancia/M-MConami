@@ -276,12 +276,27 @@ namespace taurus_cm.Areas.Caja.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> CrearTransaccion(int TipoTransaccion, int movimiento, decimal monto, int Moneda, string descripcion, string referencia)
+        public async Task<ActionResult> CrearTransaccion(int TipoTransaccion, int movimiento, decimal monto, int Moneda, string descripcion, string referencia,int IdCaja)
         {
             try
             {
 
-                //validacion que el monto no puede ser mayor al balance o el valor que diga de las ganancias
+                Cajas caja = new();
+                caja = await _context.Cajas.Where(x => x.Id == IdCaja).FirstOrDefaultAsync();
+              
+                if (movimiento != 1)
+                {
+                    decimal balanceActual = Moneda != 1 ? caja.Balance.Value : caja.BalanceDolares.Value;
+
+                    if (monto > balanceActual)
+                    {
+                        return Json(new
+                        {
+                            Success = false,
+                            Message = "El monto a egresar no puede ser mayor al balance actual"
+                        });
+                    }
+                }
 
                 DateTime fechaActual = DateTime.Now;
 
@@ -294,7 +309,7 @@ namespace taurus_cm.Areas.Caja.Controllers
                     });
                 }
 
-                var respuesta = await _context.Procedures.CrearTransaccionAsync(monto, movimiento, Moneda, descripcion, referencia, fechaActual, TipoTransaccion, this._userLoggedId);
+                var respuesta = await _context.Procedures.CrearTransaccionAsync(IdCaja,monto, movimiento, Moneda, descripcion, referencia, fechaActual, TipoTransaccion, this._userLoggedId);
 
                 // Validar respuesta del procedimiento
                 if (respuesta == null)
