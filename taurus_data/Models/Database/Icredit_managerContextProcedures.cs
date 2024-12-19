@@ -19,7 +19,7 @@ namespace taurus_data.Models.Database
         Task<int> CambiarPagosNCAsync(int? IdPago, Guid? UserId, bool? NotaCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<List<CambiarPromotorResult>> CambiarPromotorAsync(int? IdCliente, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<int> CrearCajaAsync(int? IdSucursal, decimal? MontoInicial, int? IdCajero, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
-        Task<int> CrearTransaccionAsync(decimal? MontoTransaccion, int? MovimientoId, int? IdMoneda, string Descripcion, string Referencia, DateTime? FechaTransaccion, int? TipoTransaccionId, Guid? UsuarioId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
+        Task<int> CrearTransaccionAsync(int? IdCaja, decimal? MontoTransaccion, int? MovimientoId, int? IdMoneda, string Descripcion, string Referencia, DateTime? FechaTransaccion, int? TipoTransaccionId, Guid? UsuarioId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<int> EliminarAbonoAsync(int? IdPago, Guid? UserId, string RazonAnulacion, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<int> EliminarNotaConfirmadaAsync(int? IdNotaCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<List<GenerarPlanDePagoResult>> GenerarPlanDePagoAsync(int? IdCredito, Guid? UserId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);

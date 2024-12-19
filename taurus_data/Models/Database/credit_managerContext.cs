@@ -3930,6 +3930,10 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(50)
                     .IsUnicode(false);
 
+                entity.Property(e => e.NombreSucursal)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.Referencia)
                     .HasMaxLength(100)
                     .IsUnicode(false);
