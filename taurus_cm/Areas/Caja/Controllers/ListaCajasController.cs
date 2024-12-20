@@ -468,17 +468,17 @@ namespace taurus_cm.Areas.Caja.Controllers
             try
             {
 
-                var respuesta = await _context.Procedures.CrearTransaccionAsync(IdCaja, monto, movimiento, Moneda, descripcion, referencia, fechaActual, TipoTransaccion, this._userLoggedId);
+                //var respuesta = await _context.Procedures.CrearTransaccionAsync(IdCaja, monto, movimiento, Moneda, descripcion, referencia, fechaActual, TipoTransaccion, this._userLoggedId);
 
-                // Validar respuesta del procedimiento
-                if (respuesta == null)
-                {
-                    return Json(new
-                    {
-                        Success = false,
-                        Message = "No se pudo crear la transacción. Por favor, inténtelo de nuevo."
-                    });
-                }
+                //// Validar respuesta del procedimiento
+                //if (respuesta == null)
+                //{
+                //    return Json(new
+                //    {
+                //        Success = false,
+                //        Message = "No se pudo crear la transacción. Por favor, inténtelo de nuevo."
+                //    });
+                //}
 
                 return Json(new
                 {
