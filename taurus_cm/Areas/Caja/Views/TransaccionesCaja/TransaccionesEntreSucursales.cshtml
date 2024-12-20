@@ -19,67 +19,67 @@
   <div class="form-section-container">
     <div class="card mb-2">
       <div class="card-body">
-                  <h4 class="card-header text-success">
-                      Transacciones entre Cajas-Sucursales
-                  </h4>
-                  <br />
-         <div class="container">
-                  <div class="row">
-                    <div class="col-md-4">
-                     <label class="form-label required-field text-sm-center"> Caja-Sucursal Origen</label>
-                     <select class="form-control Sucursal-Origen required-field">
-                         <option value="0">--</option>
-                         @{
-                             foreach (var item in Sucursales)
-                             {
-                                 <option value="@item.Id">@(item.Nombre)</option>
-                             }
-                         }
-                     </select>
+         <h4 class="card-header text-success">
+             Transacciones entre Cajas-Sucursales
+         </h4>
+         <br />
+        <div class="container">
+            <div class="row">
+              <div class="col-md-4">
+               <label class="form-label required-field text-sm-center"> Caja-Sucursal Origen</label>
+               <select class="form-control Sucursal-Origen required-field">
+                   <option value="0">--</option>
+                   @{
+                       foreach (var item in Sucursales)
+                       {
+                           <option value="@item.Id">@(item.Nombre)</option>
+                       }
+                   }
+               </select>
            
-                    </div>
-                    <div class="col-md-4">
-                     <b class="text-success suc-viejo text-big"></b>
-                     <center><h5 class="text-info"><i>Seleccione la sucursal actual y la sucursal destino</i></h5>
-                         <i style="font-size:30px;" class="fas fa-arrows-alt-h text-success"></i>
-                     </center>
-                    </div>
-                    <div class="col-md-4">
+              </div>
+              <div class="col-md-4">
+               <b class="text-success suc-viejo text-big"></b>
+               <center><h5 class="text-info"><i>Seleccione la sucursal actual y la sucursal destino</i></h5>
+                   <i style="font-size:30px;" class="fas fa-arrows-alt-h text-success"></i>
+               </center>
+              </div>
+              <div class="col-md-4">
           
-                     <label class="form-label required-field text-sm-center">Caja-Sucursal Destino</label>
-                     <select class="form-control Sucursal-Destino required-field">
-                         <option value="0">--</option>
-                         @{
-                             foreach (var item in Sucursales)
-                             {
-                                 <option value="@item.Id">@(item.Nombre)</option>
-                             }
-                         }
-                     </select>
+               <label class="form-label required-field text-sm-center">Caja-Sucursal Destino</label>
+               <select class="form-control Sucursal-Destino required-field">
+                   <option value="0">--</option>
+                   @{
+                       foreach (var item in Sucursales)
+                       {
+                           <option value="@item.Id">@(item.Nombre)</option>
+                       }
+                   }
+               </select>
 
-                    </div>
-                  </div>    
+              </div>
+            </div>    
                <div class="DetallesSucursal-O d-none" id-caja="">
-                 <div class="card mb-4">
+                 <div class="card mb-2">
                         <h5 class="card-header text-success">
                             Efectivos de caja origen
                         </h5>
 
                     <div class="row">
-                        <div class="col-xl-3 col-md-6">
-                            <div class="card bg-primary text-white mb-4">
+                        <div class="col-lg-3 col-md-6">
+                                <div class="card bg-info text-white mb-1 bg-opacity-25">
                                 <div class="card-body">
-                                    <h3 class="mb-4 text-center">
-                                        <i class="fas fa-coins me-2"></i> Monto Inicial
-                                    </h3>
+                                    <h5 class="mb-1 text-center">
+                                        <i class="fas fa-coins mb-1"></i> Monto Inicial
+                                    </h5>
                                     <div class="row">
                                         <div class="col-6 text-center">
                                             <p>Córdoba</p>
-                                            <p class="fs-1">C$</p>
+                                            <p class="fs-1  monto-inicial-cordobas">0</p>
                                         </div>
                                         <div class="col-6 text-center">
                                             <p>Dólares</p>
-                                            <p class="fs-1">$</p>
+                                            <p class="fs-1 monto-inicial-dolares">0</p>
                                         </div>
                                     </div>
                                 </div>
@@ -87,11 +87,11 @@
                         </div> 
 
                         <div class="col-xl-3 col-md-6">
-                            <div class="card bg-danger text-white mb-4">
+                                    <div class="card bg-info text-white mb-1">
                                 <div class="card-body">
-                                    <h3 class="mb-4 text-center">
-                                        <i class="fas fa-arrow-down me-2"></i> Egresos
-                                    </h3>
+                                    <h5 class="mb-1 text-center">
+                                        <i class="fas fa-arrow-down mb-1"></i> Egresos
+                                    </h5>
                                     <div class="row">
                                         <div class="col-6 text-center ">
                                             <p>Córdoba</p>                                           
@@ -107,11 +107,11 @@
                         </div>
 
                         <div class="col-xl-3 col-md-6">
-                            <div class="card bg-success text-white mb-4">
+                                    <div class="card bg-info text-white mb-1">
                                 <div class="card-body">
-                                    <h3 class="mb-4 text-center">
-                                        <i class="fas fa-arrow-up me-2"></i> Ingresos
-                                    </h3>
+                                    <h5 class="mb-1 text-center">
+                                        <i class="fas fa-arrow-up mb-1"></i> Ingresos
+                                    </h5>
                                     <div class="row">
                                         <div class="col-6 text-center ">
                                             <p>Córdoba</p>
@@ -126,11 +126,11 @@
                             </div>
                         </div>
                         <div class="col-xl-3 col-md-6">
-                            <div class="card bg-primary text-white mb-4">
+                                    <div class="card bg-info text-white mb-1">
                                 <div class="card-body">
-                                    <h3 class="mb-4 text-center">
-                                        <i class="fas fa-balance-scale me-2"></i> Balance
-                                    </h3>
+                                    <h5 class="mb-1 text-center">
+                                        <i class="fas fa-balance-scale mb-1"></i> Balance
+                                    </h5>
                                     <div class="row">
                                         <div class="col-6 text-center ">
                                             <p>Córdoba</p>
@@ -147,281 +147,139 @@
                     </div>
                  </div>
                </div>
-            
-                    <div class="row">
-                        <h5 class="card-header text-success">
-                            <i class="fas fa-check-double"></i>Ingrese los datos de la transacción:
-                        </h5>
-                    </div>
-                    <div class="row">
-                        <div class="col-md-4">
-                            <label class="form-label required-field">Fecha de Transacción</label>
-                            <input type="text" class="form-control" id="date-transaccion" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label required-field text-sm-center">Monto</label>
-                            <input type="text" class="form-control Monto" inputmode="numeric" placeholder="0.00">
-                            <small class="text-danger" id="errorMonto" style="display: none;">El monto no puede ser 0.</small>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label required-field  text-sm-center">Moneda</label>
-                            <select class="form-control Moneda required-field">
-                                <option value="1" selected>C$-Córdobas</option>
-                                <option value="2">$-Dólares</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="row">
-
-                        <div class="col-md-6">
-                            <label class="form-label required-field  text-sm-center">Descripción</label>
-                            <textarea class="form-control Descripcion" maxlength="50"></textarea>
-                        </div>
-                        <div class="col-md-6">
-
-                            <label class="form-label required-field  text-sm-center">Referencia</label>
-                            <textarea class="form-control Referencia" maxlength="50"></textarea>
-                        </div>
-                    </div>
-                    <div class="row justify-content-center mt-4">
-                        <div class="col-md-12">
-                            <center> <a href="javascript:void(0);" class="btn btn-success btn-guardar">Crear Transacción</a></center>
-                        </div>
-                    </div>
-                    <br />
+               <div class="DetallesSucursal-D d-none">
+                   <div class="card mb-2">
+                       <h5 class="card-header text-success">
+                           Efectivos de caja destino
+                       </h5>
+                            <div class="row">
+                                <div class="col-lg-3 col-md-6">
+                                    <div class="card bg-success text-white mb-1">
+                                        <div class="card-body">
+                                            <h5 class="mb-1 text-center">
+                                                <i class="fas fa-coins mb-1"></i> Monto Inicial
+                                            </h5>
+                                            <div class="row">
+                                                <div class="col-6 text-center">
+                                                    <p>Córdoba</p>
+                                                    <p class="fs-1  monto-inicialD-cordobas">0</p>
+                                                </div>
+                                                <div class="col-6 text-center">
+                                                    <p>Dólares</p>
+                                                    <p class="fs-1 monto-inicialD-dolares">0</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xl-3 col-md-6">
+                                    <div class="card bg-success text-white mb-1">
+                                        <div class="card-body">
+                                            <h5 class="mb-1 text-center">
+                                                <i class="fas fa-arrow-down mb-1"></i> Egresos
+                                            </h5>
+                                            <div class="row">
+                                                <div class="col-6 text-center ">
+                                                    <p>Córdoba</p>
+                                                    <p class="fs-1  monto-egreso-destino">0</p>
+                                                </div>
+                                                <div class="col-6 text-center ">
+                                                    <p>Dólares</p>
+                                                    <p class="fs-1 monto-egreso-destino-dolares">0</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xl-3 col-md-6">
+                                    <div class="card bg-success text-white mb-1">
+                                        <div class="card-body">
+                                            <h5 class="mb-1 text-center">
+                                                <i class="fas fa-arrow-up mb-1"></i> Ingresos
+                                            </h5>
+                                            <div class="row">
+                                                <div class="col-6 text-center ">
+                                                    <p>Córdoba</p>
+                                                    <p class="fs-1 monto-ingreso-destino">0</p>
+                                                </div>
+                                                <div class="col-6 text-center ">
+                                                    <p>Dólares</p>
+                                                    <p class="fs-1 monto-ingreso-destino-dolares">0</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-xl-3 col-md-6">
+                                    <div class="card bg-success text-white mb-1">
+                                        <div class="card-body">
+                                            <h5 class="mb-1 text-center">
+                                                <i class="fas fa-balance-scale mb-1"></i> Balance
+                                            </h5>
+                                            <div class="row">
+                                                <div class="col-6 text-center ">
+                                                    <p>Córdoba</p>
+                                                    <p class="fs-1 monto-destino-balanceC">0</p>
+                                                </div>
+                                                <div class="col-6 text-center">
+                                                    <p>Dólares</p>
+                                                    <p class="fs-1 monto-destino-balanceD">0</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                            </div>
+                   </div>
+               </div>
         </div>
-    </div>
-  </div>
-</div>
- 
+          <div class="container">
+               <div class="row">
+                   <h5 class="card-header text-success">
+                       <i class="fas fa-check-double"></i>Ingrese los datos de la transacción:
+                   </h5>
+               </div>
+               <div class="row">
+                   <div class="col-md-4">
+                       <label class="form-label required-field">Fecha de Transacción</label>
+                       <input type="text" class="form-control" id="date-transaccion" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
+                   </div>
+                   <div class="col-md-4">
+                       <label class="form-label required-field text-sm-center">Monto</label>
+                       <input type="text" class="form-control Monto" inputmode="numeric" placeholder="0.00">
+                       <small class="text-danger" id="errorMonto" style="display: none;">El monto no puede ser 0.</small>
+                   </div>
+                   <div class="col-md-4">
+                       <label class="form-label required-field  text-sm-center">Moneda</label>
+                       <select class="form-control Moneda required-field">
+                           <option value="1" selected>C$-Córdobas</option>
+                           <option value="2">$-Dólares</option>
+                       </select>
+                   </div>
+               </div>
+               <div class="row">
 
+                   <div class="col-md-6">
+                       <label class="form-label required-field  text-sm-center">Descripción</label>
+                       <textarea class="form-control Descripcion" maxlength="50"></textarea>
+                   </div>
+                   <div class="col-md-6">
 
-
-
-                    @* 
-                            
-                           
-
-
-
-
-
-                                <div><h5>C$</h5></div>
-                              <div class="ml-3">
-                                  <div class="text-muted small">Ingresos</div>
-                                  <div class="text-large monto-ingreso-origen">0</div>
-                              </div>
-                          </div>
-                      </>
-                      <div class="col-sm-2 col-md-2 col-lg-2 col-xl-2">
-                          <div class="d-flex align-items-center container-p-x py-4">
-                              <div><h5>$</h5></div>
-                              <div class="ml-3">
-                                  <div class="text-muted small">Ingresos</div>
-                                  <div class="text-large monto-ingreso-origen-dolares">0</div>
-                              </div>
-                          </div>
-                      </div>
-                      <div class="col-sm-2 col-md-2 col-lg-2 col-xl-2">
-                          <div class="d-flex align-items-center container-p-x py-4">
-                              <div><h5>C$</h5></div>
-                              <div class="ml-3">
-                                  <div class="text-muted small">Egresos</div>
-                                  <div class="text-large monto-egreso-origen">0</div>
-                              </div>
-                          </div>
-                      </div>
-                      <div class="col-sm-2 col-md-2 col-lg-2 col-xl-2">
-                          <div class="d-flex align-items-center container-p-x py-4">
-                              <div><h5>$</h5></div>
-                              <div class="ml-3">
-                                  <div class="text-muted small">Egresos</div>
-                                  <div class="text-large monto-egreso-origen-dolares">0</div>
-                              </div>
-                          </div>
-                      </div>
-                      <div class="col-sm-2 col-md-2 col-lg-2 col-xl-2">
-                          <div class="d-flex align-items-center container-p-x py-4">
-                              <div><h5>C$</h5></div>
-                              <div class="ml-3">
-                                  <div class="text-muted small">Balance</div>
-                                  <div class="text-large monto-origen-balanceC">0</div>
-                              </div>
-                          </div>
-                      </div>
-                      <div class="col-sm-2 col-md-2 col-lg-2 col-xl-2">
-                          <div class="d-flex align-items-center container-p-x py-4">
-                              <div><h5>$</h5></div>
-                              <div class="ml-3">
-                                  <div class="text-muted small">Balance</div>
-                                  <div class="text-large monto-origen-balanceD">0</div>
-                              </div>
-                          </div>
-                      </div>
-                  </div>
-              </div>
-          </div>          
-        </div>
-        <div class="container">
-            <div class="row">
-                <h5 class="card-header text-success">
-                    <i class="fas fa-check-double"></i>Ingrese los datos de la transacción:
-                </h5>
-            </div>
-            <div class="row">
-                <div class="col-md-4">
-                    <label class="form-label required-field">Fecha de Transacción</label>
-                    <input type="text" class="form-control" id="date-transaccion" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label required-field text-sm-center">Monto</label>
-                    <input type="text" class="form-control Monto" inputmode="numeric" placeholder="0.00">
-                    <small class="text-danger" id="errorMonto" style="display: none;">El monto no puede ser 0.</small>
-                </div>
-                <div class="col-md-4">
-                    <label class="form-label required-field  text-sm-center">Moneda</label>
-                    <select class="form-control Moneda required-field">
-                        <option value="1" selected>C$-Córdobas</option>
-                        <option value="2">$-Dólares</option>
-                    </select>
-                </div>
-            </div>
-            <div class="row">
-
-                <div class="col-md-6">
-                    <label class="form-label required-field  text-sm-center">Descripción</label>
-                    <textarea class="form-control Descripcion" maxlength="50"></textarea>
-                </div>
-                <div class="col-md-6">
-
-                    <label class="form-label required-field  text-sm-center">Referencia</label>
-                    <textarea class="form-control Referencia" maxlength="50"></textarea>
-                </div>
-            </div>
-            <div class="row justify-content-center mt-4">
-                <div class="col-md-12">
-                    <center> <a href="javascript:void(0);" class="btn btn-success btn-guardar">Crear Transacción</a></center>
-                </div>
-            </div>
-            <br />
-        </div>
-    </div>
-  </div>
-</div>
-        <div class="DetallesSucursal-D d-none" id-caja="">
-          <div class="card mb-4">
-              <h6 class="card-header text-success" style="background-color:#e8e8e9;">
-                  Efectivos de caja destino
-              </h6>
-              <div class="card-body" style="padding:0px;">
-                  <div class="row">                             
-                      <div class="col-sm-2 col-md-2 col-lg-2 col-xl-2">
-                          <div class="d-flex align-items-center container-p-x py-4">
-                              <div><h5>C$</h5></div>
-                              <div class="ml-3">
-                                  <div class="text-muted small">Ingresos</div>
-                                  <div class="text-large monto-ingreso-destino">0</div>
-                              </div>
-                          </div>
-                      </div>
-                      <div class="col-sm-2 col-md-2 col-lg-2 col-xl-2">
-                          <div class="d-flex align-items-center container-p-x py-4">
-                              <div><h5>$</h5></div>
-                              <div class="ml-3">
-                                  <div class="text-muted small">Ingreso</div>
-                                  <div class="text-large monto-ingreso-destino-dolares">0</div>
-                              </div>
-                          </div>
-                      </div>
-                      <div class="col-sm-2 col-md-2 col-lg-2 col-xl-2">
-                          <div class="d-flex align-items-center container-p-x py-4">
-                              <div><h5>C$</h5></div>
-                              <div class="ml-3">
-                                  <div class="text-muted small">Egresos</div>
-                                  <div class="text-large monto-egreso-destino">0</div>
-                              </div>
-                          </div>
-                      </div>
-                      <div class="col-sm-2 col-md-2 col-lg-2 col-xl-2">
-                          <div class="d-flex align-items-center container-p-x py-4">
-                              <div><h5>$</h5></div>
-                              <div class="ml-3">
-                                  <div class="text-muted small">Egresos</div>
-                                  <div class="text-large monto-egreso-destino-dolares">0</div>
-                              </div>
-                          </div>
-                      </div>
-                      <div class="col-sm-2 col-md-2 col-lg-2 col-xl-2">
-                          <div class="d-flex align-items-center container-p-x py-4">
-                              <div><h5>C$</h5></div>
-                              <div class="ml-3">
-                                  <div class="text-muted small">Balance</div>
-                                  <div class="text-large monto-destino-balanceC">0</div>
-                              </div>
-                          </div>
-                      </div>
-                      <div class="col-sm-2 col-md-2 col-lg-2 col-xl-2">
-                          <div class="d-flex align-items-center container-p-x py-4">
-                              <div><h5>$</h5></div>
-                              <div class="ml-3">
-                                  <div class="text-muted small">Balance</div>
-                                  <div class="text-large monto-destino-balanceD">0</div>
-                              </div>
-                          </div>
-                      </div>
-                  </div>
-              </div>
+                       <label class="form-label required-field  text-sm-center">Referencia</label>
+                       <textarea class="form-control Referencia" maxlength="50"></textarea>
+                   </div>
+               </div>
+               <div class="row justify-content-center mt-4">
+                   <div class="col-md-12">
+                       <center> <a href="javascript:void(0);" class="btn btn-success btn-guardar">Crear Transacción</a></center>
+                   </div>
+               </div>
           </div>
-            
-        </div>
       </div>
-      <div class="container">
-        <div class="row">
-            <h5 class="card-header text-success">
-                <i class="fas fa-check-double"></i>Ingrese los datos de la transacción:
-            </h5>
-        </div>
-        <div class="row">
-        <div class="col-md-4">
-            <label class="form-label required-field">Fecha de Transacción</label>
-            <input type="text" class="form-control" id="date-transaccion" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
-        </div>
-        <div class="col-md-4">
-            <label class="form-label required-field text-sm-center">Monto</label>
-            <input type="text" class="form-control Monto" inputmode="numeric" placeholder="0.00">
-            <small class="text-danger" id="errorMonto" style="display: none;">El monto no puede ser 0.</small>
-        </div>
-        <div class="col-md-4">
-            <label class="form-label required-field  text-sm-center">Moneda</label>
-            <select class="form-control Moneda required-field">
-              <option value="1" selected>C$-Córdobas</option>
-              <option value="2">$-Dólares</option>
-            </select>
-        </div>
-        </div>
-        <div class="row">
-
-        <div class="col-md-6">
-            <label class="form-label required-field  text-sm-center">Descripción</label>
-            <textarea class="form-control Descripcion" maxlength="50"></textarea>
-        </div>
-        <div class="col-md-6">
-
-            <label class="form-label required-field  text-sm-center">Referencia</label>
-            <textarea class="form-control Referencia" maxlength="50"></textarea>
-        </div>
-        </div>
-            <div class="row justify-content-center mt-4">
-            <div class="col-md-12">
-                <center> <a href="javascript:void(0);" class="btn btn-success btn-guardar">Crear Transacción</a></center>
-            </div>
-        </div>
-        <br />
-      </div>
-    </div>        
+    </div>
   </div>
 </div>
- *@
 
 @section Scripts {
     <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
@@ -532,26 +390,39 @@
         $('.btn-guardar').on('click', () => {
              guardarTransaccion();
         });
+        function formatNumberWithCommas(number) {
+            if (isNaN(number)) {
+                return '0.00'; // Valor por defecto para números inválidos
+            }
+            return new Intl.NumberFormat('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(number);
+        }
         function Seccioninfocajas(sucursalid, esorigen, datos) {
             // Mostrar secciones según los valores de los selectores
               if (sucursalid !== '0' && esorigen) {
                 console.info(datos);
-                $('.monto-ingreso-origen').text(datos.totalIngresos);
-                $('.monto-ingreso-origen-dolares').text(datos.totalIngresosDolares);
-                $('.monto-egreso-origen').text(datos.totalEgresos);
-                $('.monto-egreso-origen-dolares').text(datos.totalEgresosDolares);
-                $('.monto-origen-balanceC').text(datos.balance);
-                $('.monto-origen-balanceD').text(datos.balanceDolares);
+                $('.monto-inicial-cordobas').text(`C$ ${formatNumberWithCommas(datos.montoInicial)}`);
+                $('.monto-inicial-dolares').text(`C$ ${formatNumberWithCommas(datos.montoTotalDolares)}`);
+                $('.monto-ingreso-origen').text(`C$ ${formatNumberWithCommas(datos.totalIngresos)}`);
+                $('.monto-ingreso-origen-dolares').text(`C$ ${formatNumberWithCommas(datos.totalIngresosDolares)}`);
+                $('.monto-egreso-origen').text(`C$ ${formatNumberWithCommas(datos.totalEgresos)}`);
+                $('.monto-egreso-origen-dolares').text(`C$ ${formatNumberWithCommas(datos.totalEgresosDolares)}`);
+                $('.monto-origen-balanceC').text(`C$ ${formatNumberWithCommas(datos.balance)}`);
+                $('.monto-origen-balanceD').text(`C$ ${formatNumberWithCommas(datos.balanceDolar)}`);
                 $('.DetallesSucursal-O').removeClass().addClass('.DetallesSucursal-O'); // Mostrar contenedor para origen
               }
               if (sucursalid !== '0' && !esorigen) {
-               $('.monto-ingreso-destino').text(datos.totalIngresos);
-               $('.monto-ingreso-destino-dolares').text(datos.totalIngresosDolares);
-               $('.monto-egreso-destino').text(datos.totalEgresos);
-               $('.monto-egreso-destino-dolares').text(datos.totalEgresosDolares);           
-               $('.monto-destino-balanceC').text(datos.balance);
-               $('.monto-destino-balanceD').text(datos.balanceDolares);
-               $('.DetallesSucursal-D').removeClass().addClass('.DetallesSucursal-O');  // Mostrar contenedor para destino
+                $('.monto-inicialD-cordobas').text(`C$ ${formatNumberWithCommas(datos.montoInicial)}`);
+                $('.monto-inicialD-dolares').text(`C$ ${formatNumberWithCommas(datos.montoTotalDolares)}`);
+                $('.monto-ingreso-destino').text(`C$ ${formatNumberWithCommas(datos.totalIngresos)}`);
+                $('.monto-ingreso-destino-dolares').text(`C$ ${formatNumberWithCommas(datos.totalIngresosDolares)}`);
+                $('.monto-egreso-destino').text(`C$ ${formatNumberWithCommas(datos.totalEgresos)}`);
+                $('.monto-egreso-destino-dolares').text(`C$ ${formatNumberWithCommas(datos.totalEgresosDolares)}`);
+                $('.monto-destino-balanceC').text(`C$ ${formatNumberWithCommas(datos.balance)}`);
+                $('.monto-destino-balanceD').text(`C$ ${formatNumberWithCommas(datos.balanceDolar)}`);
+                $('.DetallesSucursal-D').removeClass().addClass('.DetallesSucursal-D');  // Mostrar contenedor para destino
               }
         }
         function ObtenerInformacionCaja(sucursalid, origen){
