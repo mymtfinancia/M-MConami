@@ -411,15 +411,24 @@ namespace taurus_cm.Areas.Caja.Controllers
         }
         public async Task<ActionResult> HistorialCaja(int IdCaja)
         {
-            ViewBag.IdCaja = IdCaja;
 
-            return View();
+            return View(IdCaja);
         }
 
-        public async Task<ActionResult> HistorialCierreCaja(int IdCaja)
+        public async Task<ActionResult> HistorialCierreCaja(DataTableAjaxRequest dataTableRequest, DateTime? fecInicio, DateTime? fecFinal,int IdCaja)
         {
-            IQueryable<HistorialCierresCaja> historialCierres = _context.HistorialCierresCaja.Where(a => a.IdCaja == IdCaja);
-            return View();
+            var dataTable = dataTableRequest.GetProcessed();
+            IQueryable<HistorialCierresCaja> historialCierres =  _context.HistorialCierresCaja.Where(a => a.IdCaja == IdCaja);
+
+            if (fecInicio != null && fecFinal != null)
+            {
+                historialCierres = historialCierres.Where(a => a.FechaCierre.Date >= fecInicio && a.FechaCierre.Date <= fecFinal);
+            }
+
+            var dataTableResult = await historialCierres.GetPaginatedForDataTable(dataTable,
+                   (x => x.TotalIngresos.ToString().Contains(dataTable.Search)));
+               
+            return Json(dataTableResult);
         }
 
         public async Task<ActionResult> GuardarArqueo(BilletajeArqueo modelo)
@@ -467,7 +476,6 @@ namespace taurus_cm.Areas.Caja.Controllers
                 return Json(new { success = false, message = ex.Message, Id = 0 });
             }
         }
-
 
         [HttpPost]
         public async Task<ActionResult> ComverciondeMoneda(int TipoTransaccion, int movimiento, decimal monto, int Moneda, string descripcion, string referencia,DateTime fechaActual, int IdCaja)
