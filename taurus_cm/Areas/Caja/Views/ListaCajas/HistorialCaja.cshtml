@@ -1,14 +1,14 @@
-﻿
+﻿@model int
 @{
     ViewData["Title"] = "Historial Cierre de Caja";
-    int IdCaja = ViewBag.IdCaja;
+
 }
 
 <div class="container-fluid flex-grow-1 container-p-y">
     <div class="form-section-container">
         <div class="card">
             <h4 class="card-header text-info">
-                <i class="fas fa-check-double"></i> Historial de Cierre de Caja @IdCaja
+                <i class="fas fa-check-double"></i> Historial de Cierre de Caja @Model
             </h4>
             <div class="card-body">
                 <div class="row d-flex align-items-center">
@@ -39,17 +39,13 @@
                             <thead>
                                 <tr class="table-success">
 
-                                    <th>Fecha</th>
-                                    <th>Tipo</th>
-                                    <th>movimiento</th>
-
-                                    <th>Moneda</th>
-                                    <th>Monto</th>
-                                    <th>Sucursal</th>
-
-                                    <th>Referencia</th>
-
-
+                                    <th>Fecha de Cierre</th>
+                                    <th>Ingresos</th>
+                                    <th>Egresos</th>
+                                    <th>Balance</th>
+                                    <th>Ingresos en Dólares</th>
+                                    <th>Egresos en Dólares</th>
+                                    <th>Balance en Dólares</th>
                                 </tr>
                             </thead>
                         </table>
@@ -85,7 +81,7 @@
 
                     data.fecInicio = $("#date-init").val().ToServerStringDate();
                     data.fecFinal = $("#date-end").val().ToServerStringDate();
-                    data.IdCaja = "@IdCaja";
+                    data.IdCaja = "@Model";
 
                     $.ajax({
                         url: "@Url.Action("HistorialCierreCaja")",
@@ -102,7 +98,7 @@
                 },
                 columns: [
                     {
-                        data: 'fechaTransaccion',
+                        data: 'fechaCierre',
                         autoWidth: true,
                         render: function (data, type, row) {
                             if (!data) return ''; // Manejar valores nulos
@@ -110,19 +106,48 @@
                             return fecha.format("DD/MM/YYYY");
                         }
                     },
-                    { data: 'tipodeTransaccion', autoWidth: true },
-                    { data: 'movimiento', autoWidth: true },
-                    { data: 'moneda', autoWidth: true },
                     {
-                        data: 'montoTransaccion',
+                        data: 'totalIngresos',
+                        autoWidth: true,
                         render: function (data, type, row) {
-                            return parseFloat(data).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                            return parseFloat(data || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                         }
                     },
-                    { data: 'nombreSucursal', autoWidth: true },
-                    //{ data: 'montoTransaccion', autoWidth: true },
-
-                    { data: 'referencia', autoWidth: true }
+                    {
+                        data: 'totalEgresos',
+                        autoWidth: true,
+                        render: function (data, type, row) {
+                            return parseFloat(data || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                        }
+                    },
+                    {
+                        data: 'balance',
+                        autoWidth: true,
+                        render: function (data, type, row) {
+                            return parseFloat(data || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                        }
+                    },
+                    {
+                        data: 'totalIngresosDolares',
+                        autoWidth: true,
+                        render: function (data, type, row) {
+                            return parseFloat(data || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                        }
+                    },
+                    {
+                        data: 'totalEgresosDolares',
+                        autoWidth: true,
+                        render: function (data, type, row) {
+                            return parseFloat(data || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                        }
+                    },
+                    {
+                        data: 'balanceDolares',
+                        autoWidth: true,
+                        render: function (data, type, row) {
+                            return parseFloat(data || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                        }
+                    }
                 ],
                 order: [[1, 'desc']],
                 language: {
