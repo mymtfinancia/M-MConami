@@ -8,7 +8,7 @@ namespace taurus_data.Models.Database
     public partial class sp_TransaccionesPorCajaResult
     {
         public int IdTransaccion { get; set; }
-        [Column(TypeName = "decimal(12,2)")]
+        [Column("MontoTransaccion", TypeName = "decimal(12,2)")]
         public decimal MontoTransaccion { get; set; }
         public DateTime FechaTransaccion { get; set; }
         public int CreadoPorId { get; set; }
@@ -24,7 +24,7 @@ namespace taurus_data.Models.Database
         public string NombreTipoTransaccion { get; set; }
         public int IdCaja { get; set; }
         public DateTime FechaCreacionCaja { get; set; }
-        [Column(TypeName = "decimal(10,2)")]
+        [Column("BalanceCaja", TypeName = "decimal(10,2)")]
         public decimal? BalanceCaja { get; set; }
         public string NombreColaborador { get; set; }
     }

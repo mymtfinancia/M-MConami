@@ -54,6 +54,8 @@ namespace taurus_data.Models.Database
         public decimal ToalDelArqueoDolares { get; set; }
         public decimal DiferenciaDolares { get; set; }
         public Guid IdCreadoPor { get; set; }
+        public decimal? MontoCordobas001 { get; set; }
+        public int? Cordobas001 { get; set; }
 
         public virtual Cajas IdCajaNavigation { get; set; }
     }

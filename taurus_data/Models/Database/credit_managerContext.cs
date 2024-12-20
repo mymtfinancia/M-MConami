@@ -384,6 +384,8 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.Dolares50).HasDefaultValueSql("((0))");
 
+                entity.Property(e => e.MontoCordobas001).HasColumnType("decimal(12, 2)");
+
                 entity.Property(e => e.MontoCordobas1)
                     .HasColumnType("decimal(12, 2)")
                     .HasDefaultValueSql("((0))");
