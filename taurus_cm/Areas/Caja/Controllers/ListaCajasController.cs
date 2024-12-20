@@ -463,7 +463,7 @@ namespace taurus_cm.Areas.Caja.Controllers
 
 
         [HttpPost]
-        public async Task<ActionResult> ComverciondeMoneda(int TipoTransaccion, int movimiento, decimal monto, int Moneda, string descripcion, string referencia, int IdCaja)
+        public async Task<ActionResult> ComverciondeMoneda(int TipoTransaccion, int movimiento, decimal monto, int Moneda, string descripcion, string referencia,DateTime fechaActual, int IdCaja)
         {
             try
             {
