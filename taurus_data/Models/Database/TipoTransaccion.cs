@@ -15,7 +15,9 @@ namespace taurus_data.Models.Database
         public int Id { get; set; }
         public string Nombre { get; set; }
         public string Descripcion { get; set; }
+        public int? MovimientoId { get; set; }
 
+        public virtual Movimiento Movimiento { get; set; }
         public virtual ICollection<TransaccionesCaja> TransaccionesCaja { get; set; }
     }
 }

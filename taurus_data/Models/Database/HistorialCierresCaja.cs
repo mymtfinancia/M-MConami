@@ -14,8 +14,11 @@ namespace taurus_data.Models.Database
         public decimal? TotalEgresos { get; set; }
         public decimal? Balance { get; set; }
         public int CreadoPorId { get; set; }
-        public string Descripcion { get; set; }
         public DateTime CreadoEn { get; set; }
+        public decimal MontoTotalDolares { get; set; }
+        public decimal TotalIngresosDolares { get; set; }
+        public decimal TotalEgresosDolares { get; set; }
+        public decimal BalanceDolares { get; set; }
 
         public virtual DatosGeneralesColaborador CreadoPor { get; set; }
         public virtual Cajas IdCajaNavigation { get; set; }
