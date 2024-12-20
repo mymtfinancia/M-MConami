@@ -409,11 +409,18 @@ namespace taurus_cm.Areas.Caja.Controllers
 
             return View(arqueoDeHoy);
         }
-        public ActionResult HistorialCaja(int id)
+        public async Task<ActionResult> HistorialCaja(int IdCaja)
         {
+            ViewBag.IdCaja = IdCaja;
+
             return View();
         }
 
+        public async Task<ActionResult> HistorialCierreCaja(int IdCaja)
+        {
+            IQueryable<HistorialCierresCaja> historialCierres = _context.HistorialCierresCaja.Where(a => a.IdCaja == IdCaja);
+            return View();
+        }
 
         public async Task<ActionResult> GuardarArqueo(BilletajeArqueo modelo)
         {
