@@ -307,6 +307,7 @@ namespace taurus_data.Repositories
                             temDatosDelFiador.DireccionDomiciliar = fiador.DireccionDomiciliar;
                             temDatosDelFiador.ModificadoEn = DateTime.Now;
                             temDatosDelFiador.IdModificadoPor = _userId;
+                            temDatosDelFiador.IdEstadoCivil = fiador.IdEstadoCivil;
 
                             await _dbContext.SaveChangesAsync();
                         }

@@ -21,6 +21,7 @@ namespace taurus_data.Models.Database
         public DateTime CreadoEn { get; set; }
         public Guid IdModificadoPor { get; set; }
         public DateTime ModificadoEn { get; set; }
+        public int? IdEstadoCivil { get; set; }
 
         public virtual SolicitudCredito IdSolicitudCreditoNavigation { get; set; }
     }
