@@ -669,7 +669,8 @@ function crearObjetoNuevoCliente() {
             LugarTrabajo: document.querySelector('.lugar-trabajo-fiador').value,
             IngresosMensuales: document.querySelector('.ingresos-fiador').value,
             Puesto: document.querySelector('.puesto-fiador').value,
-            DireccionDomiciliar: document.querySelector('.direccion-fiador').value
+            DireccionDomiciliar: document.querySelector('.direccion-fiador').value,
+            IdEstadoCivil: document.querySelector('.estado-civil-fiador').value,
         });
         credito.DatosDelNegocio.push({
             Id: document.querySelector('#form-datos-negocio').attributes['data-id'].value,
