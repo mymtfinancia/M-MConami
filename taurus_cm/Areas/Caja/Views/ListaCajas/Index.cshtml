@@ -62,7 +62,16 @@
                                         @foreach (var item in abiertas)
                                         {
                                             <tr>
-                                                <td><a href="@Url.Action("Caja", new { id = item.Id })" class="btn text-primary">@item.Id</a></td>
+                                                <td class="text-center">
+                                                    @if (item.IdEstado == 3)
+                                                    {
+                                                         @item.Id
+                                                    }
+                                                    else
+                                                    {
+                                                        <a href="@Url.Action("Caja", new { id = item.Id })" class="btn text-primary">@item.Id</a>
+                                                    }
+                                                </td>
                                                 <td>@item.FechaCreacion.ToString("dd/MM/yyyy")</td>
                                                 <td>@($"{item.NombreCajero} {item.ApellidoCajero}".Trim())</td>
                                                 <td>@item.NombreSucursal</td>
@@ -104,7 +113,7 @@
                                                             }
 
                                                             <li>
-                                                                <a class="dropdown-item btn-historial text-success" href="@Url.Action("HistorialCaja", new { IdCaja = item.Id })" data-id="@item.Id">Historial</a>
+                                                                <a class="dropdown-item btn-historial text-success" href="@Url.Action("HistorialCaja", new { IdCaja = item.Id })" data-id="@item.Id">Historial Cierres</a>
                                                             </li>
                                                             
                                                             <li>
