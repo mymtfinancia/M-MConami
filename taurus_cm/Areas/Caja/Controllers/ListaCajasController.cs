@@ -11,6 +11,9 @@ using taurus_data.Constants;
 using taurus_data.Extensions;
 using taurus_data.Models.Database;
 using taurus_data.Models.Vendor;
+using OfficeOpenXml.Table;
+using OfficeOpenXml;
+using taurus_cm.Helpers;
 
 namespace taurus_cm.Areas.Caja.Controllers
 {
@@ -422,13 +425,52 @@ namespace taurus_cm.Areas.Caja.Controllers
 
             if (fecInicio != null && fecFinal != null)
             {
-                historialCierres = historialCierres.Where(a => a.FechaCierre.Date >= fecInicio && a.FechaCierre.Date <= fecFinal);
+                historialCierres = historialCierres.Where(a => a.FechaCierre.Date >= fecInicio.Value.Date && a.FechaCierre.Date <= fecFinal.Value.Date);
             }
 
             var dataTableResult = await historialCierres.GetPaginatedForDataTable(dataTable,
                    (x => x.TotalIngresos.ToString().Contains(dataTable.Search)));
                
             return Json(dataTableResult);
+        }
+
+        public async Task<IActionResult> ExcelHistorialdeCierreCaja(int IdCaja, DateTime? fecInicio, DateTime? fecFinal)
+        {
+        
+            using var package = new ExcelPackage();
+
+            var query = _context.HistorialCierresCaja
+                 .Where(a => a.IdCaja == IdCaja).AsQueryable();
+
+            
+            var data = await query
+                        .Where(a => a.FechaCierre.Date >= fecInicio.Value.Date && a.FechaCierre.Date <= fecFinal.Value.Date)
+                        .OrderBy(a => a.FechaCierre.Date)
+                        .ToListAsync();
+
+            //Nombre de la hoja excel
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Transacciones entre Caja-Sucursales");
+
+            //Columna y Fila donde se escribe el Titulo del Reporte.
+            sheet.Cells["A2"].Value = $"REPORTE DE HISTORIAL DE CAJA CERRADA - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
+
+            var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            //Formato de columnas de tabla.
+            if (table is not null)
+            {
+                //Columnas para sumatoria
+                int[] numberColumns = new[] { 4,5,6,9,10,11,12 };
+                int[] dateColumns = new[] { 3,8 };
+                table.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+            //Ajustando todas las columnas.
+            range.AutoFitColumns();
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Historial_Caja {DateTime.Now}.xlsx");
         }
 
         public async Task<ActionResult> GuardarArqueo(BilletajeArqueo modelo)
@@ -507,64 +549,6 @@ namespace taurus_cm.Areas.Caja.Controllers
                 return Json(new { MessagePack = ex.Message });
             }
 
-        }
-
-
-        // POST: ListaCajasController/Create
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Create(IFormCollection collection)
-        {
-            try
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
-        }
-
-        // GET: ListaCajasController/Edit/5
-        public ActionResult Edit(int id)
-        {
-            return View();
-        }
-
-        // POST: ListaCajasController/Edit/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Edit(int id, IFormCollection collection)
-        {
-            try
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
-        }
-
-        // GET: ListaCajasController/Delete/5
-        public ActionResult Delete(int id)
-        {
-            return View();
-        }
-
-        // POST: ListaCajasController/Delete/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Delete(int id, IFormCollection collection)
-        {
-            try
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
         }
     }
 }
