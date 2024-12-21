@@ -25,7 +25,7 @@
                     <div class="col-md-4 col-12 text-center">
 
                         <br />
-                        <a href="javascript:void(0);" data-url="@Url.Action("ExcelListadoTransaccionesEntreSucursales", "TransaccionesCaja")" class="btn btn-success descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
+                        <a href="javascript:void(0);" data-url="@Url.Action("ExcelHistorialdeCierreCaja")" class="btn btn-success descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
                         @* @if (securityModel.PermisoPorRecurso.DescargaReportes)
                         {
                             <br />
@@ -160,10 +160,9 @@
                 const baseUrl = $(this).attr("data-url");
                 const fecInicio = $("#date-init").val().ToServerStringDate();
                 const fecFinal = $("#date-end").val().ToServerStringDate();
-                const cajeros = $("#cajeros").val();
-                const sucursal = $('#sucursal').val();
+                const IdCaja  = "@Model";
 
-                window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&sucursalId=${sucursal}&cajeros=${cajeros}`);
+                window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&IdCaja=${IdCaja}`);
             });
             $("#date-init, #date-end").change(function () {
                 table.ajax.reload(null, false);
