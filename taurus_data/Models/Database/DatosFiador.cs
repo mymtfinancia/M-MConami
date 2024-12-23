@@ -14,6 +14,12 @@ namespace taurus_data.Models.Database
         public decimal? IngresosMensualesFiador { get; set; }
         public string LugarTrabajoFiador { get; set; }
         public string DireccionDomiciliarFiador { get; set; }
+        public int? IdEstadoCivil { get; set; }
+        public string EstadoCivilFiador { get; set; }
+        public int? IdMunicipio { get; set; }
+        public string NombreMunicipio { get; set; }
+        public int? IdDepartamento { get; set; }
+        public string NombreDepartamento { get; set; }
         public int EsIncompleto { get; set; }
     }
 }

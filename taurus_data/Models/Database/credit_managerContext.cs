@@ -1380,6 +1380,10 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(500)
                     .IsUnicode(false);
 
+                entity.Property(e => e.EstadoCivilFiador)
+                    .HasMaxLength(22)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.Fiador)
                     .HasMaxLength(201)
                     .IsUnicode(false);
@@ -1387,6 +1391,14 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.IngresosMensualesFiador).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.LugarTrabajoFiador)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.NombreDepartamento)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.NombreMunicipio)
                     .HasMaxLength(100)
                     .IsUnicode(false);
 
