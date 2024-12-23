@@ -239,7 +239,8 @@ namespace taurus_cm.Areas.Reports.Controllers
                 document.Replace("{puestoFiador}", (fiador.PuestoFiador), false, true);
                 document.Replace("{lugartrabjoFiador}", (fiador.LugarTrabajoFiador), false, true);
                 document.Replace("{direccionDomiciliarFiador}", fiador.DireccionDomiciliarFiador, false, true);
-                //document.Replace("estadoCivil",informacion.e);
+                document.Replace("{estadoCivil}", fiador.EstadoCivilFiador, false, true);
+                document.Replace("{municipio}", fiador.EstadoCivilFiador, false, true);
                 DateTime fechaCreacion = DateTime.Now;
 
                 string diaCreacion = fechaCreacion.Day.ToString();
