@@ -347,15 +347,7 @@ namespace taurus_cm.Areas.Caja.Controllers
             Cajas cajas = _context.Cajas.Where(a => a.Id == IdCaja).FirstOrDefault();
             TasaDeCambio tasa = _context.TasaDeCambio.OrderByDescending(a => a.Id).FirstOrDefault();
             BilletajeArqueo arqueoDeHoy = _context.BilletajeArqueo.Where(a => a.IdCaja == IdCaja && a.CreadoEn.Date == DateTime.Now.Date).FirstOrDefault();
-            //Arqueos ultimoArqueoHecho = _context.Arqueos
-            //    .Where(a => a.IdPromotor == userId && a.IdEstado == 2)
-            //    .OrderByDescending(a => a.Id).FirstOrDefault();
-
-            //if (colaborador == null)
-            //{
-            //    _logger.LogError("El colaborar a arquear no fue encontrado");
-            //    return NotFound();
-            //}
+            
 
             if (tasa == null)
             {
@@ -365,20 +357,7 @@ namespace taurus_cm.Areas.Caja.Controllers
 
             TransaccionesDelDia = await _context.TransaccionV.Where(a => a.IdCaja == IdCaja && a.CreadoEn.Date == DateTime.Now.Date).ToListAsync();
 
-            //Si ya existe al menos un arqueo confirmado hecho en sistema.
-            //if (ultimoArqueoHecho != null)www
-            //{
-            //    //Obtener todos pagos realizados pendientes de arquear desde la ultima fecha de arqueo.
-            //    pagosDelDia = await _context.PagosV
-            //        .Where(a => a.IdPromotor == colaborador.Id && a.CreadoEn.Date > ultimoArqueoHecho.CreadoEn.Date && !a.NotaCredito)
-            //        .ToListAsync();
-            //}
-            //else {
-            //    //Obtener todos pagos realizados en el dia actual. Ya que jamas antes se ha realizado un arqueo en sistema.
-            //    pagosDelDia = await _context.PagosV
-            //        .Where(a => a.IdPromotor == colaborador.Id && a.CreadoEn.Date == DateTime.Now.Date && !a.NotaCredito)
-            //        .ToListAsync();
-            //}
+            
 
             if (arqueoDeHoy == null)
             {
@@ -398,17 +377,10 @@ namespace taurus_cm.Areas.Caja.Controllers
                 };
             }
 
-            //arqueoDeHoy ??= new Arqueos
-            //{
-            //    CreadoEn = DateTime.Now,
-            //    TotalAbonos = (pagosDelDia != null ? pagosDelDia.Sum(a => a.MontoRecibido) : 0),
-            //    TasaCambio = tasa.Valor,
-            //    IdPromotor = userId,
-            //    NombrePromotor = $"{colaborador.Nombres} {colaborador.Apellidos}"
-            //};
+            
 
             await _context.DisposeAsync();
-            //this.ViewBag.UltimoArqueo = (ultimoArqueoHecho != null ? ultimoArqueoHecho.CreadoEn.Date : DateTime.Now.Date);
+            
 
             return View(arqueoDeHoy);
         }
@@ -442,10 +414,25 @@ namespace taurus_cm.Areas.Caja.Controllers
             var query = _context.HistorialCierresCaja
                  .Where(a => a.IdCaja == IdCaja).AsQueryable();
 
-            
+
             var data = await query
                         .Where(a => a.FechaCierre.Date >= fecInicio.Value.Date && a.FechaCierre.Date <= fecFinal.Value.Date)
                         .OrderBy(a => a.FechaCierre.Date)
+                        .Select(a => new
+                        {
+                            a.Id,
+                            a.IdCaja,
+                            a.FechaCierre,
+                            a.TotalIngresos,
+                            a.TotalEgresos,
+                            a.Balance,
+                            a.CreadoPorId,
+                            a.CreadoEn,
+                            a.MontoTotalDolares,
+                            a.TotalIngresosDolares,
+                            a.TotalEgresosDolares,
+                            a.BalanceDolares
+                        })
                         .ToListAsync();
 
             //Nombre de la hoja excel
@@ -477,6 +464,19 @@ namespace taurus_cm.Areas.Caja.Controllers
         {
             try
             {
+                DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+                Cajas caja = _context.Cajas.FirstOrDefault(a => a.Id == modelo.IdCaja);
+
+                HistorialCierresCaja historial = new HistorialCierresCaja();
+
+                if (caja == null)
+                {
+                    return Json(new { success = false, message = "Caja no encontrada", Id = 0 });
+                }
+
+
                 if (modelo.Id > 0)
                 {
                     BilletajeArqueo temp = _context.BilletajeArqueo.Where(a => a.Id == modelo.Id).FirstOrDefault();
@@ -508,6 +508,22 @@ namespace taurus_cm.Areas.Caja.Controllers
 
                     var resEstado = await _context.Database.ExecuteSqlRawAsync(query, parameters);
                 }
+
+                // Agregando registro al historial de cierre de caja
+                historial.IdCaja = caja.Id;
+                historial.TotalIngresos = caja.TotalIngresos;
+                historial.TotalEgresos = caja.TotalEgresos;
+                historial.Balance = caja.Balance;
+                historial.MontoTotalDolares = caja.MontoTotalDolares;
+                historial.TotalIngresosDolares = caja.TotalIngresosDolares ?? 0;
+                historial.TotalEgresosDolares = caja.TotalEgresosDolares ?? 0;
+                historial.BalanceDolares = caja.BalanceDolares ?? 0;
+                historial.FechaCierre = DateTime.Now;
+                historial.CreadoPorId = usuarioLogeado.Id; 
+                historial.CreadoEn = DateTime.Now;
+
+                await _context.HistorialCierresCaja.AddAsync(historial);
+                await _context.SaveChangesAsync();
 
                 await _context.DisposeAsync();
                 return Json(new { success = true, message = "OK", id = modelo.Id });

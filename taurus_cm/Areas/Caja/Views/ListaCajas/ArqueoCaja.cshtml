@@ -638,12 +638,12 @@
                     mensaje = `¿Estás seguro de que quieres guardar esta caja? No se ha agregado ningún valor.`;
 
                 } else if ("@Model.TotalBalanceDolares" > 0 && modelo.DiferenciaDolares === undefined) {
-                    mensaje = `¿Estás seguro de que quieres guardar esta caja? No se ha agregado ningún valor.`;
+                    mensaje = `¿Estás seguro de que quieres guardar esta caja? No se ha agregado ningún valor en dolares.`;
 
                 }else if (modelo.Diferencia != 0){
                     mensaje = `La caja no está cuadrada. Diferencia en cordobas: <span style="color: red; font-size: 1.5em;">${modelo.Diferencia}</span>`
 
-                } else if (modelo.DiferenciaDolares !== undefined) {
+                } else if (modelo.DiferenciaDolares != 0) {
                     mensaje = `La caja no está cuadrada. Diferencia en dolares: <span style="color: red; font-size: 1.5em;">${modelo.DiferenciaDolares}</span>`
                 }else {
                     mensaje =`Caja Cuadrada Correctamente `
