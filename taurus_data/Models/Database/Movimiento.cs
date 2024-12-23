@@ -9,6 +9,7 @@ namespace taurus_data.Models.Database
     {
         public Movimiento()
         {
+            TipoTransaccion = new HashSet<TipoTransaccion>();
             TransaccionesCaja = new HashSet<TransaccionesCaja>();
         }
 
@@ -16,6 +17,7 @@ namespace taurus_data.Models.Database
         public string Nombre { get; set; }
         public string Descripcion { get; set; }
 
+        public virtual ICollection<TipoTransaccion> TipoTransaccion { get; set; }
         public virtual ICollection<TransaccionesCaja> TransaccionesCaja { get; set; }
     }
 }

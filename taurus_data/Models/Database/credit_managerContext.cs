@@ -384,6 +384,8 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.Dolares50).HasDefaultValueSql("((0))");
 
+                entity.Property(e => e.MontoCordobas001).HasColumnType("decimal(12, 2)");
+
                 entity.Property(e => e.MontoCordobas1)
                     .HasColumnType("decimal(12, 2)")
                     .HasDefaultValueSql("((0))");
@@ -2335,21 +2337,25 @@ namespace taurus_data.Models.Database
                     .HasColumnType("decimal(18, 2)")
                     .HasDefaultValueSql("((0))");
 
+                entity.Property(e => e.BalanceDolares).HasColumnType("decimal(12, 2)");
+
                 entity.Property(e => e.CreadoEn).HasColumnType("datetime");
 
-                entity.Property(e => e.Descripcion)
-                    .HasMaxLength(255)
-                    .IsUnicode(false);
-
                 entity.Property(e => e.FechaCierre).HasColumnType("date");
+
+                entity.Property(e => e.MontoTotalDolares).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.TotalEgresos)
                     .HasColumnType("decimal(18, 2)")
                     .HasDefaultValueSql("((0))");
 
+                entity.Property(e => e.TotalEgresosDolares).HasColumnType("decimal(12, 2)");
+
                 entity.Property(e => e.TotalIngresos)
                     .HasColumnType("decimal(18, 2)")
                     .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.TotalIngresosDolares).HasColumnType("decimal(12, 2)");
 
                 entity.HasOne(d => d.CreadoPor)
                     .WithMany(p => p.HistorialCierresCaja)
@@ -3899,10 +3905,17 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(255)
                     .IsUnicode(false);
 
+                entity.Property(e => e.MovimientoId).HasColumnName("Movimiento_id");
+
                 entity.Property(e => e.Nombre)
                     .IsRequired()
                     .HasMaxLength(50)
                     .IsUnicode(false);
+
+                entity.HasOne(d => d.Movimiento)
+                    .WithMany(p => p.TipoTransaccion)
+                    .HasForeignKey(d => d.MovimientoId)
+                    .HasConstraintName("FK__TipoTrans__Movim__070CFC19");
             });
 
             modelBuilder.Entity<TransaccionV>(entity =>

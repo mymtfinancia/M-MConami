@@ -35,6 +35,20 @@ namespace taurus_cm.Areas.Catalogo.Controllers
                 return null;
             }
         }
+        public async Task<DataTableAjaxResult<TipoTransaccion>?> TiposDeTransacciones(DataTableAjaxRequest request)
+        {
+            try
+            {
+                var dataTable = request.GetProcessed();
+                return await _context.TipoTransaccion.GetPaginatedForDataTable(dataTable, x => x.Nombre.Contains(dataTable.Search));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al obtener el catalogo de Tipos de Transacciones: {@request}", request);
+                Response.StatusCode = StatusCodes.Status500InternalServerError;
+                return null;
+            }
+        }
 
         public async Task<DataTableAjaxResult<TipoNegocio>?> TipoNegocio(DataTableAjaxRequest request)
         {

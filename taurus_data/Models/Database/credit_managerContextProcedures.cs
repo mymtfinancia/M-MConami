@@ -321,7 +321,7 @@ namespace taurus_data.Models.Database
                 },
                 parameterreturnValue,
             };
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Caja].[CrearTransaccion] @IdCaja = @IdCaja, @MontoTransaccion = @MontoTransaccion, @MovimientoId = @MovimientoId, @IdMoneda = @IdMoneda, @Descripcion = @Descripcion, @Referencia = @Referencia, @FechaTransaccion = @FechaTransaccion, @TipoTransaccionId = @TipoTransaccionId, @UsuarioId = @UsuarioId", sqlParameters, cancellationToken);
+            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Caja].[CrearTransaccion] @IdCaja, @MontoTransaccion, @MovimientoId, @IdMoneda, @Descripcion, @Referencia, @FechaTransaccion, @TipoTransaccionId, @UsuarioId", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
