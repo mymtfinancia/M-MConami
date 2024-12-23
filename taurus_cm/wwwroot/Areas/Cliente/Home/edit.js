@@ -147,6 +147,30 @@ $(document).ready(function () {
         }
     });
 
+    $('.departamento-fiador').change(function () {
+        $('.municipio-fiador').val(null).trigger('change');
+    })
+    $('.municipio-fiador').select2({
+        placeholder: 'Seleccione un municipio',
+        minimumResultsForSearch: Infinity,
+        width: '100%',
+        ajax: {
+            url: 'CargarMunicipios',
+            data: function (params) {
+                var query = {
+                    search: params.term,
+                    idDepartamento: $('.departamento-fiador').val()
+                }
+                return query;
+            },
+            processResults: function (data) {
+                return {
+                    results: data
+                };
+            }
+        }
+    });
+
     if (document.querySelector('#dropzone-cedula') != null) {
         const dropzoneCedula = new Dropzone(document.querySelector('#dropzone-cedula'), {
             maxFilesize: 6,
@@ -671,6 +695,8 @@ function crearObjetoNuevoCliente() {
             Puesto: document.querySelector('.puesto-fiador').value,
             DireccionDomiciliar: document.querySelector('.direccion-fiador').value,
             IdEstadoCivil: document.querySelector('.estado-civil-fiador').value,
+            IdMunicipio: document.querySelector('.municipio-fiador').value,
+            IdDepartamento : document.querySelector('.departamento-fiador').value,
         });
         credito.DatosDelNegocio.push({
             Id: document.querySelector('#form-datos-negocio').attributes['data-id'].value,
@@ -744,7 +770,7 @@ function crearObjetoNuevoCliente() {
     }
 
     model.cliente = cliente;
-    model.credito = credito;    
+    model.credito = credito;
     return model;
 }
 function refreshImageSection(guidCredito, guidCliente) {
