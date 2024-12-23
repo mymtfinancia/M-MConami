@@ -308,6 +308,8 @@ namespace taurus_data.Repositories
                             temDatosDelFiador.ModificadoEn = DateTime.Now;
                             temDatosDelFiador.IdModificadoPor = _userId;
                             temDatosDelFiador.IdEstadoCivil = fiador.IdEstadoCivil;
+                            temDatosDelFiador.IdMunicipio = fiador.IdMunicipio;
+                            temDatosDelFiador.IdDepartamento = fiador.IdDepartamento;
 
                             await _dbContext.SaveChangesAsync();
                         }
