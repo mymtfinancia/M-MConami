@@ -19,37 +19,61 @@ namespace taurus_cm.Areas.Catalogo.Controllers
         {
             _context = context;
             _logger = logger;
-        }
-
-        public record CatalogViewModel(string Name, string? DataTableUrl, string? ModalEditUrl);    
-        public IActionResult TiposDeTransacciones()
+        }   
+        public async Task<IActionResult> TiposDeTransacciones()
         {
-            CatalogViewModel catalogModel = new CatalogViewModel("CatalogoTransacciones",
-                                                                 Url.Action("TiposDeTransacciones", "DataTable", new { area = "Catalogo" }),
-                                                                 Url.Action("EditarTipoDeTransacciones", "TiposDeTransacciones"));
+            List<TipoTransaccion> tipo = await _context.TipoTransaccion.OrderBy(x => x.Nombre).ToListAsync();
+            ViewBag.TipoTransaccion = tipo;
+            TipoTransaccion model = new TipoTransaccion();
 
-            return View("TiposDeTransacciones", catalogModel);
+            return View(tipo);
 
         }
-
-        public async Task<IActionResult> EditarTipoDeTransacciones([FromBody] TipoTransaccion item)
+        public async Task<IActionResult> Guardartipotransaccion(string nombre, string descripcion, int movimiento)
         {
+            List<TipoTransaccion> tipotransacciones = new();
             try
             {
-                if (string.IsNullOrWhiteSpace(item.Nombre))
-                    return BadRequest();
+                TipoTransaccion model = new();
 
-                if ((await EditarTipoDeTransacciones(item)) is null)
-                    NotFound();
-
-                return Json(new { Success = true });
+                model.Nombre = nombre;
+                model.Descripcion = descripcion;
+                model.MovimientoId = movimiento;
+                await _context.TipoTransaccion.AddAsync(model);
+                await _context.SaveChangesAsync();
+                tipotransacciones = await _context.TipoTransaccion.OrderBy(x => x.Nombre).ToListAsync();
+                await _context.DisposeAsync();              
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error al añadir o editar el catalogo profesión.");
-                Response.StatusCode = StatusCodes.Status500InternalServerError;
-                return Json(new { Success = false });
+                _logger.LogError(ex, "Error al guardar el departamento");
+                //return Json(new { Success = false, ex.Message });
             }
+            return PartialView("_ListaTiposdetransaccion", tipotransacciones);
+        }
+
+        public async Task<IActionResult> EditarTipoTransaccion(int id, string nombre, string descripcion,int movimiento)
+        {
+            List<TipoTransaccion> tipotransac = new();
+            try
+            {
+                TipoTransaccion tipot = await _context.TipoTransaccion.Where(x => x.Id == id).FirstOrDefaultAsync();
+
+                if (tipot == null)
+                    return NotFound();
+
+                tipot.Nombre = nombre;
+                tipot.Descripcion =  descripcion;
+                tipot.MovimientoId= movimiento;
+                await _context.SaveChangesAsync();
+                tipotransac = await _context.TipoTransaccion.OrderBy(x => x.Nombre).ToListAsync();
+                await _context.DisposeAsync();               
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al guardar la info del departamento");              
+            }
+            return PartialView("_ListaTipodetransaccion", tipotransac);   
         }
 
     }

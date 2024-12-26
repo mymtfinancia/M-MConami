@@ -1,4 +1,4 @@
-﻿@model taurus_cm.Areas.Catalogo.Controllers.TiposDeTransaccionesController.CatalogViewModel
+﻿@model List<taurus_data.Models.Database.TipoTransaccion>
 @{
     ViewData["Title"] = "Catalogo tipos de transacciones";
     
@@ -18,64 +18,186 @@
     }
 </style>
 
-<div id="app">
-    <div class="container-fluid flex-grow-1 container-p-y">
-        <div class="card">
-            <div class="container-sm">
-                <h4 class="card-header text-info">
-                    Tipos de transacciones
-                </h4>
-                <div class="col-auto">
-                    <a class="btn btn-outline-primary btn-nuevo" data-item=""><i class="ion ion-md-add"></i>&nbsp; Agregar nuevo</a>
-                </div>
+<style>
+    div {
+        align-items: center;
+    }
+
+    table th {
+        text-align: left;
+    }
+
+    .col {
+        width: 30px;
+    }
+</style>
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="card">
+        <div class="container-sm">
+            <h4 class="card-header text-info">
+                Tipos de Transacciones
+            </h4>
+        </div>
+        <div class="container-sm">
+            <div class="input-group">
+                <label class="form-label">Nombre</label>
+                <input type="text" class="form-control nombretransaccion" maxlength="50"/>
+                <label class="form-label">Descripción</label>
+                <input type="text" class="form-control descripcion" maxlength="50" />
+                <label class="form-label">Movimiento</label>
+                <input type="text" class="form-control movimiento" maxlength="50" />              
             </div>
-            <br />     
-            <div class="container-lg">
-                <div class="col-12">
-                  <data-table source-url="@Model.DataTableUrl" :columns="DataTable.Colums" :custom="DataTable.Params">
-                    <table class="table table-bordered border-primary" id="tablatransacciones">
-                        <thead>
-                            <tr>
-                                <th class="col text-info">----</th>
-                                <th>Nombre</th>
-                                <th>Descripción</th>
-                                <th>Movimiento</th>
-    
-                            </tr>
-                        </thead>
-                    </table>
-                  </data-table>
-                </div>
+
+            <div class="input-group-append">
+                    <a class="btn btn-success btn-guardar" href="javascript:void(0);"><i class="fa fa-save"></i> Guardar</a>
             </div>
-           
+        </div>
+        <br />
+        <div class="container-lg">
+            <div class="col-12 table-responsive">
+                <table class="table table-bordered border-primary" id="tablatipostransaccion">
+                    <thead>
+                        <tr>
+                            <th class="col text-info">----</th>
+                            <th class="text-info">Nombre</th>
+                             <th class="text-info">Descripción</th>
+                            <th class="text-info">Movimiento</th>
+                        </tr>
+                    </thead>
+                    <tbody class="listatipostransacciones">
+                        @await Html.PartialAsync("_ListaTiposdetransacciones", Model)
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
-    <edit-modal ref="modal" name="@Model.Name" target="@Model.ModalEditUrl"></edit-modal>
 </div>
-@section Styles {
-    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
-}
 
-@section Scripts {
-    <script type="module">
-        import { App } from '/Areas/Catalogo/app.js?v=1.0';
 
-        const app = App.Run([
-            { "data": "id", render: RenderAccion, "width": "45px" },
-            { "data": "nombre", "autoWidth": true },
-            { "data": "descripcion", "autoWidth": true },
-            { "data": "movimiento", "autoWidth": true }],{
-            "pageLength": 25
-        }, function () {
+<!-- Modal template -->
+<div class="modal fade" id="modal_Tipotrasacciones">
+    <div class="modal-dialog">
+        <form class="modal-content" data-transaccion-id="">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    Tipos de transacciones<br />                   
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group col">
+                        <label class="form-label">Nombre</label>
+                        <input type="text" class="form-control model_nombre" maxlength="50">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col">
+                        <label class="form-label">Descripción</label>
+                        <input type="text" class="form-control model_descripcion" maxlength="50">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col">
+                        <label class="form-label">Movimiento</label>
+                        <input type="text" class="form-control model_movimiento" maxlength="50">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-primary btn-modal-actualizar">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
 
-        });     
+<script>
+    $(document).ready(function () {
+          $('.btn-guardar').click(function () {
+              const nombre = $('.nombretransaccion').val();
+              const descripcion = $('.descripcion').val();
+              const movimiento = $('.movimiento').val();
+              if (nombre == ''  ||  descripcion== '' || movimiento == '') {
+                  toastr.warning("Complete todos los datos");
+                  return;
+              }
+              $(this).addClass('disabled');
+              const xhr = $.ajax({
+                  url: '@Url.Action("Guardartipotransaccion")',
+                  type: "POST",
+                  data: {
+                      "nombre": nombre,
+                      "descricion": descripcion,
+                      "movimiento": movimiento 
 
-        $(document).on("click", ".btn-nuevo", function () {
-            const data = $(this).data('item');
-            app.$refs.modal.showModal(data);
-        })
-              function RenderAccion(data, type, row) {
-            return `<a class="btn btn-sm btn-info btn-edit" href="#" data-item='${JSON.stringify(row)}'>Editar</a>`;
-        }
-    </script>
-}
+                  }
+              });
+
+                  xhr.done(function (response) {
+                  toastr.success("tipo de transaccion actualizada");
+                  $('.listatipostransacciones').html(response);
+                  $('.nombretransaccion').val("");
+                  $('.descripcion').val("");
+                  $('.movimiento').val("");
+              });
+                  xhr.fail(function (dp, textStatus) {
+                  toastr.error("Se produjo un error al obtener la informacion");
+                  });
+                  xhr.always(function () { $('.btn-guardar').removeClass('disabled'); });
+          });
+
+          $('.btn-modal-actualizar').on('click', function () {
+              const $modal_form = $('#modal_Tipotrasacciones form');
+              let nombre = $('.model_nombre').val();
+              let descripcion = $('.model_descripcion').val();
+              let movimiento = $('.model_movimiento').val();
+              let id = $modal_form.attr('data-tipotransaccion-id');
+
+              $(this).addClass('disabled');
+              const xhr = $.ajax({
+              url: '@Url.Action("EditarTipoTransaccion")',
+              type: "POST",
+              data: {
+                      "id": id,
+                      "nombre": nombre,
+                      "descripcion" : descripcion ,
+                      "movimiento": movimento
+                   }
+              });
+              xhr.done(function (response) {
+
+                  toastr.success("Transacción actualizada");
+                  $('.listatipostransacciones').html(response);
+              });
+              xhr.fail(function (dp, textStatus) {
+                  console.log(dp);
+                  console.log(textStatus);
+                  toastr.error("Se produjo un error al obtener la informacion");
+              });
+              xhr.always(function () { });
+          });
+
+          $('body').on('click', '.btn-editar', function () {
+              //Se obtienen los valores de propiedades encontrdas en el boton Editar
+              let nombre = $(this).attr("data-tipotransaccion");
+              let descripcion = $(this).attr("data-tipotrdescripcion");
+              let movimiento = $(this).attr("data-tipotransacmovimiento");
+              let id  = $(this).attr("data-tipotransa-id");
+
+              //Se guarda en una variable el selector del formulario que se encuentra dentro del modal
+              const $modal_form = $('#modal_Tipotrasacciones form');
+
+              //Se asignan los valores en formulario, obtenidos desde el boton Edito en la tabla de los municipios
+              $modal_form.find('.model_nombre').val(nombre);
+              $modal_form.find('.model_descripcion').val(descripcion);
+              $modal_form.find('.model_movimiento').val(movimiento);
+              $modal_form.attr('data-tipotransa-id', id);
+          });
+    });
+
+
+
+
+</script>
