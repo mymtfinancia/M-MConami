@@ -19,7 +19,13 @@
 
             <th>@item.Nombre</th>
             <th>@item.Descripcion</th>
-            <th>@item.MovimientoId</th>
+            @if(item.MovimientoId == 1)
+            {
+            <th>Ingreso</th>
+            }else
+            {
+             <th>Egreso</th>
+            }
     </tr>                 
 
 }
