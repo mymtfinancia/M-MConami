@@ -25,8 +25,9 @@ namespace taurus_cm.Areas.Catalogo.Controllers
         {
             var movimientos = await _context.Movimiento.OrderBy(x => x.Id).ToListAsync();
             ViewBag.Movimiento = movimientos; 
-          
-            return View();
+
+            var tiposTransacciones = await _context.TipoTransaccion.OrderBy(x => x.Nombre).ToListAsync();
+            return View(tiposTransacciones);
 
         }
         public async Task<IActionResult> Guardartipotransaccion(string nombre, string descripcion,int movimientoid)
