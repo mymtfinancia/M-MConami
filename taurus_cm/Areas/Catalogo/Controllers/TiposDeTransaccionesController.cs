@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SixLabors.ImageSharp;
+using System.ServiceModel.Channels;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Utils;
 using taurus_data.Models.Database;
@@ -22,37 +23,50 @@ namespace taurus_cm.Areas.Catalogo.Controllers
         }   
         public async Task<IActionResult> TiposDeTransacciones()
         {
-            List<TipoTransaccion> tipo = await _context.TipoTransaccion.OrderBy(x => x.Nombre).ToListAsync();
-            ViewBag.TipoTransaccion = tipo;
-            TipoTransaccion model = new TipoTransaccion();
+            var movimientos = await _context.Movimiento.OrderBy(x => x.Nombre).ToListAsync();
+            ViewBag.Movimiento = movimientos;
 
-            return View(tipo);
+            var tiposTransacciones = await _context.TipoTransaccion.OrderBy(x => x.Nombre).ToListAsync();
+            return View(tiposTransacciones);
 
         }
-        public async Task<IActionResult> Guardartipotransaccion(string nombre, string descripcion, int movimiento)
+        public async Task<IActionResult> Guardartipotransaccion(string nombre, string descripcion,int movimientoid)
         {
             List<TipoTransaccion> tipotransacciones = new();
             try
             {
-                TipoTransaccion model = new();
+                int ultimoId = (from data in _context.TipoTransaccion
+                                orderby data.Id descending
+                                select data.Id).FirstOrDefault();
+                
+                var model = new TipoTransaccion
+                {
+                    Id = ultimoId + 1,
+                    Nombre = nombre,
+                    Descripcion = descripcion,
+                    MovimientoId = movimientoid
+                };
 
-                model.Nombre = nombre;
-                model.Descripcion = descripcion;
-                model.MovimientoId = movimiento;
-                await _context.TipoTransaccion.AddAsync(model);
+                _context.TipoTransaccion.Add(model);
                 await _context.SaveChangesAsync();
-                tipotransacciones = await _context.TipoTransaccion.OrderBy(x => x.Nombre).ToListAsync();
-                await _context.DisposeAsync();              
+
+                tipotransacciones = await _context.TipoTransaccion
+                    .OrderBy(x => x.Nombre)
+                    .ToListAsync();
+
+                await _context.DisposeAsync();    
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error al guardar el departamento");
-                //return Json(new { Success = false, ex.Message });
+                _logger.LogError(ex, "Error al guardar el tipo de transacción");
             }
-            return PartialView("_ListaTiposdetransaccion", tipotransacciones);
+
+            return View("_ListaTiposdetransacciones", tipotransacciones);
+
         }
 
-        public async Task<IActionResult> EditarTipoTransaccion(int id, string nombre, string descripcion,int movimiento)
+        [HttpPost]
+        public async Task<IActionResult> EditarTipoTransaccion(int id, string nombre, string descripcion,int movimientoid)
         {
             List<TipoTransaccion> tipotransac = new();
             try
@@ -64,7 +78,7 @@ namespace taurus_cm.Areas.Catalogo.Controllers
 
                 tipot.Nombre = nombre;
                 tipot.Descripcion =  descripcion;
-                tipot.MovimientoId= movimiento;
+                tipot.MovimientoId= movimientoid;
                 await _context.SaveChangesAsync();
                 tipotransac = await _context.TipoTransaccion.OrderBy(x => x.Nombre).ToListAsync();
                 await _context.DisposeAsync();               
@@ -73,7 +87,7 @@ namespace taurus_cm.Areas.Catalogo.Controllers
             {
                 _logger.LogError(ex, "Error al guardar la info del departamento");              
             }
-            return PartialView("_ListaTipodetransaccion", tipotransac);   
+            return PartialView("_ListaTiposdetransacciones", tipotransac);   
         }
 
     }

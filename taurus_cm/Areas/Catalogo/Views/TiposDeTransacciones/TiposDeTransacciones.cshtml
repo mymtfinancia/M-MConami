@@ -1,7 +1,8 @@
 ﻿@model List<taurus_data.Models.Database.TipoTransaccion>
 @{
     ViewData["Title"] = "Catalogo tipos de transacciones";
-    
+    var movi = ViewBag.Movimiento as List<taurus_data.Models.Database.Movimiento>;
+
 }
 
 <style>
@@ -33,45 +34,72 @@
 </style>
 
 <div class="container-fluid flex-grow-1 container-p-y">
-    <div class="card">
-        <div class="container-sm">
-            <h4 class="card-header text-info">
-                Tipos de Transacciones
-            </h4>
+  <div class="card">
+        <div class="container">
+          <div class="row">
+             <div class="col-md-6">
+                    <h4 class="card-header text-info">
+                        Tipos de Transacciones               
+                    </h4>
+             </div>
+             <div class="col-md-6">
+                    <a class="btn btn-success btn-guardar" href="javascript:void(0);"><i class="fa fa-save"></i> Guardar</a>
+             </div>
+          </div>
         </div>
-        <div class="container-sm">
-            <div class="input-group">
-                <label class="form-label">Nombre</label>
+    <div class="card-body" style="width:100%">
+        <div class="container-lg">         
+            <div class="row center">
+              <div class="col-lg-4">
+                <label class="form-label required-field text-sm-center"> Nombre</label>
                 <input type="text" class="form-control nombretransaccion" maxlength="50"/>
+              </div>
+              <div class="col-lg-4">
                 <label class="form-label">Descripción</label>
                 <input type="text" class="form-control descripcion" maxlength="50" />
+              </div>
+              <div class="col-lg-4">
                 <label class="form-label">Movimiento</label>
-                <input type="text" class="form-control movimiento" maxlength="50" />              
-            </div>
-
-            <div class="input-group-append">
-                    <a class="btn btn-success btn-guardar" href="javascript:void(0);"><i class="fa fa-save"></i> Guardar</a>
-            </div>
+                <select class="form-control movimiento">
+                  <option >--</option>
+                    @if (movi != null)
+                    {
+                        @foreach (var movimiento in movi)
+                        {
+                            <option value="@movimiento.Id">@movimiento.Nombre</option>
+                        }
+                    }
+                    else
+                    {
+                        <option value="">No hay movimientos disponibles</option>
+                    }
+                </select>
+              </div>
+            </div>          
         </div>
         <br />
-        <div class="container-lg">
-            <div class="col-12 table-responsive">
-                <table class="table table-bordered border-primary" id="tablatipostransaccion">
-                    <thead>
-                        <tr>
-                            <th class="col text-info">----</th>
-                            <th class="text-info">Nombre</th>
-                             <th class="text-info">Descripción</th>
-                            <th class="text-info">Movimiento</th>
-                        </tr>
-                    </thead>
-                    <tbody class="listatipostransacciones">
-                        @await Html.PartialAsync("_ListaTiposdetransacciones", Model)
-                    </tbody>
-                </table>
-            </div>
+      <div style="overflow-x:scroll; min-height:480px;">
+        <div style="min-width:700px;">
+            <table class="table table-striped table-bordered display nowrap" id="tablatipostransaccion">
+                <thead>
+                    <tr>
+                        <th class="col text-info">----</th>
+                        <th class="text-info">Nombre</th>
+                        <th class="text-info">Descripción</th>
+                        <th class="text-info">Movimiento</th>
+                    </tr>
+                </thead>
+                <tbody class="listatipostransacciones">
+                    @await Html.PartialAsync("_ListaTiposdetransacciones", Model)
+                </tbody>
+            </table>
+
         </div>
+      </div>
+        <br />
+        
     </div>
+  </div>
 </div>
 
 
@@ -81,29 +109,41 @@
         <form class="modal-content" data-transaccion-id="">
             <div class="modal-header">
                 <h5 class="modal-title">
-                    Tipos de transacciones<br />                   
+                    Editar los tipos de transacciones<br />                   
                 </h5>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">×</button>
             </div>
             <div class="modal-body">
                 <div class="form-row">
-                    <div class="form-group col">
-                        <label class="form-label">Nombre</label>
-                        <input type="text" class="form-control model_nombre" maxlength="50">
-                    </div>
+                   <div class="form-group col">
+                       <label class="form-label">Nombre</label>
+                       <input type="text" class="form-control model_nombre" maxlength="50">
+                   </div>
+                   <div class="form-group col">
+                      
+                      <label class="form-label">Movimiento</label>
+                      <select class="form-control model_movimiento">
+                          @if (movi != null)
+                          {
+                              @foreach (var movimiento in movi)
+                              {
+                                  <option value="@movimiento.Id">@movimiento.Nombre</option>
+                              }
+                          }
+                          else
+                          {
+                              <option value="">No hay movimientos disponibles</option>
+                          }
+                      </select>
+                   </div>
                 </div>
                 <div class="form-row">
-                    <div class="form-group col">
-                        <label class="form-label">Descripción</label>
-                        <input type="text" class="form-control model_descripcion" maxlength="50">
-                    </div>
+                   
+                        <label class="form-label required-field  text-sm-center">Descripción</label>
+                        <textarea class="form-control model_descripcion" maxlength="50" placeholder="Describa el motivo de la  creación de la transacción"></textarea>
+                   
                 </div>
-                <div class="form-row">
-                    <div class="form-group col">
-                        <label class="form-label">Movimiento</label>
-                        <input type="text" class="form-control model_movimiento" maxlength="50">
-                    </div>
-                </div>
+                                        
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-default" data-dismiss="modal">Cerrar</button>
@@ -118,8 +158,8 @@
           $('.btn-guardar').click(function () {
               const nombre = $('.nombretransaccion').val();
               const descripcion = $('.descripcion').val();
-              const movimiento = $('.movimiento').val();
-              if (nombre == ''  ||  descripcion== '' || movimiento == '') {
+              const movimientoid = $('.movimiento').val();
+              if (nombre == ''  ||  descripcion== '' || movimientoid == '') {
                   toastr.warning("Complete todos los datos");
                   return;
               }
@@ -129,19 +169,21 @@
                   type: "POST",
                   data: {
                       "nombre": nombre,
-                      "descricion": descripcion,
-                      "movimiento": movimiento 
-
+                      "descripcion": descripcion,
+                      "movimientoid": parseInt(movimientoid)
                   }
-              });
-
-                  xhr.done(function (response) {
+              });     
+              
+             xhr.done(function (response) {
                   toastr.success("tipo de transaccion actualizada");
+                  
                   $('.listatipostransacciones').html(response);
                   $('.nombretransaccion').val("");
                   $('.descripcion').val("");
                   $('.movimiento').val("");
-              });
+                  xhr.always(function () { $('.btn-guardar').removeClass('disabled'); });
+             });
+
                   xhr.fail(function (dp, textStatus) {
                   toastr.error("Se produjo un error al obtener la informacion");
                   });
@@ -149,23 +191,25 @@
           });
 
           $('.btn-modal-actualizar').on('click', function () {
-              const $modal_form = $('#modal_Tipotrasacciones form');
+              const $modal_form = $("#modal_Tipotrasacciones form");
               let nombre = $('.model_nombre').val();
               let descripcion = $('.model_descripcion').val();
-              let movimiento = $('.model_movimiento').val();
-              let id = $modal_form.attr('data-tipotransaccion-id');
+              let movimientoid = $('.model_movimiento').val()
+              let id = $modal_form.attr('data-transaccion-id');
 
               $(this).addClass('disabled');
               const xhr = $.ajax({
               url: '@Url.Action("EditarTipoTransaccion")',
               type: "POST",
-              data: {
+              data: {  
                       "id": id,
                       "nombre": nombre,
                       "descripcion" : descripcion ,
-                      "movimiento": movimento
-                   }
+                      "movimientoid": movimientoid,
+                
+                   }                          
               });
+              console.log(nombre, descripcion, movimientoid);
               xhr.done(function (response) {
 
                   toastr.success("Transacción actualizada");
@@ -179,22 +223,22 @@
               xhr.always(function () { });
           });
 
-          $('body').on('click', '.btn-editar', function () {
-              //Se obtienen los valores de propiedades encontrdas en el boton Editar
-              let nombre = $(this).attr("data-tipotransaccion");
-              let descripcion = $(this).attr("data-tipotrdescripcion");
-              let movimiento = $(this).attr("data-tipotransacmovimiento");
-              let id  = $(this).attr("data-tipotransa-id");
+        $('body').on('click', '.btn-editar', function () {
+            //Se obtienen los valores de propiedades encontrdas en el boton Editar
+            let nombre = $(this).attr("data-tipotransaccion");
+            let descripcion = $(this).attr("data-tipotrdescripcion");
+            let movimientoid = $(this).attr("data-tipotransacmovimiento");
+            let id = $(this).attr("data-transaccion-id");
 
-              //Se guarda en una variable el selector del formulario que se encuentra dentro del modal
-              const $modal_form = $('#modal_Tipotrasacciones form');
+            //Se guarda en una variable el selector del formulario que se encuentra dentro del modal
+            const $modal_form = $('#modal_Tipotrasacciones form');
 
-              //Se asignan los valores en formulario, obtenidos desde el boton Edito en la tabla de los municipios
-              $modal_form.find('.model_nombre').val(nombre);
-              $modal_form.find('.model_descripcion').val(descripcion);
-              $modal_form.find('.model_movimiento').val(movimiento);
-              $modal_form.attr('data-tipotransa-id', id);
-          });
+            //Se asignan los valores en formulario, obtenidos desde el boton Edito en la tabla de los municipios
+            $modal_form.find('.model_nombre').val(nombre);
+            $modal_form.find('.model_descripcion').val(descripcion);
+            $modal_form.find('.model_movimiento').val(movimientoid);
+            $modal_form.attr('data-transaccion-id', id);
+        });
     });
 
 

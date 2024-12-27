@@ -1,14 +1,22 @@
 ﻿@model List<taurus_data.Models.Database.TipoTransaccion>
 
 @{
+    Layout = null;
 }   
 @foreach (var item in Model)
 {
         <tr>
        
             <th class="col">
-            <button data-tipotransa-id="@item.Id" data-tipotransaccion="@item.Nombre" data-tipotrdescripcion="" data-tipotransacmovimiento ="" class="btn btn-primary btn-editar btn-sm" data-toggle="modal" data-target="#modal_tiposdetransacciones">Editar</button>
-            </th>
+            <button 
+                data-transaccion-id="@item.Id" data-tipotransaccion="@item.Nombre" 
+                data-tipotrdescripcion="@item.Descripcion"
+                data-tipotransacmovimiento="@item.MovimientoId"
+                class="btn btn-primary btn-editar btn-sm"
+                data-toggle="modal"
+                data-target="#modal_Tipotrasacciones">Editar
+            </button></th>
+
             <th>@item.Nombre</th>
             <th>@item.Descripcion</th>
             <th>@item.MovimientoId</th>
