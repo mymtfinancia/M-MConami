@@ -2,6 +2,7 @@
 #nullable disable
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 
 namespace taurus_data.Models.Database
 {
@@ -11,7 +12,7 @@ namespace taurus_data.Models.Database
         {
             TransaccionesCaja = new HashSet<TransaccionesCaja>();
         }
-
+        [Key]
         public int Id { get; set; }
         public string Nombre { get; set; }
         public string Descripcion { get; set; }
