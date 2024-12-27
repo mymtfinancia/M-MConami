@@ -3936,6 +3936,8 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.FechaTransaccion).HasColumnType("datetime");
 
+                entity.Property(e => e.HoraTransaccion).HasMaxLength(4000);
+
                 entity.Property(e => e.Moneda)
                     .IsRequired()
                     .HasMaxLength(50);
