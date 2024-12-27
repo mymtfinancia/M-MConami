@@ -48,15 +48,15 @@
                             @{
                                 if (Model.IdEstado == 0)
                                 {   
-                                            <h4 class="text-info">Pendiente</h4>
+                                                        <h4 class="text-info">Pendiente</h4>
                                 }
                                 if (Model.IdEstado == 1)
                                 {
-                                            <h4 class="text-secondary">En procceso</h4>
+                                                        <h4 class="text-secondary">En procceso</h4>
                                 }
                                 if (Model.IdEstado == 2)
                                 {
-                                            <h4 class="text-success">Finalizado <i class="fa fa-check"></i></h4>
+                                                        <h4 class="text-success">Finalizado <i class="fa fa-check"></i></h4>
                                 }
                             }
                         </div>
@@ -170,9 +170,18 @@
                                 <div class="input-group-prepend">
                                     <span class="input-group-text">C$ 1</span>
                                 </div>
-                                <input data-value="1" type="text" class="form-control" value="@(Convert.ToInt32(Model.Cordobas5))">
+                                <input data-value="1" type="text" class="form-control" value="@(Convert.ToInt32(Model.Cordobas1))">
                                 <div class="input-group-append">
                                     <span class="input-group-text val-1">@Model.MontoCordobas1?.ToString("N")</span>
+                                </div>
+                            </div>
+                             <div class="input-group mb-2">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">C$ 0.01</span>
+                                </div>
+                                <input data-value="0.01" type="text" class="form-control val-001" value="@(Convert.ToInt32(Model.Cordobas001))">
+                                <div class="input-group-append">
+                                    <span class="input-group-text val-001">@Model.MontoCordobas001?.ToString("N")</span>
                                 </div>
                             </div>
                             <div class="input-group mb-2">
@@ -253,7 +262,7 @@
                             </div>
                             <div class=" container row">
                                 <div class="col-0 col-md-6 text-center mt-4">
-                                    <table class="table table-sm" style="font-size:14px; width: auto; margin: auto;">
+                                    <table class="table" style="font-size:16px;">
                                         <thead>
                                             <tr>
                                                 <th colspan="2" class="text-center h5">Cordobas</th>
@@ -273,15 +282,15 @@
                                                 @{
                                                     if (@Model.Diferencia > 0)
                                                     {
-                                                                <td class="text-danger"><b class="total-diferencia">Sobrante @Model.Diferencia.ToString("N")</b></td>
+                                                                            <td class="text-danger"><b class="total-diferencia">Sobrante @Model.Diferencia.ToString("N")</b></td>
                                                     }
                                                     else if (@Model.Diferencia < 0)
                                                     {
-                                                                <td class="text-danger"><b class="total-diferencia">Faltante @Model.Diferencia.ToString("N")</b></td>
+                                                                            <td class="text-danger"><b class="total-diferencia">Faltante @Model.Diferencia.ToString("N")</b></td>
                                                     }
                                                     else
                                                     {
-                                                                <td class="text-success"><b class="total-diferencia">@Model.Diferencia.ToString("N")</b></td>
+                                                                            <td class="text-success"><b class="total-diferencia">@Model.Diferencia.ToString("N")</b></td>
                                                     }
                                                 }
                                             </tr>
@@ -290,7 +299,11 @@
                                 </div>
                                 <div class=" col-0 col-md-6 text-center mt-4">
                                     <table class="table" style="font-size:16px;">
-                                        <h4>Dolares</h4>
+                                         <thead>
+                                            <tr>
+                                                <th colspan="2" class="text-center h5">Dolares</th>
+                                             </tr>
+                                          </thead>
                                         <tbody>
                                             <tr>
                                                 <td>Total a arquear:</td>
@@ -305,15 +318,15 @@
                                                 @{
                                                     if (@Model.Diferencia > 0)
                                                     {
-                                                        <td class="text-danger"><b class="total-diferenciaDolar">Sobrante @Model.Diferencia.ToString("N")</b></td>
+                                                                    <td class="text-danger"><b class="total-diferenciaDolar">Sobrante @Model.Diferencia.ToString("N")</b></td>
                                                     }
                                                     if (@Model.Diferencia < 0)
                                                     {
-                                                        <td class="text-danger"><b class="total-diferenciaDolar">Faltante @Model.Diferencia.ToString("N")</b></td>
+                                                                    <td class="text-danger"><b class="total-diferenciaDolar">Faltante @Model.Diferencia.ToString("N")</b></td>
                                                     }
                                                     if (@Model.Diferencia == 0)
                                                     {
-                                                        <td class="text-success"><b class="total-diferenciaDolar">@Model.Diferencia.ToString("N")</b></td>
+                                                                    <td class="text-success"><b class="total-diferenciaDolar">@Model.Diferencia.ToString("N")</b></td>
                                                     }
                                                 }
                                             </tr>
@@ -326,7 +339,7 @@
                                 @{
                                     if (Model.IdEstado != 2)
                                     {
-                                        <a href="javascript:void(0);" class="btn btn-success btn-completar"><i class="fa fa-check"></i> Completar</a>
+                                                    <a href="javascript:void(0);" class="btn btn-success btn-completar"><i class="fa fa-check"></i> Completar</a>
 
                                     }
                                     // if (Model.IdEstado == 2)
@@ -570,6 +583,7 @@
                     Cordobas10: $('.desgloce-cordoba input[data-value=10]').val(),
                     Cordobas5: $('.desgloce-cordoba input[data-value=5]').val(),
                     Cordobas1: $('.desgloce-cordoba input[data-value=1]').val(),
+                    Cordobas001: $('.desgloce-cordoba .val-001').val(),
                     MontoCordobas1000: $('.desgloce-cordoba .input-group-append .val-1000').attr('data-total'),
                     MontoCordobas500: $('.desgloce-cordoba .input-group-append .val-500').attr('data-total'),
                     MontoCordobas200: $('.desgloce-cordoba .input-group-append .val-200').attr('data-total'),
@@ -579,6 +593,7 @@
                     MontoCordobas10: $('.desgloce-cordoba .input-group-append .val-10').attr('data-total'),
                     MontoCordobas5: $('.desgloce-cordoba .input-group-append .val-5').attr('data-total'),
                     MontoCordobas1: $('.desgloce-cordoba .input-group-append .val-1').attr('data-total'),
+                    MontoCordobas001: $('.desgloce-cordoba .input-group-append .val-001').attr('data-total'),
                     TotalCordobas: $('.total-cordobas').attr('data-value'),
                     Dolares100: $('.desgloce-dolares input[data-value=100]').val(),
                     Dolares50: $('.desgloce-dolares input[data-value=50]').val(),
@@ -616,30 +631,22 @@
                     TotalBalanceDolares: $('.balance-dolares').val()
                 };
 
-                
-
                 // Configurar mensaje de SweetAlert
                 let mensaje = "";
 
-                if(modelo.TotalBalanceCordobas > 0){
-                    if(modelo.ToalDelArqueo == 0){
-                        mensaje = `no agregaste la informacion de cordobas`;
-                    }
-                }
-
-                if(modelo.TotalBalanceDolares > 0){
-                    if(modelo.ToalDelArqueoDolares == 0){
-                        mensaje = `no agregaste la informacion de dolares`;
-                    }
-                }
-
-                // Verificar si algún valor clave es undefined
-                if (modelo.Diferencia === undefined ) {
+                if (modelo.Diferencia === undefined) {
                     mensaje = `¿Estás seguro de que quieres guardar esta caja? No se ha agregado ningún valor.`;
-                } else {
-                    mensaje = modelo.Diferencia != 0
-                        ? `La caja no está cuadrada. Diferencia: <span style="color: red; font-size: 1.5em;">${modelo.Diferencia}</span>`
-                        : "Caja cuadrada correctamente";
+
+                } else if ("@Model.TotalBalanceDolares" > 0 && modelo.DiferenciaDolares === undefined) {
+                    mensaje = `¿Estás seguro de que quieres guardar esta caja? No se ha agregado ningún valor en dolares.`;
+
+                }else if (modelo.Diferencia != 0){
+                    mensaje = `La caja no está cuadrada. Diferencia en cordobas: <span style="color: red; font-size: 1.5em;">${modelo.Diferencia}</span>`
+
+                } else if (modelo.DiferenciaDolares != 0) {
+                    mensaje = `La caja no está cuadrada. Diferencia en dolares: <span style="color: red; font-size: 1.5em;">${modelo.DiferenciaDolares}</span>`
+                }else {
+                    mensaje =`Caja Cuadrada Correctamente `
                 }
 
                 Swal.fire({

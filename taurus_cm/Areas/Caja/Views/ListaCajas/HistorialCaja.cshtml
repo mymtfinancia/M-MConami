@@ -1,159 +1,172 @@
-﻿
+﻿@model int
 @{
-    ViewData["Title"] = "Historial de Caja";
-    
+    ViewData["Title"] = "Historial Cierre de Caja";
+
 }
-
-
-<style>
-    table {
-        border-collapse: collapse;
-    }
-
-    th {
-        background: #F8F9F9;
-    }
-
-    th, td {
-        border: 1px solid;
-        padding: 10px;
-    }
-</style>
-
 
 <div class="container-fluid flex-grow-1 container-p-y">
     <div class="form-section-container">
-        <div class="card mb-2">
+        <div class="card">
+            <h4 class="card-header text-info">
+                <i class="fas fa-check-double"></i> Historial de Cierre de Caja @Model
+            </h4>
             <div class="card-body">
-                <div>
-                    <div class="row justify-content-between">
-                        <div class="col-md-3">
-                            <center>
-                                <span style="color:deepskyblue; font-size:18px;">Historial de Caja</span><br />
-                                @* <b>@DateTime.Now.ToString("dd/MM/yyyy")</b> *@
-                            </center>
-                        </div>
-                        @* <div class="col-md-3">
-                            <br />
-                            <center>
-                                <label class="form-label">Oficial de Crédito</label>
-                            </center>
-                            <select class="form-control filtro-promotores">
-                                <option value="0">**Todos los oficiales**</option>
-                                @{
-                                    foreach (var item in oficiales.OrderBy(a => a.Nombre))
-                                    {
-                                        <option value="@item.Id">@(item.Nombre + " " + item.Apellido)</option>
-                                    }
-                                }
-                            </select>
-                        </div> *@
-                        <div class="col-md-3 text-center">
-                            <div>
-                                <br /><br />
-                                <a href="javascript:void(0);" class="btn btn-success btn-filtrar">Generar</a>
-                                    <a href="javascript:void(0);" data-url="@Url.Action("DescargaExcel", "Credito")" class="btn btn-info descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
-                                 @* @if (securityModel.PermisoPorRecurso.DescargaReportes)
-                                 {
-
-                                 } *@
-                            </div>
-                        </div>
+                <div class="row d-flex align-items-center">
+                    <div class="col-md-4 col-6">
+                        <label class="form-label">Fecha inicial</label>
+                        <input type="text" class="form-control" id="date-init" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
                     </div>
-                    <div class="row mt-2 table-container" style="overflow:scroll;">
-                        <div class="table-responsive" style="min-width:1300px;">
-                            <table class="table tabla-proyeccion">
-                                <thead>
-                                    <tr>
-                                        <th>#</th>
-                                        <th>Fecha Cierre</th>
-                                        <th>Total Ingresos</th>
-                                        <th>Total Egresos</th>
-                                        <th>Balance</th>
-                                        <th>Descripción</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    
-                                    <tr>
-                                        <td>1</td>
-                                        <td>2024-11-01</td>
-                                        <td>1500.00</td>
-                                        <td>500.00</td>
-                                        <td>1000.00</td>
-                                        <td>Cierre Diario</td>
-                                    </tr>
-                                    <tr>
-                                        <td>2</td>
-                                        <td>2024-11-02</td>
-                                        <td>1200.00</td>
-                                        <td>700.00</td>
-                                        <td>500.00</td>
-                                        <td>Cierre Diario</td>
-                                    </tr>
-                                    <tr>
-                                        <td>3</td>
-                                        <td>2024-11-03</td>
-                                        <td>1800.00</td>
-                                        <td>400.00</td>
-                                        <td>1400.00</td>
-                                        <td>Cierre Diario</td>
-                                    </tr>
-                                </tbody>
-                                <tfoot>
-                                    <tr>
-                                        <td></td>
-                                        <td>Total</td>
-                                        <td>4500.00</td>
-                                        <td>1600.00</td>
-                                        <td>2900.00</td>
-                                        <td></td>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
+
+                    <div class="col-md-4 col-6">
+                        <label class="form-label">Fecha final</label>
+                        <input type="text" class="form-control" id="date-end" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
+                    </div>
+                    
+                    <div class="col-md-4 col-12 text-center">
+
+                        <br />
+                        <a href="javascript:void(0);" data-url="@Url.Action("ExcelHistorialdeCierreCaja")" class="btn btn-success descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
+                        @* @if (securityModel.PermisoPorRecurso.DescargaReportes)
+                        {
+                            <br />
+                            <a href="javascript:void(0);" data-url="@Url.Action("ExcelListadoTransaccionesEntreSucursales", "TransaccionesCaja")" class="btn btn-success descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
+                        } *@
+                    </div>
+                </div>
+                <div class="card-datatable">
+                    <div style="overflow-x:scroll; min-height:400%;">
+                        <table class="table table-Transaccionesentresucursales table-bordered display nowrap" style="width:100%">
+                            <thead>
+                                <tr class="table-success">
+
+                                    <th>Fecha de Cierre</th>
+                                    <th>Ingresos</th>
+                                    <th>Egresos</th>
+                                    <th>Balance</th>
+                                    <th>Ingresos en Dólares</th>
+                                    <th>Egresos en Dólares</th>
+                                    <th>Balance en Dólares</th>
+                                </tr>
+                            </thead>
+                        </table>
                     </div>
                 </div>
             </div>
         </div>
+
     </div>
 </div>
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+}
 
+@section Scripts {
 
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+    <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
 
-<script>
+    <script>
+        $(document).ready(function () {
+            $("#date-init, #date-end").datepicker({
+                format: 'dd/mm/yyyy',
+                autoclose: true
+            });
+            let table = $('.table-Transaccionesentresucursales').DataTable({
+                serverSide: true,
+                processing: true,
+                ajax: function (data, callback, setting) {
 
-    $(document).ready(function () {
+                    data.fecInicio = $("#date-init").val().ToServerStringDate();
+                    data.fecFinal = $("#date-end").val().ToServerStringDate();
+                    data.IdCaja = "@Model";
 
-        $('.btn-filtrar').click(function () {
-            const idPromotor = $('.filtro-promotores').val();
-            cargarDatos(idPromotor);
-        });
-
-        $('.descargar-excel').click(function () {
-
-            const baseUrl = $(this).attr("data-url");
-            const idPromotor = $('.filtro-promotores').val();
-
-            window.open(`${baseUrl}?&idPromotor=${idPromotor}`);
-        })
-
-        const cargarDatos = (idPromotor) => {
-
-            $('.table-container').html("");
-            $('.loading').show();
-
-            const xhr = $.ajax({
-                url: '@Url.Action("FiltroReporteCobrosDelDia")',
-                type: "GET",
-                data: {
-                    "idPromotor": idPromotor
+                    $.ajax({
+                        url: "@Url.Action("HistorialCierreCaja")",
+                        type: "POST",
+                        data: data,
+                        success: function (result) {
+                            console.log(result);
+                            callback(result);
+                        },
+                        error: function (xhr, error, thrown) {
+                            console.error("Error en la petición AJAX:", error);
+                        }
+                    });
+                },
+                columns: [
+                    {
+                        data: 'fechaCierre',
+                        autoWidth: true,
+                        render: function (data, type, row) {
+                            if (!data) return ''; // Manejar valores nulos
+                            const fecha = moment(data);
+                            return fecha.format("DD/MM/YYYY");
+                        }
+                    },
+                    {
+                        data: 'totalIngresos',
+                        autoWidth: true,
+                        render: function (data, type, row) {
+                            return parseFloat(data || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                        }
+                    },
+                    {
+                        data: 'totalEgresos',
+                        autoWidth: true,
+                        render: function (data, type, row) {
+                            return parseFloat(data || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                        }
+                    },
+                    {
+                        data: 'balance',
+                        autoWidth: true,
+                        render: function (data, type, row) {
+                            return parseFloat(data || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                        }
+                    },
+                    {
+                        data: 'totalIngresosDolares',
+                        autoWidth: true,
+                        render: function (data, type, row) {
+                            return parseFloat(data || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                        }
+                    },
+                    {
+                        data: 'totalEgresosDolares',
+                        autoWidth: true,
+                        render: function (data, type, row) {
+                            return parseFloat(data || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                        }
+                    },
+                    {
+                        data: 'balanceDolares',
+                        autoWidth: true,
+                        render: function (data, type, row) {
+                            return parseFloat(data || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                        }
+                    }
+                ],
+                order: [[1, 'desc']],
+                language: {
+                    "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
                 }
             });
-            xhr.done(function (response) {
-                $('.table-container').html(response);
-            });
-        };
-    });
 
-</script>
+            $('.descargar-excel').on('click', function () {
+
+                const baseUrl = $(this).attr("data-url");
+                const fecInicio = $("#date-init").val().ToServerStringDate();
+                const fecFinal = $("#date-end").val().ToServerStringDate();
+                const IdCaja  = "@Model";
+
+                window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&IdCaja=${IdCaja}`);
+            });
+            $("#date-init, #date-end").change(function () {
+                table.ajax.reload(null, false);
+            });
+        });
+    </script>
+}

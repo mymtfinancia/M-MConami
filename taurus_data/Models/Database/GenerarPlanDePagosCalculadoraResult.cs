@@ -10,7 +10,7 @@ namespace taurus_data.Models.Database
         public int NumeroDeCuota { get; set; }
         public string DiaDePago { get; set; }
         public DateTime FechaPago { get; set; }
-        [Column(TypeName = "decimal(12,2)")]
+        [Column("MontoCuota", TypeName = "decimal(12,2)")]
         public decimal MontoCuota { get; set; }
     }
 }

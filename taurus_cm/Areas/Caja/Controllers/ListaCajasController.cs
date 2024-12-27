@@ -11,6 +11,9 @@ using taurus_data.Constants;
 using taurus_data.Extensions;
 using taurus_data.Models.Database;
 using taurus_data.Models.Vendor;
+using OfficeOpenXml.Table;
+using OfficeOpenXml;
+using taurus_cm.Helpers;
 
 namespace taurus_cm.Areas.Caja.Controllers
 {
@@ -344,15 +347,7 @@ namespace taurus_cm.Areas.Caja.Controllers
             Cajas cajas = _context.Cajas.Where(a => a.Id == IdCaja).FirstOrDefault();
             TasaDeCambio tasa = _context.TasaDeCambio.OrderByDescending(a => a.Id).FirstOrDefault();
             BilletajeArqueo arqueoDeHoy = _context.BilletajeArqueo.Where(a => a.IdCaja == IdCaja && a.CreadoEn.Date == DateTime.Now.Date).FirstOrDefault();
-            //Arqueos ultimoArqueoHecho = _context.Arqueos
-            //    .Where(a => a.IdPromotor == userId && a.IdEstado == 2)
-            //    .OrderByDescending(a => a.Id).FirstOrDefault();
-
-            //if (colaborador == null)
-            //{
-            //    _logger.LogError("El colaborar a arquear no fue encontrado");
-            //    return NotFound();
-            //}
+            
 
             if (tasa == null)
             {
@@ -362,20 +357,7 @@ namespace taurus_cm.Areas.Caja.Controllers
 
             TransaccionesDelDia = await _context.TransaccionV.Where(a => a.IdCaja == IdCaja && a.CreadoEn.Date == DateTime.Now.Date).ToListAsync();
 
-            //Si ya existe al menos un arqueo confirmado hecho en sistema.
-            //if (ultimoArqueoHecho != null)www
-            //{
-            //    //Obtener todos pagos realizados pendientes de arquear desde la ultima fecha de arqueo.
-            //    pagosDelDia = await _context.PagosV
-            //        .Where(a => a.IdPromotor == colaborador.Id && a.CreadoEn.Date > ultimoArqueoHecho.CreadoEn.Date && !a.NotaCredito)
-            //        .ToListAsync();
-            //}
-            //else {
-            //    //Obtener todos pagos realizados en el dia actual. Ya que jamas antes se ha realizado un arqueo en sistema.
-            //    pagosDelDia = await _context.PagosV
-            //        .Where(a => a.IdPromotor == colaborador.Id && a.CreadoEn.Date == DateTime.Now.Date && !a.NotaCredito)
-            //        .ToListAsync();
-            //}
+            
 
             if (arqueoDeHoy == null)
             {
@@ -395,30 +377,106 @@ namespace taurus_cm.Areas.Caja.Controllers
                 };
             }
 
-            //arqueoDeHoy ??= new Arqueos
-            //{
-            //    CreadoEn = DateTime.Now,
-            //    TotalAbonos = (pagosDelDia != null ? pagosDelDia.Sum(a => a.MontoRecibido) : 0),
-            //    TasaCambio = tasa.Valor,
-            //    IdPromotor = userId,
-            //    NombrePromotor = $"{colaborador.Nombres} {colaborador.Apellidos}"
-            //};
+            
 
             await _context.DisposeAsync();
-            //this.ViewBag.UltimoArqueo = (ultimoArqueoHecho != null ? ultimoArqueoHecho.CreadoEn.Date : DateTime.Now.Date);
+            
 
             return View(arqueoDeHoy);
         }
-        public ActionResult HistorialCaja(int id)
+        public async Task<ActionResult> HistorialCaja(int IdCaja)
         {
-            return View();
+
+            return View(IdCaja);
         }
 
+        public async Task<ActionResult> HistorialCierreCaja(DataTableAjaxRequest dataTableRequest, DateTime? fecInicio, DateTime? fecFinal,int IdCaja)
+        {
+            var dataTable = dataTableRequest.GetProcessed();
+            IQueryable<HistorialCierresCaja> historialCierres =  _context.HistorialCierresCaja.Where(a => a.IdCaja == IdCaja);
+
+            if (fecInicio != null && fecFinal != null)
+            {
+                historialCierres = historialCierres.Where(a => a.FechaCierre.Date >= fecInicio.Value.Date && a.FechaCierre.Date <= fecFinal.Value.Date);
+            }
+
+            var dataTableResult = await historialCierres.GetPaginatedForDataTable(dataTable,
+                   (x => x.TotalIngresos.ToString().Contains(dataTable.Search)));
+               
+            return Json(dataTableResult);
+        }
+
+        public async Task<IActionResult> ExcelHistorialdeCierreCaja(int IdCaja, DateTime? fecInicio, DateTime? fecFinal)
+        {
+        
+            using var package = new ExcelPackage();
+
+            var query = _context.HistorialCierresCaja
+                 .Where(a => a.IdCaja == IdCaja).AsQueryable();
+
+
+            var data = await query
+                        .Where(a => a.FechaCierre.Date >= fecInicio.Value.Date && a.FechaCierre.Date <= fecFinal.Value.Date)
+                        .OrderBy(a => a.FechaCierre.Date)
+                        .Select(a => new
+                        {
+                            a.Id,
+                            a.IdCaja,
+                            a.FechaCierre,
+                            a.TotalIngresos,
+                            a.TotalEgresos,
+                            a.Balance,
+                            a.CreadoPorId,
+                            a.CreadoEn,
+                            a.MontoTotalDolares,
+                            a.TotalIngresosDolares,
+                            a.TotalEgresosDolares,
+                            a.BalanceDolares
+                        })
+                        .ToListAsync();
+
+            //Nombre de la hoja excel
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Transacciones entre Caja-Sucursales");
+
+            //Columna y Fila donde se escribe el Titulo del Reporte.
+            sheet.Cells["A2"].Value = $"REPORTE DE HISTORIAL DE CAJA CERRADA - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
+
+            var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            //Formato de columnas de tabla.
+            if (table is not null)
+            {
+                //Columnas para sumatoria
+                int[] numberColumns = new[] { 4,5,6,9,10,11,12 };
+                int[] dateColumns = new[] { 3,8 };
+                table.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+            //Ajustando todas las columnas.
+            range.AutoFitColumns();
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Historial_Caja {DateTime.Now}.xlsx");
+        }
 
         public async Task<ActionResult> GuardarArqueo(BilletajeArqueo modelo)
         {
             try
             {
+                DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+                Cajas caja = _context.Cajas.FirstOrDefault(a => a.Id == modelo.IdCaja);
+
+                HistorialCierresCaja historial = new HistorialCierresCaja();
+
+                if (caja == null)
+                {
+                    return Json(new { success = false, message = "Caja no encontrada", Id = 0 });
+                }
+
+
                 if (modelo.Id > 0)
                 {
                     BilletajeArqueo temp = _context.BilletajeArqueo.Where(a => a.Id == modelo.Id).FirstOrDefault();
@@ -451,6 +509,22 @@ namespace taurus_cm.Areas.Caja.Controllers
                     var resEstado = await _context.Database.ExecuteSqlRawAsync(query, parameters);
                 }
 
+                // Agregando registro al historial de cierre de caja
+                historial.IdCaja = caja.Id;
+                historial.TotalIngresos = caja.TotalIngresos;
+                historial.TotalEgresos = caja.TotalEgresos;
+                historial.Balance = caja.Balance;
+                historial.MontoTotalDolares = caja.MontoTotalDolares;
+                historial.TotalIngresosDolares = caja.TotalIngresosDolares ?? 0;
+                historial.TotalEgresosDolares = caja.TotalEgresosDolares ?? 0;
+                historial.BalanceDolares = caja.BalanceDolares ?? 0;
+                historial.FechaCierre = DateTime.Now;
+                historial.CreadoPorId = usuarioLogeado.Id; 
+                historial.CreadoEn = DateTime.Now;
+
+                await _context.HistorialCierresCaja.AddAsync(historial);
+                await _context.SaveChangesAsync();
+
                 await _context.DisposeAsync();
                 return Json(new { success = true, message = "OK", id = modelo.Id });
             }
@@ -461,24 +535,23 @@ namespace taurus_cm.Areas.Caja.Controllers
             }
         }
 
-
         [HttpPost]
         public async Task<ActionResult> ComverciondeMoneda(int TipoTransaccion, int movimiento, decimal monto, int Moneda, string descripcion, string referencia,DateTime fechaActual, int IdCaja)
         {
             try
             {
 
-                var respuesta = await _context.Procedures.CrearTransaccionAsync(IdCaja, monto, movimiento, Moneda, descripcion, referencia, fechaActual, TipoTransaccion, this._userLoggedId);
+                //var respuesta = await _context.Procedures.CrearTransaccionAsync(IdCaja, monto, movimiento, Moneda, descripcion, referencia, fechaActual, TipoTransaccion, this._userLoggedId);
 
-                // Validar respuesta del procedimiento
-                if (respuesta == null)
-                {
-                    return Json(new
-                    {
-                        Success = false,
-                        Message = "No se pudo crear la transacción. Por favor, inténtelo de nuevo."
-                    });
-                }
+                //// Validar respuesta del procedimiento
+                //if (respuesta == null)
+                //{
+                //    return Json(new
+                //    {
+                //        Success = false,
+                //        Message = "No se pudo crear la transacción. Por favor, inténtelo de nuevo."
+                //    });
+                //}
 
                 return Json(new
                 {
@@ -492,64 +565,6 @@ namespace taurus_cm.Areas.Caja.Controllers
                 return Json(new { MessagePack = ex.Message });
             }
 
-        }
-
-
-        // POST: ListaCajasController/Create
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Create(IFormCollection collection)
-        {
-            try
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
-        }
-
-        // GET: ListaCajasController/Edit/5
-        public ActionResult Edit(int id)
-        {
-            return View();
-        }
-
-        // POST: ListaCajasController/Edit/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Edit(int id, IFormCollection collection)
-        {
-            try
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
-        }
-
-        // GET: ListaCajasController/Delete/5
-        public ActionResult Delete(int id)
-        {
-            return View();
-        }
-
-        // POST: ListaCajasController/Delete/5
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Delete(int id, IFormCollection collection)
-        {
-            try
-            {
-                return RedirectToAction(nameof(Index));
-            }
-            catch
-            {
-                return View();
-            }
         }
     }
 }
