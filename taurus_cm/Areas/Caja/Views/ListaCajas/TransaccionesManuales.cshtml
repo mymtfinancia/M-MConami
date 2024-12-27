@@ -37,7 +37,7 @@
                                     <option value="0">--</option>
                                     @foreach (var item in tipotransaccion)
                                     {
-                                        <option value="@item.Id">@(item.Nombre)</option>
+                                        <option value="@item.Id" data-movimientoId="@item.MovimientoId" >@(item.Nombre)</option>
                                     }
                                 </select>
                             </div>
@@ -171,7 +171,6 @@
                             },
                             success: function (response) {
 
-                                console.log(response)
                                 if (response.success) {
 
                                     toastr.success(response.message);
@@ -211,15 +210,13 @@
 
             $('.TiposdeTransaccion').on('change', () => {
                 let tipotransaccionid = $(".TiposdeTransaccion option:selected").val();
+                let movimiento = $(".TiposdeTransaccion option:selected").data('movimientoid');
 
-                if (tipotransaccionid === '1') {
-                    $('.TipodeMovimiento').val('2').change();
-                    $('.seccionSucursal').val('0').change();
-                } else if (tipotransaccionid === '2') {
-                    $('.TipodeMovimiento').val('2').change();
-                } else if (tipotransaccionid === '3') {
-                    $('.TipodeMovimiento').val('1').change();
+                if (movimiento) {
+                    
+                    $('.TipodeMovimiento').val(movimiento).change();
                 } else {
+
                     $('.TipodeMovimiento').val('0').change();
                 }
             });

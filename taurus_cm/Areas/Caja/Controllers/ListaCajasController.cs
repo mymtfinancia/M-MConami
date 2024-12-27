@@ -17,7 +17,7 @@ using taurus_cm.Helpers;
 
 namespace taurus_cm.Areas.Caja.Controllers
 {
-    [SecurityFilter]
+    [SecurityFilter(actionName: "")]
     [Area("Caja")]
     public class ListaCajasController : BaseController
     {
@@ -155,7 +155,7 @@ namespace taurus_cm.Areas.Caja.Controllers
             return Json(cajeros);
         }
 
-       
+        [SecurityFilter("Index")]
         [HttpGet]
         public async Task<ActionResult> Caja(int id)
         {
@@ -171,7 +171,7 @@ namespace taurus_cm.Areas.Caja.Controllers
         {
             var dataTable = dataTableRequest.GetProcessed();
 
-            var transacciones = _context.TransaccionV.Where(a => a.IdCaja == IdCaja && a.FechaTransaccion.Date == DateTime.Now.Date);
+            var transacciones = _context.TransaccionV.Where(a => a.IdCaja == IdCaja && a.FechaTransaccion.Date == DateTime.Now.Date && a.Estado == 0);
            
             return Json(await transacciones.GetPaginatedForDataTable(dataTable,
             //Filtro que se aplicara si es necesario hacer una busqueda.
@@ -560,6 +560,41 @@ namespace taurus_cm.Areas.Caja.Controllers
                 });
             }
             catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al obtener los montos a arquear.");
+                return Json(new { MessagePack = ex.Message });
+            }
+
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> AnularTransaccion(int idTransaccion)
+        {
+            try
+            {
+                await _context.Procedures.sp_anularTransaccionAsync(idTransaccion);
+
+                return Json(new { success = true, message = "anulada correctamente" });
+            }
+            catch(Exception ex)
+            {
+                _logger.LogError(ex, "Error al obtener los montos a arquear.");
+                return Json(new { MessagePack = ex.Message });
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ActualisarTransaccion(int IdTransaccion, int movimientoId, decimal montoTransaccion)
+        {
+            try
+            {
+                
+                await _context.Procedures.sp_actualizarTransaccionAsync(IdTransaccion,movimientoId, montoTransaccion);
+
+                return Json(new { success = true , message = "Actualizado correctamente"});
+
+            }
+            catch(Exception ex)
             {
                 _logger.LogError(ex, "Error al obtener los montos a arquear.");
                 return Json(new { MessagePack = ex.Message });

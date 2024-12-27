@@ -375,6 +375,14 @@
          "ObjectType": 1
       },
       {
+         "Name": "[Caja].[sp_actualizarTransaccion]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Caja].[sp_anularTransaccion]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Caja].[sp_TransaccionesPorCaja]",
          "ObjectType": 1
       },
