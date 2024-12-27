@@ -60,19 +60,15 @@
               </div>
               <div class="col-lg-4">
                 <label class="form-label">Movimiento</label>
-                <select class="form-control movimiento">
-                  <option >--</option>
+                <select class="form-control movimiento">                         
+                  <option value="0" selected>--</option>
                     @if (movi != null)
                     {
-                        @foreach (var movimiento in movi)
+                                @foreach (var movimiento in movi.OrderBy(m => m.Id))
                         {
                             <option value="@movimiento.Id">@movimiento.Nombre</option>
                         }
-                    }
-                    else
-                    {
-                        <option value="">No hay movimientos disponibles</option>
-                    }
+                    }                
                 </select>
               </div>
             </div>          
