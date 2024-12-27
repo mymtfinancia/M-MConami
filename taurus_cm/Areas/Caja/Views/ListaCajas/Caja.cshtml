@@ -1,6 +1,6 @@
 ﻿@model ListaCajas
 @{
-
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
 }
 <div class="sb-nav-fixed">
     <div id="layoutSidenav_content">
@@ -127,7 +127,9 @@
                                             <th>Monto</th>
                                             <th>Moneda</th>
                                             <th>Fecha de Transacción</th>
+                                            <th>Hora</th>
                                             <th>creadopor</th>
+                                            <th>Acciones</th>
  
                                          </tr>
                                     </thead>
@@ -143,7 +145,45 @@
 </div>
 </div>
 
+<!-- Modal -->
+<div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalTitle">Actualizar transaccion</h5> 
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="formCrearCaja">
+                    <input type="hidden" id="IdTransaccion" name="IdTransaccion" />
 
+                    <div class="form-group">
+                        <label for="movimientoId">Movimiento</label>
+                        <select id="movimientoId" name="movimientoId" class="form-control form-control-lg">
+                                <option value="1">Ingreso</option>
+                                <option value="2">Egreso</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="montoTransaccion">Monto a Actualizar</label>
+                        <input type="number" id="montoTransaccion" name="montoTransaccion" class="form-control form-control-lg"
+                               value=""  />
+                    </div>
+                    <div class="form-group text-end">
+                        <div class="d-flex justify-content-between align-items-center mt-3">
+                            <button type="button" id="submitActualizar" class="btn btn-primary btn-lg" style="display: inline-block;">Actualizar</button>
+                            <button type="button" class="btn btn-secondary btn-lg" data-dismiss="modal" aria-label="Close" style="display: inline-block;">
+                                <span aria-hidden="true">Cerrar</span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
  
 @section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
@@ -154,12 +194,12 @@
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
 
     <script>
-        $(document).ready(function(){        
+        $(document).ready(function(){
             let table = $('.table-transaccionescajacaja').DataTable({
                 serverSide: true,
                 processing: true,
-                ajax: function (data, callback, setting) {                   
-                    const IdCaja = 8;
+                ajax: function (data, callback, setting) {
+                    const IdCaja = "@Model.Id";
 
                     data.Idcaja = IdCaja;
                     $.ajax({
@@ -167,7 +207,7 @@
                         type: "POST",
                         data: data,
                         success: function (result) {
-                            console.log(result);
+
                             callback(result);
                         },
                         error: function (xhr, error, thrown) {
@@ -179,13 +219,13 @@
                     { data: 'id', autoWidth: true },
                     { data: 'tipodeTransaccion', autoWidth: true },
                     {
-                data: 'movimientoId',
-                autoWidth: true,
-                render: function (data, type, row) {
-                    const badgeClass = data == 1 ? "bg-success" : "bg-danger";
-                    return `<span class="badge text-white ${badgeClass}">${row.movimiento}</span>`;
-                }
-            },
+                        data: 'movimientoId',
+                        autoWidth: true,
+                        render: function (data, type, row) {
+                            const badgeClass = data == 1 ? "bg-success" : "bg-danger";
+                            return `<span class="badge text-white ${badgeClass}">${row.movimiento}</span>`;
+                        }
+                    },
                     { data: 'montoTransaccion', autoWidth: true },
                     { data: 'moneda', autoWidth: true },
                     {
@@ -196,8 +236,26 @@
                              const fecha = moment(data);
                             return fecha.format("DD/MM/YYYY");
                         }
-                    },
-                    { data: 'creadoPor', autoWidth: true }
+                     },
+                     { data: 'horaTransaccion', autoWidth: true },
+                     { data: 'creadoPor', autoWidth: true },
+                     {
+                         data: null,
+                         autoWidth: true,
+                         render: function (data, type, row) {
+                            return `
+                                <div class="btn-group">
+                                    <button type="button" class="btn btn-success dropdown-toggle" data-toggle="dropdown" aria-expanded="false" >Acciones</button>
+                                    <div class="dropdown-menu">
+                                                                <a class="dropdown-item btn-editar text-info" href="javascript:void(0)" data-id="${row.id}">Editar</a>
+                                        ${globalSecurityModel.puedeEditar ? `
+                                                <a class="dropdown-item btn-cambiar text-danger" data-id="${row.id}" href="javascript:void(0)">Anular Transacción</a>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                               `;
+                         }
+                     }
                  ],
                     order: [[1, 'desc']],
                 language: {
@@ -205,6 +263,103 @@
                 }
             });
 
+            $(document).on('click', '.btn-cambiar', function () {
+                const id = $(this).data('id');
+                AnularTransaccion(id);
+            });
+
+            const AnularTransaccion = (id) => {
+
+                Swal.fire({
+                    title: "Estas seguro?",
+                    text: "quieres anular este movimiento!",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#3085d6",
+                    cancelButtonColor: "#d33",
+                    confirmButtonText: "Sí, quiero hacerlo!"
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.ajax({
+                            url: '@Url.Action("AnularTransaccion")',
+                            type: 'POST',
+                            data: {
+                                idTransaccion: id
+                            },
+                            success: function (response) {
+                                if (response.success) {
+                                    toastr.success(response.message);
+                                    setTimeout(function () {
+                                        location.reload();
+                                    }, 1200);
+                                } else {
+                                    toastr.warning(response.message);
+                                }
+                            },
+                            error: function (xhr, status, error) {
+                                console.error("Error al cambiar el estado:", error);
+                            }
+                        });
+                    }
+                })
+            };
+            $(document).on('click', '.btn-editar', function () {
+                const id = $(this).data('id');
+                const rowData = table.rows().data().toArray().find(row => row.id === id);
+
+                if (rowData) {
+                    llenarModal(rowData);
+                } else {
+                    toastr.warning("No se pudo encontrar la información de la transacción seleccionada.");
+                }
+            });
+
+            // Llenar modal con datos
+            const llenarModal = (data) => {
+                const modal = $("#exampleModal");
+                modal.find("#IdTransaccion").val(data.id);
+                modal.find("#montoTransaccion").val(data.montoTransaccion);
+                modal.find("#movimientoId").val(data.movimientoId);
+                modal.modal("show");
+            };
+
+            $('#submitActualizar').click(function () {
+                var idTransaccion = $("#IdTransaccion").val();
+                var movimiento = $('#movimientoId').val();
+                var monto = $('#montoTransaccion').val();
+
+                // // Validar que los campos
+                // var error = validarCampos(sucursal, cajero);
+                // if (error) {
+                //     toastr.warning(error);
+                //     return;
+                // }
+
+                // Realizar la petición Ajax
+                $.ajax({
+                    url: '@Url.Action("ActualisarTransaccion", "ListaCajas")',
+                    type: 'POST',
+                    data: {
+                        IdTransaccion: idTransaccion,
+                        movimientoId: movimiento,
+                        montoTransaccion: monto
+                    },
+                    success: function (response) {
+                        if (response.success) {
+                            $('#exampleModal').modal('hide');
+                            toastr.success(response.message);
+                            setTimeout(function () {
+                                location.reload();
+                            }, 1200);
+                        } else {
+                            toastr.error(response.message);
+                        }
+                    },
+                    error: function () {
+                        alert("Error en la petición. Intenta nuevamente.");
+                    }
+                });
+            });
         });
 </script>
 }
