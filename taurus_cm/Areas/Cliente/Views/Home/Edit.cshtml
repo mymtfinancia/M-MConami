@@ -209,14 +209,14 @@
                             </div>
                             <div class="form-group col-md-3">
                                 <label class="form-label">Municipio</label>
-                                <select class="municipio-cliente form-control">
-                                    @{
-                                        if (Model.DatosGeneralesCliente.IdMunicipio.HasValue)
-                                        {
-                                            <option value="Model.DatosGeneralesCliente.IdMunicipio">
-                                                @Model.Municipios.Where(a => a.Id == Model.DatosGeneralesCliente.IdMunicipio).FirstOrDefault().Nombre
-                                            </option>
-                                        }
+                                <select class="municipio-cliente form-control"
+                                        data-valor-inicial="@Model.DatosGeneralesCliente.IdMunicipio"
+                                        data-nombre-inicial="@Model.Municipios.FirstOrDefault(a => a.Id == Model.DatosGeneralesCliente.IdMunicipio)?.Nombre">
+                                    @if (Model.DatosGeneralesCliente.IdMunicipio.HasValue)
+                                    {
+                                        <option value="@Model.DatosGeneralesCliente.IdMunicipio">
+                                            @Model.Municipios.FirstOrDefault(a => a.Id == Model.DatosGeneralesCliente.IdMunicipio)?.Nombre
+                                        </option>
                                     }
                                 </select>
                             </div>
@@ -438,7 +438,7 @@
                                     </div>
                                 </div>
                                 <div class="form-row">
-                                    <div class="form-group col-md-4">
+                                    <div class="form-group col-md-3">
                                         <label class="form-label">Departamento</label>
                                         <select class="form-control departamento-fiador">
                                             <option value="">--</option>
@@ -450,25 +450,31 @@
                                             }
                                         </select>   
                                     </div>
-                                    <div class="form-group col-md-4" style="display:flex; flex-direction:column;">
+                                    <div class="form-group col-md-3" style="display:flex; flex-direction:column;">
                                         <label class="form-label">Municipio</label>
-                                        <select class="form-control municipio-fiador">
-                                            @if (Model.DatosGeneralesCliente.IdMunicipio.HasValue)
+                                        <select class="form-control municipio-fiador"
+                                                data-valor-inicial="@Model.DatosDelFiador.IdMunicipio"
+                                                data-nombre-inicial="@Model.Municipios.FirstOrDefault(a => a.Id == Model.DatosDelFiador.IdMunicipio)?.Nombre">
+                                            @if (Model.DatosDelFiador.IdMunicipio.HasValue)
                                             {
                                                 <option value="@Model.DatosDelFiador.IdMunicipio">
-                                                    @Model.Municipios.FirstOrDefault(a => a.Id == Model.DatosGeneralesCliente.IdMunicipio)?.Nombre
+                                                    @Model.Municipios.FirstOrDefault(a => a.Id == Model.DatosDelFiador.IdMunicipio)?.Nombre
                                                 </option>
                                             }
                                         </select>
                                     </div>
-                                    <div class="form-group col-md-4">
+                                    <div class="form-group col-md-3">
                                         <label class="form-label">Estado civil</label>
-                                        <select class="form-control estado-civil-fiador ">
+                                        <select class="form-control estado-civil-fiador " >
                                             <option value="">--</option>
-                                            <option value="1" @(Model.DatosGeneralesCliente.IdEstadoCivil == 1 ? "selected" : "")>Casado/a</option>
-                                            <option value="2" @(Model.DatosGeneralesCliente.IdEstadoCivil == 2 ? "selected" : "")>Soltero/a</option>
-                                            <option value="3" @(Model.DatosGeneralesCliente.IdEstadoCivil == 3 ? "selected" : "")>Unión de hecho estable</option>
+                                            <option value="1" @(Model.DatosDelFiador.IdEstadoCivil == 1 ? "selected" : "")>Casado/a</option>
+                                            <option value="2" @(Model.DatosDelFiador.IdEstadoCivil == 2 ? "selected" : "")>Soltero/a</option>
+                                            <option value="3" @(Model.DatosDelFiador.IdEstadoCivil == 3 ? "selected" : "")>Unión de hecho estable</option>
                                         </select>
+                                    </div>
+                                    <div class="form-group col-md-3">
+                                        <label class="form-label">Celular</label>
+                                        <input type="text" class="form-control celular-fiador celular" inputmode="numeric" value="@Model.DatosDelFiador.Celular">
                                     </div>
                                 </div>
                                 <div class="form-row">
@@ -898,6 +904,6 @@
         const pageAction = "@pageAction";
     </script>
 
-    <script src="~/Areas/Cliente/Home/edit.js?v=3.9"></script>
+    <script src="~/Areas/Cliente/Home/edit.js?v=3.9.7"></script>
 
 }
