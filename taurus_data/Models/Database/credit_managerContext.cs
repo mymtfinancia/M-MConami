@@ -1310,6 +1310,10 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(50)
                     .IsUnicode(false);
 
+                entity.Property(e => e.Celular)
+                    .HasMaxLength(16)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.CreadoEn).HasColumnType("datetime");
 
                 entity.Property(e => e.DireccionDomiciliar)
@@ -1374,6 +1378,10 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.CedulaFiador)
                     .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.CelularFiador)
+                    .HasMaxLength(16)
                     .IsUnicode(false);
 
                 entity.Property(e => e.DireccionDomiciliarFiador)
