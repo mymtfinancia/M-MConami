@@ -3,6 +3,7 @@ using Microsoft.CodeAnalysis.Editing;
 using Spire.Doc;
 using System.Drawing.Printing;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Utils;
 using taurus_data.Models.Database;
@@ -208,21 +209,21 @@ namespace taurus_cm.Areas.Reports.Controllers
                 DateTime fecha = informacion.FechaDesembolso.Value;
 
                 string dia = fecha.Day.ToString();
-                string mes = fecha.ToString("MMMM");
+                int mes = fecha.Month;
                 string ano = fecha.Year.ToString();
 
                 document.Replace("{dia}", dia, false, true);
-                document.Replace("{mes}", mes, false, true);
+                document.Replace("{mes}", this.ObtenerNombreMes(mes), false, true);
                 document.Replace("{año}", ano, false, true);
 
                 DateTime fechaCreacion = DateTime.Now;
 
                 string diaCreacion = fechaCreacion.Day.ToString();
-                string mesCreacion = fechaCreacion.ToString("MMMM");
+                int mesCreacion = fechaCreacion.Month;
                 string anoCreacion = fechaCreacion.Year.ToString();
 
                 document.Replace("{diaCreacion}", diaCreacion, false, true);
-                document.Replace("{mesCreacion}", mesCreacion, false, true);
+                document.Replace("{mesCreacion}", this.ObtenerNombreMes(mes), false, true);
                 document.Replace("{añoCreacion}", anoCreacion, false, true);
             }
         }
@@ -230,25 +231,27 @@ namespace taurus_cm.Areas.Reports.Controllers
         {
             if (informacion != null && fiador.EsIncompleto == 0)
             {
+                string celularFiadorFormateado = Regex.Replace(fiador.CelularFiador, @"(\d{4})(\d{4})", "$1-$2");
+
                 document.Replace("{cliente}", informacion.Cliente, false, true);
                 document.Replace("{fiador}", (fiador.Fiador), false, true);
                 document.Replace("{cedulafiador}", (fiador.CedulaFiador), false, true);
                 document.Replace("{monto}", informacion.MontoTotalDelCredito?.ToString("N"), false, true);
-                document.Replace("{numeroletras}", WordFromNumber.ConvertirMontoALetras(informacion.MontoTotalDelCredito.Value), false, true);
-                document.Replace("{numeroletrasFiador}", WordFromNumber.ConvertirMontoALetras(fiador.IngresosMensualesFiador.Value), false, true);
+                document.Replace("{ingresoFiador}", fiador.IngresosMensualesFiador?.ToString("N"), false, true);
+                document.Replace("{celularFiador}", celularFiadorFormateado, false, true);
                 document.Replace("{puestoFiador}", (fiador.PuestoFiador), false, true);
                 document.Replace("{lugartrabjoFiador}", (fiador.LugarTrabajoFiador), false, true);
                 document.Replace("{direccionDomiciliarFiador}", fiador.DireccionDomiciliarFiador, false, true);
                 document.Replace("{estadoCivil}", fiador.EstadoCivilFiador, false, true);
-                document.Replace("{municipio}", fiador.EstadoCivilFiador, false, true);
+                document.Replace("{municipio}", fiador.NombreMunicipio, false, true);
                 DateTime fechaCreacion = DateTime.Now;
 
                 string diaCreacion = fechaCreacion.Day.ToString();
-                string mesCreacion = fechaCreacion.ToString("MMMM");
+                int mesCreacion = fechaCreacion.Month;
                 string anoCreacion = fechaCreacion.Year.ToString();
 
                 document.Replace("{diaCreacion}", diaCreacion, false, true);
-                document.Replace("{mesCreacion}", mesCreacion, false, true);
+                document.Replace("{mesCreacion}", this.ObtenerNombreMes(mesCreacion), false, true);
                 document.Replace("{añoCreacion}", anoCreacion, false, true);
             }
         }
@@ -273,5 +276,53 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             return diaSemana;
         }
+
+        private string ObtenerNombreMes(int mes)
+        {
+            string nombreMes = string.Empty;
+
+            switch (mes)
+            {
+                case 1:
+                    nombreMes = "Enero";
+                    break;
+                case 2:
+                    nombreMes = "Febrero";
+                    break;
+                case 3:
+                    nombreMes = "Marzo";
+                    break;
+                case 4:
+                    nombreMes = "Abril";
+                    break;
+                case 5:
+                    nombreMes = "Mayo";
+                    break;
+                case 6:
+                    nombreMes = "Junio";
+                    break;
+                case 7:
+                    nombreMes = "Julio";
+                    break;
+                case 8:
+                    nombreMes = "Agosto";
+                    break;
+                case 9:
+                    nombreMes = "Septiembre";
+                    break;
+                case 10:
+                    nombreMes = "Octubre";
+                    break;
+                case 11:
+                    nombreMes = "Noviembre";
+                    break;
+                case 12:
+                    nombreMes = "Diciembre";
+                    break;
+            }
+
+            return nombreMes;
+        }
+
     }
 }
