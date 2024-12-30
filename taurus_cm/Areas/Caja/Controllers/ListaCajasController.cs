@@ -536,22 +536,22 @@ namespace taurus_cm.Areas.Caja.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> ComverciondeMoneda(int TipoTransaccion, int movimiento, decimal monto, int Moneda, string descripcion, string referencia,DateTime fechaActual, int IdCaja)
+        public async Task<ActionResult> ComverciondeMoneda( int movimiento, decimal monto, int Moneda,int IdCaja,decimal tasa,int tipoT = 1)
         {
             try
             {
 
-                //var respuesta = await _context.Procedures.CrearTransaccionAsync(IdCaja, monto, movimiento, Moneda, descripcion, referencia, fechaActual, TipoTransaccion, this._userLoggedId);
+                var respuesta = await _context.Procedures.SP_CrearTransaccionConversionAsync(IdCaja, monto,Moneda,tipoT,  this._userLoggedId,tasa);
 
-                //// Validar respuesta del procedimiento
-                //if (respuesta == null)
-                //{
-                //    return Json(new
-                //    {
-                //        Success = false,
-                //        Message = "No se pudo crear la transacción. Por favor, inténtelo de nuevo."
-                //    });
-                //}
+                // Validar respuesta del procedimiento
+                if (respuesta == null)
+                {
+                    return Json(new
+                    {
+                        Success = false,
+                        Message = "No se pudo crear la transacción. Por favor, inténtelo de nuevo."
+                    });
+                }
 
                 return Json(new
                 {

@@ -404,7 +404,7 @@
     $(document).ready(function () {
         const tasaCambio = "@Model.TasaCambio";
 
-         
+        
 
          $("#monto, #monedaOrigen").on("change keyup", actualizarMontoConvertido);
 
@@ -555,16 +555,46 @@
         }
 
         $("#convertirBtn").on("click", function () {
-            // Obtener los valores del formulario
-            const monto = $("#monto").val();
-            const Cambio = $("#monto-convertido").val();
 
-            // Verificar si todos los campos están completos
-            if (!monto ) {
-                toastr.warning("Por favor, ingresa el monto a comvertir.");
-                return;
-            }
-            alert(`su comvercion fue exitosa ${Cambio}`)
+            const monto = $("#monto").val();
+            const tasaCambio = $("#tasaCambio").val();
+            const monedaOrigen = $("#monedaOrigen").val();
+            const idCaja = "@Model.IdCaja"; 
+            const tipoTransaccion = 1;
+
+
+             const modelo = {
+                movimiento: monedaOrigen,
+                monto: monto,
+                Moneda: monedaOrigen,
+                IdCaja: idCaja,
+                tasa: tasaCambio,
+                tipoT: tipoTransaccion
+             };
+             console.log(modelo)
+            $.ajax({
+                url: '@Url.Action("ComverciondeMoneda")',
+                type: "POST",
+                data: { modelo: modelo },
+                success: function (response) {
+                    if (response.success) {
+                        toastr.success("¡Acción ejecutada correctamente!");
+
+                        setTimeout(function () {
+                            location.reload();
+                        }, 1200);
+                    } else {
+                        console.log(response)
+                        toastr.error("Se produjo un error al guardar.");
+                    }
+                },
+                error: function () {
+                    toastr.error("Ocurrió un error durante la solicitud.");
+                },
+                complete: function () {
+                    // Aquí puedes agregar cualquier acción adicional que ocurra siempre
+                }
+            });
             
             $("#conversionModal").modal("hide");
         });
