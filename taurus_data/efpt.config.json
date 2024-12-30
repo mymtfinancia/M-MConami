@@ -279,6 +279,14 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Reporte].[DatosCliente]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[DatosFiador]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Reporte].[Desembolsos]",
          "ObjectType": 3
       },
@@ -416,7 +424,6 @@
    "UseAsyncStoredProcedureCalls": true,
    "UseBoolPropertiesWithoutDefaultSql": false,
    "UseDatabaseNames": false,
-   "UseDatabaseNamesForRoutines": true,
    "UseDateOnlyTimeOnly": false,
    "UseDbContextSplitting": false,
    "UseDecimalDataAnnotationForSprocResult": true,
@@ -431,9 +438,9 @@
    "UseNoObjectFilter": false,
    "UseNodaTime": false,
    "UseNullableReferences": false,
+   "UsePrefixNavigationNaming": false,
    "UseSchemaFolders": false,
    "UseSchemaNamespaces": false,
    "UseSpatial": false,
-   "UseT4": false,
-   "UseT4Split": false
+   "UseT4": false
 }
