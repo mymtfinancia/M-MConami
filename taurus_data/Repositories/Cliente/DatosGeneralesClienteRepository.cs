@@ -310,6 +310,7 @@ namespace taurus_data.Repositories
                             temDatosDelFiador.IdEstadoCivil = fiador.IdEstadoCivil;
                             temDatosDelFiador.IdMunicipio = fiador.IdMunicipio;
                             temDatosDelFiador.IdDepartamento = fiador.IdDepartamento;
+                            temDatosDelFiador.Celular = fiador.Celular;
 
                             await _dbContext.SaveChangesAsync();
                         }

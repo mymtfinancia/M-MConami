@@ -170,6 +170,20 @@ $(document).ready(function () {
             }
         }
     });
+    //obteniendo valores iniciales de los select 2
+    var municipioSeleccionado = $('.municipio-fiador').data('valor-inicial');
+    if (municipioSeleccionado) {
+        var nombreMunicipio = $('.municipio-fiador').data('nombre-inicial');
+        var option = new Option(nombreMunicipio, municipioSeleccionado, true, true);
+        $('.municipio-fiador').append(option).trigger('change');
+    }
+
+    var municipioSeleccionado = $('.municipio-cliente').data('valor-inicial');
+    if (municipioSeleccionado) {
+        var nombreMunicipio = $('.municipio-cliente').data('nombre-inicial');
+        var option = new Option(nombreMunicipio, municipioSeleccionado, true, true);
+        $('.municipio-cliente').append(option).trigger('change');
+    }
 
     if (document.querySelector('#dropzone-cedula') != null) {
         const dropzoneCedula = new Dropzone(document.querySelector('#dropzone-cedula'), {
@@ -696,7 +710,8 @@ function crearObjetoNuevoCliente() {
             DireccionDomiciliar: document.querySelector('.direccion-fiador').value,
             IdEstadoCivil: document.querySelector('.estado-civil-fiador').value,
             IdMunicipio: document.querySelector('.municipio-fiador').value,
-            IdDepartamento : document.querySelector('.departamento-fiador').value,
+            IdDepartamento: document.querySelector('.departamento-fiador').value,
+            Celular: document.querySelector('.celular-fiador').value,
         });
         credito.DatosDelNegocio.push({
             Id: document.querySelector('#form-datos-negocio').attributes['data-id'].value,
