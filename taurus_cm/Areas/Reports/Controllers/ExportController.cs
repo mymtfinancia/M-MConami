@@ -227,16 +227,16 @@ namespace taurus_cm.Areas.Reports.Controllers
                 document.Replace("{añoCreacion}", anoCreacion, false, true);
             }
         }
-        private void ReplaceTagFianza(Document document, DatosCliente informacion, DatosFiador fiador)
+        private void ReplaceTagFianza(Document document, DatosCliente informacionCliente, DatosFiador fiador)
         {
-            if (informacion != null && fiador.EsIncompleto == 0)
+            if (informacionCliente != null && informacionCliente.RequiereFiador && !string.IsNullOrEmpty(fiador.Fiador))
             {
                 string celularFiadorFormateado = Regex.Replace(fiador.CelularFiador, @"(\d{4})(\d{4})", "$1-$2");
 
-                document.Replace("{cliente}", informacion.Cliente, false, true);
+                document.Replace("{cliente}", informacionCliente.Cliente, false, true);
                 document.Replace("{fiador}", (fiador.Fiador), false, true);
                 document.Replace("{cedulafiador}", (fiador.CedulaFiador), false, true);
-                document.Replace("{monto}", informacion.MontoTotalDelCredito?.ToString("N"), false, true);
+                document.Replace("{monto}", informacionCliente.MontoTotalDelCredito?.ToString("N"), false, true);
                 document.Replace("{ingresoFiador}", fiador.IngresosMensualesFiador?.ToString("N"), false, true);
                 document.Replace("{celularFiador}", celularFiadorFormateado, false, true);
                 document.Replace("{puestoFiador}", (fiador.PuestoFiador), false, true);

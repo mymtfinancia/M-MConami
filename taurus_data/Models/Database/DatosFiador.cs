@@ -21,6 +21,5 @@ namespace taurus_data.Models.Database
         public int? IdDepartamento { get; set; }
         public string NombreDepartamento { get; set; }
         public string CelularFiador { get; set; }
-        public int EsIncompleto { get; set; }
     }
 }

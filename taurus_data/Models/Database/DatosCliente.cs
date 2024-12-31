@@ -29,5 +29,6 @@ namespace taurus_data.Models.Database
         public string FormaDePago { get; set; }
         public DateTime? FechaDesembolso { get; set; }
         public string FormaPago { get; set; }
+        public bool RequiereFiador { get; set; }
     }
 }
