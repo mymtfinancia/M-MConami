@@ -271,22 +271,22 @@
                                         <tbody>
                                             <tr>
                                                 <td>Total a arquear:</td>
-                                                <td><span class="total-a-arquear"></span></td>
+                                                <td><span class="total-a-arquear">@Model.TotalArquear.ToString("N")</span></td>
                                             </tr>
                                             <tr>
                                                 <td>Total de arqueo:</td>
-                                                <td><span class="total-arqueado"></span></td>
+                                                <td><span class="total-arqueado">@Model.TotalDelArqueo.ToString("N")</span></td>
                                             </tr>
                                             <tr>
                                                 <td>Diferencia:</td>
                                                 @{
                                                     if (@Model.Diferencia > 0)
                                                     {
-                                                                            <td class="text-danger"><b class="total-diferencia">Sobrante @Model.Diferencia.ToString("N")</b></td>
+                                                      <td class="text-danger"><b class="total-diferencia">Sobrante @Model.Diferencia.ToString("N")</b></td>
                                                     }
                                                     else if (@Model.Diferencia < 0)
                                                     {
-                                                                            <td class="text-danger"><b class="total-diferencia">Faltante @Model.Diferencia.ToString("N")</b></td>
+                                                       <td class="text-danger"><b class="total-diferencia">Faltante @Model.Diferencia.ToString("N")</b></td>
                                                     }
                                                     else
                                                     {
@@ -307,26 +307,26 @@
                                         <tbody>
                                             <tr>
                                                 <td>Total a arquear:</td>
-                                                <td><span class="total-a-arquearDolar"></span></td>
+                                                <td><span class="total-a-arquearDolar">@Model.TotalArquearDolares.ToString("N")</span></td>
                                             </tr>
                                             <tr>
                                                 <td>Total de arqueo:</td>
-                                                <td><span class="total-arqueadoDolar"></span></td>
+                                                <td><span class="total-arqueadoDolar">@Model.TotalDelArqueoDolares.ToString("N")</span></td>
                                             </tr>
                                             <tr>
                                                 <td>Diferencia:</td>
                                                 @{
-                                                    if (@Model.Diferencia > 0)
+                                                    if (@Model.DiferenciaDolares > 0)
                                                     {
-                                                                    <td class="text-danger"><b class="total-diferenciaDolar">Sobrante @Model.Diferencia.ToString("N")</b></td>
+                                                                    <td class="text-danger"><b class="total-diferenciaDolar">Sobrante @Model.DiferenciaDolares.ToString("N")</b></td>
                                                     }
-                                                    if (@Model.Diferencia < 0)
+                                                    if (@Model.DiferenciaDolares < 0)
                                                     {
-                                                                    <td class="text-danger"><b class="total-diferenciaDolar">Faltante @Model.Diferencia.ToString("N")</b></td>
+                                                                    <td class="text-danger"><b class="total-diferenciaDolar">Faltante @Model.DiferenciaDolares.ToString("N")</b></td>
                                                     }
-                                                    if (@Model.Diferencia == 0)
+                                                    if (@Model.DiferenciaDolares == 0)
                                                     {
-                                                                    <td class="text-success"><b class="total-diferenciaDolar">@Model.Diferencia.ToString("N")</b></td>
+                                                                    <td class="text-success"><b class="total-diferenciaDolar">@Model.DiferenciaDolares.ToString("N")</b></td>
                                                     }
                                                 }
                                             </tr>
@@ -378,8 +378,8 @@
                     <div class="form-group">
                         <label for="monedaOrigen">Moneda de origen</label>
                         <select class="form-control" id="monedaOrigen">
-                            <option value="1">Córdobas</option>
-                            <option value="2">Dólares</option>
+                            <option value="2">Córdobas</option>
+                            <option value="1">Dólares</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -413,7 +413,7 @@
                 ejecutarSalvado(2);
             });
 
-        $('.desgloce-dolares input.form-control').change(function () {
+        $(' .desgloce-cordoba input.form-control').change(function () {
             const denominacion = $(this).attr('data-value');
             const value = $(this).val();
             let totalByCurrency = 0;
@@ -562,20 +562,17 @@
             const idCaja = "@Model.IdCaja"; 
             const tipoTransaccion = 1;
 
-
-             const modelo = {
-                movimiento: monedaOrigen,
-                monto: monto,
-                Moneda: monedaOrigen,
-                IdCaja: idCaja,
-                tasa: tasaCambio,
-                tipoT: tipoTransaccion
-             };
-             console.log(modelo)
             $.ajax({
                 url: '@Url.Action("ComverciondeMoneda")',
                 type: "POST",
-                data: { modelo: modelo },
+                data: { 
+                    movimiento: monedaOrigen,
+                    monto: monto,
+                    Moneda: monedaOrigen,
+                    IdCaja: idCaja,
+                    tasa: tasaCambio,
+                    tipoT: tipoTransaccion
+                },
                 success: function (response) {
                     if (response.success) {
                         toastr.success("¡Acción ejecutada correctamente!");
@@ -646,12 +643,12 @@
 
                     //agregar estas tres pero en dolares a la tabla en sql
                     TotalArquear: $('.total-a-arquear').text(),
-                    ToalDelArqueo: $('.total-arqueado').attr('data-value'),
+                    TotalDelArqueo: $('.total-arqueado').attr('data-value'),
                     Diferencia: $('.total-diferencia').attr('data-value'),
 
                     // columnas agregadas
                     TotalArquearDolares: $('.total-a-arquearDolar').text(),
-                    ToalDelArqueoDolares: $('.total-arqueadoDolar').attr('data-value'),
+                    TotalDelArqueoDolares: $('.total-arqueadoDolar').attr('data-value'),
                     DiferenciaDolares: $('.total-diferenciaDolar').attr('data-value'),
 
                     CreadoEn: new Date().toISOString(),
@@ -723,7 +720,7 @@
                 const montoCambio = parseFloat($("#monto").val()) || 0; 
                 let montoConvertido = 0;
 
-                if (monedaOrigen == 1) {
+                if (monedaOrigen == 2) {
                     montoConvertido = montoCambio / tasaCambio; 
                 } else {
                     montoConvertido = montoCambio * tasaCambio;

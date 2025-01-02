@@ -453,10 +453,6 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.TasaCambio).HasColumnType("decimal(12, 4)");
 
-                entity.Property(e => e.ToalDelArqueo).HasColumnType("decimal(12, 2)");
-
-                entity.Property(e => e.ToalDelArqueoDolares).HasColumnType("decimal(12, 2)");
-
                 entity.Property(e => e.TotalArquear).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.TotalArquearDolares).HasColumnType("decimal(12, 2)");
@@ -468,6 +464,10 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.TotalCordobas)
                     .HasColumnType("decimal(12, 2)")
                     .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.TotalDelArqueo).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.TotalDelArqueoDolares).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.TotalDolares).HasColumnType("decimal(12, 2)");
 
@@ -1437,6 +1437,10 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.Cedula)
                     .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Celular)
+                    .HasMaxLength(16)
                     .IsUnicode(false);
 
                 entity.Property(e => e.CreadoEn).HasColumnType("datetime");
