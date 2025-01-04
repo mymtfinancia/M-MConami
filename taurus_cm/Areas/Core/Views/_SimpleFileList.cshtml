@@ -3,24 +3,83 @@
 @{
     if (Model != null && Model.Count() > 0)
     {
-        <div id="photoswipe-section" class="row" itemscope itemtype="http://schema.org/ImageGallery">
-            @{
-                foreach (var file in Model.OrderBy(a => a.CreatedOn))
-                {
-                    <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-3">
-                        <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", id = (file.FileDataId + "." + file.Extension) })"
-                           itemprop="contentUrl" data-size="1920x1280">
-                            <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = (file.FileDataId + "." + file.Extension), width = 260 })"
-                                 itemprop="thumbnail" alt="@file.Description">
-                        </a>
-                        <hr />
-                        <div class="row text-center">
-                            <div class="col-12 msg-eliminar-foto">
-                                <span style="cursor:pointer;" data-id="@file.FileDataId" class="text-danger eliminar-foto"><i class="fa fa-trash"></i> Eliminar</span>
-                            </div>
+        <h4 class="text-info">Fotos de Cédula</h4>
+        <div id="photoswipe-section-cedula" class="row mt-2" itemscope itemtype="http://schema.org/ImageGallery">
+            @foreach (var file in Model.Where(a => a.SectionId == 1))
+            {
+                <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-5">
+                    <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension })"
+                       itemprop="contentUrl" data-size="800x600">
+                        <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension, width = 260 })"
+                             itemprop="thumbnail" alt="@file.Description">
+                    </a>
+                    <hr />
+                    <div class="row text-center">
+                        <div class="col-12 msg-eliminar-foto">
+                            <span style="cursor:pointer;" data-id="@file.FileDataId" class="text-danger eliminar-foto"><i class="fa fa-trash"></i> Eliminar</span>
                         </div>
-                    </figure>
-                }
+                    </div>
+                </figure>
+            }
+        </div>
+          
+        <h4 class="text-info">Fotos de Garantías</h4>
+        <div id="photoswipe-section-garantias" class="row mt-2" itemscope itemtype="http://schema.org/ImageGallery">
+            @foreach (var file in Model.Where(a => a.SectionId == 2))
+            {
+                <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-5">
+                    <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension })"
+                       itemprop="contentUrl" data-size="800x600">
+                        <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension, width = 260 })"
+                             itemprop="thumbnail" alt="@file.Description">
+                    </a>
+                    <hr />
+                    <div class="row text-center">
+                        <div class="col-12 msg-eliminar-foto">
+                            <span style="cursor:pointer;" data-id="@file.FileDataId" class="text-danger eliminar-foto"><i class="fa fa-trash"></i> Eliminar</span>
+                        </div>
+                    </div>
+                </figure>
+            }
+        </div>
+
+        <h4 class="text-info">Fotos de Negocio</h4>
+        <div id="photoswipe-section-negocio" class="row mt-2" itemscope itemtype="http://schema.org/ImageGallery">
+            @foreach (var file in Model.Where(a => a.SectionId == 5))
+            {
+                <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-5">
+                    <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension })"
+                       itemprop="contentUrl" data-size="800x600">
+                        <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension, width = 260 })"
+                             itemprop="thumbnail" alt="@file.Description">
+                    </a>
+                    <hr />
+                    <div class="row text-center">
+                        <div class="col-12 msg-eliminar-foto">
+                            <span style="cursor:pointer;" data-id="@file.FileDataId" class="text-danger eliminar-foto"><i class="fa fa-trash"></i> Eliminar</span>
+                        </div>
+                    </div>
+                </figure>
+            }
+        </div>
+
+        <h4 class="text-info">Fotos de Fiador</h4>
+        <div id="photoswipe-section-fiador" class="row mt-2" itemscope itemtype="http://schema.org/ImageGallery">
+            @foreach (var file in Model.Where(a => a.SectionId == 6))
+            {
+                <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-5">
+                    <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension })"
+                       itemprop="contentUrl" data-size="800x600">
+                        <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension, width = 260 })"
+                             itemprop="thumbnail" alt="@file.Description">
+                    </a>
+                    <hr />
+                    <div class="row text-center">
+                        <div class="col-12 msg-eliminar-foto">
+                            <span style="cursor:pointer;" data-id="@file.FileDataId" class="text-danger eliminar-foto"><i class="fa fa-trash"></i> Eliminar</span>
+                        </div>
+                    </div>
+                </figure>
             }
         </div>
     }
@@ -35,7 +94,9 @@
 <script>
     $(document).ready(function(){
 
-        initPhotoSwipeFromDOM('#photoswipe-section');
+        $('[id^="photoswipe-section"]').each(function () {
+            initPhotoSwipeFromDOM('#' + this.id); 
+        });
 
         $('.eliminar-foto').click(function(){
 
