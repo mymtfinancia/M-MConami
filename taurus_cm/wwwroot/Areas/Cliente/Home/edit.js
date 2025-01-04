@@ -130,8 +130,8 @@ $(document).ready(function () {
     $('.municipio-cliente').select2({
         placeholder: 'Seleccione un municipio',
         minimumResultsForSearch: Infinity,
-        ajax: {            
-            url: 'CargarMunicipios',            
+        ajax: {
+            url: 'CargarMunicipios',
             data: function (params) {
                 var query = {
                     search: params.term,
@@ -196,8 +196,8 @@ $(document).ready(function () {
             resizeHeight: 3000,
             previewTemplate: previewTemplate,
             autoQueue: true,
-            dictInvalidFileType: "Tipo de archivo no permitido. Solo se aceptan archivos PNG, JPG y JPEG.", 
-            dictFileTooBig: "El archivo es demasiado grande. El tamaño máximo permitido es 6 MB.", 
+            dictInvalidFileType: "Tipo de archivo no permitido. Solo se aceptan archivos PNG, JPG y JPEG.",
+            dictFileTooBig: "El archivo es demasiado grande. El tamaño máximo permitido es 6 MB.",
         });
 
         dropzoneCedula.on("sending", function (file, xhr, data) {
@@ -229,9 +229,9 @@ $(document).ready(function () {
             previewTemplate: previewTemplate,
             autoQueue: true,
             dictInvalidFileType: "Tipo de archivo no permitido. Solo se aceptan archivos PNG, JPG y JPEG.",
-            dictFileTooBig: "El archivo es demasiado grande. El tamaño máximo permitido es 6 MB.", 
+            dictFileTooBig: "El archivo es demasiado grande. El tamaño máximo permitido es 6 MB.",
         });
-        dropzoneGarantias.on("sending", function (file, xhr, data) {     
+        dropzoneGarantias.on("sending", function (file, xhr, data) {
             console.log("sending...");
             data.append("belongsToId", processInfo.GuidCreditoId);
             data.append("description", "Cargado desde la solicitud de credito");
@@ -263,7 +263,7 @@ $(document).ready(function () {
             previewTemplate: previewTemplate,
             autoQueue: true,
             dictInvalidFileType: "Tipo de archivo no permitido. Solo se aceptan archivos PNG, JPG y JPEG.",
-            dictFileTooBig: "El archivo es demasiado grande. El tamaño máximo permitido es 6 MB.", 
+            dictFileTooBig: "El archivo es demasiado grande. El tamaño máximo permitido es 6 MB.",
         });
         dropzoneGarantias.on("sending", function (file, xhr, data) {
             //console.log("sending...");
@@ -283,7 +283,38 @@ $(document).ready(function () {
             toastr.error(errorMessage); // Mostrar el mensaje de error al usuario
         });
     }
-
+    if (document.querySelector('#dropzone-fiador') != null) {
+        const dropzoneFiador = new Dropzone(document.querySelector('#dropzone-fiador'), {
+            maxFilesize: 6,
+            acceptedFiles: 'image/png,image/jpeg,image/jpg',
+            thumbnailWidth: 80,
+            thumbnailHeight: 80,
+            parallelUploads: 1,
+            resizeWidth: 3000,
+            resizeHeight: 3000,
+            previewTemplate: previewTemplate,
+            autoQueue: true,
+            dictInvalidFileType: "Tipo de archivo no permitido. Solo se aceptan archivos PNG, JPG y JPEG.",
+            dictFileTooBig: "El archivo es demasiado grande. El tamaño máximo permitido es 6 MB.",
+        });
+        dropzoneFiador.on("sending", function (file, xhr, data) {
+            //console.log("sending...");
+            data.append("belongsToId", processInfo.GuidCreditoId);
+            data.append("description", "Cargado desde la solicitud de credito");
+            data.append("sectionId", 6); //Fotos del fiador
+            data.append("processId", processInfo.ProcessId); //CrearCliente
+        });
+        dropzoneFiador.on("success", function (progress) {
+            refreshImageSection(processInfo.GuidCreditoId, processInfo.GuidClienteId);
+            toastr.success("Archivo cargado correctamente");
+        });
+        dropzoneFiador.on("complete", function (file) {
+            dropzoneGarantias.removeFile(file);
+        });
+        dropzoneFiador.on("error", function (file, errorMessage) {
+            toastr.error(errorMessage); // Mostrar el mensaje de error al usuario
+        });
+    }
     /******************************************************************
      * Eventos
      *****************************************************************/
@@ -296,7 +327,7 @@ $(document).ready(function () {
         $(row).removeClass("template");
         $(row).find('.consecutivo-producto').text(rowCounter + 1);
         $(row).show();
-    });    
+    });
     $('.estado-civil').change(function () {
         let selectedValue = $(this).val();
         if (parseInt(selectedValue) === 1 || parseInt(selectedValue) === 3) {
@@ -331,7 +362,7 @@ $(document).ready(function () {
          *******************************************/
         const valorCedula = $('.cedula-cliente').val();
         let urlValue = "";
-        const modelo = crearObjetoNuevoCliente();        
+        const modelo = crearObjetoNuevoCliente();
         const geoData = {
             Latitud: "",
             Longitud: "",
@@ -349,13 +380,13 @@ $(document).ready(function () {
         }
 
         //Inicio Validaciones.
-        let emptyField = 0;        
+        let emptyField = 0;
         $('.required-field').each(function () {
             if ($(this).val() == "") {
                 emptyField = emptyField + 1;
             }
         });
-        
+
         if (clienteExiste) {
             Swal.fire({
                 title: 'ALERTA: La cédula del cliente ya existe en sistema',
@@ -415,8 +446,8 @@ $(document).ready(function () {
                     if (perfilEmpresa.smsHabilitado && perfilEmpresa.smsNuevaSolicitud) {
                         //sendTextMessage(perfilEmpresa.celSmsNuevaSol, mensaje, function (response) { console.log(response); });
                         sendWhatsAppMessage(perfilEmpresa.celSmsNuevaSol, mensaje, function (response) { console.log(response); });
-                    }                    
-                }                
+                    }
+                }
 
                 setTimeout(function () {
                     if (response.idSolicitud > 0) {
@@ -738,7 +769,7 @@ function crearObjetoNuevoCliente() {
                 DiasMora: $(this).find('span.cdr-diasmora').text()
             });
         });
-        
+
         $('.tabla-garantia tbody tr.new-row').each(function () {
 
             let marca = $(this).find('.garantia-marca').val();
@@ -765,7 +796,7 @@ function crearObjetoNuevoCliente() {
                     ValorCliente: valorCliente.replaceAll(',', ''),
                     ValorInstitucion: valorInstitucion.replaceAll(',', '')
                 });
-            }            
+            }
         })
 
         $('.reference-form .card').each(function () {
@@ -800,7 +831,7 @@ function refreshImageSection(guidCredito, guidCliente) {
 }
 
 function globalRefreshImageSection() {
-    refreshImageSection(processInfo.GuidCreditoId, processInfo.GuidClienteId);
+    refreshImageSection(processInfo.GuidCreditoId, processInfo.GuidClienteId,);
 }
 
 //Geolocalización de llenado de solicitud.
