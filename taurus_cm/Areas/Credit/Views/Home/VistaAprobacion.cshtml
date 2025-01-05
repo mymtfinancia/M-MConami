@@ -170,6 +170,25 @@
                                             }
                                         }
                                     </div>
+                                    <hr />
+                                    <h4 class="text-info">Fotos del Fiador</h4>
+                                    <div id="photoswipe-section-negocio" class="row mt-2" itemscope
+                                         itemtype="http://schema.org/ImageGallery">
+                                        @{
+                                            //Fotos del negocio
+                                            foreach (var file in files.Where(a => a.SectionId == 6))
+                                            {
+                                                <figure itemprop="associatedMedia" itemscope
+                                                        itemtype="http://schema.org/ImageObject" class="col-sm-5">
+                                                    <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension })"
+                                                       itemprop="contentUrl" data-size="1920x1280">
+                                                        <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension, width = 260 })"
+                                                             itemprop="thumbnail" alt="@file.Description">
+                                                    </a>
+                                                </figure>
+                                            }
+                                        }
+                                    </div>
                                 </div>
                             </div>
                         </div>
