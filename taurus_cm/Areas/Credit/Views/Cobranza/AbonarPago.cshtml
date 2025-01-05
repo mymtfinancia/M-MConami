@@ -476,53 +476,71 @@
                     return;
                 }
 
-                $(this).hide();
-                const xhr = $.ajax({
-                    url: "@Url.Action("AccionAplicarPago")",
-                    type: "POST",
-                    data: {
-                        "idCredito": "@Model.IdCredito",
-                        "montoRecibido": totalAPagar,
-                        "idGestion": "@idGestion",
-                        "notaDeCredito": notaDeCredito
+                const mensaje = notaDeCredito
+                    ? "El abono se realizó mediante Nota de Crédito."
+                    : "El abono se realizó en efectivo.";
+
+                Swal.fire({
+                    title: "Estas Seguro?",
+                    text: mensaje,
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonColor: "#3085d6",
+                    cancelButtonColor: "#d33",
+                    confirmButtonText: "Si, así es!"
+                }).then((result) => {
+                    if (result.isConfirmed) {
+
+                        $(this).hide();
+                        const xhr = $.ajax({
+                            url: "@Url.Action("AccionAplicarPago")",
+                            type: "POST",
+                            data: {
+                                "idCredito": "@Model.IdCredito",
+                                "montoRecibido": totalAPagar,
+                                "idGestion": "@idGestion",
+                                "notaDeCredito": notaDeCredito
+                            }
+                        });
+                        xhr.done(function (response) {
+
+                            const pagoResponse = response;
+                            if (pagoResponse.success) {
+
+                                const telefono = "@telefono".replace("-", "");
+                                const nombreCliente = "@Model.Nombres";
+                                const apellidoCliente = "@Model.Apellidos";
+                                const fechaHora = "@DateTime.Now.ToString("dd/MM/yyyy hh:mm tt")";
+
+                                const mensajePago = `Sr(a) ${(nombreCliente + " " + apellidoCliente)}, ${perfilEmpresa.nombreEmpresa} agradece su pago por ${totalAPagar} córdobas.
+
+                                        Fecha de pago: ${fechaHora}
+                                        Saldo anterior: ${response.sAnterior}
+                                        Nuevo Saldo: ${response.sActual}
+
+                                        *ESTE MENSAJE ES AUTOMÁTICO, POR FAVOR NO RESPODERLO.*
+                                        Si tiene consultas o solicitudes, puede llamar o escribir al: +505 ${perfilEmpresa.celular}
+
+                                        *${perfilEmpresa.nombreEmpresa.toUpperCase()}*
+                                        *${perfilEmpresa.slogan.toUpperCase()}*`;
+
+                                if (perfilEmpresa.smsHabilitado && perfilEmpresa.smsConfirmacionPago) {
+                                    sendWhatsAppMessage(telefono.replace("-", ""), mensajePago, loadPrintPage(pagoResponse.idPago));
+                                }
+                                else {
+                                    loadPrintPage(pagoResponse.idPago);
+                                }
+                            }
+                            else {
+                                toastr.error("Se produjo un error al procesar el pago");
+                            }
+                        });
+                        xhr.fail(function (data, textStatus) { });
+                        xhr.always(function () {
+                        });
                     }
                 });
-                xhr.done(function (response) {
 
-                    const pagoResponse = response;
-                    if (pagoResponse.success) {
-
-                        const telefono = "@telefono".replace("-", "");
-                        const nombreCliente = "@Model.Nombres";
-                        const apellidoCliente = "@Model.Apellidos";
-                        const fechaHora = "@DateTime.Now.ToString("dd/MM/yyyy hh:mm tt")";
-
-                        const mensajePago = `Sr(a) ${(nombreCliente + " " + apellidoCliente)}, ${perfilEmpresa.nombreEmpresa} agradece su pago por ${totalAPagar} córdobas.
-
-Fecha de pago: ${fechaHora}
-Saldo anterior: ${response.sAnterior}
-Nuevo Saldo: ${response.sActual}
-
-*ESTE MENSAJE ES AUTOMÁTICO, POR FAVOR NO RESPODERLO.*
-Si tiene consultas o solicitudes, puede llamar o escribir al: +505 ${perfilEmpresa.celular}
-
-*${perfilEmpresa.nombreEmpresa.toUpperCase()}*
-*${perfilEmpresa.slogan.toUpperCase()}*`;
-
-                        if (perfilEmpresa.smsHabilitado && perfilEmpresa.smsConfirmacionPago) {
-                            sendWhatsAppMessage(telefono.replace("-", ""), mensajePago, loadPrintPage(pagoResponse.idPago));
-                        }
-                        else {
-                            loadPrintPage(pagoResponse.idPago);
-                        }
-                    }
-                    else {
-                        toastr.error("Se produjo un error al procesar el pago");
-                    }
-                });
-                xhr.fail(function (data, textStatus) { });
-                xhr.always(function () {
-                });
             });
             $('.plan-pago').click(function () {
                 $('.modal-plan-pago').modal('show');
