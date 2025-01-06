@@ -76,10 +76,6 @@
                             <input type="text" inputmode="numeric" disabled class="form-control balance-dolares" value="@Model.TotalBalanceDolares.ToString("N")" />
                         </div>
                         <div class="form-group col-lg-3">
-                            <label class="form-label">Depositos/Transferencias</label>
-                            <input type="text" inputmode="numeric" class="form-control input-depositos" />
-                        </div>
-                        <div class="form-group col-lg-3">
                             <button type="button" class="btn btn-info mt-0 mt-md-4 " data-toggle="modal" data-target="#conversionModal">
                                 <i class="fas fa-exchange-alt"></i> 
                                 Reconversión de Moneda
@@ -342,12 +338,12 @@
                                                     <a href="javascript:void(0);" class="btn btn-success btn-completar"><i class="fa fa-check"></i> Completar</a>
 
                                     }
-                                    // if (Model.IdEstado == 2)
-                                    // {
-                                    //     <button class="btn btn-success btn-print">
-                                    //         <i class="fas fa-print"></i> <span class="ml-1">Imprimir</span>
-                                    //     </button>
-                                    // }
+                                    if (Model.IdEstado == 2)
+                                    {
+                                        <button class="btn btn-success btn-print">
+                                            <i class="fas fa-print"></i> <span class="ml-1">Imprimir</span>
+                                        </button>
+                                    }
                                 }
                             </div>
                         </div>
@@ -399,8 +395,23 @@
         </div>
     </div>
 </div>
-
+@section Scripts{
+    <script src="/api/reports/resources/js/telerikReportViewer"></script>
 <script>
+     $(document).on('click', '.btn-print', function () {
+            const btn_print = $(this);
+            btn_print.attr('disabled', '').find('span').text('Generando...');
+
+            telerikReportViewer.printManager.print('@Url.Action("ToPDF", "Export", new {area="Reports", report="Operaciones/ArqueoCaja"})&IdCaja=' + @Model.IdCaja)
+
+            document.body.addEventListener('DOMNodeInserted', function (event) {
+                if (event.target.nodeName === 'IFRAME') {
+                    $(event.target).on('load', function () {
+                        btn_print.attr('disabled', null).find('span').text('Imprimir');
+                    });
+                }
+            });
+        });
     $(document).ready(function () {
         const tasaCambio = "@Model.TasaCambio";
 
@@ -453,15 +464,13 @@
             if (!isNaN(dolaresCordobas)) valorCordDola = dolaresCordobas;
 
             let totalMonedas = parseFloat(parseFloat(valorCordDola)).toFixed(2);
-            let depositos = 0;
+
             let autoFondeo = 0;
 
-            if ($('.input-depositos').val() != "") {
-                depositos = $('.input-depositos').val().replace(',', '');
-            }
+           
 
-            $('.total-a-arquearDolar').text(formatNumer(parseFloat(totalBalanceDolares) - parseFloat(depositos) - parseFloat(autoFondeo)));
-            let diferencia = parseFloat(totalMonedas) - (parseFloat(totalBalanceDolares) - parseFloat(depositos) - parseFloat(autoFondeo));
+            $('.total-a-arquearDolar').text(formatNumer(parseFloat(totalBalanceDolares)  - parseFloat(autoFondeo)));
+            let diferencia = parseFloat(totalMonedas) - (parseFloat(totalBalanceDolares) - parseFloat(autoFondeo));
 
             if (diferencia != 0) {
                 $('.total-diferenciaDolar').css('color', 'red');
@@ -523,15 +532,11 @@
             //     valorCordDola = dolaresCordobas;
 
             let totalMonedas = parseFloat(parseFloat(valorCord)).toFixed(2);
-            let depositos = 0;
             let autoFondeo = 0;
 
-            if ($('.input-depositos').val() != "") {
-                depositos = $('.input-depositos').val().replace(',', '');
-            }
 
-            $('.total-a-arquear').text(formatNumer(parseFloat(totalBalanceCordobas) - parseFloat(depositos) - parseFloat(autoFondeo)));
-            let diferencia = parseFloat(totalMonedas) - (parseFloat(totalBalanceCordobas) - parseFloat(depositos) - parseFloat(autoFondeo));
+            $('.total-a-arquear').text(formatNumer(parseFloat(totalBalanceCordobas)  - parseFloat(autoFondeo)));
+            let diferencia = parseFloat(totalMonedas) - (parseFloat(totalBalanceCordobas)  - parseFloat(autoFondeo));
 
             if (diferencia != 0) {
                 $('.total-diferencia').css('color', 'red');
@@ -730,3 +735,4 @@
             }
     });
 </script>
+}
