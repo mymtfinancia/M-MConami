@@ -24,6 +24,7 @@ namespace taurus_data.Models.Database
         public int? IdEstadoCivil { get; set; }
         public int? IdMunicipio { get; set; }
         public int? IdDepartamento { get; set; }
+        public string Celular { get; set; }
 
         public virtual SolicitudCredito IdSolicitudCreditoNavigation { get; set; }
     }

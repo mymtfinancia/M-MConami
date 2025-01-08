@@ -120,10 +120,6 @@
             });
 
             const cargarDatos = (fecInicio, fecFinal,sucursal) => {
-
-                $('.loading').show();
-                $('.table-section').html("");
-
                 const xhr = $.ajax({
                     url: '@Url.Action("DetHistPagos")',
                     type: "GET",

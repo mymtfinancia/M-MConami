@@ -56,16 +56,16 @@
                             <thead>
                                 <tr class="table-success">
 
+                                    <th>N°</th>
                                     <th>Fecha</th>
+                                    <th>Hora</th>
+
                                     <th>Tipo</th>
                                     <th>movimiento</th>
-
                                     <th>Moneda</th>
+
                                     <th>Monto</th>
                                     <th>Sucursal</th>
-
-                                    <th>Referencia</th>
-                                    
 
                                 </tr>
                             </thead>
@@ -123,6 +123,7 @@
                     });
                 },
                  columns: [
+                    {data: 'id',autoWidth: true},
                     {
                         data: 'fechaTransaccion',
                         autoWidth: true,
@@ -132,6 +133,7 @@
                             return fecha.format("DD/MM/YYYY");
                         }
                     },
+                    { data: 'horaTransaccion', autoWidth: true },
                     { data: 'tipodeTransaccion', autoWidth: true },
                     { data: 'movimiento', autoWidth: true },
                     { data: 'moneda', autoWidth: true },
@@ -141,10 +143,7 @@
                          return parseFloat(data).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                      }
                     },
-                    { data: 'nombreSucursal', autoWidth: true },
-                    //{ data: 'montoTransaccion', autoWidth: true },
-                    
-                    { data: 'referencia', autoWidth: true }
+                    { data: 'nombreSucursal', autoWidth: true },          
                  ],
                  order: [[1, 'desc']],
                  language: {

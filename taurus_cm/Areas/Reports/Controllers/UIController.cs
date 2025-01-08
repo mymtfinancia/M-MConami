@@ -59,10 +59,38 @@ namespace taurus_cm.Areas.Reports.Controllers
                     //Solo puede ver su cartera.
                     data = data.Where(a => a.Analista.Equals(usuarioLogeado.Nombres + " " + usuarioLogeado.Apellidos)).ToList();
                 }
+            }    
+            List<Sucursal> suc = await _context.Sucursal.ToListAsync();
+            ViewBag.Sucursal = suc;
+         
+            return  View(data);
+        }
+        [HttpGet]
+        public async Task<IActionResult> filtroIndicadoresMora(string sucursal)
+        {
+            try
+            {
+                var model = await _context.Procedures.IndicadoresPromotorAsync();
+
+                if (model == null)
+                {
+                    return BadRequest("No se pudo recuperar los datos del procedimiento almacenado.");
+                }
+
+                if (!string.IsNullOrEmpty(sucursal))
+                {
+                    model = model.Where(a => a.Sucursal == sucursal).ToList();
+                }
+
+                var data = model.OrderByDescending(a => a.Sucursal).ToList();
+                return PartialView("../Preview/IndicadoresPorPromotor", data);
             }
-
-
-            return View(data);
+            catch (Exception ex)
+            {
+                // Registra el error para depuración y devuelve un mensaje amigable.
+                Console.WriteLine($"Error en filtroIndicadoresMora: {ex.Message}");
+                return StatusCode(500, "Error interno del servidor.");
+            }
         }
 
         public async Task<IActionResult> CreditosPorVencer()

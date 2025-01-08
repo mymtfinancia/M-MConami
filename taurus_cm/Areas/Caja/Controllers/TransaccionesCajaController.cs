@@ -173,7 +173,7 @@ namespace taurus_cm.Areas.Caja.Controllers
 
         public async Task<IActionResult> GuardarTransaccion(int SucuralOrigenId, int SucursalDestinoId, decimal Monto, int Moneda, string Descripcion, string Referencia, DateTime FechaTransaccion)
         {
-           
+            FechaTransaccion = DateTime.Now;
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                  .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
                  .FirstOrDefaultAsync();
@@ -220,7 +220,7 @@ namespace taurus_cm.Areas.Caja.Controllers
                 }
 
                 // Verificar si el monto a transferir es mayor que el balance disponible
-                decimal balanceDisponible = Moneda == 1
+                decimal balanceDisponible = Moneda == 2
                   ? Convert.ToDecimal(cajaOrigen.Balance)
                   : Convert.ToDecimal(cajaOrigen.BalanceDolares);
 
