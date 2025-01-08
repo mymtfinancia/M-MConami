@@ -36,7 +36,7 @@ namespace taurus_data.Models.Database
         Task<List<RecuperacionPorEstadoResult>> RecuperacionPorEstadoAsync(DateTime? FechaInicio, DateTime? FechaFin, int? IdOficialCred, int? IdSucursal, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<List<ReporteMoraResult>> ReporteMoraAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<int> sp_actualizarTransaccionAsync(int? IdTransaccion, int? IdMovimiento, decimal? MontoTransaccion, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
-        Task<int> sp_anularTransaccionAsync(int? IdTransaccion, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
+        Task<int> sp_anularTransaccionAsync(int? IdTransaccion, Guid? UserId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<List<SP_CalcularCuotaResult>> SP_CalcularCuotaAsync(int? Modalidad, decimal? Capital, decimal? Seguro, decimal? InteresMensual, decimal? PlazoMeses, decimal? CuotaDigitada, int? DiasDeCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<int> SP_CrearTransaccionConversionAsync(int? IdCaja, decimal? MontoTransaccion, int? IdMoneda, int? TipoTransaccionId, Guid? UsuarioId, decimal? TasaCambio, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<int> SP_InsertarMensajesEnviadosAsync(string Mensajes, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);

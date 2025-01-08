@@ -872,7 +872,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<int> sp_anularTransaccionAsync(int? IdTransaccion, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<int> sp_anularTransaccionAsync(int? IdTransaccion, Guid? UserId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -889,9 +889,15 @@ namespace taurus_data.Models.Database
                     Value = IdTransaccion ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
+                new SqlParameter
+                {
+                    ParameterName = "UserId",
+                    Value = UserId ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.UniqueIdentifier,
+                },
                 parameterreturnValue,
             };
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Caja].[sp_anularTransaccion] @IdTransaccion = @IdTransaccion", sqlParameters, cancellationToken);
+            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Caja].[sp_anularTransaccion] @IdTransaccion = @IdTransaccion, @UserId = @UserId", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
