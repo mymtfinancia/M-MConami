@@ -148,7 +148,8 @@ namespace taurus_cm.Areas.Caja.Controllers
         public JsonResult ObtenerCajerosPorSucursal(int idSucursal)
         {
             var cajeros = _context.DatosGeneralesColaborador
-                .Where(c => c.Sucursal == idSucursal)
+                //identificanco al colaborador por sucural y rol cajero
+                .Where(c => c.Sucursal == idSucursal && c.Puesto ==8 )
                 .Select(c => new { c.Id, c.Nombres ,c.Apellidos })
                 .ToList();
 
@@ -266,9 +267,12 @@ namespace taurus_cm.Areas.Caja.Controllers
 
                 caja = await _context.Cajas.Where(x => x.Id ==IdCaja ).FirstOrDefaultAsync();
 
+                DatosGeneralesColaborador colaborador = _context.DatosGeneralesColaborador.Where(a => a.Id == caja.IdCajero).FirstOrDefault();
+
                 this.ViewBag.TipoTransaccion = tipoTransaccion;
 
                 this.ViewBag.Cajas = caja;
+                this.ViewBag.DatosGeneralesColaborador = colaborador;
 
                 return View();
             }
@@ -571,7 +575,7 @@ namespace taurus_cm.Areas.Caja.Controllers
         {
             try
             {
-                await _context.Procedures.sp_anularTransaccionAsync(idTransaccion);
+                await _context.Procedures.sp_anularTransaccionAsync(idTransaccion,this._userLoggedId);
 
                 return Json(new { success = true, message = "anulada correctamente" });
             }
@@ -582,23 +586,5 @@ namespace taurus_cm.Areas.Caja.Controllers
             }
         }
 
-        [HttpPost]
-        public async Task<IActionResult> ActualisarTransaccion(int IdTransaccion, int movimientoId, decimal montoTransaccion)
-        {
-            try
-            {
-                
-                await _context.Procedures.sp_actualizarTransaccionAsync(IdTransaccion,movimientoId, montoTransaccion);
-
-                return Json(new { success = true , message = "Actualizado correctamente"});
-
-            }
-            catch(Exception ex)
-            {
-                _logger.LogError(ex, "Error al obtener los montos a arquear.");
-                return Json(new { MessagePack = ex.Message });
-            }
-
-        }
     }
 }
