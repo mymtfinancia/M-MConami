@@ -159,7 +159,7 @@ namespace taurus_cm.Areas.Caja.Controllers
             {
                 //Columnas para sumatoria
                 int[] numberColumns = new[] {9 };
-                int[] dateColumns = new[] { 10,16};
+                int[] dateColumns = new[] { 10,18};
                 table.ShowTotal = true;
 
                 ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
