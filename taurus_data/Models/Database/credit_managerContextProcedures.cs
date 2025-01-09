@@ -903,6 +903,38 @@ namespace taurus_data.Models.Database
             return _;
         }
 
+        public virtual async Task<int> sp_anularTransaccioncajacajaAsync(int? IdTransaccion, Guid? UsuarioId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "IdTransaccion",
+                    Value = IdTransaccion ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "UsuarioId",
+                    Value = UsuarioId ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.UniqueIdentifier,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Caja].[sp_anularTransaccioncajacaja] @IdTransaccion, @UsuarioId", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
         public virtual async Task<List<SP_CalcularCuotaResult>> SP_CalcularCuotaAsync(int? Modalidad, decimal? Capital, decimal? Seguro, decimal? InteresMensual, decimal? PlazoMeses, decimal? CuotaDigitada, int? DiasDeCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter

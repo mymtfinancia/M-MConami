@@ -16,6 +16,7 @@ using taurus_data.Models.Database;
 using taurus_data.Models.Vendor;
 using Wangkanai.Extensions;
 using System.IO;
+using System.Data.SqlClient;
 
 namespace taurus_cm.Areas.Caja.Controllers
 {
@@ -57,11 +58,12 @@ namespace taurus_cm.Areas.Caja.Controllers
        public async Task<IActionResult> RepTransaccionesEntreSucursalesTable(DataTableAjaxRequest dataTableRequest, DateTime? fecInicio, DateTime? fecFinal,int cajeros, int sucursal, string nombreSucursal)
        {
             var dataTable = dataTableRequest.GetProcessed();
-            IQueryable<TransaccionV> model = _context.TransaccionV;
+            IQueryable<TransaccionV> model = _context.TransaccionV.Where(t => t.Estado == 0);
             
             //IQueryable<DatosGeneralesColaborador>  = _context.DatosGeneralesColaborador;
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
             
             //Filtros personalizados
             if (sucursal != 0 && cajeros != 0)
@@ -316,5 +318,26 @@ namespace taurus_cm.Areas.Caja.Controllers
 
             return Json( cajeros );
         }
+
+        public async Task<IActionResult> EliminarTransaccionCajaCaja(int id)
+        {
+            try
+            {
+                await _context.Procedures.sp_anularTransaccioncajacajaAsync(id, this._userLoggedId);
+
+                return Json(new { success = true, message = "Transacción anulada correctamente." });
+            }
+            catch (SqlException ex) when (ex.Number == 50001)
+            {
+                return Json(new { success = false, message = ex.Message }); // Mensaje: Solo transacciones del día actual
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al anular la transacción.");
+                return Json(new { success = false, message = "Ocurrió un error al anular la transacción." });
+            }
+        }
+
+
     }
 }

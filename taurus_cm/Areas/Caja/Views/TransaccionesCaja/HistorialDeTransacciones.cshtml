@@ -74,6 +74,7 @@
 
                                     <th>Monto</th>
                                     <th>Sucursal</th>
+                                    <th>--</th>
 
                                 </tr>
                             </thead>                          
@@ -161,13 +162,89 @@
                          return parseFloat(data).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                      }
                     },
-                    { data: 'nombreSucursal', autoWidth: true },          
+                    { data: 'nombreSucursal', autoWidth: true },
+                      // Generar el botón "Eliminar" si tiene permisos
+                    { // Columna personalizada para la acción "Eliminar"
+                     data: null,
+                     autoWidth: true,
+                     orderable: false, // Evitar ordenar por esta columna
+                     render: function (data, type, row) {
+                         // Generar el botón "Eliminar" si tiene permisos
+                       return  `${globalSecurityModel.puedeEditar ?`
+                       
+                        <a data-id="${row.id}" class="elimina-transaccion text-danger" href="javascript:void(0);">Eliminar</a>
+                            ` : ''}
+                       `;
+                        
+                     }
+                    }                  
                  ],
                  order: [[1, 'desc']],
                  language: {
                    "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
                  },
             });
+
+            $(document).on('click', '.elimina-transaccion', function () {
+                 const id = $(this).data('id');
+                  EliminarTransaccionCajaCaja(id);
+            });
+             const EliminarTransaccionCajaCaja = (id) => {
+
+                 Swal.fire({
+                     title: "Estas seguro?",
+                     text: "quieres anular esta Transaccion!",
+                     icon: "warning",
+                     showCancelButton: true,
+                     confirmButtonColor: "#3085d6",
+                     cancelButtonColor: "#d33",
+                     confirmButtonText: "Sí, quiero hacerlo!"
+                 }).then((result) => {
+                     if (result.isConfirmed) {
+                         $.ajax({
+                              url: '@Url.Action("EliminarTransaccionCajaCaja")',
+                             type: 'POST',
+                             data: {
+                                 id: id
+                             },
+                             success: function (response) {
+                                 if (response.success) {
+                                     toastr.success(response.message);
+                                     setTimeout(function () {
+                                         location.reload();
+                                     }, 1200);
+                                 } else {
+                                     toastr.warning(response.message);
+                                 }
+                             },
+                             error: function (xhr, status, error) {
+                                 console.error("Error al cambiar el estado:", error);
+                             }
+                         });
+                     }
+                 })
+             };
+            // $(document).on('click', '.elimina-transaccion', function () {
+            //   const id = $(this).data('id'); // Obtener el ID del registro
+            //   if (confirm('¿Estás seguro de que deseas eliminar este registro?')) {
+            //       $.ajax({
+            //           url: '@Url.Action("EliminarTransaccion")', // Ruta al método que elimina
+            //           type: 'POST',
+            //           data: { id: id },
+            //           success: function (response) {
+            //               if (response.success) {
+            //                   alert('Registro eliminado correctamente.');
+            //                   table.ajax.reload(null, false); // Recargar la tabla sin cambiar de página
+            //               } else {
+            //                   alert('No se pudo eliminar el registro.');
+            //               }
+            //           },
+            //           error: function () {
+            //               alert('Error al eliminar el registro. Intentar nuevamente.');
+            //           }
+            //       });
+            //   }
+            // });
             $(".btn-refrescar").on("click", function () {
                  $("#loading-indicator").show();
                  table.ajax.reload(null, false); // Recargar la tabla sin cambiar la página actual              
