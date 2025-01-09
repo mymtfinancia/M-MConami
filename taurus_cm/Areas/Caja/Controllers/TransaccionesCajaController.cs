@@ -95,7 +95,7 @@ namespace taurus_cm.Areas.Caja.Controllers
             }
                 
             var dataTableResult = await model.GetPaginatedForDataTable(dataTable,
-                    (x => x.Id == int.Parse(dataTable.Search)));
+                    (x => x.Id == int.Parse(dataTable.Search) || x.TipodeTransaccion.Contains(dataTable.Search)));
 
                 return Json(dataTableResult);
     
