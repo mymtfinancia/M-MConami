@@ -572,7 +572,7 @@ namespace taurus_cm.Areas.Caja.Controllers
         {
             try
             {
-                await _context.Procedures.sp_anularTransaccionAsync(idTransaccion);
+                await _context.Procedures.sp_anularTransaccionAsync(idTransaccion, this._userLoggedId);
 
                 return Json(new { success = true, message = "anulada correctamente" });
             }

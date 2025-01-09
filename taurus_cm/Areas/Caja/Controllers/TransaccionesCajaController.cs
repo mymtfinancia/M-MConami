@@ -15,6 +15,7 @@ using taurus_data.Extensions;
 using taurus_data.Models.Database;
 using taurus_data.Models.Vendor;
 using Wangkanai.Extensions;
+using System.IO;
 
 namespace taurus_cm.Areas.Caja.Controllers
 {
@@ -47,9 +48,9 @@ namespace taurus_cm.Areas.Caja.Controllers
         public IActionResult HistorialDeTransacciones()
         {
             List<Sucursal> Sucursales = _context.Sucursal.ToList();
-            var usuario = _context.DatosGeneralesColaborador.ToListAsync();
+            //var usuario = _context.DatosGeneralesColaborador.ToListAsync();
             this.ViewBag.Sucursal = Sucursales;
-            this.ViewBag.DatosGeneralesColaborador = usuario.Result;
+            //this.ViewBag.DatosGeneralesColaborador = usuario.Result;
 
             return View();
         }
@@ -57,26 +58,24 @@ namespace taurus_cm.Areas.Caja.Controllers
        {
             var dataTable = dataTableRequest.GetProcessed();
             IQueryable<TransaccionV> model = _context.TransaccionV;
+            
             //IQueryable<DatosGeneralesColaborador>  = _context.DatosGeneralesColaborador;
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+            
             //Filtros personalizados
-            if (sucursal != 0 && cajeros > 0)
+            if (sucursal != 0 && cajeros != 0)
             {
             //    Si tanto sucursal como cajero están seleccionados
-                model = model.Where(a => a.Sucursal == sucursal && a.IdColaborador == cajeros);
+                model = model.Where(a => a.Sucursal == sucursal && a.CreadoPorId == cajeros);
             }
-            else if (sucursal != 0)
+            if (sucursal != 0 && cajeros == 0)
             {
                 // Solo filtrar por sucursal
-                model = model.Where(a => a.Sucursal.Equals(sucursal));
+                model = model.Where(a =>a.Sucursal  == sucursal);
             }
-            else if (cajeros != 0)
-            {
-               // Solo filtrar por cajero
-               model = model.Where(a => a.IdColaborador == cajeros);
-            }
-              if (fecInicio != null && fecFinal != null)
+           
+            if (fecInicio != null && fecFinal != null)
             {
                 model = model.Where(a => a.FechaTransaccion.Date >= fecInicio && a.FechaTransaccion.Date <= fecFinal);
             }
@@ -94,9 +93,9 @@ namespace taurus_cm.Areas.Caja.Controllers
                     model = model.Where(a => a.CreadoPorId == usuarioLogeado.Id);
                 }
             }
-                var dataTableResult = await model.GetPaginatedForDataTable(dataTable,
-                    (x => x.Descripcion.Contains(dataTable.Search) || x.Referencia.Contains(dataTable.Search)),
-                    x => x.MontoTransaccion);
+                
+            var dataTableResult = await model.GetPaginatedForDataTable(dataTable,
+                    (x => x.Id == int.Parse(dataTable.Search)));
 
                 return Json(dataTableResult);
     
@@ -304,7 +303,7 @@ namespace taurus_cm.Areas.Caja.Controllers
         public async Task<IActionResult> ObtenerCajerosPorSucursal( int SucursalId)
         { 
             var cajeros = await _context.DatosGeneralesColaborador
-            .Where(c => c.Sucursal == SucursalId)
+            .Where(c => c.Sucursal == SucursalId && c.Puesto == 8)
             .Select(c => new { c.Id, NombreCompleto = c.Nombres + " " + c.Apellidos })
             .OrderBy(c => c.NombreCompleto)
             .ToListAsync();
