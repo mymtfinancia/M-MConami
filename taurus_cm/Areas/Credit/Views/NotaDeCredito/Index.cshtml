@@ -34,7 +34,7 @@
                 <div class="tab-content">
                     <div class="tab-pane fade active show" id="tab-lista">
                         <div class="table-container p-4" style="overflow-x:scroll;">
-                            <table class="table card-table display nowrap" style="width:90%">
+                            <table class="table tbl-confirmadas card-table display nowrap" style="width:90%">
                                 <thead>
                                     <tr>
                                         <th>Código</th>
@@ -45,47 +45,14 @@
                                         <th>Promotor</th>
                                         <th>Tipo</th>
                                         <th>CreadoPor</th>
-                                        <th>-</th>
+                                        <th>-</th> 
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    @{
-                                        foreach (var item in Model.Where(a => a.IdEstado == 2))
-                                        {
-                                                <tr>
-                                                    <td>@item.Id</td>
-                                                    <td><a href="~/Credit/Home/EstadoDeCuenta?idCredito=@item.IdCredito">@item.NombreCliente</a></td>
-                                                    <td>@item.MontoTotal.ToString("N")</td>
-                                                    <td>@item.FechaNotaCredito.ToString("dd/MM/yyyy")</td>
-
-                                                    <td>@item.Sucursal</td>
-                                                    <td>@item.Promotor</td>
-                                                    <td>@item.TipoNota</td>
-                                                    <td>@item.CreadoPor</td>
-                                                    <td>
-                                                        <a href="~/Reports/Credito/NotaCredito?idNota=@item.Id">Ver reporte</a>
-                                                        &nbsp;&nbsp;
-                                                        @if (securityModel.PermisoPorRecurso.PuedeEliminar)
-                                                    {
-
-                                                            <a data-id="@item.Id" class="elimina-nc-confirmada text-danger" href="javascript:void(0);">Eliminar</a>
-                                                    }
-                                                    </td>
-                                                </tr>
-                                        }
-                                    }
-                                </tbody>
                                 <tfoot>
                                     <tr>
-                                        <td></td>
-                                        <td></td>
-                                        <td><b>@Model.Where(a => a.IdEstado == 2).Sum(a => a.MontoTotal).ToString("N")</b></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
+                                        <th colspan="2"></th>
+                                        <th id="total-footer"></th>
+                                        <th colspan="6"></th>
                                     </tr>
                                 </tfoot>
                             </table>
@@ -188,6 +155,7 @@
 
     <script>
         $(document).ready(function () {
+
             const languageConfig = {
                 search: "Buscar:",
                 lengthMenu: "Mostrar _MENU_ registros",
@@ -205,9 +173,110 @@
                     last: "Último"
                 }
             };
-            const table = $(".card-table").DataTable({
-                language: languageConfig,
+             let table = $('.tbl-confirmadas').DataTable({
+                serverSide: true,
+                processing: true,
+                ajax: function (data, callback, setting) {
+                    data.IdEstado = 2;
+                    $.ajax({
+                        url: "@Url.Action("GetNCConfirmadas")",
+                        type: "POST",
+                        data:data,
+                        success: function (result) {
+                            console.log(result)
+                            callback(result);
+                        },
+                        error: function (xhr, error, thrown) {
+                            console.error("Error en la petición AJAX:", error);
+                        }
+                    });
+                },
+                 columns: [
+                    { data: 'id', autoWidth: true },
+                    {   data: null, 
+                        autoWidth: true,
+                        render: function (data, type, row) {
+                            return `
+                              <a href="/Credit/Home/EstadoDeCuenta?idCredito=${encodeURIComponent(row.idCredito)}">
+                                    ${row.nombreCliente}
+                                </a>
+                               `;
+                         }
+                    
+                    },
+                    {
+                        data: 'montoTotal',
+                        autoWidth: true,
+                        render: function (data, type, row) {
+                            if (type === 'display' || type === 'filter') {
+                                return new Intl.NumberFormat('es-NI', {
+                                    style: 'decimal',
+                                    minimumFractionDigits: 2,
+                                    maximumFractionDigits: 2
+                                }).format(data);
+                            }
+                            return data;
+                        }
+                    },
+                    {
+                        data: 'fechaNotaCredito',
+                        autoWidth: true,
+                        render: function (data, type, row) {
+                             if (!data) return ''; // Manejar valores nulos
+                             const fecha = moment(data);
+                            return fecha.format("DD/MM/YYYY");
+                        }
+                     },
+                    {data:'sucursal', autoWidth: true},
+                    {data:'promotor', autoWidth: true},
+                    {data:'tipoNota', autoWidth: true},
+                    {data:'creadoPor', autoWidth: true},
+                    {
+                         data: null,
+                         autoWidth: true,
+                         render: function (data, type, row) {
+                            return `
+                                        <a href="/Reports/Credito/NotaCredito?idNota=${row.id}">Ver reporte</a>
+
+                                                   &nbsp;&nbsp;
+                                        ${globalSecurityModel.puedeEliminar ? `
+                                                <a data-id="${row.id}" class="elimina-nc-confirmada text-danger" href="javascript:void(0);">Eliminar</a>
+                                        ` : ''}
+                                    </div>
+                                </div>
+                               `;
+                         }
+                     }
+                 ],
                 order: [[0, "desc"]],
+                language: languageConfig,
+                footerCallback: function (row, data, start, end, display) {
+                    let api = this.api();
+
+                    let intVal = function (i) {
+                        return typeof i === 'string'
+                            ? i.replace(/[\$,]/g, '') * 1 // Eliminar caracteres no numéricos y convertir a número
+                            : typeof i === 'number'
+                                ? i
+                                : 0;
+                    };
+
+                    // Calcular el total para todos los datos en la columna
+                    let total = api
+                        .column(2) 
+                        .data()
+                        .reduce((a, b) => intVal(a) + intVal(b), 0);
+
+                    // Formatear el total
+                    let formattedTotal = new Intl.NumberFormat('es-NI', {
+                        style: 'currency',
+                        currency: 'NIO', 
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                    }).format(total);
+
+                    $(api.column(2).footer()).html(formattedTotal);
+                }
             });
 
             $('body').on("click", ".btn-confirmar,.btn-eliminar", function () {
@@ -342,6 +411,8 @@
                 }).then((result) => {
                     if (result.isConfirmed) {
                         const idNota = $(this).attr('data-id');
+
+                        console.log(idNota)
                         const xhr = $.ajax({
                             url: "@Url.Action("EliminarConfirmada")",
                             type: "POST",
