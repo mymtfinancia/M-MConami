@@ -41,7 +41,12 @@
                         }
                     </select>
                 </div>
-
+                <div class="col-md-2">
+                    <label class="form-label" for="IdOficial">Oficial de Credito</label>
+                    <select id="IdOficial" name="IdOficial" class="form-control ">
+                        <option value=0>Seleccionar Oficial</option>
+                    </select>
+                </div>
                 <div class="col-md-4 text-center">
                     <br />
                     <a href="javascript:void(0);" class="btn btn-success btn-refrescar">Refrescar</a>
@@ -90,27 +95,54 @@
                 const fecInicio = $("#date-init").val().ToServerStringDate();
                 const fecFinal = $("#date-end").val().ToServerStringDate();
                 const sucursal = $("#sucursal").val();
+                const IdOficial = $("#IdOficial").val();
 
                 if (fecInicio != "" && fecFinal != "") {
-                    cargarDatos(fecInicio, fecFinal,sucursal);
+                    cargarDatos(fecInicio, fecFinal, sucursal, IdOficial);
                 }
             });
             $('.btn-refrescar').click(function () {
                 const fecInicio = $("#date-init").val().ToServerStringDate();
                 const fecFinal = $("#date-end").val().ToServerStringDate();
                 const sucursal = $("#sucursal").val();
+                const IdOficial = $("#IdOficial").val();
 
                 if (fecInicio != "" && fecFinal != "") {
-                    cargarDatos(fecInicio, fecFinal, sucursal);
+                    cargarDatos(fecInicio, fecFinal, sucursal,IdOficial)
                 }
             });
+
+            $('#sucursal').change(function () {
+                var idSucursal = $(this).val();
+                var cajeroSelect = $('#IdOficial');
+
+                cajeroSelect.html('<option value="0">Seleccionar Oficial</option>');
+
+                if (idSucursal && idSucursal !== "0") {
+                    $.ajax({
+                        url: '@Url.Action("OficialSucursal")',
+                        type: 'GET',
+                        data: { idSucursal: idSucursal },
+                        success: function (data) {
+                            $.each(data, function (index, oficial) {
+                                cajeroSelect.append('<option value="' + oficial.id + '">' + oficial.nombre + ' ' + oficial.apellido + '</option>');
+                            });
+                        },
+                        error: function (xhr, status, error) {
+                            console.error('Error al obtener los cajeros:', error);
+                        }
+                    });
+                }
+            });
+
             $('.descargar-excel').click(function () {
                 const baseUrl = $(this).attr("data-url");
                 const fecInicio = $("#date-init").val().ToServerStringDate();
                 const fecFinal = $("#date-end").val().ToServerStringDate();
                 const sucursal = $("#sucursal").val();
+                const IdOficial = $("#IdOficial").val();
 
-                window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&sucursal=${sucursal}`);
+                window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&sucursal=${sucursal}&IdOficial=${IdOficial}`);
             });
             // Evento de click en los botones "Cambiar Estado" en la vista parcial
             $(document).on('click', '.btn-cambiar', function () {
@@ -119,7 +151,7 @@
                 CambiarEstadoPago(idPago);
             });
 
-            const cargarDatos = (fecInicio, fecFinal,sucursal) => {
+            const cargarDatos = (fecInicio, fecFinal, sucursal, IdOficial) => {
 
                 $('.loading').show();
                 $('.table-section').html("");
@@ -130,7 +162,8 @@
                     data: {
                         "fecInicio": fecInicio,
                         "fecFinal": fecFinal,
-                        "sucursal":sucursal
+                        "sucursal":sucursal,
+                        "idOficial": IdOficial
                     }
                 });
                 xhr.done(function (response) {
