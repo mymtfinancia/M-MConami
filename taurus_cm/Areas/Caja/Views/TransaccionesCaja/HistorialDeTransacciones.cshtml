@@ -22,10 +22,10 @@
                         <label class="form-label">Fecha final</label>
                         <input type="text" class="form-control" id="date-end" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
                     </div>                  
-                    <div class="col-md-3 col-6">
+                    <div class="col-md-2 col-6">
                         <label class="form-label">Sucursal</label>
                         <select class="form-control sucursales required-field" id="sucursal">
-                            <option value="0">Todas las Sucursales</option>
+                            <option value="0">Sucursales</option>
                             @foreach (var item in Sucursales)
                             {
                                 <option value="@item.Id">
@@ -42,7 +42,12 @@
                         </select>
                     </div>
 
-                    <div class="col-md-3 col-12 text-center">
+                   <div class="col-md-2 col-6">
+                        <br />
+                        <a href="javascript:void(0);" class="btn btn-success btn-refrescar">Refrescar</a>                       
+                   </div> 
+
+                    <div class="col-md-2 col-6">
                         @if (securityModel.PermisoPorRecurso.DescargaReportes)
                         {
                             <br />
@@ -52,6 +57,9 @@
                 </div> 
                 <div class="card-datatable">
                     <div style="overflow-x:scroll; min-height:400%;">
+                        <div id="loading-indicator" style="display: none; text-align: center; margin-top: 10px;">
+                            <span class="spinner-border text-primary" role="status"></span> Actualizando...
+                        </div>
                         <table class="table table-Transaccionesentresucursales table-bordered display nowrap" style="width:100%">
                             <thead>
                                 <tr class="table-success">
@@ -68,10 +76,10 @@
                                     <th>Sucursal</th>
 
                                 </tr>
-                            </thead>
-                        </table>
+                            </thead>                          
+                        </table>                      
                     </div>
-                </div>             
+                </div>                
             </div>
         </div>
 
@@ -98,7 +106,6 @@
             }); 
             let table = $('.table-Transaccionesentresucursales').DataTable({
                 serverSide: true,
-                processing: true,
                 ajax: function (data, callback, setting) {                   
                     const fecInicio = $("#date-init").val();
                     const fecFinal = $("#date-end").val();
@@ -119,7 +126,7 @@
                         },
                         error: function (xhr, error, thrown) {
                             console.error("Error en la petición AJAX:", error);
-                        }
+                        }                                                                                
                     });
                 },
                  columns: [
@@ -160,6 +167,15 @@
                  language: {
                    "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
                  },
+            });
+            $(".btn-refrescar").on("click", function () {
+                 $("#loading-indicator").show();
+                 table.ajax.reload(null, false); // Recargar la tabla sin cambiar la página actual              
+            });
+
+            // Ocultar el indicador cuando los datos se cargan
+            table.on('xhr', function () {
+                $("#loading-indicator").hide(); // Ocultar el indicador cuando la tabla termina de cargar
             });
             $('.descargar-excel').on('click', function () {
 
@@ -207,14 +223,17 @@
                 }
            });
             $("#sucursal").on("change", function () {
-                table.ajax.reload(null, false);
+                 $("#loading-indicator").show();
+                 table.ajax.reload(null, false);
             });
 
             $("#cajeros").on("change", function () {
-                table.ajax.reload(null, false);
+                 $("#loading-indicator").show();
+                 table.ajax.reload(null, false);
             });
             $("#date-init, #date-end").change(function () {
-                table.ajax.reload(null, false);
+                 $("#loading-indicator").show();
+                 table.ajax.reload(null, false);
             });          
        });
   </script>
