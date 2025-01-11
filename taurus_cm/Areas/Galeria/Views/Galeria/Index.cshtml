@@ -1,0 +1,263 @@
+﻿@{
+    ViewData["Title"] = "Galeria";
+}
+
+@section Styles {
+    
+
+    <link rel="stylesheet" href="~/assets/vendor/libs/blueimp-gallery/gallery.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/blueimp-gallery/gallery-indicator.css">
+    
+    <style>
+        /* Custom styles for the gallery */
+        .gallery-thumbnail {
+            margin: 5px;
+            float: left;
+        }
+
+        .gallery-sizer {
+            width: 10%;
+        }
+    </style>
+}
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="card">
+        <div class="card-header">
+
+            <h4 class="font-weight-bold py-3 mb-4">
+                Galeria
+            </h4>
+
+            <ul id="gallery-filter" class="nav nav-tabs tabs-alt mb-4">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#all">Fotos de cédulas!</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#nature">Fotos de las garantías!</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#car">Fotos de los negocios!</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#animal">Fotos de los fiadores!</a>
+                </li>
+            </ul>
+
+            <div id="gallery-lightbox" class="blueimp-gallery blueimp-gallery-controls">
+                <div class="slides"></div>
+                <h3 class="title"></h3>
+                <a class="prev">‹</a>
+                <a class="next">›</a>
+                <a class="close">×</a>
+                <a class="play-pause"></a>
+                <ol class="indicator"></ol>
+            </div>
+
+            <div id="gallery-thumbnails" class="row form-row">
+                <div class="gallery-sizer col-2 position-absolute"></div>
+
+                <div class="gallery-thumbnail col-sm-2, col-md-2 o col-lg-2" data-tag="nature">
+                    <a href="~/images/bg/1.jpg" class="img-thumbnail img-thumbnail-zoom-in">
+                        <span class="img-thumbnail-overlay bg-dark opacity-25"></span>
+                        <span class="img-thumbnail-content display-4 text-white">
+                            <i class="ion ion-ios-search"></i>
+                        </span>
+                        <img src="~/images/bg/1.jpg" class="img-fluid">
+                    </a>
+                </div>
+                <div class="gallery-thumbnail col-sm-2, col-md-2 o col-lg-2" data-tag="car">
+                    <a href="~/images/bg/2.jpg" class="img-thumbnail img-thumbnail-zoom-in">
+                        <span class="img-thumbnail-overlay bg-dark opacity-25"></span>
+                        <span class="img-thumbnail-content display-4 text-white">
+                            <i class="ion ion-ios-search"></i>
+                        </span>
+                        <img src="~/images/bg/2.jpg" class="img-fluid">
+                    </a>
+                </div>
+                <div class="gallery-thumbnail col-sm-2, col-md-2 o col-lg-2" data-tag="car">
+                    <a href="~/images/bg/3.jpg" class="img-thumbnail img-thumbnail-zoom-in">
+                        <span class="img-thumbnail-overlay bg-dark opacity-25"></span>
+                        <span class="img-thumbnail-content display-4 text-white">
+                            <i class="ion ion-ios-search"></i>
+                        </span>
+                        <img src="~/images/bg/3.jpg" class="img-fluid">
+                    </a>
+                </div>
+                <div class="gallery-thumbnail col-sm-2, col-md-2 o col-lg-2" data-tag="car">
+                    <a href="~/images/bg/4.jpg" class="img-thumbnail img-thumbnail-zoom-in">
+                        <span class="img-thumbnail-overlay bg-dark opacity-25"></span>
+                        <span class="img-thumbnail-content display-4 text-white">
+                            <i class="ion ion-ios-search"></i>
+                        </span>
+                        <img src="~/images/bg/4.jpg" class="img-fluid">
+                    </a>
+                </div>
+                <div class="gallery-thumbnail col-sm-2, col-md-2 o col-lg-2" data-tag="nature">
+                    <a href="~/images/bg/5.jpg" class="img-thumbnail img-thumbnail-zoom-in">
+                        <span class="img-thumbnail-overlay bg-dark opacity-25"></span>
+                        <span class="img-thumbnail-content display-4 text-white">
+                            <i class="ion ion-ios-search"></i>
+                        </span>
+                        <img src="~/images/bg/5.jpg" class="img-fluid">
+                    </a>
+                </div>
+                <div class="gallery-thumbnail col-sm-2, col-md-2 o col-lg-2" data-tag="nature">
+                    <a href="~/images/bg/6.jpg" class="img-thumbnail img-thumbnail-zoom-in">
+                        <span class="img-thumbnail-overlay bg-dark opacity-25"></span>
+                        <span class="img-thumbnail-content display-4 text-white">
+                            <i class="ion ion-ios-search"></i>
+                        </span>
+                        <img src="~/images/bg/6.jpg" class="img-fluid">
+                    </a>
+                </div>
+                <div class="gallery-thumbnail col-sm-2, col-md-2 o col-lg-2" data-tag="nature">
+                    <a href="~/images/bg/7.jpg" class="img-thumbnail img-thumbnail-zoom-in">
+                        <span class="img-thumbnail-overlay bg-dark opacity-25"></span>
+                        <span class="img-thumbnail-content display-4 text-white">
+                            <i class="ion ion-ios-search"></i>
+                        </span>
+                        <img src="~/images/bg/7.jpg" class="img-fluid">
+                    </a>
+                </div>
+                <div class="gallery-thumbnail col-sm-2, col-md-2 o col-lg-2" data-tag="car">
+                    <a href="~/images/bg/8.jpg" class="img-thumbnail img-thumbnail-zoom-in">
+                        <span class="img-thumbnail-overlay bg-dark opacity-25"></span>
+                        <span class="img-thumbnail-content display-4 text-white">
+                            <i class="ion ion-ios-search"></i>
+                        </span>
+                        <img src="~/images/bg/8.jpg" class="img-fluid">
+                    </a>
+                </div>
+                <div class="gallery-thumbnail col-sm-2, col-md-2 o col-lg-2" data-tag="animal">
+                    <a href="~/images/bg/9.jpg" class="img-thumbnail img-thumbnail-zoom-in">
+                        <span class="img-thumbnail-overlay bg-dark opacity-25"></span>
+                        <span class="img-thumbnail-content display-4 text-white">
+                            <i class="ion ion-ios-search"></i>
+                        </span>
+                        <img src="~/images/bg/9.jpg" class="img-fluid">
+                    </a>
+                </div>
+                <div class="gallery-thumbnail col-sm-2, col-md-2 o col-lg-2" data-tag="animal">
+                    <a href="~/images/bg/10.jpg" class="img-thumbnail img-thumbnail-zoom-in">
+                        <span class="img-thumbnail-overlay bg-dark opacity-25"></span>
+                        <span class="img-thumbnail-content display-4 text-white">
+                            <i class="ion ion-ios-search"></i>
+                        </span>
+                        <img src="~/images/bg/10.jpg" class="img-fluid">
+                    </a>
+                </div>
+                <div class="gallery-thumbnail col-sm-2, col-md-2 o col-lg-2" data-tag="animal">
+                    <a href="~/images/bg/11.jpg" class="img-thumbnail img-thumbnail-zoom-in">
+                        <span class="img-thumbnail-overlay bg-dark opacity-25"></span>
+                        <span class="img-thumbnail-content display-4 text-white">
+                            <i class="ion ion-ios-search"></i>
+                        </span>
+                        <img src="~/images/bg/11.jpg" class="img-fluid">
+                    </a>
+                </div>
+                <div class="gallery-thumbnail col-sm-2, col-md-2 o col-lg-2" data-tag="animal">
+                    <a href="~/images/bg/12.jpg" class="img-thumbnail img-thumbnail-zoom-in">
+                        <span class="img-thumbnail-overlay bg-dark opacity-25"></span>
+                        <span class="img-thumbnail-content display-4 text-white">
+                            <i class="ion ion-ios-search"></i>
+                        </span>
+                        <img src="~/images/bg/12.jpg" class="img-fluid">
+                    </a>
+                </div>
+                <div class="gallery-thumbnail col-sm-2, col-md-2 o col-lg-2" data-tag="nature">
+                    <a href="~/images/bg/13.jpg" class="img-thumbnail img-thumbnail-zoom-in">
+                        <span class="img-thumbnail-overlay bg-dark opacity-25"></span>
+                        <span class="img-thumbnail-content display-4 text-white">
+                            <i class="ion ion-ios-search"></i>
+                        </span>
+                        <img src="~/images/bg/13.jpg" class="img-fluid">
+                    </a>
+                </div>
+                <div class="gallery-thumbnail col-sm-2, col-md-2 o col-lg-2" data-tag="animal">
+                    <a href="~/images/bg/14.jpg" class="img-thumbnail img-thumbnail-zoom-in">
+                        <span class="img-thumbnail-overlay bg-dark opacity-25"></span>
+                        <span class="img-thumbnail-content display-4 text-white">
+                            <i class="ion ion-ios-search"></i>
+                        </span>
+                        <img src="~/images/bg/14.jpg" class="img-fluid">
+                    </a>
+                </div>
+                <div class="gallery-thumbnail col-sm-2, col-md-2 o col-lg-2" data-tag="nature">
+                    <a href="~/images/bg/15.jpg" class="img-thumbnail img-thumbnail-zoom-in">
+                        <span class="img-thumbnail-overlay bg-dark opacity-25"></span>
+                        <span class="img-thumbnail-content display-4 text-white">
+                            <i class="ion ion-ios-search"></i>
+                        </span>
+                        <img src="~/images/bg/15.jpg" class="img-fluid">
+                    </a>
+                </div>
+                <div class="gallery-thumbnail col-sm-2, col-md-2 o col-lg-2" data-tag="nature">
+                    <a href="~/images/bg/16.jpg" class="img-thumbnail img-thumbnail-zoom-in">
+                        <span class="img-thumbnail-overlay bg-dark opacity-25"></span>
+                        <span class="img-thumbnail-content display-4 text-white">
+                            <i class="ion ion-ios-search"></i>
+                        </span>
+                        <img src="~/images/bg/16.jpg" class="img-fluid">
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- Dependencies -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/masonry/4.2.2/masonry.pkgd.min.js"></script>
+
+    <script src="~/assets/vendor/libs/blueimp-gallery/gallery.js"></script>
+    <script src="~/assets/vendor/libs/blueimp-gallery/gallery-fullscreen.js"></script>
+    <script src="~/assets/vendor/libs/blueimp-gallery/gallery-indicator.js"></script>
+
+    
+    <script>
+
+
+        $(function () {
+
+            $('#gallery-thumbnails').on('click', '.gallery-thumbnail > .img-thumbnail', function (e) {
+                e.preventDefault();
+
+                var links = $('#gallery-thumbnails').find('.gallery-thumbnail:not(.d-none) > .img-thumbnail');
+
+                window.blueimpGallery(links, {
+                    container: '#gallery-lightbox',
+                    carousel: true,
+                    hidePageScrollbars: true,
+                    disableScroll: true,
+                    index: this
+                });
+            });
+
+            var msnry = new Masonry('#gallery-thumbnails', {
+                itemSelector: '.gallery-thumbnail:not(.d-none)',
+                columnWidth: '.gallery-sizer',
+                originLeft: !($('body').attr('dir') === 'rtl' || $('html').attr('dir') === 'rtl')
+            });
+
+            $('#gallery-filter').on('click', '.nav-link', function (e) {
+                e.preventDefault();
+
+                $('#gallery-filter .nav-link').removeClass('active');
+                $(this).addClass('active');
+
+                if (this.getAttribute('href') === '#all') {
+                    $('#gallery-thumbnails .gallery-thumbnail').removeClass('d-none');
+
+                } else {
+                    $('#gallery-thumbnails .gallery-thumbnail:not([data-tag="' + this.getAttribute('href').replace('#', '') + '"])').addClass('d-none');
+                    $('#gallery-thumbnails .gallery-thumbnail[data-tag="' + this.getAttribute('href').replace('#', '') + '"]').removeClass('d-none');
+                }
+
+                msnry.layout();
+            });
+
+        });
+
+    </script>
+}
