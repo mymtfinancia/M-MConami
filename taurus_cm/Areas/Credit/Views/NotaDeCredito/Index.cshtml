@@ -156,6 +156,7 @@
     <script>
         $(document).ready(function () {
 
+            let montoTotal = 0;
             const languageConfig = {
                 search: "Buscar:",
                 lengthMenu: "Mostrar _MENU_ registros",
@@ -183,7 +184,7 @@
                         type: "POST",
                         data:data,
                         success: function (result) {
-                            console.log(result)
+                            montoTotal = result.totalSum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                             callback(result);
                         },
                         error: function (xhr, error, thrown) {
@@ -197,7 +198,7 @@
                         autoWidth: true,
                         render: function (data, type, row) {
                             return `
-                              <a href="/Credit/Home/EstadoDeCuenta?idCredito=${encodeURIComponent(row.idCredito)}">
+                              <a href="../../Credit/Home/EstadoDeCuenta?idCredito=${encodeURIComponent(row.idCredito)}">
                                     ${row.nombreCliente}
                                 </a>
                                `;
@@ -236,7 +237,7 @@
                          autoWidth: true,
                          render: function (data, type, row) {
                             return `
-                                        <a href="/Reports/Credito/NotaCredito?idNota=${row.id}">Ver reporte</a>
+                                        <a href="../../Reports/Credito/NotaCredito?idNota=${row.id}">Ver reporte</a>
 
                                                    &nbsp;&nbsp;
                                         ${globalSecurityModel.puedeEliminar ? `
@@ -252,30 +253,29 @@
                 language: languageConfig,
                 footerCallback: function (row, data, start, end, display) {
                     let api = this.api();
-
-                    let intVal = function (i) {
-                        return typeof i === 'string'
-                            ? i.replace(/[\$,]/g, '') * 1 // Eliminar caracteres no numéricos y convertir a número
-                            : typeof i === 'number'
-                                ? i
-                                : 0;
-                    };
+                    // let intVal = function (i) {
+                    //     return typeof i === 'string'
+                    //         ? i.replace(/[\$,]/g, '') * 1 // Eliminar caracteres no numéricos y convertir a número
+                    //         : typeof i === 'number'
+                    //             ? i
+                    //             : 0;
+                    // };
 
                     // Calcular el total para todos los datos en la columna
-                    let total = api
-                        .column(2) 
-                        .data()
-                        .reduce((a, b) => intVal(a) + intVal(b), 0);
+                    // let total = api
+                    //     .column(2) 
+                    //     .data()
+                    //     .reduce((a, b) => intVal(a) + intVal(b), 0);
 
                     // Formatear el total
-                    let formattedTotal = new Intl.NumberFormat('es-NI', {
-                        style: 'currency',
-                        currency: 'NIO', 
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 2,
-                    }).format(total);
+                    // let formattedTotal = new Intl.NumberFormat('es-NI', {
+                    //     style: 'currency',
+                    //     currency: 'NIO', 
+                    //     minimumFractionDigits: 2,
+                    //     maximumFractionDigits: 2,
+                    // }).format(total);
 
-                    $(api.column(2).footer()).html(formattedTotal);
+                    $(api.column(2).footer()).html(montoTotal);
                 }
             });
 
@@ -444,6 +444,11 @@
 
                 
             })
+
+            // function renderTotales(result) {
+            //     $('.total-clientes').html(result.recordsFiltered.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 }));
+            //     $('.total-saldo').html(result.totalSum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+            // }
         });
     </script>
 }

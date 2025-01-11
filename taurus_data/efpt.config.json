@@ -356,6 +356,10 @@
          "ObjectType": 1
       },
       {
+         "Name": "[Credito].[BitacoraEliminarNCPendiente]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Credito].[CambiarPagosNC]",
          "ObjectType": 1
       },
