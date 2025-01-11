@@ -119,6 +119,38 @@ namespace taurus_data.Models.Database
             return _;
         }
 
+        public virtual async Task<int> BitacoraEliminarNCPendienteAsync(int? IdNotaCredito, Guid? UserId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "IdNotaCredito",
+                    Value = IdNotaCredito ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "UserId",
+                    Value = UserId ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.UniqueIdentifier,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Credito].[BitacoraEliminarNCPendiente] @IdNotaCredito, @UserId", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
         public virtual async Task<int> CambiarPagosNCAsync(int? IdPago, Guid? UserId, bool? NotaCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
@@ -222,7 +254,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<int> EliminarNotaConfirmadaAsync(int? IdNotaCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<int> EliminarNotaConfirmadaAsync(int? IdNotaCredito, Guid? UserId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -239,9 +271,15 @@ namespace taurus_data.Models.Database
                     Value = IdNotaCredito ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
+                new SqlParameter
+                {
+                    ParameterName = "UserId",
+                    Value = UserId ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.UniqueIdentifier,
+                },
                 parameterreturnValue,
             };
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Credito].[EliminarNotaConfirmada] @IdNotaCredito", sqlParameters, cancellationToken);
+            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Credito].[EliminarNotaConfirmada] @IdNotaCredito, @UserId", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 

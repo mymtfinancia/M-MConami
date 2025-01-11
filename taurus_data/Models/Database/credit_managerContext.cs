@@ -1381,6 +1381,7 @@ namespace taurus_data.Models.Database
                     .IsUnicode(false);
 
                 entity.Property(e => e.CelularFiador)
+                    .IsRequired()
                     .HasMaxLength(16)
                     .IsUnicode(false);
 
@@ -1403,10 +1404,12 @@ namespace taurus_data.Models.Database
                     .IsUnicode(false);
 
                 entity.Property(e => e.NombreDepartamento)
+                    .IsRequired()
                     .HasMaxLength(100)
                     .IsUnicode(false);
 
                 entity.Property(e => e.NombreMunicipio)
+                    .IsRequired()
                     .HasMaxLength(100)
                     .IsUnicode(false);
 
@@ -2725,7 +2728,7 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(50)
                     .IsUnicode(false);
 
-                entity.Property(e => e.Tasa).HasColumnType("decimal(12, 2)");
+                entity.Property(e => e.Tasa).HasColumnType("decimal(12, 4)");
 
                 entity.Property(e => e.TotalRecibidoHoy).HasColumnType("decimal(38, 2)");
             });

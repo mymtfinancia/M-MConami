@@ -7,6 +7,8 @@ using taurus_cm.Utils;
 using taurus_data.Constants;
 using Microsoft.CodeAnalysis.FlowAnalysis;
 using SinRiesgoServices;
+using taurus_data.Models.Vendor;
+using taurus_data.Extensions;
 
 namespace taurus_cm.Areas.Credit.Controllers
 {
@@ -55,7 +57,42 @@ namespace taurus_cm.Areas.Credit.Controllers
 
             return View(list);
         }
+        [HttpPost]
+        public async Task<ActionResult> GetNCConfirmadas(int IdEstado, DataTableAjaxRequest dataTableRequest)
+        {
+            var dataTable = dataTableRequest.GetProcessed();
 
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+               .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+               .FirstOrDefaultAsync();
+
+            // Obtener la lista completa de notas de crédito con esta de confirmacion
+            IQueryable<NotaCreditoV> notaCreditoList = _context.NotaCreditoV.Where(a => a.IdEstado == IdEstado);
+
+            // Aplicar restricciones según el tipo de usuario
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    // El Supervisor de Créditos solo puede ver las notas de su sucursal.
+                    notaCreditoList = notaCreditoList.Where(x => x.IdSucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+                    notaCreditoList = notaCreditoList.Where(x => x.IdPromotor == usuarioLogeado.Id);
+                }
+            }
+
+            return Json(await notaCreditoList.GetPaginatedForDataTable(dataTable,
+            //Filtro que se aplicara si es necesario hacer una busqueda.
+                x => x.NombreCliente.Contains(dataTable.Search)
+                    || x.Id.ToString().Contains(dataTable.Search)
+                    || x.Promotor.Contains(dataTable.Search)
+                    || x.Sucursal.Contains(dataTable.Search)
+                    || x.Cedula.Contains(dataTable.Search), 
+                x => x.MontoTotal));
+
+        }
         public async Task<IActionResult> BuscarCartera(string termino)
         {
             List<Cartera> carteras = await _context.Cartera
@@ -208,8 +245,9 @@ namespace taurus_cm.Areas.Credit.Controllers
                 NotaCredito notaCredito = await _context.NotaCredito.Where(x => x.Id == idNota).FirstOrDefaultAsync();
                 if (notaCredito != null)
                 {
+                    await _context.Procedures.BitacoraEliminarNCPendienteAsync(idNota, this._userLoggedId);
                     _context.NotaCredito.Remove(notaCredito);
-                    await _context.SaveChangesAsync();
+                    await _context.SaveChangesAsync();             
                     await _context.DisposeAsync();
                 }
                 return Json(new { success = true, message = "Nota de crédito eliminada correctamente" });
@@ -228,17 +266,8 @@ namespace taurus_cm.Areas.Credit.Controllers
                 NotaCredito notaCredito = await _context.NotaCredito.Where(x => x.Id == idNota).FirstOrDefaultAsync();
                 if (notaCredito != null)
                 {
-
-                    int result = await _context.Procedures.EliminarNotaConfirmadaAsync(idNota);
-                    //var resultUpdate = await _context.SqlQueryAsync<ActualizarNotaCreditoResult>("EXEC Credito.EliminarNotaConfirmada @IdNotaCredito", new[]
-                    //{
-                    //    new SqlParameter
-                    //    {
-                    //        ParameterName = "IdNotaCredito",
-                    //        Value = idNota,
-                    //        SqlDbType = System.Data.SqlDbType.Int
-                    //    }
-                    //});
+                    //int result = await _context.Procedures.EliminarNotaConfirmadaAsync(idNota);
+                    await _context.Procedures.EliminarNotaConfirmadaAsync(idNota, this._userLoggedId);
                     await _context.DisposeAsync();
                 }
 
@@ -246,7 +275,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error al eliminar la nota de crédito");
+                _logger.LogError(ex, "Error al eliminar la nota de crédito confirmada");
                 return Json(new { success = false, message = "Error al eliminar la nota de crédito" });
             }
         }
