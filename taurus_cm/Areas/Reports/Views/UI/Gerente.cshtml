@@ -12,7 +12,7 @@
                     <div class="col-md-3 d-flex align-items-center">
                         <h4 class="text-info mt-3">Reporte de Indicadores</h4>
                     </div>                  
-                    <div class="col-md-3 d-flex align-items-center">
+                  @*   <div class="col-md-3 d-flex align-items-center">
                         <select class="form-control required-field" id="sucursalSelector">
                             <option value="0" selected>**Sucursales**</option>
                             @foreach (var item in suc)
@@ -21,7 +21,7 @@
                             }
 
                         </select>
-                    </div>
+                    </div> *@
                     <div class="col-md-3 d-flex align-items-center">
                         <a class="btn btn-success my-2 pull-right" href='@Url.Action("CreditoIndicadoresPorPromotor", "Excel")'>
                             <i class="far fa-file-excel text-big mr-1"></i>
@@ -218,22 +218,22 @@
             $('.nav-tabs .nav-link').removeClass('active');
             $(this).addClass('active');
        });
-       const cargarDatos = (sucursal) => {
-          const xhr = $.ajax({
-            url: '@Url.Action("filtroIndicadoresMora")',
-            type: "GET",
-            data: { sucursal: sucursal},
-            success: function (data) {
-             console.log(data)
-             $('#estadisticasContent').html(data); // Actualizar el contenido del contenedor
-            },
-          });
-          xhr.done(function (response) {
-            $('#estadisticasContent').html(response);
-          });
-          xhr.fail(function (data, textStatus) { });
-          xhr.always(function () { $('.loading').hide(); });          
-       }      
+       // const cargarDatos = (sucursal) => {
+       //    const xhr = $.ajax({
+       //      url: '@Url.Action("filtroIndicadoresMora")',
+       //      type: "GET",
+       //      data: { sucursal: sucursal},
+       //      success: function (data) {
+       //       console.log(data)
+       //       $('#estadisticasContent').html(data); // Actualizar el contenido del contenedor
+       //      },
+       //    });
+       //    xhr.done(function (response) {
+       //      $('#estadisticasContent').html(response);
+       //    });
+       //    xhr.fail(function (data, textStatus) { });
+       //    xhr.always(function () { $('.loading').hide(); });          
+       // }      
     });
     
 
