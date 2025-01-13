@@ -19,34 +19,22 @@
     }
 </style>
 
-<style>
-    div {
-        align-items: center;
-    }
-
-    table th {
-        text-align: left;
-    }
-
-    .col {
-        width: 30px;
-    }
-</style>
-
 <div class="container-fluid flex-grow-1 container-p-y">
   <div class="card">
-        <div class="container">
-          <div class="row">
-             <div class="col-md-6">
-                    <h4 class="card-header text-info">
-                        Tipos de Transacciones               
-                    </h4>
-             </div>
-             <div class="col-md-6">
-                    <a class="btn btn-success btn-guardar" href="javascript:void(0);"><i class="fa fa-save"></i> Guardar</a>
-             </div>
-          </div>
+    <div class="container">
+        <div class="row align-items-center mb-3">              
+            <div class="col-md-8 col-12">
+                <h4 class="card-header text-info">
+                    Tipos de Transacciones
+                </h4>
+            </div>
+            <div class="col-sm-4 text-center col-12 d-grid">
+                <button class="btn btn-success btn-guardar" type="button">
+                    <i class="fa fa-save"></i> Guardar
+                </button>
+            </div>
         </div>
+    </div>
     <div class="card-body" style="width:100%">
         <div class="container-lg">         
             <div class="row center">
@@ -155,10 +143,10 @@
               const nombre = $('.nombretransaccion').val();
               const descripcion = $('.descripcion').val();
               const movimientoid = $('.movimiento').val();
-              if (nombre == ''  ||  descripcion== '' || movimientoid == '') {
-                  toastr.warning("Complete todos los datos");
-                  return;
-              }
+               if (!nombre || !descripcion || movimientoid <= 0) {
+                    toastr.error("Todos los campos son obligatorios y el movimiento debe ser válido.");
+                    return;
+               }
               $(this).addClass('disabled');
               const xhr = $.ajax({
                   url: '@Url.Action("Guardartipotransaccion")',
@@ -210,6 +198,7 @@
 
                   toastr.success("Transacción actualizada");
                   $('.listatipostransacciones').html(response);
+                  $('#modal_Tipotrasacciones').modal('hide');
               });
               xhr.fail(function (dp, textStatus) {
                   console.log(dp);

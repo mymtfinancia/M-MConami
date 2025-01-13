@@ -33,6 +33,11 @@ namespace taurus_cm.Areas.Catalogo.Controllers
         public async Task<IActionResult> Guardartipotransaccion(string nombre, string descripcion,int movimientoid)
         {
             List<TipoTransaccion> tipotransacciones = new();
+            if (movimientoid <= 0)
+            {
+                ModelState.AddModelError("movimientoid", "Debe seleccionar un movimiento válido.");
+                return BadRequest("Movimiento inválido.");
+            }
             try
             {
                 int ultimoId = (from data in _context.TipoTransaccion
@@ -53,16 +58,15 @@ namespace taurus_cm.Areas.Catalogo.Controllers
                 tipotransacciones = await _context.TipoTransaccion
                     .OrderBy(x => x.Nombre)
                     .ToListAsync();
-
-                await _context.DisposeAsync();    
+               return View("_ListaTiposdetransacciones", tipotransacciones);
+                   
             }
             catch (Exception ex)
             {
+
                 _logger.LogError(ex, "Error al guardar el tipo de transacción");
+                return StatusCode(500, "Se produjo un error al guardar el tipo de transacción.");
             }
-
-            return View("_ListaTiposdetransacciones", tipotransacciones);
-
         }
 
         [HttpPost]
