@@ -1,0 +1,17 @@
+﻿@model IEnumerable<FileData>
+
+<div id="gallery-thumbnails" class="row form-row">
+    <div class="gallery-sizer col-2 position-absolute"></div>
+    @foreach (var imageUrl in Model)
+    {
+        <div class="gallery-thumbnail col-sm-2 col-md-2 o col-lg-2" data-tag="nature">
+            <a href="@Url.Content(imageUrl)" class="img-thumbnail img-thumbnail-zoom-in">
+                <span class="img-thumbnail-overlay bg-dark opacity-25"></span>
+                <span class="img-thumbnail-content display-4 text-white">
+                    <i class="ion ion-ios-search"></i>
+                </span>
+                <img src="@Url.Content(imageUrl)" class="img-fluid">
+            </a>
+        </div>
+    }
+</div>
