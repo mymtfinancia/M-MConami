@@ -148,7 +148,8 @@ namespace taurus_cm.Areas.Caja.Controllers
         public JsonResult ObtenerCajerosPorSucursal(int idSucursal)
         {
             var cajeros = _context.DatosGeneralesColaborador
-                .Where(c => c.Sucursal == idSucursal)
+                //identificanco al colaborador por sucural y rol cajero
+                .Where(c => c.Sucursal == idSucursal && c.Puesto ==8 )
                 .Select(c => new { c.Id, c.Nombres ,c.Apellidos })
                 .ToList();
 
@@ -266,9 +267,12 @@ namespace taurus_cm.Areas.Caja.Controllers
 
                 caja = await _context.Cajas.Where(x => x.Id ==IdCaja ).FirstOrDefaultAsync();
 
+                DatosGeneralesColaborador colaborador = _context.DatosGeneralesColaborador.Where(a => a.Id == caja.IdCajero).FirstOrDefault();
+
                 this.ViewBag.TipoTransaccion = tipoTransaccion;
 
                 this.ViewBag.Cajas = caja;
+                this.ViewBag.DatosGeneralesColaborador = colaborador;
 
                 return View();
             }
@@ -536,22 +540,21 @@ namespace taurus_cm.Areas.Caja.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> ComverciondeMoneda(int TipoTransaccion, int movimiento, decimal monto, int Moneda, string descripcion, string referencia,DateTime fechaActual, int IdCaja)
+        public async Task<ActionResult> ComverciondeMoneda( decimal monto, int Moneda,int IdCaja,decimal tasa,int tipoT = 1)
         {
             try
             {
 
-                //var respuesta = await _context.Procedures.CrearTransaccionAsync(IdCaja, monto, movimiento, Moneda, descripcion, referencia, fechaActual, TipoTransaccion, this._userLoggedId);
-
-                //// Validar respuesta del procedimiento
-                //if (respuesta == null)
-                //{
-                //    return Json(new
-                //    {
-                //        Success = false,
-                //        Message = "No se pudo crear la transacción. Por favor, inténtelo de nuevo."
-                //    });
-                //}
+                var respuesta = await _context.Procedures.SP_CrearTransaccionConversionAsync(IdCaja,monto,Moneda,tipoT,this._userLoggedId,tasa);
+                // Validar respuesta del procedimiento
+                if (respuesta == null)
+                {
+                    return Json(new
+                    {
+                        Success = false,
+                        Message = "No se pudo crear la transacción. Por favor, inténtelo de nuevo."
+                    });
+                }
 
                 return Json(new
                 {
@@ -572,7 +575,7 @@ namespace taurus_cm.Areas.Caja.Controllers
         {
             try
             {
-                await _context.Procedures.sp_anularTransaccionAsync(idTransaccion, this._userLoggedId);
+                await _context.Procedures.sp_anularTransaccionAsync(idTransaccion,this._userLoggedId);
 
                 return Json(new { success = true, message = "anulada correctamente" });
             }
@@ -583,23 +586,5 @@ namespace taurus_cm.Areas.Caja.Controllers
             }
         }
 
-        [HttpPost]
-        public async Task<IActionResult> ActualisarTransaccion(int IdTransaccion, int movimientoId, decimal montoTransaccion)
-        {
-            try
-            {
-                
-                await _context.Procedures.sp_actualizarTransaccionAsync(IdTransaccion,movimientoId, montoTransaccion);
-
-                return Json(new { success = true , message = "Actualizado correctamente"});
-
-            }
-            catch(Exception ex)
-            {
-                _logger.LogError(ex, "Error al obtener los montos a arquear.");
-                return Json(new { MessagePack = ex.Message });
-            }
-
-        }
     }
 }

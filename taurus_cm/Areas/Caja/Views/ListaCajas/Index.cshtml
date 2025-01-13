@@ -43,9 +43,8 @@
                                         <th>Fecha Inicio</th>
                                         <th>Cajero</th>
                                         <th>Sucursal</th>
-                                        <th>Monto Inicial</th>
-                                        <th>Monto Dolares</th>
-                                        <th>Balance</th>
+                                        <th>Balance Cordobas</th>
+                                        <th>Balance Dolares</th>
                                         <th>Estado Actual</th>
                                         <th>Acciones</th>
                                     </tr>
@@ -75,9 +74,8 @@
                                                 <td>@item.FechaCreacion.ToString("dd/MM/yyyy")</td>
                                                 <td>@($"{item.NombreCajero} {item.ApellidoCajero}".Trim())</td>
                                                 <td>@item.NombreSucursal</td>
-                                                <td>C$ @item.MontoInicial.ToString("N")</td>
-                                                <td>$ @item.MontoTotalDolares.ToString("N")</td>
                                                 <td>@(item.Balance.HasValue ? ("C$ " + item.Balance.Value.ToString("N")) : "C$ 0.00")</td>
+                                                <td>@(item.BalanceDolares.HasValue ? ("$ " + item.BalanceDolares.Value.ToString("N")) : "$ 0.00")</td>
                                                 <td>
                                                     <span class="badge text-dark" style="background-color: @(item.IdEstado == 1 ? "#A8E6CF" : "#AFB2B7");">
                                                         @item.EstadoDescripcion

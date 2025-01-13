@@ -3,6 +3,7 @@
     ViewData["Title"] = "Transferencias de Caja";
     List<TipoTransaccion> tipotransaccion = ViewBag.TipoTransaccion;
     Cajas caja = ViewBag.Cajas;
+    DatosGeneralesColaborador colaborador = ViewBag.DatosGeneralesColaborador;
 }
 
 <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
@@ -19,10 +20,12 @@
     <div class="card mb-2">
         <div class="card-body  h-xl-100">
             <h4 class="card-header text-success">
-                <i class="fas fa-check-double"></i> Nueva Transacción
+                <i class="fas fa-check-double"></i> Nueva Transacción - Caja @caja.Id
             </h4>
-
-            <div class="container mt-5">
+            <h4 class="card-header text-muted">
+                <i class="fa-solid fa-user"></i> Cajero @colaborador.Nombres @colaborador.Apellidos
+            </h4>
+            <div class="container mt-3">
                 <div class="row">
                     <div class="col-md-7 p-4 border">
                         <div class="row justify-content-center mt-4">
@@ -65,7 +68,7 @@
                         <div class="row justify-content-center mt-4">
                             <div class="col-12 col-md-6">
                                 <label class="form-label required-field text-sm-center">Monto</label>
-                                <input type="text" class="form-control Monto" inputmode="numeric" value="0.00">
+                                <input type="text" class="form-control Monto" inputmode="numeric" placeholder="0.00">
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label required-field  text-sm-center">Tipo de Moneda</label>

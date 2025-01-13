@@ -383,7 +383,7 @@
          "ObjectType": 1
       },
       {
-         "Name": "[Caja].[sp_anularTransaccioncajacaja]",
+         "Name": "[Caja].[SP_CrearTransaccionConversion]",
          "ObjectType": 1
       },
       {
