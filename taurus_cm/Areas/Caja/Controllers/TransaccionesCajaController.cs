@@ -329,16 +329,17 @@ namespace taurus_cm.Areas.Caja.Controllers
 
                 await _context.Procedures.sp_anularTransaccioncajacajaAsync(id, this._userLoggedId);
 
+
                 return Json(new { success = true, message = "Transacción anulada correctamente." });
             }
             catch (SqlException ex) when (ex.Number == 50001)
             {
-                return Json(new { success = false, message = ex.Message }); // Mensaje: Solo transacciones del día actual
+                return Json(new { success = false, message = "La transaccion debe ser del dia actual." }); // Mensaje: Solo transacciones del día actual
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al anular la transacción.");
-                return Json(new { success = false, message = "Ocurrió un error al anular la transacción." });
+                return Json(new { success = false, message = "La transaccion debe ser del dia actual." });
             }
         }
 

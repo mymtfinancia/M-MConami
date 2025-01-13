@@ -186,8 +186,7 @@
             });
 
             $(document).on('click', '.elimina-transaccion', function () {
-                 const id = $(this).data('id');
-                // const transaccionid = $(this).data('transaccionid');
+                 const id = $(this).data('id');          
                   EliminarTransaccionCajaCaja(id);
             });
              const EliminarTransaccionCajaCaja = (id) => {
@@ -206,7 +205,7 @@
                               url: '@Url.Action("EliminarTransaccionCajaCaja")',
                              type: 'POST',
                              data: {
-                                 id: id,                              
+                                 id: id                              
                              },
                              success: function (response) {
                                  if (response.success) {
