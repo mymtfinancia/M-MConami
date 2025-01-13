@@ -229,7 +229,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                 if (notaCredito != null)
                 {
 
-                    int result = await _context.Procedures.EliminarNotaConfirmadaAsync(idNota);
+                    int result = await _context.Procedures.EliminarNotaConfirmadaAsync(idNota,this._userLoggedId);
                     //var resultUpdate = await _context.SqlQueryAsync<ActualizarNotaCreditoResult>("EXEC Credito.EliminarNotaConfirmada @IdNotaCredito", new[]
                     //{
                     //    new SqlParameter

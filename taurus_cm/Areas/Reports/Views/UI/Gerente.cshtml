@@ -1,34 +1,22 @@
 ﻿@model List<IndicadoresPromotorResult>
 @{
     ViewData["Title"] = "Reportes en excel";
-    var suc = ViewBag.Sucursal;
 }
-
 <div class="container-fluid flex-grow-1 container-p-y">
     <div class="form-section-container">
         <div class="card mb-2">
             <div class="card-header">
-                <div class="row align-items-center">
-                    <div class="col-md-3 d-flex align-items-center">
+                <div class="row">
+                    <div class="col-md-3">
                         <h4 class="text-info mt-3">Reporte de Indicadores</h4>
-                    </div>                  
-                  @*   <div class="col-md-3 d-flex align-items-center">
-                        <select class="form-control required-field" id="sucursalSelector">
-                            <option value="0" selected>**Sucursales**</option>
-                            @foreach (var item in suc)
-                            {
-                                <option value="@item.Nombre">@item.Nombre</option>
-                            }
-
-                        </select>
-                    </div> *@
-                    <div class="col-md-3 d-flex align-items-center">
+                    </div>
+                    <div class="col-md-3">
                         <a class="btn btn-success my-2 pull-right" href='@Url.Action("CreditoIndicadoresPorPromotor", "Excel")'>
                             <i class="far fa-file-excel text-big mr-1"></i>
                             Indicadores por analista
                         </a>
                     </div>
-                    <div class="col-md-3 d-flex align-items-center">
+                    <div class="col-md-3">
                         <a class="btn btn-warning my-2 pull-right" href="@Url.Action("CreditoReporteMora", "Excel")">
                             <i class="far fa-file-excel text-big mr-1"></i>
                             Indicadores de mora
@@ -40,17 +28,15 @@
                 <div class="nav-tabs-top mb-4">
                     <ul class="nav nav-tabs">
                         <li class="nav-item">
-                            <a class="nav-link" data-toggle="tab" href="#navs-top-home">Resumen</a>
+                            <a class="nav-link active" data-toggle="tab" href="#navs-top-home">Resumen</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" data-toggle="tab" href="#navs-top-profile">Estadísticas</a>
                         </li>
                     </ul>
                     <div class="tab-content">
-                      
-                        <div class="tab-pane" id="resumenContent">
+                        <div class="tab-pane fade show active" id="navs-top-home">
                             <div class="card-body">
-                              
                                 <div class="row">
                                     @foreach (var item in Model)
                                     {
@@ -112,13 +98,11 @@
                                         </div>
                                     }
                                 </div>
-                             
                             </div>
                         </div>
-                       <div class="tab-pane" id="estadisticasContent">
+                        <div class="tab-pane fade" id="navs-top-profile">
                             @await Html.PartialAsync("../Preview/IndicadoresPorPromotor", Model)
-                       </div>
-                      
+                        </div>
                     </div>
                 </div>
             </div>
@@ -134,8 +118,7 @@
 @section Scripts {
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
     <script src="~/assets/vendor/libs/chartjs/chartjs.js"></script>
- <script>
-    $(document).ready(function () {
+    <script>
         // let labels = @Html.Raw(Json.Serialize(Model.Select(x => x.Analista)));
         // let data = @Html.Raw(Json.Serialize(Model.Select(x => x.ClientesTotales)));
         // let dataMora = @Html.Raw(Json.Serialize(Model.Select(x => x.ClientesEnMora)))
@@ -186,57 +169,16 @@
         //         }
         //     }
         // });
-        $('#sucursalSelector').on('change', function () {
-          const sucursal = $(this).val(); // Obtiene la sucursal seleccionada
-          if (sucursal == "0") {
-              alert("Por favor, seleccione una sucursal válida.");
-              return;
-          }
-          console.log(sucursal)
-            // Cargar los datos de la sucursal seleccionada
-            cargarDatos(sucursal);
-        });
-       $('.nav-tabs .nav-link').on('click', function (e) {
-            e.preventDefault();
-
-            const sucursal = $('#sucursalSelector').val(); // Obtener la sucursal seleccionada
-            const target = $(this).attr('href'); // Saber cuál pestaña fue seleccionada
-
-            // Mostrar/Ocultar contenido según la pestaña seleccionada
-            if (target === '#navs-top-home') {
-                $('#resumenContent').show();
-                $('#estadisticasContent').hide();
-            } else if (target === '#navs-top-profile') {
-                $('#resumenContent').hide();
-                $('#estadisticasContent').show();
-
-                // Cargar datos solo si es la pestaña "Estadísticas"
-                cargarDatos(sucursal);
+        function generateColors(count) {
+            const colors = [];
+            for (let i = 0; i < count; i++) {
+                const r = Math.floor(Math.random() * 255);
+                const g = Math.floor(Math.random() * 255);
+                const b = Math.floor(Math.random() * 255);
+                colors.push(`rgba(${r}, ${g}, ${b}, 1)`);
             }
-
-            // Cambiar la pestaña activa
-            $('.nav-tabs .nav-link').removeClass('active');
-            $(this).addClass('active');
-       });
-       // const cargarDatos = (sucursal) => {
-       //    const xhr = $.ajax({
-       //      url: '@Url.Action("filtroIndicadoresMora")',
-       //      type: "GET",
-       //      data: { sucursal: sucursal},
-       //      success: function (data) {
-       //       console.log(data)
-       //       $('#estadisticasContent').html(data); // Actualizar el contenido del contenedor
-       //      },
-       //    });
-       //    xhr.done(function (response) {
-       //      $('#estadisticasContent').html(response);
-       //    });
-       //    xhr.fail(function (data, textStatus) { });
-       //    xhr.always(function () { $('.loading').hide(); });          
-       // }      
-    });
-    
-
- </script>
+            return colors;
+        }
+    </script>
 
 }

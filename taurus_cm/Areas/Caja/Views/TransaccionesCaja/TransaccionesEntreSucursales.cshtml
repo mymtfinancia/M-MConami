@@ -415,7 +415,7 @@
                 $('.monto-egreso-origen').text(`${formatNumberWithCommas(datos.totalEgresos)}`);
                 $('.monto-egreso-origen-dolares').text(`${formatNumberWithCommas(datos.totalEgresosDolares)}`);
                 $('.monto-origen-balanceC').text(`${formatNumberWithCommas(datos.balance)}`);
-                $('.monto-origen-balanceD').text(`${formatNumberWithCommas(datos.balanceDolar)}`);
+                $('.monto-origen-balanceD').text(`${formatNumberWithCommas(datos.balanceDolares)}`);
                 $('.DetallesSucursal-O').removeClass().addClass('.DetallesSucursal-O'); // Mostrar contenedor para origen
               }
               if (sucursalid !== '0' && !esorigen) {
@@ -426,7 +426,7 @@
                 $('.monto-egreso-destino').text(`${formatNumberWithCommas(datos.totalEgresos)}`);
                 $('.monto-egreso-destino-dolares').text(`${formatNumberWithCommas(datos.totalEgresosDolares)}`);
                 $('.monto-destino-balanceC').text(`${formatNumberWithCommas(datos.balance)}`);
-                $('.monto-destino-balanceD').text(`${formatNumberWithCommas(datos.balanceDolar)}`);
+                $('.monto-destino-balanceD').text(`${formatNumberWithCommas(datos.balanceDolares)}`);
                 $('.DetallesSucursal-D').removeClass().addClass('.DetallesSucursal-D');  // Mostrar contenedor para destino
               }
         }
