@@ -29,27 +29,20 @@ namespace taurus_cm.Areas.Galeria.Controllers
             return View();
         }
 
-        public async Task<IActionResult> GetGalleryImages(int officerId, int page = 1, int pageSize = 20)
+        public async Task<IActionResult> GetGalleryImages(int officerId = 129214)
         {
-
-            int offset = (page - 1) * pageSize;
 
             var images = await _context.FileData
                 .Join(_context.SolicitudCredito,
                     fd => fd.BelongsToGuidId,
                     sc => sc.GuidId,
                     (fd, sc) => new { FileData = fd, SolicitudCredito = sc })
-                .Where(x => x.SolicitudCredito.IdPromotor == officerId)
-                .Skip(offset)
-                .Take(pageSize)
+                .Where(x => x.SolicitudCredito.Id == officerId)
                 .Select(x => x.FileData)
                 .ToListAsync();
 
-            var groupedImages = images.GroupBy(fd => fd.SectionId)
-                                      .OrderBy(g => g.Key) 
-                                      .ToList();
-
-            return PartialView("_GalleryImages", groupedImages);
+           
+            return PartialView("_Gallery", images);
         }
 
 

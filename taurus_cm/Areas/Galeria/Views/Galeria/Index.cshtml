@@ -3,21 +3,19 @@
 }
 
 @section Styles {
-    
-
-    <link rel="stylesheet" href="~/assets/vendor/libs/blueimp-gallery/gallery.css">
-    <link rel="stylesheet" href="~/assets/vendor/libs/blueimp-gallery/gallery-indicator.css">
-    
-    <style>
-        /* Custom styles for the gallery */
+ 
+   <style>
         .gallery-thumbnail {
-            margin: 5px;
-            float: left;
+            padding: 10px;
+            text-align: center;
         }
 
-        .gallery-sizer {
-            width: 10%;
-        }
+            .gallery-thumbnail img.custom-size {
+                width: 1200px; /* Ajusta al ancho del contenedor */
+                height: 1200px; /* Ajusta proporcionalmente según el ancho */
+                max-height: 300px; /* Controla la altura máxima */
+                object-fit: cover; /* Recorta la imagen si es necesario para llenar el espacio */
+            }
     </style>
 }
 
@@ -28,108 +26,47 @@
             <h4 class="font-weight-bold py-3 mb-4">
                 Galeria
             </h4>
-
+            <div class="p-2">
+                <div class="input-group">
+                    <input type="text" class="form-control input-buscar" placeholder="El Codigo del credito">
+                    <div class="input-group-append">
+                        <a class="btn btn-primary btn-buscar"><i class="ion ion-ios-search"></i>&nbsp; Filtrar</a>
+                    </div>
+                </div>
+            </div>
             <ul id="gallery-filter" class="nav nav-tabs tabs-alt mb-4">
                 <li class="nav-item">
-                    <a class="nav-link active" href="#all">Fotos de cédulas!</a>
+                    <a class="nav-link active" href="#all">Todas las Imágenes</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#nature">Fotos de las garantías!</a>
+                    <a class="nav-link " href="#1">Fotos de cédulas!</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#car">Fotos de los negocios!</a>
+                    <a class="nav-link" href="#2">Fotos de las garantías!</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="#animal">Fotos de los fiadores!</a>
+                    <a class="nav-link" href="#5">Fotos de los negocios!</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#6">Fotos de los fiadores!</a>
                 </li>
             </ul>
-
-            <div id="gallery-lightbox" class="blueimp-gallery blueimp-gallery-controls">
-                <div class="slides"></div>
-                <h3 class="title"></h3>
-                <a class="prev">‹</a>
-                <a class="next">›</a>
-                <a class="close">×</a>
-                <a class="play-pause"></a>
-                <ol class="indicator"></ol>
-            </div>
-
-            <div id="gallery-thumbnails" class="row form-row">
-                <div class="gallery-sizer col-2 position-absolute"></div>
-
-                <div class="gallery-thumbnail col-sm-2, col-md-2 o col-lg-2" data-tag="nature">
-                    <a href="~/images/bg/1.jpg" class="img-thumbnail img-thumbnail-zoom-in">
-                        <span class="img-thumbnail-overlay bg-dark opacity-25"></span>
-                        <span class="img-thumbnail-content display-4 text-white">
-                            <i class="ion ion-ios-search"></i>
-                        </span>
-                        <img src="~/images/bg/1.jpg" class="img-fluid">
-                    </a>
-                </div>
-                <div class="gallery-thumbnail col-sm-2, col-md-2 o col-lg-2" data-tag="car">
-                    <a href="~/images/bg/2.jpg" class="img-thumbnail img-thumbnail-zoom-in">
-                        <span class="img-thumbnail-overlay bg-dark opacity-25"></span>
-                        <span class="img-thumbnail-content display-4 text-white">
-                            <i class="ion ion-ios-search"></i>
-                        </span>
-                        <img src="~/images/bg/2.jpg" class="img-fluid">
-                    </a>
-                </div>
-                <div class="gallery-thumbnail col-sm-2, col-md-2 o col-lg-2" data-tag="car">
-                    <a href="~/images/bg/3.jpg" class="img-thumbnail img-thumbnail-zoom-in">
-                        <span class="img-thumbnail-overlay bg-dark opacity-25"></span>
-                        <span class="img-thumbnail-content display-4 text-white">
-                            <i class="ion ion-ios-search"></i>
-                        </span>
-                        <img src="~/images/bg/3.jpg" class="img-fluid">
-                    </a>
-                </div>
-                <div class="gallery-thumbnail col-sm-2, col-md-2 o col-lg-2" data-tag="car">
-                    <a href="~/images/bg/4.jpg" class="img-thumbnail img-thumbnail-zoom-in">
-                        <span class="img-thumbnail-overlay bg-dark opacity-25"></span>
-                        <span class="img-thumbnail-content display-4 text-white">
-                            <i class="ion ion-ios-search"></i>
-                        </span>
-                        <img src="~/images/bg/4.jpg" class="img-fluid">
-                    </a>
-                </div>
-                <div class="gallery-thumbnail col-sm-2, col-md-2 o col-lg-2" data-tag="nature">
-                    <a href="~/images/bg/5.jpg" class="img-thumbnail img-thumbnail-zoom-in">
-                        <span class="img-thumbnail-overlay bg-dark opacity-25"></span>
-                        <span class="img-thumbnail-content display-4 text-white">
-                            <i class="ion ion-ios-search"></i>
-                        </span>
-                        <img src="~/images/bg/5.jpg" class="img-fluid">
-                    </a>
-                </div>
-                
-                <div class="gallery-thumbnail col-sm-2, col-md-2 o col-lg-2" data-tag="nature">
-                    <a href="~/images/bg/16.jpg" class="img-thumbnail img-thumbnail-zoom-in">
-                        <span class="img-thumbnail-overlay bg-dark opacity-25"></span>
-                        <span class="img-thumbnail-content display-4 text-white">
-                            <i class="ion ion-ios-search"></i>
-                        </span>
-                        <img src="~/images/bg/16.jpg" class="img-fluid">
-                    </a>
-                </div>
-            </div>
+            
+                @await Html.PartialAsync("_Gallery")
         </div>
     </div>
 </div>
 
 @section Scripts {
-    <!-- Dependencies -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/masonry/4.2.2/masonry.pkgd.min.js"></script>
 
     <script src="~/assets/vendor/libs/blueimp-gallery/gallery.js"></script>
     <script src="~/assets/vendor/libs/blueimp-gallery/gallery-fullscreen.js"></script>
     <script src="~/assets/vendor/libs/blueimp-gallery/gallery-indicator.js"></script>
 
-    
     <script>
 
-
-        $(function () {
+        $(document).ready(function () {
 
             $('#gallery-thumbnails').on('click', '.gallery-thumbnail > .img-thumbnail', function (e) {
                 e.preventDefault();
@@ -145,10 +82,23 @@
                 });
             });
 
-            var msnry = new Masonry('#gallery-thumbnails', {
-                itemSelector: '.gallery-thumbnail:not(.d-none)',
-                columnWidth: '.gallery-sizer',
-                originLeft: !($('body').attr('dir') === 'rtl' || $('html').attr('dir') === 'rtl')
+            $('.btn-buscar').click(function () {
+                const officerId = $('.input-buscar').val();
+                if (officerId) {
+                    $.ajax({
+                        url: '@Url.Action("GetGalleryImages")',
+                        type: 'GET',
+                        data: { officerId: officerId },
+                        success: function (result) {
+                            $('#gallery-thumbnails').html(result);
+                        },
+                        error: function (err) {
+                            console.error("Error al cargar las imágenes", err);
+                        }
+                    });
+                } else {
+                    alert("Por favor, ingresa un código de crédito válido.");
+                }
             });
 
             $('#gallery-filter').on('click', '.nav-link', function (e) {
