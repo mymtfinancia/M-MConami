@@ -51,12 +51,12 @@
             @{
                 if (securityModel.PermisoPorRecurso.DescargaReportes)
                 {
-                    <span>&nbsp;<a href="@Url.Action("RepRutaTrabajo", "Excel", new { Area = "Reports"})" class="btn btn-info">Descargar</a></span>
+                    <span>&nbsp;<a href="javascript:void(0);" data-url="@Url.Action("RepRutaTrabajo", "Excel", new { Area = "Reports" })" class="btn btn-excel btn-info">Descargar</a></span>
                 }
             }
         </div>
     </div>
-    <div class="card">
+    <div class="card"> 
         <div class="text-center h-100 p-3 loading" style="display:none;">
             <div class="spinner-border text-primary mt-2 mb-2" style="height: 2.5rem; width: 2.5rem" role="status">
                 <span class="sr-only">Loading...</span>
@@ -147,6 +147,14 @@
                     $('.loading').hide();
                 });
             }
+            $('.btn-excel').click(function () {
+                const baseUrl = $(this).attr("data-url");
+                const IdPromotor = $(".filtro-promotores").val();
+                const IdEstado = $(".filtro-estados").val();
+
+                window.open(`${baseUrl}?IdPromotor=${IdPromotor}&IdEstado=${IdEstado}`);
+            })
+
         });
 
     </script>
