@@ -1,10 +1,12 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using SinRiesgoServices;
 using System.Linq;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Utils;
 using taurus_data.Models.Database;
+using taurus_data.Models.prueba;
 
 namespace taurus_cm.Areas.Galeria.Controllers
 {
@@ -29,21 +31,32 @@ namespace taurus_cm.Areas.Galeria.Controllers
             return View();
         }
 
-        public async Task<IActionResult> GetGalleryImages(int officerId = 129214)
+        [HttpGet]
+        public IActionResult GetGalleryImages(int IdCredito)
         {
+            if (IdCredito == 0)
+            {
+                return BadRequest("Debe proporcionar un IdCredito válido.");
+            }
 
-            var images = await _context.FileData
-                .Join(_context.SolicitudCredito,
-                    fd => fd.BelongsToGuidId,
-                    sc => sc.GuidId,
-                    (fd, sc) => new { FileData = fd, SolicitudCredito = sc })
-                .Where(x => x.SolicitudCredito.Id == officerId)
-                .Select(x => x.FileData)
-                .ToListAsync();
+            try
+            {
+                var cartera = _context.EstadoCuentaCartera.FirstOrDefault(a => a.IdCredito == IdCredito);
+                var imagenes = _context.Procedures.sp_obtenerImagenAsync(IdCredito).Result;
 
-           
-            return PartialView("_Gallery", images);
+                // Almacenar información en ViewBag
+                ViewBag.Cartera = cartera;
+                ViewBag.Imagenes = imagenes ?? new List<sp_obtenerImagenResult>();
+
+                return View("Index"); 
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al obtener datos para el crédito {IdCredito}", IdCredito);
+                return StatusCode(500, "Ocurrió un error al procesar tu solicitud.");
+            }
         }
+
 
 
     }
