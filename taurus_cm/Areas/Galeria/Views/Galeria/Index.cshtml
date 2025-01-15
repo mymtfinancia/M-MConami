@@ -1,5 +1,7 @@
 ﻿@{
     ViewData["Title"] = "Galeria";
+    EstadoCuentaCartera Cartera = ViewBag.Cartera;
+    List<sp_obtenerImagenResult> Imagenes = ViewBag.Imagenes;
 }
 
 @section Styles {
@@ -28,12 +30,64 @@
             </h4>
             <div class="p-2">
                 <div class="input-group">
-                    <input type="text" class="form-control input-buscar" placeholder="El Codigo del credito">
+                    <input type="text" class="form-control input-buscar" placeholder="Codigo del credito">
                     <div class="input-group-append">
                         <a class="btn btn-primary btn-buscar"><i class="ion ion-ios-search"></i>&nbsp; Filtrar</a>
                     </div>
                 </div>
             </div>
+            <br/>
+            @if (Cartera != null)
+            {
+                <hr />
+                <div class="row">
+                    <div class="col-lg-3">
+                        <label class="text-muted">Cliente</label>
+                        <p class="p-0">@(Cartera.IdCliente + " - " + Cartera.Nombres + " " + Cartera.Apellidos)</p>
+                    </div>
+                    <div class="col-lg-3">
+                        <label class="text-muted">Estado del crédito</label>
+                        @{
+                        if (Cartera.IdEstado == 1)
+                        {
+                                <p class="p-0"><i class="fa fa-check text-success"></i> @Cartera.Estado</p>
+                        }
+                        else
+                        {
+                            <p class="p-0 text-danger"><b>@Cartera.Estado</b></p>
+                        }
+                    }
+                    </div>
+                    <div class="col-lg-3">
+                        <label class="text-muted">Código del crédito</label>
+                         <p class="p-0">@Cartera.CodigoCredito</p>
+                    </div>
+                    <div class="col-lg-3">
+                        <label class="text-muted">Oficial de crédito</label>
+                        <p class="p-0">@Cartera.Promotor</p>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-3">
+                        <label class="text-muted">Sucursal</label>
+                        <p class="p-0">@Cartera.Departamento</p>
+                    </div>
+                    <div class="col-lg-3">
+                        <label class="text-muted">Monto total del crédito</label>
+                        <p class="p-0">@Cartera.MontoTotalDelCredito.ToString("N")</p>
+                    </div>
+                    <div class="col-lg-3">
+                        <label class="text-muted">Saldo</label>
+                        <p class="p-0">@Cartera.Saldo.ToString("N")</p>
+                    </div>
+                    <div class="col-lg-3">
+                        <label class="text-muted">Cuota</label>
+                        <p class="p-0">@Cartera.MontoCuota.ToString("N")</p>
+                    </div>
+                </div>
+
+                <hr />
+            }
             <ul id="gallery-filter" class="nav nav-tabs tabs-alt mb-4">
                 <li class="nav-item">
                     <a class="nav-link active" href="#all">Todas las Imágenes</a>
@@ -52,7 +106,7 @@
                 </li>
             </ul>
             
-                @await Html.PartialAsync("_Gallery")
+                @await Html.PartialAsync("_Gallery",Imagenes)
         </div>
     </div>
 </div>
@@ -83,23 +137,24 @@
             });
 
             $('.btn-buscar').click(function () {
-                const officerId = $('.input-buscar').val();
-                if (officerId) {
-                    $.ajax({
-                        url: '@Url.Action("GetGalleryImages")',
-                        type: 'GET',
-                        data: { officerId: officerId },
-                        success: function (result) {
-                            $('#gallery-thumbnails').html(result);
-                        },
-                        error: function (err) {
-                            console.error("Error al cargar las imágenes", err);
-                        }
-                    });
+                const input = $('.input-buscar').val().trim();
+
+                if (input) {
+                    const parts = input.split('_');
+                    if (parts.length === 2) {
+                        const IdCredito = parts[1]; 
+                        window.location.href = `@Url.Action("GetGalleryImages", "Galeria")?IdCredito=${IdCredito}`;
+                    } else {
+                        toastr.error("Por favor, ingresa un código de crédito válido");
+                    }
                 } else {
-                    alert("Por favor, ingresa un código de crédito válido.");
+                    toastr.warning("Por favor, ingresa un código antes de realizar la búsqueda.");
+
                 }
             });
+
+
+
 
             $('#gallery-filter').on('click', '.nav-link', function (e) {
                 e.preventDefault();
