@@ -473,11 +473,16 @@ namespace taurus_cm.Areas.Reports.Controllers
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Clientes {DateTime.Now}.xlsx");
         }
 
-        public IActionResult RepRutaTrabajo()
+        public IActionResult RepRutaTrabajo(int IdPromotor, int IdEstado)
         {
             List<RutaTrabajo> data = _context.RutaTrabajo
                 .OrderBy(a => a.Cliente)
-                .ToList();
+                 .ToList();
+
+            if (IdPromotor > 0)
+                data = data.Where(a => a.IdPromotor == IdPromotor).ToList();
+            if (IdEstado > 0)
+                data = data.Where(a => a.IdEstadoEnRuta == IdEstado).ToList();
 
             using var package = new ExcelPackage();
             using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Clientes");
@@ -493,8 +498,8 @@ namespace taurus_cm.Areas.Reports.Controllers
             if (table is not null)
             {
                 //Columnas para sumatoria
-                int[] numberColumns = new[] { 5, 6 };
-                int[] dateColumns = new[] { 3 };
+                int[] numberColumns = new[] { 6, 7 };
+                int[] dateColumns = new[] { 4 };
                 table.ShowTotal = true;
 
                 ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
