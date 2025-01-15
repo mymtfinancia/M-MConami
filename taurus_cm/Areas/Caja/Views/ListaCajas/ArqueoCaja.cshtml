@@ -415,8 +415,6 @@
     $(document).ready(function () {
         const tasaCambio = "@Model.TasaCambio";
 
-        
-
          $("#monto, #monedaOrigen").on("change keyup", actualizarMontoConvertido);
 
 
@@ -424,7 +422,7 @@
                 ejecutarSalvado(2);
             });
 
-        $(' .desgloce-cordoba input.form-control').change(function () {
+        $(' .desgloce-dolares input.form-control').change(function () {
             const denominacion = $(this).attr('data-value');
             const value = $(this).val();
             let totalByCurrency = 0;
@@ -448,9 +446,6 @@
                 }
             });
 
-            let cordobasDolares = parseFloat(totalByCurrency * tasaCambio).toFixed(2);
-
-            console.log("coversion", cordobasDolares)
             $('.total-dolares').text(formatNumer(totalByCurrency));
             $('.total-dolares').attr('data-value', totalByCurrency);
 
@@ -466,8 +461,6 @@
             let totalMonedas = parseFloat(parseFloat(valorCordDola)).toFixed(2);
 
             let autoFondeo = 0;
-
-           
 
             $('.total-a-arquearDolar').text(formatNumer(parseFloat(totalBalanceDolares)  - parseFloat(autoFondeo)));
             let diferencia = parseFloat(totalMonedas) - (parseFloat(totalBalanceDolares) - parseFloat(autoFondeo));
@@ -520,7 +513,7 @@
             totalArqueado($('.total-cordobas').attr("data-value"));
         });
 
-        function totalArqueado(cordobas, total) {
+        function totalArqueado(cordobas) {
 
             let valorCord = 0;
             let totalBalanceCordobas = "@Model.TotalBalanceCordobas";
@@ -528,15 +521,12 @@
             if (!isNaN(cordobas))
                 valorCord = cordobas;
 
-            // if (!isNaN(dolaresCordobas))
-            //     valorCordDola = dolaresCordobas;
-
             let totalMonedas = parseFloat(parseFloat(valorCord)).toFixed(2);
             let autoFondeo = 0;
 
 
-            $('.total-a-arquear').text(formatNumer(parseFloat(totalBalanceCordobas)  - parseFloat(autoFondeo)));
-            let diferencia = parseFloat(totalMonedas) - (parseFloat(totalBalanceCordobas)  - parseFloat(autoFondeo));
+            $('.total-a-arquear').text(formatNumer(parseFloat(totalBalanceCordobas)));
+            let diferencia = parseFloat(totalMonedas) - (parseFloat(totalBalanceCordobas));
 
             if (diferencia != 0) {
                 $('.total-diferencia').css('color', 'red');
