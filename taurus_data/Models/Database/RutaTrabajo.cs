@@ -7,6 +7,7 @@ namespace taurus_data.Models.Database
 {
     public partial class RutaTrabajo
     {
+        public int IdPromotor { get; set; }
         public string Promotor { get; set; }
         public string Cliente { get; set; }
         public DateTime? FechaVencimiento { get; set; }
@@ -18,5 +19,6 @@ namespace taurus_data.Models.Database
         public string DireccionDomicilio { get; set; }
         public string DireccionNegocio { get; set; }
         public string Telefono { get; set; }
+        public int? IdEstadoEnRuta { get; set; }
     }
 }
