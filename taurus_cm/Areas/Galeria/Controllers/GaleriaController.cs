@@ -6,7 +6,6 @@ using System.Linq;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Utils;
 using taurus_data.Models.Database;
-using taurus_data.Models.prueba;
 
 namespace taurus_cm.Areas.Galeria.Controllers
 {
