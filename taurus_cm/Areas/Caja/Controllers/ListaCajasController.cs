@@ -168,6 +168,12 @@ namespace taurus_cm.Areas.Caja.Controllers
             return View(caja);
         }
 
+        /// <summary>
+        /// Metodo que se encarga de obtener el listado de transacciones por caja
+        /// </summary>
+        /// <param name="IdCaja"></param>
+        /// <param name="dataTableRequest"></param>
+        /// <returns></returns>
         [HttpPost]
         public async Task<ActionResult> TransaccionesCaja(int IdCaja, DataTableAjaxRequest dataTableRequest)
         {
@@ -537,17 +543,16 @@ namespace taurus_cm.Areas.Caja.Controllers
         {
             try
             {
-
-                var respuesta = await _context.Procedures.SP_CrearTransaccionConversionAsync(IdCaja, monto, Moneda, tipoT, this._userLoggedId, tasa);
+                await _context.Procedures.SP_CrearTransaccionConversionAsync(IdCaja, monto, Moneda, tipoT, this._userLoggedId, tasa);
                 // Validar respuesta del procedimiento
-                if (respuesta == null)
-                {
-                    return Json(new
-                    {
-                        Success = false,
-                        Message = "No se pudo crear la transacción. Por favor, inténtelo de nuevo."
-                    });
-                }
+                //if (respuesta == null)
+                //{
+                //    return Json(new
+                //    {
+                //        Success = false,
+                //        Message = "No se pudo crear la transacción. Por favor, inténtelo de nuevo."
+                //    });
+                //}
 
                 return Json(new
                 {
