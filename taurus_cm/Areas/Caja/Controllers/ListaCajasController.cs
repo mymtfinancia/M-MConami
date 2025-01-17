@@ -55,6 +55,8 @@ namespace taurus_cm.Areas.Caja.Controllers
 
             ViewBag.DatosGeneralesColaborador = datosColaboradores;
             ViewBag.Sucursal = sucursales;
+
+            await _context.DisposeAsync();
             return View(data);
         }
         [HttpPost]
@@ -75,11 +77,11 @@ namespace taurus_cm.Areas.Caja.Controllers
                 }
 
                 var cajaExistente = _context.Cajas
-                    .Where(c => c.IdSucursal == IdSucursal) 
-                    .OrderByDescending(c => c.FechaCreacion) 
-                    .FirstOrDefault(); 
+                    .Where(c => c.IdSucursal == IdSucursal)
+                    .OrderByDescending(c => c.FechaCreacion)
+                    .FirstOrDefault();
 
-                if (cajaExistente != null && cajaExistente.IdEstado != 2) 
+                if (cajaExistente != null && cajaExistente.IdEstado != 2)
                 {
                     return Json(new
                     {
@@ -89,11 +91,11 @@ namespace taurus_cm.Areas.Caja.Controllers
                 }
 
                 var cajaCajero = _context.Cajas
-                    .Where(c => c.IdCajero == IdCajero && c.IdSucursal == IdSucursal) 
-                    .OrderByDescending(c => c.FechaCreacion) 
-                    .FirstOrDefault(); 
+                    .Where(c => c.IdCajero == IdCajero && c.IdSucursal == IdSucursal)
+                    .OrderByDescending(c => c.FechaCreacion)
+                    .FirstOrDefault();
 
-                if (cajaCajero != null && cajaCajero.IdEstado != 2) 
+                if (cajaCajero != null && cajaCajero.IdEstado != 2)
                 {
                     return Json(new
                     {
@@ -102,7 +104,7 @@ namespace taurus_cm.Areas.Caja.Controllers
                     });
                 }
 
-               
+
                 var nuevaCaja = new Cajas
                 {
                     FechaCreacion = DateTime.Now,
@@ -110,13 +112,13 @@ namespace taurus_cm.Areas.Caja.Controllers
                     IdEstado = 1,
                     IdCajero = IdCajero,
                     MontoInicial = 0,
-                    MontoTotalDolares=0,
-                    TotalEgresosDolares=0,
+                    MontoTotalDolares = 0,
+                    TotalEgresosDolares = 0,
                     TotalIngresosDolares = 0,
                     TotalIngresos = 0,
                     TotalEgresos = 0,
                     Balance = 0,
-                    BalanceDolares=0
+                    BalanceDolares = 0
                 };
 
                 _context.Cajas.Add(nuevaCaja);
@@ -132,10 +134,7 @@ namespace taurus_cm.Areas.Caja.Controllers
             }
             catch (Exception ex)
             {
-
                 _logger.LogError(ex, "Error al crear la Caja. Excepción: {ExceptionMessage}, StackTrace: {StackTrace}", ex.Message, ex.StackTrace);
-
-
                 return Json(new
                 {
                     Success = false,
@@ -145,14 +144,15 @@ namespace taurus_cm.Areas.Caja.Controllers
             }
         }
         [HttpGet]
-        public JsonResult ObtenerCajerosPorSucursal(int idSucursal)
+        public async Task<JsonResult> ObtenerCajerosPorSucursal(int idSucursal)
         {
             var cajeros = _context.DatosGeneralesColaborador
                 //identificanco al colaborador por sucural y rol cajero
-                .Where(c => c.Sucursal == idSucursal && c.Puesto ==8 )
-                .Select(c => new { c.Id, c.Nombres ,c.Apellidos })
+                .Where(c => c.Sucursal == idSucursal && c.Puesto == 8)
+                .Select(c => new { c.Id, c.Nombres, c.Apellidos })
                 .ToList();
 
+            await _context.DisposeAsync();
             return Json(cajeros);
         }
 
@@ -164,6 +164,7 @@ namespace taurus_cm.Areas.Caja.Controllers
                 .Where(c => c.Id == id)
                 .FirstOrDefaultAsync();
 
+            await _context.DisposeAsync();
             return View(caja);
         }
 
@@ -171,9 +172,8 @@ namespace taurus_cm.Areas.Caja.Controllers
         public async Task<ActionResult> TransaccionesCaja(int IdCaja, DataTableAjaxRequest dataTableRequest)
         {
             var dataTable = dataTableRequest.GetProcessed();
-
             var transacciones = _context.TransaccionV.Where(a => a.IdCaja == IdCaja && a.FechaTransaccion.Date == DateTime.Now.Date && a.Estado == 0);
-           
+
             return Json(await transacciones.GetPaginatedForDataTable(dataTable,
             //Filtro que se aplicara si es necesario hacer una busqueda.
                 x => x.Descripcion.Contains(dataTable.Search)
@@ -182,7 +182,7 @@ namespace taurus_cm.Areas.Caja.Controllers
 
         }
 
-        
+
         [HttpPost]
         public async Task<JsonResult> InactivarCaja(int IdCaja)
         {
@@ -213,7 +213,6 @@ namespace taurus_cm.Areas.Caja.Controllers
                 caja.IdEstado = 2;
 
                 await _context.SaveChangesAsync();
-
                 await _context.DisposeAsync();
 
                 return Json(new
@@ -224,11 +223,12 @@ namespace taurus_cm.Areas.Caja.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Ocurrió un error al intentar inactivar la caja");
                 return Json(new
                 {
                     success = false,
                     message = "Ocurrió un error al intentar inactivar la caja. Inténtalo de nuevo.",
-                    error = ex.Message 
+                    error = ex.Message
                 });
             }
         }
@@ -238,8 +238,7 @@ namespace taurus_cm.Areas.Caja.Controllers
         {
             try
             {
-                var caja = _context.Procedures.AbrirCajaAsync(IdCaja);
-
+                var caja = await _context.Procedures.AbrirCajaAsync(IdCaja);
                 return Json(new
                 {
                     success = true,
@@ -248,6 +247,7 @@ namespace taurus_cm.Areas.Caja.Controllers
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Ocurrió un error al intentar iniciar la caja");
                 return Json(new
                 {
                     success = false,
@@ -262,36 +262,32 @@ namespace taurus_cm.Areas.Caja.Controllers
             try
             {
                 Cajas caja = new();
-
                 List<TipoTransaccion> tipoTransaccion = _context.TipoTransaccion.ToList();
 
-                caja = await _context.Cajas.Where(x => x.Id ==IdCaja ).FirstOrDefaultAsync();
-
+                caja = await _context.Cajas.Where(x => x.Id == IdCaja).FirstOrDefaultAsync();
                 DatosGeneralesColaborador colaborador = _context.DatosGeneralesColaborador.Where(a => a.Id == caja.IdCajero).FirstOrDefault();
 
                 this.ViewBag.TipoTransaccion = tipoTransaccion;
-
                 this.ViewBag.Cajas = caja;
                 this.ViewBag.DatosGeneralesColaborador = colaborador;
 
+                await _context.DisposeAsync();
                 return View();
             }
             catch (Exception ex)
             {
+                _logger.LogError(ex, "Error in TransaccionesManuales");
                 return Json(new { MessagePack = ex.Message });
             }
-
         }
 
         [HttpPost]
-        public async Task<ActionResult> CrearTransaccion(int TipoTransaccion, int movimiento, decimal monto, int Moneda, string descripcion, string referencia,int IdCaja)
+        public async Task<ActionResult> CrearTransaccion(int TipoTransaccion, int movimiento, decimal monto, int Moneda, string descripcion, string referencia, int IdCaja)
         {
             try
             {
+                Cajas caja = await _context.Cajas.Where(x => x.Id == IdCaja).FirstOrDefaultAsync();
 
-                Cajas caja = new();
-                caja = await _context.Cajas.Where(x => x.Id == IdCaja).FirstOrDefaultAsync();
-              
                 if (movimiento != 1)
                 {
                     decimal balanceActual = Moneda != 1 ? caja.Balance.Value : caja.BalanceDolares.Value;
@@ -317,18 +313,19 @@ namespace taurus_cm.Areas.Caja.Controllers
                     });
                 }
 
-                var respuesta = await _context.Procedures.CrearTransaccionAsync(IdCaja,monto, movimiento, Moneda, descripcion, referencia, fechaActual, TipoTransaccion, this._userLoggedId);
+                await _context.Procedures.CrearTransaccionAsync(IdCaja, monto, movimiento, Moneda, descripcion, referencia, fechaActual, TipoTransaccion, this._userLoggedId);
 
                 // Validar respuesta del procedimiento
-                if (respuesta == null)
-                {
-                    return Json(new
-                    {
-                        Success = false,
-                        Message = "No se pudo crear la transacción. Por favor, inténtelo de nuevo."
-                    });
-                }
+                //if (respuesta == null)
+                //{
+                //    return Json(new
+                //    {
+                //        Success = false,
+                //        Message = "No se pudo crear la transacción. Por favor, inténtelo de nuevo."
+                //    });
+                //}
 
+                await _context.DisposeAsync();
                 return Json(new
                 {
                     Success = true,
@@ -338,9 +335,8 @@ namespace taurus_cm.Areas.Caja.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al obtener los montos a arquear.");
-                return Json(new { MessagePack = ex.Message });
+                return Json(new { Success = false, MessagePack = ex.Message });
             }
-
         }
 
         public async Task<ActionResult> ArqueoCaja(int IdCaja, int IdCajero)
@@ -351,7 +347,7 @@ namespace taurus_cm.Areas.Caja.Controllers
             Cajas cajas = _context.Cajas.Where(a => a.Id == IdCaja).FirstOrDefault();
             TasaDeCambio tasa = _context.TasaDeCambio.OrderByDescending(a => a.Id).FirstOrDefault();
             BilletajeArqueo arqueoDeHoy = _context.BilletajeArqueo.Where(a => a.IdCaja == IdCaja && a.CreadoEn.Date == DateTime.Now.Date).FirstOrDefault();
-            
+
 
             if (tasa == null)
             {
@@ -361,7 +357,7 @@ namespace taurus_cm.Areas.Caja.Controllers
 
             TransaccionesDelDia = await _context.TransaccionV.Where(a => a.IdCaja == IdCaja && a.CreadoEn.Date == DateTime.Now.Date).ToListAsync();
 
-            
+
 
             if (arqueoDeHoy == null)
             {
@@ -375,29 +371,24 @@ namespace taurus_cm.Areas.Caja.Controllers
                     CreadoEn = DateTime.Now,
                     TasaCambio = tasa.Valor,
                     IdCaja = IdCaja,
-                    TotalBalanceCordobas = cajas.Balance.Value ,
+                    TotalBalanceCordobas = cajas.Balance.Value,
                     TotalBalanceDolares = cajas.BalanceDolares.Value,
                     NombreCajero = $"{colaborador.Nombres} {colaborador.Apellidos}"
                 };
             }
 
-            
-
             await _context.DisposeAsync();
-            
-
             return View(arqueoDeHoy);
         }
-        public async Task<ActionResult> HistorialCaja(int IdCaja)
+        public ActionResult HistorialCaja(int IdCaja)
         {
-
             return View(IdCaja);
         }
 
-        public async Task<ActionResult> HistorialCierreCaja(DataTableAjaxRequest dataTableRequest, DateTime? fecInicio, DateTime? fecFinal,int IdCaja)
+        public async Task<ActionResult> HistorialCierreCaja(DataTableAjaxRequest dataTableRequest, DateTime? fecInicio, DateTime? fecFinal, int IdCaja)
         {
             var dataTable = dataTableRequest.GetProcessed();
-            IQueryable<HistorialCierresCaja> historialCierres =  _context.HistorialCierresCaja.Where(a => a.IdCaja == IdCaja);
+            IQueryable<HistorialCierresCaja> historialCierres = _context.HistorialCierresCaja.Where(a => a.IdCaja == IdCaja);
 
             if (fecInicio != null && fecFinal != null)
             {
@@ -405,19 +396,22 @@ namespace taurus_cm.Areas.Caja.Controllers
             }
 
             var dataTableResult = await historialCierres.GetPaginatedForDataTable(dataTable,
-                   (x => x.TotalIngresos.ToString().Contains(dataTable.Search)));
-               
+                   (x => x.TotalIngresos.Value.ToString().Contains(dataTable.Search)));
+
+            await _context.DisposeAsync();
             return Json(dataTableResult);
         }
 
         public async Task<IActionResult> ExcelHistorialdeCierreCaja(int IdCaja, DateTime? fecInicio, DateTime? fecFinal)
         {
-        
             using var package = new ExcelPackage();
-
             var query = _context.HistorialCierresCaja
                  .Where(a => a.IdCaja == IdCaja).AsQueryable();
 
+            if (!fecInicio.HasValue)
+                fecInicio = DateTime.Now;
+            if (!fecFinal.HasValue)
+                fecFinal = DateTime.Now;
 
             var data = await query
                         .Where(a => a.FechaCierre.Date >= fecInicio.Value.Date && a.FechaCierre.Date <= fecFinal.Value.Date)
@@ -452,8 +446,8 @@ namespace taurus_cm.Areas.Caja.Controllers
             if (table is not null)
             {
                 //Columnas para sumatoria
-                int[] numberColumns = new[] { 4,5,6,9,10,11,12 };
-                int[] dateColumns = new[] { 3,8 };
+                int[] numberColumns = new[] { 4, 5, 6, 9, 10, 11, 12 };
+                int[] dateColumns = new[] { 3, 8 };
                 table.ShowTotal = true;
 
                 ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
@@ -461,6 +455,8 @@ namespace taurus_cm.Areas.Caja.Controllers
             }
             //Ajustando todas las columnas.
             range.AutoFitColumns();
+
+            await _context.DisposeAsync();
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Historial_Caja {DateTime.Now}.xlsx");
         }
 
@@ -469,18 +465,15 @@ namespace taurus_cm.Areas.Caja.Controllers
             try
             {
                 DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
-                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+                    .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
                 Cajas caja = _context.Cajas.FirstOrDefault(a => a.Id == modelo.IdCaja);
-
                 HistorialCierresCaja historial = new HistorialCierresCaja();
 
                 if (caja == null)
                 {
                     return Json(new { success = false, message = "Caja no encontrada", Id = 0 });
                 }
-
-
                 if (modelo.Id > 0)
                 {
                     BilletajeArqueo temp = _context.BilletajeArqueo.Where(a => a.Id == modelo.Id).FirstOrDefault();
@@ -523,7 +516,7 @@ namespace taurus_cm.Areas.Caja.Controllers
                 historial.TotalEgresosDolares = caja.TotalEgresosDolares ?? 0;
                 historial.BalanceDolares = caja.BalanceDolares ?? 0;
                 historial.FechaCierre = DateTime.Now;
-                historial.CreadoPorId = usuarioLogeado.Id; 
+                historial.CreadoPorId = usuarioLogeado.Id;
                 historial.CreadoEn = DateTime.Now;
 
                 await _context.HistorialCierresCaja.AddAsync(historial);
@@ -540,12 +533,12 @@ namespace taurus_cm.Areas.Caja.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> ComverciondeMoneda( decimal monto, int Moneda,int IdCaja,decimal tasa,int tipoT = 1)
+        public async Task<ActionResult> ComverciondeMoneda(decimal monto, int Moneda, int IdCaja, decimal tasa, int tipoT = 1)
         {
             try
             {
 
-                var respuesta = await _context.Procedures.SP_CrearTransaccionConversionAsync(IdCaja,monto,Moneda,tipoT,this._userLoggedId,tasa);
+                var respuesta = await _context.Procedures.SP_CrearTransaccionConversionAsync(IdCaja, monto, Moneda, tipoT, this._userLoggedId, tasa);
                 // Validar respuesta del procedimiento
                 if (respuesta == null)
                 {
@@ -575,16 +568,16 @@ namespace taurus_cm.Areas.Caja.Controllers
         {
             try
             {
-                await _context.Procedures.sp_anularTransaccionAsync(idTransaccion,this._userLoggedId);
+                await _context.Procedures.sp_anularTransaccionAsync(idTransaccion, this._userLoggedId);
+                await _context.DisposeAsync();
 
                 return Json(new { success = true, message = "anulada correctamente" });
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
-                _logger.LogError(ex, "Error al obtener los montos a arquear.");
+                _logger.LogError(ex, "Error en AnularTransaccion de caja.");
                 return Json(new { MessagePack = ex.Message });
             }
         }
-
     }
 }
