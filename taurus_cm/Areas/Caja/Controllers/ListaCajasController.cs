@@ -386,11 +386,13 @@ namespace taurus_cm.Areas.Caja.Controllers
             await _context.DisposeAsync();
             return View(arqueoDeHoy);
         }
+        [SecurityFilter("Index")]
+        [HttpGet]
         public ActionResult HistorialCaja(int IdCaja)
         {
             return View(IdCaja);
         }
-
+    
         public async Task<ActionResult> HistorialCierreCaja(DataTableAjaxRequest dataTableRequest, DateTime? fecInicio, DateTime? fecFinal, int IdCaja)
         {
             var dataTable = dataTableRequest.GetProcessed();
@@ -524,6 +526,7 @@ namespace taurus_cm.Areas.Caja.Controllers
                 historial.FechaCierre = DateTime.Now;
                 historial.CreadoPorId = usuarioLogeado.Id;
                 historial.CreadoEn = DateTime.Now;
+                historial.IdBilletajeArqueo = modelo.Id;
 
                 await _context.HistorialCierresCaja.AddAsync(historial);
                 await _context.SaveChangesAsync();
