@@ -48,15 +48,15 @@
                             @{
                                 if (Model.IdEstado == 0)
                                 {   
-                                                        <h4 class="text-info">Pendiente</h4>
+                                                            <h4 class="text-info">Pendiente</h4>
                                 }
                                 if (Model.IdEstado == 1)
                                 {
-                                                        <h4 class="text-secondary">En procceso</h4>
+                                                            <h4 class="text-secondary">En procceso</h4>
                                 }
                                 if (Model.IdEstado == 2)
                                 {
-                                                        <h4 class="text-success">Finalizado <i class="fa fa-check"></i></h4>
+                                                            <h4 class="text-success">Finalizado <i class="fa fa-check"></i></h4>
                                 }
                             }
                         </div>
@@ -278,15 +278,15 @@
                                                 @{
                                                     if (@Model.Diferencia > 0)
                                                     {
-                                                      <td class="text-danger"><b class="total-diferencia">Sobrante @Model.Diferencia.ToString("N")</b></td>
+                                                          <td class="text-danger"><b class="total-diferencia">Sobrante @Model.Diferencia.ToString("N")</b></td>
                                                     }
                                                     else if (@Model.Diferencia < 0)
                                                     {
-                                                       <td class="text-danger"><b class="total-diferencia">Faltante @Model.Diferencia.ToString("N")</b></td>
+                                                           <td class="text-danger"><b class="total-diferencia">Faltante @Model.Diferencia.ToString("N")</b></td>
                                                     }
                                                     else
                                                     {
-                                                                            <td class="text-success"><b class="total-diferencia">@Model.Diferencia.ToString("N")</b></td>
+                                                                                <td class="text-success"><b class="total-diferencia">@Model.Diferencia.ToString("N")</b></td>
                                                     }
                                                 }
                                             </tr>
@@ -314,15 +314,15 @@
                                                 @{
                                                     if (@Model.DiferenciaDolares > 0)
                                                     {
-                                                                    <td class="text-danger"><b class="total-diferenciaDolar">Sobrante @Model.DiferenciaDolares.ToString("N")</b></td>
+                                                                        <td class="text-danger"><b class="total-diferenciaDolar">Sobrante @Model.DiferenciaDolares.ToString("N")</b></td>
                                                     }
                                                     if (@Model.DiferenciaDolares < 0)
                                                     {
-                                                                    <td class="text-danger"><b class="total-diferenciaDolar">Faltante @Model.DiferenciaDolares.ToString("N")</b></td>
+                                                                        <td class="text-danger"><b class="total-diferenciaDolar">Faltante @Model.DiferenciaDolares.ToString("N")</b></td>
                                                     }
                                                     if (@Model.DiferenciaDolares == 0)
                                                     {
-                                                                    <td class="text-success"><b class="total-diferenciaDolar">@Model.DiferenciaDolares.ToString("N")</b></td>
+                                                                        <td class="text-success"><b class="total-diferenciaDolar">@Model.DiferenciaDolares.ToString("N")</b></td>
                                                     }
                                                 }
                                             </tr>
@@ -335,14 +335,14 @@
                                 @{
                                     if (Model.IdEstado != 2)
                                     {
-                                                    <a href="javascript:void(0);" class="btn btn-success btn-completar"><i class="fa fa-check"></i> Completar</a>
+                                                        <a href="javascript:void(0);" class="btn btn-success btn-completar"><i class="fa fa-check"></i> Completar</a>
 
                                     }
                                     if (Model.IdEstado == 2)
                                     {
                                         <button class="btn btn-success btn-print">
-                                            <i class="fas fa-print"></i> <span class="ml-1">Imprimir</span>
-                                        </button>
+                                                <i class="fas fa-print"></i> <span class="ml-1">Imprimir</span>
+                                            </button>
                                     }
                                 }
                             </div>
@@ -402,7 +402,7 @@
             const btn_print = $(this);
             btn_print.attr('disabled', '').find('span').text('Generando...');
 
-            telerikReportViewer.printManager.print('@Url.Action("ToPDF", "Export", new {area="Reports", report="Operaciones/ArqueoCaja"})&IdCaja=' + @Model.IdCaja)
+            telerikReportViewer.printManager.print('@Url.Action("ToPDF", "Export", new {area="Reports", report="Operaciones/ArqueoCaja"})&Id=' + @Model.Id)
 
             document.body.addEventListener('DOMNodeInserted', function (event) {
                 if (event.target.nodeName === 'IFRAME') {
