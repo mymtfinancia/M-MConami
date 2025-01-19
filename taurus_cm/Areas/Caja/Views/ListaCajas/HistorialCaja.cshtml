@@ -46,6 +46,7 @@
                                     <th>Ingresos en Dólares</th>
                                     <th>Egresos en Dólares</th>
                                     <th>Balance en Dólares</th>
+                                    <th>-</th>
                                 </tr>
                             </thead>
                         </table>
@@ -67,9 +68,28 @@
     <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
     <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script src="/api/reports/resources/js/telerikReportViewer"></script>
 
     <script>
         $(document).ready(function () {
+
+            $(document).on('click', '.btn-print', function () {
+                const btn_print = $(this);
+                const Id = btn_print.data('id').toString();
+                console.log(Id)
+                btn_print.attr('disabled', '').find('span').text('Generando...');
+
+                telerikReportViewer.printManager.print('@Url.Action("ToPDF", "Export", new { area = "Reports", report = "Operaciones/ArqueoCaja" })&Id=' + Id)
+
+                document.body.addEventListener('DOMNodeInserted', function (event) {
+                    if (event.target.nodeName === 'IFRAME') {
+                        $(event.target).on('load', function () {
+                            btn_print.attr('disabled', null).find('span').text('Imprimir');
+                        });
+                    }
+                });
+            });
+
             $("#date-init, #date-end").datepicker({
                 format: 'dd/mm/yyyy',
                 autoclose: true
@@ -88,7 +108,6 @@
                         type: "POST",
                         data: data,
                         success: function (result) {
-                            console.log(result);
                             callback(result);
                         },
                         error: function (xhr, error, thrown) {
@@ -147,9 +166,25 @@
                         render: function (data, type, row) {
                             return parseFloat(data || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                         }
+                    },
+                    {
+                        data: null,
+                        autoWidth: true,
+                        render: function (data, type, row) {
+                            return `
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-success dropdown-toggle" data-toggle="dropdown" aria-expanded="false" >Acciones</button>
+                                            <div class="dropdown-menu">
+                                               ${globalSecurityModel.descargaReportes ? `
+                                                          <a class="dropdown-item btn-print text-primary" data-id="${data.idBilletajeArqueo}" href="javascript:void(0)">Reimprimir</a>
+                                                ` : ''}
+                                            </div>
+                                        </div>
+                                      `;
+                        }
                     }
                 ],
-                order: [[1, 'desc']],
+                order: [[0, 'desc']],
                 language: {
                     "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
                 }
