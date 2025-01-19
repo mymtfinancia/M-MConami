@@ -162,7 +162,7 @@ namespace taurus_cm.Areas.Reports.Controllers
         }
 
         [SecurityFilter("RepHistorialPagos")]
-        public async Task<IActionResult> DetHistPagos(DateTime fecInicio, DateTime fecFinal, int sucursal)
+        public async Task<IActionResult> DetHistPagos(DateTime fecInicio, DateTime fecFinal, int sucursal, int IdOficial)
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
@@ -186,6 +186,10 @@ namespace taurus_cm.Areas.Reports.Controllers
             if (sucursal != 0)
             {
                 model = model.Where(a => a.IdSucursal == sucursal);
+            }
+            if (IdOficial != 0)
+            {
+                model = model.Where(a => a.IdPromotor == IdOficial);
             }
 
             var data = model.OrderByDescending(a => a.Id).ToList();
@@ -707,6 +711,18 @@ namespace taurus_cm.Areas.Reports.Controllers
                 return BadRequest("Ha ocurrido un error obteniendo la geodata" + ex.Message);
             }
 
+        }
+
+        [HttpGet]
+        public async Task<JsonResult> OficialSucursal(int idSucursal)
+        {
+            List<ObtenerUsuariosResult> colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+
+            var oficial = colaboradores.Where(c => c.IdSucursal == idSucursal)
+                            .Select(c => new { c.Id, c.Nombre, c.Apellido })
+                            .ToList();
+
+            return Json(oficial);
         }
     }
 }

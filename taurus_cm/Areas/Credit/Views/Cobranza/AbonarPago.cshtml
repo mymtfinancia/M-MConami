@@ -124,13 +124,13 @@
                                 @{
                                     if (montoPagadoHoy > 0)
                                     {
-                                        <div class="form-row">
-                                            <div class="form-group col text-center" style="margin-bottom:0;">
-                                                <div class="alert alert-dark-primary show">
-                                                    <span style="font-size:16px;"><b>Info:</b> Este crédito tiene un pago hoy</span>
+                                                <div class="form-row">
+                                                    <div class="form-group col text-center" style="margin-bottom:0;">
+                                                        <div class="alert alert-dark-primary show">
+                                                            <span style="font-size:16px;"><b>Info:</b> Este crédito tiene un pago hoy</span>
+                                                        </div>
+                                                    </div>
                                                 </div>
-                                            </div>
-                                        </div>
                                     }
                                 }
                                 <div class="form-row">
@@ -251,21 +251,21 @@
                                         // Porque significa que el (promotor/oficial de credito) ya fue arqueado (Cerrado el dia para el)
                                         if (diaCerrado)
                                         {
-                                            <div class="text-center">
-                                                <h2><b>ALERTA:</b> No se permite aplicar pagos después de cerrado el día</h2>
-                                            </div>
+                                                    <div class="text-center">
+                                                        <h2><b>ALERTA:</b> No se permite aplicar pagos después de cerrado el día</h2>
+                                                    </div>
                                         }
                                         else if (Model.Saldo <= 0)
                                         {
-                                            <div class="text-center">
-                                                <h2>Este crédito se encuentra cancelado</h2>
-                                            </div>
+                                                    <div class="text-center">
+                                                        <h2>Este crédito se encuentra cancelado</h2>
+                                                    </div>
                                         }
                                         else
                                         {
-                                            <button class="btn btn-lg btn-success w-100 btn-pagar">
-                                                <i class="ion ion-md-cash"></i>&nbsp;Pagar
-                                            </button>
+                                                    <button class="btn btn-lg btn-success w-100 btn-pagar">
+                                                        <i class="ion ion-md-cash"></i>&nbsp;Pagar
+                                                    </button>
                                         }
                                     }
                                 </div>
@@ -320,7 +320,7 @@
                                             @{
                                                 foreach (var item in excusas)
                                                 {
-                                                    <option value="@item.Id">@item.Nombre</option>
+                                                            <option value="@item.Id">@item.Nombre</option>
                                                 }
                                             }
                                         </select>
@@ -346,13 +346,13 @@
                                                     int index = 1;
                                                     foreach (var it in pagos.OrderBy(a => a.Id))
                                                     {
-                                                        <tr>
-                                                            <td>@index</td>
-                                                            <td><span>@it.CreadoEn.ToString("dd/MM/yyyy")</span></td>
-                                                            <td><span>@it.CreadoEn.ToString("hh:mm tt")</span></td>
-                                                            <td>@it.MontoRecibido.ToString("N")</td>
-                                                            <td>@it.Excusa</td>
-                                                        </tr>
+                                                                <tr>
+                                                                    <td>@index</td>
+                                                                    <td><span>@it.CreadoEn.ToString("dd/MM/yyyy")</span></td>
+                                                                    <td><span>@it.CreadoEn.ToString("hh:mm tt")</span></td>
+                                                                    <td>@it.MontoRecibido.ToString("N")</td>
+                                                                    <td>@it.Excusa</td>
+                                                                </tr>
                                                         index++;
                                                     }
                                                 }
@@ -403,27 +403,27 @@
                                 @{
                                     foreach (var item in planPago)
                                     {
-                                        <tr class="@(item.IdEstadoCuota == 2 ? "cuota-pagada" : "")">
-                                            <td>@item.NumeroCuota</td>
-                                            <td>@item.DiaPago</td>
-                                            <td>@item.FechaPago.ToString("dd/MM/yyyy")</td>
-                                            <td>@item.Cuota.ToString("N")</td>
-                                            <td>@item.SaldoInicial.ToString("N")</td>
-                                            <td>@item.SaldoFinal.ToString("N")</td>
-                                            <td>
-                                                @{
+                                                <tr class="@(item.IdEstadoCuota == 2 ? "cuota-pagada" : "")">
+                                                    <td>@item.NumeroCuota</td>
+                                                    <td>@item.DiaPago</td>
+                                                    <td>@item.FechaPago.ToString("dd/MM/yyyy")</td>
+                                                    <td>@item.Cuota.ToString("N")</td>
+                                                    <td>@item.SaldoInicial.ToString("N")</td>
+                                                    <td>@item.SaldoFinal.ToString("N")</td>
+                                                    <td>
+                                                        @{
                                                     if (item.IdEstadoCuota == 1)
                                                     {
-                                                        <span>Pendiente</span>
+                                                                        <span>Pendiente</span>
                                                     }
                                                     if (item.IdEstadoCuota == 2)
                                                     {
-                                                        <span><i class="text-success fa fa-check"></i> Pagada</span>
+                                                                        <span><i class="text-success fa fa-check"></i> Pagada</span>
                                                     }
-                                                }
-                                            </td>
-                                            <td>@item.MontoPendiente?.ToString("N")</td>
-                                        </tr>
+                                                        }
+                                                    </td>
+                                                    <td>@item.MontoPendiente?.ToString("N")</td>
+                                                </tr>
                                     }
                                 }
                             </tbody>
@@ -464,6 +464,8 @@
             const saldoCliente = parseFloat("@Model.Saldo");
 
             $('.btn-pagar').click(function () {
+
+                let elem = $(this);
                 let totalAPagar = $('.total-pagar').val().replace(",", "");
                 let notaDeCredito = $('#notaDeCredito').is(':checked');
 
@@ -476,7 +478,64 @@
                     return;
                 }
 
-                $(this).hide();
+                if (notaDeCredito) {
+                    Swal.fire({
+                        title: "Esta seguro que desea continuar?",
+                        text: "El abono se aplicará como nota de crédito",
+                        icon: "warning",
+                        showCancelButton: true,
+                        confirmButtonColor: "#3085d6",
+                        cancelButtonColor: "#d33",
+                        confirmButtonText: "Si, así es!"
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            ejecutarAbono(elem, totalAPagar, notaDeCredito);
+                        }
+                    });
+                }
+                else {
+                    ejecutarAbono(elem, totalAPagar, notaDeCredito);
+                }                                
+            });
+            $('.plan-pago').click(function () {
+                $('.modal-plan-pago').modal('show');
+            });
+
+            var perc = parseInt("@porcentajePagado");
+            var chart1 = new Chart(document.getElementById('statistics-chart-1').getContext("2d"), {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: [perc, 100 - perc],
+                        backgroundColor: ['#fff', 'rgba(255,255,255,0.3)'],
+                        hoverBackgroundColor: ['#fff', 'rgba(255,255,255,0.3)'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    scales: {
+                        xAxes: [{
+                            display: false,
+                        }],
+                        yAxes: [{
+                            display: false
+                        }]
+                    },
+                    legend: {
+                        display: false
+                    },
+                    tooltips: {
+                        enabled: false
+                    },
+                    cutoutPercentage: 94,
+                    responsive: false,
+                    maintainAspectRatio: false
+                }
+            });
+
+            function ejecutarAbono(element, totalAPagar, notaDeCredito) {
+
+                $(element).hide();
                 const xhr = $.ajax({
                     url: "@Url.Action("AccionAplicarPago")",
                     type: "POST",
@@ -523,43 +582,7 @@ Si tiene consultas o solicitudes, puede llamar o escribir al: +505 ${perfilEmpre
                 xhr.fail(function (data, textStatus) { });
                 xhr.always(function () {
                 });
-            });
-            $('.plan-pago').click(function () {
-                $('.modal-plan-pago').modal('show');
-            });
-
-            var perc = parseInt("@porcentajePagado");
-            var chart1 = new Chart(document.getElementById('statistics-chart-1').getContext("2d"), {
-                type: 'doughnut',
-                data: {
-                    datasets: [{
-                        data: [perc, 100 - perc],
-                        backgroundColor: ['#fff', 'rgba(255,255,255,0.3)'],
-                        hoverBackgroundColor: ['#fff', 'rgba(255,255,255,0.3)'],
-                        borderWidth: 0
-                    }]
-                },
-                options: {
-                    scales: {
-                        xAxes: [{
-                            display: false,
-                        }],
-                        yAxes: [{
-                            display: false
-                        }]
-                    },
-                    legend: {
-                        display: false
-                    },
-                    tooltips: {
-                        enabled: false
-                    },
-                    cutoutPercentage: 94,
-                    responsive: false,
-                    maintainAspectRatio: false
-                }
-            });
-
+            }
             function resizeCharts() {
                 chart1.resize();
             }

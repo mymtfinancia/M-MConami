@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.CodeAnalysis.Editing;
 using Spire.Doc;
 using System.Drawing.Printing;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Utils;
 using taurus_data.Models.Database;
@@ -20,7 +22,7 @@ namespace taurus_cm.Areas.Reports.Controllers
         private readonly ILogger _logger;
         private readonly credit_managerContext _context;
 
-        public ExportController(IWebHostEnvironment env, ILogger<ExportController> logger, 
+        public ExportController(IWebHostEnvironment env, ILogger<ExportController> logger,
             IHttpContextAccessor accessor, IConfiguration configuration, credit_managerContext context) : base(accessor, configuration)
         {
             _env = env;
@@ -36,7 +38,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                 var file = GetReport("PDF", report, parameters);
                 return File(file.DocumentBytes, "application/pdf", $"{file.DocumentName}.{file.Extension}");
             }
-            catch(FileNotFoundException)
+            catch (FileNotFoundException)
             {
                 return NotFound();
             }
@@ -93,13 +95,14 @@ namespace taurus_cm.Areas.Reports.Controllers
             }
         }
 
-        public IActionResult GenerarPagare(int idCredito) 
+        public IActionResult GenerarPagare(int idCredito)
         {
             try
             {
-                SolicitudCreditoV infoCredito = _context.SolicitudCreditoV.Where(a => a.IdSolicitudCredito == idCredito).FirstOrDefault();
+                //SolicitudCreditoV infoCredito = _context.SolicitudCreditoV.Where(a => a.IdSolicitudCredito == idCredito).FirstOrDefault();
+                DatosCliente informacion = _context.DatosCliente.Where(a => a.IdSolicitudCredito == idCredito).FirstOrDefault();
 
-                if(infoCredito == null)
+                if (informacion == null)
                     return NotFound();
 
                 Document document = new Document();
@@ -107,28 +110,28 @@ namespace taurus_cm.Areas.Reports.Controllers
                 string templateFile = Path.Combine(_env.ContentRootPath, "Templates\\Pagare-Plantilla.docx");
 
                 document.LoadFromFile(templateFile);
-                this.ReplaceTagPagare(document, infoCredito);
+                this.ReplaceTagPagare(document, informacion);
                 document.SaveToStream(newFile, FileFormat.Docx);
                 newFile.Seek(0, SeekOrigin.Begin);
 
                 var fsr = new FileStreamResult(newFile, "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
-                fsr.FileDownloadName = $"Pagare_{(infoCredito.Nombres + "" + infoCredito.Apellidos)}.docx";
+                fsr.FileDownloadName = $"Pagare_{(informacion.Cliente)}.docx";
                 return fsr;
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Ha ocurrido un error al exportar el pagare");
                 return Problem();
-            }            
+            }
         }
         public IActionResult GenerarFianza(int idCredito)
         {
             try
-            {   
-                SolicitudCreditoV infoCredito = _context.SolicitudCreditoV.Where(a => a.IdSolicitudCredito == idCredito).FirstOrDefault();
-                DatosDelFiador fiador = _context.DatosDelFiador.Where(a => a.IdSolicitudCredito == idCredito).FirstOrDefault();
+            {
+                DatosCliente informacion = _context.DatosCliente.Where(a => a.IdSolicitudCredito == idCredito).FirstOrDefault();
+                DatosFiador fiador = _context.DatosFiador.Where(a => a.IdCredito == idCredito).FirstOrDefault();
 
-                if (infoCredito == null || fiador == null)
+                if (informacion == null)
                     return NotFound();
 
                 Document document = new Document();
@@ -136,12 +139,12 @@ namespace taurus_cm.Areas.Reports.Controllers
                 string templateFile = Path.Combine(_env.ContentRootPath, "Templates\\Formato-Fianza.docx");
 
                 document.LoadFromFile(templateFile);
-                this.ReplaceTagFianza(document, infoCredito, fiador);
+                this.ReplaceTagFianza(document, informacion, fiador);
                 document.SaveToStream(newFile, FileFormat.Docx);
                 newFile.Seek(0, SeekOrigin.Begin);
 
                 var fsr = new FileStreamResult(newFile, "application/vnd.openxmlformats-officedocument.wordprocessingml.document");
-                fsr.FileDownloadName = $"Fianza_{(infoCredito.Nombres + "" + infoCredito.Apellidos)}.docx";
+                fsr.FileDownloadName = $"Fianza_{(fiador.Fiador)}.docx";
                 return fsr;
             }
             catch (Exception ex)
@@ -183,32 +186,74 @@ namespace taurus_cm.Areas.Reports.Controllers
         }
 
 
-        private void ReplaceTagPagare(Document document, SolicitudCreditoV infoCredito)
+        private void ReplaceTagPagare(Document document, DatosCliente informacion)
         {
-            if (infoCredito != null)
+            if (informacion != null)
             {
-                document.Replace("{cliente}", (infoCredito.Nombres + " " + infoCredito.Apellidos), false, true);
-                document.Replace("{cedula}", infoCredito.Cedula, false, true);
-                document.Replace("{municipio}", (infoCredito.MunicipioCliente) + "", false, true);
-                document.Replace("{departamento}", (infoCredito.DepartamentoCliente) + "", false, true);
+                string profesion = informacion.Profesion ?? "Sin profesión asignada";
 
-                document.Replace("{monto}", infoCredito.MontoTotalDelCredito?.ToString("N"), false, true);
-                document.Replace("{plazo}", infoCredito.PlazoMeses?.ToString(), false, true);
-                document.Replace("{numerocuotas}", infoCredito.NumeroCuotas?.ToString(), false, true);
-                document.Replace("{frecuencia}", this.Frecuencia(infoCredito.FormaPago), false, true);
-                document.Replace("{montocuota}", infoCredito.CuotaCalculada?.ToString("N"), false, true);
-            }            
+                document.Replace("{cliente}", informacion.Cliente, false, true);
+                document.Replace("{cedula}", informacion.Cedula, false, true);
+                document.Replace("{municipio}", informacion.NombreMunicipio + "", false, true);
+                document.Replace("{departamento}", (informacion.NombreDepartamento) + "", false, true);
+                document.Replace("{estadocivil}", informacion.EstadoCivilDescripcion, false, true);
+                document.Replace("{profesion}", profesion, false, true);
+
+                document.Replace("{monto}", informacion.MontoTotalDelCredito?.ToString("N"), false, true);
+                document.Replace("{plazo}", informacion.PlazoMeses?.ToString(), false, true);
+                document.Replace("{numerocuotas}", informacion.NumeroCuotas?.ToString(), false, true);
+                document.Replace("{frecuencia}", this.Frecuencia(informacion.FormaPago), false, true);
+                document.Replace("{montocuota}", informacion.CuotaCalculada?.ToString("N"), false, true);
+                document.Replace("{direccion}", (informacion.DireccionDomicilio) + "", false, true);
+
+                DateTime fecha = informacion.FechaDesembolso.Value;
+
+                string dia = fecha.Day.ToString();
+                int mes = fecha.Month;
+                string ano = fecha.Year.ToString();
+
+                document.Replace("{dia}", dia, false, true);
+                document.Replace("{mes}", this.ObtenerNombreMes(mes), false, true);
+                document.Replace("{año}", ano, false, true);
+
+                DateTime fechaCreacion = DateTime.Now;
+
+                string diaCreacion = fechaCreacion.Day.ToString();
+                int mesCreacion = fechaCreacion.Month;
+                string anoCreacion = fechaCreacion.Year.ToString();
+
+                document.Replace("{diaCreacion}", diaCreacion, false, true);
+                document.Replace("{mesCreacion}", this.ObtenerNombreMes(mes), false, true);
+                document.Replace("{añoCreacion}", anoCreacion, false, true);
+            }
         }
-        private void ReplaceTagFianza(Document document, SolicitudCreditoV infoCredito, DatosDelFiador fiador)
+        private void ReplaceTagFianza(Document document, DatosCliente informacionCliente, DatosFiador fiador)
         {
-            if (infoCredito != null && fiador != null)
+            if (informacionCliente != null && informacionCliente.RequiereFiador && !string.IsNullOrEmpty(fiador.Fiador))
             {
-                document.Replace("{cliente}", (infoCredito.Nombres + " " + infoCredito.Apellidos), false, true);
-                document.Replace("{fiador}", (fiador.Nombres + " " + fiador.Apellidos), false, true);
-                document.Replace("{cedulafiador}", (fiador.Cedula + ""), false, true);
-                document.Replace("{monto}", infoCredito.MontoTotalDelCredito?.ToString("N"), false, true);
-                document.Replace("{numeroletras}", WordFromNumber.ConvertirMontoALetras(infoCredito.MontoTotalDelCredito.Value), false, true);
-            }            
+                string celularFiadorFormateado = Regex.Replace(fiador.CelularFiador, @"(\d{4})(\d{4})", "$1-$2");
+
+                document.Replace("{cliente}", informacionCliente.Cliente, false, true);
+                document.Replace("{fiador}", (fiador.Fiador), false, true);
+                document.Replace("{cedulafiador}", (fiador.CedulaFiador), false, true);
+                document.Replace("{monto}", informacionCliente.MontoTotalDelCredito?.ToString("N"), false, true);
+                document.Replace("{ingresoFiador}", fiador.IngresosMensualesFiador?.ToString("N"), false, true);
+                document.Replace("{celularFiador}", celularFiadorFormateado, false, true);
+                document.Replace("{puestoFiador}", (fiador.PuestoFiador), false, true);
+                document.Replace("{lugartrabjoFiador}", (fiador.LugarTrabajoFiador), false, true);
+                document.Replace("{direccionDomiciliarFiador}", fiador.DireccionDomiciliarFiador, false, true);
+                document.Replace("{estadoCivil}", fiador.EstadoCivilFiador, false, true);
+                document.Replace("{municipio}", fiador.NombreMunicipio, false, true);
+                DateTime fechaCreacion = DateTime.Now;
+
+                string diaCreacion = fechaCreacion.Day.ToString();
+                int mesCreacion = fechaCreacion.Month;
+                string anoCreacion = fechaCreacion.Year.ToString();
+
+                document.Replace("{diaCreacion}", diaCreacion, false, true);
+                document.Replace("{mesCreacion}", this.ObtenerNombreMes(mesCreacion), false, true);
+                document.Replace("{añoCreacion}", anoCreacion, false, true);
+            }
         }
         private string Frecuencia(string frecuencia)
         {
@@ -230,6 +275,54 @@ namespace taurus_cm.Areas.Reports.Controllers
             }
 
             return diaSemana;
-        }        
+        }
+
+        private string ObtenerNombreMes(int mes)
+        {
+            string nombreMes = string.Empty;
+
+            switch (mes)
+            {
+                case 1:
+                    nombreMes = "Enero";
+                    break;
+                case 2:
+                    nombreMes = "Febrero";
+                    break;
+                case 3:
+                    nombreMes = "Marzo";
+                    break;
+                case 4:
+                    nombreMes = "Abril";
+                    break;
+                case 5:
+                    nombreMes = "Mayo";
+                    break;
+                case 6:
+                    nombreMes = "Junio";
+                    break;
+                case 7:
+                    nombreMes = "Julio";
+                    break;
+                case 8:
+                    nombreMes = "Agosto";
+                    break;
+                case 9:
+                    nombreMes = "Septiembre";
+                    break;
+                case 10:
+                    nombreMes = "Octubre";
+                    break;
+                case 11:
+                    nombreMes = "Noviembre";
+                    break;
+                case 12:
+                    nombreMes = "Diciembre";
+                    break;
+            }
+
+            return nombreMes;
+        }
+
     }
 }

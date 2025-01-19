@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Utils;
@@ -269,7 +269,13 @@ namespace taurus_cm.Areas.Credit.Controllers
                                           .ToListAsync();
             return PartialView("_HistoricoDeCredito", historico); // Asegúrate de que es una vista parcial
         }
-
+        
+        public async Task<IActionResult> ReferenciasPersonales(int idSolicitud)
+        {
+            var referencias = await _context.ReferenciasPersonales.Where(a => a.IdSolicitudCredito == idSolicitud)
+                .ToListAsync();
+            return PartialView("_ReferenciasPersonales", referencias);
+        }
 
     }
 }

@@ -13,6 +13,7 @@ namespace taurus_data.Models.Database
             DatosDelFiador = new HashSet<DatosDelFiador>();
             DatosDelNegocio = new HashSet<DatosDelNegocio>();
             Garantias = new HashSet<Garantias>();
+            ReferenciasPersonales = new HashSet<ReferenciasPersonales>();
         }
 
         public int Id { get; set; }
@@ -53,5 +54,6 @@ namespace taurus_data.Models.Database
         public virtual ICollection<DatosDelFiador> DatosDelFiador { get; set; }
         public virtual ICollection<DatosDelNegocio> DatosDelNegocio { get; set; }
         public virtual ICollection<Garantias> Garantias { get; set; }
+        public virtual ICollection<ReferenciasPersonales> ReferenciasPersonales { get; set; }
     }
 }

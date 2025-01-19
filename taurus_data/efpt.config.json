@@ -179,6 +179,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Credito].[ReferenciasPersonales]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Credito].[SolicitudCredito]",
          "ObjectType": 0
       },
@@ -319,6 +323,14 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Reporte].[DatosCliente]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[DatosFiador]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Reporte].[Desembolsos]",
          "ObjectType": 3
       },
@@ -416,6 +428,10 @@
       },
       {
          "Name": "[Credito].[ActualizarNotaCredito]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Credito].[BitacoraEliminarNCPendiente]",
          "ObjectType": 1
       },
       {
