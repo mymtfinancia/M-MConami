@@ -7,6 +7,11 @@ namespace taurus_data.Models.Database
 {
     public partial class BilletajeArqueo
     {
+        public BilletajeArqueo()
+        {
+            HistorialCierresCaja = new HashSet<HistorialCierresCaja>();
+        }
+
         public int Id { get; set; }
         public int IdCaja { get; set; }
         public decimal? TasaCambio { get; set; }
@@ -58,5 +63,6 @@ namespace taurus_data.Models.Database
         public decimal? MontoCordobas001 { get; set; }
 
         public virtual Cajas IdCajaNavigation { get; set; }
+        public virtual ICollection<HistorialCierresCaja> HistorialCierresCaja { get; set; }
     }
 }

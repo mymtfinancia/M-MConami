@@ -15,7 +15,7 @@ namespace taurus_data.Models.Database
         public string Movimiento { get; set; }
         public int IdMoneda { get; set; }
         public string Moneda { get; set; }
-        public decimal MontoTransaccion { get; set; }
+        public decimal? MontoTransaccion { get; set; }
         public DateTime FechaTransaccion { get; set; }
         public string HoraTransaccion { get; set; }
         public int? Estado { get; set; }

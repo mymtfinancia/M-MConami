@@ -2369,6 +2369,12 @@ namespace taurus_data.Models.Database
                     .OnDelete(DeleteBehavior.ClientSetNull)
                     .HasConstraintName("FK_HistorialCierresCaja_Colaborador");
 
+                entity.HasOne(d => d.IdBilletajeArqueoNavigation)
+                    .WithMany(p => p.HistorialCierresCaja)
+                    .HasForeignKey(d => d.IdBilletajeArqueo)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("FK_Historial_BilletajeArqueo");
+
                 entity.HasOne(d => d.IdCajaNavigation)
                     .WithMany(p => p.HistorialCierresCaja)
                     .HasForeignKey(d => d.IdCaja)
@@ -3948,7 +3954,7 @@ namespace taurus_data.Models.Database
                     .IsRequired()
                     .HasMaxLength(50);
 
-                entity.Property(e => e.MontoTransaccion).HasColumnType("decimal(12, 2)");
+                entity.Property(e => e.MontoTransaccion).HasColumnType("decimal(14, 2)");
 
                 entity.Property(e => e.Movimiento)
                     .IsRequired()
