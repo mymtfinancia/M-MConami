@@ -148,7 +148,7 @@ namespace taurus_cm.Areas.Caja.Controllers
         {
             var cajeros = _context.DatosGeneralesColaborador
                 //identificanco al colaborador por sucural y rol cajero
-                .Where(c => c.Sucursal == idSucursal && c.Puesto == 8)
+                .Where(c => c.Sucursal == idSucursal && c.Puesto == (int)EnumPuestos.Cajero)
                 .Select(c => new { c.Id, c.Nombres, c.Apellidos })
                 .ToList();
 
