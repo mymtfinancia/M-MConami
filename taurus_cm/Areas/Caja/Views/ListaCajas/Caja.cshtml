@@ -23,6 +23,7 @@
                                 @if (@Model.IdEstado == 1)
                                 {
                                     <a class="dropdown-item btn-eliminar text-success" href="~/Credit/Cobranza/Cartera">Abonar</a>
+                                    <a class="dropdown-item btn-movimiento text-success" href="@Url.Action("TransaccionesManuales", new { IdCaja = @Model.Id })" data-id="@Model.Id">Crear Movimiento</a>
                                 }
                             </div>
                         </div>
@@ -192,6 +193,7 @@
                             if (type === 'display' || type === 'filter') {
                                 return new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(data);
                             }
+                            return data;
                         }
                     },
                     { data: 'moneda', autoWidth: true },
@@ -214,6 +216,7 @@
                                 h = h % 12 || 12; 
                                 return `${h}:${minute} ${suffix}`; 
                             }
+                            return data;
                         }
                     },
                      {
@@ -233,7 +236,7 @@
                          }
                      }
                  ],
-                    order: [[1, 'desc']],
+                    order: [[0, 'desc']],
                 language: {
                     "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
                 }
