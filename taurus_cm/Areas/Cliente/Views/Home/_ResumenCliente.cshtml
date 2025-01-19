@@ -61,32 +61,34 @@
                                 <span class="text-muted">Dirección de negocio:</span>&nbsp;
                                 <p>@Model.DireccionNegocio</p>
                             </div>
+                            <a class="btn btn-success" href="@Url.Action("FichaCliente", "Credito", new { Area = "Reports", IdCliente = Model.Id})">Ver Ficha de Cliente</a>
+                            <a class="btn btn-success btn-imprimir" href="javascript:void(0);">imprimir Ficha de Cliente</a>
                         </div>
 
                         <div class="col-lg-4">
                             @{
                                 if (files.Count() > 0)
                                 {
-                                    <div><b style="font-size:18px;" class="text-info">Fotos de cédula</b></div>
-                                    <div id="photoswipe-section" class="row mt-2" itemscope itemtype="http://schema.org/ImageGallery">
-                                        @{
+                                        <div><b style="font-size:18px;" class="text-info">Fotos de cédula</b></div>
+                                        <div id="photoswipe-section" class="row mt-2" itemscope itemtype="http://schema.org/ImageGallery">
+                                            @{
                                             //Fotos de la cedula.
                                             foreach (var file in files.Where(a => a.SectionId == 1))
                                             {
-                                                <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-6">
-                                                    <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", Id = file.FileDataId})" itemprop="contentUrl" data-size="1920x1280">
-                                                        <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", Id = file.FileDataId})" itemprop="thumbnail" alt="@file.Description">
-                                                    </a>
-                                                </figure>
+                                                        <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-6">
+                                                            <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", Id = file.FileDataId})" itemprop="contentUrl" data-size="1920x1280">
+                                                                <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", Id = file.FileDataId})" itemprop="thumbnail" alt="@file.Description">
+                                                            </a>
+                                                        </figure>
                                             }
-                                        }
-                                    </div>
+                                            }
+                                        </div>
                                 }
                                 else
                                 {
-                                    <div class="text-center">
-                                        <h4>No se han cargado las fotos de cédula para este cliente!</h4>
-                                    </div>
+                                        <div class="text-center">
+                                            <h4>No se han cargado las fotos de cédula para este cliente!</h4>
+                                        </div>
                                 }
                             }
                         </div>
@@ -139,14 +141,14 @@
                                                 @{
                                                     foreach (var item in creditos)
                                                     {
-                                                        <tr>
-                                                            <td><span>@item.CodigoCredito</span></td>
-                                                            <td>@item.Estado</td>
-                                                            <td>@item.FechaDesembolso.ToString("dd/MM/yyyy")</td>
-                                                            <td>@item.CanceladoEn?.ToString("dd/MM/yyyy")</td>
-                                                            <td>@item.MontoDesembolsado.ToString("N")</td>
-                                                            <td>@item.Saldo.ToString("N")</td>
-                                                        </tr>
+                                                            <tr>
+                                                                <td><span>@item.CodigoCredito</span></td>
+                                                                <td>@item.Estado</td>
+                                                                <td>@item.FechaDesembolso.ToString("dd/MM/yyyy")</td>
+                                                                <td>@item.CanceladoEn?.ToString("dd/MM/yyyy")</td>
+                                                                <td>@item.MontoDesembolsado.ToString("N")</td>
+                                                                <td>@item.Saldo.ToString("N")</td>
+                                                            </tr>
                                                     }
                                                 }
                                             </tbody>
@@ -162,8 +164,27 @@
     </div>
 </div>
 
+<script src="/api/reports/resources/js/telerikReportViewer"></script>
 <script>
     $(document).ready(function () {
         initPhotoSwipeFromDOM('#photoswipe-section');
+
+        $(".btn-imprimir").click(function () { 
+            const btn_print = $(this);
+            btn_print.attr('disabled', '').find('span').text('Generando...');
+
+            telerikReportViewer.printManager.print('@Url.Action("ToPDF", "Export", new { area = "Reports", report = "Credito/FichaCliente" })&IdCliente=' + @Model.Id)
+
+            document.body.addEventListener('DOMNodeInserted', function (event) {
+                if (event.target.nodeName === 'IFRAME') {
+                    $(event.target).on('load', function () {
+                        btn_print.attr('disabled', null).find('span').text('Imprimir');
+                    });
+                }
+            });
+
+        })
     });
+
+
 </script>

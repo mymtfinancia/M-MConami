@@ -266,11 +266,10 @@ namespace taurus_cm.Areas.Credit.Controllers
                 NotaCredito notaCredito = await _context.NotaCredito.Where(x => x.Id == idNota).FirstOrDefaultAsync();
                 if (notaCredito != null)
                 {
-                    //int result = await _context.Procedures.EliminarNotaConfirmadaAsync(idNota);
-                    await _context.Procedures.EliminarNotaConfirmadaAsync(idNota, this._userLoggedId);
-                    await _context.DisposeAsync();
+                    await _context.Procedures.EliminarNotaConfirmadaAsync(idNota, this._userLoggedId);                    
                 }
 
+                await _context.DisposeAsync();
                 return Json(new { success = true, message = "Nota de crédito eliminada correctamente" });
             }
             catch (Exception ex)

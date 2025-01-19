@@ -95,6 +95,11 @@ namespace taurus_cm.Areas.Reports.Controllers
                     data = data.Where(a => a.Colaborador.Replace(" ", "").Equals(promotor)).ToList();
                 }
             }
+            //if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+            //{
+            //    //Aplicar restriccion por sucursal.
+            //    data = data.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
+            //}
 
             using var package = new ExcelPackage();
             using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Mora");
