@@ -26,12 +26,15 @@
                     <div class="card-header bg-success text-white d-flex alig-item-center justify-content-between">
                         <h5>Caja</h5>
                         <div class="mb-3 " style="text-align: end" ;>
-                            <a href="javascript:void(0)"
-                               class="btn btn-primary"
-                               data-toggle="modal"
-                               data-target="#exampleModal">
-                                Crear Caja
-                            </a>
+                            @if (securityModel.PermisoPorRecurso.PuedeEditar)
+                            {
+                                <a href="javascript:void(0)"
+                                   class="btn btn-primary"
+                                   data-toggle="modal"
+                                   data-target="#exampleModal">
+                                    Crear Caja
+                                </a>
+                            }
                         </div>
                     </div>
                     <div class="card-body" style="min-height:250px;">
@@ -112,10 +115,6 @@
 
                                                             <li>
                                                                 <a class="dropdown-item btn-historial text-success" href="@Url.Action("HistorialCaja", new { IdCaja = item.Id })" data-id="@item.Id">Historial Cierres</a>
-                                                            </li>
-                                                            
-                                                            <li>
-                                                                <a class="dropdown-item btn-descargarInforme text-success" href="javascript:void(0);" data-id="@item.Id">Descarga de informe</a>
                                                             </li>
                                                         </ul>
                                                     </div>
