@@ -9,7 +9,7 @@ namespace taurus_data.Models.Database
     {
         public int Id { get; set; }
         public int IdCaja { get; set; }
-        public DateTime FechaCierre { get; set; }
+        public DateTime? FechaCierre { get; set; }
         public decimal? TotalIngresos { get; set; }
         public decimal? TotalEgresos { get; set; }
         public decimal? Balance { get; set; }
@@ -20,6 +20,7 @@ namespace taurus_data.Models.Database
         public decimal TotalEgresosDolares { get; set; }
         public decimal BalanceDolares { get; set; }
         public int IdBilletajeArqueo { get; set; }
+        public DateTime? FechaApertura { get; set; }
 
         public virtual DatosGeneralesColaborador CreadoPor { get; set; }
         public virtual BilletajeArqueo IdBilletajeArqueoNavigation { get; set; }
