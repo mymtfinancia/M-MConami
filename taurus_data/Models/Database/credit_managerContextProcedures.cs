@@ -49,7 +49,11 @@ namespace taurus_data.Models.Database
             modelBuilder.Entity<RecuperacionPorEstadoResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<ReporteMoraResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<SP_CalcularCuotaResult>().HasNoKey().ToView(null);
+
+            modelBuilder.Entity<sp_obtenerImagenResult>().HasNoKey().ToView(null);
+
             modelBuilder.Entity<sp_TransaccionesPorCajaResult>().HasNoKey().ToView(null);
+
             modelBuilder.Entity<SP_UltimaUbicUsuarioResult>().HasNoKey().ToView(null);
         }
     }
@@ -425,7 +429,10 @@ namespace taurus_data.Models.Database
                 },
                 parameterreturnValue,
             };
+
             var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Credito].[EliminarNotaConfirmada] @IdNotaCredito = @IdNotaCredito, @UserId = @UserId", sqlParameters, cancellationToken);
+
+
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
@@ -1121,6 +1128,33 @@ namespace taurus_data.Models.Database
                 parameterreturnValue,
             };
             var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Cobranza].[SP_InsertarMensajesEnviados] @Mensajes = @Mensajes", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
+        public virtual async Task<List<sp_obtenerImagenResult>> sp_obtenerImagenAsync(int? IdCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "IdCredito",
+                    Value = IdCredito ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.SqlQueryAsync<sp_obtenerImagenResult>("EXEC @returnValue = [Core].[sp_obtenerImagen] @IdCredito = @IdCredito", sqlParameters, cancellationToken);
+
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
