@@ -1,0 +1,73 @@
+﻿@model IEnumerable<sp_obtenerImagenResult>
+
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/blueimp-gallery/gallery.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/blueimp-gallery/gallery-indicator.css">
+}
+
+<div id="gallery-lightbox" class="blueimp-gallery blueimp-gallery-controls">
+    <div class="slides"></div>
+    <h3 class="title"></h3>
+    <a class="prev">‹</a>
+    <a class="next">›</a>
+    <a class="close">×</a>
+    <a class="play-pause"></a>
+    <ol class="indicator"></ol>
+</div>
+
+<div id="gallery-thumbnails" class="row form-row">
+    <div class="gallery-sizer col-3 position-absolute"></div>
+    @if (Model != null)
+    {
+        @foreach (var item in Model)
+        {
+            <div class="gallery-thumbnail col-sm-3 col-md-3 col-lg-3" data-tag="@item.SectionId">
+                <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", id = item.FileDataId + "." + item.Extension })"
+                   itemprop="contentUrl" class="img-thumbnail img-thumbnail-zoom-in">
+                    <span class="img-thumbnail-overlay bg-dark opacity-25"></span>
+                    <span class="img-thumbnail-content display-4 text-white">
+                        <i class="ion ion-ios-search"></i>
+                    </span>
+                    <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = item.FileDataId + "." + item.Extension, width = 720 })"
+                         class="img-fluid custom-size">
+                </a>
+                <div class="text-center mt-2">
+                    <small class="text-muted">
+                        Subido el: @item.CreatedOn.ToString("dd/MM/yyyy") por: @item.NombreOficial
+                    </small>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <p class=" text-black">No se encontraron imágenes para este Credito.</p>
+    }
+</div>
+
+
+
+
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/masonry/4.2.2/masonry.pkgd.min.js"></script>
+
+    <script src="~/assets/vendor/libs/blueimp-gallery/gallery.js"></script>
+    <script src="~/assets/vendor/libs/blueimp-gallery/gallery-fullscreen.js"></script>
+    <script src="~/assets/vendor/libs/blueimp-gallery/gallery-indicator.js"></script>
+    <script>
+
+
+        $(document).ready(function () {
+
+            var msnry = new Masonry('#gallery-thumbnails', {
+                itemSelector: '.gallery-thumbnail:not(.d-none)',
+                columnWidth: '.gallery-sizer',
+                originLeft: !($('body').attr('dir') === 'rtl' || $('html').attr('dir') === 'rtl')
+            });
+
+            
+        });
+
+    </script>
+}

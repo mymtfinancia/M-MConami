@@ -1,0 +1,179 @@
+﻿@{
+    ViewData["Title"] = "Galeria";
+    EstadoCuentaCartera Cartera = ViewBag.Cartera;
+    List<sp_obtenerImagenResult> Imagenes = ViewBag.Imagenes;
+}
+
+@section Styles {
+ 
+   <style>
+        .gallery-thumbnail {
+            padding: 10px;
+            text-align: center;
+        }
+
+            .gallery-thumbnail img.custom-size {
+                width: 1200px; /* Ajusta al ancho del contenedor */
+                height: 1200px; /* Ajusta proporcionalmente según el ancho */
+                max-height: 300px; /* Controla la altura máxima */
+                object-fit: cover; /* Recorta la imagen si es necesario para llenar el espacio */
+            }
+    </style>
+}
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="card">
+        <div class="card-header">
+
+            <h4 class="font-weight-bold py-3 mb-4">
+                Galeria
+            </h4>
+            <div class="p-2">
+                <div class="input-group">
+                    <input type="text" class="form-control input-buscar" placeholder="Codigo del credito">
+                    <div class="input-group-append">
+                        <a class="btn btn-primary btn-buscar"><i class="ion ion-ios-search"></i>&nbsp; Filtrar</a>
+                    </div>
+                </div>
+            </div>
+            <br/>
+            @if (Cartera != null)
+            {
+                <hr />
+                <div class="row">
+                    <div class="col-lg-3">
+                        <label class="text-muted">Cliente</label>
+                        <p class="p-0">@(Cartera.IdCliente + " - " + Cartera.Nombres + " " + Cartera.Apellidos)</p>
+                    </div>
+                    <div class="col-lg-3">
+                        <label class="text-muted">Estado del crédito</label>
+                        @{
+                        if (Cartera.IdEstado == 1)
+                        {
+                                <p class="p-0"><i class="fa fa-check text-success"></i> @Cartera.Estado</p>
+                        }
+                        else
+                        {
+                            <p class="p-0 text-danger"><b>@Cartera.Estado</b></p>
+                        }
+                    }
+                    </div>
+                    <div class="col-lg-3">
+                        <label class="text-muted">Código del crédito</label>
+                         <p class="p-0">@Cartera.CodigoCredito</p>
+                    </div>
+                    <div class="col-lg-3">
+                        <label class="text-muted">Oficial de crédito</label>
+                        <p class="p-0">@Cartera.Promotor</p>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-lg-3">
+                        <label class="text-muted">Sucursal</label>
+                        <p class="p-0">@Cartera.Departamento</p>
+                    </div>
+                    <div class="col-lg-3">
+                        <label class="text-muted">Monto total del crédito</label>
+                        <p class="p-0">@Cartera.MontoTotalDelCredito.ToString("N")</p>
+                    </div>
+                    <div class="col-lg-3">
+                        <label class="text-muted">Saldo</label>
+                        <p class="p-0">@Cartera.Saldo.ToString("N")</p>
+                    </div>
+                    <div class="col-lg-3">
+                        <label class="text-muted">Cuota</label>
+                        <p class="p-0">@Cartera.MontoCuota.ToString("N")</p>
+                    </div>
+                </div>
+
+                <hr />
+            }
+            <ul id="gallery-filter" class="nav nav-tabs tabs-alt mb-4">
+                <li class="nav-item">
+                    <a class="nav-link active" href="#all">Todas las Imágenes</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link " href="#1">Cédula!</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#2">Garantías!</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#5">Negocio!</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="#6">Fiador!</a>
+                </li>
+            </ul>
+            
+                @await Html.PartialAsync("_Gallery",Imagenes)
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/masonry/4.2.2/masonry.pkgd.min.js"></script>
+
+    <script src="~/assets/vendor/libs/blueimp-gallery/gallery.js"></script>
+    <script src="~/assets/vendor/libs/blueimp-gallery/gallery-fullscreen.js"></script>
+    <script src="~/assets/vendor/libs/blueimp-gallery/gallery-indicator.js"></script>
+
+    <script>
+
+        $(document).ready(function () {
+
+            $('#gallery-thumbnails').on('click', '.gallery-thumbnail > .img-thumbnail', function (e) {
+                e.preventDefault();
+
+                var links = $('#gallery-thumbnails').find('.gallery-thumbnail:not(.d-none) > .img-thumbnail');
+
+                window.blueimpGallery(links, {
+                    container: '#gallery-lightbox',
+                    carousel: true,
+                    hidePageScrollbars: true,
+                    disableScroll: true,
+                    index: this
+                });
+            });
+
+            $('.btn-buscar').click(function () {
+                const input = $('.input-buscar').val().trim();
+
+                if (input) {
+                    const parts = input.split('_');
+                    if (parts.length === 2) {
+                        const IdCredito = parts[1]; 
+                        window.location.href = `@Url.Action("GetGalleryImages", "Galeria")?IdCredito=${IdCredito}`;
+                    } else {
+                        toastr.error("Por favor, ingresa un código de crédito válido");
+                    }
+                } else {
+                    toastr.warning("Por favor, ingresa un código antes de realizar la búsqueda.");
+
+                }
+            });
+
+
+
+
+            $('#gallery-filter').on('click', '.nav-link', function (e) {
+                e.preventDefault();
+
+                $('#gallery-filter .nav-link').removeClass('active');
+                $(this).addClass('active');
+
+                if (this.getAttribute('href') === '#all') {
+                    $('#gallery-thumbnails .gallery-thumbnail').removeClass('d-none');
+
+                } else {
+                    $('#gallery-thumbnails .gallery-thumbnail:not([data-tag="' + this.getAttribute('href').replace('#', '') + '"])').addClass('d-none');
+                    $('#gallery-thumbnails .gallery-thumbnail[data-tag="' + this.getAttribute('href').replace('#', '') + '"]').removeClass('d-none');
+                }
+
+                msnry.layout();
+            });
+
+        });
+
+    </script>
+}
