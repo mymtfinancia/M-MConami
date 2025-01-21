@@ -120,13 +120,13 @@
                                 grupoClass = "open active";
                             }
 
-                                <li class="sidenav-item @grupoClass">
-                                    <a href="javascript:void(0)" class="sidenav-link sidenav-toggle">
-                                        <i class="sidenav-icon @grupo.IconoGrupo"></i>
-                                        <div>@grupo.NombreGrupo</div>
-                                    </a>
-                                    <ul class="sidenav-menu" style="@(grupo.IdGrupo == 8 ? "overflow-y:scroll; max-height:210px;" : "")">
-                                        @{
+                                        <li class="sidenav-item @grupoClass">
+                                            <a href="javascript:void(0)" class="sidenav-link sidenav-toggle">
+                                                <i class="sidenav-icon @grupo.IconoGrupo"></i>
+                                                <div>@grupo.NombreGrupo</div>
+                                            </a>
+                                            <ul class="sidenav-menu" style="@(grupo.IdGrupo == 8 ? "overflow-y:scroll; max-height:210px;" : "")">
+                                                @{
                                         foreach (var proce in globalSecurityModel.ListaMenu.Where(a => a.IdGrupo == grupo.IdGrupo).ToList())
                                         {
                                             string menuClass = string.Empty;
@@ -135,15 +135,15 @@
                                                 menuClass = "active";
                                             }
 
-                                                    <li class="sidenav-item">
-                                                        <a href="~/@proce.Area/@proce.Controlador/@proce.Accion?Id=0" class="sidenav-link @menuClass">
-                                                            <div>@proce.NombreProceso</div>
-                                                        </a>
-                                                    </li>
+                                                                    <li class="sidenav-item">
+                                                                        <a href="~/@proce.Area/@proce.Controlador/@proce.Accion?Id=0" class="sidenav-link @menuClass">
+                                                                            <div>@proce.NombreProceso</div>
+                                                                        </a>
+                                                                    </li>
                                         }
-                                        }
-                                    </ul>
-                                </li>
+                                                }
+                                            </ul>
+                                        </li>
                         }
                     }
                 </ul>
@@ -159,7 +159,7 @@
                     <div class="layout-sidenav-toggle navbar-nav d-lg-none align-items-lg-center mr-auto">
                         <a class="nav-item nav-link px-0 mr-lg-4" href="javascript:void(0)">
                             <i class="ion ion-md-menu text-large align-middle"></i>
-                        </a>
+                        </a>                        
                     </div>
 
                     <a class="text-primary" style="font-size:28px; margin-right:50px;" href="~/Credit/Calculadora/CalculadoraDePrestamo"><i class="ion ion-ios-calculator"></i></a>
@@ -206,7 +206,11 @@
                         </div>
                     </div>
                 </nav>
-
+                <div>
+                    <div class="custom-system-message-div" style="padding:12px; display:none;">
+                        <span class="custom-system-message" style="font-size: 20px; color:#c37f14;"></span>
+                    </div>                    
+                </div>
                 <div class="layout-content">
                     @RenderBody()
                 </div>
@@ -286,6 +290,10 @@
                         });
                     }                    
                 });
+        }
+        if (perfilEmpresa.mensajeSistema.length > 0) { 
+            $('.custom-system-message-div').show();
+            $(".custom-system-message").text(perfilEmpresa.mensajeSistema);
         }
     </script>
 

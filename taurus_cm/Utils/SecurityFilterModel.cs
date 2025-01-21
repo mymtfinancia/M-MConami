@@ -78,6 +78,8 @@
         public bool ImprimirCopiaRecibo { get; set; }
         public bool Geolocalizacion { get; set; }
         public int FrecuenciaDeRastreo { get; set; }
+        public int EstadoDeFacturacion { get; set; }
+        public string MensajeSistema { get; set; } = string.Empty;
     }
 
     

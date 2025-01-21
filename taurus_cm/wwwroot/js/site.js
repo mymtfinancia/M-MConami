@@ -2,23 +2,19 @@
 document.getElementsByClassName('go-to-left')[0].addEventListener('click', function () {
     history.back();
 }, false);
-
 document.getElementsByClassName('go-to-right')[0].addEventListener('click', function () {
     window.history.go(1);
 }, false);
 
-
 function EsCedulaValida(cedula) {
     return true;
 }
-
 function onInputMaskChange(e) {
     var event = document.createEvent('HTMLEvents');
     event.initEvent('input', true, true);
     e.currentTarget.dispatchEvent(event);
     $(e.currentTarget).trigger('change');
 };
-
 String.prototype.ToServerStringDate = function () {
 
     if (this.length == 0)
@@ -30,7 +26,6 @@ String.prototype.ToServerStringDate = function () {
 
     return `${arrayDate[2]}/${arrayDate[1]}/${arrayDate[0]}`;
 }
-
 function formatNumer(number) {
 
     if (isNaN(number))
@@ -38,7 +33,6 @@ function formatNumer(number) {
 
     return new Intl.NumberFormat("en-US").format(number);
 }
-
 function sendTextMessage(number, message, callback) {
 
     const url = `${basePath}Notificaciones/Home/SendMessage`;
@@ -56,7 +50,6 @@ function sendTextMessage(number, message, callback) {
 
     $.ajax(settings).done(callback);
 }
-
 function sendWhatsAppMessage(number, message, callback) {
     //var settings = {
     //    "async": true,
@@ -92,7 +85,6 @@ function sendWhatsAppMessage(number, message, callback) {
     $.ajax(settings).done(callback);
 
 }
-
 function obtenerGeolocalizacion() {
     return new Promise((resolve, reject) => {
         if ("geolocation" in navigator) {
@@ -107,7 +99,6 @@ function obtenerGeolocalizacion() {
         }
     });
 }
-
 function saveCurrentGeoData() {
     obtenerGeolocalizacion()
         .then((coords) => {

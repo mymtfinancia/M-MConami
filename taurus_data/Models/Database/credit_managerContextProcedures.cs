@@ -82,7 +82,7 @@ namespace taurus_data.Models.Database
                 },
                 parameterreturnValue,
             };
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Caja].[AbrirCaja] @IdCaja = @IdCaja", sqlParameters, cancellationToken);
+            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Caja].[AbrirCaja] @IdCaja", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
@@ -172,7 +172,7 @@ namespace taurus_data.Models.Database
                 },
                 parameterreturnValue,
             };
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Credito].[BitacoraEliminarNCPendiente] @IdNotaCredito = @IdNotaCredito, @UserId = @UserId", sqlParameters, cancellationToken);
+            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Credito].[BitacoraEliminarNCPendiente] @IdNotaCredito, @UserId", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
@@ -276,7 +276,7 @@ namespace taurus_data.Models.Database
                 },
                 parameterreturnValue,
             };
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Caja].[CrearCaja] @IdSucursal = @IdSucursal, @MontoInicial = @MontoInicial, @IdCajero = @IdCajero", sqlParameters, cancellationToken);
+            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Caja].[CrearCaja] @IdSucursal, @MontoInicial, @IdCajero", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
@@ -354,7 +354,7 @@ namespace taurus_data.Models.Database
                 },
                 parameterreturnValue,
             };
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Caja].[CrearTransaccion] @IdCaja = @IdCaja, @MontoTransaccion = @MontoTransaccion, @MovimientoId = @MovimientoId, @IdMoneda = @IdMoneda, @Descripcion = @Descripcion, @Referencia = @Referencia, @FechaTransaccion = @FechaTransaccion, @TipoTransaccionId = @TipoTransaccionId, @UsuarioId = @UsuarioId", sqlParameters, cancellationToken);
+            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Caja].[CrearTransaccion] @IdCaja, @MontoTransaccion, @MovimientoId, @IdMoneda, @Descripcion, @Referencia, @FechaTransaccion, @TipoTransaccionId, @UsuarioId", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
@@ -425,9 +425,7 @@ namespace taurus_data.Models.Database
                 },
                 parameterreturnValue,
             };
-
             var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Credito].[EliminarNotaConfirmada] @IdNotaCredito, @UserId", sqlParameters, cancellationToken);
-
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
@@ -905,7 +903,7 @@ namespace taurus_data.Models.Database
                 },
                 parameterreturnValue,
             };
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Caja].[sp_actualizarTransaccion] @IdTransaccion = @IdTransaccion, @IdMovimiento = @IdMovimiento, @MontoTransaccion = @MontoTransaccion", sqlParameters, cancellationToken);
+            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Caja].[sp_actualizarTransaccion] @IdTransaccion, @IdMovimiento, @MontoTransaccion", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
@@ -937,7 +935,7 @@ namespace taurus_data.Models.Database
                 },
                 parameterreturnValue,
             };
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Caja].[sp_anularTransaccion] @IdTransaccion = @IdTransaccion, @UserId = @UserId", sqlParameters, cancellationToken);
+            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Caja].[sp_anularTransaccion] @IdTransaccion, @UserId", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
@@ -969,7 +967,7 @@ namespace taurus_data.Models.Database
                 },
                 parameterreturnValue,
             };
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Caja].[sp_anularTransaccioncajacaja] @IdTransaccion = @IdTransaccion, @UsuarioId = @UsuarioId", sqlParameters, cancellationToken);
+            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Caja].[sp_anularTransaccioncajacaja] @IdTransaccion, @UsuarioId", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
@@ -1095,9 +1093,7 @@ namespace taurus_data.Models.Database
                 },
                 parameterreturnValue,
             };
-
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Caja].[SP_CrearTransaccionConversion] @IdCaja = @IdCaja, @MontoTransaccion = @MontoTransaccion, @IdMoneda = @IdMoneda, @UsuarioId = @UsuarioId, @TasaCambio = @TasaCambio", sqlParameters, cancellationToken);
-
+            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Caja].[SP_CrearTransaccionConversion] @IdCaja, @MontoTransaccion, @IdMoneda, @UsuarioId, @TasaCambio", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
@@ -1152,7 +1148,6 @@ namespace taurus_data.Models.Database
             };
             var _ = await _context.SqlQueryAsync<sp_obtenerImagenResult>("EXEC @returnValue = [Core].[sp_obtenerImagen] @IdCredito", sqlParameters, cancellationToken);
 
-
             returnValue?.SetValue(parameterreturnValue.Value);
 
             return _;
@@ -1177,7 +1172,7 @@ namespace taurus_data.Models.Database
                 },
                 parameterreturnValue,
             };
-            var _ = await _context.SqlQueryAsync<sp_TransaccionesPorCajaResult>("EXEC @returnValue = [Caja].[sp_TransaccionesPorCaja] @IdCaja = @IdCaja", sqlParameters, cancellationToken);
+            var _ = await _context.SqlQueryAsync<sp_TransaccionesPorCajaResult>("EXEC @returnValue = [Caja].[sp_TransaccionesPorCaja] @IdCaja", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
