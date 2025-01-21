@@ -1801,8 +1801,6 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(255)
                     .IsUnicode(false);
 
-                entity.Property(e => e.FechaPago).HasColumnType("datetime");
-
                 entity.Property(e => e.FrecuenciaDeRastreo).HasDefaultValueSql("((1))");
 
                 entity.Property(e => e.Nombre)
