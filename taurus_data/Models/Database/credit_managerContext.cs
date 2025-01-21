@@ -495,6 +495,8 @@ namespace taurus_data.Models.Database
                     .HasColumnType("decimal(12, 2)")
                     .HasDefaultValueSql("((0))");
 
+                entity.Property(e => e.FechaApertura).HasColumnType("datetime");
+
                 entity.Property(e => e.FechaCreacion).HasColumnType("datetime");
 
                 entity.Property(e => e.MontoInicial).HasColumnType("decimal(10, 2)");
@@ -2464,7 +2466,9 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.CreadoEn).HasColumnType("datetime");
 
-                entity.Property(e => e.FechaCierre).HasColumnType("date");
+                entity.Property(e => e.FechaApertura).HasColumnType("datetime");
+
+                entity.Property(e => e.FechaCierre).HasColumnType("datetime");
 
                 entity.Property(e => e.MontoTotalDolares).HasColumnType("decimal(12, 2)");
 
