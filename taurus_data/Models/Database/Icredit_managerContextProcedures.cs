@@ -13,10 +13,14 @@ namespace taurus_data.Models.Database
 {
     public partial interface Icredit_managerContextProcedures
     {
+        Task<int> AbrirCajaAsync(int? IdCaja, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<int> ActualizarCarteraAsync(int? IdCredito, DateTime? FechaDeCierre, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<List<ActualizarNotaCreditoResult>> ActualizarNotaCreditoAsync(int? IdCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
+        Task<int> BitacoraEliminarNCPendienteAsync(int? IdNotaCredito, Guid? UserId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<int> CambiarPagosNCAsync(int? IdPago, Guid? UserId, bool? NotaCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<List<CambiarPromotorResult>> CambiarPromotorAsync(int? IdCliente, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
+        Task<int> CrearCajaAsync(int? IdSucursal, decimal? MontoInicial, int? IdCajero, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
+        Task<int> CrearTransaccionAsync(int? IdCaja, decimal? MontoTransaccion, int? MovimientoId, int? IdMoneda, string Descripcion, string Referencia, DateTime? FechaTransaccion, int? TipoTransaccionId, Guid? UsuarioId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<int> EliminarAbonoAsync(int? IdPago, Guid? UserId, string RazonAnulacion, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<int> EliminarNotaConfirmadaAsync(int? IdNotaCredito, Guid? UserId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<List<GenerarPlanDePagoResult>> GenerarPlanDePagoAsync(int? IdCredito, Guid? UserId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
@@ -32,9 +36,17 @@ namespace taurus_data.Models.Database
         Task<int> RealizarAbonoAsync(int? IdCredito, decimal? MontoRecibido, Guid? UserId, int? IdGestion, bool? NotaCredito, int? IdExcusa, string Latitud, string Longitud, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<List<RecuperacionPorEstadoResult>> RecuperacionPorEstadoAsync(DateTime? FechaInicio, DateTime? FechaFin, int? IdOficialCred, int? IdSucursal, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<List<ReporteMoraResult>> ReporteMoraAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
+        Task<int> sp_actualizarTransaccionAsync(int? IdTransaccion, int? IdMovimiento, decimal? MontoTransaccion, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
+        Task<int> sp_anularTransaccionAsync(int? IdTransaccion, Guid? UserId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
+        Task<int> sp_anularTransaccioncajacajaAsync(int? IdTransaccion, Guid? UsuarioId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<List<SP_CalcularCuotaResult>> SP_CalcularCuotaAsync(int? Modalidad, decimal? Capital, decimal? Seguro, decimal? InteresMensual, decimal? PlazoMeses, decimal? CuotaDigitada, int? DiasDeCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
+        Task<int> SP_CrearTransaccionConversionAsync(int? IdCaja, decimal? MontoTransaccion, int? IdMoneda, int? TipoTransaccionId, Guid? UsuarioId, decimal? TasaCambio, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<int> SP_InsertarMensajesEnviadosAsync(string Mensajes, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
+
         Task<List<sp_obtenerImagenResult>> sp_obtenerImagenAsync(int? IdCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
+
+        Task<List<sp_TransaccionesPorCajaResult>> sp_TransaccionesPorCajaAsync(int? IdCaja, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
+
         Task<List<SP_UltimaUbicUsuarioResult>> SP_UltimaUbicUsuarioAsync(DateTime? Fecha, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
     }
 }

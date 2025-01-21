@@ -24,8 +24,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
-            var data = await _context.Procedures.IndicadoresPromotorAsync();
-
+            var data = await _context.Procedures.IndicadoresPromotorAsync();      
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
                 if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
@@ -40,8 +39,6 @@ namespace taurus_cm.Areas.Reports.Controllers
                     data = data.Where(a => a.Analista.Replace(" ", "").Equals(promotor)).ToList();
                 }
             }
-
-            
             return PartialView(data);
         }
 

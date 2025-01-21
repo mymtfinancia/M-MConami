@@ -59,10 +59,38 @@ namespace taurus_cm.Areas.Reports.Controllers
                     //Solo puede ver su cartera.
                     data = data.Where(a => a.Analista.Equals(usuarioLogeado.Nombres + " " + usuarioLogeado.Apellidos)).ToList();
                 }
+            }    
+            List<Sucursal> suc = await _context.Sucursal.ToListAsync();
+            ViewBag.Sucursal = suc;
+         
+            return  View(data);
+        }
+        [HttpGet]
+        public async Task<IActionResult> filtroIndicadoresMora(string sucursal)
+        {
+            try
+            {
+                var model = await _context.Procedures.IndicadoresPromotorAsync();
+
+                if (model == null)
+                {
+                    return BadRequest("No se pudo recuperar los datos del procedimiento almacenado.");
+                }
+
+                if (!string.IsNullOrEmpty(sucursal))
+                {
+                    model = model.Where(a => a.Sucursal == sucursal).ToList();
+                }
+
+                var data = model.OrderByDescending(a => a.Sucursal).ToList();
+                return PartialView("../Preview/IndicadoresPorPromotor", data);
             }
-
-
-            return View(data);
+            catch (Exception ex)
+            {
+                // Registra el error para depuración y devuelve un mensaje amigable.
+                Console.WriteLine($"Error en filtroIndicadoresMora: {ex.Message}");
+                return StatusCode(500, "Error interno del servidor.");
+            }
         }
 
         public async Task<IActionResult> CreditosPorVencer()
@@ -134,7 +162,7 @@ namespace taurus_cm.Areas.Reports.Controllers
         }
 
         [SecurityFilter("RepHistorialPagos")]
-        public async Task<IActionResult> DetHistPagos(DateTime fecInicio, DateTime fecFinal, int sucursal)
+        public async Task<IActionResult> DetHistPagos(DateTime fecInicio, DateTime fecFinal, int sucursal, int IdOficial)
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
@@ -158,6 +186,10 @@ namespace taurus_cm.Areas.Reports.Controllers
             if (sucursal != 0)
             {
                 model = model.Where(a => a.IdSucursal == sucursal);
+            }
+            if (IdOficial != 0)
+            {
+                model = model.Where(a => a.IdPromotor == IdOficial);
             }
 
             var data = model.OrderByDescending(a => a.Id).ToList();
@@ -679,6 +711,18 @@ namespace taurus_cm.Areas.Reports.Controllers
                 return BadRequest("Ha ocurrido un error obteniendo la geodata" + ex.Message);
             }
 
+        }
+
+        [HttpGet]
+        public async Task<JsonResult> OficialSucursal(int idSucursal)
+        {
+            List<ObtenerUsuariosResult> colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+
+            var oficial = colaboradores.Where(c => c.IdSucursal == idSucursal)
+                            .Select(c => new { c.Id, c.Nombre, c.Apellido })
+                            .ToList();
+
+            return Json(oficial);
         }
     }
 }

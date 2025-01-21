@@ -1,0 +1,591 @@
+﻿using DocumentFormat.OpenXml.Office2010.Excel;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Data;
+using Microsoft.Data.SqlClient;
+using taurus_cm.Areas.Core.Controllers;
+using taurus_cm.Utils;
+using taurus_data.Constants;
+using taurus_data.Extensions;
+using taurus_data.Models.Database;
+using taurus_data.Models.Vendor;
+using OfficeOpenXml.Table;
+using OfficeOpenXml;
+using taurus_cm.Helpers;
+
+namespace taurus_cm.Areas.Caja.Controllers
+{
+    [SecurityFilter(actionName: "")]
+    [Area("Caja")]
+    public class ListaCajasController : BaseController
+    {
+        private readonly ILogger<ListaCajasController> _logger;
+        private readonly credit_managerContext _context;
+        private readonly UserManager<IdentityUser> _userManager;
+
+        public ListaCajasController(credit_managerContext context, UserManager<IdentityUser> userManager, ILogger<ListaCajasController> logger,
+            IHttpContextAccessor accessor, IConfiguration configuration)
+            : base(accessor, configuration)
+        {
+            _logger = logger;
+            _context = context;
+            _userManager = userManager;
+        }
+        // GET: ListaCajasController
+        public async Task<ActionResult> Index()
+        {
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            IQueryable<ListaCajas> model = _context.ListaCajas;
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    //Aplicar restriccion por sucursal.
+                    model = model.Where(a => a.IdSucursal.Equals(usuarioLogeado.Sucursal));
+                }
+            }
+            var data = model.OrderByDescending(a => a.Id).ToList();
+            var sucursales = await _context.Sucursal.ToListAsync();
+            var datosColaboradores = await _context.DatosGeneralesColaborador.ToListAsync();
+
+            ViewBag.DatosGeneralesColaborador = datosColaboradores;
+            ViewBag.Sucursal = sucursales;
+
+            await _context.DisposeAsync();
+            return View(data);
+        }
+        [HttpPost]
+        public async Task<ActionResult> RegistrarCaja(int IdSucursal, int IdCajero)
+        {
+            try
+            {
+                var CajeroMismaSucursal = _context.DatosGeneralesColaborador
+                   .FirstOrDefault(d => d.Sucursal == IdSucursal && d.Id == IdCajero);
+
+                if (CajeroMismaSucursal == null)
+                {
+                    return Json(new
+                    {
+                        Success = false,
+                        Message = "El cajero no pertenece a esta sucursal. Seleccione un cajero válido."
+                    });
+                }
+
+                var cajaExistente = _context.Cajas
+                    .Where(c => c.IdSucursal == IdSucursal)
+                    .OrderByDescending(c => c.FechaCreacion)
+                    .FirstOrDefault();
+
+                if (cajaExistente != null && cajaExistente.IdEstado != 2)
+                {
+                    return Json(new
+                    {
+                        Success = false,
+                        Message = "La sucursal ya tiene una caja activa. La caja anterior debe estar Inactiva para crear una nueva."
+                    });
+                }
+
+                var cajaCajero = _context.Cajas
+                    .Where(c => c.IdCajero == IdCajero && c.IdSucursal == IdSucursal)
+                    .OrderByDescending(c => c.FechaCreacion)
+                    .FirstOrDefault();
+
+                if (cajaCajero != null && cajaCajero.IdEstado != 2)
+                {
+                    return Json(new
+                    {
+                        Success = false,
+                        Message = "Este cajero ya tiene una caja activa en esta sucursal. La caja anterior debe estar Inactiva para crear una nueva."
+                    });
+                }
+
+
+                var nuevaCaja = new Cajas
+                {
+                    FechaCreacion = DateTime.Now,
+                    IdSucursal = IdSucursal,
+                    IdEstado = 1,
+                    IdCajero = IdCajero,
+                    MontoInicial = 0,
+                    MontoTotalDolares = 0,
+                    TotalEgresosDolares = 0,
+                    TotalIngresosDolares = 0,
+                    TotalIngresos = 0,
+                    TotalEgresos = 0,
+                    Balance = 0,
+                    BalanceDolares = 0
+                };
+
+                _context.Cajas.Add(nuevaCaja);
+                await _context.SaveChangesAsync();
+                await _context.DisposeAsync();
+
+                // Retornar respuesta en caso de éxito
+                return Json(new
+                {
+                    Success = true,
+                    Message = "Caja creada exitosamente."
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al crear la Caja. Excepción: {ExceptionMessage}, StackTrace: {StackTrace}", ex.Message, ex.StackTrace);
+                return Json(new
+                {
+                    Success = false,
+                    Message = ex.Message,
+                    StackTrace = ex.StackTrace
+                });
+            }
+        }
+        [HttpGet]
+        public async Task<JsonResult> ObtenerCajerosPorSucursal(int idSucursal)
+        {
+            var cajeros = _context.DatosGeneralesColaborador
+                //identificanco al colaborador por sucural y rol cajero
+                .Where(c => c.Sucursal == idSucursal && c.Puesto == (int)EnumPuestos.Cajero)
+                .Select(c => new { c.Id, c.Nombres, c.Apellidos })
+                .ToList();
+
+            await _context.DisposeAsync();
+            return Json(cajeros);
+        }
+
+        [SecurityFilter("Index")]
+        [HttpGet]
+        public async Task<ActionResult> Caja(int id)
+        {
+            var caja = await _context.ListaCajas
+                .Where(c => c.Id == id)
+                .FirstOrDefaultAsync();
+
+            await _context.DisposeAsync();
+            return View(caja);
+        }
+
+        /// <summary>
+        /// Metodo que se encarga de obtener el listado de transacciones por caja
+        /// </summary>
+        /// <param name="IdCaja"></param>
+        /// <param name="dataTableRequest"></param>
+        /// <returns></returns>
+        [HttpPost]
+        public async Task<ActionResult> TransaccionesCaja(int IdCaja, DataTableAjaxRequest dataTableRequest)
+        {
+            var dataTable = dataTableRequest.GetProcessed();
+            var transacciones = _context.TransaccionV.Where(a => a.IdCaja == IdCaja && a.FechaTransaccion.Date == DateTime.Now.Date && a.Estado == 0);
+
+            return Json(await transacciones.GetPaginatedForDataTable(dataTable,
+            //Filtro que se aplicara si es necesario hacer una busqueda.
+                x => x.Descripcion.Contains(dataTable.Search)
+                    || x.TipodeTransaccion.Contains(dataTable.Search)
+                    || x.Referencia.Contains(dataTable.Search)));
+
+        }
+
+
+        [HttpPost]
+        public async Task<JsonResult> InactivarCaja(int IdCaja)
+        {
+            try
+            {
+                // Buscar la caja
+                var caja = await _context.Cajas.FirstOrDefaultAsync(c => c.Id == IdCaja);
+
+                // Validar si la caja existe
+                if (caja == null)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "La caja no existe o ya fue eliminada."
+                    });
+                }
+
+                if (caja.IdEstado == 2)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "No se puede inactivar una caja que esta Inactiva."
+                    });
+                }
+
+                caja.IdEstado = 2;
+
+                await _context.SaveChangesAsync();
+                await _context.DisposeAsync();
+
+                return Json(new
+                {
+                    success = true,
+                    message = "Esta caja se ha inactivado correctamente."
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Ocurrió un error al intentar inactivar la caja");
+                return Json(new
+                {
+                    success = false,
+                    message = "Ocurrió un error al intentar inactivar la caja. Inténtalo de nuevo.",
+                    error = ex.Message
+                });
+            }
+        }
+
+        [HttpPost]
+        public async Task<JsonResult> iniciarCaja(int IdCaja)
+        {
+            try
+            {
+                var caja = await _context.Procedures.AbrirCajaAsync(IdCaja);
+                return Json(new
+                {
+                    success = true,
+                    message = "Esta caja se ha iniciado correctamente."
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Ocurrió un error al intentar iniciar la caja");
+                return Json(new
+                {
+                    success = false,
+                    message = "Ocurrió un error al intentar iniciar la caja. Inténtalo de nuevo.",
+                    error = ex.Message
+                });
+            }
+        }
+
+        public async Task<ActionResult> TransaccionesManuales(int IdCaja)
+        {
+            try
+            {
+                Cajas caja = new();
+                List<TipoTransaccion> tipoTransaccion = _context.TipoTransaccion.ToList();
+
+                caja = await _context.Cajas.Where(x => x.Id == IdCaja).FirstOrDefaultAsync();
+                DatosGeneralesColaborador colaborador = _context.DatosGeneralesColaborador.Where(a => a.Id == caja.IdCajero).FirstOrDefault();
+
+                this.ViewBag.TipoTransaccion = tipoTransaccion;
+                this.ViewBag.Cajas = caja;
+                this.ViewBag.DatosGeneralesColaborador = colaborador;
+
+                await _context.DisposeAsync();
+                return View();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in TransaccionesManuales");
+                return Json(new { MessagePack = ex.Message });
+            }
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> CrearTransaccion(int TipoTransaccion, int movimiento, decimal monto, int Moneda, string descripcion, string referencia, int IdCaja)
+        {
+            try
+            {
+                Cajas caja = await _context.Cajas.Where(x => x.Id == IdCaja).FirstOrDefaultAsync();
+
+                if (movimiento != 1)
+                {
+                    decimal balanceActual = Moneda != 1 ? caja.Balance.Value : caja.BalanceDolares.Value;
+
+                    if (monto > balanceActual)
+                    {
+                        return Json(new
+                        {
+                            Success = false,
+                            Message = "El monto a egresar no puede ser mayor al balance actual"
+                        });
+                    }
+                }
+
+                DateTime fechaActual = DateTime.Now;
+
+                if (monto <= 0)
+                {
+                    return Json(new
+                    {
+                        Success = false,
+                        Message = "El monto es invalido."
+                    });
+                }
+
+                await _context.Procedures.CrearTransaccionAsync(IdCaja, monto, movimiento, Moneda, descripcion, referencia, fechaActual, TipoTransaccion, this._userLoggedId);
+
+                // Validar respuesta del procedimiento
+                //if (respuesta == null)
+                //{
+                //    return Json(new
+                //    {
+                //        Success = false,
+                //        Message = "No se pudo crear la transacción. Por favor, inténtelo de nuevo."
+                //    });
+                //}
+
+                await _context.DisposeAsync();
+                return Json(new
+                {
+                    Success = true,
+                    Message = "Transacción creada exitosamente."
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al obtener los montos a arquear.");
+                return Json(new { Success = false, MessagePack = ex.Message });
+            }
+        }
+
+        public async Task<ActionResult> ArqueoCaja(int IdCaja, int IdCajero)
+        {
+            List<TransaccionV> TransaccionesDelDia = new List<TransaccionV>();
+
+            DatosGeneralesColaborador colaborador = _context.DatosGeneralesColaborador.Where(a => a.Id == IdCajero).FirstOrDefault();
+            Cajas cajas = _context.Cajas.Where(a => a.Id == IdCaja).FirstOrDefault();
+            TasaDeCambio tasa = _context.TasaDeCambio.OrderByDescending(a => a.Id).FirstOrDefault();
+            BilletajeArqueo arqueoDeHoy = _context.BilletajeArqueo.Where(a => a.IdCaja == IdCaja && a.CreadoEn.Date == DateTime.Now.Date).FirstOrDefault();
+
+
+            if (tasa == null)
+            {
+                _logger.LogError("No existe tasa de cambio configurada");
+                return NotFound();
+            }
+
+            TransaccionesDelDia = await _context.TransaccionV.Where(a => a.IdCaja == IdCaja && a.CreadoEn.Date == DateTime.Now.Date).ToListAsync();
+
+
+
+            if (arqueoDeHoy == null)
+            {
+                //Cerrar la sesion en todos los dispositivos para el usuario al que se le hara el arqueo.
+                //var userIdentity = await _userManager.FindByNameAsync(colaborador.Correo);
+                //await _userManager.UpdateSecurityStampAsync(userIdentity);
+                //await _context.Database.ExecuteSqlRawAsync($"UPDATE Colaborador.DatosGeneralesColaborador SET Idestado = 2 WHERE Id = {userId}");
+
+                arqueoDeHoy = new BilletajeArqueo
+                {
+                    CreadoEn = DateTime.Now,
+                    TasaCambio = tasa.Valor,
+                    IdCaja = IdCaja,
+                    TotalBalanceCordobas = cajas.Balance.Value,
+                    TotalBalanceDolares = cajas.BalanceDolares.Value,
+                    NombreCajero = $"{colaborador.Nombres} {colaborador.Apellidos}"
+                };
+            }
+
+            await _context.DisposeAsync();
+            return View(arqueoDeHoy);
+        }
+        [SecurityFilter("Index")]
+        [HttpGet]
+        public ActionResult HistorialCaja(int IdCaja)
+        {
+            return View(IdCaja);
+        }
+    
+        public async Task<ActionResult> HistorialCierreCaja(DataTableAjaxRequest dataTableRequest, DateTime? fecInicio, DateTime? fecFinal, int IdCaja)
+        {
+            var dataTable = dataTableRequest.GetProcessed();
+            IQueryable<HistorialCierresCaja> historialCierres = _context.HistorialCierresCaja.Where(a => a.IdCaja == IdCaja);
+
+            if (fecInicio != null && fecFinal != null)
+            {
+                historialCierres = historialCierres.Where(a => a.FechaCierre.Date >= fecInicio.Value.Date && a.FechaCierre.Date <= fecFinal.Value.Date);
+            }
+
+            var dataTableResult = await historialCierres.GetPaginatedForDataTable(dataTable,
+                   (x => x.TotalIngresos.Value.ToString().Contains(dataTable.Search)));
+
+            await _context.DisposeAsync();
+            return Json(dataTableResult);
+        }
+
+        public async Task<IActionResult> ExcelHistorialdeCierreCaja(int IdCaja, DateTime? fecInicio, DateTime? fecFinal)
+        {
+            using var package = new ExcelPackage();
+            var query = _context.HistorialCierresCaja
+                 .Where(a => a.IdCaja == IdCaja).AsQueryable();
+
+            if (!fecInicio.HasValue)
+                fecInicio = DateTime.Now;
+            if (!fecFinal.HasValue)
+                fecFinal = DateTime.Now;
+
+            var data = await query
+                        .Where(a => a.FechaCierre.Date >= fecInicio.Value.Date && a.FechaCierre.Date <= fecFinal.Value.Date)
+                        .OrderBy(a => a.FechaCierre.Date)
+                        .Select(a => new
+                        {
+                            a.Id,
+                            a.IdCaja,
+                            a.FechaCierre,
+                            a.TotalIngresos,
+                            a.TotalEgresos,
+                            a.Balance,
+                            a.CreadoPorId,
+                            a.CreadoEn,
+                            a.MontoTotalDolares,
+                            a.TotalIngresosDolares,
+                            a.TotalEgresosDolares,
+                            a.BalanceDolares
+                        })
+                        .ToListAsync();
+
+            //Nombre de la hoja excel
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Transacciones entre Caja-Sucursales");
+
+            //Columna y Fila donde se escribe el Titulo del Reporte.
+            sheet.Cells["A2"].Value = $"REPORTE DE HISTORIAL DE CAJA CERRADA - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
+
+            var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            //Formato de columnas de tabla.
+            if (table is not null)
+            {
+                //Columnas para sumatoria
+                int[] numberColumns = new[] { 4, 5, 6, 9, 10, 11, 12 };
+                int[] dateColumns = new[] { 3, 8 };
+                table.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+            //Ajustando todas las columnas.
+            range.AutoFitColumns();
+
+            await _context.DisposeAsync();
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Historial_Caja {DateTime.Now}.xlsx");
+        }
+
+        public async Task<ActionResult> GuardarArqueo(BilletajeArqueo modelo)
+        {
+            try
+            {
+                DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                    .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+                Cajas caja = _context.Cajas.FirstOrDefault(a => a.Id == modelo.IdCaja);
+                HistorialCierresCaja historial = new HistorialCierresCaja();
+
+                if (caja == null)
+                {
+                    return Json(new { success = false, message = "Caja no encontrada", Id = 0 });
+                }
+                if (modelo.Id > 0)
+                {
+                    BilletajeArqueo temp = _context.BilletajeArqueo.Where(a => a.Id == modelo.Id).FirstOrDefault();
+                    if (temp != null)
+                    {
+                        _context.BilletajeArqueo.Remove(temp);
+                        await _context.SaveChangesAsync();
+                    }
+                }
+
+                modelo.Id = 0;
+                modelo.IdCreadoPor = this._userLoggedId;
+                modelo.CreadoEn = DateTime.Now;
+
+                await _context.BilletajeArqueo.AddAsync(modelo);
+                await _context.SaveChangesAsync();
+
+                //Cambiando el estado del arqueo a "Finalizado"
+                if (modelo.IdEstado == 2)
+                {
+                    //cambiando el estado de caja de activa a cerrada
+                    var query = "UPDATE Caja.Cajas SET IdEstado = @IdEstado WHERE Id = @IdCaja";
+
+                    var parameters = new[]
+                    {
+                        new SqlParameter("@IdEstado", System.Data.SqlDbType.Int) { Value = 3 },
+                        new SqlParameter("@IdCaja", System.Data.SqlDbType.Int) { Value = modelo.IdCaja }
+                    };
+
+                    var resEstado = await _context.Database.ExecuteSqlRawAsync(query, parameters);
+                }
+
+                // Agregando registro al historial de cierre de caja
+                historial.IdCaja = caja.Id;
+                historial.TotalIngresos = caja.TotalIngresos;
+                historial.TotalEgresos = caja.TotalEgresos;
+                historial.Balance = caja.Balance;
+                historial.MontoTotalDolares = caja.MontoTotalDolares;
+                historial.TotalIngresosDolares = caja.TotalIngresosDolares ?? 0;
+                historial.TotalEgresosDolares = caja.TotalEgresosDolares ?? 0;
+                historial.BalanceDolares = caja.BalanceDolares ?? 0;
+                historial.FechaCierre = DateTime.Now;
+                historial.CreadoPorId = usuarioLogeado.Id;
+                historial.CreadoEn = DateTime.Now;
+                historial.IdBilletajeArqueo = modelo.Id;
+
+                await _context.HistorialCierresCaja.AddAsync(historial);
+                await _context.SaveChangesAsync();
+
+                await _context.DisposeAsync();
+                return Json(new { success = true, message = "OK", id = modelo.Id });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al crear un arqueo");
+                return Json(new { success = false, message = ex.Message, Id = 0 });
+            }
+        }
+
+        [HttpPost]
+        public async Task<ActionResult> ComverciondeMoneda(decimal monto, int Moneda, int IdCaja, decimal tasa, int tipoT = 1)
+        {
+            try
+            {
+                await _context.Procedures.SP_CrearTransaccionConversionAsync(IdCaja, monto, Moneda, tipoT, this._userLoggedId, tasa);
+                // Validar respuesta del procedimiento
+                //if (respuesta == null)
+                //{
+                //    return Json(new
+                //    {
+                //        Success = false,
+                //        Message = "No se pudo crear la transacción. Por favor, inténtelo de nuevo."
+                //    });
+                //}
+
+                return Json(new
+                {
+                    Success = true,
+                    Message = "Transacción creada exitosamente."
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al obtener los montos a arquear.");
+                return Json(new { MessagePack = ex.Message });
+            }
+
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> AnularTransaccion(int idTransaccion)
+        {
+            try
+            {
+                await _context.Procedures.sp_anularTransaccionAsync(idTransaccion, this._userLoggedId);
+                await _context.DisposeAsync();
+
+                return Json(new { success = true, message = "anulada correctamente" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error en AnularTransaccion de caja.");
+                return Json(new { MessagePack = ex.Message });
+            }
+        }
+    }
+}

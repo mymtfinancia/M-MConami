@@ -15,7 +15,27 @@
    "T4TemplatePath": null,
    "Tables": [
       {
+         "Name": "[Caja].[BilletajeArqueo]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Caja].[Cajas]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Caja].[HistorialCierresCaja]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Caja].[TransaccionesCaja]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Catalogo].[Departamentos]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Catalogo].[EstadoCaja]",
          "ObjectType": 0
       },
       {
@@ -28,6 +48,14 @@
       },
       {
          "Name": "[Catalogo].[MarcaGarantia]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Catalogo].[Moneda]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Catalogo].[Movimiento]",
          "ObjectType": 0
       },
       {
@@ -68,6 +96,10 @@
       },
       {
          "Name": "[Catalogo].[TipoNegocio]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Catalogo].[TipoTransaccion]",
          "ObjectType": 0
       },
       {
@@ -169,6 +201,18 @@
       {
          "Name": "[Reporte].[HistoricoConsultasCdr]",
          "ObjectType": 0
+      },
+      {
+         "Name": "[Caja].[InfoArqueoPorCaja_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Caja].[ListaCajas]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Caja].[Transaccion_v]",
+         "ObjectType": 3
       },
       {
          "Name": "[Catalogo].[Feriados_v]",
@@ -331,6 +375,38 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Caja].[AbrirCaja]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Caja].[CrearCaja]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Caja].[CrearTransaccion]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Caja].[sp_actualizarTransaccion]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Caja].[sp_anularTransaccion]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Caja].[sp_anularTransaccioncajacaja]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Caja].[SP_CrearTransaccionConversion]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Caja].[sp_TransaccionesPorCaja]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Cobranza].[SP_InsertarMensajesEnviados]",
          "ObjectType": 1
       },
@@ -356,6 +432,10 @@
       },
       {
          "Name": "[Credito].[ActualizarNotaCredito]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Credito].[BitacoraEliminarNCPendiente]",
          "ObjectType": 1
       },
       {

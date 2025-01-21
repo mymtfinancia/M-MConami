@@ -40,34 +40,37 @@ namespace taurus_cm.Areas.Cliente.Controllers
             else
                 return RedirectToAction("RutaDeTrabajo", "Cobranza", new { Area = "Credit" });
         }
-       
+
 
         [HttpGet]
         public async Task<IActionResult> Wellcome()
         {
             List<ObtenerEstadisticasResult> model = new List<ObtenerEstadisticasResult>();
             var colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
-            //List<DatosGeneralesColaborador> colaboradores = _context.DatosGeneralesColaborador.Where(a => a.Puesto == (int)EnumPuestos.OficialDeCredito).ToList();
 
             foreach (var item in colaboradores)
             {
-                var sqlParameters = new[]
+                var tieneCartera = await _context.Cartera.AnyAsync(c => c.IdPromotor == item.Id && c.Saldo > 0);
+                if (tieneCartera)
                 {
-                    new SqlParameter
+                    var sqlParameters = new[]
                     {
-                        ParameterName = "UserId",
-                        Value = item.UserId,
-                        SqlDbType = System.Data.SqlDbType.UniqueIdentifier
-                    }
-                };
+                        new SqlParameter
+                        {
+                            ParameterName = "UserId",
+                            Value = item.UserId,
+                            SqlDbType = System.Data.SqlDbType.UniqueIdentifier
+                        }
+                    };
 
-                List<ObtenerEstadisticasResult> result = await _context.SqlQueryAsync<ObtenerEstadisticasResult>("EXEC Core.ObtenerEstadisticas @UserId", sqlParameters);
+                    List<ObtenerEstadisticasResult> result = await _context.SqlQueryAsync<ObtenerEstadisticasResult>("EXEC Core.ObtenerEstadisticas @UserId", sqlParameters);
 
-                if (result != null)
-                    model.Add(result.FirstOrDefault());
+                    if (result != null)
+                        model.Add(result.FirstOrDefault());
+                }
             }
 
-            //this.ViewBag.PuestoUsuario = usuarioLogeado.Puesto;
+            await _context.DisposeAsync();
             return View(model);
         }
 
@@ -98,7 +101,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
 
             return View(model);
         }
-       
+
 
         [SecurityFilter(actionName: "Index")]
         public async Task<IActionResult> ListadoClientes(string search)
@@ -106,7 +109,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
             IQueryable<InformacionClienteV> infoClienteResult = _context.InformacionClienteV;
-                        
+
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
                 if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
@@ -130,7 +133,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 //Solo se aplica delimitacion cuado no hay valores en la busqueda.
                 infoClienteResult = infoClienteResult.Take(25);
             }
-            
+
             var model = infoClienteResult.OrderByDescending(a => a.Id).ToList();
 
             return PartialView("_ListadoClientes", model);
@@ -363,7 +366,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
                     numeroCuotas = model.NumeroCuotas,
                     totalCouta = model.Cuota.Value.ToString("N"),
                     interesMensual = model.InteresMensual
-                });                
+                });
             }
             catch (Exception ex)
             {

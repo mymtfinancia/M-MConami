@@ -82,6 +82,23 @@
 
 <script>
   $(document).ready(function () {
+        $('body').on('click', '.btn-editar', function () {
+            // Código para asignar valores al modal
+            let nombre = $(this).attr("data-tipotransaccion");
+            let descripcion = $(this).attr("data-tipotrdescripcion");
+            let movimientoid = $(this).attr("data-tipotransacmovimiento");
+            let id = $(this).attr("data-transaccion-id");
+
+            const $modal_form = $('#modal_Tipotrasacciones form');
+
+            $modal_form.find('.model_nombre').val(nombre);
+            $modal_form.find('.model_descripcion').val(descripcion);
+            $modal_form.find('.model_movimiento').val(movimientoid);
+            $modal_form.attr('data-transaccion-id', id);
+
+            $('#modal_Tipotrasacciones').modal('show'); // Asegúrate de que esto se ejecute
+        });
+
         $('.btn-guardar').click(function () {
             const nombre = $('.nombredepartamento').val();
             if (nombre == '') {
@@ -146,18 +163,18 @@
             xhr.always(function () { });
         });
 
-        $('body').on('click', '.btn-editar', function () {
-            //Se obtienen los valores de propiedades encontrdas en el boton Editar
-            let departamento = $(this).attr("data-departamento");
-            let departamentoid = $(this).attr("data-departamento-id");
+        // $('body').on('click', '.btn-editar', function () {
+        //     //Se obtienen los valores de propiedades encontrdas en el boton Editar
+        //     let departamento = $(this).attr("data-departamento");
+        //     let departamentoid = $(this).attr("data-departamento-id");
 
-            //Se guarda en una variable el selector del formulario que se encuentra dentro del modal
-            const $modal_form = $('#modal_departamento form');
+        //     //Se guarda en una variable el selector del formulario que se encuentra dentro del modal
+        //     const $modal_form = $('#modal_departamento form');
 
-            //Se asignan los valores en formulario, obtenidos desde el boton Edito en la tabla de los municipios
-            $modal_form.find('.model_nombre_departamento').val(departamento);
-            $modal_form.attr('data-departamento-id', departamentoid);
-        });
+        //     //Se asignan los valores en formulario, obtenidos desde el boton Edito en la tabla de los municipios
+        //     $modal_form.find('.model_nombre_departamento').val(departamento);
+        //     $modal_form.attr('data-departamento-id', departamentoid);
+        // });
   });
 
 

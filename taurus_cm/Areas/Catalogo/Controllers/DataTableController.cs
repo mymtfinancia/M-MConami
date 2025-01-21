@@ -35,6 +35,7 @@ namespace taurus_cm.Areas.Catalogo.Controllers
                 return null;
             }
         }
+  
 
         public async Task<DataTableAjaxResult<TipoNegocio>?> TipoNegocio(DataTableAjaxRequest request)
         {

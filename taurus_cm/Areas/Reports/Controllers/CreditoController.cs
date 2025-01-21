@@ -431,6 +431,8 @@ namespace taurus_cm.Areas.Reports.Controllers
         //public IActionResult ClientesParaReprestamo() => View("Template", new ReportRecord("Credito/ClientesParaReprestamo", new { }));
 
         public IActionResult NotaCredito(int idNota) => View("Template", new ReportRecord("Credito/RepNotaCredito", new { IdReferencia = idNota }));
+
+        public IActionResult FichaCliente(int idCliente) => View("Template", new ReportRecord("Credito/FichaCliente", new { IdCliente = idCliente }));
     }
 
 }
