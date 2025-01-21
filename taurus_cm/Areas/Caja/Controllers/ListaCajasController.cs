@@ -178,7 +178,8 @@ namespace taurus_cm.Areas.Caja.Controllers
         public async Task<ActionResult> TransaccionesCaja(int IdCaja, DataTableAjaxRequest dataTableRequest)
         {
             var dataTable = dataTableRequest.GetProcessed();
-            var transacciones = _context.TransaccionV.Where(a => a.IdCaja == IdCaja && a.FechaTransaccion.Date == DateTime.Now.Date && a.Estado == 0);
+            var caja = await _context.Cajas.FindAsync(IdCaja);
+            var transacciones =  _context.TransaccionV.Where(a => a.IdCaja == IdCaja && a.FechaTransaccion >= caja.FechaApertura && a.Estado == 0);
 
             return Json(await transacciones.GetPaginatedForDataTable(dataTable,
             //Filtro que se aplicara si es necesario hacer una busqueda.
@@ -400,7 +401,7 @@ namespace taurus_cm.Areas.Caja.Controllers
 
             if (fecInicio != null && fecFinal != null)
             {
-                historialCierres = historialCierres.Where(a => a.FechaCierre.Date >= fecInicio.Value.Date && a.FechaCierre.Date <= fecFinal.Value.Date);
+                historialCierres = historialCierres.Where(a => a.FechaCierre >= fecInicio.Value.Date && a.FechaCierre <= fecFinal.Value.Date);
             }
 
             var dataTableResult = await historialCierres.GetPaginatedForDataTable(dataTable,
@@ -422,8 +423,8 @@ namespace taurus_cm.Areas.Caja.Controllers
                 fecFinal = DateTime.Now;
 
             var data = await query
-                        .Where(a => a.FechaCierre.Date >= fecInicio.Value.Date && a.FechaCierre.Date <= fecFinal.Value.Date)
-                        .OrderBy(a => a.FechaCierre.Date)
+                        .Where(a => a.FechaCierre >= fecInicio.Value.Date && a.FechaCierre <= fecFinal.Value.Date)
+                        .OrderBy(a => a.FechaCierre)
                         .Select(a => new
                         {
                             a.Id,
@@ -527,6 +528,7 @@ namespace taurus_cm.Areas.Caja.Controllers
                 historial.CreadoPorId = usuarioLogeado.Id;
                 historial.CreadoEn = DateTime.Now;
                 historial.IdBilletajeArqueo = modelo.Id;
+                historial.FechaApertura = caja.FechaApertura;
 
                 await _context.HistorialCierresCaja.AddAsync(historial);
                 await _context.SaveChangesAsync();
@@ -542,11 +544,11 @@ namespace taurus_cm.Areas.Caja.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> ComverciondeMoneda(decimal monto, int Moneda, int IdCaja, decimal tasa, int tipoT = 1)
+        public async Task<ActionResult> ComverciondeMoneda(decimal monto, int Moneda, int IdCaja, decimal tasa)
         {
             try
             {
-                await _context.Procedures.SP_CrearTransaccionConversionAsync(IdCaja, monto, Moneda, tipoT, this._userLoggedId, tasa);
+                await _context.Procedures.SP_CrearTransaccionConversionAsync(IdCaja, monto, Moneda, this._userLoggedId, tasa);
                 // Validar respuesta del procedimiento
                 //if (respuesta == null)
                 //{
@@ -587,5 +589,31 @@ namespace taurus_cm.Areas.Caja.Controllers
                 return Json(new { MessagePack = ex.Message });
             }
         }
+
+        public async Task<IActionResult> ResumenDeOperaciones(int idCajaCerrada)
+        {
+            try
+            {
+                var infoCajaCerrada = await _context.HistorialCierresCaja.FirstOrDefaultAsync(a => a.Id == idCajaCerrada);
+
+                var transacciones = await _context.TransaccionV
+                                    .Where(a => a.IdCaja == infoCajaCerrada.IdCaja
+                                                && a.FechaTransaccion >= infoCajaCerrada.FechaApertura
+                                                && a.FechaTransaccion <= infoCajaCerrada.FechaCierre
+                                                && a.Estado == 0)
+                                    .ToListAsync();
+
+                ViewBag.HistorialCierresCaja = infoCajaCerrada;
+                ViewBag.TransaccionV = transacciones;
+
+                return View();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al obtener la informacion de caja.");
+                return Json(new { MessagePack = ex.Message });
+            }
+        }
+
     }
 }
