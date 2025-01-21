@@ -65,25 +65,43 @@ function sendWhatsAppMessage(number, message, callback) {
     //}
     //$.ajax(settings).done(callback);
 
-    var form = new FormData();
-    form.append("phone", ("+505" + number));
-    form.append("message", message);
+    //var form = new FormData();
+    //form.append("phone", ("+505" + number));
+    //form.append("message", message);
+
+    //var settings = {
+    //    "url": "https://deu.wablas.com/api/send-message",
+    //    "method": "POST",
+    //    "timeout": 0,
+    //    "headers": {
+    //        "Authorization": "Xw3hlcvbZxOUVLld8r3mJOFEyTRavZ8rnNZ15cAvpHadbyCnTEHYOhLUm0Q1rO7U"
+    //    },
+    //    "processData": false,
+    //    "mimeType": "multipart/form-data",
+    //    "contentType": false,
+    //    "data": form
+    //};
+
+    //$.ajax(settings).done(callback);
 
     var settings = {
-        "url": "https://deu.wablas.com/api/send-message",
+        "async": true,
+        "crossDomain": true,
+        "url": "https://api.ultramsg.com/instance104734/messages/chat",
         "method": "POST",
-        "timeout": 0,
-        "headers": {
-            "Authorization": "Xw3hlcvbZxOUVLld8r3mJOFEyTRavZ8rnNZ15cAvpHadbyCnTEHYOhLUm0Q1rO7U"
-        },
-        "processData": false,
-        "mimeType": "multipart/form-data",
-        "contentType": false,
-        "data": form
-    };
+        "headers": {},
+        "data": {
+            "token": "x4rg5yp1dzfueekz",
+            "to": ("+505" + number),
+            "body": message,
+            "priority": 1,
+            "referenceId": "",
+            "msgId": "",
+            "mentions": ""
+        }
+    }
 
-    $.ajax(settings).done(callback);
-
+    $.ajax(settings).always(callback);
 }
 function obtenerGeolocalizacion() {
     return new Promise((resolve, reject) => {
