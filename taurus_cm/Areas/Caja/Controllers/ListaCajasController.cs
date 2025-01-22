@@ -691,6 +691,22 @@ namespace taurus_cm.Areas.Caja.Controllers
             );
         }
 
+        public async Task<ActionResult> ObtenerArqueoCaja(int idBilletaje)
+        {
+            // Buscar el arqueo de billetaje por el ID proporcionado
+            BilletajeArqueo arqueo = await _context.BilletajeArqueo
+                .Where(a => a.Id == idBilletaje)
+                .FirstOrDefaultAsync();
+
+            if (arqueo == null)
+            {
+                _logger.LogError($"No se encontró un registro de billetaje con Id {idBilletaje}");
+                return NotFound($"No se encontró un registro de billetaje con Id {idBilletaje}");
+            }
+
+            return View("ArqueoCaja", arqueo); 
+        }
 
     }
+
 }
