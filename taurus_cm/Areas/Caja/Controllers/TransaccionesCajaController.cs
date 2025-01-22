@@ -308,7 +308,7 @@ namespace taurus_cm.Areas.Caja.Controllers
         public async Task<IActionResult> ObtenerCajerosPorSucursal(int SucursalId)
         {
             var cajeros = await _context.DatosGeneralesColaborador
-            .Where(c => c.Sucursal == SucursalId && c.Puesto == 8)
+            .Where(c => c.Sucursal == SucursalId && c.Puesto == (int)EnumPuestos.Cajero)
             .Select(c => new { c.Id, NombreCompleto = c.Nombres + " " + c.Apellidos })
             .OrderBy(c => c.NombreCompleto)
             .ToListAsync();

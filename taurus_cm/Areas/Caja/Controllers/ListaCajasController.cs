@@ -148,7 +148,7 @@ namespace taurus_cm.Areas.Caja.Controllers
         {
             var cajeros = _context.DatosGeneralesColaborador
                 //identificanco al colaborador por sucural y rol cajero
-                .Where(c => c.Sucursal == idSucursal && c.Puesto == 8)
+                .Where(c => c.Sucursal == idSucursal && c.Puesto == (int)EnumPuestos.Cajero)
                 .Select(c => new { c.Id, c.Nombres, c.Apellidos })
                 .ToList();
 
@@ -401,7 +401,7 @@ namespace taurus_cm.Areas.Caja.Controllers
 
             if (fecInicio != null && fecFinal != null)
             {
-                historialCierres = historialCierres.Where(a => a.FechaCierre >= fecInicio.Value.Date && a.FechaCierre <= fecFinal.Value.Date);
+                historialCierres = historialCierres.Where(a => a.FechaCierre.Value.Date >= fecInicio.Value.Date && a.FechaCierre.Value.Date <= fecFinal.Value.Date);
             }
 
             var dataTableResult = await historialCierres.GetPaginatedForDataTable(dataTable,
@@ -529,6 +529,9 @@ namespace taurus_cm.Areas.Caja.Controllers
                 historial.CreadoEn = DateTime.Now;
                 historial.IdBilletajeArqueo = modelo.Id;
                 historial.FechaApertura = caja.FechaApertura;
+                historial.MontoInicialCordobas = caja.MontoInicial;
+                historial.MontoInicialDolares = caja.MontoTotalDolares;
+
 
                 await _context.HistorialCierresCaja.AddAsync(historial);
                 await _context.SaveChangesAsync();
@@ -590,11 +593,11 @@ namespace taurus_cm.Areas.Caja.Controllers
             }
         }
 
-        public async Task<IActionResult> ResumenDeOperaciones(int idCajaCerrada)
+        public async Task<IActionResult> ResumenDeOperaciones(int idHistorialCierre)
         {
             try
             {
-                var infoCajaCerrada = await _context.HistorialCierresCaja.FirstOrDefaultAsync(a => a.Id == idCajaCerrada);
+                var infoCajaCerrada = await _context.HistorialCierresCaja.FirstOrDefaultAsync(a => a.Id == idHistorialCierre);
 
                 var transacciones = await _context.TransaccionV
                                     .Where(a => a.IdCaja == infoCajaCerrada.IdCaja
@@ -614,6 +617,80 @@ namespace taurus_cm.Areas.Caja.Controllers
                 return Json(new { MessagePack = ex.Message });
             }
         }
+        public async Task<IActionResult> DescargarTransaccionesCierreExcel(int idHistorialCierre)
+        {
+            using var package = new ExcelPackage();
+
+            // Obtener la información de cierre de caja
+            var infoCajaCerrada = await _context.HistorialCierresCaja.FirstOrDefaultAsync(a => a.Id == idHistorialCierre);
+
+            if (infoCajaCerrada == null)
+            {
+                return Json(new { success = false, message = "Información de cierre de caja no encontrada." });
+            }
+
+            // Obtener las transacciones correspondientes
+            var data = await _context.TransaccionV
+                            .Where(a => a.IdCaja == infoCajaCerrada.IdCaja
+                                     && a.FechaTransaccion >= infoCajaCerrada.FechaApertura
+                                     && a.FechaTransaccion <= infoCajaCerrada.FechaCierre
+                                     && a.Estado == 0)
+                            .ToListAsync();
+
+            // Filtrar por tipo de moneda
+            var transaccionesCordobas = data.Where(a => a.IdMoneda == 2).ToList();
+            var transaccionesDolares = data.Where(a => a.IdMoneda == 1).ToList();
+
+            // Crear hoja para transacciones en Córdobas
+            var sheetCordobas = package.Workbook.Worksheets.Add("Transacciones Cordobas");
+            sheetCordobas.Cells["A1"].Value = "Transacciones en Córdobas";
+            sheetCordobas.Cells["C1"].Value = "Rango seleccionado";
+            sheetCordobas.Cells["C2"].Value = $"{infoCajaCerrada.FechaApertura:dd/MM/yyyy} - {infoCajaCerrada.FechaCierre:dd/MM/yyyy}";
+            var rangeCordobas = sheetCordobas.Cells["A4"].LoadFromCollection(transaccionesCordobas, true, TableStyles.Light20);
+
+            // Formato de columnas para Córdobas
+            var tableCordobas = sheetCordobas.Tables.FirstOrDefault();
+            if (tableCordobas is not null)
+            {
+                tableCordobas.ShowTotal = true;
+
+                int[] numberColumns = new[] { 9 }; 
+                int[] dateColumns = new[] { 10, 18 };
+
+                ExcelHelper.SetColumnsFormat(sheetCordobas, tableCordobas, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheetCordobas, tableCordobas, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+            rangeCordobas.AutoFitColumns();
+
+            // Crear hoja para transacciones en Dólares
+            var sheetDolares = package.Workbook.Worksheets.Add("Transacciones Dolares");
+            sheetDolares.Cells["A1"].Value = "Transacciones en Dólares";
+            sheetDolares.Cells["C1"].Value = "Rango seleccionado";
+            sheetDolares.Cells["C2"].Value = $"{infoCajaCerrada.FechaApertura:dd/MM/yyyy} - {infoCajaCerrada.FechaCierre:dd/MM/yyyy}";
+            var rangeDolares = sheetDolares.Cells["A4"].LoadFromCollection(transaccionesDolares, true, TableStyles.Light20);
+
+            // Formato de columnas para Dólares
+            var tableDolares = sheetDolares.Tables.FirstOrDefault();
+            if (tableDolares is not null)
+            {
+                tableDolares.ShowTotal = true;
+
+                // Formatos personalizados
+                int[] numberColumns = new[] { 9 }; 
+                int[] dateColumns = new[] { 10, 18 }; 
+
+                ExcelHelper.SetColumnsFormat(sheetDolares, tableDolares, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheetDolares, tableDolares, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+            rangeDolares.AutoFitColumns();
+
+            return File(
+                new MemoryStream(package.GetAsByteArray()),
+                MimeType.EXCEL,
+                $"Transacciones_Caja_{infoCajaCerrada.IdCaja}_{DateTime.Now:yyyyMMddHHmmss}.xlsx"
+            );
+        }
+
 
     }
 }

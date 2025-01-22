@@ -14,6 +14,7 @@ namespace taurus_data.Constants
         SuperAdministrador = 4,
         GerenteOperativa = 5,
         Desembolsador = 6,
-        Promotor = 7
+        Promotor = 7,
+        Cajero = 8
     }
 }
