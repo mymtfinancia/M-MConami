@@ -62,7 +62,8 @@ namespace taurus_cm.Areas.Reports.Controllers
             }    
             List<Sucursal> suc = await _context.Sucursal.ToListAsync();
             ViewBag.Sucursal = suc;
-         
+
+            await _context.DisposeAsync();
             return  View(data);
         }
         [HttpGet]
@@ -83,6 +84,8 @@ namespace taurus_cm.Areas.Reports.Controllers
                 }
 
                 var data = model.OrderByDescending(a => a.Sucursal).ToList();
+
+                await _context.DisposeAsync();
                 return PartialView("../Preview/IndicadoresPorPromotor", data);
             }
             catch (Exception ex)
@@ -96,8 +99,9 @@ namespace taurus_cm.Areas.Reports.Controllers
         public async Task<IActionResult> CreditosPorVencer()
         {
             var sucursales = await _context.Sucursal.ToListAsync();
-
             ViewBag.Sucursal = sucursales;
+
+            await _context.DisposeAsync();
             return View();
         }
 
@@ -150,7 +154,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                 (x => x.Cliente.Contains(dataTable.Search) || x.Cedula.Contains(dataTable.Search)),
                 x => x.SaldoCliente);
 
-
+            await _context.DisposeAsync();
             return Json(dataTableResult);
         }
 
@@ -158,6 +162,8 @@ namespace taurus_cm.Areas.Reports.Controllers
         {
             var sucursales = await _context.Sucursal.ToListAsync();
             ViewBag.Sucursal = sucursales;
+
+            await _context.DisposeAsync();
             return View();
         }
 
@@ -193,6 +199,8 @@ namespace taurus_cm.Areas.Reports.Controllers
             }
 
             var data = model.OrderByDescending(a => a.Id).ToList();
+
+            await _context.DisposeAsync();
             return PartialView("_HistorialPagosTabla", data);
         }
 
@@ -222,6 +230,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                 }
             }
 
+            await _context.DisposeAsync();
             return PartialView("_HistorialPagosTablaNC", model);
         }
         public async Task<IActionResult> CambiarPagoNotaCredito(int idPago, bool notaCredito)
@@ -254,6 +263,7 @@ namespace taurus_cm.Areas.Reports.Controllers
 
                 // Ejecutar el procedimiento almacenado (no se espera valor de retorno)
                 await _context.Database.ExecuteSqlRawAsync("EXEC Credito.CambiarPagosNC @IdPago, @UserId, @NotaCredito", sqlParameters);
+                await _context.DisposeAsync();
 
                 // Retornar respuesta en caso de éxito
                 return Json(new
@@ -278,6 +288,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             List<Desembolsos> sucu = _context.Desembolsos.GroupBy(x => x.Sucursal).Select(g => g.First()).ToList();
             ViewBag.sucursal = sucu;
 
+            _context.Dispose();
             return View();
         }
 
@@ -310,7 +321,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                 model = model.Where(a => a.IdSucursal == sucursal).ToList();
             }
 
-            _context.Dispose();
+            await _context.DisposeAsync();
             return PartialView("_CredPorVencerTabla", model);
         }
 
@@ -472,6 +483,8 @@ namespace taurus_cm.Areas.Reports.Controllers
                 Where(a => a.FechaAnulacion.Date >= fechaInicio.Date && a.FechaAnulacion.Date <= fechaFinal.Date)
                 .OrderBy(a => a.Id)
                 .ToList();
+            _context.Dispose();
+
             return PartialView("_TablaHistorialPagosAnulados", model);
         }
         public IActionResult RSinRiesgo()
@@ -587,6 +600,9 @@ namespace taurus_cm.Areas.Reports.Controllers
                 stream.Position = 0;
                 DateTime fechaActual = DateTime.Now;
                 string nombreArchivo = $"MP{fechaActual.ToString("yyyyMMdd")}.OFL.xlsx";
+
+                await _context.DisposeAsync();
+
                 return File(stream, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", nombreArchivo);
             }
         }
@@ -599,6 +615,8 @@ namespace taurus_cm.Areas.Reports.Controllers
             await _context.DisposeAsync();
 
             this.ViewBag.Gestores = colaboradores;
+            await _context.DisposeAsync();
+
             return View();
         }
         public async Task<IActionResult> RecuperacionesPromotorFiltro(int idPromotor, DateTime fechaInicio, DateTime fechaFinal)
@@ -632,6 +650,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                 results = results.Where(a => a.IdPromotor == idPromotor).ToList();
             }
 
+            await _context.DisposeAsync();
             return PartialView("_DetRecuperacionesPromotor", results);
         }
 
@@ -642,6 +661,8 @@ namespace taurus_cm.Areas.Reports.Controllers
             await _context.DisposeAsync();
 
             this.ViewBag.Gestores = gestores;
+            await _context.DisposeAsync();
+
             return View();
         }
         public async Task<IActionResult> RecupUsuarioFiltro(int idUsuario, DateTime fechaInicio, DateTime fechaFinal)
@@ -658,6 +679,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                 results = results.Where(a => a.IdUsuario == idUsuario).ToList();
             }
 
+            await _context.DisposeAsync();
             return PartialView("_DetRecupUsurio", results);
         }
 
@@ -668,6 +690,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                 .OrderBy(a => a.Nombres)
                 .ToListAsync();
 
+            await _context.DisposeAsync();
             return View(colaboradores);
         }
 
@@ -689,6 +712,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                 data = data.Where(a => a.IdColaborador == oficialCredito.Value).ToList();
             }
 
+            await _context.DisposeAsync();
             return Ok(data);
         }
         public async Task<IActionResult> RepGeolocalizacionCliente()
@@ -697,6 +721,8 @@ namespace taurus_cm.Areas.Reports.Controllers
                 .Where(a => a.Estado.Value && a.Puesto == 1)
                 .OrderBy(a => a.Nombres)
                 .ToListAsync();
+            await _context.DisposeAsync();
+
             return View(colaboradores);
         }
         public async Task<IActionResult> ObtenerGeolocalizacionesClientes(int oficialCredito)
@@ -704,6 +730,8 @@ namespace taurus_cm.Areas.Reports.Controllers
             try
             {
                 var data = await _context.GeoDataPorCliente.Where(a => a.IdPromotor == oficialCredito).ToListAsync();
+                await _context.DisposeAsync();
+
                 return Ok(data);
             }
             catch (Exception ex)
@@ -722,6 +750,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                             .Select(c => new { c.Id, c.Nombre, c.Apellido })
                             .ToList();
 
+            await _context.DisposeAsync();
             return Json(oficial);
         }
     }
