@@ -40,8 +40,8 @@ namespace taurus_cm.Areas.Caja.Controllers
         public IActionResult TransaccionesEntreSucursales()
         {
 
-            List<Sucursal> Sucursales = _context.Sucursal.ToList();
-            this.ViewBag.Sucursal = Sucursales;
+            List<Sucursal> Sucursales = _context.Sucursal.ToList();         
+            this.ViewBag.Sucursal = Sucursales;   
 
             return View();
 
@@ -50,14 +50,15 @@ namespace taurus_cm.Areas.Caja.Controllers
         [HttpGet]
         public IActionResult HistorialDeTransacciones()
         {
+            List<TipoTransaccion> tipoTransa = _context.TipoTransaccion.ToList();
             List<Sucursal> Sucursales = _context.Sucursal.ToList();
-            //var usuario = _context.DatosGeneralesColaborador.ToListAsync();
             this.ViewBag.Sucursal = Sucursales;
-            //this.ViewBag.DatosGeneralesColaborador = usuario.Result;
+            this.ViewBag.TipoTransaccion = tipoTransa;
+           
 
             return View();
         }
-        public async Task<IActionResult> RepTransaccionesEntreSucursalesTable(DataTableAjaxRequest dataTableRequest, DateTime? fecInicio, DateTime? fecFinal, int cajeros, int sucursal, string nombreSucursal)
+        public async Task<IActionResult> RepTransaccionesEntreSucursalesTable(DataTableAjaxRequest dataTableRequest, DateTime? fecInicio, DateTime? fecFinal, int tipoTransa, int sucursal, string nombreSucursal)
         {
             var dataTable = dataTableRequest.GetProcessed();
             IQueryable<TransaccionV> model = _context.TransaccionV.Where(t => t.Estado == 0);
@@ -68,12 +69,12 @@ namespace taurus_cm.Areas.Caja.Controllers
 
 
             //Filtros personalizados
-            if (sucursal != 0 && cajeros != 0)
+            if (sucursal != 0 && tipoTransa != 0)
             {
                 //    Si tanto sucursal como cajero están seleccionados
-                model = model.Where(a => a.Sucursal == sucursal && a.CreadoPorId == cajeros);
+                model = model.Where(a => a.Sucursal == sucursal && a.TipoTransaccionId == tipoTransa);
             }
-            if (sucursal != 0 && cajeros == 0)
+            if (sucursal != 0 && tipoTransa == 0)
             {
                 // Solo filtrar por sucursal
                 model = model.Where(a => a.Sucursal == sucursal);
@@ -105,7 +106,7 @@ namespace taurus_cm.Areas.Caja.Controllers
 
         }
 
-        public async Task<IActionResult> ExcelListadoTransaccionesEntreSucursales(int sucursal, int cajeros, DateTime? fecInicio, DateTime? fecFinal)
+        public async Task<IActionResult> ExcelListadoTransaccionesEntreSucursales(int sucursal, int tipoTransa, DateTime? fecInicio, DateTime? fecFinal)
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
               .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
@@ -131,17 +132,17 @@ namespace taurus_cm.Areas.Caja.Controllers
             }
 
             // Aplicar filtros adicionales
-            if (sucursal != 0 && cajeros > 0)
+            if (sucursal != 0 && tipoTransa > 0)
             {
-                query = query.Where(a => a.Sucursal == sucursal && a.IdColaborador == cajeros);
+                query = query.Where(a => a.Sucursal == sucursal && a.TipoTransaccionId == tipoTransa);
             }
             if (sucursal != 0)
             {
-                query = query.Where(a => a.Sucursal == sucursal && a.IdColaborador == cajeros);
+                query = query.Where(a => a.Sucursal == sucursal && a.TipoTransaccionId == tipoTransa);
             }
-            if (cajeros != 0)
+            if (tipoTransa != 0)
             {
-                query = query.Where(a => a.IdColaborador == cajeros);
+                query = query.Where(a => a.TipoTransaccionId == tipoTransa);
             }
 
             var data = await query
@@ -303,24 +304,25 @@ namespace taurus_cm.Areas.Caja.Controllers
                 data = cajas
             });
         }
+         
 
-        [HttpPost]
-        public async Task<IActionResult> ObtenerCajerosPorSucursal(int SucursalId)
-        {
-            var cajeros = await _context.DatosGeneralesColaborador
-            .Where(c => c.Sucursal == SucursalId && c.Puesto == (int)EnumPuestos.Cajero)
-            .Select(c => new { c.Id, NombreCompleto = c.Nombres + " " + c.Apellidos })
-            .OrderBy(c => c.NombreCompleto)
-            .ToListAsync();
+        //[HttpPost]
+        //public async Task<IActionResult> ObtenerCajerosPorSucursal(int SucursalId)
+        //{
+        //    var tipos = await _context.TipoTransaccion
+        //    .Where(c => c.Id == SucursalId && c.Id == (int)EnumPuestos.Cajero)
+        //    .Select(c => new { c.Id, NombreCompleto = c.Nombres + " " + c.Apellidos })
+        //    .OrderBy(c => c.NombreCompleto)
+        //    .ToListAsync();
 
-            if (cajeros == null)
-            {
-                return Json(new { success = false, message = "No hay cajeros disponibles para esta sucursal." });
-            }
+        //    if (cajeros == null)
+        //    {
+        //        return Json(new { success = false, message = "No hay cajeros disponibles para esta sucursal." });
+        //    }
 
 
-            return Json(cajeros);
-        }
+        //    return Json(cajeros);
+        //}
 
         public async Task<IActionResult> EliminarTransaccionCajaCaja(int id)
         {

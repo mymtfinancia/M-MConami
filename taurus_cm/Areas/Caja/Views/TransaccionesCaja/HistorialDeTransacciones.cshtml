@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Historial de Transacciones";
     List<Sucursal> Sucursales = ViewBag.Sucursal;
+    List<TipoTransaccion> tipotransa = ViewBag.TipoTransaccion;
     taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
 }
 
@@ -35,10 +36,16 @@
                         </select>
                     </div>
                     <div class="col-md-2 col-6">
-                        <label class="form-label">Nombre de Cajera(o)</label>
-                        <select id="cajeros" class="form-control cajero">
-                            <option value="0">**Cajeros**</option>
-                            <!-- Este contenido será reemplazado dinámicamente -->
+                        <label class="form-label">Tipo</label>
+                        <select id="tipo" class="form-control tipo required-field">
+                            <option value="0">**Tipo**</option>
+                            @foreach (var item in tipotransa)
+                            {
+                                <option value="@item.Id">
+                                    @item.Nombre
+                                </option>
+                            }
+                            
                         </select>
                     </div>
 
@@ -100,7 +107,8 @@
 
   <script>
        $(document).ready(function(){        
-            $("#cajeros").prop("disabled", true);
+            //$("#cajeros").prop("disabled", true);
+
             $("#date-init, #date-end").datepicker({
                 format: 'dd/mm/yyyy',
                 autoclose: true
@@ -110,12 +118,12 @@
                 ajax: function (data, callback, setting) {                   
                     const fecInicio = $("#date-init").val();
                     const fecFinal = $("#date-end").val();
-                    const cajeros = $("#cajeros").val();
+                    const tipo = $("#tipo").val();
                     const sucursal = $("#sucursal").val();
 
                     data.fecInicio = $("#date-init").val().ToServerStringDate();
                     data.fecFinal = $("#date-end").val().ToServerStringDate();
-                    data.cajeros = cajeros
+                    data.tipoTransa = tipo
                     data.sucursal =  sucursal
                     $.ajax({
                         url: "@Url.Action("RepTransaccionesEntreSucursalesTable")",
@@ -238,53 +246,54 @@
                  const baseUrl = $(this).attr("data-url");
                  const fecInicio = $("#date-init").val().ToServerStringDate();
                  const fecFinal = $("#date-end").val().ToServerStringDate();
-                 const cajeros = $("#cajeros").val();
+                 const tipoTransa = $("#tipo").val();
                  const sucursal = $('#sucursal').val();
 
-                 window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&sucursalId=${sucursal}&cajeros=${cajeros}`);
+                 window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&sucursalId=${sucursal}&tipoTransaccionId=${tipoTransa}`);
             });
-             // Escuchar cambios en los selectores
-           $('.sucursales').change(function () {
-            const sucursalId = $(this).val();
-            console.log('Sucursal seleccionada:', sucursalId);          
-            const cajerosSelect = $("#cajeros");
 
-            // Limpia el selector de cajeros
-            cajerosSelect.html('<option value="0">Seleccionar Cajero</option>');
-                 if (sucursalId !== "0") {
-                    // Llama al endpoint para obtener los cajeros
-                    $.ajax({
-                        url: '@Url.Action("ObtenerCajerosPorSucursal")',
-                        type: 'POST',
-                        data: { sucursalId: sucursalId },
-                        success: function (response) {
-                          console.log(response)                        
-                          // Itera sobre los cajeros y los agrega al selector
-                          $.each(response, function (index, cajero) {
-                             cajerosSelect.append('<option value="' + cajero.id + '">' +cajero.nombreCompleto+'</option>');
-                          });                       
-                        },
-                        error: function () {
-                            alert('Error al cargar los cajeros. Intente nuevamente.');
-                        }
-                     });
-                 }
-            });
-           $("#sucursal").on("change", function () {
-                const sucursalId = $(this).val(); // Obtener el valor seleccionado
-                if (sucursalId !== "0") {
-                    $("#cajeros").prop("disabled", false); // Habilitar el input
-                } else {
-                    $("#cajeros").prop("disabled", true); // Deshabilitar el input
-                }
-           });
+           // Escuchar cambios en los selectores
+           // $('.sucursales').change(function () {
+           //  const sucursalId = $(this).val();
+           //  console.log('Sucursal seleccionada:', sucursalId);          
+           //  const cajerosSelect = $("#cajeros");
+
+           //  // Limpia el selector de cajeros
+           //  cajerosSelect.html('<option value="0">Seleccionar Cajero</option>');
+           //       if (sucursalId !== "0") {
+           //          // Llama al endpoint para obtener los cajeros
+           //          $.ajax({
+           //              url: '@Url.Action("ObtenerCajerosPorSucursal")',
+           //              type: 'POST',
+           //              data: { sucursalId: sucursalId },
+           //              success: function (response) {
+           //                console.log(response)                        
+           //                // Itera sobre los cajeros y los agrega al selector
+           //                $.each(response, function (index, cajero) {
+           //                   cajerosSelect.append('<option value="' + cajero.id + '">' +cajero.nombreCompleto+'</option>');
+           //                });                       
+           //              },
+           //              error: function () {
+           //                  alert('Error al cargar los cajeros. Intente nuevamente.');
+           //              }
+           //           });
+           //       }
+           //  });
+           // $("#sucursal").on("change", function () {
+           //       const sucursalId = $(this).val(); // Obtener el valor seleccionado
+           //       if (sucursalId !== "0") {
+           //          $("#tipo").prop("disabled", false); // Habilitar el input
+           //       } else {
+           //           $("#tipo").prop("disabled", true); // Deshabilitar el input
+           //       }
+           // });
             $("#sucursal").on("change", function () {
                  $("#loading-indicator").show();
                  table.ajax.reload(null, false);
             });
 
-            $("#cajeros").on("change", function () {
-                 $("#loading-indicator").show();
+            $("#tipo").on("change", function () {
+                  $("#loading-indicator").show();
                  table.ajax.reload(null, false);
             });
             $("#date-init, #date-end").change(function () {
