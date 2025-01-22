@@ -1,6 +1,174 @@
-﻿@*
+﻿@{
+    ViewData["Title"] = "Resumen de Operaciones";
+    HistorialCierresCaja infoCajaCerrada = ViewBag.HistorialCierresCaja;
+    List<TransaccionV> transacciones = ViewBag.TransaccionV;
 
-*@
-@{
+    // Filtrar transacciones por tipo de moneda
+    List<TransaccionV> transaccionesIngreso = transacciones.Where(t => t.MovimientoId == 1).ToList();
+    List<TransaccionV> transaccionesEgreso = transacciones.Where(t => t.MovimientoId == 2).ToList();
 }
-<h1>hola mundo</h1>
+
+
+<div class="container-fluid mt-4">
+    <div class="card p-4">
+        <div class="row align-items-center mb-3">
+            <div class="col-12 col-md-8">
+                <h4>Consolidado de Caja</h4>
+            </div>
+            <div class="col-12 col-md-4 text-md-end text-center mt-2 mt-md-0">
+                <a href="javascript:void(0);"
+                   data-url="@Url.Action("DescargarTransaccionesCierreExcel")"
+                   class="btn btn-success descargar-excel">
+                    <i class="far fa-file-excel"></i> Descargar
+                </a>
+            </div>
+        </div>
+
+        <div class="row">
+            <!-- Sección Córdobas -->
+            <div class="col-md-6">
+                <div class="card border-primary">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-wallet"></i> Córdobas (NIO)
+                        </h5>
+                        <div class="row">
+                            <div class="col-6">
+
+                                <p><strong>Saldo Inicial:</strong> C$@infoCajaCerrada.MontoInicialCordobas?.ToString("N")</p>
+                                <p class="text-success"><strong>Total Ingresos:</strong> +C$@infoCajaCerrada.TotalIngresos?.ToString("N")</p>
+                                <p class="text-danger"><strong>Total Egresos:</strong> -C$@infoCajaCerrada.TotalEgresos?.ToString("N")</p>
+                                <p><strong>Saldo Final:</strong> C$@infoCajaCerrada.Balance?.ToString("N2")</p>
+                            </div>
+                            <div class="col-6">
+
+                                <p><strong>Fecha Apertura:</strong> @infoCajaCerrada.FechaApertura</p>
+                                <p><strong>Fecha Cierre:</strong> @infoCajaCerrada.FechaCierre</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección Dólares -->
+            <div class="col-md-6">
+                <div class="card border-success">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <i class="fas fa-dollar-sign"></i> Dólares (USD)
+                        </h5>
+                        <p><strong>Saldo Inicial:</strong> $@infoCajaCerrada.MontoInicialDolares?.ToString("N")</p>
+                        <p class="text-success"><strong>Total Ingresos:</strong> +$@infoCajaCerrada.TotalIngresosDolares.ToString("N2")</p>
+                        <p class="text-danger"><strong>Total Egresos:</strong> -$@infoCajaCerrada.TotalEgresosDolares.ToString("N2")</p>
+                        <p><strong>Saldo Final:</strong> $@infoCajaCerrada.BalanceDolares.ToString("N2")</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <div class="card-body">
+            <h4>Transacciones</h4>
+            <div class="row">
+                <!-- Tabla Córdobas -->
+                <div class="col-md-6 pr-md-2">
+                    <h5>Gastos <i class="fas fa-arrow-circle-down text-danger"></i></h5>
+                    <div class="table-responsive">
+                        <table id="tableNio" class="table table-sm table-bordered table-hover">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Fecha</th>
+                                    <th>Tipo</th>
+                                    <th>Moneda</th>
+                                    <th>Concepto</th>
+                                    <th>Monto</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var transaccion in transaccionesEgreso)
+                                    {
+                                        <tr>
+                                            <td>@transaccion.Id</td>
+                                            <td>@transaccion.FechaTransaccion.ToString("yyyy-MM-dd HH:mm")</td>
+                                            <td>
+                                                <span class="badge badge-@(transaccion.MovimientoId == 1 ? "success" : "danger")">
+                                                    @transaccion.Movimiento
+                                                </span>
+                                            </td>
+                                            <th>@transaccion.Moneda</th>
+                                            <td>@transaccion.Referencia</td>
+                                            <td>C$@transaccion.MontoTransaccion?.ToString("N")</td>
+                                        </tr>
+                                    }
+                                
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tabla Dólares -->
+                <div class="col-md-6 pl-md-2">
+                    <h5>Ingresos <i class="fas fa-arrow-circle-up text-success"></i></h5>
+                    <div class="table-responsive">
+                        <table id="tableUsd" class="table table-sm table-bordered table-hover">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Fecha</th>
+                                    <th>Tipo</th>
+                                    <th>Moneda</th>
+                                    <th>Concepto</th>
+                                    <th>Monto</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+
+                                @foreach (var transaccion in transaccionesIngreso)
+                                {
+                                    <tr>
+                                        <td>@transaccion.Id</td>
+                                        <td>@transaccion.FechaTransaccion.ToString("yyyy-MM-dd HH:mm")</td>
+                                        <td>
+                                            <span class="badge badge-@(transaccion.MovimientoId == 1 ? "success" : "danger")">
+                                                @transaccion.Movimiento
+                                            </span>
+                                        </td>
+                                        <th>@transaccion.Moneda</th>
+                                        <td>@transaccion.Referencia</td>
+                                        <td>$@transaccion.MontoTransaccion?.ToString("N")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+
+}
+@section Scripts {
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        $(document).ready(function () {
+            $('#tableNio').DataTable();
+            $('#tableUsd').DataTable();
+
+            $('.descargar-excel').on('click', function () {
+
+                const baseUrl = $(this).attr("data-url");
+                const idHistorialCierre = @infoCajaCerrada.Id
+
+                window.open(`${baseUrl}?idHistorialCierre=${idHistorialCierre}`);
+            });
+        });
+    </script>
+}

@@ -21,6 +21,8 @@ namespace taurus_data.Models.Database
         public decimal BalanceDolares { get; set; }
         public int IdBilletajeArqueo { get; set; }
         public DateTime? FechaApertura { get; set; }
+        public decimal? MontoInicialCordobas { get; set; }
+        public decimal? MontoInicialDolares { get; set; }
 
         public virtual DatosGeneralesColaborador CreadoPor { get; set; }
         public virtual BilletajeArqueo IdBilletajeArqueoNavigation { get; set; }

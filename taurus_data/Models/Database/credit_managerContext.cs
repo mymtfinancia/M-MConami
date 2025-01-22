@@ -2468,6 +2468,10 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.FechaCierre).HasColumnType("datetime");
 
+                entity.Property(e => e.MontoInicialCordobas).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.MontoInicialDolares).HasColumnType("decimal(12, 2)");
+
                 entity.Property(e => e.MontoTotalDolares).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.TotalEgresos)

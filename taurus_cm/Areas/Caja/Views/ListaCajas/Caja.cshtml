@@ -129,6 +129,8 @@
                                             <th>Moneda</th>
                                             <th>Fecha de Transacción</th>
                                             <th>Hora</th>
+                                            <th>Descripción</th>
+                                            <th>Referencia</th>
                                             <th>Acciones</th>
  
                                          </tr>
@@ -188,13 +190,9 @@
                         }
                     },
                     {
-                        data: 'montoTransaccion', autoWidth: true,
-                        render: function (data, type, row) {
-                            if (type === 'display' || type === 'filter') {
-                                return new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(data);
-                            }
-                            return data;
-                        }
+                        data: 'montoTransaccion',
+                        autoWidth: true,
+                        render: $.fn.dataTable.render.number(',', '.', 2, '')
                     },
                     { data: 'moneda', autoWidth: true },
                     {
@@ -219,6 +217,8 @@
                             return data;
                         }
                     },
+                    { data: 'descripcion', autoWidth: true },
+                    { data: 'referencia', autoWidth: true },
                      {
                          data: null,
                          autoWidth: true,

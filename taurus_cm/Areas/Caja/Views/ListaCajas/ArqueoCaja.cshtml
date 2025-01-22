@@ -75,12 +75,14 @@
                             <label class="form-label">Balance en Dolares</label>
                             <input type="text" inputmode="numeric" disabled class="form-control balance-dolares" value="@Model.TotalBalanceDolares.ToString("N")" />
                         </div>
-                        <div class="form-group col-lg-3 d-none">
-                            <button type="button" class="btn btn-info mt-0 mt-md-4  "  data-toggle="modal" data-target="#conversionModal">
-                                <i class="fas fa-exchange-alt"></i> 
-                                Reconversión de Moneda
-                            </button>
-                        </div>
+                        @if (Model.IdEstado != 2){
+                            <div class="form-group col-lg-3 ">
+                                <button type="button" class="btn btn-info mt-0 mt-md-4  "  data-toggle="modal" data-target="#conversionModal">
+                                    <i class="fas fa-exchange-alt"></i> 
+                                    Reconversión de Moneda
+                                </button>
+                            </div>
+                        }
                     </div>
                 </div>
             </div>
@@ -557,6 +559,13 @@
             const idCaja = "@Model.IdCaja"; 
             const tipoTransaccion = 1;
 
+            const balanceCordobas = @Model.TotalBalanceCordobas;
+            const balanceDolares = @Model.TotalBalanceDolares;
+            // Valida el monto
+            if (!validarMonto(monto, monedaOrigen, balanceCordobas, balanceDolares)) {
+                return; 
+            }
+
             $.ajax({
                 url: '@Url.Action("ComverciondeMoneda")',
                 type: "POST",
@@ -722,6 +731,22 @@
                 }
 
                 $("#monto-convertido").val(montoConvertido.toFixed(2));
+            }
+
+            function validarMonto(monto, monedaOrigen, balanceCordobas, balanceDolares) {
+                if (monto <= 0) {
+                    toastr.error("El monto ingresado debe ser mayor a cero.");
+                    return false;
+                }
+                if (monedaOrigen == 2 && monto > balanceCordobas) {
+                    toastr.error("El monto es mayor al balance en córdobas.");
+                    return false;
+                }
+                if (monedaOrigen == 1 && monto > balanceDolares) {
+                    toastr.error("El monto es mayor al balance en dólares.");
+                    return false;
+                }
+                return true;
             }
     });
 </script>

@@ -172,15 +172,25 @@
                         autoWidth: true,
                         render: function (data, type, row) {
                             return `
-                                        <div class="btn-group">
-                                            <button type="button" class="btn btn-success dropdown-toggle" data-toggle="dropdown" aria-expanded="false" >Acciones</button>
-                                            <div class="dropdown-menu">
-                                               ${globalSecurityModel.descargaReportes ? `
-                                                          <a class="dropdown-item btn-print text-primary" data-id="${data.idBilletajeArqueo}" href="javascript:void(0)">Reimprimir</a>
-                                                ` : ''}
-                                                          <a class="dropdown-item  text-primary" href="../../Caja/ListaCajas/ResumenDeOperaciones?idCajaCerrada=${data.id}" >Operaciones</a>
-                                            </div>
-                                        </div>
+                                                <div class="btn-group">
+            <button type="button" class="btn btn-success dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                <i class="fas fa-cogs"></i> Acciones
+            </button>
+            <div class="dropdown-menu">
+                ${globalSecurityModel.descargaReportes ? `
+                    <a class="dropdown-item btn-print" style="color: black;" data-id="${data.idBilletajeArqueo}" href="javascript:void(0)">
+                        <i class="fas fa-print" style="color: #28a745;"></i> Reimprimir
+                    </a>
+                ` : ''}
+                        <a class="dropdown-item" style="color: black;" href="../../Caja/ListaCajas/ResumenDeOperaciones?idHistorialCierre=${data.id}">
+                    <i class="fas fa-eye" style="color: #ffc107;"></i> Ver
+                </a>
+                        <a class="dropdown-item" style="color: black;" href="../../Caja/ListaCajas/ObtenerArqueoCaja?idBilletaje=${data.idBilletajeArqueo}">
+                    <i class="fas fa-search" style="color: #17a2b8;"></i> Arqueo
+                </a>
+            </div>
+        </div>
+
                                       `;
                         }
                     }
