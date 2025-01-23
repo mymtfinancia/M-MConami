@@ -84,8 +84,13 @@
                                     <th>--</th>
 
                                 </tr>
-                            </thead>                          
-                        </table>                      
+                            </thead>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="9" class="text-right"></th>
+                                </tr>
+                            </tfoot>
+                        </table>                  
                     </div>
                 </div>                
             </div>
@@ -106,93 +111,125 @@
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
 
   <script>
-       $(document).ready(function(){        
+    $(document).ready(function(){        
             //$("#cajeros").prop("disabled", true);
 
-            $("#date-init, #date-end").datepicker({
-                format: 'dd/mm/yyyy',
-                autoclose: true
-            }); 
-            let table = $('.table-Transaccionesentresucursales').DataTable({
-                serverSide: true,
-                ajax: function (data, callback, setting) {                   
-                    const fecInicio = $("#date-init").val();
-                    const fecFinal = $("#date-end").val();
-                    const tipo = $("#tipo").val();
-                    const sucursal = $("#sucursal").val();
+        $("#date-init, #date-end").datepicker({
+            format: 'dd/mm/yyyy',
+            autoclose: true
+        });
 
-                    data.fecInicio = $("#date-init").val().ToServerStringDate();
-                    data.fecFinal = $("#date-end").val().ToServerStringDate();
-                    data.tipoTransa = tipo
-                    data.sucursal =  sucursal
-                    $.ajax({
-                        url: "@Url.Action("RepTransaccionesEntreSucursalesTable")",
-                        type: "POST",
-                        data: data,
-                        success: function (result) {
-                            console.log(result);
-                            callback(result);
-                        },
-                        error: function (xhr, error, thrown) {
-                            console.error("Error en la petición AJAX:", error);
-                        }                                                                                
-                    });
+        let table = $('.table-Transaccionesentresucursales').DataTable({
+            serverSide: true,
+            ajax: function (data, callback, setting) {
+                const fecInicio = $("#date-init").val();
+                const fecFinal = $("#date-end").val();
+                const tipo = $("#tipo").val();
+                const sucursal = $("#sucursal").val();
+
+                data.fecInicio = $("#date-init").val().ToServerStringDate();
+                data.fecFinal = $("#date-end").val().ToServerStringDate();
+                data.tipoTransa = tipo
+                data.sucursal =  sucursal
+                $.ajax({
+                    url: "@Url.Action("RepTransaccionesEntreSucursalesTable")",
+                    type: "POST",
+                    data: data,
+                    success: function (result) {
+                        console.log(result);
+                        callback(result);
+                    },
+                    error: function (xhr, error, thrown) {
+                        console.error("Error en la petición AJAX:", error);
+                    }
+                });
+            },
+             columns: [
+                {data: 'id',autoWidth: true},
+                {data: 'fechaTransaccion',
+                    autoWidth: true,
+                    render: function (data, type, row) {
+                         if (!data) return ''; // Manejar valores nulos
+                         const fecha = moment(data);
+                        return fecha.format("DD/MM/YYYY");
+                    }
                 },
-                 columns: [
-                    {data: 'id',autoWidth: true},
-                    {data: 'fechaTransaccion',
-                        autoWidth: true,
-                        render: function (data, type, row) {
-                             if (!data) return ''; // Manejar valores nulos
-                             const fecha = moment(data);
-                            return fecha.format("DD/MM/YYYY");
+                { data: 'horaTransaccion', autoWidth: true, render: function (data) {
+                        return moment(data, "HH:mm:ss").format("hh:mm A");
                         }
-                    },
-                    { data: 'horaTransaccion', autoWidth: true, render: function (data) {
-                            return moment(data, "HH:mm:ss").format("hh:mm A");
-                            }
-                    },
-                    { data: 'tipodeTransaccion', autoWidth: true },
+                },
+                { data: 'tipodeTransaccion', autoWidth: true },
 
-                    {
-                      data: 'movimiento',
-                      autoWidth: true,
-                      render: function (data, type, row) {
-                          // Verifica el texto del movimiento
-                          const badgeClass = data.toLowerCase() === "ingreso" ? "bg-success" : "bg-danger";
-                          return `<span class="badge text-white ${badgeClass}">${data}</span>`;
-                      }
-                    },
-                    { data: 'moneda', autoWidth: true },
-                    {
-                     data: 'montoTransaccion',
-                     render: function(data, type, row) {
-                         return parseFloat(data).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                     }
-                    },
-                    { data: 'nombreSucursal', autoWidth: true },
-                      // Generar el botón "Eliminar" si tiene permisos
-                    { // Columna personalizada para la acción "Eliminar"
-                     data: null,
-                     autoWidth: true,
-                     orderable: false, // Evitar ordenar por esta columna
-                     render: function (data, type, row) {
-                         // Generar el botón "Eliminar" si tiene permisos
-                       return  `${globalSecurityModel.puedeEditar ?`
-                       
-                        <a data-id="${row.id}" class="elimina-transaccion text-danger" href="javascript:void(0);">Eliminar</a>
-                            ` : ''}
-                       `;
-                        
-                     }
-                    }                  
-                 ],
-                 order: [[1, 'desc']],
-                 language: {
-                   "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
-                 },
-            });
+                {
+                  data: 'movimiento',
+                  autoWidth: true,
+                  render: function (data, type, row) {
+                      // Verifica el texto del movimiento
+                      const badgeClass = data.toLowerCase() === "ingreso" ? "bg-success" : "bg-danger";
+                              return `<span class="badge text-white ${badgeClass}" >${data} </span>`;
+                  }
+                },
+                { data: 'moneda', autoWidth: true },
+                {
+                 data: 'montoTransaccion',
+                 render: function(data, type, row) {
+                     return parseFloat(data).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                 }
+                },
+                { data: 'nombreSucursal', autoWidth: true },
+                  // Generar el botón "Eliminar" si tiene permisos
+                { // Columna personalizada para la acción "Eliminar"
+                 data: null,
+                 autoWidth: true,
+                 orderable: false, // Evitar ordenar por esta columna
+                 render: function (data, type, row) {
+                     // Generar el botón "Eliminar" si tiene permisos
+                   return  `${globalSecurityModel.puedeEditar ? `
 
+                    <a data-id="${row.id}" class="elimina-transaccion text-danger" href="javascript:void(0);">Eliminar</a>
+                         ` : ''}
+                   `;
+
+                 }
+                }
+
+             ],
+             order: [[1, 'desc']],         
+             language: {
+               "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+             },  
+        });
+
+    
+            // Función para calcular los totales
+        // function calcularTotales() {
+        //     let totalCordobas = 0;
+        //     let totalDolares = 0;
+
+        //     // Iterar sobre todas las filas visibles de la tabla (filtradas/paginadas)
+        //     $('.table-Transaccionesentresucursales').DataTable({ search: "applied" }).every(function (rowIdx, tableLoop, rowLoop) {
+        //         const data = this.data(); // Obtener los datos de la fila actual
+
+        //         const moneda = $(data[5]).moneda; // Moneda (columna 6)
+        //         const montoText = $(data[6]).monto; // Monto (columna 7)
+
+        //         console.log("Moneda:", moneda); // Depuración
+        //         console.log("Monto:", montoText); // Depuración
+
+        //         // Convertir el monto a número (eliminar separadores de miles)
+
+        //         if (moneda.$(data[5]) === 'Cordobas') {
+        //             totalCordobas += monto;
+        //         } else if (moneda.$(data[5]) === 'Dolares') {
+        //             totalDolares += monto;
+        //         }
+        //     });
+
+        //         $('.table-Transaccionesentresucursales tfoot th').html(`
+        //             <div><b>Total Córdobas:</b> ${totalCordobas.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+        //             <div><b>Total Dólares:</b> ${totalDolares.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+        //         `);          
+        // }
             $(document).on('click', '.elimina-transaccion', function () {
                  const id = $(this).data('id');          
                   EliminarTransaccionCajaCaja(id);
@@ -300,6 +337,6 @@
                  $("#loading-indicator").show();
                  table.ajax.reload(null, false);
             });          
-       });
+    });
   </script>
 }

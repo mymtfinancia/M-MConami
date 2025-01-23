@@ -18,6 +18,9 @@ using Wangkanai.Extensions;
 using System.IO;
 using System.Data.SqlClient;
 using System.Data;
+using DocumentFormat.OpenXml.Spreadsheet;
+using DocumentFormat.OpenXml.Office2016.Excel;
+using TableStyles = OfficeOpenXml.Table.TableStyles;
 
 namespace taurus_cm.Areas.Caja.Controllers
 {
@@ -79,6 +82,11 @@ namespace taurus_cm.Areas.Caja.Controllers
                 // Solo filtrar por sucursal
                 model = model.Where(a => a.Sucursal == sucursal);
             }
+            if (sucursal == 0 && tipoTransa != 0)
+            {
+                // Solo filtrar por tipo de transaccion
+                model = model.Where(a => a.TipoTransaccionId == tipoTransa);
+            }
 
             if (fecInicio != null && fecFinal != null)
             {
@@ -105,28 +113,27 @@ namespace taurus_cm.Areas.Caja.Controllers
             return Json(dataTableResult);
 
         }
+     
 
         public async Task<IActionResult> ExcelListadoTransaccionesEntreSucursales(int sucursal, int tipoTransa, DateTime? fecInicio, DateTime? fecFinal)
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
-              .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
-              .FirstOrDefaultAsync();
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+                .FirstOrDefaultAsync();
 
             using var package = new ExcelPackage();
             var query = _context.TransaccionV
-                 .Where(a => a.FechaTransaccion.Date >= fecInicio.Value.Date && a.FechaTransaccion.Date <= fecFinal.Value.Date).AsQueryable();
-
+                .Where(a => a.FechaTransaccion.Date >= fecInicio.Value.Date && a.FechaTransaccion.Date <= fecFinal.Value.Date)
+                .AsQueryable();
 
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
                 if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
                 {
-                    //Aplicar restriccion por sucursal.                   
                     query = query.Where(a => a.Sucursal == usuarioLogeado.Sucursal);
                 }
                 else
                 {
-                    //Solo puede ver su cartera.
                     query = query.Where(a => a.CreadoPorId == usuarioLogeado.Id);
                 }
             }
@@ -138,20 +145,22 @@ namespace taurus_cm.Areas.Caja.Controllers
             }
             if (sucursal != 0)
             {
-                query = query.Where(a => a.Sucursal == sucursal && a.TipoTransaccionId == tipoTransa);
+                query = query.Where(a => a.Sucursal == sucursal);
             }
             if (tipoTransa != 0)
             {
                 query = query.Where(a => a.TipoTransaccionId == tipoTransa);
             }
 
-            var data = await query
-                        .OrderBy(a => a.FechaTransaccion.Date)
-                        .ThenBy(a => a.NombreSucursal)
-                        .ToListAsync();
 
-            //Nombre de la hoja excel
+            var data = await query
+                .OrderBy(a => a.FechaTransaccion.Date)
+                .ThenBy(a => a.NombreSucursal)
+                .ToListAsync();
+
+            // Crear la primera hoja (montos en córdobas)
             using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Transacciones entre Caja-Sucursales");
+            using ExcelWorksheet sheet1 = package.Workbook.Worksheets.Add("Transacciones entre Caja-Sucursales");
 
             //Columna y Fila donde se escribe el Titulo del Reporte.
             sheet.Cells["A2"].Value = $"REPORTE DE TRANSACCIONES - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
@@ -169,6 +178,24 @@ namespace taurus_cm.Areas.Caja.Controllers
 
                 ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
                 ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+
+            //Columna y Fila donde se escribe el Titulo del Reporte de la segunda hoja.
+            sheet.Cells["A2"].Value = $"REPORTE DE TRANSACCIONES - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
+
+            var range1 = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
+            var table1 = sheet.Tables.FirstOrDefault();
+
+            //Formato de columnas de tabla.
+            if (table1 is not null)
+            {
+                //Columnas para sumatoria
+                int[] numberColumns = new[] { 9 };
+                int[] dateColumns = new[] { 10, 18 };
+                table1.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet, table1, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table1, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
             }
             //Ajustando todas las columnas.
             range.AutoFitColumns();
