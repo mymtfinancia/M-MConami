@@ -211,7 +211,9 @@ namespace taurus_cm.Areas.Caja.Controllers
                 ExcelHelper.SetColumnsFormat(sheet1, table1, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
             }
             //Ajustando todas las columnas.
-            range1.AutoFitColumns();
+            sheet.Cells[range.Address].AutoFitColumns();
+            sheet1.Cells[range1.Address].AutoFitColumns();           
+
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Transaccione_Caja_Sucursales {DateTime.Now}.xlsx");
         }
 
