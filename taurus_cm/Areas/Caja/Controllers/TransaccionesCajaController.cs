@@ -115,8 +115,11 @@ namespace taurus_cm.Areas.Caja.Controllers
         }
      
 
-        public async Task<IActionResult> ExcelListadoTransaccionesEntreSucursales(int sucursal, int tipoTransa, DateTime? fecInicio, DateTime? fecFinal)
+        public async Task<IActionResult> ExcelListadoTransaccionesEntreSucursales(int sucursal, string tipodeTransaccion, DateTime? fecInicio, DateTime? fecFinal)
         {
+            List<TransaccionV> cordoba = new();
+            List<TransaccionV> dolares = new();
+
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
                 .FirstOrDefaultAsync();
@@ -139,17 +142,17 @@ namespace taurus_cm.Areas.Caja.Controllers
             }
 
             // Aplicar filtros adicionales
-            if (sucursal != 0 && tipoTransa > 0)
+            if (sucursal != 0 && tipodeTransaccion != "0")
             {
-                query = query.Where(a => a.Sucursal == sucursal && a.TipoTransaccionId == tipoTransa);
+                query = query.Where(a => a.Sucursal == sucursal && a.TipodeTransaccion == tipodeTransaccion);
             }
-            if (sucursal != 0)
+            if (sucursal == 0 && tipodeTransaccion != "0")
+            {
+                query = query.Where(a => a.TipodeTransaccion == tipodeTransaccion);
+            }
+            if (sucursal !=0 && tipodeTransaccion == "0")
             {
                 query = query.Where(a => a.Sucursal == sucursal);
-            }
-            if (tipoTransa != 0)
-            {
-                query = query.Where(a => a.TipoTransaccionId == tipoTransa);
             }
 
 
@@ -158,14 +161,18 @@ namespace taurus_cm.Areas.Caja.Controllers
                 .ThenBy(a => a.NombreSucursal)
                 .ToListAsync();
 
+            cordoba = data.Where(x => x.IdMoneda == 2).ToList();
+            dolares = data.Where(x => x.IdMoneda == 1).ToList();
+
             // Crear la primera hoja (montos en córdobas)
-            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Transacciones entre Caja-Sucursales");
-            using ExcelWorksheet sheet1 = package.Workbook.Worksheets.Add("Transacciones entre Caja-Sucursales");
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Transaccionesen cordobas");
+            using ExcelWorksheet sheet1 = package.Workbook.Worksheets.Add("Transaccionesen dolares");
+
 
             //Columna y Fila donde se escribe el Titulo del Reporte.
             sheet.Cells["A2"].Value = $"REPORTE DE TRANSACCIONES - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
 
-            var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
+            var range = sheet.Cells["A4"].LoadFromCollection(cordoba, true, TableStyles.Light20);
             var table = sheet.Tables.FirstOrDefault();
 
             //Formato de columnas de tabla.
@@ -181,10 +188,9 @@ namespace taurus_cm.Areas.Caja.Controllers
             }
 
             //Columna y Fila donde se escribe el Titulo del Reporte de la segunda hoja.
-            sheet.Cells["A2"].Value = $"REPORTE DE TRANSACCIONES - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
-
-            var range1 = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
-            var table1 = sheet.Tables.FirstOrDefault();
+            sheet1.Cells["A2"].Value = $"REPORTE DE TRANSACCIONES - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
+            var range1 = sheet1.Cells["A4"].LoadFromCollection(dolares, true, TableStyles.Light20);
+            var table1 = sheet1.Tables.FirstOrDefault();
 
             //Formato de columnas de tabla.
             if (table1 is not null)
@@ -194,11 +200,11 @@ namespace taurus_cm.Areas.Caja.Controllers
                 int[] dateColumns = new[] { 10, 18 };
                 table1.ShowTotal = true;
 
-                ExcelHelper.SetColumnsFormat(sheet, table1, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
-                ExcelHelper.SetColumnsFormat(sheet, table1, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+                ExcelHelper.SetColumnsFormat(sheet1, table1, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet1, table1, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
             }
             //Ajustando todas las columnas.
-            range.AutoFitColumns();
+            range1.AutoFitColumns();
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Transaccione_Caja_Sucursales {DateTime.Now}.xlsx");
         }
 
