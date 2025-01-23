@@ -190,9 +190,11 @@
                     autoWidth: true,
                     orderable: false,
                     render: function (data, type, row) {
-                        return globalSecurityModel.puedeEditar
-                            ? `<a data-id="${row.id}" class="elimina-transaccion text-danger" href="javascript:void(0);">Eliminar</a>`
-                            : '';
+                           return  `${globalSecurityModel.puedeEditar ?`
+
+                            <a data-id="${row.id}" class="elimina-transaccion text-danger" href="javascript:void(0);">Anular</a>
+                                ` : ''}
+                           `;
                     }
                 }
             ],

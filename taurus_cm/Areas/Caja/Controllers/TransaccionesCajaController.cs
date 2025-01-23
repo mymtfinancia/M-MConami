@@ -210,6 +210,27 @@ namespace taurus_cm.Areas.Caja.Controllers
                 ExcelHelper.SetColumnsFormat(sheet1, table1, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
                 ExcelHelper.SetColumnsFormat(sheet1, table1, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
             }
+            int horaColumnIndex = 11; // Cambia este valor según el índice real de la columna de la hora (1-based index)
+
+            // Aplicar formato de hora a la hoja de Córdobas
+            foreach (var cell in sheet.Cells[4, horaColumnIndex, 11 + cordoba.Count, horaColumnIndex])
+            {
+                if (DateTime.TryParse(cell.Text, out DateTime hora))
+                {
+                    cell.Value = hora;
+                    cell.Style.Numberformat.Format = "hh:mm AM/PM";
+                }
+            }
+
+            // Aplicar formato de hora a la hoja de Dólares
+            foreach (var cell in sheet1.Cells[4, horaColumnIndex, 11 + dolares.Count, horaColumnIndex])
+            {
+                if (DateTime.TryParse(cell.Text, out DateTime hora))
+                {
+                    cell.Value = hora;
+                    cell.Style.Numberformat.Format = "hh:mm AM/PM";
+                }
+            }
             //Ajustando todas las columnas.
             sheet.Cells[range.Address].AutoFitColumns();
             sheet1.Cells[range1.Address].AutoFitColumns();           
