@@ -115,7 +115,7 @@ namespace taurus_cm.Areas.Caja.Controllers
         }
      
 
-        public async Task<IActionResult> ExcelListadoTransaccionesEntreSucursales(int sucursal, string tipodeTransaccion, DateTime? fecInicio, DateTime? fecFinal)
+        public async Task<IActionResult> ExcelListadoTransaccionesEntreSucursales(int sucursalId, int tipoTransaccionId, DateTime? fecInicio, DateTime? fecFinal)
         {
             List<TransaccionV> cordoba = new();
             List<TransaccionV> dolares = new();
@@ -140,20 +140,27 @@ namespace taurus_cm.Areas.Caja.Controllers
                     query = query.Where(a => a.CreadoPorId == usuarioLogeado.Id);
                 }
             }
+            if (sucursalId != 0 && tipoTransaccionId != 0)
+            {
+                //    Si tanto sucursal como cajero están seleccionados
+                query = query.Where(a => a.Sucursal == sucursalId && a.TipoTransaccionId == tipoTransaccionId);
+            }
+            if (sucursalId != 0 && tipoTransaccionId == 0)
+            {
+                // Solo filtrar por sucursal
+                query = query.Where(a => a.Sucursal == sucursalId);
+            }
+            if (sucursalId == 0 && tipoTransaccionId != 0)
+            {
+                // Solo filtrar por tipo de transaccion
+                query = query.Where(a => a.TipoTransaccionId == tipoTransaccionId);
+            }
 
-            // Aplicar filtros adicionales
-            if (sucursal != 0 && tipodeTransaccion != "0")
+            if (fecInicio != null && fecFinal != null)
             {
-                query = query.Where(a => a.Sucursal == sucursal && a.TipodeTransaccion == tipodeTransaccion);
+                query = query.Where(a => a.FechaTransaccion.Date >= fecInicio && a.FechaTransaccion.Date <= fecFinal);
             }
-            if (sucursal == 0 && tipodeTransaccion != "0")
-            {
-                query = query.Where(a => a.TipodeTransaccion == tipodeTransaccion);
-            }
-            if (sucursal !=0 && tipodeTransaccion == "0")
-            {
-                query = query.Where(a => a.Sucursal == sucursal);
-            }
+
 
 
             var data = await query
