@@ -199,9 +199,7 @@
             order: [[1, 'desc']],
             language: {
                 url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
-            },
-          
-            "pageLength": 10,
+            },     
             footerCallback: function (row, data, start, end, display) {
                 let totalCordobas = 0;
                 let totalDolares = 0;
@@ -210,23 +208,9 @@
                 data.forEach(function (item) {
                     const monto = parseFloat(item.montoTransaccion) || 0;
                     if (item.moneda === 'Córdobas') {
-                        totalCordobas += monto;
-                        totalCordobas= this.api().column(6)//numero de columna a sumar
-                                //.column(1, {page: 'current'})//para sumar solo la pagina actual
-                                .data()
-                                .reduce(function (a, b) {
-                                    return parseInt(a) + parseInt(b);
-                                }, 0 );
-
-                            $(this.api().column(6).footer()).html(total);
+                        totalCordobas += monto;                                             
                     } else if (item.moneda === 'Dólares') {
-                        totalDolares += monto;
-                              totalDolares= this.api().column(5)//numero de columna a sumar
-                                    //.column(1, {page: 'current'})//para sumar solo la pagina actual
-                                    .data()
-                                    .reduce(function (a, b) {
-                                        return parseInt(a) + parseInt(b);
-                                    }, 0 );
+                        totalDolares += monto;                      
                     }
                 });
 
