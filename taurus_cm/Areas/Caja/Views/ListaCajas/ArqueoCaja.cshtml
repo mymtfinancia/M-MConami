@@ -75,14 +75,6 @@
                             <label class="form-label">Balance en Dolares</label>
                             <input type="text" inputmode="numeric" disabled class="form-control balance-dolares" value="@Model.TotalBalanceDolares.ToString("N")" />
                         </div>
-                        @if (Model.IdEstado != 2){
-                            <div class="form-group col-lg-3 ">
-                                <button type="button" class="btn btn-info mt-0 mt-md-4  "  data-toggle="modal" data-target="#conversionModal">
-                                    <i class="fas fa-exchange-alt"></i> 
-                                    Reconversión de Moneda
-                                </button>
-                            </div>
-                        }
                     </div>
                 </div>
             </div>
@@ -357,46 +349,6 @@
     </div>
 </div>
 
-
-<div class="modal fade" id="conversionModal" tabindex="-1" role="dialog" aria-labelledby="conversionModalLabel" aria-hidden="true">
-    <div class="modal-dialog" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="conversionModalLabel">Reconversión de Moneda</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <form id="conversionForm">
-                    <div class="form-group">
-                        <label for="monto">Monto a reconvertir</label>
-                        <input type="number" class="form-control" id="monto" placeholder="Ingrese el monto" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="monedaOrigen">Moneda de origen</label>
-                        <select class="form-control" id="monedaOrigen">
-                            <option value="2">Córdobas</option>
-                            <option value="1">Dólares</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label for="tasaCambio">Tasa de cambio</label>
-                        <input type="number" class="form-control" id="tasaCambio" readonly value="@Model.TasaCambio">
-                    </div>
-                   <div class="form-group">
-                        <label for="monto-convertido">Monto Convertido</label>
-                        <input type="number" class="form-control" id="monto-convertido" readonly>
-                   </div>
-                </form>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
-                <button type="button" class="btn btn-primary" id="convertirBtn">Convertir</button>
-            </div>
-        </div>
-    </div>
-</div>
 @section Scripts{
     <script src="/api/reports/resources/js/telerikReportViewer"></script>
 <script>
@@ -416,9 +368,6 @@
         });
     $(document).ready(function () {
         const tasaCambio = "@Model.TasaCambio";
-
-         $("#monto, #monedaOrigen").on("change keyup", actualizarMontoConvertido);
-
 
          $('.btn-completar').click(function () {
                 ejecutarSalvado(2);
@@ -551,55 +500,7 @@
             $('.total-arqueado').attr('data-value', totalMonedas);
         }
 
-        $("#convertirBtn").on("click", function () {
-
-            const monto = $("#monto").val();
-            const tasaCambio = $("#tasaCambio").val();
-            const monedaOrigen = $("#monedaOrigen").val();
-            const idCaja = "@Model.IdCaja"; 
-            const tipoTransaccion = 1;
-
-            const balanceCordobas = @Model.TotalBalanceCordobas;
-            const balanceDolares = @Model.TotalBalanceDolares;
-            // Valida el monto
-            if (!validarMonto(monto, monedaOrigen, balanceCordobas, balanceDolares)) {
-                return; 
-            }
-
-            $.ajax({
-                url: '@Url.Action("ComverciondeMoneda")',
-                type: "POST",
-                data: { 
-                    movimiento: monedaOrigen,
-                    monto: monto,
-                    Moneda: monedaOrigen,
-                    IdCaja: idCaja,
-                    tasa: tasaCambio,
-                    tipoT: tipoTransaccion
-                },
-                success: function (response) {
-                    if (response.success) {
-                        toastr.success("¡Acción ejecutada correctamente!");
-
-                        setTimeout(function () {
-                            location.reload();
-                        }, 1200);
-                    } else {
-                        console.log(response)
-                        toastr.error("Se produjo un error al guardar.");
-                    }
-                },
-                error: function () {
-                    toastr.error("Ocurrió un error durante la solicitud.");
-                },
-                complete: function () {
-                    // Aquí puedes agregar cualquier acción adicional que ocurra siempre
-                }
-            });
-            
-            $("#conversionModal").modal("hide");
-        });
-
+       
         function ejecutarSalvado(idEstado) {
                 const modelo = {
                     Id: "@Model.Id",
@@ -717,36 +618,6 @@
                     }
                 });
                 
-            }
-
-            function actualizarMontoConvertido() {
-                const monedaOrigen = $("#monedaOrigen").val();
-                const montoCambio = parseFloat($("#monto").val()) || 0; 
-                let montoConvertido = 0;
-
-                if (monedaOrigen == 2) {
-                    montoConvertido = montoCambio / tasaCambio; 
-                } else {
-                    montoConvertido = montoCambio * tasaCambio;
-                }
-
-                $("#monto-convertido").val(montoConvertido.toFixed(2));
-            }
-
-            function validarMonto(monto, monedaOrigen, balanceCordobas, balanceDolares) {
-                if (monto <= 0) {
-                    toastr.error("El monto ingresado debe ser mayor a cero.");
-                    return false;
-                }
-                if (monedaOrigen == 2 && monto > balanceCordobas) {
-                    toastr.error("El monto es mayor al balance en córdobas.");
-                    return false;
-                }
-                if (monedaOrigen == 1 && monto > balanceDolares) {
-                    toastr.error("El monto es mayor al balance en dólares.");
-                    return false;
-                }
-                return true;
             }
     });
 </script>
