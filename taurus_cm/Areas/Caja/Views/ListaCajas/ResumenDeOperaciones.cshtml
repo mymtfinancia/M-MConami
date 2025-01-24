@@ -83,8 +83,8 @@
                                     <th>Fecha</th>
                                     <th>Tipo</th>
                                     <th>Moneda</th>
-                                    <th>Concepto</th>
                                     <th>Monto</th>
+                                    <th>Concepto</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -99,8 +99,8 @@
                                                 </span>
                                             </td>
                                             <th>@transaccion.Moneda</th>
+                                            <td>@transaccion.MontoTransaccion?.ToString("N")</td>
                                             <td>@transaccion.Referencia</td>
-                                            <td>C$@transaccion.MontoTransaccion?.ToString("N")</td>
                                         </tr>
                                     }
                                 
@@ -120,8 +120,8 @@
                                     <th>Fecha</th>
                                     <th>Tipo</th>
                                     <th>Moneda</th>
-                                    <th>Concepto</th>
                                     <th>Monto</th>
+                                    <th>Concepto</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -137,8 +137,8 @@
                                             </span>
                                         </td>
                                         <th>@transaccion.Moneda</th>
+                                        <td>@transaccion.MontoTransaccion?.ToString("N")</td>
                                         <td>@transaccion.Referencia</td>
-                                        <td>$@transaccion.MontoTransaccion?.ToString("N")</td>
                                     </tr>
                                 }
                             </tbody>
