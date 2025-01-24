@@ -18,6 +18,9 @@ using Wangkanai.Extensions;
 using System.IO;
 using System.Data.SqlClient;
 using System.Data;
+using DocumentFormat.OpenXml.Spreadsheet;
+using DocumentFormat.OpenXml.Office2016.Excel;
+using TableStyles = OfficeOpenXml.Table.TableStyles;
 
 namespace taurus_cm.Areas.Caja.Controllers
 {
@@ -40,8 +43,8 @@ namespace taurus_cm.Areas.Caja.Controllers
         public IActionResult TransaccionesEntreSucursales()
         {
 
-            List<Sucursal> Sucursales = _context.Sucursal.ToList();
-            this.ViewBag.Sucursal = Sucursales;
+            List<Sucursal> Sucursales = _context.Sucursal.ToList();         
+            this.ViewBag.Sucursal = Sucursales;   
 
             return View();
 
@@ -50,14 +53,15 @@ namespace taurus_cm.Areas.Caja.Controllers
         [HttpGet]
         public IActionResult HistorialDeTransacciones()
         {
+            List<TipoTransaccion> tipoTransa = _context.TipoTransaccion.ToList();
             List<Sucursal> Sucursales = _context.Sucursal.ToList();
-            //var usuario = _context.DatosGeneralesColaborador.ToListAsync();
             this.ViewBag.Sucursal = Sucursales;
-            //this.ViewBag.DatosGeneralesColaborador = usuario.Result;
+            this.ViewBag.TipoTransaccion = tipoTransa;
+           
 
             return View();
         }
-        public async Task<IActionResult> RepTransaccionesEntreSucursalesTable(DataTableAjaxRequest dataTableRequest, DateTime? fecInicio, DateTime? fecFinal, int cajeros, int sucursal, string nombreSucursal)
+        public async Task<IActionResult> RepTransaccionesEntreSucursalesTable(DataTableAjaxRequest dataTableRequest, DateTime? fecInicio, DateTime? fecFinal, int tipoTransa, int sucursal, string nombreSucursal)
         {
             var dataTable = dataTableRequest.GetProcessed();
             IQueryable<TransaccionV> model = _context.TransaccionV.Where(t => t.Estado == 0);
@@ -68,15 +72,20 @@ namespace taurus_cm.Areas.Caja.Controllers
 
 
             //Filtros personalizados
-            if (sucursal != 0 && cajeros != 0)
+            if (sucursal != 0 && tipoTransa != 0)
             {
                 //    Si tanto sucursal como cajero están seleccionados
-                model = model.Where(a => a.Sucursal == sucursal && a.CreadoPorId == cajeros);
+                model = model.Where(a => a.Sucursal == sucursal && a.TipoTransaccionId == tipoTransa);
             }
-            if (sucursal != 0 && cajeros == 0)
+            if (sucursal != 0 && tipoTransa == 0)
             {
                 // Solo filtrar por sucursal
                 model = model.Where(a => a.Sucursal == sucursal);
+            }
+            if (sucursal == 0 && tipoTransa != 0)
+            {
+                // Solo filtrar por tipo de transaccion
+                model = model.Where(a => a.TipoTransaccionId == tipoTransa);
             }
 
             if (fecInicio != null && fecFinal != null)
@@ -104,58 +113,73 @@ namespace taurus_cm.Areas.Caja.Controllers
             return Json(dataTableResult);
 
         }
+     
 
-        public async Task<IActionResult> ExcelListadoTransaccionesEntreSucursales(int sucursal, int cajeros, DateTime? fecInicio, DateTime? fecFinal)
+        public async Task<IActionResult> ExcelListadoTransaccionesEntreSucursales(int sucursalId, int tipoTransaccionId, DateTime? fecInicio, DateTime? fecFinal)
         {
+            List<TransaccionV> cordoba = new();
+            List<TransaccionV> dolares = new();
+
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
-              .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
-              .FirstOrDefaultAsync();
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+                .FirstOrDefaultAsync();
 
             using var package = new ExcelPackage();
             var query = _context.TransaccionV
-                 .Where(a => a.FechaTransaccion.Date >= fecInicio.Value.Date && a.FechaTransaccion.Date <= fecFinal.Value.Date).AsQueryable();
-
+                .Where(a => a.FechaTransaccion.Date >= fecInicio.Value.Date && a.FechaTransaccion.Date <= fecFinal.Value.Date)
+                .AsQueryable();
 
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
                 if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
                 {
-                    //Aplicar restriccion por sucursal.                   
                     query = query.Where(a => a.Sucursal == usuarioLogeado.Sucursal);
                 }
                 else
                 {
-                    //Solo puede ver su cartera.
                     query = query.Where(a => a.CreadoPorId == usuarioLogeado.Id);
                 }
             }
+            if (sucursalId != 0 && tipoTransaccionId != 0)
+            {
+                //    Si tanto sucursal como cajero están seleccionados
+                query = query.Where(a => a.Sucursal == sucursalId && a.TipoTransaccionId == tipoTransaccionId);
+            }
+            if (sucursalId != 0 && tipoTransaccionId == 0)
+            {
+                // Solo filtrar por sucursal
+                query = query.Where(a => a.Sucursal == sucursalId);
+            }
+            if (sucursalId == 0 && tipoTransaccionId != 0)
+            {
+                // Solo filtrar por tipo de transaccion
+                query = query.Where(a => a.TipoTransaccionId == tipoTransaccionId);
+            }
 
-            // Aplicar filtros adicionales
-            if (sucursal != 0 && cajeros > 0)
+            if (fecInicio != null && fecFinal != null)
             {
-                query = query.Where(a => a.Sucursal == sucursal && a.IdColaborador == cajeros);
+                query = query.Where(a => a.FechaTransaccion.Date >= fecInicio && a.FechaTransaccion.Date <= fecFinal);
             }
-            if (sucursal != 0)
-            {
-                query = query.Where(a => a.Sucursal == sucursal && a.IdColaborador == cajeros);
-            }
-            if (cajeros != 0)
-            {
-                query = query.Where(a => a.IdColaborador == cajeros);
-            }
+
+
 
             var data = await query
-                        .OrderBy(a => a.FechaTransaccion.Date)
-                        .ThenBy(a => a.NombreSucursal)
-                        .ToListAsync();
+                .OrderBy(a => a.FechaTransaccion.Date)
+                .ThenBy(a => a.NombreSucursal)
+                .ToListAsync();
 
-            //Nombre de la hoja excel
-            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Transacciones entre Caja-Sucursales");
+            cordoba = data.Where(x => x.IdMoneda == 2).ToList();
+            dolares = data.Where(x => x.IdMoneda == 1).ToList();
+
+            // Crear la primera hoja (montos en córdobas)
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Transaccionesen cordobas");
+            using ExcelWorksheet sheet1 = package.Workbook.Worksheets.Add("Transaccionesen dolares");
+
 
             //Columna y Fila donde se escribe el Titulo del Reporte.
             sheet.Cells["A2"].Value = $"REPORTE DE TRANSACCIONES - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
 
-            var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
+            var range = sheet.Cells["A4"].LoadFromCollection(cordoba, true, TableStyles.Light20);
             var table = sheet.Tables.FirstOrDefault();
 
             //Formato de columnas de tabla.
@@ -169,8 +193,48 @@ namespace taurus_cm.Areas.Caja.Controllers
                 ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
                 ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
             }
+
+            //Columna y Fila donde se escribe el Titulo del Reporte de la segunda hoja.
+            sheet1.Cells["A2"].Value = $"REPORTE DE TRANSACCIONES - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
+            var range1 = sheet1.Cells["A4"].LoadFromCollection(dolares, true, TableStyles.Light20);
+            var table1 = sheet1.Tables.FirstOrDefault();
+
+            //Formato de columnas de tabla.
+            if (table1 is not null)
+            {
+                //Columnas para sumatoria
+                int[] numberColumns = new[] { 9 };
+                int[] dateColumns = new[] { 10, 18 };
+                table1.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet1, table1, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet1, table1, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+            int horaColumnIndex = 11; // Cambia este valor según el índice real de la columna de la hora (1-based index)
+
+            // Aplicar formato de hora a la hoja de Córdobas
+            foreach (var cell in sheet.Cells[4, horaColumnIndex, 11 + cordoba.Count, horaColumnIndex])
+            {
+                if (DateTime.TryParse(cell.Text, out DateTime hora))
+                {
+                    cell.Value = hora;
+                    cell.Style.Numberformat.Format = "hh:mm AM/PM";
+                }
+            }
+
+            // Aplicar formato de hora a la hoja de Dólares
+            foreach (var cell in sheet1.Cells[4, horaColumnIndex, 11 + dolares.Count, horaColumnIndex])
+            {
+                if (DateTime.TryParse(cell.Text, out DateTime hora))
+                {
+                    cell.Value = hora;
+                    cell.Style.Numberformat.Format = "hh:mm AM/PM";
+                }
+            }
             //Ajustando todas las columnas.
-            range.AutoFitColumns();
+            sheet.Cells[range.Address].AutoFitColumns();
+            sheet1.Cells[range1.Address].AutoFitColumns();           
+
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Transaccione_Caja_Sucursales {DateTime.Now}.xlsx");
         }
 
@@ -303,24 +367,25 @@ namespace taurus_cm.Areas.Caja.Controllers
                 data = cajas
             });
         }
+         
 
-        [HttpPost]
-        public async Task<IActionResult> ObtenerCajerosPorSucursal(int SucursalId)
-        {
-            var cajeros = await _context.DatosGeneralesColaborador
-            .Where(c => c.Sucursal == SucursalId && c.Puesto == (int)EnumPuestos.Cajero)
-            .Select(c => new { c.Id, NombreCompleto = c.Nombres + " " + c.Apellidos })
-            .OrderBy(c => c.NombreCompleto)
-            .ToListAsync();
+        //[HttpPost]
+        //public async Task<IActionResult> ObtenerCajerosPorSucursal(int SucursalId)
+        //{
+        //    var tipos = await _context.TipoTransaccion
+        //    .Where(c => c.Id == SucursalId && c.Id == (int)EnumPuestos.Cajero)
+        //    .Select(c => new { c.Id, NombreCompleto = c.Nombres + " " + c.Apellidos })
+        //    .OrderBy(c => c.NombreCompleto)
+        //    .ToListAsync();
 
-            if (cajeros == null)
-            {
-                return Json(new { success = false, message = "No hay cajeros disponibles para esta sucursal." });
-            }
+        //    if (cajeros == null)
+        //    {
+        //        return Json(new { success = false, message = "No hay cajeros disponibles para esta sucursal." });
+        //    }
 
 
-            return Json(cajeros);
-        }
+        //    return Json(cajeros);
+        //}
 
         public async Task<IActionResult> EliminarTransaccionCajaCaja(int id)
         {

@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Historial de Transacciones";
     List<Sucursal> Sucursales = ViewBag.Sucursal;
+    List<TipoTransaccion> tipotransa = ViewBag.TipoTransaccion;
     taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
 }
 
@@ -35,10 +36,16 @@
                         </select>
                     </div>
                     <div class="col-md-2 col-6">
-                        <label class="form-label">Nombre de Cajera(o)</label>
-                        <select id="cajeros" class="form-control cajero">
-                            <option value="0">**Cajeros**</option>
-                            <!-- Este contenido será reemplazado dinámicamente -->
+                        <label class="form-label">Tipo</label>
+                        <select id="tipo" class="form-control tipo required-field">
+                            <option value="0">**Tipo**</option>
+                            @foreach (var item in tipotransa)
+                            {
+                                <option value="@item.Id">
+                                    @item.Nombre
+                                </option>
+                            }
+                            
                         </select>
                     </div>
 
@@ -77,8 +84,15 @@
                                     <th>--</th>
 
                                 </tr>
-                            </thead>                          
-                        </table>                      
+                            </thead>
+                            <tfoot>
+                                <tr>
+                                    <th colspan="5"></th>
+                                    <th>Total:</th>
+                                    <th></th>
+                                </tr>
+                            </tfoot>
+                        </table>                  
                     </div>
                 </div>                
             </div>
@@ -99,92 +113,119 @@
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
 
   <script>
-       $(document).ready(function(){        
-            $("#cajeros").prop("disabled", true);
-            $("#date-init, #date-end").datepicker({
-                format: 'dd/mm/yyyy',
-                autoclose: true
-            }); 
-            let table = $('.table-Transaccionesentresucursales').DataTable({
-                serverSide: true,
-                ajax: function (data, callback, setting) {                   
-                    const fecInicio = $("#date-init").val();
-                    const fecFinal = $("#date-end").val();
-                    const cajeros = $("#cajeros").val();
-                    const sucursal = $("#sucursal").val();
+    $(document).ready(function(){        
+            //$("#cajeros").prop("disabled", true);
 
-                    data.fecInicio = $("#date-init").val().ToServerStringDate();
-                    data.fecFinal = $("#date-end").val().ToServerStringDate();
-                    data.cajeros = cajeros
-                    data.sucursal =  sucursal
-                    $.ajax({
-                        url: "@Url.Action("RepTransaccionesEntreSucursalesTable")",
-                        type: "POST",
-                        data: data,
-                        success: function (result) {
-                            console.log(result);
-                            callback(result);
-                        },
-                        error: function (xhr, error, thrown) {
-                            console.error("Error en la petición AJAX:", error);
-                        }                                                                                
-                    });
+        $("#date-init, #date-end").datepicker({
+            format: 'dd/mm/yyyy',
+            autoclose: true
+        });
+
+                let table = $('.table-Transaccionesentresucursales').DataTable({
+            serverSide: true,
+            ajax: function (data, callback, setting) {
+                const fecInicio = $("#date-init").val();
+                const fecFinal = $("#date-end").val();
+                const tipo = $("#tipo").val();
+                const sucursal = $("#sucursal").val();
+
+                data.fecInicio = $("#date-init").val().ToServerStringDate();
+                data.fecFinal = $("#date-end").val().ToServerStringDate();
+                data.tipoTransa = tipo;
+                data.sucursal = sucursal;
+
+                $.ajax({
+                    url: '@Url.Action("RepTransaccionesEntreSucursalesTable")',
+                    type: "POST",
+                    data: data,
+                    success: function (result) {
+                        console.log(result);
+                        callback(result);
+                    },
+                    error: function (xhr, error, thrown) {
+                        console.error("Error en la petición AJAX:", error);
+                    }
+                });
+            },
+            columns: [
+                { data: 'id', autoWidth: true },
+                {
+                    data: 'fechaTransaccion',
+                    autoWidth: true,
+                    render: function (data) {
+                        if (!data) return ''; // Manejar valores nulos
+                        const fecha = moment(data);
+                        return fecha.format("DD/MM/YYYY");
+                    }
                 },
-                 columns: [
-                    {data: 'id',autoWidth: true},
-                    {data: 'fechaTransaccion',
-                        autoWidth: true,
-                        render: function (data, type, row) {
-                             if (!data) return ''; // Manejar valores nulos
-                             const fecha = moment(data);
-                            return fecha.format("DD/MM/YYYY");
-                        }
-                    },
-                    { data: 'horaTransaccion', autoWidth: true, render: function (data) {
-                            return moment(data, "HH:mm:ss").format("hh:mm A");
-                            }
-                    },
-                    { data: 'tipodeTransaccion', autoWidth: true },
+                {
+                    data: 'horaTransaccion',
+                    autoWidth: true,
+                    render: function (data) {
+                        return moment(data, "HH:mm:ss").format("hh:mm A");
+                    }
+                },
+                { data: 'tipodeTransaccion', autoWidth: true },
+                {
+                    data: 'movimiento',
+                    autoWidth: true,
+                    render: function (data) {
+                        const badgeClass = data.toLowerCase() === "ingreso" ? "bg-success" : "bg-danger";
+                        return `<span class="badge text-white ${badgeClass}" >${data}</span>`;
+                    }
+                },
+                { data: 'moneda', autoWidth: true },
+                {
+                    data: 'montoTransaccion',
+                    render: function (data) {
+                        return parseFloat(data).toLocaleString('en-US', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        });
+                    }
+                },
+                { data: 'nombreSucursal', autoWidth: true },
+                {
+                    data: null,
+                    autoWidth: true,
+                    orderable: false,
+                    render: function (data, type, row) {
+                           return  `${globalSecurityModel.puedeEditar ?`
 
-                    {
-                      data: 'movimiento',
-                      autoWidth: true,
-                      render: function (data, type, row) {
-                          // Verifica el texto del movimiento
-                          const badgeClass = data.toLowerCase() === "ingreso" ? "bg-success" : "bg-danger";
-                          return `<span class="badge text-white ${badgeClass}">${data}</span>`;
-                      }
-                    },
-                    { data: 'moneda', autoWidth: true },
-                    {
-                     data: 'montoTransaccion',
-                     render: function(data, type, row) {
-                         return parseFloat(data).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                     }
-                    },
-                    { data: 'nombreSucursal', autoWidth: true },
-                      // Generar el botón "Eliminar" si tiene permisos
-                    { // Columna personalizada para la acción "Eliminar"
-                     data: null,
-                     autoWidth: true,
-                     orderable: false, // Evitar ordenar por esta columna
-                     render: function (data, type, row) {
-                         // Generar el botón "Eliminar" si tiene permisos
-                       return  `${globalSecurityModel.puedeEditar ?`
-                       
-                        <a data-id="${row.id}" class="elimina-transaccion text-danger" href="javascript:void(0);">Eliminar</a>
-                            ` : ''}
-                       `;
-                        
-                     }
-                    }                  
-                 ],
-                 order: [[1, 'desc']],
-                 language: {
-                   "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
-                 },
-            });
+                            <a data-id="${row.id}" class="elimina-transaccion text-danger" href="javascript:void(0);">Anular</a>
+                                ` : ''}
+                           `;
+                    }
+                }
+            ],
+            order: [[1, 'desc']],
+            language: {
+                url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+            },     
+            footerCallback: function (row, data, start, end, display) {
+                let totalCordobas = 0;
+                let totalDolares = 0;
 
+                // Iterar sobre los datos visibles para calcular las sumas
+                data.forEach(function (item) {
+                    const monto = parseFloat(item.montoTransaccion) || 0;
+                    if (item.moneda === 'Córdobas') {
+                        totalCordobas += monto;                                             
+                    } else if (item.moneda === 'Dólares') {
+                        totalDolares += monto;                      
+                    }
+                });
+
+                // Actualizar los totales en el pie de la tabla
+                $(table.column(6).footer()).html(`
+                    <div>Total Córdobas: ${totalCordobas.toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
+                    <div>Total Dólares: ${totalDolares.toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
+                `);
+            }
+        });
+
+    
+        
             $(document).on('click', '.elimina-transaccion', function () {
                  const id = $(this).data('id');          
                   EliminarTransaccionCajaCaja(id);
@@ -238,59 +279,25 @@
                  const baseUrl = $(this).attr("data-url");
                  const fecInicio = $("#date-init").val().ToServerStringDate();
                  const fecFinal = $("#date-end").val().ToServerStringDate();
-                 const cajeros = $("#cajeros").val();
-                 const sucursal = $('#sucursal').val();
+                 const tipoTransaccionId = $("#tipo").val();
+                 const sucursalId = $("#sucursal").val();
 
-                 window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&sucursalId=${sucursal}&cajeros=${cajeros}`);
+                 window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&sucursalId=${sucursalId}&tipoTransaccionId=${tipoTransaccionId}`);
             });
-             // Escuchar cambios en los selectores
-           $('.sucursales').change(function () {
-            const sucursalId = $(this).val();
-            console.log('Sucursal seleccionada:', sucursalId);          
-            const cajerosSelect = $("#cajeros");
-
-            // Limpia el selector de cajeros
-            cajerosSelect.html('<option value="0">Seleccionar Cajero</option>');
-                 if (sucursalId !== "0") {
-                    // Llama al endpoint para obtener los cajeros
-                    $.ajax({
-                        url: '@Url.Action("ObtenerCajerosPorSucursal")',
-                        type: 'POST',
-                        data: { sucursalId: sucursalId },
-                        success: function (response) {
-                          console.log(response)                        
-                          // Itera sobre los cajeros y los agrega al selector
-                          $.each(response, function (index, cajero) {
-                             cajerosSelect.append('<option value="' + cajero.id + '">' +cajero.nombreCompleto+'</option>');
-                          });                       
-                        },
-                        error: function () {
-                            alert('Error al cargar los cajeros. Intente nuevamente.');
-                        }
-                     });
-                 }
-            });
-           $("#sucursal").on("change", function () {
-                const sucursalId = $(this).val(); // Obtener el valor seleccionado
-                if (sucursalId !== "0") {
-                    $("#cajeros").prop("disabled", false); // Habilitar el input
-                } else {
-                    $("#cajeros").prop("disabled", true); // Deshabilitar el input
-                }
-           });
+           
             $("#sucursal").on("change", function () {
                  $("#loading-indicator").show();
                  table.ajax.reload(null, false);
             });
 
-            $("#cajeros").on("change", function () {
-                 $("#loading-indicator").show();
+            $("#tipo").on("change", function () {
+                  $("#loading-indicator").show();
                  table.ajax.reload(null, false);
             });
             $("#date-init, #date-end").change(function () {
                  $("#loading-indicator").show();
                  table.ajax.reload(null, false);
             });          
-       });
+    });
   </script>
 }
