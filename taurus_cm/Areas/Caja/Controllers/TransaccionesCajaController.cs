@@ -126,7 +126,7 @@ namespace taurus_cm.Areas.Caja.Controllers
 
             using var package = new ExcelPackage();
             var query = _context.TransaccionV
-                .Where(a => a.FechaTransaccion.Date >= fecInicio.Value.Date && a.FechaTransaccion.Date <= fecFinal.Value.Date)
+                .Where(a => a.FechaTransaccion.Date >= fecInicio.Value.Date && a.FechaTransaccion.Date <= fecFinal.Value.Date && a.Estado == 0)
                 .AsQueryable();
 
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
