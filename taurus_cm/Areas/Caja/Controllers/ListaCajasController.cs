@@ -164,6 +164,9 @@ namespace taurus_cm.Areas.Caja.Controllers
                 .Where(c => c.Id == id)
                 .FirstOrDefaultAsync();
 
+            TasaDeCambio tasa = await _context.TasaDeCambio.OrderByDescending(a => a.Id).FirstOrDefaultAsync();
+            
+            ViewBag.TasaDeCambio = tasa;
             await _context.DisposeAsync();
             return View(caja);
         }
