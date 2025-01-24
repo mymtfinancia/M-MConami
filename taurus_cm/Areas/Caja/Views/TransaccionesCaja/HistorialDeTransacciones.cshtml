@@ -85,13 +85,6 @@
 
                                 </tr>
                             </thead>
-                            <tfoot>
-                                <tr>
-                                    <th colspan="5"></th>
-                                    <th>Total:</th>
-                                    <th></th>
-                                </tr>
-                            </tfoot>
                         </table>                  
                     </div>
                 </div>                
@@ -201,26 +194,6 @@
             order: [[1, 'desc']],
             language: {
                 url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
-            },     
-            footerCallback: function (row, data, start, end, display) {
-                let totalCordobas = 0;
-                let totalDolares = 0;
-
-                // Iterar sobre los datos visibles para calcular las sumas
-                data.forEach(function (item) {
-                    const monto = parseFloat(item.montoTransaccion) || 0;
-                    if (item.moneda === 'Córdobas') {
-                        totalCordobas += monto;                                             
-                    } else if (item.moneda === 'Dólares') {
-                        totalDolares += monto;                      
-                    }
-                });
-
-                // Actualizar los totales en el pie de la tabla
-                $(table.column(6).footer()).html(`
-                    <div>Total Córdobas: ${totalCordobas.toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
-                    <div>Total Dólares: ${totalDolares.toLocaleString('en-US', { minimumFractionDigits: 2 })}</div>
-                `);
             }
         });
 
