@@ -43,7 +43,8 @@
                                 <thead>
                                     <tr>
                                         <th>ID</th>
-                                        <th>Fecha Inicio</th>
+                                        <th>Fecha Apertura</th>
+                                        <th>Hora</th>
                                         <th>Cajero</th>
                                         <th>Sucursal</th>
                                         <th>Balance Cordobas</th>
@@ -74,7 +75,8 @@
                                                         <a href="@Url.Action("Caja", new { id = item.Id })" class="btn text-primary">@item.Id</a>
                                                     }
                                                 </td>
-                                                <td>@item.FechaCreacion.ToString("dd/MM/yyyy")</td>
+                                                <td>@item.FechaApertura?.ToString("dd/MM/yyyy")</td>
+                                                <td>@item.FechaApertura?.ToString("T")</td>
                                                 <td>@($"{item.NombreCajero} {item.ApellidoCajero}".Trim())</td>
                                                 <td>@item.NombreSucursal</td>
                                                 <td>@(item.Balance.HasValue ? ("C$ " + item.Balance.Value.ToString("N")) : "C$ 0.00")</td>
