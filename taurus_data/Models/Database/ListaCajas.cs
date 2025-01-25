@@ -8,6 +8,7 @@ namespace taurus_data.Models.Database
     public partial class ListaCajas
     {
         public int Id { get; set; }
+        public DateTime? FechaApertura { get; set; }
         public DateTime FechaCreacion { get; set; }
         public int IdSucursal { get; set; }
         public string NombreSucursal { get; set; }
