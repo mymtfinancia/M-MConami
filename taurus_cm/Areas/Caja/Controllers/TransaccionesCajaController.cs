@@ -107,10 +107,10 @@ namespace taurus_cm.Areas.Caja.Controllers
                 }
             }
 
-            var dataTableResult = await model.GetPaginatedForDataTable(dataTable,
-                    (x => x.Id == int.Parse(dataTable.Search) || x.TipodeTransaccion.Contains(dataTable.Search)));
-
-            return Json(dataTableResult);
+            return Json( await model.GetPaginatedForDataTable(dataTable,
+                    x => x.Id == int.Parse(dataTable.Search) || x.TipodeTransaccion.Contains(dataTable.Search),
+                    filterSummary: x => x.IdMoneda == 2 ? x.MontoTransaccion : 0,
+                    filterSummary2: x => x.IdMoneda == 1 ? x.MontoTransaccion : 0));
 
         }
      
@@ -140,28 +140,17 @@ namespace taurus_cm.Areas.Caja.Controllers
                     query = query.Where(a => a.CreadoPorId == usuarioLogeado.Id);
                 }
             }
-            if (sucursalId != 0 && tipoTransaccionId != 0)
+            if (sucursalId != 0 )
             {
                 //    Si tanto sucursal como cajero están seleccionados
-                query = query.Where(a => a.Sucursal == sucursalId && a.TipoTransaccionId == tipoTransaccionId);
+                query = query.Where(a => a.Sucursal == sucursalId );
             }
-            if (sucursalId != 0 && tipoTransaccionId == 0)
-            {
-                // Solo filtrar por sucursal
-                query = query.Where(a => a.Sucursal == sucursalId);
-            }
-            if (sucursalId == 0 && tipoTransaccionId != 0)
+            
+            if (tipoTransaccionId != 0)
             {
                 // Solo filtrar por tipo de transaccion
                 query = query.Where(a => a.TipoTransaccionId == tipoTransaccionId);
             }
-
-            if (fecInicio != null && fecFinal != null)
-            {
-                query = query.Where(a => a.FechaTransaccion.Date >= fecInicio && a.FechaTransaccion.Date <= fecFinal);
-            }
-
-
 
             var data = await query
                 .OrderBy(a => a.FechaTransaccion.Date)
