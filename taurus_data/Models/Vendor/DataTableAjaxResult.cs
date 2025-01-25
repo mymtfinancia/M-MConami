@@ -12,6 +12,7 @@ namespace taurus_data.Models.Vendor
         public int RecordsFiltered { get; set; }
         public int RecordsTotal { get; set; }
         public decimal? TotalSum { get; set; }
+        public decimal? TotalSum2 { get; set; }
         public List<T>? Data { get; set; }
     }
 }

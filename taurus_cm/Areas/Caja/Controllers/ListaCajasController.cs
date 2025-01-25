@@ -165,7 +165,9 @@ namespace taurus_cm.Areas.Caja.Controllers
                 .FirstOrDefaultAsync();
 
             TasaDeCambio tasa = await _context.TasaDeCambio.OrderByDescending(a => a.Id).FirstOrDefaultAsync();
-            
+            List<TipoTransaccion> tipoTransa = await _context.TipoTransaccion.ToListAsync();
+
+            ViewBag.TipoTransaccion = tipoTransa;
             ViewBag.TasaDeCambio = tasa;
             await _context.DisposeAsync();
             return View(caja);
@@ -178,17 +180,23 @@ namespace taurus_cm.Areas.Caja.Controllers
         /// <param name="dataTableRequest"></param>
         /// <returns></returns>
         [HttpPost]
-        public async Task<ActionResult> TransaccionesCaja(int IdCaja, DataTableAjaxRequest dataTableRequest)
+        public async Task<ActionResult> TransaccionesCaja(int IdCaja, DataTableAjaxRequest dataTableRequest, int idTipoTransaccion)
         {
             var dataTable = dataTableRequest.GetProcessed();
             var caja = await _context.Cajas.FindAsync(IdCaja);
             var transacciones =  _context.TransaccionV.Where(a => a.IdCaja == IdCaja && a.FechaTransaccion >= caja.FechaApertura && a.Estado == 0);
 
+            if (idTipoTransaccion != 0)
+            {
+                transacciones = transacciones.Where(t => t.TipoTransaccionId == idTipoTransaccion);
+            }
             return Json(await transacciones.GetPaginatedForDataTable(dataTable,
             //Filtro que se aplicara si es necesario hacer una busqueda.
                 x => x.Descripcion.Contains(dataTable.Search)
                     || x.TipodeTransaccion.Contains(dataTable.Search)
-                    || x.Referencia.Contains(dataTable.Search)));
+                    || x.Referencia.Contains(dataTable.Search),
+                filterSummary: x => x.IdMoneda == 2 ? x.MontoTransaccion : 0,
+                filterSummary2: x => x.IdMoneda == 1 ? x.MontoTransaccion : 0));
 
         }
 
@@ -248,12 +256,33 @@ namespace taurus_cm.Areas.Caja.Controllers
         {
             try
             {
-                var caja = await _context.Procedures.AbrirCajaAsync(IdCaja);
+                DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+               .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+               .FirstOrDefaultAsync();
+
+                if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+                {
+
+                    var caja = await _context.Cajas.Where(c => c.Id == IdCaja && c.IdCajero == usuarioLogeado.Id).FirstOrDefaultAsync();
+
+                    if (caja == null)
+                    {
+                        return Json(new
+                        {
+                            success = false,
+                            message = "Usted no es el cajero a cargo de esta caja."
+                        });
+                    }
+
+                }
+
+                await _context.Procedures.AbrirCajaAsync(IdCaja);
                 return Json(new
                 {
                     success = true,
                     message = "Esta caja se ha iniciado correctamente."
                 });
+
             }
             catch (Exception ex)
             {
@@ -264,6 +293,10 @@ namespace taurus_cm.Areas.Caja.Controllers
                     message = "Ocurrió un error al intentar iniciar la caja. Inténtalo de nuevo.",
                     error = ex.Message
                 });
+            }
+            finally
+            {
+                await _context.DisposeAsync();
             }
         }
 
@@ -296,7 +329,11 @@ namespace taurus_cm.Areas.Caja.Controllers
         {
             try
             {
-                Cajas caja = await _context.Cajas.Where(x => x.Id == IdCaja).FirstOrDefaultAsync();
+                DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+               .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+               .FirstOrDefaultAsync();
+
+                var caja = await _context.Cajas.FirstOrDefaultAsync(x => x.Id == IdCaja);
 
                 if (movimiento != 1)
                 {
@@ -312,8 +349,6 @@ namespace taurus_cm.Areas.Caja.Controllers
                     }
                 }
 
-                DateTime fechaActual = DateTime.Now;
-
                 if (monto <= 0)
                 {
                     return Json(new
@@ -323,19 +358,22 @@ namespace taurus_cm.Areas.Caja.Controllers
                     });
                 }
 
-                await _context.Procedures.CrearTransaccionAsync(IdCaja, monto, movimiento, Moneda, descripcion, referencia, fechaActual, TipoTransaccion, this._userLoggedId);
+                if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+                {
 
-                // Validar respuesta del procedimiento
-                //if (respuesta == null)
-                //{
-                //    return Json(new
-                //    {
-                //        Success = false,
-                //        Message = "No se pudo crear la transacción. Por favor, inténtelo de nuevo."
-                //    });
-                //}
+                    if (caja.IdCajero != usuarioLogeado.Id)
+                    {
+                        return Json(new
+                        {
+                            Success = false,
+                            Message = "Usted no es El cajero a cargo de esta caja no puede crear un movimiento "
+                        });
+                    }
+                }
+                DateTime fechaActual = DateTime.Now;
 
-                await _context.DisposeAsync();
+                await _context.Procedures.CrearTransaccionAsync(IdCaja, monto, movimiento, Moneda, descripcion, referencia, fechaActual, TipoTransaccion, this._userLoggedId,null);
+
                 return Json(new
                 {
                     Success = true,
@@ -346,6 +384,10 @@ namespace taurus_cm.Areas.Caja.Controllers
             {
                 _logger.LogError(ex, "Error al obtener los montos a arquear.");
                 return Json(new { Success = false, MessagePack = ex.Message });
+            }
+            finally
+            {
+                await _context.DisposeAsync();
             }
         }
 
@@ -648,7 +690,7 @@ namespace taurus_cm.Areas.Caja.Controllers
             var sheetCordobas = package.Workbook.Worksheets.Add("Transacciones Cordobas");
             sheetCordobas.Cells["A1"].Value = "Transacciones en Córdobas";
             sheetCordobas.Cells["C1"].Value = "Rango seleccionado";
-            sheetCordobas.Cells["C2"].Value = $"{infoCajaCerrada.FechaApertura:dd/MM/yyyy} - {infoCajaCerrada.FechaCierre:dd/MM/yyyy}";
+            sheetCordobas.Cells["C2"].Value = $"{infoCajaCerrada.FechaApertura:dd/MM/yyyy} - {infoCajaCerrada.FechaCierre:yyyyMMddHHmmss}";
             var rangeCordobas = sheetCordobas.Cells["A4"].LoadFromCollection(transaccionesCordobas, true, TableStyles.Light20);
 
             // Formato de columnas para Córdobas
@@ -669,7 +711,7 @@ namespace taurus_cm.Areas.Caja.Controllers
             var sheetDolares = package.Workbook.Worksheets.Add("Transacciones Dolares");
             sheetDolares.Cells["A1"].Value = "Transacciones en Dólares";
             sheetDolares.Cells["C1"].Value = "Rango seleccionado";
-            sheetDolares.Cells["C2"].Value = $"{infoCajaCerrada.FechaApertura:dd/MM/yyyy} - {infoCajaCerrada.FechaCierre:dd/MM/yyyy}";
+            sheetDolares.Cells["C2"].Value = $"{infoCajaCerrada.FechaApertura:yyyyMMddHHmmss} - {infoCajaCerrada.FechaCierre:dd/MM/yyyy}";
             var rangeDolares = sheetDolares.Cells["A4"].LoadFromCollection(transaccionesDolares, true, TableStyles.Light20);
 
             // Formato de columnas para Dólares
@@ -709,7 +751,87 @@ namespace taurus_cm.Areas.Caja.Controllers
 
             return View("ArqueoCaja", arqueo); 
         }
+        public async Task<IActionResult> DescargarTransaccionesCajaExcel(int idCaja,int idTipoTransaccion)
+        {
+            using var package = new ExcelPackage();
+
+            // Obtener la información de cierre de caja
+            var infoCaja = await _context.Cajas.FirstOrDefaultAsync(a => a.Id == idCaja);
+
+            if (infoCaja == null)
+            {
+                return Json(new { success = false, message = "Información de caja no encontrada." });
+            }
+
+            // Obtener las transacciones correspondientes
+            var query =  _context.TransaccionV
+                            .Where(a => a.IdCaja == infoCaja.Id
+                                     && a.FechaTransaccion >= infoCaja.FechaApertura
+                                     && a.FechaTransaccion <= DateTime.Now
+                                     && a.Estado == 0);
+
+            if(idTipoTransaccion != 0)
+            {
+                query = query.Where(d => d.TipoTransaccionId == idTipoTransaccion);
+            }
+            // Obtener y dividir las transacciones por moneda
+            var data = await query.ToListAsync();
+
+            // Filtrar por tipo de moneda
+            var transaccionesCordobas = data.Where(a => a.IdMoneda == 2).ToList();
+            var transaccionesDolares = data.Where(a => a.IdMoneda == 1).ToList();
+
+            // Crear hoja para transacciones en Córdobas
+            var sheetCordobas = package.Workbook.Worksheets.Add("Transacciones Cordobas");
+            sheetCordobas.Cells["A1"].Value = "Transacciones en Córdobas";
+            sheetCordobas.Cells["C1"].Value = "Rango seleccionado";
+            sheetCordobas.Cells["C2"].Value = $"{infoCaja.FechaApertura:yyyyMMddHHmmss} - {DateTime.Now:yyyyMMddHHmmss}";
+            var rangeCordobas = sheetCordobas.Cells["A4"].LoadFromCollection(transaccionesCordobas, true, TableStyles.Light20);
+
+            // Formato de columnas para Córdobas
+            var tableCordobas = sheetCordobas.Tables.FirstOrDefault();
+            if (tableCordobas is not null)
+            {
+                tableCordobas.ShowTotal = true;
+
+                int[] numberColumns = new[] { 9 };
+                int[] dateColumns = new[] { 10, 18 };
+
+                ExcelHelper.SetColumnsFormat(sheetCordobas, tableCordobas, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheetCordobas, tableCordobas, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+            rangeCordobas.AutoFitColumns();
+
+            // Crear hoja para transacciones en Dólares
+            var sheetDolares = package.Workbook.Worksheets.Add("Transacciones Dolares");
+            sheetDolares.Cells["A1"].Value = "Transacciones en Dólares";
+            sheetDolares.Cells["C1"].Value = "Rango seleccionado";
+            sheetDolares.Cells["C2"].Value = $"{infoCaja.FechaApertura:yyyyMMddHHmmss} - {DateTime.Now:yyyyMMddHHmmss}";
+            var rangeDolares = sheetDolares.Cells["A4"].LoadFromCollection(transaccionesDolares, true, TableStyles.Light20);
+
+            // Formato de columnas para Dólares
+            var tableDolares = sheetDolares.Tables.FirstOrDefault();
+            if (tableDolares is not null)
+            {
+                tableDolares.ShowTotal = true;
+
+                // Formatos personalizados
+                int[] numberColumns = new[] { 9 };
+                int[] dateColumns = new[] { 10, 18 };
+
+                ExcelHelper.SetColumnsFormat(sheetDolares, tableDolares, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheetDolares, tableDolares, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+            rangeDolares.AutoFitColumns();
+
+            return File(
+                new MemoryStream(package.GetAsByteArray()),
+                MimeType.EXCEL,
+                $"Transacciones_Caja_{infoCaja.Id}_{DateTime.Now:yyyyMMddHHmmss}.xlsx"
+            );
+        }
 
     }
+
 
 }

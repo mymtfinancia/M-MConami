@@ -1,7 +1,7 @@
 ﻿@model ListaCajas
 @{
     taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
-   
+    List<TipoTransaccion> tipotransa = ViewBag.TipoTransaccion;
     TasaDeCambio tasa = ViewBag.TasaDeCambio;
 }
 <div class="sb-nav-fixed">
@@ -125,6 +125,29 @@
                 </div>
                 <div class="card mb-4">
                     <div class="card-body " style="overflow-x:auto">
+                        <div class="row">
+
+                            <div class="col-12 col-md-6">
+                                <label class="form-label">Tipo</label>
+                                <select id="tipo" class="form-control required-field">
+                                    <option value=0>**Tipo**</option>
+                                    @foreach (var item in tipotransa)
+                                    {
+                                        <option value="@item.Id">
+                                            @item.Nombre
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-12 col-md-6 text-md-end text-center mt-2 mt-md-0" style="display:flex; justify-content:end; align-items:center">
+                                <a href="javascript:void(0);"
+                                   data-url="@Url.Action("DescargarTransaccionesCajaExcel")"
+                                   class="btn btn-success descargar-excel w-100 w-md-auto">
+                                    <i class="far fa-file-excel"></i> Descargar
+                                </a>
+                            </div>
+
+                        </div>
                         <div class="card-datatable">
                             <div style="overflow-x:scroll; min-height:400%;">
                                 <table class="table table-transaccionescajacaja table-bordered display nowrap" style="width:100%">
@@ -144,6 +167,12 @@
  
                                          </tr>
                                     </thead>
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="1" style="text-align: right;">Totales</td>
+                                            <td colspan="8"></td>
+                                        </tr>
+                                    </tfoot>
                                 </table>
                             </div>
                         </div>         
@@ -208,6 +237,8 @@
         $(document).ready(function(){
             const tasaCambio = "@tasa.Valor";
 
+            let montoTotalCordobas = 0;
+            let montoTotalDolares = 0;
             $("#monto, #monedaOrigen").on("change keyup", actualizarMontoConvertido);
             let table = $('.table-transaccionescajacaja').DataTable({
                 serverSide: true,
@@ -215,13 +246,15 @@
                 ajax: function (data, callback, setting) {
                     const IdCaja = "@Model.Id";
 
+                    data.idTipoTransaccion =  $('#tipo').val();
                     data.Idcaja = IdCaja;
                     $.ajax({
                         url: "@Url.Action("TransaccionesCaja")",
                         type: "POST",
                         data: data,
                         success: function (result) {
-
+                            montoTotalCordobas = result.totalSum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                            montoTotalDolares = result.totalSum2.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                             callback(result);
                         },
                         error: function (xhr, error, thrown) {
@@ -290,6 +323,21 @@
                     order: [[0, 'desc']],
                 language: {
                     "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+                }, footerCallback: function (row, data, start, end, display) {
+                    let api = this.api();
+
+                    $(api.column(3).footer()).html(`
+                                    <div class="row  align-items-center" style=" justify-content: end;">
+                                <div class="col-auto">
+                                    <b>Córdobas:</b> C$ ${montoTotalCordobas}
+                                </div>
+                                <div class="col-auto">
+                                        <b>Dólares:</b> $ ${montoTotalDolares}
+                                </div>
+                            </div>
+
+                            `);
+
                 }
             });
 
@@ -298,6 +346,17 @@
                 AnularTransaccion(id);
             });
 
+            $("#tipo").on("change", function () {
+                table.ajax.reload(null, false);
+            });
+            $('.descargar-excel').on('click', function () {
+
+                const baseUrl = $(this).attr("data-url");
+                const idCaja = @Model.Id;
+                const idTipoTransaccion = $('#tipo').val();
+
+                window.open(`${baseUrl}?idCaja=${idCaja}&idTipoTransaccion=${idTipoTransaccion}`);
+            });
             const AnularTransaccion = (id) => {
 
                 Swal.fire({

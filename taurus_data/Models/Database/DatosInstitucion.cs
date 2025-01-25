@@ -28,5 +28,6 @@ namespace taurus_data.Models.Database
         public decimal PorcentageReprestamos { get; set; }
         public int? DiaDePago { get; set; }
         public int? EstadoDeFacturacion { get; set; }
+        public string MensajeSistema { get; set; }
     }
 }
