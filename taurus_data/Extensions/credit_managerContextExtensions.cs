@@ -43,11 +43,13 @@ namespace taurus_data.Extensions
         public static async Task<DataTableAjaxResult<T>> GetPaginatedForDataTable<T>(this IQueryable<T> query,
             DataTableProcessedModel dataTable,
             Expression<Func<T, bool>>? filterAction,
-            Expression<Func<T, decimal?>>? filterSummary = null)
+            Expression<Func<T, decimal?>>? filterSummary = null,
+            Expression<Func<T, decimal?>>? filterSummary2 = null)
         {
             int totalGlobal = await query.CountAsync();
             int totalFiltered = totalGlobal;
             decimal? totalSummary = 0;
+            decimal? totalSummary2 = 0;
 
             //Filtrando.
             if (!string.IsNullOrWhiteSpace(dataTable.Search) && filterAction is not null)
@@ -60,6 +62,9 @@ namespace taurus_data.Extensions
             if (filterSummary != null)
                 totalSummary = query.Sum(filterSummary);
 
+            if (filterSummary2 != null)
+                totalSummary2 = query.Sum(filterSummary2);
+
             //Ordenando.
             query = query.OrderBy(new DynamicOrder(dataTable.SortColumnName, dataTable.SortAscending));
             var dataResult = await query.Skip(dataTable.Start).Take(dataTable.Length).ToListAsync();
@@ -71,6 +76,7 @@ namespace taurus_data.Extensions
                 RecordsTotal = totalGlobal,
                 RecordsFiltered = totalFiltered,
                 TotalSum = totalSummary,
+                TotalSum2 = totalSummary2,
                 Data = dataResult
             };
         }
