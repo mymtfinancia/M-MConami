@@ -244,11 +244,11 @@
                 // Validación de descripción
                 if (!descripcion || descripcion.trim() === "")
                     return "La descripción es requerida.";
-                if (descripcion.length > 50)
+                if (descripcion.length > 250)
                     return "La descripción no puede exceder los 50 caracteres.";
 
                 // Validación de referencia (opcional pero con longitud máxima)
-                if (referencia && referencia.length > 50)
+                if (referencia && referencia.length > 250)
                     return "La referencia no puede exceder los 50 caracteres.";
 
                 return null; // Todo está bien
