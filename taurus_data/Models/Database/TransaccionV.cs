@@ -12,6 +12,7 @@ namespace taurus_data.Models.Database
         public int TipoTransaccionId { get; set; }
         public string TipodeTransaccion { get; set; }
         public int MovimientoId { get; set; }
+        public int? IdReferencia { get; set; }
         public string Movimiento { get; set; }
         public int IdMoneda { get; set; }
         public string Moneda { get; set; }
