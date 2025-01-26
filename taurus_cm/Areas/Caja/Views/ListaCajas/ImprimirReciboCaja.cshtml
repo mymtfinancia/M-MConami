@@ -1,0 +1,190 @@
+﻿@model TransaccionV
+
+@{
+    SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
+    string cecular = securityModel.PerfilEmpresa.Celular;
+    Layout = "_CleanLayout";
+}
+
+<style>
+
+    .ticket {
+        width: 280px;
+        margin: 0 auto;
+    }
+
+    .header {
+        text-align: center;
+        margin-bottom: 10px;
+        font-size: 22px;
+    }
+
+    .content {
+        margin-bottom: 10px;
+        font-size: 18px;
+    }
+
+    .footer {
+        text-align: center;
+        margin-top: 60px;
+        font-size: 18px;
+    }
+
+    .layout-content {
+        color: black !important;
+        line-height: normal !important;
+    }
+
+    .table th, .table td {
+        padding: 0 !important;
+        width: 50%;
+    }
+
+    .ticket {
+        max-width: 400px;
+        margin: 20px auto;
+        padding: 20px;
+        border: 1px solid #ddd;
+        border-radius: 10px;
+        font-family: 'Arial', sans-serif;
+        background: #f9f9f9;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .header {
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .company-info {
+        font-size: 14px;
+        color: #555;
+    }
+
+    .company-name {
+        font-weight: bold;
+        font-size: 26px;
+        color: #333;
+    }
+
+    .branch-name,
+    .contact-info {
+        font-size: 13px;
+        color: #777;
+    }
+
+    .content .title {
+        text-align: center;
+        font-size: 18px;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 15px;
+        border-bottom: 2px solid #ddd;
+        padding-bottom: 5px;
+    }
+
+    .details {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 10px 0;
+    }
+
+        .details td {
+            padding: 8px 0;
+            font-size: 14px;
+            color: #555;
+        }
+
+            .details td:first-child {
+                font-weight: bold;
+                width: 50%;
+            }
+
+    .footer {
+        text-align: center;
+        margin-top: 20px;
+    }
+
+    .signature {
+        font-size: 14px;
+        color: #333;
+    }
+
+        .signature hr {
+            border: 0;
+            border-top: 1px dashed #ccc;
+            margin: 10px 0;
+        }
+
+    .note {
+        font-size: 12px;
+        color: #777;
+    }
+
+</style>
+<div class="ticket">
+    <div class="header">
+        <div class="company-info">
+            <span class="company-name">@securityModel.PerfilEmpresa.NombreEmpresa</span><br />
+            <span class="branch-name">Sucursal: @Model.NombreSucursal @securityModel.PerfilEmpresa.NombreEmpresa</span><br />
+            <span class="contact-info">
+                <i class="fab fa-whatsapp"></i> @cecular
+            </span>
+        </div>
+    </div>
+    <div class="content">
+        <h2 class="title">RECIBO OFICIAL DE CAJA</h2>
+        <table class="details">
+            <tbody>
+                <tr>
+                    <td>Cajero:</td>
+                    <td>@Model.CreadoPor</td>
+                </tr>
+                <tr>
+                    <td>No. Recibo:</td>
+                    <td>@Model.Id</td>
+                </tr>
+                <tr>
+                    <td>Fecha:</td>
+                    <td>@Model.FechaTransaccion.ToString("dd/MM/yyyy")</td>
+                </tr>
+                <tr>
+                    <td>Hora:</td>
+                    <td>@Model.FechaTransaccion.ToString("hh:mm tt")</td>
+                </tr>
+                <tr>
+                    <td>Tipo Transaccion:</td>
+                    <td>@Model.TipodeTransaccion</td>
+                </tr>
+                <tr>
+                    <td>Concepto:</td>
+                    <td>@Model.Referencia</td>
+                </tr>
+                <tr>
+                    <td>Moneda:</td>
+                    <td>@Model.Moneda</td>
+                </tr>
+                <tr>
+                    <td>Monto:</td>
+                    <td>@Math.Abs(Model.MontoTransaccion ?? 0).ToString("N")</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="footer">
+        <div class="signature">
+            <hr />
+            <span>Firma</span><br />
+            <span class="note">Apruebo la veracidad del contenido impreso</span>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script>
+        setTimeout(function () {
+            window.print();
+        }, 1000);
+    </script>
+}
