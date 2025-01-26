@@ -830,6 +830,13 @@ namespace taurus_cm.Areas.Caja.Controllers
                 $"Transacciones_Caja_{infoCaja.Id}_{DateTime.Now:yyyyMMddHHmmss}.xlsx"
             );
         }
+        [SecurityFilter("Index")]
+        public async Task<IActionResult> ImprimirReciboCaja(int idTransaccion)
+        {
+            TransaccionV historialTransaccion = await _context.TransaccionV.Where(a => a.Id == idTransaccion).FirstOrDefaultAsync();
+            await _context.DisposeAsync();
+            return View(historialTransaccion);
+        }
 
     }
 
