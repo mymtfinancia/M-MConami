@@ -87,7 +87,7 @@
                             </thead>
                             <tfoot>
                                 <tr>
-                                    <td colspan="1" style="text-align: right;">Totales</td>
+                                    <td colspan="1" ></td>
                                     <td colspan="7"></td>
                                 </tr>
                             </tfoot>
@@ -205,18 +205,26 @@
                 url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
                 }, footerCallback: function (row, data, start, end, display) {
                     let api = this.api();
-
-                    $(api.column(3).footer()).html(`
-                                            <div class="row  align-items-center" style=" justify-content: end;">
-                                        <div class="col-auto">
-                                            <b>Córdobas:</b> C$ ${montoTotalCordobas}
-                                        </div>
-                                        <div class="col-auto">
-                                             <b>Dólares:</b> $ ${montoTotalDolares}
-                                        </div>
-                                   </div>
-
-                    `);
+                    const sucursal = $("#sucursal").val();
+                    //mostrando totales solo cuando se filtre por sucursal 
+                    if (sucursal != 0) {
+                        $(api.column(0).footer()).html(`
+                    <div style="text-align: right;">
+                        <b>Totales:</b>
+                    </div>
+                `);
+                        $(api.column(3).footer()).html(`
+                            
+                               <div class="row  align-items-center" style=" justify-content: end;">
+                                    <div class="col-auto">
+                                        <b>Córdobas:</b> C$ ${montoTotalCordobas}
+                                    </div>
+                                    <div class="col-auto">
+                                            <b>Dólares:</b> $ ${montoTotalDolares}
+                                    </div>
+                                </div>
+                        `);
+                    }
 
                 }
 
