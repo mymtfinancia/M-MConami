@@ -28,10 +28,13 @@
             </h4> *@
             <div class="p-2">
                 <div class="input-group">
-                    <input type="text" class="form-control input-buscar" placeholder="Codigo del credito">
+                    <select class="codigo-credito form-control">
+
+                    </select>
+                    @* <input type="text" class="form-control input-buscar" placeholder="Codigo del credito">*@
                     <div class="input-group-append">
                         <a class="btn btn-primary btn-buscar"><i class="ion ion-ios-search"></i>&nbsp; Filtrar</a>
-                    </div>
+                    </div> 
                 </div>
             </div>
             <br/>
@@ -135,7 +138,7 @@
             });
 
             $('.btn-buscar').click(function () {
-                const input = $('.input-buscar').val().trim();
+                const input = $('.codigo-credito').val().trim();//$('.input-buscar').val().trim();
 
                 if (input) {
                     const parts = input.split('_');
@@ -151,8 +154,24 @@
                 }
             });
 
-
-
+            $('.codigo-credito').select2({
+                placeholder: 'Seleccione un credito',
+                //minimumResultsForSearch: Infinity,
+                ajax: {
+                    url: 'GetCreditCodeList',
+                    data: function (params) {
+                        var query = {
+                            search: params.term
+                        }
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data
+                        };
+                    }
+                }
+            });
 
             $('#gallery-filter').on('click', '.nav-link', function (e) {
                 e.preventDefault();
