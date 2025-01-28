@@ -325,7 +325,7 @@
                                                 `}
                                              ` : ''}
                                         ${globalSecurityModel.puedeEliminar ? `
-                                            <a class="dropdown-item text-danger d-flex align-items-center" data-id="${row.id}" href="javascript:void(0)" style="border: 1px solid #dc3545; border-radius: 0.25rem;">
+                                            <a class="dropdown-item text-danger d-flex align-items-center btn-anular" data-id="${row.id}" href="javascript:void(0)" style="border: 1px solid #dc3545; border-radius: 0.25rem;">
                                                 <i class="fas fa-times-circle mr-2"></i> Anular Transacción
                                             </a>
                                         ` : ''}
@@ -356,7 +356,7 @@
                 }
             });
 
-            $(document).on('click', '.btn-cambiar', function () {
+            $(document).on('click', '.btn-anular', function () {
                 const id = $(this).data('id');
                 AnularTransaccion(id);
             });
