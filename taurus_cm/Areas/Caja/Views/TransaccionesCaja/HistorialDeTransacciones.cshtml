@@ -64,39 +64,89 @@
                         }
                     </div>
                 </div> 
-                <div class="card-datatable">
-                    <div style="overflow-x:scroll; min-height:400%;">
-                        <div id="loading-indicator" style="display: none; text-align: center; margin-top: 10px;">
-                            <span class="spinner-border text-primary" role="status"></span> Actualizando...
+                <br />
+                <div class="nav-tabs-top mb-4">
+                    <ul class="nav nav-tabs">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-toggle="tab" href="#tab-activas"><span class="text-info">Activas</span></a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#tab-inactivas"><span class="text-success">Inactivas</span></a>
+                        </li>                   
+                    </ul>
+                </div>
+                <div class="tab-content">
+                   <div class="tab-pane fade active show" id="tab-activas">
+                        <div class="card-datatable">
+                            <div style="overflow-x:scroll; min-height:400%;">
+                                <div id="loading-indicator" style="display: none; text-align: center; margin-top: 10px;">
+                                    <span class="spinner-border text-primary" role="status"></span> Actualizando...
+                                </div>
+                                <table class="table table-Transaccionesentresucursales table-bordered display nowrap" style="width:100%">
+                                    <thead>
+                                        <tr class="table-success">
+
+                                            <th id="id">N°</th>
+                                            <th>Fecha</th>
+                                            <th>Hora</th>
+
+                                            <th>Tipo</th>
+                                            <th>movimiento</th>
+                                            <th>Moneda</th>
+
+                                            <th>Monto</th>
+                                            <th>Sucursal</th>
+                                            <th>--</th>
+
+                                        </tr>
+                                    </thead>
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="1" ></td>
+                                            <td colspan="7"></td>
+                                        </tr>
+                                    </tfoot>
+
+                                </table>                  
+                            </div>
                         </div>
-                        <table class="table table-Transaccionesentresucursales table-bordered display nowrap" style="width:100%">
-                            <thead>
-                                <tr class="table-success">
+                   </div>
+                   <div class="tab-pane fade" id="tab-inactivas">
+                        <div class="card-datatable">
+                            <div style="overflow-x:scroll; min-height:400%;">
+                                <div id="loading-indicator" style="display: none; text-align: center; margin-top: 10px;">
+                                    <span class="spinner-border text-primary" role="status"></span> Actualizando...
+                                </div>
+                                <table class="table table-Transaccionesinactivas table-bordered display nowrap" style="width:100%">
+                                    <thead>
+                                        <tr class="table-success">
 
-                                    <th id="id">N°</th>
-                                    <th>Fecha</th>
-                                    <th>Hora</th>
+                                            <th id="id">N°</th>
+                                            <th>Fecha</th>
+                                            <th>Hora</th>
 
-                                    <th>Tipo</th>
-                                    <th>movimiento</th>
-                                    <th>Moneda</th>
+                                            <th>Tipo</th>
+                                            <th>movimiento</th>
+                                            <th>Moneda</th>
 
-                                    <th>Monto</th>
-                                    <th>Sucursal</th>
-                                    <th>--</th>
+                                            <th>Monto</th>
+                                            <th>Sucursal</th>
+                                            <th>--</th>
 
-                                </tr>
-                            </thead>
-                            <tfoot>
-                                <tr>
-                                    <td colspan="1" ></td>
-                                    <td colspan="7"></td>
-                                </tr>
-                            </tfoot>
+                                        </tr>
+                                    </thead>
+                                    <tfoot>
+                                        <tr>
+                                            <td colspan="1"></td>
+                                            <td colspan="7"></td>
+                                        </tr>
+                                    </tfoot>
 
-                        </table>                  
-                    </div>
-                </div>                
+                                </table>
+                            </div>
+                        </div>
+                   </div>
+                </div>
             </div>
         </div>
 
@@ -124,7 +174,7 @@
             autoclose: true
         });
 
-                let table = $('.table-Transaccionesentresucursales').DataTable({
+        let table = $('.table-Transaccionesentresucursales').DataTable({
             serverSide: true,
             ajax: function (data, callback, setting) {
                 const fecInicio = $("#date-init").val();
@@ -231,81 +281,191 @@
                 }
 
         });
+        let table2 = $('.table-Transaccionesinactivas').DataTable({
+            serverSide: true,
+            ajax: function (data, callback, setting) {
+                const fecInicio = $("#date-init").val();
+                const fecFinal = $("#date-end").val();
+                const tipo = $("#tipo").val();
+                const sucursal = $("#sucursal").val();
 
-    
-        
-            $(document).on('click', '.elimina-transaccion', function () {
-                 const id = $(this).data('id');          
-                  EliminarTransaccionCajaCaja(id);
-            });
-             const EliminarTransaccionCajaCaja = (id) => {
+                data.fecInicio = $("#date-init").val().ToServerStringDate();
+                data.fecFinal = $("#date-end").val().ToServerStringDate();
+                data.tipoTransa = tipo;
+                data.sucursal = sucursal;
 
-                 Swal.fire({
-                     title: "Estas seguro?",
-                     text: "quieres anular esta Transaccion!",
-                     icon: "warning",
-                     showCancelButton: true,
-                     confirmButtonColor: "#3085d6",
-                     cancelButtonColor: "#d33",
-                     confirmButtonText: "Sí, quiero hacerlo!"
-                 }).then((result) => {
-                     if (result.isConfirmed) {
-                         $.ajax({
-                              url: '@Url.Action("EliminarTransaccionCajaCaja")',
-                             type: 'POST',
-                             data: {
-                                 id: id                              
-                             },
-                             success: function (response) {
-                                 if (response.success) {
-                                     toastr.success(response.message);
-                                     setTimeout(function () {
-                                         location.reload();
-                                     }, 1200);
-                                 } else {
-                                     toastr.warning(response.message);
-                                 }
-                             },
-                             error: function (xhr, status, error) {
-                                 console.error("Error al cambiar el estado:", error);
+                $.ajax({
+                    url: '@Url.Action("ObtenerTransaccionesInactivas")',
+                    type: "POST",
+                    data: data,
+                    success: function (result) {
+                            montoTotalCordobas = result.totalSum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                            montoTotalDolares = result.totalSum2.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                        callback(result);
+                    },
+                    error: function (xhr, error, thrown) {
+                        console.error("Error en la petición AJAX:", error);
+                    }
+                });
+            },
+            columns: [
+                { data: 'id', autoWidth: true },
+                {
+                    data: 'fechaTransaccion',
+                    autoWidth: true,
+                    render: function (data) {
+                        if (!data) return ''; // Manejar valores nulos
+                        const fecha = moment(data);
+                        return fecha.format("DD/MM/YYYY");
+                    }
+                },
+                {
+                    data: 'horaTransaccion',
+                    autoWidth: true,
+                    render: function (data) {
+                        return moment(data, "HH:mm:ss").format("hh:mm A");
+                    }
+                },
+                { data: 'tipodeTransaccion', autoWidth: true },
+                {
+                    data: 'movimiento',
+                    autoWidth: true,
+                    render: function (data) {
+                        const badgeClass = data.toLowerCase() === "ingreso" ? "bg-success" : "bg-danger";
+                        return `<span class="badge text-white ${badgeClass}" >${data}</span>`;
+                    }
+                },
+                { data: 'moneda', autoWidth: true },
+                {
+                    data: 'montoTransaccion',
+                    render: function (data) {
+                        return parseFloat(data).toLocaleString('en-US', {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 2
+                        });
+                    }
+                },
+                { data: 'nombreSucursal', autoWidth: true },
+                {
+                    data: null,
+                    autoWidth: true,
+                    orderable: false,
+                    render: function (data, type, row) {
+                           return  `${globalSecurityModel.puedeEditar ?`
+
+                            <a data-id="${row.id}" class="elimina-transaccion text-danger" href="javascript:void(0);">Anular</a>
+                                ` : ''}
+                           `;
+                    }
+                }
+            ],
+            order: [[1, 'desc']],
+            language: {
+                url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+                }, footerCallback: function (row, data, start, end, display) {
+                    let api = this.api();
+                    const sucursal = $("#sucursal").val();
+                    //mostrando totales solo cuando se filtre por sucursal
+                    if (sucursal != 0) {
+                        $(api.column(0).footer()).html(`
+                    <div style="text-align: right;">
+                        <b>Totales:</b>
+                    </div>
+                `);
+                        $(api.column(3).footer()).html(`
+
+                               <div class="row  align-items-center" style=" justify-content: end;">
+                                    <div class="col-auto">
+                                        <b>Córdobas:</b> C$ ${montoTotalCordobas}
+                                    </div>
+                                    <div class="col-auto">
+                                            <b>Dólares:</b> $ ${montoTotalDolares}
+                                    </div>
+                                </div>
+                        `);
+                    }
+
+                }
+
+        });
+
+        $(document).on('click', '.elimina-transaccion', function () {
+             const id = $(this).data('id');          
+              EliminarTransaccionCajaCaja(id);
+        });
+         const EliminarTransaccionCajaCaja = (id) => {
+
+             Swal.fire({
+                 title: "Estas seguro?",
+                 text: "quieres anular esta Transaccion!",
+                 icon: "warning",
+                 showCancelButton: true,
+                 confirmButtonColor: "#3085d6",
+                 cancelButtonColor: "#d33",
+                 confirmButtonText: "Sí, quiero hacerlo!"
+             }).then((result) => {
+                 if (result.isConfirmed) {
+                     $.ajax({
+                          url: '@Url.Action("EliminarTransaccionCajaCaja")',
+                         type: 'POST',
+                         data: {
+                             id: id                              
+                         },
+                         success: function (response) {
+                             if (response.success) {
+                                 toastr.success(response.message);
+                                 setTimeout(function () {
+                                     location.reload();
+                                 }, 1200);
+                             } else {
+                                 toastr.warning(response.message);
                              }
-                         });
-                     }
-                 })
-             };          
-            $(".btn-refrescar").on("click", function () {
-                 $("#loading-indicator").show();
-                 table.ajax.reload(null, false); // Recargar la tabla sin cambiar la página actual              
-            });
+                         },
+                         error: function (xhr, status, error) {
+                             console.error("Error al cambiar el estado:", error);
+                         }
+                     });
+                 }
+             })
+         };          
+        $(".btn-refrescar").on("click", function () {
+             $("#loading-indicator").show();
+             table.ajax.reload(null, false); // Recargar la tabla sin cambiar la página actual              
+        });
 
-            // Ocultar el indicador cuando los datos se cargan
-            table.on('xhr', function () {
-                $("#loading-indicator").hide(); // Ocultar el indicador cuando la tabla termina de cargar
-            });
-            $('.descargar-excel').on('click', function () {
+        // Ocultar el indicador cuando los datos se cargan
+        table.on('xhr', function () {
+            $("#loading-indicator").hide(); // Ocultar el indicador cuando la tabla termina de cargar
+        });
+        $('.descargar-excel').on('click', function () {
 
-                 const baseUrl = $(this).attr("data-url");
-                 const fecInicio = $("#date-init").val().ToServerStringDate();
-                 const fecFinal = $("#date-end").val().ToServerStringDate();
-                 const tipoTransaccionId = $("#tipo").val();
-                 const sucursalId = $("#sucursal").val();
+             const baseUrl = $(this).attr("data-url");
+             const fecInicio = $("#date-init").val().ToServerStringDate();
+             const fecFinal = $("#date-end").val().ToServerStringDate();
+             const tipoTransaccionId = $("#tipo").val();
+             const sucursalId = $("#sucursal").val();
 
-                 window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&sucursalId=${sucursalId}&tipoTransaccionId=${tipoTransaccionId}`);
-            });
-           
-            $("#sucursal").on("change", function () {
-                 $("#loading-indicator").show();
-                 table.ajax.reload(null, false);
-            });
+             window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&sucursalId=${sucursalId}&tipoTransaccionId=${tipoTransaccionId}`);
+        });
+        
+        $("#sucursal").on("change", function () {
+             $("#loading-indicator").show();
+             table.ajax.reload(null, false);
+             table2.ajax.reload(null, false);
+        });
 
-            $("#tipo").on("change", function () {
-                  $("#loading-indicator").show();
-                 table.ajax.reload(null, false);
-            });
-            $("#date-init, #date-end").change(function () {
-                 $("#loading-indicator").show();
-                 table.ajax.reload(null, false);
-            });          
+        $("#tipo").on("change", function () {
+              $("#loading-indicator").show();
+             table.ajax.reload(null, false);
+             table2.ajax.reload(null, false);
+        });
+        $("#date-init, #date-end").change(function () {
+             $("#loading-indicator").show();
+             table.ajax.reload(null, false);
+             table2.ajax.reload(null, false);
+        }); 
+        
+
     });
   </script>
 }

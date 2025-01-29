@@ -113,7 +113,52 @@ namespace taurus_cm.Areas.Caja.Controllers
                     filterSummary2: x => x.IdMoneda == 1 ? x.MontoTransaccion : 0));
 
         }
-     
+        public async Task<IActionResult> ObtenerTransaccionesInactivas(DataTableAjaxRequest dataTableRequest, DateTime? fecInicio, DateTime? fecFinal, int tipoTransa, int sucursal, string nombreSucursal)
+        {
+            var dataTable = dataTableRequest.GetProcessed();
+            IQueryable<TransaccionV> model = _context.TransaccionV.Where(t => t.Estado == 1);
+
+            //IQueryable<DatosGeneralesColaborador>  = _context.DatosGeneralesColaborador;
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+                //Filtros personalizados
+                if (sucursal != 0 && tipoTransa != 0)
+                {
+                    //    Si tanto sucursal como cajero están seleccionados
+                    model = model.Where(a => a.Sucursal == sucursal && a.TipoTransaccionId == tipoTransa);
+                }
+                if (sucursal != 0 && tipoTransa == 0)
+                {
+                    // Solo filtrar por sucursal
+                    model = model.Where(a => a.Sucursal == sucursal);
+                }
+                if (sucursal == 0 && tipoTransa != 0)
+                {
+                    // Solo filtrar por tipo de transaccion
+                    model = model.Where(a => a.TipoTransaccionId == tipoTransa);
+                }
+
+                if (fecInicio != null && fecFinal != null)
+                {
+                    model = model.Where(a => a.FechaTransaccion.Date >= fecInicio && a.FechaTransaccion.Date <= fecFinal);
+                }
+                //Aplicar filtro por sucursal
+                if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+                {
+                    if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                    {
+                        //Aplicar restriccion por sucursal.                    
+                        model = model.Where(a => a.Sucursal == usuarioLogeado.Sucursal);
+                    }
+                    else
+                    {
+                        //Solo puede ver su cartera.
+                        model = model.Where(a => a.CreadoPorId == usuarioLogeado.Id);
+                    }
+                }
+                return Json(await model.GetPaginatedForDataTable(dataTable,
+                        x => x.Id == int.Parse(dataTable.Search) || x.TipodeTransaccion.Contains(dataTable.Search)));
+        }
 
         public async Task<IActionResult> ExcelListadoTransaccionesEntreSucursales(int sucursalId, int tipoTransaccionId, DateTime? fecInicio, DateTime? fecFinal)
         {
