@@ -382,7 +382,7 @@ namespace taurus_cm.Areas.Caja.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error al obtener los montos a arquear.");
+                _logger.LogError(ex, "Error al monto de crear una transaccion.");
                 return Json(new { Success = false, MessagePack = ex.Message });
             }
             finally
@@ -391,6 +391,57 @@ namespace taurus_cm.Areas.Caja.Controllers
             }
         }
 
+        [HttpPost]
+        public async Task<ActionResult> EditarTransaccion( int Movimiento, decimal Monto, int Moneda, string Descripcion, string Referencia, int IdTransaccion, int IdCaja)
+        {
+            try
+            {
+                DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+               .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+               .FirstOrDefaultAsync();
+
+                var caja = await _context.Cajas.FirstOrDefaultAsync(x => x.Id == IdCaja);
+
+                if (Monto <= 0)
+                {
+                    return Json(new
+                    {
+                        Success = false,
+                        Message = "El monto es invalido."
+                    });
+                }
+
+                if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+                {
+
+                    if (caja.IdCajero != usuarioLogeado.Id)
+                    {
+                        return Json(new
+                        {
+                            Success = false,
+                            Message = "Usted no es El cajero a cargo de esta caja no puede editar esta transaccion. "
+                        });
+                    }
+                }
+
+                await _context.Procedures.sp_actualizarTransaccionAsync(IdTransaccion, Movimiento, Moneda, Descripcion, Referencia, Monto,this._userLoggedId);
+
+                return Json(new
+                {
+                    Success = true,
+                    Message = "Transacción editada exitosamente."
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al momento de editar la transaccion.");
+                return Json(new { Success = false, MessagePack = ex.Message });
+            }
+            finally
+            {
+                await _context.DisposeAsync();
+            }
+        }
         public async Task<ActionResult> ArqueoCaja(int IdCaja, int IdCajero)
         {
             List<TransaccionV> TransaccionesDelDia = new List<TransaccionV>();

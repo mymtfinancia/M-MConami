@@ -877,7 +877,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<int> sp_actualizarTransaccionAsync(int? IdTransaccion, int? IdMovimiento, decimal? MontoTransaccion, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<int> sp_actualizarTransaccionAsync(int? IdTransaccion, int? IdMovimiento, int? IdMoneda, string Descripcion, string Referencia, decimal? MontoTransaccion, Guid? UserId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -902,15 +902,41 @@ namespace taurus_data.Models.Database
                 },
                 new SqlParameter
                 {
+                    ParameterName = "IdMoneda",
+                    Value = IdMoneda ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "Descripcion",
+                    Size = 100,
+                    Value = Descripcion ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.VarChar,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "Referencia",
+                    Size = 100,
+                    Value = Referencia ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.VarChar,
+                },
+                new SqlParameter
+                {
                     ParameterName = "MontoTransaccion",
                     Precision = 12,
                     Scale = 2,
                     Value = MontoTransaccion ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Decimal,
                 },
+                new SqlParameter
+                {
+                    ParameterName = "UserId",
+                    Value = UserId ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.UniqueIdentifier,
+                },
                 parameterreturnValue,
             };
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Caja].[sp_actualizarTransaccion] @IdTransaccion = @IdTransaccion, @IdMovimiento = @IdMovimiento, @MontoTransaccion = @MontoTransaccion", sqlParameters, cancellationToken);
+            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Caja].[sp_actualizarTransaccion] @IdTransaccion = @IdTransaccion, @IdMovimiento = @IdMovimiento, @IdMoneda = @IdMoneda, @Descripcion = @Descripcion, @Referencia = @Referencia, @MontoTransaccion = @MontoTransaccion, @UserId = @UserId", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
