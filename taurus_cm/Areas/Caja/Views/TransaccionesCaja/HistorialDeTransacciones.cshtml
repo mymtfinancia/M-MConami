@@ -130,9 +130,7 @@
                                             <th>Moneda</th>
 
                                             <th>Monto</th>
-                                            <th>Sucursal</th>
-                                            <th>--</th>
-
+                                            <th>Sucursal</th>                         
                                         </tr>
                                     </thead>
                                     <tfoot>
@@ -345,19 +343,7 @@
                         });
                     }
                 },
-                { data: 'nombreSucursal', autoWidth: true },
-                {
-                    data: null,
-                    autoWidth: true,
-                    orderable: false,
-                    render: function (data, type, row) {
-                           return  `${globalSecurityModel.puedeEditar ?`
-
-                            <a data-id="${row.id}" class="elimina-transaccion text-danger" href="javascript:void(0);">Anular</a>
-                                ` : ''}
-                           `;
-                    }
-                }
+                { data: 'nombreSucursal', autoWidth: true },              
             ],
             order: [[1, 'desc']],
             language: {
@@ -384,11 +370,8 @@
                                 </div>
                         `);
                     }
-
                 }
-
         });
-
         $(document).on('click', '.elimina-transaccion', function () {
              const id = $(this).data('id');          
               EliminarTransaccionCajaCaja(id);
@@ -430,13 +413,13 @@
          };          
         $(".btn-refrescar").on("click", function () {
              $("#loading-indicator").show();
-             table.ajax.reload(null, false); // Recargar la tabla sin cambiar la página actual              
+             table.ajax.reload,table2.ajax.reload(null, false);// Recargar la tabla sin cambiar la página actual
         });
 
         // Ocultar el indicador cuando los datos se cargan
-        table.on('xhr', function () {
+        table.on,table2.on('xhr', function () {
             $("#loading-indicator").hide(); // Ocultar el indicador cuando la tabla termina de cargar
-        });
+        });     
         $('.descargar-excel').on('click', function () {
 
              const baseUrl = $(this).attr("data-url");
