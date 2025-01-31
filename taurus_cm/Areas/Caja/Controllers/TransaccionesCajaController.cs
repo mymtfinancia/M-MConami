@@ -113,51 +113,16 @@ namespace taurus_cm.Areas.Caja.Controllers
                     filterSummary2: x => x.IdMoneda == 1 ? x.MontoTransaccion : 0));
 
         }
-        public async Task<IActionResult> ObtenerTransaccionesInactivas(DataTableAjaxRequest dataTableRequest, DateTime? fecInicio, DateTime? fecFinal, int tipoTransa, int sucursal, string nombreSucursal)
+        public async Task<IActionResult> ObtenerTransaccionesInactivas(DataTableAjaxRequest dataTableRequest, DateTime? fecInicio, DateTime? fecFinal)
         {
             var dataTable = dataTableRequest.GetProcessed();
-            IQueryable<TransaccionV> model = _context.TransaccionV.Where(t => t.Estado == 1);
-
-            //IQueryable<DatosGeneralesColaborador>  = _context.DatosGeneralesColaborador;
-            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
-                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
-                //Filtros personalizados
-                if (sucursal != 0 && tipoTransa != 0)
-                {
-                    //    Si tanto sucursal como cajero están seleccionados
-                    model = model.Where(a => a.Sucursal == sucursal && a.TipoTransaccionId == tipoTransa);
-                }
-                if (sucursal != 0 && tipoTransa == 0)
-                {
-                    // Solo filtrar por sucursal
-                    model = model.Where(a => a.Sucursal == sucursal);
-                }
-                if (sucursal == 0 && tipoTransa != 0)
-                {
-                    // Solo filtrar por tipo de transaccion
-                    model = model.Where(a => a.TipoTransaccionId == tipoTransa);
-                }
-
+            IQueryable<TransaccionesAnuladasV> model = _context.TransaccionesAnuladasV.Where(a => a.FechaTransaccion.Date >= fecInicio.Value.Date && a.FechaTransaccion.Date <= fecFinal.Value.Date);          
                 if (fecInicio != null && fecFinal != null)
                 {
                     model = model.Where(a => a.FechaTransaccion.Date >= fecInicio && a.FechaTransaccion.Date <= fecFinal);
-                }
-                //Aplicar filtro por sucursal
-                if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-                {
-                    if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                    {
-                        //Aplicar restriccion por sucursal.                    
-                        model = model.Where(a => a.Sucursal == usuarioLogeado.Sucursal);
-                    }
-                    else
-                    {
-                        //Solo puede ver su cartera.
-                        model = model.Where(a => a.CreadoPorId == usuarioLogeado.Id);
-                    }
-                }
+                }          
                 return Json(await model.GetPaginatedForDataTable(dataTable,
-                        x => x.Id == int.Parse(dataTable.Search) || x.TipodeTransaccion.Contains(dataTable.Search)));
+                        x => x.IdBitacora == int.Parse(dataTable.Search) || x.NombreColaborador.Contains(dataTable.Search)));
         }
 
         public async Task<IActionResult> ExcelListadoTransaccionesEntreSucursales(int sucursalId, int tipoTransaccionId, DateTime? fecInicio, DateTime? fecFinal, int estado)
@@ -174,11 +139,6 @@ namespace taurus_cm.Areas.Caja.Controllers
                 .Where(a => a.FechaTransaccion.Date >= fecInicio.Value.Date && a.FechaTransaccion.Date <= fecFinal.Value.Date)
                 .AsQueryable();
 
-            if (estado == 0 || estado == 1)
-            {
-                query = query.Where(a => a.Estado == estado);
-            }
-
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
                 if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
@@ -190,91 +150,141 @@ namespace taurus_cm.Areas.Caja.Controllers
                     query = query.Where(a => a.CreadoPorId == usuarioLogeado.Id);
                 }
             }
-            if (sucursalId != 0 )
+            if (sucursalId != 0)
             {
                 //    Si tanto sucursal como cajero están seleccionados
-                query = query.Where(a => a.Sucursal == sucursalId );
+                query = query.Where(a => a.Sucursal == sucursalId);
             }
-            
+
             if (tipoTransaccionId != 0)
             {
                 // Solo filtrar por tipo de transaccion
                 query = query.Where(a => a.TipoTransaccionId == tipoTransaccionId);
             }
-
-            var data = await query
-                .OrderBy(a => a.FechaTransaccion.Date)
-                .ThenBy(a => a.NombreSucursal)
-                .ToListAsync();
-
-            cordoba = data.Where(x => x.IdMoneda == 2).ToList();
-            dolares = data.Where(x => x.IdMoneda == 1).ToList();
-
-            // Crear la primera hoja (montos en córdobas)
-            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Transaccionesen cordobas");
-            using ExcelWorksheet sheet1 = package.Workbook.Worksheets.Add("Transaccionesen dolares");
-
-
-            //Columna y Fila donde se escribe el Titulo del Reporte.
-            sheet.Cells["A2"].Value = $"REPORTE DE TRANSACCIONES - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
-
-            var range = sheet.Cells["A4"].LoadFromCollection(cordoba, true, TableStyles.Light20);
-            var table = sheet.Tables.FirstOrDefault();
-
-            //Formato de columnas de tabla.
-            if (table is not null)
+            if (estado == 0)
             {
-                //Columnas para sumatoria
-                int[] numberColumns = new[] { 10 };
-                int[] dateColumns = new[] { 11, 19 };
-                table.ShowTotal = true;
+                query = query.Where(a => a.Estado == estado);
+              
+                var data = await query
+                    .OrderBy(a => a.FechaTransaccion.Date)
+                    .ThenBy(a => a.NombreSucursal)
+                    .ToListAsync();
 
-                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
-                ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
-            }
+                cordoba = data.Where(x => x.IdMoneda == 2).ToList();
+                dolares = data.Where(x => x.IdMoneda == 1).ToList();
 
-            //Columna y Fila donde se escribe el Titulo del Reporte de la segunda hoja.
-            sheet1.Cells["A2"].Value = $"REPORTE DE TRANSACCIONES - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
-            var range1 = sheet1.Cells["A4"].LoadFromCollection(dolares, true, TableStyles.Light20);
-            var table1 = sheet1.Tables.FirstOrDefault();
+                // Crear la primera hoja (montos en córdobas)
+                using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Transaccionesen cordobas");
+                using ExcelWorksheet sheet1 = package.Workbook.Worksheets.Add("Transaccionesen dolares");
 
-            //Formato de columnas de tabla.
-            if (table1 is not null)
-            {
-                //Columnas para sumatoria
-                int[] numberColumns = new[] { 10 };
-                int[] dateColumns = new[] { 11, 19 };
-                table1.ShowTotal = true;
 
-                ExcelHelper.SetColumnsFormat(sheet1, table1, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
-                ExcelHelper.SetColumnsFormat(sheet1, table1, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
-            }
-            int horaColumnIndex = 12; // Cambia este valor según el índice real de la columna de la hora (1-based index)
+                //Columna y Fila donde se escribe el Titulo del Reporte.
+                sheet.Cells["A2"].Value = $"REPORTE DE TRANSACCIONES - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
 
-            // Aplicar formato de hora a la hoja de Córdobas
-            foreach (var cell in sheet.Cells[4, horaColumnIndex, 12 + cordoba.Count, horaColumnIndex])
-            {
-                if (DateTime.TryParse(cell.Text, out DateTime hora))
+                var range = sheet.Cells["A4"].LoadFromCollection(cordoba, true, TableStyles.Light20);
+                var table = sheet.Tables.FirstOrDefault();
+
+                //Formato de columnas de tabla.
+                if (table is not null)
                 {
-                    cell.Value = hora;
-                    cell.Style.Numberformat.Format = "hh:mm AM/PM";
-                }
-            }
+                    //Columnas para sumatoria
+                    int[] numberColumns = new[] { 10 };
+                    int[] dateColumns = new[] { 11, 19 };
+                    table.ShowTotal = true;
 
-            // Aplicar formato de hora a la hoja de Dólares
-            foreach (var cell in sheet1.Cells[4, horaColumnIndex, 12 + dolares.Count, horaColumnIndex])
-            {
-                if (DateTime.TryParse(cell.Text, out DateTime hora))
+                    ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                    ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+                }
+
+                //Columna y Fila donde se escribe el Titulo del Reporte de la segunda hoja.
+                sheet1.Cells["A2"].Value = $"REPORTE DE TRANSACCIONES - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
+                var range1 = sheet1.Cells["A4"].LoadFromCollection(dolares, true, TableStyles.Light20);
+                var table1 = sheet1.Tables.FirstOrDefault();
+
+                //Formato de columnas de tabla.
+                if (table1 is not null)
                 {
-                    cell.Value = hora;
-                    cell.Style.Numberformat.Format = "hh:mm AM/PM";
-                }
-            }
-            //Ajustando todas las columnas.
-            sheet.Cells[range.Address].AutoFitColumns();
-            sheet1.Cells[range1.Address].AutoFitColumns();           
+                    //Columnas para sumatoria
+                    int[] numberColumns = new[] { 10 };
+                    int[] dateColumns = new[] { 11, 19 };
+                    table1.ShowTotal = true;
 
+                    ExcelHelper.SetColumnsFormat(sheet1, table1, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                    ExcelHelper.SetColumnsFormat(sheet1, table1, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+                }
+                int horaColumnIndex = 12; // Cambia este valor según el índice real de la columna de la hora (1-based index)
+
+                // Aplicar formato de hora a la hoja de Córdobas
+                foreach (var cell in sheet.Cells[4, horaColumnIndex, 12 + cordoba.Count, horaColumnIndex])
+                {
+                    if (DateTime.TryParse(cell.Text, out DateTime hora))
+                    {
+                        cell.Value = hora;
+                        cell.Style.Numberformat.Format = "hh:mm AM/PM";
+                    }
+                }
+
+                // Aplicar formato de hora a la hoja de Dólares
+                foreach (var cell in sheet1.Cells[4, horaColumnIndex, 12 + dolares.Count, horaColumnIndex])
+                {
+                    if (DateTime.TryParse(cell.Text, out DateTime hora))
+                    {
+                        cell.Value = hora;
+                        cell.Style.Numberformat.Format = "hh:mm AM/PM";
+                    }
+                }
+                //Ajustando todas las columnas.
+                sheet.Cells[range.Address].AutoFitColumns();
+                sheet1.Cells[range1.Address].AutoFitColumns();
+
+                return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Transaccione_Caja_Sucursales {DateTime.Now}.xlsx");
+            }
+
+            if (estado == 1)
+            {
+               var datos1 = _context.TransaccionesAnuladasV
+              .Where(a => a.FechaTransaccion.Date >= fecInicio.Value.Date && a.FechaTransaccion.Date <= fecFinal.Value.Date)
+              .AsQueryable();
+
+
+                var datos = await datos1
+                    .OrderBy(a => a.FechaTransaccion.Date)
+                    .ThenBy(a => a.NombreColaborador)
+                    .ToListAsync();              
+
+                // Crear la primera hoja (montos en córdobas)
+                using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Transacciones anuladas");
+                
+                //Columna y Fila donde se escribe el Titulo del Reporte.
+                sheet.Cells["A2"].Value = $"REPORTE DE TRANSACCIONES ANULADAS - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
+
+                var range = sheet.Cells["A4"].LoadFromCollection(datos, true, TableStyles.Light20);
+                var table = sheet.Tables.FirstOrDefault();
+
+                //Formato de columnas de tabla.
+                if (table is not null)
+                {
+                    //Columnas para sumatoria
+                    int[] numberColumns = new[] { 10 };
+                    int[] dateColumns = new[] { 11, 19 };
+                    table.ShowTotal = true;
+
+                    ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                    ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+                }
+                int horaColumnIndex2 = 12;
+                foreach (var cell in sheet.Cells[4, horaColumnIndex2, 12 + cordoba.Count, horaColumnIndex2])
+                {
+                    if (DateTime.TryParse(cell.Text, out DateTime hora))
+                    {
+                        cell.Value = hora;
+                        cell.Style.Numberformat.Format = "hh:mm AM/PM";
+                    }
+                }                
+                sheet.Cells[range.Address].AutoFitColumns();
+            }
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Transaccione_Caja_Sucursales {DateTime.Now}.xlsx");
+
         }
 
         public async Task<IActionResult> GuardarTransaccion(int SucuralOrigenId, int SucursalDestinoId, decimal Monto, int Moneda, string Descripcion, string Referencia, DateTime FechaTransaccion)

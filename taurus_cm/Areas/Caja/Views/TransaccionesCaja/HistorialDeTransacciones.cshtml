@@ -122,21 +122,18 @@
                                         <tr class="table-success">
 
                                             <th id="id">N°</th>
-                                            <th>Fecha</th>
-                                            <th>Hora</th>
-
-                                            <th>Tipo</th>
-                                            <th>movimiento</th>
-                                            <th>Moneda</th>
-
+                                            <th>NombreColaborador</th>
                                             <th>Monto</th>
-                                            <th>Sucursal</th>                         
-                                        </tr>
+                                            <th>Fecha Anulacion</th>
+                                            <th>Moneda</th>
+                                            <th>fecha Transaccion</th>
+                                            <th>Hora</th>
+                                      </tr>
                                     </thead>
                                     <tfoot>
                                         <tr>
                                             <td colspan="1"></td>
-                                            <td colspan="7"></td>
+                                            @* <td colspan="7"></td> *@
                                         </tr>
                                     </tfoot>
 
@@ -190,8 +187,8 @@
                     type: "POST",
                     data: data,
                     success: function (result) {
-                            montoTotalCordobas = result.totalSum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                            montoTotalDolares = result.totalSum2.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                            // montoTotalCordobas = result.totalSum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                            // montoTotalDolares = result.totalSum2.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                         callback(result);
                     },
                     error: function (xhr, error, thrown) {
@@ -279,19 +276,14 @@
                 }
 
         });
+
         let table2 = $('.table-Transaccionesinactivas').DataTable({
             serverSide: true,
             ajax: function (data, callback, setting) {
                 const fecInicio = $("#date-init").val();
-                const fecFinal = $("#date-end").val();
-                const tipo = $("#tipo").val();
-                const sucursal = $("#sucursal").val();
-
+                const fecFinal = $("#date-end").val();          
                 data.fecInicio = $("#date-init").val().ToServerStringDate();
-                data.fecFinal = $("#date-end").val().ToServerStringDate();
-                data.tipoTransa = tipo;
-                data.sucursal = sucursal;
-
+                data.fecFinal = $("#date-end").val().ToServerStringDate();      
                 $.ajax({
                     url: '@Url.Action("ObtenerTransaccionesInactivas")',
                     type: "POST",
@@ -307,33 +299,8 @@
                 });
             },
             columns: [
-                { data: 'id', autoWidth: true },
-                {
-                    data: 'fechaTransaccion',
-                    autoWidth: true,
-                    render: function (data) {
-                        if (!data) return ''; // Manejar valores nulos
-                        const fecha = moment(data);
-                        return fecha.format("DD/MM/YYYY");
-                    }
-                },
-                {
-                    data: 'horaTransaccion',
-                    autoWidth: true,
-                    render: function (data) {
-                        return moment(data, "HH:mm:ss").format("hh:mm A");
-                    }
-                },
-                { data: 'tipodeTransaccion', autoWidth: true },
-                {
-                    data: 'movimiento',
-                    autoWidth: true,
-                    render: function (data) {
-                        const badgeClass = data.toLowerCase() === "ingreso" ? "bg-success" : "bg-danger";
-                        return `<span class="badge text-white ${badgeClass}" >${data}</span>`;
-                    }
-                },
-                { data: 'moneda', autoWidth: true },
+                { data: 'idBitacora', autoWidth: true },              
+                { data: 'nombreColaborador', autoWidth: true },
                 {
                     data: 'montoTransaccion',
                     render: function (data) {
@@ -343,35 +310,41 @@
                         });
                     }
                 },
-                { data: 'nombreSucursal', autoWidth: true },              
+               {
+                   data: 'fechaAnulacion',
+                   autoWidth: true,
+                   render: function (data) {
+                       if (!data) return ''; // Manejar valores nulos
+                       const fecha = moment(data);
+                       return fecha.format("DD/MM/YYYY");
+                   }
+               },
+                   { data: 'moneda', autoWidth: true },
+               {
+                   data: 'fechaTransaccion',
+                   autoWidth: true,
+                   render: function (data) {
+                       if (!data) return ''; // Manejar valores nulos
+                       const fecha = moment(data);
+                       return fecha.format("DD/MM/YYYY");
+                   }
+               },
+               
+               {   data: 'horaTransaccion',
+                   autoWidth: true,
+                   render: function (data) {
+                       return moment(data, "HH:mm:ss").format("hh:mm A");
+                   }
+               },
+                  
             ],
             order: [[1, 'desc']],
             language: {
                 url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
-                }, footerCallback: function (row, data, start, end, display) {
-                    let api = this.api();
-                    const sucursal = $("#sucursal").val();
-                    //mostrando totales solo cuando se filtre por sucursal
-                    if (sucursal != 0) {
-                        $(api.column(0).footer()).html(`
-                    <div style="text-align: right;">
-                        <b>Totales:</b>
-                    </div>
-                `);
-                        $(api.column(3).footer()).html(`
-
-                               <div class="row  align-items-center" style=" justify-content: end;">
-                                    <div class="col-auto">
-                                        <b>Córdobas:</b> C$ ${montoTotalCordobas}
-                                    </div>
-                                    <div class="col-auto">
-                                            <b>Dólares:</b> $ ${montoTotalDolares}
-                                    </div>
-                                </div>
-                        `);
-                    }
-                }
+               
+            }
         });
+
         $(document).on('click', '.elimina-transaccion', function () {
              const id = $(this).data('id');          
               EliminarTransaccionCajaCaja(id);
