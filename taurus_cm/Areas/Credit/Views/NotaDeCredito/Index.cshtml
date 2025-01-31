@@ -391,7 +391,7 @@
                     }
                 });
                 xhr.done(function (response) {
-                    $('.detail-section').html(response);
+                    response.success == false ? toastr.warning(response.message) : $('.detail-section').html(response);     
                 });
                 xhr.fail(function (data, textStatus) { });
                 xhr.always(function () {
