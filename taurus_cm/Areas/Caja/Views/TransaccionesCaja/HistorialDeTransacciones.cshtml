@@ -419,18 +419,7 @@
         // Ocultar el indicador cuando los datos se cargan
         table.on,table2.on('xhr', function () {
             $("#loading-indicator").hide(); // Ocultar el indicador cuando la tabla termina de cargar
-        });     
-        // $('.descargar-excel').on('click', function () {
-
-        //      const baseUrl = $(this).attr("data-url");
-        //      const fecInicio = $("#date-init").val().ToServerStringDate();
-        //      const fecFinal = $("#date-end").val().ToServerStringDate();
-        //      const tipoTransaccionId = $("#tipo").val();
-        //      const sucursalId = $("#sucursal").val();
-
-        //      window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&sucursalId=${sucursalId}&tipoTransaccionId=${tipoTransaccionId}`);
-        // });
-
+        });           
         $('.descargar-excel').on('click', function () {
             const baseUrl = $(this).attr("data-url");
             const fecInicio = $("#date-init").val().ToServerStringDate();
