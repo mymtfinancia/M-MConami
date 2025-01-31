@@ -160,7 +160,7 @@ namespace taurus_cm.Areas.Caja.Controllers
                         x => x.Id == int.Parse(dataTable.Search) || x.TipodeTransaccion.Contains(dataTable.Search)));
         }
 
-        public async Task<IActionResult> ExcelListadoTransaccionesEntreSucursales(int sucursalId, int tipoTransaccionId, DateTime? fecInicio, DateTime? fecFinal)
+        public async Task<IActionResult> ExcelListadoTransaccionesEntreSucursales(int sucursalId, int tipoTransaccionId, DateTime? fecInicio, DateTime? fecFinal, int estado)
         {
             List<TransaccionV> cordoba = new();
             List<TransaccionV> dolares = new();
@@ -171,8 +171,13 @@ namespace taurus_cm.Areas.Caja.Controllers
 
             using var package = new ExcelPackage();
             var query = _context.TransaccionV
-                .Where(a => a.FechaTransaccion.Date >= fecInicio.Value.Date && a.FechaTransaccion.Date <= fecFinal.Value.Date && a.Estado == 0)
+                .Where(a => a.FechaTransaccion.Date >= fecInicio.Value.Date && a.FechaTransaccion.Date <= fecFinal.Value.Date)
                 .AsQueryable();
+
+            if (estado == 0 || estado == 1)
+            {
+                query = query.Where(a => a.Estado == estado);
+            }
 
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
@@ -244,10 +249,10 @@ namespace taurus_cm.Areas.Caja.Controllers
                 ExcelHelper.SetColumnsFormat(sheet1, table1, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
                 ExcelHelper.SetColumnsFormat(sheet1, table1, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
             }
-            int horaColumnIndex = 11; // Cambia este valor según el índice real de la columna de la hora (1-based index)
+            int horaColumnIndex = 12; // Cambia este valor según el índice real de la columna de la hora (1-based index)
 
             // Aplicar formato de hora a la hoja de Córdobas
-            foreach (var cell in sheet.Cells[4, horaColumnIndex, 11 + cordoba.Count, horaColumnIndex])
+            foreach (var cell in sheet.Cells[4, horaColumnIndex, 12 + cordoba.Count, horaColumnIndex])
             {
                 if (DateTime.TryParse(cell.Text, out DateTime hora))
                 {
@@ -257,7 +262,7 @@ namespace taurus_cm.Areas.Caja.Controllers
             }
 
             // Aplicar formato de hora a la hoja de Dólares
-            foreach (var cell in sheet1.Cells[4, horaColumnIndex, 11 + dolares.Count, horaColumnIndex])
+            foreach (var cell in sheet1.Cells[4, horaColumnIndex, 12 + dolares.Count, horaColumnIndex])
             {
                 if (DateTime.TryParse(cell.Text, out DateTime hora))
                 {

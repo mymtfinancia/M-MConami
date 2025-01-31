@@ -420,15 +420,37 @@
         table.on,table2.on('xhr', function () {
             $("#loading-indicator").hide(); // Ocultar el indicador cuando la tabla termina de cargar
         });     
+        // $('.descargar-excel').on('click', function () {
+
+        //      const baseUrl = $(this).attr("data-url");
+        //      const fecInicio = $("#date-init").val().ToServerStringDate();
+        //      const fecFinal = $("#date-end").val().ToServerStringDate();
+        //      const tipoTransaccionId = $("#tipo").val();
+        //      const sucursalId = $("#sucursal").val();
+
+        //      window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&sucursalId=${sucursalId}&tipoTransaccionId=${tipoTransaccionId}`);
+        // });
+
         $('.descargar-excel').on('click', function () {
+            const baseUrl = $(this).attr("data-url");
+            const fecInicio = $("#date-init").val().ToServerStringDate();
+            const fecFinal = $("#date-end").val().ToServerStringDate();
+            const tipoTransaccionId = $("#tipo").val();
+            const sucursalId = $("#sucursal").val();
 
-             const baseUrl = $(this).attr("data-url");
-             const fecInicio = $("#date-init").val().ToServerStringDate();
-             const fecFinal = $("#date-end").val().ToServerStringDate();
-             const tipoTransaccionId = $("#tipo").val();
-             const sucursalId = $("#sucursal").val();
+            // Detectar la pestaña activa
+            const pestañaActiva = $('.nav-tabs .nav-link.active').attr('href');
 
-             window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&sucursalId=${sucursalId}&tipoTransaccionId=${tipoTransaccionId}`);
+            // Determinar el estado según la pestaña activa
+            let estado = -1; // Valor por defecto (no debería ocurrir)
+            if (pestañaActiva === '#tab-activas') {
+                estado = 0; // Activas
+            } else if (pestañaActiva === '#tab-inactivas') {
+                estado = 1; // Inactivas
+            }
+
+            // Agregar el parámetro de estado a la URL
+            window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&sucursalId=${sucursalId}&tipoTransaccionId=${tipoTransaccionId}&estado=${estado}`);
         });
         
         $("#sucursal").on("change", function () {
