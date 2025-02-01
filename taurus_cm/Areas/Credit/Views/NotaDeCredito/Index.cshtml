@@ -1,10 +1,11 @@
 ﻿@model List<NotaCreditoV>
 @{
     taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+    List<Sucursal> sucursales = ViewBag.Sucursal;
 }
 <style>
     div.dataTables_wrapper {
-        width: 90%;
+        width: 100%;
         margin: 0 auto;
     }
 
@@ -36,12 +37,12 @@
 
                         <div class="table-container p-4" style="overflow-x:scroll;">
                             <div class="row d-flex align-items-center">
-                                <div class="col-md-2 col-6 mb-3">
+                                <div class="col-md-2 col-12 mb-3">
                                     <label class="form-label">Fecha inicial</label>
                                     <input type="text" class="form-control" id="date-init" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
                                 </div>
 
-                                <div class="col-md-2 col-6 mb-3">
+                                <div class="col-md-2 col-12 mb-3">
                                     <label class="form-label">Fecha final</label>
                                     <input type="text" class="form-control" id="date-end" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
                                 </div>
@@ -49,20 +50,23 @@
                                 <div class="col-md-3 col-12 mb-3">
                                     <label class="form-label">Sucursal</label>
                                     <select class="form-control sucursales required-field" id="sucursal">
-                                        <option value="0">Todas las Sucursales</option>
-                                        
+                                        <option value=0>Todas las Sucursales</option>
+                                        @foreach(var sucursal in sucursales)
+                                        {
+                                            <option value=@sucursal.Id>@sucursal.Nombre</option>
+                                        }
                                     </select>
                                 </div>
 
-                                <div class="col-md-5 col-12 text-center">
-                                    <div class="d-flex flex-md-row flex-column justify-content-center align-items-center gap-2">
-                                        <a style="min-width:130px;" :href="`${downloadUrl}?${downloadParams}&acta=false`" class="btn btn-info mb-md-0 mb-2 mr-md-2 mr-2 fs-2 fs-md-4">
-                                            Descargar
-                                        </a>
-                                    </div>
+                                <div class="col-md-5 col-12 " style="display:flex; justify-content:end; align-items:center">
+                                    <a href="javascript:void(0);"
+                                       data-url="@Url.Action("DescargarNCConfirmadasExcel")"
+                                       class="btn btn-success descargar-excel w-100 w-md-auto mb-4 mb-md-0" >
+                                        <i class="far fa-file-excel"></i> Descargar
+                                    </a>
                                 </div>
                             </div>
-                            <table class="table tbl-confirmadas card-table display nowrap" style="width:90%">
+                            <table class="table tbl-confirmadas card-table display nowrap">
                                 <thead>
                                     <tr>
                                         <th>Código</th>
@@ -462,6 +466,15 @@
                 
             })
 
+            $('.descargar-excel').on('click', function () {
+
+                const baseUrl = $(this).attr("data-url");
+                const sucursal = $(".sucursales").val();
+                const FechaInicio = $("#date-init").val()?.ToServerStringDate();
+                const FechaFin = $("#date-end").val()?.ToServerStringDate();
+                const IdEstado = 2;
+                window.open(`${baseUrl}?IdEstado=${IdEstado}&Sucursal=${sucursal}&FechaInicio=${FechaInicio}&FechaFin=${FechaFin}`);
+            });
             // function renderTotales(result) {
             //     $('.total-clientes').html(result.recordsFiltered.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 }));
             //     $('.total-saldo').html(result.totalSum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
