@@ -9,6 +9,7 @@ using Microsoft.CodeAnalysis.FlowAnalysis;
 using SinRiesgoServices;
 using taurus_data.Models.Vendor;
 using taurus_data.Extensions;
+using System.Linq;
 
 namespace taurus_cm.Areas.Credit.Controllers
 {
@@ -58,7 +59,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             return View(list);
         }
         [HttpPost]
-        public async Task<ActionResult> GetNCConfirmadas(int IdEstado, DataTableAjaxRequest dataTableRequest)
+        public async Task<ActionResult> GetNCConfirmadas(int IdEstado, DataTableAjaxRequest dataTableRequest, int Sucursal, DateTime FechaInicio, DateTime FechaFin)
         {
             var dataTable = dataTableRequest.GetProcessed();
 
@@ -66,7 +67,6 @@ namespace taurus_cm.Areas.Credit.Controllers
                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
                .FirstOrDefaultAsync();
 
-            // Obtener la lista completa de notas de crédito con esta de confirmacion
             IQueryable<NotaCreditoV> notaCreditoList = _context.NotaCreditoV.Where(a => a.IdEstado == IdEstado);
 
             // Aplicar restricciones según el tipo de usuario
@@ -82,6 +82,8 @@ namespace taurus_cm.Areas.Credit.Controllers
                     notaCreditoList = notaCreditoList.Where(x => x.IdPromotor == usuarioLogeado.Id);
                 }
             }
+
+            notaCreditoList = notaCreditoList.Where(a => a.FechaNotaCredito.Date >= FechaInicio.Date && a.FechaNotaCredito.Date <= FechaFin.Date);
 
             return Json(await notaCreditoList.GetPaginatedForDataTable(dataTable,
             //Filtro que se aplicara si es necesario hacer una busqueda.

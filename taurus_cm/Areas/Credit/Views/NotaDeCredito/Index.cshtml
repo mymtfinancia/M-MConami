@@ -33,7 +33,35 @@
                 </ul>
                 <div class="tab-content">
                     <div class="tab-pane fade active show" id="tab-lista">
+
                         <div class="table-container p-4" style="overflow-x:scroll;">
+                            <div class="row d-flex align-items-center">
+                                <div class="col-md-2 col-6 mb-3">
+                                    <label class="form-label">Fecha inicial</label>
+                                    <input type="text" class="form-control" id="date-init" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
+                                </div>
+
+                                <div class="col-md-2 col-6 mb-3">
+                                    <label class="form-label">Fecha final</label>
+                                    <input type="text" class="form-control" id="date-end" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
+                                </div>
+
+                                <div class="col-md-3 col-12 mb-3">
+                                    <label class="form-label">Sucursal</label>
+                                    <select class="form-control sucursales required-field" id="sucursal">
+                                        <option value="0">Todas las Sucursales</option>
+                                        
+                                    </select>
+                                </div>
+
+                                <div class="col-md-5 col-12 text-center">
+                                    <div class="d-flex flex-md-row flex-column justify-content-center align-items-center gap-2">
+                                        <a style="min-width:130px;" :href="`${downloadUrl}?${downloadParams}&acta=false`" class="btn btn-info mb-md-0 mb-2 mr-md-2 mr-2 fs-2 fs-md-4">
+                                            Descargar
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
                             <table class="table tbl-confirmadas card-table display nowrap" style="width:90%">
                                 <thead>
                                     <tr>
@@ -146,15 +174,19 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
-
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
 }
 
 @section Scripts {
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
     <script>
         $(document).ready(function () {
+            $('#date-init, #date-end').datepicker({
+                format: 'dd/mm/yyyy',
+                autoclose: true
+            });
 
             let montoTotal = 0;
             const languageConfig = {
@@ -178,6 +210,9 @@
                 serverSide: true,
                 processing: true,
                 ajax: function (data, callback, setting) {
+                    data.Sucursal = $(".sucursales").val();
+                    data.FechaInicio = $("#date-init").val()?.ToServerStringDate();
+                    data.FechaFin = $("#date-end").val()?.ToServerStringDate();
                     data.IdEstado = 2;
                     $.ajax({
                         url: "@Url.Action("GetNCConfirmadas")",
@@ -253,32 +288,14 @@
                 language: languageConfig,
                 footerCallback: function (row, data, start, end, display) {
                     let api = this.api();
-                    // let intVal = function (i) {
-                    //     return typeof i === 'string'
-                    //         ? i.replace(/[\$,]/g, '') * 1 // Eliminar caracteres no numéricos y convertir a número
-                    //         : typeof i === 'number'
-                    //             ? i
-                    //             : 0;
-                    // };
-
-                    // Calcular el total para todos los datos en la columna
-                    // let total = api
-                    //     .column(2) 
-                    //     .data()
-                    //     .reduce((a, b) => intVal(a) + intVal(b), 0);
-
-                    // Formatear el total
-                    // let formattedTotal = new Intl.NumberFormat('es-NI', {
-                    //     style: 'currency',
-                    //     currency: 'NIO', 
-                    //     minimumFractionDigits: 2,
-                    //     maximumFractionDigits: 2,
-                    // }).format(total);
 
                     $(api.column(2).footer()).html(montoTotal);
                 }
             });
 
+            $('#date-init, #date-end, .sucursales').on("change", function () {
+                table.ajax.reload(null, false);
+            });
             $('body').on("click", ".btn-confirmar,.btn-eliminar", function () {
 
                 $('.btn-confirmar').hide();
