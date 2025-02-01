@@ -175,8 +175,8 @@ namespace taurus_cm.Areas.Caja.Controllers
             if (table is not null)
             {
                 //Columnas para sumatoria
-                int[] numberColumns = new[] { 9 };
-                int[] dateColumns = new[] { 10, 18 };
+                int[] numberColumns = new[] { 10 };
+                int[] dateColumns = new[] { 11, 19 };
                 table.ShowTotal = true;
 
                 ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
@@ -192,8 +192,8 @@ namespace taurus_cm.Areas.Caja.Controllers
             if (table1 is not null)
             {
                 //Columnas para sumatoria
-                int[] numberColumns = new[] { 9 };
-                int[] dateColumns = new[] { 10, 18 };
+                int[] numberColumns = new[] { 10 };
+                int[] dateColumns = new[] { 11, 19 };
                 table1.ShowTotal = true;
 
                 ExcelHelper.SetColumnsFormat(sheet1, table1, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);

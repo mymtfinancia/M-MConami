@@ -750,8 +750,8 @@ namespace taurus_cm.Areas.Caja.Controllers
             {
                 tableCordobas.ShowTotal = true;
 
-                int[] numberColumns = new[] { 9 }; 
-                int[] dateColumns = new[] { 10, 18 };
+                int[] numberColumns = new[] { 10 }; 
+                int[] dateColumns = new[] { 11, 19 };
 
                 ExcelHelper.SetColumnsFormat(sheetCordobas, tableCordobas, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
                 ExcelHelper.SetColumnsFormat(sheetCordobas, tableCordobas, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
