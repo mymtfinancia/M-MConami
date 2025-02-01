@@ -772,8 +772,8 @@ namespace taurus_cm.Areas.Caja.Controllers
                 tableDolares.ShowTotal = true;
 
                 // Formatos personalizados
-                int[] numberColumns = new[] { 9 }; 
-                int[] dateColumns = new[] { 10, 18 }; 
+                int[] numberColumns = new[] {10 }; 
+                int[] dateColumns = new[] { 11, 19 }; 
 
                 ExcelHelper.SetColumnsFormat(sheetDolares, tableDolares, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
                 ExcelHelper.SetColumnsFormat(sheetDolares, tableDolares, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
@@ -867,8 +867,8 @@ namespace taurus_cm.Areas.Caja.Controllers
                 tableDolares.ShowTotal = true;
 
                 // Formatos personalizados
-                int[] numberColumns = new[] { 9 };
-                int[] dateColumns = new[] { 10, 18 };
+                int[] numberColumns = new[] { 10 };
+                int[] dateColumns = new[] { 11, 19 };
 
                 ExcelHelper.SetColumnsFormat(sheetDolares, tableDolares, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
                 ExcelHelper.SetColumnsFormat(sheetDolares, tableDolares, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
