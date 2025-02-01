@@ -9,7 +9,6 @@ namespace taurus_data.Models.Database
     {
         public int IdBitacora { get; set; }
         public int IdTransaccion { get; set; }
-        public Guid UserId { get; set; }
         public string NombreColaborador { get; set; }
         public decimal MontoTransaccion { get; set; }
         public DateTime? FechaAnulacion { get; set; }
