@@ -9,6 +9,10 @@ using Microsoft.CodeAnalysis.FlowAnalysis;
 using SinRiesgoServices;
 using taurus_data.Models.Vendor;
 using taurus_data.Extensions;
+using System.Linq;
+using OfficeOpenXml.Table;
+using OfficeOpenXml;
+using taurus_cm.Helpers;
 
 namespace taurus_cm.Areas.Credit.Controllers
 {
@@ -35,7 +39,7 @@ namespace taurus_cm.Areas.Credit.Controllers
 
             // Obtener la lista completa de notas de crédito
             IQueryable<NotaCreditoV> notaCreditoList = _context.NotaCreditoV;
-
+            
             // Aplicar restricciones según el tipo de usuario
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
@@ -50,15 +54,16 @@ namespace taurus_cm.Areas.Credit.Controllers
                     notaCreditoList = notaCreditoList.Where(x => x.IdPromotor == usuarioLogeado.Id);
                 }
             }
-
             // Convertir a lista y cerrar el contexto
             var list = await notaCreditoList.OrderByDescending(a => a.Id).ToListAsync();
+            List<Sucursal> suc = await _context.Sucursal.ToListAsync();
+            ViewBag.Sucursal = suc;
             await _context.DisposeAsync();
 
             return View(list);
         }
         [HttpPost]
-        public async Task<ActionResult> GetNCConfirmadas(int IdEstado, DataTableAjaxRequest dataTableRequest)
+        public async Task<ActionResult> GetNCConfirmadas(int IdEstado, DataTableAjaxRequest dataTableRequest, int Sucursal, DateTime FechaInicio, DateTime FechaFin)
         {
             var dataTable = dataTableRequest.GetProcessed();
 
@@ -66,7 +71,6 @@ namespace taurus_cm.Areas.Credit.Controllers
                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
                .FirstOrDefaultAsync();
 
-            // Obtener la lista completa de notas de crédito con esta de confirmacion
             IQueryable<NotaCreditoV> notaCreditoList = _context.NotaCreditoV.Where(a => a.IdEstado == IdEstado);
 
             // Aplicar restricciones según el tipo de usuario
@@ -82,6 +86,12 @@ namespace taurus_cm.Areas.Credit.Controllers
                     notaCreditoList = notaCreditoList.Where(x => x.IdPromotor == usuarioLogeado.Id);
                 }
             }
+            if(Sucursal != 0)
+            {
+                notaCreditoList = notaCreditoList.Where(nc => nc.IdSucursal == Sucursal);
+            }
+
+            notaCreditoList = notaCreditoList.Where(a => a.FechaNotaCredito.Date >= FechaInicio.Date && a.FechaNotaCredito.Date <= FechaFin.Date);
 
             return Json(await notaCreditoList.GetPaginatedForDataTable(dataTable,
             //Filtro que se aplicara si es necesario hacer una busqueda.
@@ -91,6 +101,66 @@ namespace taurus_cm.Areas.Credit.Controllers
                     || x.Sucursal.Contains(dataTable.Search)
                     || x.Cedula.Contains(dataTable.Search), 
                 x => x.MontoTotal));
+
+        }
+        public async Task<IActionResult> DescargarNCConfirmadasExcel(int IdEstado, int Sucursal, DateTime FechaInicio, DateTime FechaFin)
+        {
+            using var package = new ExcelPackage();
+
+            var usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+                .FirstOrDefaultAsync();
+
+            IQueryable<NotaCreditoV> notaCreditoList = _context.NotaCreditoV.Where(a => a.IdEstado == IdEstado);
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    notaCreditoList = notaCreditoList.Where(x => x.IdSucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+                    notaCreditoList = notaCreditoList.Where(x => x.IdPromotor == usuarioLogeado.Id);
+                }
+            }
+            if (Sucursal != 0)
+            {
+                notaCreditoList = notaCreditoList.Where(nc => nc.IdSucursal == Sucursal);
+            }
+
+            notaCreditoList = notaCreditoList.Where(a => a.FechaNotaCredito.Date >= FechaInicio.Date && a.FechaNotaCredito.Date <= FechaFin.Date);
+
+            var notasCredito = await notaCreditoList.ToListAsync();
+
+            var sheet = package.Workbook.Worksheets.Add("Notas de Crédito");
+            sheet.Cells["A1"].Value = "Reporte de Notas de Crédito Confirmadas";
+            sheet.Cells["A2"].Value = "Fecha de Inicio:";
+            sheet.Cells["B2"].Value = FechaInicio.ToString("dd/MM/yyyy");
+            sheet.Cells["A3"].Value = "Fecha de Fin:";
+            sheet.Cells["B3"].Value = FechaFin.ToString("dd/MM/yyyy");
+            var range = sheet.Cells["A5"].LoadFromCollection(notasCredito, true, TableStyles.Light20);
+
+            // Formato de columnas para Dólares
+            var NCConfirmadas = sheet.Tables.FirstOrDefault();
+            if (NCConfirmadas is not null)
+            {
+                NCConfirmadas.ShowTotal = true;
+
+                // Formatos personalizados
+                int[] numberColumns = new[] { 11 };
+                int[] dateColumns = new[] { 10, 12 };
+
+                ExcelHelper.SetColumnsFormat(sheet, NCConfirmadas, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, NCConfirmadas, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+            range.AutoFitColumns();
+
+            return File(
+                new MemoryStream(package.GetAsByteArray()),
+                MimeType.EXCEL,
+                $"Notas_Credito_{DateTime.Now:yyyyMMddHHmmss}.xlsx"
+            );
 
         }
         public async Task<IActionResult> BuscarCartera(string termino)
