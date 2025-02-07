@@ -147,11 +147,22 @@
                                     <span class="input-group-text val-10">@Model.MontoCordobas10?.ToString("N")</span>
                                 </div>
                             </div>
+                            <span>Billete</span>
+                             <div class="input-group mb-2">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">C$ 5 </span>
+                                </div>
+                                <input data-value="5" type="text" class="form-control val-5-Billete" value="@(Convert.ToInt32(Model.Cordobas5Billete))">
+                                <div class="input-group-append">
+                                    <span class="input-group-text val-5-B">@Model.MontoCordobas5Billete?.ToString("N")</span>
+                                </div>
+                            </div>
+                            <span>Moneda</span>
                             <div class="input-group mb-2">
                                 <div class="input-group-prepend">
-                                    <span class="input-group-text">C$ 5</span>
+                                    <span class="input-group-text">C$ 5 </span>
                                 </div>
-                                <input data-value="5" type="text" class="form-control" value="@(Convert.ToInt32(Model.Cordobas5))">
+                                <input data-value="5" type="text" class="form-control val-5-Moneda" value="@(Convert.ToInt32(Model.Cordobas5))">
                                 <div class="input-group-append">
                                     <span class="input-group-text val-5">@Model.MontoCordobas5?.ToString("N")</span>
                                 </div>
@@ -163,6 +174,15 @@
                                 <input data-value="1" type="text" class="form-control" value="@(Convert.ToInt32(Model.Cordobas1))">
                                 <div class="input-group-append">
                                     <span class="input-group-text val-1">@Model.MontoCordobas1?.ToString("N")</span>
+                                </div>
+                            </div>
+                             <div class="input-group mb-2">
+                                <div class="input-group-prepend">
+                                    <span class="input-group-text">C$ 0.5</span>
+                                </div>
+                                <input data-value="0.5" type="text" class="form-control val-05" value="@(Convert.ToInt32(Model.Cordobas05))">
+                                <div class="input-group-append">
+                                    <span class="input-group-text val-05">@Model.MontoCordobas05?.ToString("N")</span>
                                 </div>
                             </div>
                              <div class="input-group mb-2">
@@ -325,16 +345,16 @@
                                 </div>
                             </div>
                             <hr />
-                            <div class="p2 text-center">
+                            <div class="p2  w-100 w-md-auto" style="margin: 0 auto">
                                 @{
                                     if (Model.IdEstado != 2)
                                     {
-                                                        <a href="javascript:void(0);" class="btn btn-success btn-completar"><i class="fa fa-check"></i> Completar</a>
+                                        <a href="javascript:void(0);" class="btn btn-success btn-completar w-100 w-md-25"><i class="fa fa-check"></i> Completar</a>
 
                                     }
                                     if (Model.IdEstado == 2)
                                     {
-                                        <button class="btn btn-success btn-print">
+                                        <button class="btn btn-success btn-print w-100 w-md-25">
                                                 <i class="fas fa-print"></i> <span class="ml-1">Imprimir</span>
                                             </button>
                                     }
@@ -513,8 +533,10 @@
                     Cordobas50: $('.desgloce-cordoba input[data-value=50]').val(),
                     Cordobas20: $('.desgloce-cordoba input[data-value=20]').val(),
                     Cordobas10: $('.desgloce-cordoba input[data-value=10]').val(),
-                    Cordobas5: $('.desgloce-cordoba input[data-value=5]').val(),
+                    Cordobas5Billete: $('.desgloce-cordoba .val-5-Billete').val(),
+                    Cordobas5: $('.desgloce-cordoba .val-5-Moneda').val(),
                     Cordobas1: $('.desgloce-cordoba input[data-value=1]').val(),
+                    Cordobas05: $('.desgloce-cordoba .val-05').val(),
                     Cordobas001: $('.desgloce-cordoba .val-001').val(),
                     MontoCordobas1000: $('.desgloce-cordoba .input-group-append .val-1000').attr('data-total'),
                     MontoCordobas500: $('.desgloce-cordoba .input-group-append .val-500').attr('data-total'),
@@ -523,8 +545,10 @@
                     MontoCordobas50: $('.desgloce-cordoba .input-group-append .val-50').attr('data-total'),
                     MontoCordobas20: $('.desgloce-cordoba .input-group-append .val-20').attr('data-total'),
                     MontoCordobas10: $('.desgloce-cordoba .input-group-append .val-10').attr('data-total'),
+                    MontoCordobas5Billete: $('.desgloce-cordoba .input-group-append .val-5-B').attr('data-total'),
                     MontoCordobas5: $('.desgloce-cordoba .input-group-append .val-5').attr('data-total'),
                     MontoCordobas1: $('.desgloce-cordoba .input-group-append .val-1').attr('data-total'),
+                    MontoCordobas05: $('.desgloce-cordoba .input-group-append .val-05').attr('data-total'),
                     MontoCordobas001: $('.desgloce-cordoba .input-group-append .val-001').attr('data-total'),
                     TotalCordobas: $('.total-cordobas').attr('data-value'),
                     Dolares100: $('.desgloce-dolares input[data-value=100]').val(),
@@ -581,6 +605,7 @@
                     mensaje =`Caja Cuadrada Correctamente `
                 }
 
+                console.log(modelo)
                 Swal.fire({
                     title: "¿Estás seguro?",
                     html: mensaje, 
