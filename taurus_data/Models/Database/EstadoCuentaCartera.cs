@@ -55,5 +55,6 @@ namespace taurus_data.Models.Database
         public int? IdFiador { get; set; }
         public string NombreFiador { get; set; }
         public string CedulaFiador { get; set; }
+        public int? IdGestion { get; set; }
     }
 }

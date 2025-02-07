@@ -61,6 +61,10 @@ namespace taurus_data.Models.Database
         public Guid IdCreadoPor { get; set; }
         public int? Cordobas001 { get; set; }
         public decimal? MontoCordobas001 { get; set; }
+        public int? Cordobas05 { get; set; }
+        public decimal? MontoCordobas05 { get; set; }
+        public int? Cordobas5Billete { get; set; }
+        public decimal? MontoCordobas5Billete { get; set; }
 
         public virtual Cajas IdCajaNavigation { get; set; }
         public virtual ICollection<HistorialCierresCaja> HistorialCierresCaja { get; set; }
