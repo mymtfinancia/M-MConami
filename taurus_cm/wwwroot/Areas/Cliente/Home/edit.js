@@ -360,112 +360,123 @@ $(document).ready(function () {
         /*******************************************
          * Send Request
          *******************************************/
-        const valorCedula = $('.cedula-cliente').val();
-        let urlValue = "";
-        const modelo = crearObjetoNuevoCliente();
-        const geoData = {
-            Latitud: "",
-            Longitud: "",
-            IdProcesoSistema: "",
-            IdReferencia: "",
-            IdReferenciaEstado: ""
+        const modeloCuota = {
+            modalidad: $('.forma-pago').val(),
+            capital: $('.monto-solicitado').val(),
+            seguro: $('.monto-seguro').val(),
+            interesMensual: 0,
+            plazoMeses: $('.plazo-meses').val(),
+            montoCuota: $('.cuota-calculada').val(),
+            diasDeCredito: $('.dias-credito').val()
         }
 
-        if (geoLocationCredit != undefined && geoLocationCredit != null) {
-            geoData.Latitud = geoLocationCredit.latitude;
-            geoData.Longitud = geoLocationCredit.longitude;
-            geoData.IdProcesoSistema = 2; //Cliente nuevo - Cliente - Home - Edit
-            geoData.IdReferencia = processInfo.Id;
-            geoData.IdReferenciaEstado = null;
-        }
-
-        //Inicio Validaciones.
-        let emptyField = 0;
-        $('.required-field').each(function () {
-            if ($(this).val() == "") {
-                emptyField = emptyField + 1;
+        calcularCuota(modeloCuota, function (response) {
+            const valorCedula = $('.cedula-cliente').val();
+            let urlValue = "";
+            const modelo = crearObjetoNuevoCliente();
+            const geoData = {
+                Latitud: "",
+                Longitud: "",
+                IdProcesoSistema: "",
+                IdReferencia: "",
+                IdReferenciaEstado: ""
+            };
+            if (geoLocationCredit != undefined && geoLocationCredit != null) {
+                geoData.Latitud = geoLocationCredit.latitude;
+                geoData.Longitud = geoLocationCredit.longitude;
+                geoData.IdProcesoSistema = 2; //Cliente nuevo - Cliente - Home - Edit
+                geoData.IdReferencia = processInfo.Id;
+                geoData.IdReferenciaEstado = null;
             }
-        });
 
-        if (clienteExiste) {
-            Swal.fire({
-                title: 'ALERTA: La cédula del cliente ya existe en sistema',
-                text: 'Debe ingresar el crédito como un représtamo',
-            });
-            return;
-        }
-        if (emptyField > 0) {
-            toastr.warning("Los campos en rojo son obligatorios!");
-            return;
-        }
-        if (!cedulaEsValida(valorCedula)) {
-            toastr.warning("ALERTA: Debe ingresar una cédula válida!");
-            return;
-        }
-        //FIn Validaciones.
-
-        $('.btn-save-indicator').show();
-        $('.btn-guardar-edit, .btn-regresar').hide();
-
-        if (modelo.cliente.Id > 0 && $('#form-solicitud-credito').attr('data-guid') == '00000000-0000-0000-0000-000000000000') {
-            if (pageAction == "u_ficha")
-                urlValue = "/Cliente/Home/ActualizarCliente";
-            else
-                urlValue = "/Cliente/Home/CrearSolicitud";
-        }
-        else {
-            if (modelo.cliente.Id == 0 && modelo.credito.Id == 0) {
-                urlValue = "/Cliente/Home/CrearCliente";
-            }
-            if (modelo.cliente.Id > 0 && modelo.credito.Id > 0) {
-                urlValue = "/Cliente/Home/ActualizarCliente";
-            }
-            if (modelo.cliente.Id > 0 && modelo.credito.Id == 0) {
-                urlValue = "/Cliente/Home/CrearSolicitud";
-            }
-        }
-
-        const xhr = $.ajax({
-            url: urlValue,
-            type: "POST",
-            data: {
-                "cliente": modelo.cliente,
-                "credito": modelo.credito,
-                "accion": pageAction,
-                "geoData": geoData
-            }
-        });
-        xhr.done(function (response) {
-            if (response.success) {
-                toastr.success("Registro guardado correctamente");
-
-                if (response.idSolicitud > 0) {
-
-                    const nombreCliente = modelo.cliente.Nombres + " " + modelo.cliente.Apellidos;
-                    const mensaje = `Se ha ingresado una nueva solicitud de credito por ${modelo.credito.MontoSolicitado}. Cliente: ${nombreCliente}. Cedula: ${modelo.cliente.Cedula}`;
-                    if (perfilEmpresa.smsHabilitado && perfilEmpresa.smsNuevaSolicitud) {
-                        //sendTextMessage(perfilEmpresa.celSmsNuevaSol, mensaje, function (response) { console.log(response); });
-                        sendWhatsAppMessage(perfilEmpresa.celSmsNuevaSol, mensaje, function (response) { console.log(response); });
-                    }
+            //Inicio Validaciones.
+            let emptyField = 0;
+            $('.required-field').each(function () {
+                if ($(this).val() == "") {
+                    emptyField = emptyField + 1;
                 }
+            });
 
-                setTimeout(function () {
-                    if (response.idSolicitud > 0) {
-                        location.href = "/Cliente/Home/Edit?Id=" + response.id + "&idSolicitud=" + response.idSolicitud + "&pageAction=" + pageAction;
-                    }
-                    else {
-                        location.reload();
-                    }
-                }, 1300);
+            if (clienteExiste) {
+                Swal.fire({
+                    title: 'ALERTA: La cédula del cliente ya existe en sistema',
+                    text: 'Debe ingresar el crédito como un représtamo',
+                });
+                return;
+            }
+            if (emptyField > 0) {
+                toastr.warning("Los campos en rojo son obligatorios!");
+                return;
+            }
+            if (!cedulaEsValida(valorCedula)) {
+                toastr.warning("ALERTA: Debe ingresar una cédula válida!");
+                return;
+            }
+            //FIn Validaciones.
+
+            $('.btn-save-indicator').show();
+            $('.btn-guardar-edit, .btn-regresar').hide();
+
+            if (modelo.cliente.Id > 0 && $('#form-solicitud-credito').attr('data-guid') == '00000000-0000-0000-0000-000000000000') {
+                if (pageAction == "u_ficha")
+                    urlValue = "/Cliente/Home/ActualizarCliente";
+                else
+                    urlValue = "/Cliente/Home/CrearSolicitud";
             }
             else {
-                toastr.error("ERROR: " + response.message);
-                $('.btn-save-indicator').hide();
-                $('.btn-guardar-edit, .btn-regresar').show();
+                if (modelo.cliente.Id == 0 && modelo.credito.Id == 0) {
+                    urlValue = "/Cliente/Home/CrearCliente";
+                }
+                if (modelo.cliente.Id > 0 && modelo.credito.Id > 0) {
+                    urlValue = "/Cliente/Home/ActualizarCliente";
+                }
+                if (modelo.cliente.Id > 0 && modelo.credito.Id == 0) {
+                    urlValue = "/Cliente/Home/CrearSolicitud";
+                }
             }
+
+            const xhr = $.ajax({
+                url: urlValue,
+                type: "POST",
+                data: {
+                    "cliente": modelo.cliente,
+                    "credito": modelo.credito,
+                    "accion": pageAction,
+                    "geoData": geoData
+                }
+            });
+            xhr.done(function (response) {
+                if (response.success) {
+                    toastr.success("Registro guardado correctamente");
+
+                    if (response.idSolicitud > 0) {
+
+                        const nombreCliente = modelo.cliente.Nombres + " " + modelo.cliente.Apellidos;
+                        const mensaje = `Se ha ingresado una nueva solicitud de credito por ${modelo.credito.MontoSolicitado}. Cliente: ${nombreCliente}. Cedula: ${modelo.cliente.Cedula}`;
+                        if (perfilEmpresa.smsHabilitado && perfilEmpresa.smsNuevaSolicitud) {
+                            //sendTextMessage(perfilEmpresa.celSmsNuevaSol, mensaje, function (response) { console.log(response); });
+                            sendWhatsAppMessage(perfilEmpresa.celSmsNuevaSol, mensaje, function (response) { console.log(response); });
+                        }
+                    }
+
+                    setTimeout(function () {
+                        if (response.idSolicitud > 0) {
+                            location.href = "/Cliente/Home/Edit?Id=" + response.id + "&idSolicitud=" + response.idSolicitud + "&pageAction=" + pageAction;
+                        }
+                        else {
+                            location.reload();
+                        }
+                    }, 1300);
+                }
+                else {
+                    toastr.error("ERROR: " + response.message);
+                    $('.btn-save-indicator').hide();
+                    $('.btn-guardar-edit, .btn-regresar').show();
+                }
+            });
+            xhr.fail(function (data, textStatus) { });
+            xhr.always(function () { });
         });
-        xhr.fail(function (data, textStatus) { });
-        xhr.always(function () { });
     });
     $('.btn-regresar').click(function () {
         history.back();
@@ -898,7 +909,7 @@ function cedulaEsValida(cedula) {
     return cedulaValida;
 }
 
-function calcularCuota(modeloCuota) {
+function calcularCuota(modeloCuota, callback) {
     const xhr = $.ajax({
         url: "CalcularCuota",
         type: "POST",
@@ -912,8 +923,10 @@ function calcularCuota(modeloCuota) {
             "diasDeCredito": modeloCuota.diasDeCredito
         }
     });
+
     xhr.done(function (response) {
         if (response.success) {
+            // Actualizamos los valores de los campos
             $('.info-cuotas').html(`<span class="lead"><b>${response.numeroCuotas}</b> cuotas de <b>${response.totalCouta}</b> córdobas</span>`);
             $('.cuota-calculada').val(response.totalCouta);
             $('.numero-cuotas').val(response.numeroCuotas);
@@ -921,6 +934,11 @@ function calcularCuota(modeloCuota) {
 
             $('.tasa-mensual').removeClass("required-field");
             $('.cuota-calculada').removeClass("required-field");
+        }
+
+        // Llamamos al callback, si existe, después de hacer el cálculo
+        if (typeof callback === "function") {
+            callback(response);  
         }
     });
 }
