@@ -1,0 +1,63 @@
+﻿@model List<IndicadoresPromotorResult>
+
+<div class="row">
+    @foreach (var item in Model)
+    {
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0 mb-4" style="border-radius: 12px; overflow: hidden;">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="card-title mb-0 fw-bold">@(item.Analista)</h5>
+                    <div>
+                        <span>@item.Sucursal</span>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>
+                                <i class="fas fa-wallet text-success me-2"></i>
+                                <strong class="text-dark">Saldo de cartera:</strong>
+                            </span>
+                            <span class="">C$<span id="saldoCartera">@item.SaldoCartera.ToString("N")</span></span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>
+                                <i class="fas fa-clipboard-list text-primary me-2"></i>
+                                <strong class="text-dark">Préstamos Totales:</strong>
+                            </span>
+                            <span class=""><span id="numCreditosTotales">@item.PrestamosTotales</span></span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>
+                                <i class="fas fa-percentage text-info me-2"></i>
+                                <strong class="text-dark">Porcentaje de Mora:</strong>
+                            </span>
+                            <span class=""><span id="porcentajeMora">@item.PorEnMora</span>%</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>
+                                <i class="fas fa-exclamation-triangle text-info me-2"></i>
+                                <strong class="text-dark">Monto en Mora:</strong>
+                            </span>
+                            <span class="">C$<span id="porcentajeMora">@item.MoraTotal.ToString("N")</span></span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>
+                                <i class="fas fa-calendar-times text-danger me-2"></i>
+                                <strong class="text-dark">Créditos Vencidos:</strong>
+                            </span>
+                            <span class=""><span id="numCreditosVencidos">@item.NumClienteMoraVencida</span></span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>
+                                <i class="fas fa-coins text-warning me-2"></i>
+                                <strong class="text-dark">Recuperac. del Mes:</strong>
+                            </span>
+                            <span class="">C$<span id="montoRecuperado">@item.MontoRecuperadoMes.ToString("N")</span></span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    }
+</div>
