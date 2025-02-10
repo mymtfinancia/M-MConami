@@ -23,17 +23,17 @@
     <div class="form-section-container">
         <div class="card">
             <div class="row card-header text-info">
-                <div class="col-md-3">
+                <div class="col-md-3 mb-2 mb-md-2">
                     <h5>Fecha inicial</h5>
                     <input type="text" class="form-control" id="date-init" readonly
                            value="@(new DateTime(currentYear, currentMonth, 1).ToString("dd/MM/yyyy"))">
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-3 mb-2 mb-md-2">
                     <h5>Fecha final</h5>
                     <input type="text" class="form-control" id="date-end" readonly
                            value="@(new DateTime(currentYear, currentMonth, lastDay).ToString("dd/MM/yyyy"))">
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-3 mb-2 mb-md-2">
                     <h5>Oficial de crédito</h5>
                     <select class="form-control filtro-promotores">
                         <option value="0">**Todos los oficiales**</option>
