@@ -498,6 +498,11 @@ $(document).ready(function () {
         $('.tasa-mensual').val("").addClass("required-field");
         $('.cuota-calculada').val("").addClass("required-field");
     });
+    $('.plazo-meses').change(function () {
+
+        $('.tasa-mensual').val("").addClass("required-field");
+        $('.cuota-calculada').val("").addClass("required-field");
+    });
     $('.monto-seguro').change(function () {
         $('.tasa-mensual').val("").addClass("required-field");
         $('.cuota-calculada').val("").addClass("required-field");
