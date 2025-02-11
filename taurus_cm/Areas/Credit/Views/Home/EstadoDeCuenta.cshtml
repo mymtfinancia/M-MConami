@@ -8,6 +8,52 @@
     List<FileData> files = this.ViewBag.Files;
 }
 
+<style>
+    .btn-outline-custom-1 {
+        color: #3498db; /* Azul */
+        border: 2px solid #3498db;
+        background-color: transparent;
+    }
+
+        .btn-outline-custom-1:hover {
+            color: white;
+            background-color: #3498db;
+        }
+
+    .btn-outline-custom-2 {
+        color: #6c757d; /* Gris */
+        border: 2px solid #6c757d;
+        background-color: transparent;
+    }
+
+        .btn-outline-custom-2:hover {
+            color: white;
+            background-color: #6c757d;
+        }
+
+    .btn-outline-custom-3 {
+        color: #f1c40f; /* Amarillo */
+        border: 2px solid #f1c40f;
+        background-color: transparent;
+    }
+
+        .btn-outline-custom-3:hover {
+            color: white;
+            background-color: #f1c40f;
+        }
+
+    .btn-outline-custom-4 {
+        color: #1abc9c; /* Verde agua */
+        border: 2px solid #1abc9c;
+        background-color: transparent;
+    }
+
+        .btn-outline-custom-4:hover {
+            color: white;
+            background-color: #1abc9c;
+        }
+</style>
+
 <div id="app" class="container-fluid flex-grow-1 container-p-y">
     <div class="card">
         <div class="card-body">
@@ -316,18 +362,23 @@
                         <hr />
                         <div class="form-row">
                             <div class="form-group col-md-3">
-                                <a style="min-width:220px;" href="@Url.Action("PlanDePago", "Credito", new { area = "Reports", Id = Model.IdCredito})" class="btn btn-outline-success">
+                                <a style="min-width:220px;" href="@Url.Action("PlanDePago", "Credito", new { area = "Reports", Id = Model.IdCredito})" class="btn btn-outline-custom-1">
                                     <i class="far fa-calendar-alt"></i> Plan de pago
                                 </a>
                             </div>
                             <div class="form-group col-md-3">
-                                <a style="min-width:220px;" href="@Url.Action("EstadoDeCuenta", "Credito", new { area = "Reports", Id = Model.IdCredito})" class="btn btn-outline-success">
+                                <a style="min-width:220px;" href="@Url.Action("EstadoDeCuenta", "Credito", new { area = "Reports", Id = Model.IdCredito})" class="btn btn-outline-custom-2">
                                     <i class="fas fa-money-check-alt"></i> Estado de cuenta cliente
                                 </a>
                             </div>
                             <div class="form-group col-md-3">
-                                <a style="min-width:220px;" href="@Url.Action("EstadoDeCuentaInterno", "Credito", new { area = "Reports", Id = Model.IdCredito})" class="btn btn-outline-success">
+                                <a style="min-width:220px;" href="@Url.Action("EstadoDeCuentaInterno", "Credito", new { area = "Reports", Id = Model.IdCredito})" class="btn btn-outline-custom-3">
                                     <i class="far fa-copy"></i> Estado de cuenta interno
+                                </a>
+                            </div>
+                            <div class="form-group col-md-3">
+                                <a style="min-width:220px;" href="@Url.Action("PlanDePagoInterno", "Credito", new { area = "Reports", Id = Model.IdCredito})" class="btn btn-outline-custom-4">
+                                    <i class="far fa-copy"></i> Plan de pago interno
                                 </a>
                             </div>
                         </div>
