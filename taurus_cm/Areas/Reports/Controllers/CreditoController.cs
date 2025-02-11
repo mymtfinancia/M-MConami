@@ -56,6 +56,13 @@ namespace taurus_cm.Areas.Reports.Controllers
                 IdSolicitud = id
             }));
         }
+        public IActionResult PlanDePagoInterno(int id)
+        {
+            return View("Template", new ReportRecord("Credito/PlanDePagoInterno", new
+            {
+                IdSolicitud = id
+            }));
+        }
 
         public async Task<IActionResult> CobrosDelDia()
         {
