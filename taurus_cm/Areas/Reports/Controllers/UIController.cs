@@ -448,7 +448,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                  .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
             List<ObtenerUsuariosResult> colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
-
+            var sucursales = await _context.Sucursal.ToListAsync();
             var sqlParameters = new[]
             {
                 new Microsoft.Data.SqlClient.SqlParameter
@@ -480,10 +480,11 @@ namespace taurus_cm.Areas.Reports.Controllers
                 }
             }
 
+            ViewBag.Sucursal = sucursales;
             this.ViewBag.Promotores = colaboradores;
             return View(result);
         }
-        public async Task<IActionResult> InformeDelMesFiltro(DateTime fecInicio, DateTime fecFinal, int idOficialCredito)
+        public async Task<IActionResult> InformeDelMesFiltro(DateTime fecInicio, DateTime fecFinal, int idOficialCredito,int idSucursal)
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                  .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
@@ -521,6 +522,9 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             if (idOficialCredito > 0)
                 result = result.Where(a => a.IdPromotor == idOficialCredito).ToList();
+
+            if (idSucursal != 0)     
+                result = result.Where(a => a.IdSucursal == idSucursal).ToList();
 
             return PartialView("_InformeDelMesTabla", result);
         }
