@@ -6,6 +6,7 @@
     int currentMonth = DateTime.Now.Month;
     int lastDay = DateTime.DaysInMonth(currentYear, currentMonth);
     List<ObtenerUsuariosResult> promotores = ViewBag.Promotores;
+    List<Sucursal> sucu = ViewBag.Sucursal;
 }
 
 <style>
@@ -23,17 +24,17 @@
     <div class="form-section-container">
         <div class="card">
             <div class="row card-header text-info">
-                <div class="col-md-3 mb-2 mb-md-2">
+                <div class="col-md-2 mb-2 mb-md-2">
                     <h5>Fecha inicial</h5>
                     <input type="text" class="form-control" id="date-init" readonly
                            value="@(new DateTime(currentYear, currentMonth, 1).ToString("dd/MM/yyyy"))">
                 </div>
-                <div class="col-md-3 mb-2 mb-md-2">
+                <div class="col-md-2 mb-2 mb-md-2">
                     <h5>Fecha final</h5>
                     <input type="text" class="form-control" id="date-end" readonly
                            value="@(new DateTime(currentYear, currentMonth, lastDay).ToString("dd/MM/yyyy"))">
                 </div>
-                <div class="col-md-3 mb-2 mb-md-2">
+                <div class="col-md-2 mb-2 mb-md-2">
                     <h5>Oficial de crédito</h5>
                     <select class="form-control filtro-promotores">
                         <option value="0">**Todos los oficiales**</option>
@@ -42,6 +43,18 @@
                             {
                                 <option value="@item.Id">@(item.Nombre + " " + item.Apellido)</option>
                             }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2  mb-2 mb-md-2">
+                    <h5 >Sucursal</h5>
+                    <select class="form-control sucursales required-field sucursal" >
+                        <option value="0">Todas las Sucursales</option>
+                        @foreach (var item in sucu)
+                        {
+                            <option value="@item.Id">
+                                @item.Nombre
+                            </option>
                         }
                     </select>
                 </div>
@@ -89,9 +102,10 @@
                 const fecInicio = $("#date-init").val().ToServerStringDate();
                 const fecFinal = $("#date-end").val().ToServerStringDate();
                 const idOficialCredito = $('.filtro-promotores').val();
+                const sucursal = $(".sucursal").val();
 
                 if (fecInicio != "" && fecFinal != "") {
-                    cargarDatos(fecInicio, fecFinal, idOficialCredito);
+                    cargarDatos(fecInicio, fecFinal, idOficialCredito,sucursal)
                 }
             });
 
@@ -104,11 +118,12 @@
                 const fecInicio = $("#date-init").val().ToServerStringDate();
                 const fecFinal = $("#date-end").val().ToServerStringDate();
                 const idOficialCredito = $('.filtro-promotores').val();
+                const sucursal = $(".sucursal").val();
 
-                window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&idOficialCredito=${idOficialCredito}`);
+                window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&idOficialCredito=${idOficialCredito}&idSucursal=${sucursal}`);
             });
 
-            const cargarDatos = (fecInicio, fecFinal, idPromotor) => {
+            const cargarDatos = (fecInicio, fecFinal, idPromotor,sucursal) => {
 
                 $('.btn-refrescar').hide();
                 $('.partial-section-1').html("");
@@ -120,7 +135,8 @@
                     data: {
                         "fecInicio": fecInicio,
                         "fecFinal": fecFinal,
-                        "idOficialCredito": idPromotor
+                        "idOficialCredito": idPromotor,
+                        "idSucursal": sucursal
                     }
                 });
                 xhr.done(function (response) {
