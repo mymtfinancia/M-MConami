@@ -43,11 +43,8 @@ namespace taurus_cm.Areas.Caja.Controllers
 
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
                     //Aplicar restriccion por sucursal.
                     model = model.Where(a => a.IdSucursal.Equals(usuarioLogeado.Sucursal));
-                }
             }
             var data = model.OrderByDescending(a => a.Id).ToList();
             var sucursales = await _context.Sucursal.ToListAsync();
