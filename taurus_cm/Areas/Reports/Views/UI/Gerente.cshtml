@@ -1,6 +1,7 @@
 ﻿@model List<IndicadoresPromotorResult>
 @{
     ViewData["Title"] = "Reportes en excel";
+    List<Sucursal> sucu = ViewBag.Sucursal;
 }
 <div class="container-fluid flex-grow-1 container-p-y">
     <div class="form-section-container">
@@ -10,14 +11,25 @@
                     <div class="col-md-3">
                         <h4 class="text-info mt-3">Reporte de Indicadores</h4>
                     </div>
+                    <div class="my-2 col-md-3">
+                        <select class="form-control sucursales required-field" id="sucursal">
+                            <option value="0">Todas las Sucursales</option>
+                            @foreach (var item in sucu)
+                            {
+                                <option value="@item.Nombre">
+                                    @item.Nombre
+                                </option>
+                            }
+                        </select>
+                    </div>
                     <div class="col-md-3">
-                        <a class="btn btn-success my-2 pull-right" href='@Url.Action("CreditoIndicadoresPorPromotor", "Excel")'>
+                        <a class="btn form-control btn-success my-2 pull-right" id="indicadoresAnalista" href='javascript:void(0);' data-url="@Url.Action("CreditoIndicadoresPorPromotor", "Excel")">
                             <i class="far fa-file-excel text-big mr-1"></i>
                             Indicadores por analista
                         </a>
                     </div>
                     <div class="col-md-3">
-                        <a class="btn btn-warning my-2 pull-right" href="@Url.Action("CreditoReporteMora", "Excel")">
+                        <a class="btn form-control btn-warning my-2 pull-right" id="indicadoresMora" href="javascript:void(0);" data-url="@Url.Action("CreditoReporteMora", "Excel")">
                             <i class="far fa-file-excel text-big mr-1"></i>
                             Indicadores de mora
                         </a>
@@ -35,69 +47,15 @@
                         </li>
                     </ul>
                     <div class="tab-content">
+                        <div class="text-center h-100 p-3 loading" style="display:none;">
+                            <div class="spinner-border text-primary mt-2 mb-2" style="height: 2.5rem; width: 2.5rem" role="status">
+                                <span class="sr-only">Loading...</span>
+                            </div>
+                            <h5 class="text-primary mb-0">Cargando reporte...</h5>
+                        </div>
                         <div class="tab-pane fade show active" id="navs-top-home">
                             <div class="card-body">
-                                <div class="row">
-                                    @foreach (var item in Model)
-                                    {
-                                        <div class="col-md-4">
-                                            <div class="card shadow-sm border-0 mb-4" style="border-radius: 12px; overflow: hidden;">
-                                                <div class="card-header bg-secondary text-white">
-                                                    <h5 class="card-title mb-0 fw-bold">@(item.Analista)</h5>
-                                                    <div>
-                                                        <span>@item.Sucursal</span>
-                                                    </div>
-                                                </div>
-                                                <div class="card-body p-0">
-                                                    <ul class="list-group list-group-flush">
-                                                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                                                            <span>
-                                                                <i class="fas fa-wallet text-success me-2"></i>
-                                                                <strong class="text-dark">Saldo de cartera:</strong>
-                                                            </span>
-                                                            <span class="">C$<span id="saldoCartera">@item.SaldoCartera.ToString("N")</span></span>
-                                                        </li>
-                                                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                                                            <span>
-                                                                <i class="fas fa-clipboard-list text-primary me-2"></i>
-                                                                <strong class="text-dark">Préstamos Totales:</strong>
-                                                            </span>
-                                                            <span class=""><span id="numCreditosTotales">@item.PrestamosTotales</span></span>
-                                                        </li>
-                                                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                                                            <span>
-                                                                <i class="fas fa-percentage text-info me-2"></i>
-                                                                <strong class="text-dark">Porcentaje de Mora:</strong>
-                                                            </span>
-                                                            <span class=""><span id="porcentajeMora">@item.PorEnMora</span>%</span>
-                                                        </li>
-                                                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                                                            <span>
-                                                                <i class="fas fa-exclamation-triangle text-info me-2"></i>
-                                                                <strong class="text-dark">Monto en Mora:</strong>
-                                                            </span>
-                                                            <span class="">C$<span id="porcentajeMora">@item.MoraTotal.ToString("N")</span></span>
-                                                        </li>
-                                                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                                                            <span>
-                                                                <i class="fas fa-calendar-times text-danger me-2"></i>
-                                                                <strong class="text-dark">Créditos Vencidos:</strong>
-                                                            </span>
-                                                            <span class=""><span id="numCreditosVencidos">@item.NumClienteMoraVencida</span></span>
-                                                        </li>
-                                                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                                                            <span>
-                                                                <i class="fas fa-coins text-warning me-2"></i>
-                                                                <strong class="text-dark">Recuperac. del Mes:</strong>
-                                                            </span>
-                                                            <span class="">C$<span id="montoRecuperado">@item.MontoRecuperadoMes.ToString("N")</span></span>
-                                                        </li>
-                                                    </ul>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    }
-                                </div>
+                                @await Html.PartialAsync("_Gerente", Model)
                             </div>
                         </div>
                         <div class="tab-pane fade" id="navs-top-profile">
@@ -169,6 +127,47 @@
         //         }
         //     }
         // });
+        $(".sucursales").change(function () {
+            const sucursal = $(this).val();
+
+            // Muestra un indicador de carga
+            $('.loading').show();
+
+            $.ajax({
+                url: '@Url.Action("IndicadoresPromotorFiltro")',
+                type: "GET",
+                data: {
+                    "sucursal": sucursal
+                },
+                success: function (data) {
+                    // Actualiza el contenido con los nuevos datos
+                    $("#navs-top-home .card-body").html(data.vista1);
+                    $("#navs-top-profile").html(data.vista2);
+                },
+                error: function (xhr, textStatus, errorThrown) {
+                    console.error("Error al cargar los datos filtrados: " + errorThrown);
+                },
+                complete: function () {
+                    // Oculta el indicador de carga
+                    $('.loading').hide();
+                }
+            });
+        });
+
+        $("#indicadoresAnalista").click(function(){
+            const baseUrl = $(this).attr("data-url");
+            const sucursal = $(".sucursales").val();
+
+            window.open(`${baseUrl}?sucursal=${sucursal}`);
+        })
+
+        $("#indicadoresMora").click(function () {
+            const baseUrl = $(this).attr("data-url");
+            const sucursal = $(".sucursales").val();
+
+            window.open(`${baseUrl}?sucursal=${sucursal}`);
+        })
+
         function generateColors(count) {
             const colors = [];
             for (let i = 0; i < count; i++) {
@@ -179,6 +178,7 @@
             }
             return colors;
         }
+        
     </script>
 
 }
