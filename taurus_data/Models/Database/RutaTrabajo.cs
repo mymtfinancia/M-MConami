@@ -9,6 +9,8 @@ namespace taurus_data.Models.Database
     {
         public int IdPromotor { get; set; }
         public string Promotor { get; set; }
+        public int? IdSucursal { get; set; }
+        public string Sucursal { get; set; }
         public string Cliente { get; set; }
         public DateTime? FechaVencimiento { get; set; }
         public string Estado { get; set; }
