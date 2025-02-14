@@ -4238,7 +4238,7 @@ namespace taurus_data.Models.Database
                     .IsRequired()
                     .HasMaxLength(50);
 
-                entity.Property(e => e.MontoTransaccion).HasColumnType("decimal(13, 2)");
+                entity.Property(e => e.MontoTransaccion).HasColumnType("decimal(14, 2)");
 
                 entity.Property(e => e.Movimiento)
                     .IsRequired()
