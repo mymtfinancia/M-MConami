@@ -347,6 +347,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             DatosGeneralesColaborador usuarioLogeado = await _context.DatosGeneralesColaborador
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
             var promotores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+            var sucursales = await _context.Sucursal.ToListAsync();
 
             if (usuarioLogeado == null)
             {
@@ -380,11 +381,11 @@ namespace taurus_cm.Areas.Credit.Controllers
             await _context.DisposeAsync();
             this.ViewBag.IdPuesto = usuarioLogeado.Puesto;
             this.ViewBag.Promotores = promotores;
-
+            this.ViewBag.Sucursal = sucursales;
             return View(model);
         }
 
-        public async Task<IActionResult> RutaDeTrabajoFiltro(int idPromotor = 0, int idFiltroEstadoRuta = 0, string barrio = "")
+        public async Task<IActionResult> RutaDeTrabajoFiltro(int idPromotor = 0, int idFiltroEstadoRuta = 0, string barrio = "", int idSucursal = 0)
         {
             DatosGeneralesColaborador usuarioLogeado = await _context.DatosGeneralesColaborador
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
@@ -418,6 +419,8 @@ namespace taurus_cm.Areas.Credit.Controllers
 
 
             //Aplicar filtros, si es que hay alguno seleccionado en pantalla.
+            if (idSucursal != 0)
+                model = model.Where(a => a.IdSucursal == idSucursal).ToList();
             if (idPromotor > 0)
                 model = model.Where(a => a.IdPromotor == idPromotor).ToList();
             if (idFiltroEstadoRuta > 0)
