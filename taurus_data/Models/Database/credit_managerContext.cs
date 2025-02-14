@@ -352,6 +352,8 @@ namespace taurus_data.Models.Database
             {
                 entity.ToTable("BilletajeArqueo", "Caja");
 
+                entity.Property(e => e.Cordobas05).HasDefaultValueSql("((0))");
+
                 entity.Property(e => e.Cordobas1).HasDefaultValueSql("((0))");
 
                 entity.Property(e => e.Cordobas10).HasDefaultValueSql("((0))");
@@ -369,6 +371,8 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.Cordobas50).HasDefaultValueSql("((0))");
 
                 entity.Property(e => e.Cordobas500).HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.Cordobas5Billete).HasDefaultValueSql("((0))");
 
                 entity.Property(e => e.CreadoEn).HasColumnType("datetime");
 
@@ -389,6 +393,10 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.Dolares50).HasDefaultValueSql("((0))");
 
                 entity.Property(e => e.MontoCordobas001)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.MontoCordobas05)
                     .HasColumnType("decimal(12, 2)")
                     .HasDefaultValueSql("((0))");
 
@@ -425,6 +433,10 @@ namespace taurus_data.Models.Database
                     .HasDefaultValueSql("((0))");
 
                 entity.Property(e => e.MontoCordobas500)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.MontoCordobas5Billete)
                     .HasColumnType("decimal(12, 2)")
                     .HasDefaultValueSql("((0))");
 
@@ -2201,7 +2213,7 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(30)
                     .IsUnicode(false);
 
-                entity.Property(e => e.Tasa).HasColumnType("decimal(12, 2)");
+                entity.Property(e => e.Tasa).HasColumnType("decimal(12, 4)");
 
                 entity.Property(e => e.TipoCredito)
                     .HasMaxLength(50)
@@ -3175,6 +3187,10 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.Seguro).HasColumnType("decimal(12, 2)");
 
+                entity.Property(e => e.Sucursal)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.SucursalPromotor)
                     .HasMaxLength(50)
                     .IsUnicode(false);
@@ -3526,6 +3542,10 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(20)
                     .IsUnicode(false);
 
+                entity.Property(e => e.EstadoCuota)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.FechaCreacion).HasColumnType("datetime");
 
                 entity.Property(e => e.FechaPago).HasColumnType("date");
@@ -3535,6 +3555,8 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.IdEstadoCuota).HasDefaultValueSql("((1))");
 
                 entity.Property(e => e.MontoInteres).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.MontoPendiente).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.MontoPrincipal).HasColumnType("decimal(12, 2)");
 
@@ -3916,6 +3938,10 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.Saldo).HasColumnType("decimal(12, 2)");
 
+                entity.Property(e => e.Sucursal)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.Telefono)
                     .HasMaxLength(16)
                     .IsUnicode(false);
@@ -4212,7 +4238,7 @@ namespace taurus_data.Models.Database
                     .IsRequired()
                     .HasMaxLength(50);
 
-                entity.Property(e => e.MontoTransaccion).HasColumnType("decimal(13, 2)");
+                entity.Property(e => e.MontoTransaccion).HasColumnType("decimal(14, 2)");
 
                 entity.Property(e => e.Movimiento)
                     .IsRequired()

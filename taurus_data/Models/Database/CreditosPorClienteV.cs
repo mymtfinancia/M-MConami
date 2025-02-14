@@ -31,6 +31,7 @@ namespace taurus_data.Models.Database
         public DateTime? FechaDeDesembolso { get; set; }
         public DateTime? FechaDeVencimiento { get; set; }
         public DateTime? FechaDeCancelacion { get; set; }
+        public int IdEstado { get; set; }
         public string Estado { get; set; }
     }
 }
