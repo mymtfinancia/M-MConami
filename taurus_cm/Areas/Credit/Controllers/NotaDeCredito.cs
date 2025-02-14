@@ -165,7 +165,11 @@ namespace taurus_cm.Areas.Credit.Controllers
         }
         public async Task<IActionResult> BuscarCartera(string termino)
         {
-            List<Cartera> carteras = await _context.Cartera
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+               .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+               .FirstOrDefaultAsync();
+
+            List<CarteraV> carteras = await _context.CarteraV
                 .Where(a => a.Cedula.Contains(termino)
                     || a.Nombres.Contains(termino)
                     || a.Apellidos.Contains(termino)
@@ -174,6 +178,29 @@ namespace taurus_cm.Areas.Credit.Controllers
                 .ToListAsync();
 
             carteras = carteras.Where(a => a.Saldo > 0).ToList();
+
+            // Aplicar restricciones según el tipo de usuario
+            if (usuarioLogeado.Puesto is not (((int)EnumPuestos.GerenteGeneral) or ((int)EnumPuestos.SuperAdministrador)))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    // El Supervisor de Créditos solo puede ver las notas de su sucursal.
+                    carteras = carteras.Where(x => x.IdSucursal == usuarioLogeado.Sucursal).ToList();
+                }
+                else
+                {
+                    carteras = carteras.Where(x => x.IdPromotor == usuarioLogeado.Id).ToList();
+                }
+            }
+            if (carteras.Count == 0)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "Este usuario no pertenece a su sucursal."
+                });
+            }
+           
             return PartialView("_DetalleCreditos", carteras);
         }
 

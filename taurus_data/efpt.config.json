@@ -259,6 +259,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Credito].[Cartera_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Credito].[CarteraPromotores_V]",
          "ObjectType": 3
       },
