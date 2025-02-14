@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.CodeAnalysis.Differencing;
 using Microsoft.EntityFrameworkCore;
 using SinRiesgoServices;
 using System.Linq;
 using taurus_cm.Areas.Core.Controllers;
+using taurus_cm.Models;
 using taurus_cm.Utils;
 using taurus_data.Models.Database;
 
@@ -56,7 +58,23 @@ namespace taurus_cm.Areas.Galeria.Controllers
             }
         }
 
+        [HttpGet]
+        public async Task<IActionResult> GetCreditCodeList(string search)
+        {
+            List<EstadoCuentaCartera> estadoCuentaCartera = new();
+            List<dynamic> result = new List<dynamic>();
 
+            estadoCuentaCartera = await _context.EstadoCuentaCartera
+                .Where(x => x.CodigoCredito.Contains(search))
+                .ToListAsync();
+
+            foreach (var item in estadoCuentaCartera)
+            {
+                result.Add(new { id = item.CodigoCredito, text = item.CodigoCredito });
+            }
+
+            return Json(result);
+        }
 
     }
 }
