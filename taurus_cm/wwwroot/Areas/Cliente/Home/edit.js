@@ -361,8 +361,7 @@ $(document).ready(function () {
          * Send Request
          *******************************************/
         const valorCedula = $('.cedula-cliente').val();
-        let urlValue = "";
-        const modelo = crearObjetoNuevoCliente();
+        let urlValue = "";        
         const geoData = {
             Latitud: "",
             Longitud: "",
@@ -407,65 +406,71 @@ $(document).ready(function () {
         $('.btn-save-indicator').show();
         $('.btn-guardar-edit, .btn-regresar').hide();
 
-        if (modelo.cliente.Id > 0 && $('#form-solicitud-credito').attr('data-guid') == '00000000-0000-0000-0000-000000000000') {
-            if (pageAction == "u_ficha")
-                urlValue = "/Cliente/Home/ActualizarCliente";
-            else
-                urlValue = "/Cliente/Home/CrearSolicitud";
-        }
-        else {
-            if (modelo.cliente.Id == 0 && modelo.credito.Id == 0) {
-                urlValue = "/Cliente/Home/CrearCliente";
-            }
-            if (modelo.cliente.Id > 0 && modelo.credito.Id > 0) {
-                urlValue = "/Cliente/Home/ActualizarCliente";
-            }
-            if (modelo.cliente.Id > 0 && modelo.credito.Id == 0) {
-                urlValue = "/Cliente/Home/CrearSolicitud";
-            }
-        }
+        
+        setTimeout(function () {
 
-        const xhr = $.ajax({
-            url: urlValue,
-            type: "POST",
-            data: {
-                "cliente": modelo.cliente,
-                "credito": modelo.credito,
-                "accion": pageAction,
-                "geoData": geoData
-            }
-        });
-        xhr.done(function (response) {
-            if (response.success) {
-                toastr.success("Registro guardado correctamente");
+            const modelo = crearObjetoNuevoCliente();
 
-                if (response.idSolicitud > 0) {
-
-                    const nombreCliente = modelo.cliente.Nombres + " " + modelo.cliente.Apellidos;
-                    const mensaje = `Se ha ingresado una nueva solicitud de credito por ${modelo.credito.MontoSolicitado}. Cliente: ${nombreCliente}. Cedula: ${modelo.cliente.Cedula}`;
-                    if (perfilEmpresa.smsHabilitado && perfilEmpresa.smsNuevaSolicitud) {
-                        //sendTextMessage(perfilEmpresa.celSmsNuevaSol, mensaje, function (response) { console.log(response); });
-                        sendWhatsAppMessage(perfilEmpresa.celSmsNuevaSol, mensaje, function (response) { console.log(response); });
-                    }
-                }
-
-                setTimeout(function () {
-                    if (response.idSolicitud > 0) {
-                        location.href = "/Cliente/Home/Edit?Id=" + response.id + "&idSolicitud=" + response.idSolicitud + "&pageAction=" + pageAction;
-                    }
-                    else {
-                        location.reload();
-                    }
-                }, 1300);
+            if (modelo.cliente.Id > 0 && $('#form-solicitud-credito').attr('data-guid') == '00000000-0000-0000-0000-000000000000') {
+                if (pageAction == "u_ficha")
+                    urlValue = "/Cliente/Home/ActualizarCliente";
+                else
+                    urlValue = "/Cliente/Home/CrearSolicitud";
             }
             else {
-                toastr.error("ERROR: " + response.message);
-                $('.btn-save-indicator').hide();
-                $('.btn-guardar-edit, .btn-regresar').show();
+                if (modelo.cliente.Id == 0 && modelo.credito.Id == 0) {
+                    urlValue = "/Cliente/Home/CrearCliente";
+                }
+                if (modelo.cliente.Id > 0 && modelo.credito.Id > 0) {
+                    urlValue = "/Cliente/Home/ActualizarCliente";
+                }
+                if (modelo.cliente.Id > 0 && modelo.credito.Id == 0) {
+                    urlValue = "/Cliente/Home/CrearSolicitud";
+                }
             }
-        });
-        xhr.fail(function (data, textStatus) { });
-        xhr.always(function () { });
+
+            const xhr = $.ajax({
+                url: urlValue,
+                type: "POST",
+                data: {
+                    "cliente": modelo.cliente,
+                    "credito": modelo.credito,
+                    "accion": pageAction,
+                    "geoData": geoData
+                }
+            });
+            xhr.done(function (response) {
+                if (response.success) {
+                    toastr.success("Registro guardado correctamente");
+
+                    if (response.idSolicitud > 0) {
+
+                        const nombreCliente = modelo.cliente.Nombres + " " + modelo.cliente.Apellidos;
+                        const mensaje = `Se ha ingresado una nueva solicitud de credito por ${modelo.credito.MontoSolicitado}. Cliente: ${nombreCliente}. Cedula: ${modelo.cliente.Cedula}`;
+                        if (perfilEmpresa.smsHabilitado && perfilEmpresa.smsNuevaSolicitud) {
+                            //sendTextMessage(perfilEmpresa.celSmsNuevaSol, mensaje, function (response) { console.log(response); });
+                            sendWhatsAppMessage(perfilEmpresa.celSmsNuevaSol, mensaje, function (response) { console.log(response); });
+                        }
+                    }
+
+                    setTimeout(function () {
+                        if (response.idSolicitud > 0) {
+                            location.href = "/Cliente/Home/Edit?Id=" + response.id + "&idSolicitud=" + response.idSolicitud + "&pageAction=" + pageAction;
+                        }
+                        else {
+                            location.reload();
+                        }
+                    }, 1300);
+                }
+                else {
+                    toastr.error("ERROR: " + response.message);
+                    $('.btn-save-indicator').hide();
+                    $('.btn-guardar-edit, .btn-regresar').show();
+                }
+            });
+            xhr.fail(function (data, textStatus) { });
+            xhr.always(function () { });
+        }, 2000);
     });
     $('.btn-regresar').click(function () {
         history.back();
@@ -490,6 +495,11 @@ $(document).ready(function () {
             $('.div-base-dias').hide();
             $('.dias-credito').val(0);
         }
+        $('.tasa-mensual').val("").addClass("required-field");
+        $('.cuota-calculada').val("").addClass("required-field");
+    });
+    $('.plazo-meses').change(function () {
+
         $('.tasa-mensual').val("").addClass("required-field");
         $('.cuota-calculada').val("").addClass("required-field");
     });

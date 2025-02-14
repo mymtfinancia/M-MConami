@@ -5,12 +5,13 @@
 }
 
 @section Styles {
- 
-   <style>
+
+    <style>
         .gallery-thumbnail {
             padding: 10px;
             text-align: center;
         }
+
             .gallery-thumbnail img.custom-size {
                 width: 1200px; /* Ajusta al ancho del contenedor */
                 height: 1200px; /* Ajusta proporcionalmente según el ancho */
@@ -23,18 +24,16 @@
 <div class="container-fluid flex-grow-1 container-p-y">
     <div class="card">
         <div class="card-header">
-@*             <h4 class="font-weight-bold py-3 mb-4">
-                Galeria
+            @*             <h4 class="font-weight-bold py-3 mb-4">
+            Galeria
             </h4> *@
             <div class="p-2">
                 <div class="input-group">
-                    <input type="text" class="form-control input-buscar" placeholder="Codigo del credito">
-                    <div class="input-group-append">
-                        <a class="btn btn-primary btn-buscar"><i class="ion ion-ios-search"></i>&nbsp; Filtrar</a>
-                    </div>
+                    <select class="codigo-credito form-control">
+                    </select>
                 </div>
             </div>
-            <br/>
+            <br />
             @if (Cartera != null)
             {
                 <hr />
@@ -46,19 +45,19 @@
                     <div class="col-lg-3">
                         <label class="text-muted">Estado del crédito</label>
                         @{
-                        if (Cartera.IdEstado == 1)
-                        {
+                            if (Cartera.IdEstado == 1)
+                            {
                                 <p class="p-0"><i class="fa fa-check text-success"></i> @Cartera.Estado</p>
+                            }
+                            else
+                            {
+                                <p class="p-0 text-danger"><b>@Cartera.Estado</b></p>
+                            }
                         }
-                        else
-                        {
-                            <p class="p-0 text-danger"><b>@Cartera.Estado</b></p>
-                        }
-                    }
                     </div>
                     <div class="col-lg-3">
                         <label class="text-muted">Código del crédito</label>
-                         <p class="p-0">@Cartera.CodigoCredito</p>
+                        <p class="p-0">@Cartera.CodigoCredito</p>
                     </div>
                     <div class="col-lg-3">
                         <label class="text-muted">Oficial de crédito</label>
@@ -103,8 +102,8 @@
                     <a class="nav-link" href="#6">Fiador!</a>
                 </li>
             </ul>
-            
-                @await Html.PartialAsync("_Gallery",Imagenes)
+
+            @await Html.PartialAsync("_Gallery", Imagenes)
         </div>
     </div>
 </div>
@@ -134,13 +133,49 @@
                 });
             });
 
-            $('.btn-buscar').click(function () {
-                const input = $('.input-buscar').val().trim();
+            // $('.btn-buscar').click(function () {
+            //     const input = $('.codigo-credito').val().trim();//$('.input-buscar').val().trim();
 
+            //     if (input) {
+            //         const parts = input.split('_');
+            //         if (parts.length === 2) {
+            //             const IdCredito = parts[1];
+            //             window.location.href = `@Url.Action("GetGalleryImages", "Galeria")?IdCredito=${IdCredito}`;
+            //         } else {
+            //             toastr.error("Por favor, ingresa un código de crédito válido");
+            //         }
+            //     } else {
+            //         toastr.warning("Por favor, ingresa un código antes de realizar la búsqueda.");
+
+            //     }
+            // });
+
+            $('.codigo-credito').select2({
+                placeholder: 'Seleccione un crédito',
+                //minimumResultsForSearch: Infinity,
+                ajax: {
+                    url: 'GetCreditCodeList',
+                    data: function (params) {
+                        var query = {
+                            search: params.term
+                        }
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data
+                        };
+                    }
+                }
+            });
+
+            $('.codigo-credito').change(function () {
+
+                const input = $(this).val().trim();
                 if (input) {
                     const parts = input.split('_');
                     if (parts.length === 2) {
-                        const IdCredito = parts[1]; 
+                        const IdCredito = parts[1];
                         window.location.href = `@Url.Action("GetGalleryImages", "Galeria")?IdCredito=${IdCredito}`;
                     } else {
                         toastr.error("Por favor, ingresa un código de crédito válido");
@@ -150,9 +185,6 @@
 
                 }
             });
-
-
-
 
             $('#gallery-filter').on('click', '.nav-link', function (e) {
                 e.preventDefault();

@@ -23,5 +23,6 @@ namespace taurus_data.Models.Database
         public DateTime FechaCreacion { get; set; }
         public string EstadoCuota { get; set; }
         public int? DiasMora { get; set; }
+        public decimal? MontoPendiente { get; set; }
     }
 }

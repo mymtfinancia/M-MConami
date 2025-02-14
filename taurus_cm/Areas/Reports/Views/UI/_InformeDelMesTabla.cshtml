@@ -11,6 +11,9 @@
         <li class="nav-item">
             <a class="nav-link" data-toggle="tab" href="#tab-4"><span class="text-primary">Renovados</span></a>
         </li>
+        <li class="nav-item">
+            <a class="nav-link" data-toggle="tab" href="#tab-5"><span class="text-warning">Reactivados</span></a>
+        </li>
     </ul>
     <div class="tab-content">
         <div class="tab-pane fade active show" id="tab-2">
@@ -133,6 +136,49 @@
                                 <td></td>
                                 <td></td>
                                 <td><b>@Model.Where(a => a.IdGrupo == 4).Sum(a => a.MontoDesembolsado).ToString("N")</b></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+        <div class="tab-pane fade" id="tab-5">
+            <div class="mt-4">
+                <h4 class="text-muted">Creditos Reactivados: <b>@Model.Where(a => a.IdGrupo == 5).Count()</b></h4>
+            </div>
+            <div class="table-container" style="overflow-x:scroll;">
+                <div style="min-width:1200px;">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Cliente</th>
+                                <th>Cédula</th>
+                                <th>Fecha desembolso</th>
+                                <th>Monto desembolsado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                foreach (var item in Model.Where(a => a.IdGrupo == 5).OrderBy(a => a.IdCredito))
+                                {
+                                    <tr>
+                                        <td>@item.CodigoCredito</td>
+                                        <td>@(item.Nombres + " " + item.Apellidos)</td>
+                                        <td>@item.Cedula</td>
+                                        <td>@item.FechaDesembolso.ToString("dd/MM/yyyy")</td>
+                                        <td>@item.MontoDesembolsado.ToString("N")</td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td><b>@Model.Where(a => a.IdGrupo == 5).Sum(a => a.MontoDesembolsado).ToString("N")</b></td>
                             </tr>
                         </tfoot>
                     </table>

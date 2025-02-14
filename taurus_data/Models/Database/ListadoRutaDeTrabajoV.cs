@@ -13,6 +13,8 @@ namespace taurus_data.Models.Database
         public string SucursalPromotor { get; set; }
         public int IdCredito { get; set; }
         public int IdCliente { get; set; }
+        public int? IdSucursal { get; set; }
+        public string Sucursal { get; set; }
         public string CodigoCredito { get; set; }
         public int PagosDeHoy { get; set; }
         public decimal TotalRecibidoHoy { get; set; }

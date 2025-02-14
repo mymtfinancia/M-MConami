@@ -10,18 +10,6 @@
         margin: 0 auto;
     }
 
-    .modal-dialog {
-        width: 90%;
-        max-width: none;
-        height: 100%;
-        margin: 0;
-    }
-
-    .modal-content {
-        height: 100%;
-        border: 0;
-        border-radius: 0;
-    }
 </style>
 
 <div class="container-fluid flex-grow-1 container-p-y">
@@ -48,15 +36,15 @@
     <a href="~/Cliente/Home/Edit?Id=0&idSolicitud=0" class="btn btn-success" style="position:fixed; bottom:2%; right:6%;"><i class="fa fa-plus"></i> Nuevo cliente</a>
 </div>
 
-<div class="modal fade client-info" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-body" style="overflow:scroll; padding:0;">
+<div class="modal modal-top fade" id="modal-historico">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <form class="modal-content">
+            <div class="modal-body">
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Regresar</button>
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Cerrar</button>
             </div>
-        </div>
+        </form>
     </div>
 </div>
 
@@ -103,7 +91,26 @@
                     $('.btn-buscar').removeClass('disabled')
                 });
             }
+            const urlHistoricoDeCredito = "@Url.Action("HistoricoDeCredito", "Home", new { Area = "Credit" })";
 
+            $('.seccion-listado').on('click', '.btn-historico', function () {
+                const id = $(this).data('id');
+                loadHistory(id);
+            });
+
+            function loadHistory(idCliente) {
+                $.ajax({
+                    url: urlHistoricoDeCredito,
+                    type: "POST",
+                    data: {
+                        "idCliente": idCliente
+                    },
+                    success: (response) => {
+                        $("#modal-historico .modal-body").html(response);
+                        $("#modal-historico").modal("show");
+                    }
+                });
+            }
         });
     </script>
 

@@ -237,13 +237,13 @@ namespace taurus_cm.Areas.Reports.Controllers
                 document.Replace("{fiador}", (fiador.Fiador), false, true);
                 document.Replace("{cedulafiador}", (fiador.CedulaFiador), false, true);
                 document.Replace("{monto}", informacionCliente.MontoTotalDelCredito?.ToString("N"), false, true);
-                document.Replace("{ingresoFiador}", fiador.IngresosMensualesFiador?.ToString("N"), false, true);
-                document.Replace("{celularFiador}", celularFiadorFormateado, false, true);
-                document.Replace("{puestoFiador}", (fiador.PuestoFiador), false, true);
-                document.Replace("{lugartrabjoFiador}", (fiador.LugarTrabajoFiador), false, true);
-                document.Replace("{direccionDomiciliarFiador}", fiador.DireccionDomiciliarFiador, false, true);
-                document.Replace("{estadoCivil}", fiador.EstadoCivilFiador, false, true);
-                document.Replace("{municipio}", fiador.NombreMunicipio, false, true);
+                document.Replace("{ingresoFiador}", fiador.IngresosMensualesFiador?.ToString("N") ?? "", false, true);
+                document.Replace("{celularFiador}", celularFiadorFormateado ?? "", false, true);
+                document.Replace("{puestoFiador}", (fiador.PuestoFiador) ?? "", false, true);
+                document.Replace("{lugartrabjoFiador}", (fiador.LugarTrabajoFiador) ?? "", false, true);
+                document.Replace("{direccionDomiciliarFiador}", fiador.DireccionDomiciliarFiador ?? "", false, true);
+                document.Replace("{estadoCivil}", fiador.EstadoCivilFiador ?? "", false, true);
+                document.Replace("{municipio}", fiador.NombreMunicipio ?? "", false, true);
                 DateTime fechaCreacion = DateTime.Now;
 
                 string diaCreacion = fechaCreacion.Day.ToString();

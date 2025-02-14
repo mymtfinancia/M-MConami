@@ -24,7 +24,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             _context = context;
         }
 
-        public async Task<IActionResult> CreditoIndicadoresPorPromotorAsync()
+        public async Task<IActionResult> CreditoIndicadoresPorPromotorAsync(string sucursal)
         {
 
             //List<IndicadoresPromotorNewResult> data = await _context.Procedures.IndicadoresPromotorNewAsync();
@@ -47,6 +47,11 @@ namespace taurus_cm.Areas.Reports.Controllers
                     string promotor = (usuarioLogeado.Nombres + usuarioLogeado.Apellidos).Replace(" ", "");
                     data = data.Where(a => a.Analista.Replace(" ", "").Equals(promotor)).ToList();
                 }
+            }
+            //filtrando data por sucursal
+            if(sucursal != "0")
+            {
+                data = data.Where(d => d.Sucursal.Equals(sucursal)).ToList();
             }
 
             using var package = new ExcelPackage();
@@ -75,7 +80,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Indicadores por Promotor {DateTime.Now:dd/MM/yyyy}.xlsx");
         }
 
-        public async Task<IActionResult> CreditoReporteMora()
+        public async Task<IActionResult> CreditoReporteMora(string sucursal)
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
@@ -101,6 +106,11 @@ namespace taurus_cm.Areas.Reports.Controllers
             //    data = data.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
             //}
 
+            //filtrando data por sucursal
+            if (sucursal != "0")
+            {
+                data = data.Where(d => d.Sucursal.Equals(sucursal)).ToList();
+            }
             using var package = new ExcelPackage();
             using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Mora");
 
@@ -608,6 +618,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             using ExcelWorksheet sheet2 = package.Workbook.Worksheets.Add("Nuevos");
             using ExcelWorksheet sheet3 = package.Workbook.Worksheets.Add("Cancelados");
             using ExcelWorksheet sheet4 = package.Workbook.Worksheets.Add("Renovados");
+            using ExcelWorksheet sheet5 = package.Workbook.Worksheets.Add("Reactivados");
 
             sheet1.Cells["C1"].Value = (ViewData[this.SecurityKey] as SecurityFilterModel).PerfilEmpresa.NombreEmpresa;
             sheet1.Cells["C2"].Value = $"REPORTE DE RESUMEN DE CARTERA - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
@@ -625,9 +636,12 @@ namespace taurus_cm.Areas.Reports.Controllers
             var range4 = sheet4.Cells["A1"].LoadFromCollection(result.Where(a => a.IdGrupo == 4).ToList(), true, TableStyles.Light20);
             var table4 = sheet4.Tables.FirstOrDefault();
 
+            var range5 = sheet5.Cells["A1"].LoadFromCollection(result.Where(a => a.IdGrupo == 5).ToList(), true, TableStyles.Light20);
+            var table5 = sheet5.Tables.FirstOrDefault();
+
             //Columnas para sumatoria
-            int[] numberColumns = new[] { 7, 8, 9, 16, 17, 23, 24 };
-            int[] dateColumns = new[] { 18, 19, 20, 21, 33 };
+            int[] numberColumns = new[] { 9, 10, 11,18, 19, 25, 26 };
+            int[] dateColumns = new[] { 20, 21, 22, 23, 35 };
 
             if (table1 is not null)
             {
@@ -655,6 +669,12 @@ namespace taurus_cm.Areas.Reports.Controllers
                 table4.ShowTotal = true;
                 ExcelHelper.SetColumnsFormat(sheet4, table4, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
                 ExcelHelper.SetColumnsFormat(sheet4, table4, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+            if (table5 is not null)
+            {
+                table5.ShowTotal = true;
+                ExcelHelper.SetColumnsFormat(sheet5, table5, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet5, table5, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
             }
 
             //Ajustando todas las columnas.

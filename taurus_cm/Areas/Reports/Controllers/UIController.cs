@@ -21,6 +21,10 @@ using taurus_data.Constants;
 using taurus_data.Extensions;
 using taurus_data.Models.Vendor;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ViewEngines;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.AspNetCore.Mvc.Razor;
 
 namespace taurus_cm.Areas.Reports.Controllers
 {
@@ -31,13 +35,14 @@ namespace taurus_cm.Areas.Reports.Controllers
         private readonly credit_managerContext _context;
         private readonly IConfiguration _configuration;
         private readonly ILogger<UIController> _logger;
-
-        public UIController(credit_managerContext context, IHttpContextAccessor accessor, IConfiguration configuration, ILogger<UIController> logger)
+        private readonly ICompositeViewEngine _viewEngine;
+        public UIController(credit_managerContext context, ICompositeViewEngine viewEngine,IHttpContextAccessor accessor, IConfiguration configuration, ILogger<UIController> logger)
             : base(accessor, configuration)
         {
             _context = context;
             _configuration = configuration;
             _logger = logger;
+            _viewEngine = viewEngine;
         }
 
         public async Task<IActionResult> GerenteAsync()
@@ -65,6 +70,56 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             await _context.DisposeAsync();
             return  View(data);
+        }
+        public async Task<IActionResult> IndicadoresPromotorFiltro(string sucursal)
+        {
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+            var data = await _context.Procedures.IndicadoresPromotorAsync();
+
+            //Aplicar filtro por sucursal
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    //Aplicar restriccion por sucursal.                    
+                    data = data.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
+                }
+                else
+                {
+                    //Solo puede ver su cartera.
+                    data = data.Where(a => a.Analista.Equals(usuarioLogeado.Nombres + " " + usuarioLogeado.Apellidos)).ToList();
+                }
+            }
+            //aplicando filtro por sucursal 
+            if(sucursal != "0")
+            {
+                data = data.Where(d => d.Sucursal.Equals(sucursal)).ToList();
+            }
+            await _context.DisposeAsync();
+            var result = new
+            {
+                vista1 = RenderRazorViewToString("_Gerente", data),
+                vista2 = RenderRazorViewToString("../Preview/IndicadoresPorPromotor", data)
+            };
+
+            return Json(result);
+        }
+        //Renderizar varias vistas parciales
+        private string RenderRazorViewToString(string viewName, object model)
+        {
+            ViewData.Model = model;
+            using (var sw = new StringWriter())
+            {
+                //buscando la vista parcial por nombre 
+                var viewResult = _viewEngine.FindView(ControllerContext, viewName, false);
+                // pasando a la vista encontrada la data 
+                var viewContext = new ViewContext(ControllerContext, viewResult.View, ViewData, TempData, sw, new HtmlHelperOptions());
+                //construyendo vista parcial 
+                viewResult.View.RenderAsync(viewContext);
+                // Devuelve el HTML generado como string
+                return sw.GetStringBuilder().ToString();
+            }
         }
         [HttpGet]
         public async Task<IActionResult> filtroIndicadoresMora(string sucursal)

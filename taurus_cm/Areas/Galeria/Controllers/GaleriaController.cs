@@ -1,9 +1,11 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.CodeAnalysis.Differencing;
 using Microsoft.EntityFrameworkCore;
 using SinRiesgoServices;
 using System.Linq;
 using taurus_cm.Areas.Core.Controllers;
+using taurus_cm.Models;
 using taurus_cm.Utils;
 using taurus_data.Models.Database;
 
@@ -47,7 +49,7 @@ namespace taurus_cm.Areas.Galeria.Controllers
                 ViewBag.Cartera = cartera;
                 ViewBag.Imagenes = imagenes ?? new List<sp_obtenerImagenResult>();
 
-                return View("Index"); 
+                return View("Index");
             }
             catch (Exception ex)
             {
@@ -56,7 +58,36 @@ namespace taurus_cm.Areas.Galeria.Controllers
             }
         }
 
+        [HttpGet]
+        public async Task<IActionResult> GetCreditCodeList(string search)
+        {
+            List<Cartera> Cartera = new();
+            List<dynamic> result = new List<dynamic>();
 
+            if (string.IsNullOrEmpty(search))
+            {
+                //Si no hay busqueda. Regresar los ultimos 10 creditos ingresados en cartera.
+                Cartera = await _context
+                    .Cartera
+                    .OrderByDescending(a => a.Id)
+                    .Take(10)
+                    .ToListAsync();
+            }
+            else
+            {
+                Cartera = await _context.Cartera
+                    .Where(x => x.CodigoCredito.Contains(search) || x.Nombres.Contains(search) || x.Apellidos.Contains(search))
+                    .ToListAsync();
+            }
+
+            foreach (var item in Cartera)
+            {
+                string cliente = item.CodigoCredito + " - " + (item.Nombres + " " + item.Apellidos);
+                result.Add(new { id = item.CodigoCredito, text = cliente });
+            }
+
+            return Json(result);
+        }
 
     }
 }
