@@ -31,10 +31,6 @@
                 <div class="input-group">
                     <select class="codigo-credito form-control">
                     </select>
-                    @* <input type="text" class="form-control input-buscar" placeholder="Codigo del credito">*@
-                    <div class="input-group-append">
-                        <a class="btn btn-primary btn-buscar"><i class="ion ion-ios-search"></i>&nbsp; Filtrar</a>
-                    </div>
                 </div>
             </div>
             <br />
@@ -137,22 +133,22 @@
                 });
             });
 
-            $('.btn-buscar').click(function () {
-                const input = $('.codigo-credito').val().trim();//$('.input-buscar').val().trim();
+            // $('.btn-buscar').click(function () {
+            //     const input = $('.codigo-credito').val().trim();//$('.input-buscar').val().trim();
 
-                if (input) {
-                    const parts = input.split('_');
-                    if (parts.length === 2) {
-                        const IdCredito = parts[1];
-                        window.location.href = `@Url.Action("GetGalleryImages", "Galeria")?IdCredito=${IdCredito}`;
-                    } else {
-                        toastr.error("Por favor, ingresa un código de crédito válido");
-                    }
-                } else {
-                    toastr.warning("Por favor, ingresa un código antes de realizar la búsqueda.");
+            //     if (input) {
+            //         const parts = input.split('_');
+            //         if (parts.length === 2) {
+            //             const IdCredito = parts[1];
+            //             window.location.href = `@Url.Action("GetGalleryImages", "Galeria")?IdCredito=${IdCredito}`;
+            //         } else {
+            //             toastr.error("Por favor, ingresa un código de crédito válido");
+            //         }
+            //     } else {
+            //         toastr.warning("Por favor, ingresa un código antes de realizar la búsqueda.");
 
-                }
-            });
+            //     }
+            // });
 
             $('.codigo-credito').select2({
                 placeholder: 'Seleccione un crédito',
@@ -170,6 +166,23 @@
                             results: data
                         };
                     }
+                }
+            });
+
+            $('.codigo-credito').change(function () {
+
+                const input = $(this).val().trim();
+                if (input) {
+                    const parts = input.split('_');
+                    if (parts.length === 2) {
+                        const IdCredito = parts[1];
+                        window.location.href = `@Url.Action("GetGalleryImages", "Galeria")?IdCredito=${IdCredito}`;
+                    } else {
+                        toastr.error("Por favor, ingresa un código de crédito válido");
+                    }
+                } else {
+                    toastr.warning("Por favor, ingresa un código antes de realizar la búsqueda.");
+
                 }
             });
 
