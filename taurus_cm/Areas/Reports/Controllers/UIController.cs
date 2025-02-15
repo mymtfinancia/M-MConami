@@ -163,10 +163,13 @@ namespace taurus_cm.Areas.Reports.Controllers
         public async Task<IActionResult> RepClientes()
         {
             List<ObtenerUsuariosResult> colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+            var sucursales = await _context.Sucursal.ToListAsync();
+
+            ViewBag.Sucursal = sucursales;
             return View(colaboradores);
         }
         public async Task<IActionResult> RepClientesTable(DataTableAjaxRequest dataTableRequest, string estadoCliente, int idOficialCredito,
-            DateTime? initDate, DateTime? endDate)
+            DateTime? initDate, DateTime? endDate,int idSucursal)
         {
             var dataTable = dataTableRequest.GetProcessed();
             IQueryable<Clientes> model = _context.Clientes;
@@ -174,6 +177,10 @@ namespace taurus_cm.Areas.Reports.Controllers
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
             //Filtros personalizados
+            if (idSucursal != 0)
+            {
+                model = model.Where(a => a.IdSucursal == idSucursal);
+            }
             if (!string.IsNullOrEmpty(estadoCliente))
             {
                 model = model.Where(a => a.EstadoDelCliente.Equals(estadoCliente));
