@@ -9,6 +9,7 @@
     List<PagosV> pagos = this.ViewBag.Historico;
     bool diaCerrado = this.ViewBag.DiaCerrado;
     List<Excusas> excusas = this.ViewBag.Excusas;
+    SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
 
     //Verificar si al cliente le toca hoy un pago. Independientemente si la cuota esta o no aplicada.
     PlanDePagoV pagoDeHoy = planPago.Where(a => a.FechaPago.Date == DateTime.Now.Date).FirstOrDefault();
@@ -124,13 +125,13 @@
                                 @{
                                     if (montoPagadoHoy > 0)
                                     {
-                                                <div class="form-row">
-                                                    <div class="form-group col text-center" style="margin-bottom:0;">
-                                                        <div class="alert alert-dark-primary show">
-                                                            <span style="font-size:16px;"><b>Info:</b> Este crédito tiene un pago hoy</span>
-                                                        </div>
-                                                    </div>
+                                        <div class="form-row">
+                                            <div class="form-group col text-center" style="margin-bottom:0;">
+                                                <div class="alert alert-dark-primary show">
+                                                    <span style="font-size:16px;"><b>Info:</b> Este crédito tiene un pago hoy</span>
                                                 </div>
+                                            </div>
+                                        </div>
                                     }
                                 }
                                 <div class="form-row">
@@ -246,26 +247,35 @@
                                 <hr />
                                 <div>
                                     @{
-                                        //Si hay un arqueo del dia de hoy, en estado COMPLETADO para el promotor dueño del credito que se esta intentando pagar
-                                        //No dejar realizar el pago.
-                                        // Porque significa que el (promotor/oficial de credito) ya fue arqueado (Cerrado el dia para el)
-                                        if (diaCerrado)
+                                        if (Model.Saldo > 0)
                                         {
+                                            if (securityModel.InfoCaja.IdCaja > 0)
+                                            {
+                                                <div class="text-center">
+                                                    <h2><b>ALERTA:</b> Caja pendiente de aperturar</h2>
+                                                </div>
+                                            }
+                                            else
+                                            {
+                                                if (diaCerrado)
+                                                {
                                                     <div class="text-center">
                                                         <h2><b>ALERTA:</b> No se permite aplicar pagos después de cerrado el día</h2>
                                                     </div>
-                                        }
-                                        else if (Model.Saldo <= 0)
-                                        {
-                                                    <div class="text-center">
-                                                        <h2>Este crédito se encuentra cancelado</h2>
-                                                    </div>
-                                        }
-                                        else
-                                        {
+                                                }
+                                                else
+                                                {
                                                     <button class="btn btn-lg btn-success w-100 btn-pagar">
                                                         <i class="ion ion-md-cash"></i>&nbsp;Pagar
                                                     </button>
+                                                }
+                                            }                                            
+                                        }
+                                        else
+                                        {
+                                            <div class="text-center">
+                                                <h2>Este crédito se encuentra cancelado</h2>
+                                            </div>
                                         }
                                     }
                                 </div>
@@ -320,7 +330,7 @@
                                             @{
                                                 foreach (var item in excusas)
                                                 {
-                                                            <option value="@item.Id">@item.Nombre</option>
+                                                    <option value="@item.Id">@item.Nombre</option>
                                                 }
                                             }
                                         </select>
@@ -346,13 +356,13 @@
                                                     int index = 1;
                                                     foreach (var it in pagos.OrderBy(a => a.Id))
                                                     {
-                                                                <tr>
-                                                                    <td>@index</td>
-                                                                    <td><span>@it.CreadoEn.ToString("dd/MM/yyyy")</span></td>
-                                                                    <td><span>@it.CreadoEn.ToString("hh:mm tt")</span></td>
-                                                                    <td>@it.MontoRecibido.ToString("N")</td>
-                                                                    <td>@it.Excusa</td>
-                                                                </tr>
+                                                        <tr>
+                                                            <td>@index</td>
+                                                            <td><span>@it.CreadoEn.ToString("dd/MM/yyyy")</span></td>
+                                                            <td><span>@it.CreadoEn.ToString("hh:mm tt")</span></td>
+                                                            <td>@it.MontoRecibido.ToString("N")</td>
+                                                            <td>@it.Excusa</td>
+                                                        </tr>
                                                         index++;
                                                     }
                                                 }
@@ -403,27 +413,27 @@
                                 @{
                                     foreach (var item in planPago)
                                     {
-                                                <tr class="@(item.IdEstadoCuota == 2 ? "cuota-pagada" : "")">
-                                                    <td>@item.NumeroCuota</td>
-                                                    <td>@item.DiaPago</td>
-                                                    <td>@item.FechaPago.ToString("dd/MM/yyyy")</td>
-                                                    <td>@item.Cuota.ToString("N")</td>
-                                                    <td>@item.SaldoInicial.ToString("N")</td>
-                                                    <td>@item.SaldoFinal.ToString("N")</td>
-                                                    <td>
-                                                        @{
+                                        <tr class="@(item.IdEstadoCuota == 2 ? "cuota-pagada" : "")">
+                                            <td>@item.NumeroCuota</td>
+                                            <td>@item.DiaPago</td>
+                                            <td>@item.FechaPago.ToString("dd/MM/yyyy")</td>
+                                            <td>@item.Cuota.ToString("N")</td>
+                                            <td>@item.SaldoInicial.ToString("N")</td>
+                                            <td>@item.SaldoFinal.ToString("N")</td>
+                                            <td>
+                                                @{
                                                     if (item.IdEstadoCuota == 1)
                                                     {
-                                                                        <span>Pendiente</span>
+                                                        <span>Pendiente</span>
                                                     }
                                                     if (item.IdEstadoCuota == 2)
                                                     {
-                                                                        <span><i class="text-success fa fa-check"></i> Pagada</span>
+                                                        <span><i class="text-success fa fa-check"></i> Pagada</span>
                                                     }
-                                                        }
-                                                    </td>
-                                                    <td>@item.MontoPendiente?.ToString("N")</td>
-                                                </tr>
+                                                }
+                                            </td>
+                                            <td>@item.MontoPendiente?.ToString("N")</td>
+                                        </tr>
                                     }
                                 }
                             </tbody>
@@ -495,7 +505,7 @@
                 }
                 else {
                     ejecutarAbono(elem, totalAPagar, notaDeCredito);
-                }                                
+                }
             });
             $('.plan-pago').click(function () {
                 $('.modal-plan-pago').modal('show');

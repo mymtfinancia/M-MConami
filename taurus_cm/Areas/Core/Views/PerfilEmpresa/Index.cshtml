@@ -65,7 +65,11 @@
                             Mensajeria SMS
                         </h4>
                     </div>
-                    <div class="form-group col-md-3">
+                    <div class="form-group col-md-12">
+                        <h5 class="text-success">Solicita asistencia para gestionar este servicio!</h5>
+                    </div>
+
+                    @* <div class="form-group col-md-3">
                         <label class="form-label">Mensajes SMS habilitados ?</label>
                         <select class="form-control" id="smshabilitados">
                             <option value="0">--</option>
@@ -92,7 +96,7 @@
                     <div class="form-group col-md-3">
                         <label class="form-label">Celular para notificar creación</label>
                         <input class="form-control Celparanotificar" type="text" inputmode="numeric" maxlength="8" value="@Model.CelSmsNuevaSol" />
-                    </div>
+                    </div> *@
 
                 </div>
                 <div class="form-row">
@@ -212,9 +216,9 @@
             const tipoEntidad = $("#tipo-entidad").val();
             const numCorrelativo = $("#numero-correlativo").val();
             const numEntidad = $("#numero-entidad").val();
-            const smsHabilitado = $("#smshabilitados").val();
-            const smsnuevasol = $("#solvdecredito").val();
-            const smsconfirpago = $("#confirmarnuevoabono").val();
+            const smsHabilitado = false; //$("#smshabilitados").val();
+            const smsnuevasol = false; //$("#solvdecredito").val();
+            const smsconfirpago = false; //$("#confirmarnuevoabono").val();
             const celnuevasol = $('.Celparanotificar').val();
             const tipocalcuota = $("#tipocuota").val();
             const frecrastreo = $("#frecuenciarastreo").val();

@@ -6,6 +6,7 @@
     List<FileData> files = this.ViewBag.Files;
     InformacionClienteV cliente = this.ViewBag.Cliente;
     List<Garantias> garantias = this.ViewBag.Garantias;
+    SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
 }
 
 <div id="app">
@@ -70,11 +71,11 @@
                                                         <tr>
                                                             <td class="text-muted">Tipo de negocio:</td>
                                                             <td>@cliente.TipoNegocio</td>
-                                                        </tr>                                                        
+                                                        </tr>
                                                         <tr>
                                                             <td><span class="text-muted">Direc. negocio:</span></td>
                                                             <td>@cliente.DireccionNegocio</td>
-                                                        </tr>                                                        
+                                                        </tr>
                                                     </tbody>
                                                 </table>
                                                 <hr class="mt-0" />
@@ -126,7 +127,7 @@
                                                                     <td>@Model.DiasCredito días</td>
                                                                 </tr>
                                                             }
-                                                        }                                                        
+                                                        }
                                                         <tr>
                                                             <td class="text-muted">Número de cuotas</td>
                                                             <td>@Model.NumeroCuotas</td>
@@ -197,32 +198,41 @@
                                         </div>
                                     </div>
                                 </div>
-
                                 <div class="col-12">
                                     <div class="card mb-5">
                                         <div class="card-body text-center pb-0" :class="{'p-0': UI.IsDelivered}">
                                             <div v-if="UI.IsDelivered" class="callout callout-warning shadow-sm border-0 mb-4">
                                                 <h5 class="mt-3 mb-3 text-center">¡El credito ya ha sido desembolsado!</h5>
                                             </div>
-
-                                            <div v-else class="row">
-                                                <div class="col-12 col-md-6 mb-4">
-                                                    <button class="btn btn-success" v-on:click="desembolsar" :disabled="UI.SaveLoading">
-                                                        <i class="fa fa-check"></i> Desembolsar
-                                                    </button>
-                                                </div>
-                                                <div class="col-12 col-md-6 mb-4">
-                                                    <div class="btn-group">
-                                                        <button type="button" class="btn btn-info dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Más opciones</button>
-                                                        <div class="dropdown-menu" style="">
-                                                            <button class="dropdown-item mb-0 text-big"
-                                                                    data-toggle="modal" data-target="#modal-retorno">
-                                                                <i class="fa fa-paper-plane mr-2 text-primary"></i>Enviar a reaprobación
+                                            @{
+                                                if (securityModel.InfoCaja.IdCaja > 0)
+                                                {
+                                                    <div class="text-center">
+                                                        <h3>Caja pendiente de aperturar</h3>
+                                                    </div>
+                                                }
+                                                else
+                                                {
+                                                    <div v-else class="row">
+                                                        <div class="col-12 col-md-6 mb-4">
+                                                            <button class="btn btn-success" v-on:click="desembolsar" :disabled="UI.SaveLoading">
+                                                                <i class="fa fa-check"></i> Desembolsar
                                                             </button>
                                                         </div>
+                                                        <div class="col-12 col-md-6 mb-4">
+                                                            <div class="btn-group">
+                                                                <button type="button" class="btn btn-info dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Más opciones</button>
+                                                                <div class="dropdown-menu" style="">
+                                                                    <button class="dropdown-item mb-0 text-big"
+                                                                            data-toggle="modal" data-target="#modal-retorno">
+                                                                        <i class="fa fa-paper-plane mr-2 text-primary"></i>Enviar a reaprobación
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
                                                     </div>
-                                                </div>
-                                            </div>
+                                                }
+                                            }
                                         </div>
                                     </div>
                                 </div>
@@ -308,11 +318,11 @@
     </div>
 </div>
 
-@section Styles{
+@section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/dropzone/dropzone.css">
-                                        }
+}
 
-@section Scripts{
+@section Scripts {
     <script src="~/assets/vendor/libs/dropzone/dropzone.js"></script>
 
     <script type="module">
@@ -364,7 +374,7 @@
 
                                 nextTick(() => {
                                     setTimeout(function () {
-                                        location.href = "@Url.Action("Aprobados", "Bandejas", new { Area = "Credit"})"
+                                        location.href = "@Url.Action("Aprobados", "Bandejas", new { Area = "Credit" })"
                                     }, 1200);
                                 });
                             } else {
@@ -392,7 +402,7 @@
 
                                 nextTick(() => {
                                     setTimeout(function () {
-                                        location.href = "@Url.Action("Aprobados", "Bandejas", new { Area = "Credit"})"
+                                        location.href = "@Url.Action("Aprobados", "Bandejas", new { Area = "Credit" })"
                                     }, 1200);
                                 });
                             } else {
@@ -420,4 +430,4 @@
         });
         app.mount('#app');
     </script>
-                                    }
+}

@@ -8,6 +8,7 @@
             this.ListaGrupoProcesos = new List<GrupoProcesos>();
             this.PermisoPorRecurso = new PermisoPorRecurso();
             this.PerfilEmpresa = new PerfilEmpresa();
+            this.InfoCaja = new InfoCaja();
         }
 
         public Guid UserLogedId { get; set; }
@@ -27,6 +28,11 @@
         /// </summary>
         public PermisoPorRecurso PermisoPorRecurso { get; set; }
         public PerfilEmpresa PerfilEmpresa { get; set; }
+
+        /// <summary>
+        /// Devuelve la informacion de la caja PENDIENTE DE APERTURAR para la sucursal del usuario logeado.
+        /// </summary>
+        public InfoCaja InfoCaja { get; set; }
     }
 
     public class MenuSistema
@@ -82,5 +88,11 @@
         public string MensajeSistema { get; set; } = string.Empty;
     }
 
+    public class InfoCaja
+    {
+        public int IdCaja { get; set; }
+        public int IdSucursal { get; set; }
+        public string Sucursal { get; set; } = string.Empty;
+    }
     
 }

@@ -92,7 +92,14 @@ namespace taurus_cm.Utils
                                 SELECT Nombre, Eslogan, Celular, SinRiesgo, SmsHabilitado, SmsNuevaSolicitud, SmsConfirmacionPago, 
                                        CelSmsNuevaSol, TipoCalculoCuoa, ImprimirCopiaRecibo, Geolocalizacion, FrecuenciaDeRastreo,
                                        EstadoDeFacturacion, MensajeSistema
-                                FROM Parametros.DatosInstitucion;";
+                                FROM Parametros.DatosInstitucion;
+                                --
+                                SELECT c.Id AS IdCaja, c.IdSucursal, s.Nombre AS Sucursal 
+                                FROM Caja.Cajas c
+                                INNER JOIN Colaborador.DatosGeneralesColaborador dgc ON dgc.Sucursal = c.IdSucursal
+                                INNER JOIN Catalogo.Sucursal s ON s.Id = c.IdSucursal
+                                WHERE dgc.UserId = '63049f44-83f3-45bb-a14e-2f8434fab4a3' 
+                                AND c.IdEstado = 3;";
 
                         command.Parameters.AddWithValue("@GuidUserId", userId);
 
@@ -171,8 +178,19 @@ namespace taurus_cm.Utils
                                     model.PerfilEmpresa.MensajeSistema = reader["MensajeSistema"] + "";
                                 }
                             }
+                            if (reader.NextResult())
+                            {
+                                if (reader.Read())
+                                {
+                                    model.InfoCaja.IdCaja = (int)reader["IdCaja"];
+                                    model.InfoCaja.IdSucursal = (int)reader["IdSucursal"];
+                                    model.InfoCaja.Sucursal = reader["Sucursal"] + "";
+                                }
+                            }
                         }
                     }
+
+                    conn.Close();
                 }
             }
             catch (Exception)
