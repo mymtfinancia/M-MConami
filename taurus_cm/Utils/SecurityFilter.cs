@@ -98,7 +98,7 @@ namespace taurus_cm.Utils
                                 FROM Caja.Cajas c
                                 INNER JOIN Colaborador.DatosGeneralesColaborador dgc ON dgc.Sucursal = c.IdSucursal
                                 INNER JOIN Catalogo.Sucursal s ON s.Id = c.IdSucursal
-                                WHERE dgc.UserId = '63049f44-83f3-45bb-a14e-2f8434fab4a3' 
+                                WHERE dgc.UserId = @GuidUserId 
                                 AND c.IdEstado = 3;";
 
                         command.Parameters.AddWithValue("@GuidUserId", userId);
