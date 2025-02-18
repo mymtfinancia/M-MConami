@@ -4263,6 +4263,10 @@ namespace taurus_data.Models.Database
             {
                 entity.ToTable("TransaccionesCaja", "Caja");
 
+                entity.HasIndex(e => e.IdCaja, "NonClusteredIndex-IdCaja");
+
+                entity.HasIndex(e => e.IdReferencia, "NonClusteredIndex-IdReferencia");
+
                 entity.Property(e => e.CreadoEn).HasColumnType("datetime");
 
                 entity.Property(e => e.Descripcion)
