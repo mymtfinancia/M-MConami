@@ -574,7 +574,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Recuperaciones {DateTime.Now}.xlsx");
         }
 
-        public async Task<IActionResult> RepResumenMes(DateTime fecInicio, DateTime fecFinal, int idOficialCredito)
+        public async Task<IActionResult> RepResumenMes(DateTime fecInicio, DateTime fecFinal, int idOficialCredito,int idSucursal)
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                  .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
@@ -602,16 +602,14 @@ namespace taurus_cm.Areas.Reports.Controllers
                     //Aplicar restriccion por sucursal.                    
                     result = result.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
                 }
-                else
-                {
-                    //Solo puede ver su cartera.
-                    result = result.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
-                }
             }
 
 
             if (idOficialCredito > 0)
                 result = result.Where(a => a.IdPromotor == idOficialCredito).ToList();
+
+            if (idSucursal != 0)
+                result = result.Where(a => a.IdSucursal == idSucursal).ToList();
 
             using var package = new ExcelPackage();
             using ExcelWorksheet sheet1 = package.Workbook.Worksheets.Add("Total_Clientes");
