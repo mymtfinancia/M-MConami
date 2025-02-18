@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = "Recuperaciones por estado de crédito";
     List<ObtenerUsuariosResult> promotores = ViewBag.Promotores;
+    List<Sucursal> sucu = ViewBag.Sucursal;
 }
 
 <style>
@@ -29,7 +30,7 @@
                     <h5 class="text-info" style="margin:0;">Fecha final</h5>
                     <input type="text" class="form-control" id="date-end" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")">
                 </div>
-                <div class="col-md-4 mt-3">
+                <div class="col-md-2 mt-3">
                     <h5 class="text-info" style="margin:0;">Oficial de crédito</h5>
                     <select class="form-control promotor">
                         <option value="0">**Todos**</option>
@@ -41,6 +42,19 @@
                         }
                     </select>
                 </div>
+                <div class="col-md-2 mt-3">
+                    <h5 class="text-info" style="margin:0;">Sucursal</h5>
+                    <select class="form-control sucursales required-field sucursal" >
+                        <option value=0>Todas las Sucursales</option>
+                        @foreach (var item in sucu)
+                        {
+                            <option value=@item.Id>
+                                @item.Nombre
+                            </option>
+                        }
+                    </select>
+                </div>
+
                 <div class="col-md-4 text-center mt-3">
                     <h5 class="text-success" style="margin:0;">Reporte de Recuperaciones por Estado</h5>
                     <a href="javascript:void(0);" class="btn btn-success btn-refrescar">Refrescar</a>

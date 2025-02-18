@@ -400,9 +400,10 @@ namespace taurus_cm.Areas.Reports.Controllers
                     model = model.Where(a => a.IdOficialCred == usuarioLogeado.Id).ToList();
                 }
             }
-
+            var sucursales = await _context.Sucursal.ToListAsync();
             await _context.DisposeAsync();
 
+            ViewBag.Sucursal = sucursales;
             this.ViewBag.Promotores = colaboradores;
             return View(model);
         }
