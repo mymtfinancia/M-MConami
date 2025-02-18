@@ -1,0 +1,43 @@
+﻿@model List<sp_clientesCuotasMoraResult>
+
+
+    <table class="table table-clientes display nowrap" style="width:100%">
+
+            <thead>
+                <tr>
+                    <th>Cliente</th>
+                    <th>Oficial de Crédito</th>
+                    <th>Sucursal</th>
+                    <th>Monto Total del Crédito</th>
+                    <th>Monto Cuota</th>
+                    <th>Cuotas en Mora</th>
+                    <th>Monto en Mora</th>
+                    <th>Días en Mora</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Cliente</td>
+                        <td>@item.OficialCredito</td>
+                        <td>@item.Sucursal</td>
+                        <td>@(item.MontoTotalDelCredito.ToString("N"))</td>
+                        <td>@(item.MontoCuota.ToString("N"))</td>
+                        <td>@item.CuotasEnMora</td>
+                        <td>@(item.MontoEnMora.HasValue ? item.MontoEnMora.Value.ToString("N") : "0.00")</td>
+                        <td>@item.DiasMora</td>
+                    </tr>
+                }
+            </tbody>
+        <tfoot>
+            <tr>
+                <td colspan="3"><b>Total</b></td>
+                <td><b>@Model.Sum(a => a.MontoTotalDelCredito).ToString("N")</b></td>
+                <td><b>@Model.Sum(a => a.MontoCuota).ToString("N")</b></td>
+                <td></td>
+                <td><b>@Model.Sum(a => a.MontoEnMora ?? 0).ToString("N")</b></td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
