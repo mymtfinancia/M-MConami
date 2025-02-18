@@ -808,5 +808,58 @@ namespace taurus_cm.Areas.Reports.Controllers
             await _context.DisposeAsync();
             return Json(oficial);
         }
+
+        [HttpGet]
+        public async Task<IActionResult> ClientesCuotasPendientes()
+        {
+
+            List<ObtenerUsuariosResult> colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+            List<Sucursal> sucursal = _context.Sucursal.ToList();
+
+            this.ViewBag.Gestores = colaboradores;
+            this.ViewBag.Sucursal = sucursal;
+            await _context.DisposeAsync();
+            return View();
+        }
+
+        public async Task<IActionResult> ClientesCuotasPendientesFiltro(int idSucursal,int idPromotor,int numInicio,int numFinal)
+        {
+            try
+            {
+                DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+                var result = await _context.Procedures.sp_clientesCuotasMoraAsync(numInicio,numFinal);
+
+                if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+                {
+                    if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                    {
+                        //Aplicar restriccion por sucursal.                    
+                        result = result.Where(a => a.idSucursal == usuarioLogeado.Sucursal).ToList();
+                    }
+                    else
+                    {
+                        //Solo puede ver su cartera.
+                        result = result.Where(a => a.idOficialCredito == usuarioLogeado.Id).ToList();
+                    }
+                }
+
+                if (idSucursal != 0)
+                    result = result.Where(a => a.idSucursal == idSucursal).ToList();
+                if(idPromotor != 0)
+                    result = result.Where(a => a.idOficialCredito == idPromotor).ToList();
+
+                return PartialView("_ClientesCuotaPendiente",result);
+            }
+            catch(Exception ex)
+            {
+                _logger.LogError("error al cargar los datos", ex);
+                return View();
+            }
+        }
+
+
+
     }
 }
