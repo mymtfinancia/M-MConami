@@ -1,0 +1,158 @@
+﻿@{
+    ViewData["Title"] = "Clientes cuota pendiente";
+    List<ObtenerUsuariosResult> gestores = this.ViewBag.Gestores;
+    List<Sucursal> sucursal = this.ViewBag.Sucursal;
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+}
+
+<style>
+    div.dataTables_wrapper {
+        width: 100%;
+        margin: 0 auto;
+    }
+
+</style>
+
+<div class="container-fluid flex-grow-1 container-p-y">
+
+    <div class="form-section-container">
+
+        <div class="card">
+            <h4 class="card-header text-info">
+                Clientes en Mora (más de 2 cuotas)
+            </h4>
+            <div class="row card-header text-info">
+                <div class="col-md-2">
+                    <label class="form-label">Sucursal</label>
+                    <select class="form-control sucursal">
+                        @{
+                                <option value="0">Todos</option>
+                            foreach (var item in sucursal)
+                            {
+                                    <option value="@item.Id">@item.Nombre</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Oficial Credito</label>
+                    <select class="form-control promotor">
+                        @{
+                                <option value="0">Todos</option>
+                            foreach (var item in gestores)
+                            {
+                                <option value="@item.Id">@(item.Nombre + " " + item.Apellido)</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Rango Inicial</label>
+                    <input type="number"  class="form-control" id="num-init"  value="2">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Rango Final</label>
+                    <input type="number"  class="form-control" id="num-end"  value="4">
+                </div>
+                <div class="col-md-4 text-center">
+                    <br />
+                    <a href="javascript:void(0);" class="btn btn-success btn-refrescar mb-2 mb-md-0 w-100 w-md-auto">
+                        <i class="fa fa-cogs"></i> Generar informe
+                    </a>
+
+                    @if (securityModel.PermisoPorRecurso.DescargaReportes)
+                    {
+                        <a href="javascript:void(0);" data-url="@Url.Action("RepClienteCuotaMora","Excel")" class="btn btn-success descargar-excel w-100 w-md-auto" style="display:none;">
+                            <i class="fa fa-download"></i> Descargar Reporte
+                        </a>
+                    }
+
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="text-center h-100 p-3 loading" style="display:none;">
+                    <div class="spinner-border text-primary mt-2 mb-2" style="height: 2.5rem; width: 2.5rem" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                    <h5 class="text-primary mb-0">Cargando reporte...</h5>
+                </div>
+                <div class="table-section table-responsive">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+}
+
+@section Scripts {
+    <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            $('.btn-refrescar').click(function () {
+
+                const numInicio = $("#num-init").val();
+                const numFinal = $("#num-end").val();
+                const idSucursal = $('.sucursal').val();
+                const idPromotor = $('.promotor').val();
+
+                if (numInicio != "" && numInicio != "") {
+                    cargarDatos(numInicio, numFinal, idSucursal, idPromotor);
+                }
+            });
+            $('.descargar-excel').click(function () {
+                const baseUrl = $(this).attr("data-url");
+                const numInicio = $("#num-init").val();
+                const numFinal = $("#num-end").val();
+                const idSucursal = $('.sucursal').val();
+                const idPromotor = $('.promotor').val();
+
+                if (numInicio != "" && numInicio != "") {
+
+                    const url = `${baseUrl}?idSucursal=${idSucursal}&idPromotor=${idPromotor}&numInicio=${numInicio}&numFinal=${numFinal}`;
+                    window.open(url, '_blank');
+                }
+            });
+
+            const cargarDatos = (numInicio, numFinal,idSucursal, idPromotor) => {
+
+                $('.table-section').html("");
+                $('.loading').show();
+
+                const xhr = $.ajax({
+                    url: '@Url.Action("ClientesCuotasPendientesFiltro")',
+                    type: "GET",
+                    data: {
+                        "numInicio": numInicio,
+                        "numFinal": numFinal,
+                        "idPromotor": idPromotor,
+                        "idSucursal":idSucursal
+                    }
+                });
+                xhr.done(function (response) {
+                    //response 
+                    $('.table-section').html(response);
+                    //mostrando boton de descarga excel
+                    $(".descargar-excel").show();
+                    //inicializando datatable
+                    $('.table-clientes').DataTable({
+                        pageLength: 25, // Número predeterminado de filas a mostrar
+                        lengthMenu: [25, 50, 100],
+                        language: {
+                            "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+                        }
+                    });
+                });
+                xhr.fail(function (data, textStatus) { });
+                xhr.always(function () { $('.loading').hide(); });
+            };
+        });
+    </script>
+
+}
