@@ -17,6 +17,7 @@
                         <th>Saldo</th>
                         <th>Monto a pagar</th>
                         <th>Telefono</th>
+                        <th>Sucursal</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -71,6 +72,7 @@
                                 <td>@item.Saldo.ToString("N")</td>
                                 <td><span>@((cuotaDelDia + item.MontoEnMora)?.ToString("N"))</span></td>
                                 <td>@item.Celular</td>
+                                <td>@item.Sucursal</td>
                             </tr>
                             <tr class="@("c-" + commonData) more-info-row" style="display:none;">
                                 <td style="border-top:none;" colspan="6">
@@ -96,6 +98,7 @@
                         <td></td>
                         <td><b>@Model.Sum(a => a.Saldo).ToString("N")</b></td>
                         <td><b>@((sumCuotaDelDia + Model.Sum(a => a.MontoEnMora))?.ToString("N"))</b></td>
+                        <td></td>
                         <td></td>
                     </tr>
                 </tfoot>

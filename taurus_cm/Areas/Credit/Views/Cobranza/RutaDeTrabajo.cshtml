@@ -4,6 +4,7 @@
     ViewData["Title"] = "Reporte para rutas";
     SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
     List<ObtenerUsuariosResult> promotores = ViewBag.Promotores;
+    List<Sucursal> sucu = ViewBag.Sucursal;
 }
 
 <style>
@@ -19,7 +20,7 @@
 
 <div class="container-fluid flex-grow-1 container-p-y">
     <div class="card-header form-row">
-        <div class="form-group col-md-3">
+        <div class="form-group col-md-2">
             <h4 class="text-info">
                 Clientes totales: <span class="totales-ruta">@Model.Count.ToString("N")</span>
             </h4>
@@ -30,11 +31,23 @@
                 @{
                     foreach (var promo in promotores)
                     {
-                        <option value="@promo.Id">@(promo.Nombre + " " + promo.Apellido)</option>
+                                    <option value="@promo.Id">@(promo.Nombre + " " + promo.Apellido)</option>
                     }
                 }
             </select>
         </div>
+        <div class="form-group col-md-2">
+            <select class="form-control sucursales required-field sucursal">
+                <option value=0>Todas las Sucursales</option>
+                @foreach (var item in sucu)
+                {
+                    <option value=@item.Id>
+                        @item.Nombre
+                    </option>
+                }
+            </select>
+        </div>
+
         <div class="form-group col-md-2">
             <select class="form-control filtro-estados">
                 <option value="0">**Todos los estados**</option>
@@ -46,12 +59,12 @@
         <div class="form-group col-md-2 text-center">
             <input type="text" class="form-control filtro-barrio" placeholder="Buscar por barrio" />
         </div>
-        <div class="form-group col-md-3 text-center">
+        <div class="form-group col-md-2 text-center">
             <a href="javascript:void(0);" class="btn btn-success btn-actualizar">Actualizar</a>
             @{
                 if (securityModel.PermisoPorRecurso.DescargaReportes)
                 {
-                    <span>&nbsp;<a href="javascript:void(0);" data-url="@Url.Action("RepRutaTrabajo", "Excel", new { Area = "Reports" })" class="btn btn-excel btn-info">Descargar</a></span>
+                                <span>&nbsp;<a href="javascript:void(0);" data-url="@Url.Action("RepRutaTrabajo", "Excel", new { Area = "Reports" })" class="btn btn-excel btn-info">Descargar</a></span>
                 }
             }
         </div>
@@ -107,23 +120,24 @@
 
     <script>
         $(document).ready(function () {
-            $('.filtro-promotores, .filtro-estados').change(function () {
+            $('.filtro-promotores, .filtro-estados, .sucursal').change(function () {
                 const idPromotor = $('.filtro-promotores').val();
                 const idEstado = $('.filtro-estados').val();
                 const barrio = $('.filtro-barrio').val();
+                const sucursal = $(".sucursal").val();
 
-                obtenerDatos(idEstado, idPromotor, barrio);
+                obtenerDatos(idEstado, idPromotor, barrio, sucursal);
             });
 
             $('.btn-actualizar').click(function () {
                 const idPromotor = $('.filtro-promotores').val();
                 const idEstado = $('.filtro-estados').val();
                 const barrio = $('.filtro-barrio').val();
-
-                obtenerDatos(idEstado, idPromotor, barrio);
+                const sucursal = $(".sucursal").val();
+                obtenerDatos(idEstado, idPromotor, barrio, sucursal);
             });
 
-            const obtenerDatos = (idEstado, idPromotor, barrio) => {
+            const obtenerDatos = (idEstado, idPromotor, barrio, sucursal) => {
 
                 $('.contenido-ruta-trabajo').html('');
                 $('.loading').show();
@@ -134,7 +148,8 @@
                     data: {
                         "idPromotor": idPromotor,
                         "idFiltroEstadoRuta": idEstado,
-                        "barrio": barrio
+                        "barrio": barrio,
+                        "idSucursal" :sucursal
                     }
                 });
                 xhr.done(function (response) {
@@ -151,8 +166,9 @@
                 const baseUrl = $(this).attr("data-url");
                 const IdPromotor = $(".filtro-promotores").val();
                 const IdEstado = $(".filtro-estados").val();
+                const sucursal = $(".sucursal").val();
 
-                window.open(`${baseUrl}?IdPromotor=${IdPromotor}&IdEstado=${IdEstado}`);
+                window.open(`${baseUrl}?IdPromotor=${IdPromotor}&IdEstado=${IdEstado}&idSucursal=${sucursal}`);
             })
 
         });
