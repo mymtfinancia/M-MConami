@@ -20,53 +20,56 @@
 
 <div class="container-fluid flex-grow-1 container-p-y">
     <div class="card-header form-row">
-        <div class="form-group col-md-2">
+        <div class="row col-12">
             <h4 class="text-info">
                 Clientes totales: <span class="totales-ruta">@Model.Count.ToString("N")</span>
             </h4>
         </div>
-        <div class="form-group col-md-2">
-            <select class="form-control filtro-promotores">
-                <option value="0">**Todos los oficiales de crédito**</option>
-                @{
-                    foreach (var promo in promotores)
+        <div class="row col-12">
+
+            <div class="form-group col-md-2">
+                <select class="form-control filtro-promotores">
+                    <option value="0">**Todos los oficiales de crédito**</option>
+                    @{
+                        foreach (var promo in promotores)
+                        {
+                                        <option value="@promo.Id">@(promo.Nombre + " " + promo.Apellido)</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="form-group col-md-2">
+                <select class="form-control sucursales required-field sucursal">
+                    <option value=0>Todas las Sucursales</option>
+                    @foreach (var item in sucu)
                     {
-                                    <option value="@promo.Id">@(promo.Nombre + " " + promo.Apellido)</option>
+                        <option value=@item.Id>
+                            @item.Nombre
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="form-group col-md-3">
+                <select class="form-control filtro-estados">
+                    <option value="0">**Todos los estados**</option>
+                    <option value="1">Del Día</option>
+                    <option value="2">En Mora</option>
+                    <option value="3">Vencido</option>
+                </select>
+            </div>
+            <div class="form-group col-md-2 text-center">
+                <input type="text" class="form-control filtro-barrio" placeholder="Buscar por barrio" />
+            </div>
+            <div class="form-group col-md-3 d-flex justify-content-end" >
+                <a href="javascript:void(0);" class="btn btn-success w-100 w-md-auto btn-actualizar">Actualizar</a>
+                @{
+                    if (securityModel.PermisoPorRecurso.DescargaReportes)
+                    {
+                      <span>&nbsp;<a href="javascript:void(0);" data-url="@Url.Action("RepRutaTrabajo", "Excel", new { Area = "Reports" })" class="btn btn-excel  btn-info">Descargar</a></span>
                     }
                 }
-            </select>
-        </div>
-        <div class="form-group col-md-2">
-            <select class="form-control sucursales required-field sucursal">
-                <option value=0>Todas las Sucursales</option>
-                @foreach (var item in sucu)
-                {
-                    <option value=@item.Id>
-                        @item.Nombre
-                    </option>
-                }
-            </select>
-        </div>
-
-        <div class="form-group col-md-2">
-            <select class="form-control filtro-estados">
-                <option value="0">**Todos los estados**</option>
-                <option value="1">Del Día</option>
-                <option value="2">En Mora</option>
-                <option value="3">Vencido</option>
-            </select>
-        </div>
-        <div class="form-group col-md-2 text-center">
-            <input type="text" class="form-control filtro-barrio" placeholder="Buscar por barrio" />
-        </div>
-        <div class="form-group col-md-2 text-center">
-            <a href="javascript:void(0);" class="btn btn-success btn-actualizar">Actualizar</a>
-            @{
-                if (securityModel.PermisoPorRecurso.DescargaReportes)
-                {
-                                <span>&nbsp;<a href="javascript:void(0);" data-url="@Url.Action("RepRutaTrabajo", "Excel", new { Area = "Reports" })" class="btn btn-excel btn-info">Descargar</a></span>
-                }
-            }
+            </div>
         </div>
     </div>
     <div class="card"> 
