@@ -2,6 +2,7 @@
 
 @{
     ViewData["Title"] = "Clientes";
+    List<Sucursal> sucu = ViewBag.Sucursal;
 }
 
 <style>
@@ -14,12 +15,24 @@
    <div class="card">
         <div class="card-header">
             <div class="row">
-                <div class="col-md-3" style="font-size:16px;">
+                <div class="col-md-2" style="font-size:16px;">
                     <span>Clientes filtrados: <b class="text-info total-clientes"></b></span>
                     <br />
                     <span>Saldo en cartera: <b class="text-info total-saldo"></b></span>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2 mb-2 mb-sm-2">
+                    <select class="form-control sucursales required-field sucursal" >
+                        <option value=0>Todas las Sucursales</option>
+                        @foreach (var item in sucu)
+                        {
+                            <option value=@item.Id>
+                                @item.Nombre
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2 mb-2 mb-sm-2">
                     <select class="form-control oficiales-credito">
                         @{
                             <option value="0" selected>** Todos los oficiales **</option>
@@ -30,7 +43,7 @@
                         }
                     </select>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2 mb-2 mb-sm-2">
                     <select class="form-control estados-cliente">
                         @{
                             <option value="" selected>** Todos los estados **</option>
@@ -39,8 +52,9 @@
                         }
                     </select>
                 </div>
-                <div class="col-md-3">
-                    <a href="@Url.Action("RepClientes", "Excel")" class="btn btn-success descargar-excel"><i class="far fa-file-excel"></i> Descargar cartera</a>
+                <div class="col-md-4">
+                    <a href="javascript:void(0);" data-url="@Url.Action("RepClientes", "Excel")" class="btn btn-success descargar-reporte mb-2 mb-sm-2 w-100 w-sm-auto"><i class="far fa-file-excel"></i> Descargar Reporte</a>
+                    <a href="@Url.Action("RepClientesCreditos", "Excel")" class="btn btn-success mb-2 mb-sm-2 descargar-excel w-100 w-sm-auto"><i class="far fa-file-excel"></i> Descargar cartera</a>
                 </div>
             </div>
             <div class="row filtro-cancelacion" style="display:none;">
@@ -108,6 +122,7 @@
                 processing: true,
                 ajax: function (data, callback, setting) {
 
+                    data.idSucursal = $(".sucursal").val();
                     data.idOficialCredito = $('.oficiales-credito').val();
                     data.estadoCliente = $('.estados-cliente').val();
 
@@ -141,7 +156,7 @@
                 order: [[1, 'desc']]
             });
 
-            $(".oficiales-credito").on("change", function () {
+            $(".oficiales-credito, .sucursal").on("change", function () {
                 table.ajax.reload(null, false);
             });
             $(".estados-cliente").on("change", function () {
@@ -158,6 +173,17 @@
             $('.init-date, .end-date').change(function () {
                 table.ajax.reload(null, false);
             });
+            $(".descargar-reporte").click(function () {
+                const baseUrl = $(this).attr("data-url");
+                const fecInicio = $(".init-date").val().ToServerStringDate();
+                const fecFinal = $(".end-date").val().ToServerStringDate();
+                const estado = $(".estados-cliente").val();
+                const idOficialCredito = $(".oficiales-credito").val();
+                const sucursal = $(".sucursal").val();
+
+                window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&estado=${estado}&idOficialCredito=${idOficialCredito}&idSucursal=${sucursal}`);
+
+            })
 
             function renderTotales(result) {
                 $('.total-clientes').html(result.recordsFiltered.toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 }));

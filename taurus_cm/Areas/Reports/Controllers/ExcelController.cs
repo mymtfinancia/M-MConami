@@ -49,7 +49,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                 }
             }
             //filtrando data por sucursal
-            if(sucursal != "0")
+            if (sucursal != "0")
             {
                 data = data.Where(d => d.Sucursal.Equals(sucursal)).ToList();
             }
@@ -248,7 +248,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             }
         }
 
-        public async Task<IActionResult> RepCreditosPorVencer(DateTime fecInicio, DateTime fecFinal,int sucursal)
+        public async Task<IActionResult> RepCreditosPorVencer(DateTime fecInicio, DateTime fecFinal, int sucursal)
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
@@ -292,7 +292,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             {
                 //Columnas para sumatoria
                 int[] numberColumns = new[] { 8, 10, 11 };
-                int[] dateColumns = new[] { 14,15 };
+                int[] dateColumns = new[] { 14, 15 };
                 table.ShowTotal = true;
 
                 ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
@@ -440,8 +440,113 @@ namespace taurus_cm.Areas.Reports.Controllers
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Historial_Pagos_NotaDeCredito {DateTime.Now}.xlsx");
 
         }
+        public async Task<IActionResult> RepClientes(DateTime? fecInicio, DateTime? fecFinal, string estado, int idOficialCredito,int idSucursal)
+        {
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+            var model = _context.Clientes.Select(a => new
+            {
+                a.IdCliente,
+                a.Cliente,
+                a.Cedula,
+                a.IdPromotor,
+                a.Promotor,
+                a.IdSucursal,
+                a.Sucursal,
+                a.Celular,
+                a.EstadoDelCliente,
+                a.EstadoEnCartera,
+                a.NumeroDeCiclos,
+                a.DireccionDomicilio,
+                a.DireccionNegocio,
+                a.BarrioComarca,
+                a.ActividadEconomica,
+                a.TipoNegocio,
 
-        public async Task<IActionResult> RepClientes()
+                // Información del último crédito
+                a.MontoTotalDelCredito,
+                a.Plazo,
+                a.FormaDePago,
+                a.Tasa,
+                a.Capital,
+                a.EstadoCancelacion,
+                a.SaldoCliente,
+                a.DiasDeVencimiento,
+                a.FechaDesembolso,
+                a.FechaVencimiento,
+                a.DateFecCancelacion
+            });
+
+
+            //Aplicar filtro por sucursal
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    //Aplicar restriccion por sucursal.
+                    model = model.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+                    //Solo puede ver su cartera.
+                    model = model.Where(a => a.IdPromotor == usuarioLogeado.Id);
+                }
+            }
+
+            if (idSucursal != 0)
+            {
+                model = model.Where(a => a.IdSucursal == idSucursal);
+            }
+            if (!string.IsNullOrEmpty(estado))
+            {
+                model = model.Where(a => a.EstadoDelCliente.Equals(estado));
+            }
+            if (idOficialCredito > 0)
+            {
+                model = model.Where(a => a.IdPromotor == idOficialCredito);
+            }
+            if (fecInicio != null && fecFinal != null)
+            {
+                model = model.Where(a => a.DateFecCancelacion.HasValue
+                    && a.DateFecCancelacion.Value.Date >= fecInicio.Value.Date && a.DateFecCancelacion.Value.Date <= fecFinal.Value.Date);
+            }
+
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add($"Clientes {estado}");
+
+            sheet.Cells["B2"].Value = $"REPORTE DE CLIENTES - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
+
+            //Cargando tabla.
+            var range = sheet.Cells["A4"].LoadFromCollection(model.OrderBy(a => a.Cliente).ToList(), true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            //Formato de columnas de tabla.
+            if (table is not null)
+            {
+                int[] numberColumns = new[]
+                {
+                    17,21,23
+                };
+
+
+                int[] dateColumns = new[]
+                {
+                    25, // FechaDesembolso
+                    26, // FechaVencimiento
+                    27  // DateFecCancelacion
+                };
+
+                table.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+
+            //Ajustando todas las columnas.
+            range.AutoFitColumns();
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Clientes {estado} {DateTime.Now}.xlsx");
+        }
+        public async Task<IActionResult> RepClientesCreditos()
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
@@ -640,7 +745,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             var table5 = sheet5.Tables.FirstOrDefault();
 
             //Columnas para sumatoria
-            int[] numberColumns = new[] { 9, 10, 11,18, 19, 25, 26 };
+            int[] numberColumns = new[] { 9, 10, 11, 18, 19, 25, 26 };
             int[] dateColumns = new[] { 20, 21, 22, 23, 35 };
 
             if (table1 is not null)
