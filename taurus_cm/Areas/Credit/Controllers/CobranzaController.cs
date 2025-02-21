@@ -3,6 +3,7 @@ using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using System.Data;
 using taurus_cm.Areas.Core.Controllers;
+using taurus_cm.Helpers;
 using taurus_cm.Utils;
 using taurus_data.Constants;
 using taurus_data.Extensions;
@@ -264,32 +265,24 @@ namespace taurus_cm.Areas.Credit.Controllers
 
         public async Task<IActionResult> AbonosDelDia()
         {
-            List<PagosV> pagos;
+            IQueryable<PagosV> pagos = _context.PagosV.Where(a => a.CreadoEn.Date == DateTime.Now.Date);
             DatosGeneralesColaborador colaborador = await _context.DatosGeneralesColaborador
                 .Where(a => a.UserId.ToLower() == _userLoggedId.ToString().ToLower()).FirstOrDefaultAsync();
 
-            if (colaborador.Puesto == (int)EnumPuestos.GerenteGeneral || colaborador.Puesto == (int)EnumPuestos.SuperAdministrador)
-            {
-                pagos = _context.PagosV.Where(a => a.CreadoEn.Date == DateTime.Now.Date).ToList();
-            }
-            else
-            {
-                if (colaborador.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    pagos = _context.PagosV
-                        .Where(a => a.IdSucursal == colaborador.Sucursal && a.CreadoEn.Date == DateTime.Now.Date)
-                        .ToList();
-                }
-                else
-                {
-                    pagos = _context.PagosV
-                        .Where(a => a.IdPromotor == colaborador.Id && a.CreadoEn.Date == DateTime.Now.Date)
-                        .ToList();
-                }                
-            }
+            //uso de helper 
 
+            // Retorno de IQueryable por si se necesita aplicar más filtros o ejecutar más operaciones antes de materializar
+            var result = RestriccionesHelper.AplicarRestricciones(
+                pagos ,//consulta hacia la base de datos
+                colaborador,//Usuario logueado, utilizado para determinar su puesto y aplicar filtros
+                colaborador => colaborador.Puesto, //obtener el puesto del usuario logueado
+                pagos => pagos.Where(p => p.IdSucursal == colaborador.Sucursal),//filtro por sucursal
+                pagos => pagos.Where(p => p.IdPromotor == colaborador.Id));//filtro por promotor
+
+            //materializar Iquerable a lista 
+            List<PagosV> valor = await result.ToListAsync();
             this.ViewBag.Puesto = colaborador.Puesto;
-            return View(pagos);
+            return View(valor);
         }
 
         public async Task<IActionResult> EliminarPago(int idPago, string razonAnulacion)
