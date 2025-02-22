@@ -362,5 +362,31 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 
+# VS Code files for those working on multiple tools
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.code-workspace
 
-bin/Debug/net6.0/refs
+# Local History for Visual Studio Code
+.history/
+
+# Windows Installer files from build outputs
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+
+# JetBrains Rider
+*.sln.iml
+/taurus_cm/bin/Debug/net6.0/taurus_cm.pdb
+/taurus_cm/bin/Debug/net6.0/taurus_cm.staticwebassets.runtime.json
+/taurus_cm/bin/Debug/net6.0/taurus_data.dll
+/taurus_cm/bin/Debug/net6.0/taurus_data.pdb
+/taurus_cm/bin/Debug/net6.0/taurus_reports.dll
+/taurus_cm/bin/Debug/net6.0/taurus_reports.pdb
+
+/taurus_cm/bin/Debug/net6.0/refs

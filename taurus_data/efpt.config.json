@@ -260,6 +260,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Core].[Usuarios]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Credito].[Arqueos_v]",
          "ObjectType": 3
       },
