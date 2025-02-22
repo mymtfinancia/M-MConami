@@ -1,24 +1,22 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using taurus_data.Constants;
+using taurus_data.Models.Database;
 
 namespace taurus_cm.Helpers
 {
     public static class RestriccionesHelper
     {
-        public static IQueryable<T> AplicarRestricciones<T, U>(
+        public static IQueryable<T> AplicarRestricciones<T>(
         IQueryable<T> query,
-        U usuarioLogeado,
-        Func<U, int> ObtenerPuesto,
+        Usuarios usuarioLogeado,
         Func<IQueryable<T>, IQueryable<T>> accionSucursal,
         Func<IQueryable<T>, IQueryable<T>>? accionPromotor = null
         )
         {
-            int Puesto = ObtenerPuesto(usuarioLogeado);
-
-            if (!(Puesto == (int)EnumPuestos.GerenteGeneral || Puesto == (int)EnumPuestos.SuperAdministrador))
+            if (!(usuarioLogeado.IdPuesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.IdPuesto == (int)EnumPuestos.SuperAdministrador))
             {
-                if (Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                if (usuarioLogeado.IdPuesto == (int)EnumPuestos.SupervisorDeCreditos)
                     return accionSucursal(query);
 
                 if (accionPromotor != null)
@@ -27,20 +25,19 @@ namespace taurus_cm.Helpers
 
             return query;
         }
-        public static List<T> AplicarRestricciones_SP<T, U>(
+        public static List<T> AplicarRestricciones_SP<T>(
             List<T> lista,
-            U usuarioLogeado,
-            Func<U, int> obtenerPuesto,
+            Usuarios usuarioLogeado,
             Func<List<T>, List<T>> accionSucursal,
             Func<List<T>, List<T>>? accionPromotor = null
         )
         {
-            int puesto = obtenerPuesto(usuarioLogeado);
+            //int puesto = obtenerPuesto(usuarioLogeado);
 
             // Aplicar restricciones según el puesto del usuario
-            if (!(puesto == (int)EnumPuestos.GerenteGeneral || puesto == (int)EnumPuestos.SuperAdministrador))
+            if (!(usuarioLogeado.IdPuesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.IdPuesto == (int)EnumPuestos.SuperAdministrador))
             {
-                if (puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                if (usuarioLogeado.IdPuesto == (int)EnumPuestos.SupervisorDeCreditos)
                 {
                     lista = accionSucursal(lista); // Aplica el filtro de sucursal
                 }

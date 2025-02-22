@@ -25,6 +25,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.ViewEngines;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Mvc.Razor;
+using taurus_data.Interfaces;
 
 namespace taurus_cm.Areas.Reports.Controllers
 {
@@ -36,27 +37,28 @@ namespace taurus_cm.Areas.Reports.Controllers
         private readonly IConfiguration _configuration;
         private readonly ILogger<UIController> _logger;
         private readonly ICompositeViewEngine _viewEngine;
-        public UIController(credit_managerContext context, ICompositeViewEngine viewEngine,IHttpContextAccessor accessor, IConfiguration configuration, ILogger<UIController> logger)
+        private readonly IApplicationUser _applicationUser;
+
+        public UIController(credit_managerContext context, ICompositeViewEngine viewEngine,IHttpContextAccessor accessor, IConfiguration configuration, 
+            ILogger<UIController> logger, IApplicationUser applicationUser)
             : base(accessor, configuration)
         {
             _context = context;
             _configuration = configuration;
             _logger = logger;
             _viewEngine = viewEngine;
+            _applicationUser = applicationUser;
         }
 
         public async Task<IActionResult> GerenteAsync()
         {
-            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
-                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
             var data = await _context.Procedures.IndicadoresPromotorAsync();
             // Aplicando restricciones a la lista devuelta por el procedimiento almacenado (SP)
             var resul = RestriccionesHelper.AplicarRestricciones_SP(
                 data,
-                usuarioLogeado,
-                usuarioLogeado => usuarioLogeado.Puesto,
-                data => data.Where(d => d.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList(),
-                data => data.Where(d => d.Analista.Equals(usuarioLogeado.Nombres + " " + usuarioLogeado.Apellidos)).ToList());
+                _applicationUser.UsuarioLogeado,
+                data => data.Where(d => d.Sucursal.Equals(_applicationUser.UsuarioLogeado.Sucursal)).ToList(),
+                data => data.Where(d => d.Analista.Equals(_applicationUser.UsuarioLogeado.Nombre)).ToList());
             
             List<Sucursal> suc = await _context.Sucursal.ToListAsync();
             ViewBag.Sucursal = suc;

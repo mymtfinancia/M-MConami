@@ -109,6 +109,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<TipoTransaccion> TipoTransaccion { get; set; }
         public virtual DbSet<TransaccionV> TransaccionV { get; set; }
         public virtual DbSet<TransaccionesCaja> TransaccionesCaja { get; set; }
+        public virtual DbSet<Usuarios> Usuarios { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -4197,6 +4198,10 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.Id).ValueGeneratedNever();
 
+                entity.Property(e => e.Codigo)
+                    .HasMaxLength(20)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.Descripcion)
                     .HasMaxLength(255)
                     .IsUnicode(false);
@@ -4263,6 +4268,10 @@ namespace taurus_data.Models.Database
             {
                 entity.ToTable("TransaccionesCaja", "Caja");
 
+                entity.HasIndex(e => e.IdCaja, "NonClusteredIndex-IdCaja");
+
+                entity.HasIndex(e => e.IdReferencia, "NonClusteredIndex-IdReferencia");
+
                 entity.Property(e => e.CreadoEn).HasColumnType("datetime");
 
                 entity.Property(e => e.Descripcion)
@@ -4306,6 +4315,29 @@ namespace taurus_data.Models.Database
                     .HasForeignKey(d => d.TipoTransaccionId)
                     .OnDelete(DeleteBehavior.ClientSetNull)
                     .HasConstraintName("FK_TransaccionesCaja_TipoTransaccion");
+            });
+
+            modelBuilder.Entity<Usuarios>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("Usuarios", "Core");
+
+                entity.Property(e => e.Correo)
+                    .HasMaxLength(255)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Nombre)
+                    .HasMaxLength(511)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Puesto)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Sucursal)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
             });
 
             OnModelCreatingGeneratedProcedures(modelBuilder);

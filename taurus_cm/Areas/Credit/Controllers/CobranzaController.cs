@@ -20,13 +20,16 @@ namespace taurus_cm.Areas.Credit.Controllers
         private readonly credit_managerContext _context;
         private readonly IUnitOfWork _unitOfWork;
         private readonly ILogger _logger;
+        private readonly IApplicationUser _applicationUser;
 
         public CobranzaController(IUnitOfWork unitOfWork, credit_managerContext context, ILogger<CobranzaController> logger, IHttpContextAccessor accessor,
-            IConfiguration configuration) : base(accessor, configuration)
+            IConfiguration configuration, IApplicationUser applicationUser) : base(accessor, configuration)
         {
             _context = context;
             _unitOfWork = unitOfWork;
             _logger = logger;
+            _applicationUser = applicationUser;
+            _applicationUser = applicationUser;
         }
 
         /// <summary>
@@ -266,22 +269,18 @@ namespace taurus_cm.Areas.Credit.Controllers
         public async Task<IActionResult> AbonosDelDia()
         {
             IQueryable<PagosV> pagos = _context.PagosV.Where(a => a.CreadoEn.Date == DateTime.Now.Date);
-            DatosGeneralesColaborador colaborador = await _context.DatosGeneralesColaborador
-                .Where(a => a.UserId.ToLower() == _userLoggedId.ToString().ToLower()).FirstOrDefaultAsync();
 
-            //uso de helper 
-
+            //uso de helper
             // Retorno de IQueryable por si se necesita aplicar más filtros o ejecutar más operaciones antes de materializar
             var result = RestriccionesHelper.AplicarRestricciones(
                 pagos ,//consulta hacia la base de datos
-                colaborador,//Usuario logueado, utilizado para determinar su puesto y aplicar filtros
-                colaborador => colaborador.Puesto, //obtener el puesto del usuario logueado
-                pagos => pagos.Where(p => p.IdSucursal == colaborador.Sucursal),//filtro por sucursal
-                pagos => pagos.Where(p => p.IdPromotor == colaborador.Id));//filtro por promotor
+                _applicationUser.UsuarioLogeado,//Usuario logueado, utilizado para determinar su puesto y aplicar filtros
+                pagos => pagos.Where(p => p.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal),//filtro por sucursal
+                pagos => pagos.Where(p => p.IdPromotor == _applicationUser.UsuarioLogeado.Id));//filtro por promotor
 
-            //materializar Iquerable a lista 
+            //materializar Iquerable a lista
             List<PagosV> valor = await result.ToListAsync();
-            this.ViewBag.Puesto = colaborador.Puesto;
+            this.ViewBag.Puesto = _applicationUser.UsuarioLogeado.IdPuesto;
             return View(valor);
         }
 

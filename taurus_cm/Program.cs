@@ -64,6 +64,7 @@ builder.Host.UseSerilog(((ctx, lc) => lc
     .ReadFrom.Configuration(ctx.Configuration)));
 
 //Dependencias personalizadas
+builder.Services.AddScoped<IApplicationUser, ApplicationUser>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IReportsRepository, ReportsRepository>();
 
