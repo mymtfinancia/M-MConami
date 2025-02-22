@@ -833,24 +833,15 @@ namespace taurus_cm.Areas.Reports.Controllers
         {
             try
             {
-                DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
-                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+                //aplicando Refactorizacion 
 
                 var result = await _context.Procedures.sp_clientesCuotasMoraAsync(numInicio,numFinal);
 
-                if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-                {
-                    if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                    {
-                        //Aplicar restriccion por sucursal.                    
-                        result = result.Where(a => a.idSucursal == usuarioLogeado.Sucursal).ToList();
-                    }
-                    else
-                    {
-                        //Solo puede ver su cartera.
-                        result = result.Where(a => a.idOficialCredito == usuarioLogeado.Id).ToList();
-                    }
-                }
+                result = RestriccionesHelper.AplicarRestricciones_SP(
+                    result,
+                    _applicationUser.UsuarioLogeado,
+                    result => result.Where(r => r.idSucursal == _applicationUser.UsuarioLogeado.IdSucursal).ToList(),
+                    result => result.Where(r => r.idOficialCredito == _applicationUser.UsuarioLogeado.Id).ToList());
 
                 if (idSucursal != 0)
                     result = result.Where(a => a.idSucursal == idSucursal).ToList();
