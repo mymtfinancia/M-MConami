@@ -108,6 +108,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<TipoNegocio> TipoNegocio { get; set; }
         public virtual DbSet<TipoTransaccion> TipoTransaccion { get; set; }
         public virtual DbSet<TransaccionV> TransaccionV { get; set; }
+        public virtual DbSet<TransaccionesAnuladasV> TransaccionesAnuladasV { get; set; }
         public virtual DbSet<TransaccionesCaja> TransaccionesCaja { get; set; }
         public virtual DbSet<Usuarios> Usuarios { get; set; }
 
@@ -4261,6 +4262,29 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.TipodeTransaccion)
                     .IsRequired()
                     .HasMaxLength(50)
+                    .IsUnicode(false);
+            });
+
+            modelBuilder.Entity<TransaccionesAnuladasV>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("TransaccionesAnuladas_V", "Caja");
+
+                entity.Property(e => e.FechaAnulacion).HasColumnType("datetime");
+
+                entity.Property(e => e.FechaTransaccion).HasColumnType("datetime");
+
+                entity.Property(e => e.HoraTransaccion).HasMaxLength(4000);
+
+                entity.Property(e => e.Moneda)
+                    .IsRequired()
+                    .HasMaxLength(50);
+
+                entity.Property(e => e.MontoTransaccion).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.NombreColaborador)
+                    .HasMaxLength(511)
                     .IsUnicode(false);
             });
 

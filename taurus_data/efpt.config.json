@@ -216,6 +216,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Caja].[TransaccionesAnuladas_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Catalogo].[Feriados_v]",
          "ObjectType": 3
       },
