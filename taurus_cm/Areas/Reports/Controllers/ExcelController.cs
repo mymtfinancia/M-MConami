@@ -838,5 +838,56 @@ namespace taurus_cm.Areas.Reports.Controllers
             range.AutoFitColumns();
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Pagos_Anulados {DateTime.Now}.xlsx");
         }
+        public async Task<IActionResult> RepClienteCuotaMora(int idSucursal, int idPromotor, int numInicio, int numFinal)
+        {
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            var result = await _context.Procedures.sp_clientesCuotasMoraAsync(numInicio, numFinal);
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    //Aplicar restriccion por sucursal.                    
+                    result = result.Where(a => a.idSucursal == usuarioLogeado.Sucursal).ToList();
+                }
+                else
+                {
+                    //Solo puede ver su cartera.
+                    result = result.Where(a => a.idOficialCredito == usuarioLogeado.Id).ToList();
+                }
+            }
+
+            if (idSucursal != 0)
+                result = result.Where(a => a.idSucursal == idSucursal).ToList();
+            if (idPromotor != 0)
+                result = result.Where(a => a.idOficialCredito == idPromotor).ToList();
+
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Datos");
+
+            sheet.Cells["C1"].Value = (ViewData[this.SecurityKey] as SecurityFilterModel).PerfilEmpresa.NombreEmpresa;
+            sheet.Cells["C2"].Value = $"REPORTE CLIENTES EN MORA (MÁS DE 2 CUOTAS)  {DateTime.Now:dd/MM/yyyy hh:mm tt}";
+
+            //Cargando tabla.
+            var range = sheet.Cells["A4"].LoadFromCollection(result, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            if (table is not null)
+            {
+                //Columnas para sumatoria
+                int[] numberColumns = new[] { 6,8,10 };
+                int[] dateColumns = new[] { 14, 15 };
+                table.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+
+            //Ajustando todas las columnas.
+            range.AutoFitColumns();
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_ClientesMora {DateTime.Now}.xlsx");
+        }
     }
 }
