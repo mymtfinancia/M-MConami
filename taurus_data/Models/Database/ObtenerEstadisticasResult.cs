@@ -9,18 +9,30 @@ namespace taurus_data.Models.Database
     {
         public int? CobrosRealizar { get; set; }
         public int? CobrosHechos { get; set; }
-        [Column(TypeName = "decimal(12,2)")]
+        [Column("TotalRecuperar", TypeName = "decimal(12,2)")]
         public decimal TotalRecuperar { get; set; }
-        [Column(TypeName = "decimal(12,2)")]
+        [Column("TotalRecuperado", TypeName = "decimal(12,2)")]
         public decimal? TotalRecuperado { get; set; }
         public int? SolPendientes { get; set; }
         public int? SolAprobadas { get; set; }
         public int? SolRechazadas { get; set; }
         public int? SolDevueltas { get; set; }
-        [Column(TypeName = "decimal(12,2)")]
+        [Column("MontoDesembolsadoHoy", TypeName = "decimal(12,2)")]
         public decimal? MontoDesembolsadoHoy { get; set; }
         public int? CantidadDesembolsadaHoy { get; set; }
         public int? PorcentajeCobrado { get; set; }
         public string Usuario { get; set; }
+        public int? CobrosHechosMora { get; set; }
+        [Column("TotalRecuperarMora", TypeName = "decimal(12,2)")]
+        public decimal TotalRecuperarMora { get; set; }
+        [Column("TotalRecuperadoMora", TypeName = "decimal(12,2)")]
+        public decimal? TotalRecuperadoMora { get; set; }
+        public int? PorcentajeRecuperadoMora { get; set; }
+        public int? CobrosHechosMoraVencida { get; set; }
+        [Column("TotalRecuperarMoraVencida", TypeName = "decimal(12,2)")]
+        public decimal TotalRecuperarMoraVencida { get; set; }
+        [Column("TotalRecuperadoMoraVencida", TypeName = "decimal(12,2)")]
+        public decimal? TotalRecuperadoMoraVencida { get; set; }
+        public int? PorcentajeRecuperadoMoraVencida { get; set; }
     }
 }

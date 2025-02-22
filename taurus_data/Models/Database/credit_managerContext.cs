@@ -4198,6 +4198,10 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.Id).ValueGeneratedNever();
 
+                entity.Property(e => e.Codigo)
+                    .HasMaxLength(20)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.Descripcion)
                     .HasMaxLength(255)
                     .IsUnicode(false);
@@ -4239,7 +4243,7 @@ namespace taurus_data.Models.Database
                     .IsRequired()
                     .HasMaxLength(50);
 
-                entity.Property(e => e.MontoTransaccion).HasColumnType("decimal(13, 2)");
+                entity.Property(e => e.MontoTransaccion).HasColumnType("decimal(14, 2)");
 
                 entity.Property(e => e.Movimiento)
                     .IsRequired()
@@ -4279,13 +4283,17 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.MontoTransaccion).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.NombreColaborador)
-                    .IsRequired()
-                    .HasMaxLength(200);
+                    .HasMaxLength(511)
+                    .IsUnicode(false);
             });
 
             modelBuilder.Entity<TransaccionesCaja>(entity =>
             {
                 entity.ToTable("TransaccionesCaja", "Caja");
+
+                entity.HasIndex(e => e.IdCaja, "NonClusteredIndex-IdCaja");
+
+                entity.HasIndex(e => e.IdReferencia, "NonClusteredIndex-IdReferencia");
 
                 entity.Property(e => e.CreadoEn).HasColumnType("datetime");
 
