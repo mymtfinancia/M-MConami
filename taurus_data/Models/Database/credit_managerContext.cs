@@ -4277,6 +4277,8 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.HoraTransaccion).HasMaxLength(4000);
 
+                entity.Property(e => e.IdSucursal).HasColumnName("idSucursal");
+
                 entity.Property(e => e.Moneda)
                     .IsRequired()
                     .HasMaxLength(50);
@@ -4285,6 +4287,16 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.NombreColaborador)
                     .HasMaxLength(511)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Sucursal)
+                    .HasMaxLength(50)
+                    .IsUnicode(false)
+                    .HasColumnName("sucursal");
+
+                entity.Property(e => e.TipoTransaccion)
+                    .IsRequired()
+                    .HasMaxLength(50)
                     .IsUnicode(false);
             });
 

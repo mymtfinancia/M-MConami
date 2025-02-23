@@ -9,7 +9,11 @@ namespace taurus_data.Models.Database
     {
         public int IdBitacora { get; set; }
         public int IdTransaccion { get; set; }
+        public int TipoTransaccionId { get; set; }
+        public string TipoTransaccion { get; set; }
         public string NombreColaborador { get; set; }
+        public int IdSucursal { get; set; }
+        public string Sucursal { get; set; }
         public decimal MontoTransaccion { get; set; }
         public DateTime? FechaAnulacion { get; set; }
         public string Moneda { get; set; }
