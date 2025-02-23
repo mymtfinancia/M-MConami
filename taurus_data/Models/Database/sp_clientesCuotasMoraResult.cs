@@ -7,11 +7,12 @@ namespace taurus_data.Models.Database
 {
     public partial class sp_clientesCuotasMoraResult
     {
+        public string CodigoCredito { get; set; }
+        public int IdCredito { get; set; }
         public int IdCliente { get; set; }
         public string Cliente { get; set; }
         public int idOficialCredito { get; set; }
         public string OficialCredito { get; set; }
-        public int IdCredito { get; set; }
         [Column("MontoTotalDelCredito", TypeName = "decimal(12,2)")]
         public decimal MontoTotalDelCredito { get; set; }
         public int NumeroDeCuotas { get; set; }
@@ -21,6 +22,7 @@ namespace taurus_data.Models.Database
         [Column("MontoEnMora", TypeName = "decimal(12,2)")]
         public decimal? MontoEnMora { get; set; }
         public int DiasMora { get; set; }
+        public string Estado { get; set; }
         public int idSucursal { get; set; }
         public string Sucursal { get; set; }
         public DateTime? FechaDelUltimoPago { get; set; }
