@@ -268,20 +268,41 @@ namespace taurus_cm.Areas.Credit.Controllers
 
         public async Task<IActionResult> AbonosDelDia()
         {
-            IQueryable<PagosV> pagos = _context.PagosV.Where(a => a.CreadoEn.Date == DateTime.Now.Date);
+            List<ObtenerUsuariosResult> colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+            var sucursales = await _context.Sucursal.ToListAsync();
+            ViewBag.Sucursal = sucursales;
+            return View(colaboradores);
+        }
 
-            //uso de helper
-            // Retorno de IQueryable por si se necesita aplicar más filtros o ejecutar más operaciones antes de materializar
-            var result = RestriccionesHelper.AplicarRestricciones(
-                pagos ,//consulta hacia la base de datos
+        public async Task<IActionResult> ObtenerAbonosDelDia(DataTableAjaxRequest dataTableRequest, int oficial, int sucursal,int abono)
+        {
+            var dataTable = dataTableRequest.GetProcessed();
+            IQueryable<AbonosDelDiaV> query = _context.AbonosDelDiaV.Where(a => a.CreadoEn.Date == DateTime.Now.Date);
+
+            query = RestriccionesHelper.AplicarRestricciones(
+                query,//consulta hacia la base de datos
                 _applicationUser.UsuarioLogeado,//Usuario logueado, utilizado para determinar su puesto y aplicar filtros
                 pagos => pagos.Where(p => p.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal),//filtro por sucursal
                 pagos => pagos.Where(p => p.IdPromotor == _applicationUser.UsuarioLogeado.Id));//filtro por promotor
 
-            //materializar Iquerable a lista
-            List<PagosV> valor = await result.ToListAsync();
-            this.ViewBag.Puesto = _applicationUser.UsuarioLogeado.IdPuesto;
-            return View(valor);
+            if (sucursal != 0)
+                query = query.Where(a => a.IdSucursal == sucursal);
+
+            if (oficial != 0)
+                query = query.Where(a => a.IdPromotor == oficial);
+
+            if (abono == 1)
+                query = query.Where(a => a.NotaCredito);
+
+            if (abono == 2)
+                query = query.Where(a => !a.NotaCredito);
+
+            return Json(await query.GetPaginatedForDataTable(dataTable,
+                //Filtro que se aplicara si es necesario hacer una busqueda.
+                x => x.Cliente.Contains(dataTable.Search)
+                    || x.Promotor.Contains(dataTable.Search)
+                    || x.CodigoCredito.Contains(dataTable.Search),
+                filterSummary: x => x.MontoRecibido));
         }
 
         public async Task<IActionResult> EliminarPago(int idPago, string razonAnulacion)

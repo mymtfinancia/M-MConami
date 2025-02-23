@@ -263,6 +263,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Credito].[AbonosDelDia_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Credito].[Arqueos_v]",
          "ObjectType": 3
       },
