@@ -15,55 +15,55 @@
                 <i class="fas fa-check-double"></i> Historial de Transacciones
             </h4>
             <div class="card-body">
-                <div class="row d-flex align-items-center">
-                    <div class="col-md-2 col-6">
+                <div class="row d-flex align-items-center g-2">
+                    <div class="col-auto w-100 w-md-auto">
                         <label class="form-label">Fecha inicial</label>
                         <input type="text" class="form-control" id="date-init" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
                     </div>
 
-                    <div class="col-md-2 col-6">
+                    <div class="col-auto w-100 w-md-auto">
                         <label class="form-label">Fecha final</label>
                         <input type="text" class="form-control" id="date-end" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
                     </div>
-                    <div class="col-md-2 col-6">
+
+                    <div class="col-auto w-100 w-md-auto">
                         <label class="form-label">Sucursal</label>
                         <select class="form-control sucursales required-field" id="sucursal">
                             <option value="0">Sucursales</option>
                             @foreach (var item in Sucursales)
                             {
-                                <option value="@item.Id">
-                                    @item.Nombre
-                                </option>
+                                <option value="@item.Id">@item.Nombre</option>
                             }
                         </select>
                     </div>
-                    <div class="col-md-2 col-6">
+
+                    <div class="col-auto w-100 w-md-auto mb-2 mb-md-0">
                         <label class="form-label">Tipo</label>
                         <select id="tipo" class="form-control tipo required-field">
                             <option value="0">**Tipo**</option>
                             @foreach (var item in tipotransa)
                             {
-                                <option value="@item.Id">
-                                    @item.Nombre
-                                </option>
+                                <option value="@item.Id">@item.Nombre</option>
                             }
-
                         </select>
                     </div>
 
-                    <div class="col-md-2 col-6">
-                        <br />
-                        <a href="javascript:void(0);" class="btn btn-success btn-refrescar">Refrescar</a>
+                    <div class="col-auto d-flex align-items-end w-100 w-md-auto mb-2 mb-md-0">
+                        <a href="javascript:void(0);" class="btn btn-success">Refrescar</a>
                     </div>
 
-                    <div class="col-md-2 col-6">
-                        @if (securityModel.PermisoPorRecurso.DescargaReportes)
-                        {
-                            <br />
-                            <a href="javascript:void(0);" data-url="@Url.Action("ExcelListadoTransaccionesEntreSucursales", "TransaccionesCaja")" class="btn btn-success descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
-                        }
-                    </div>
+                    @if (securityModel.PermisoPorRecurso.DescargaReportes)
+                    {
+                        <div class="col-auto w-100 w-md-auto d-flex flex-column">
+                            <a href="javascript:void(0);" data-url="@Url.Action("ExcelHistorialTransaccionesActivas", "TransaccionesCaja")"
+                               class="btn btn-success mb-1 descargar-excel-activas"><i class="far fa-file-excel"></i> Descargar</a>
+
+                            <a href="javascript:void(0);" data-url="@Url.Action("ExcelHistorialTransaccionesAnuladas", "TransaccionesCaja")"
+                               class="btn btn-success descargar-excel-anuladas"><i class="far fa-file-excel"></i> Descargar Anuladas</a>
+                        </div>
+                    }
                 </div>
+
                 <br />
                 <div>
                     <ul class="nav nav-tabs">
@@ -121,7 +121,9 @@
                                     <thead>
                                         <tr class="table-success">
                                             <th id="id"># Transacción</th>
+                                            <th>Tipo</th>
                                             <th>Anulado por</th>
+                                            <th>Sucursal</th>
                                             <th>Fecha Anulación</th>
                                             <th>Hora Anulación</th>
                                             <th>Monto anulado</th>
@@ -129,12 +131,6 @@
                                             <th>fecha Transacción</th>
                                         </tr>
                                     </thead>
-                                    <tfoot>
-                                        <tr>
-                                            <td colspan="1"></td>
-                                        </tr>
-                                    </tfoot>
-
                                 </table>
                             </div>
                         </div>
@@ -159,7 +155,6 @@
 
     <script>
         $(document).ready(function () {
-            //$("#cajeros").prop("disabled", true);
             let montoTotalCordobas = 0;
             let montoTotalDolares = 0;
             $("#date-init, #date-end").datepicker({
@@ -170,23 +165,19 @@
             let table = $('.table-Transaccionesentresucursales').DataTable({
                 serverSide: true,
                 ajax: function (data, callback, setting) {
-                    const fecInicio = $("#date-init").val();
-                    const fecFinal = $("#date-end").val();
-                    const tipo = $("#tipo").val();
-                    const sucursal = $("#sucursal").val();
-
                     data.fecInicio = $("#date-init").val().ToServerStringDate();
                     data.fecFinal = $("#date-end").val().ToServerStringDate();
-                    data.tipoTransa = tipo;
-                    data.sucursal = sucursal;
+                    data.tipoTransa = $("#tipo").val();
+                    data.sucursal = $("#sucursal").val();
 
                     $.ajax({
                         url: '@Url.Action("RepTransaccionesEntreSucursalesTable")',
                         type: "POST",
                         data: data,
                         success: function (result) {
-                            // montoTotalCordobas = result.totalSum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-                            // montoTotalDolares = result.totalSum2.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                           montoTotalCordobas = result.totalSum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                            montoTotalDolares = result.totalSum2.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
                             callback(result);
                         },
                         error: function (xhr, error, thrown) {
@@ -248,16 +239,40 @@
                 order: [[1, 'desc']],
                 language: {
                     url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+                }, footerCallback: function (row, data, start, end, display) {
+                    let api = this.api();
+                    const sucursal = $("#sucursal").val();
+                    //mostrando totales solo cuando se filtre por sucursal
+                    if (sucursal != 0) {
+                        $(api.column(0).footer()).html(`
+                            <div style="text-align: right;">
+                                <b>Totales:</b>
+                            </div>
+                        `);
+                        $(api.column(3).footer()).html(`
+
+                                       <div class="row  align-items-center" style=" justify-content: end;">
+                                            <div class="col-auto">
+                                                <b>Córdobas:</b> C$ ${montoTotalCordobas}
+                                            </div>
+                                            <div class="col-auto">
+                                                    <b>Dólares:</b> $ ${montoTotalDolares}
+                                            </div>
+                                        </div>
+                                `);
+                    }
+
                 }
             });
 
             let table2 = $('.table-Transaccionesinactivas').DataTable({
                 serverSide: true,
+                processing: true,
                 ajax: function (data, callback, setting) {
-                    const fecInicio = $("#date-init").val();
-                    const fecFinal = $("#date-end").val();
                     data.fecInicio = $("#date-init").val().ToServerStringDate();
                     data.fecFinal = $("#date-end").val().ToServerStringDate();
+                    data.tipoTransa = $("#tipo").val();
+                    data.sucursal = $("#sucursal").val();
                     $.ajax({
                         url: '@Url.Action("ObtenerTransaccionesInactivas")',
                         type: "POST",
@@ -272,7 +287,9 @@
                 },
                 columns: [
                     { data: 'idTransaccion', autoWidth: true },
+                    { data: 'tipoTransaccion', autoWidth: true },
                     { data: 'nombreColaborador', autoWidth: true },
+                    { data: 'sucursal', autoWidth: true },
                     {
                         data: 'fechaAnulacion',
                         autoWidth: true,
@@ -363,43 +380,34 @@
             });
 
             // Ocultar el indicador cuando los datos se cargan
-            table.on, table2.on('xhr', function () {
-                $("#loading-indicator").hide(); // Ocultar el indicador cuando la tabla termina de cargar
+            table.on('xhr', function () {
+                $("#loading-indicator").hide();
             });
-            $('.descargar-excel').on('click', function () {
+
+            table2.on('xhr', function () {
+                $("#loading-indicator").hide();
+            });
+
+            $('.descargar-excel-activas').on('click', function () {
                 const baseUrl = $(this).attr("data-url");
                 const fecInicio = $("#date-init").val().ToServerStringDate();
                 const fecFinal = $("#date-end").val().ToServerStringDate();
                 const tipoTransaccionId = $("#tipo").val();
                 const sucursalId = $("#sucursal").val();
 
-                // Detectar la pestaña activa
-                const pestañaActiva = $('.nav-tabs .nav-link.active').attr('href');
+                window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&sucursalId=${sucursalId}&tipoTransaccionId=${tipoTransaccionId}`);
+            });
+            $('.descargar-excel-anuladas').on('click', function () {
+                const baseUrl = $(this).attr("data-url");
+                const fecInicio = $("#date-init").val().ToServerStringDate();
+                const fecFinal = $("#date-end").val().ToServerStringDate();
+                const tipoTransaccionId = $("#tipo").val();
+                const sucursalId = $("#sucursal").val();
 
-                // Determinar el estado según la pestaña activa
-                let estado = -1; // Valor por defecto (no debería ocurrir)
-                if (pestañaActiva === '#tab-activas') {
-                    estado = 0; // Activas
-                } else if (pestañaActiva === '#tab-inactivas') {
-                    estado = 1; // Inactivas
-                }
-
-                // Agregar el parámetro de estado a la URL
-                window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&sucursalId=${sucursalId}&tipoTransaccionId=${tipoTransaccionId}&estado=${estado}`);
+                window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&sucursalId=${sucursalId}&tipoTransaccionId=${tipoTransaccionId}`);
             });
 
-            $("#sucursal").on("change", function () {
-                $("#loading-indicator").show();
-                table.ajax.reload(null, false);
-                table2.ajax.reload(null, false);
-            });
-
-            $("#tipo").on("change", function () {
-                $("#loading-indicator").show();
-                table.ajax.reload(null, false);
-                table2.ajax.reload(null, false);
-            });
-            $("#date-init, #date-end").change(function () {
+            $("#date-init, #date-end, #tipo,#sucursal").change(function () {
                 $("#loading-indicator").show();
                 table.ajax.reload(null, false);
                 table2.ajax.reload(null, false);
