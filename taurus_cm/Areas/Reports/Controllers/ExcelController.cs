@@ -8,6 +8,7 @@ using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Helpers;
 using taurus_cm.Utils;
 using taurus_data.Constants;
+using taurus_data.Interfaces;
 using taurus_data.Models.Database;
 using taurus_data.Repositories.Reports;
 
@@ -18,10 +19,12 @@ namespace taurus_cm.Areas.Reports.Controllers
     public class ExcelController : BaseController
     {
         private readonly credit_managerContext _context;
+        private readonly IApplicationUser _applicationUser;
 
-        public ExcelController(credit_managerContext context, IHttpContextAccessor accessor, IConfiguration configuration) : base(accessor, configuration)
+        public ExcelController(credit_managerContext context, IHttpContextAccessor accessor, IConfiguration configuration, IApplicationUser applicationUser) : base(accessor, configuration)
         {
             _context = context;
+            _applicationUser = applicationUser;
         }
 
         public async Task<IActionResult> CreditoIndicadoresPorPromotorAsync(string sucursal)
@@ -840,24 +843,13 @@ namespace taurus_cm.Areas.Reports.Controllers
         }
         public async Task<IActionResult> RepClienteCuotaMora(int idSucursal, int idPromotor, int numInicio, int numFinal)
         {
-            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
-                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
-
             var result = await _context.Procedures.sp_clientesCuotasMoraAsync(numInicio, numFinal);
 
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    //Aplicar restriccion por sucursal.                    
-                    result = result.Where(a => a.idSucursal == usuarioLogeado.Sucursal).ToList();
-                }
-                else
-                {
-                    //Solo puede ver su cartera.
-                    result = result.Where(a => a.idOficialCredito == usuarioLogeado.Id).ToList();
-                }
-            }
+            result = RestriccionesHelper.AplicarRestricciones_SP(
+                    result,
+                    _applicationUser.UsuarioLogeado,
+                    result => result.Where(r => r.idSucursal == _applicationUser.UsuarioLogeado.IdSucursal).ToList(),
+                    result => result.Where(r => r.idOficialCredito == _applicationUser.UsuarioLogeado.Id).ToList());
 
             if (idSucursal != 0)
                 result = result.Where(a => a.idSucursal == idSucursal).ToList();
@@ -877,8 +869,8 @@ namespace taurus_cm.Areas.Reports.Controllers
             if (table is not null)
             {
                 //Columnas para sumatoria
-                int[] numberColumns = new[] { 6,8,10 };
-                int[] dateColumns = new[] { 14, 15 };
+                int[] numberColumns = new[] { 7,9,11 };
+                int[] dateColumns = new[] { 16, 17 };
                 table.ShowTotal = true;
 
                 ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
