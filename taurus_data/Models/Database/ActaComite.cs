@@ -10,8 +10,8 @@ namespace taurus_data.Models.Database
         public int Num { get; set; }
         public long? NumCiclo { get; set; }
         public string Cliente { get; set; }
-        public int IdPromotor { get; set; }
-        public string Promotor { get; set; }
+        public int IdOficial { get; set; }
+        public string OficialCredito { get; set; }
         public DateTime? FechaAprobacion { get; set; }
         public decimal MontoCapital { get; set; }
         public decimal MontoNotaCredito { get; set; }
@@ -22,5 +22,7 @@ namespace taurus_data.Models.Database
         public string TipoDesembolso { get; set; }
         public int IdSucursal { get; set; }
         public string Sucursal { get; set; }
+        public int? IdPromotor { get; set; }
+        public string Promotor { get; set; }
     }
 }
