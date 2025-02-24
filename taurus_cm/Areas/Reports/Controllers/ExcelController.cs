@@ -172,21 +172,14 @@ namespace taurus_cm.Areas.Reports.Controllers
                 //picture.SetPosition(1, 10); // Posición en fila y columna, ajusta según tus necesidades
                 //picture.SetSize(120, 120);
 
-                if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-                {
-                    if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                    {
-                        //Aplicar restriccion por sucursal.
-                        actaData = actaData.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
-                    }
-                    else
-                    {
-                        //Solo puede ver su cartera.
-                        actaData = actaData.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
-                    }
-                }
+                var result = RestriccionesHelper.AplicarRestricciones_SP(
+                    actaData,
+                    _applicationUser.UsuarioLogeado,
+                    data => data.Where(d => d.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal).ToList(),
+                    data => data.Where(d => d.IdOficial == _applicationUser.UsuarioLogeado.Id).ToList()
+                    );
 
-                var range = sheet.Cells["A4"].LoadFromCollection(actaData, true, TableStyles.Light20);
+                var range = sheet.Cells["A4"].LoadFromCollection(result, true, TableStyles.Light20);
                 var table = sheet.Tables.FirstOrDefault();
 
                 if (table is not null)
@@ -203,23 +196,14 @@ namespace taurus_cm.Areas.Reports.Controllers
             }
             else
             {
-                DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
-                  .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
                 var data = await _reports.GetDesembolsosAsync(start, end, promotorId, sucursal);
 
-                if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-                {
-                    if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                    {
-                        //Aplicar restriccion por sucursal.
-                        data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
-                    }
-                    else
-                    {
-                        //Solo puede ver su cartera.
-                        data = data.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
-                    }
-                }
+                var result = RestriccionesHelper.AplicarRestricciones_SP(
+                    data,
+                    _applicationUser.UsuarioLogeado,
+                    data => data.Where(d => d.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal).ToList(),
+                    data => data.Where(d => d.IdOficial == _applicationUser.UsuarioLogeado.Id).ToList()
+                    );
 
                 using var package = new ExcelPackage();
                 using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Desembolsos");
@@ -228,7 +212,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                 sheet.Cells["A3"].Value = $"{start:dd/MM/yyyy} - {end:dd/MM/yyyy}";
 
                 //Cargando tabla.
-                var range = sheet.Cells["A5"].LoadFromCollection(data, true, TableStyles.Light20);
+                var range = sheet.Cells["A5"].LoadFromCollection(result, true, TableStyles.Light20);
                 var table = sheet.Tables.FirstOrDefault();
 
                 //Columnas.
@@ -686,8 +670,6 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> RepResumenMes(DateTime fecInicio, DateTime fecFinal, int idOficialCredito,int idSucursal)
         {
-            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
-                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
             var sqlParameters = new[]
             {
                 new Microsoft.Data.SqlClient.SqlParameter
@@ -705,15 +687,10 @@ namespace taurus_cm.Areas.Reports.Controllers
             };
             var result = await _context.SqlQueryAsync<InformeDelMesResult>("EXEC Reporte.InformeDelMes @Start, @End", sqlParameters);
 
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    //Aplicar restriccion por sucursal.                    
-                    result = result.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
-                }
-            }
-
+            result = RestriccionesHelper.AplicarRestricciones_SP(
+                result,
+                _applicationUser.UsuarioLogeado,
+                result => result.Where(r => r.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal).ToList());
 
             if (idOficialCredito > 0)
                 result = result.Where(a => a.IdPromotor == idOficialCredito).ToList();
