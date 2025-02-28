@@ -43,8 +43,8 @@ namespace taurus_data.Models.Database
         public decimal? MontoEnMora { get; set; }
         [Column("SaldoFavor", TypeName = "decimal(12,2)")]
         public decimal? SaldoFavor { get; set; }
-        public int IdPromotor { get; set; }
-        public string Promotor { get; set; }
+        public int IdOficial { get; set; }
+        public string OficialCredito { get; set; }
         public int IdEstado { get; set; }
         public string Estado { get; set; }
         public int IdSituacion { get; set; }
@@ -55,5 +55,7 @@ namespace taurus_data.Models.Database
         public DateTime? CanceladoEn { get; set; }
         public int? IdGrupo { get; set; }
         public string Grupo { get; set; }
+        public int IdPromotor { get; set; }
+        public string Promotor { get; set; }
     }
 }
