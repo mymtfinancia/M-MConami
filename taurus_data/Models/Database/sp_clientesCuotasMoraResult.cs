@@ -22,6 +22,7 @@ namespace taurus_data.Models.Database
         [Column("MontoEnMora", TypeName = "decimal(12,2)")]
         public decimal? MontoEnMora { get; set; }
         public int DiasMora { get; set; }
+        public int IdEstado { get; set; }
         public string Estado { get; set; }
         public int idSucursal { get; set; }
         public string Sucursal { get; set; }

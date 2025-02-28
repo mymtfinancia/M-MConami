@@ -522,6 +522,8 @@
 
        
         function ejecutarSalvado(idEstado) {
+            totalArqueadoDolar($('.total-dolares').attr('data-value'));
+            totalArqueado($('.total-cordobas').attr("data-value"));
                 const modelo = {
                     Id: "@Model.Id",
                     IdCaja: "@Model.IdCaja",

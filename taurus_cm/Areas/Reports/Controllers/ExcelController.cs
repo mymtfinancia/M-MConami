@@ -818,7 +818,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             range.AutoFitColumns();
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Pagos_Anulados {DateTime.Now}.xlsx");
         }
-        public async Task<IActionResult> RepClienteCuotaMora(int idSucursal, int idPromotor, int numInicio, int numFinal)
+        public async Task<IActionResult> RepClienteCuotaMora(int idSucursal, int idPromotor, int numInicio, int numFinal,int estado)
         {
             var result = await _context.Procedures.sp_clientesCuotasMoraAsync(numInicio, numFinal);
 
@@ -832,6 +832,8 @@ namespace taurus_cm.Areas.Reports.Controllers
                 result = result.Where(a => a.idSucursal == idSucursal).ToList();
             if (idPromotor != 0)
                 result = result.Where(a => a.idOficialCredito == idPromotor).ToList();
+            if (estado != 0)
+                result = result.Where(a => a.IdEstado == estado).ToList();
 
             using var package = new ExcelPackage();
             using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Datos");
@@ -847,7 +849,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             {
                 //Columnas para sumatoria
                 int[] numberColumns = new[] { 7,9,11 };
-                int[] dateColumns = new[] { 16, 17 };
+                int[] dateColumns = new[] { 17, 18 };
                 table.ShowTotal = true;
 
                 ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);

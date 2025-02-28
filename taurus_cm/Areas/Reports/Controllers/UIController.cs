@@ -828,7 +828,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             return View();
         }
 
-        public async Task<IActionResult> ClientesCuotasPendientesFiltro(int idSucursal,int idPromotor,int numInicio,int numFinal)
+        public async Task<IActionResult> ClientesCuotasPendientesFiltro(int idSucursal,int idPromotor,int numInicio,int numFinal,int estado)
         {
             try
             {
@@ -846,6 +846,8 @@ namespace taurus_cm.Areas.Reports.Controllers
                     result = result.Where(a => a.idSucursal == idSucursal).ToList();
                 if(idPromotor != 0)
                     result = result.Where(a => a.idOficialCredito == idPromotor).ToList();
+                if(estado != 0)
+                    result = result.Where(a => a.IdEstado == estado).ToList();
 
                 return PartialView("_ClientesCuotaPendiente",result);
             }
