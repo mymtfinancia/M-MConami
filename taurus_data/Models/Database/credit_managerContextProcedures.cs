@@ -50,6 +50,7 @@ namespace taurus_data.Models.Database
             modelBuilder.Entity<ReporteMoraResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<SP_CalcularCuotaResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<sp_clientesCuotasMoraResult>().HasNoKey().ToView(null);
+            modelBuilder.Entity<sp_MetasConsolidadoSucursalResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<sp_obtenerImagenResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<sp_TransaccionesPorCajaResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<SP_UltimaUbicUsuarioResult>().HasNoKey().ToView(null);
@@ -1187,6 +1188,38 @@ namespace taurus_data.Models.Database
                 parameterreturnValue,
             };
             var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Cobranza].[SP_InsertarMensajesEnviados] @Mensajes = @Mensajes", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
+        public virtual async Task<List<sp_MetasConsolidadoSucursalResult>> sp_MetasConsolidadoSucursalAsync(DateTime? FechaInicio, DateTime? FechaFin, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "FechaInicio",
+                    Value = FechaInicio ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "FechaFin",
+                    Value = FechaFin ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.SqlQueryAsync<sp_MetasConsolidadoSucursalResult>("EXEC @returnValue = [Meta].[sp_MetasConsolidadoSucursal] @FechaInicio = @FechaInicio, @FechaFin = @FechaFin", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 

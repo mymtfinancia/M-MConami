@@ -57,6 +57,8 @@ namespace taurus_cm.Areas.Core.Controllers
                 model.FrecuenciaDeRastreo = data.frecrastreo;
                 model.Geolocalizacion = data.geolocal;
                 model.PorcentageReprestamos = data.porcentageReprestamo;
+                model.PorMetaMora = data.porcentageMetaMora;
+                model.PorMetaMoraVencida = data.porcentageMetaMoraVencida;
                 await _context.SaveChangesAsync();
                 await _context.DisposeAsync();
                 return Json(new { Success = true, Message = "OK" });

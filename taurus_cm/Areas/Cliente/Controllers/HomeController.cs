@@ -2,11 +2,13 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using taurus_cm.Areas.Core.Controllers;
+using taurus_cm.Helpers;
 using taurus_cm.Utils;
 using taurus_data.Constants;
 using taurus_data.Interfaces;
 using taurus_data.Models.Cliente;
 using taurus_data.Models.Database;
+using taurus_data.Models.Database.Manual;
 using Wangkanai.Detection.Services;
 using Wangkanai.Extensions;
 
@@ -19,13 +21,15 @@ namespace taurus_cm.Areas.Cliente.Controllers
         private readonly ILogger<HomeController> _logger;
         private readonly IUnitOfWork _unitOfWork;
         private readonly credit_managerContext _context;
+        private readonly IApplicationUser _aplication;
 
         public HomeController(ILogger<HomeController> logger, IUnitOfWork unitOfWork, IHttpContextAccessor accessor,
-            IConfiguration configuration, credit_managerContext context) : base(accessor, configuration)
+            IConfiguration configuration, credit_managerContext context,IApplicationUser applicationUser) : base(accessor, configuration)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _context = context;
+            _aplication = applicationUser;
         }
 
         public async Task<IActionResult> AppHome()
@@ -33,7 +37,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
             DatosGeneralesColaborador usuarioLogeado = await _context.DatosGeneralesColaborador
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
-            if (usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral)
+            if (usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral ||  usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
             {
                 return RedirectToAction("Wellcome");
             }
@@ -44,34 +48,89 @@ namespace taurus_cm.Areas.Cliente.Controllers
 
         [HttpGet]
         public async Task<IActionResult> Wellcome()
+        {           
+            IQueryable<MetasGestorV> metas = _context.MetasGestorV.Where(m => m.FechaCreacion.Date == DateTime.Now.Date);
+
+            metas = RestriccionesHelper.AplicarRestricciones(
+                metas,
+                _aplication.UsuarioLogeado,
+                metas => metas.Where(m => m.IdSucursal == _aplication.UsuarioLogeado.IdSucursal));
+
+            List<sp_MetasConsolidadoSucursalResult> resul = await _context.Procedures.sp_MetasConsolidadoSucursalAsync(null,null);
+
+            resul = RestriccionesHelper.AplicarRestricciones_SP(
+                resul,
+                _aplication.UsuarioLogeado,
+                resul => resul.Where(r => r.IdSucursal == _aplication.UsuarioLogeado.IdSucursal).ToList());
+
+            List<MetasGestorV> MetasGestor = await metas.ToListAsync();
+
+            ViewBag.sp_MetasConsolidadoSucursalResult = resul;
+            await _context.DisposeAsync();
+            return View(MetasGestor);
+        }
+        [HttpGet]
+        public async Task<IActionResult> ObtenerMetaMoraGestor(int IdPromotor)
         {
-            List<ObtenerEstadisticasResult> model = new List<ObtenerEstadisticasResult>();
-            var colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+            MetasGestorV metaGestor = await _context.MetasGestorV.Where(m => m.FechaCreacion.Date == DateTime.Now.Date)
+                                .FirstOrDefaultAsync(s=> s.Idpromotor == IdPromotor);
 
-            foreach (var item in colaboradores)
+            if (metaGestor == null)
             {
-                var tieneCartera = await _context.Cartera.AnyAsync(c => c.IdPromotor == item.Id && c.Saldo > 0);
-                if (tieneCartera)
-                {
-                    var sqlParameters = new[]
-                    {
-                        new SqlParameter
-                        {
-                            ParameterName = "UserId",
-                            Value = item.UserId,
-                            SqlDbType = System.Data.SqlDbType.UniqueIdentifier
-                        }
-                    };
-
-                    List<ObtenerEstadisticasResult> result = await _context.SqlQueryAsync<ObtenerEstadisticasResult>("EXEC Core.ObtenerEstadisticas @UserId", sqlParameters);
-
-                    if (result != null)
-                        model.Add(result.FirstOrDefault());
-                }
+                return NotFound(); 
             }
+            MetasMora model = new()
+            {
+                Id = metaGestor.Idpromotor,
+                Nombre = metaGestor.Promotor,  
+                MoraCorriente = metaGestor.MoraCorriente,
+                CantidadCreditosCorriente = metaGestor.CantidadCreditosCorriente,
+                MoraVencida = metaGestor.MoraVencida,
+                CantidadCreditosVencida = metaGestor.CantidadCreditosVencida,
+                CobrosHechosMora = metaGestor.CobrosHechosMora,
+                TotalRecuperarMora = metaGestor.TotalRecuperarMora,
+                TotalRecuperadoMora = metaGestor.TotalRecuperadoMora,
+                CobrosHechosMoraVencida = metaGestor.CobrosHechosMoraVencida,
+                TotalRecuperarMoraVencida = metaGestor.TotalRecuperarMoraVencida,
+                TotalRecuperadoMoraVencida = metaGestor.TotalRecuperadoMoraVencida,
+                PorMetaMora = metaGestor.PorMetaMora,
+                PorMetaMoraVencida = metaGestor.PorMetaMoraVencida
+            };
 
             await _context.DisposeAsync();
-            return View(model);
+            return PartialView("_MetaMora",model);
+        }
+        [HttpGet]
+        public async Task<IActionResult> ObtenerMetaMoraSucursal(int IdSucursal)
+        {
+            List<sp_MetasConsolidadoSucursalResult> resul = await _context.Procedures.sp_MetasConsolidadoSucursalAsync(null, null);
+
+            var Modelo = resul.FirstOrDefault(r => r.IdSucursal == IdSucursal);
+
+            if(Modelo == null)
+            {
+                return NotFound();
+            }
+            MetasMora model = new()
+            {
+                Id = Modelo.IdSucursal, 
+                Nombre = Modelo.Sucursal, 
+                MoraCorriente = Modelo.MoraCorrienteTotal ?? 0, 
+                CantidadCreditosCorriente = Modelo.CantidadCreditosCorriente ?? 0,
+                MoraVencida = Modelo.MoraVencidaTotal ?? 0,
+                CantidadCreditosVencida = Modelo.CantidadCreditosVencidaTotal ?? 0,
+                CobrosHechosMora = Modelo.CobrosHechosMora ?? 0,
+                TotalRecuperarMora = Modelo.MetaTotalMora ?? 0,
+                TotalRecuperadoMora = Modelo.TotalRecuperadoMora ?? 0,
+                CobrosHechosMoraVencida = Modelo.CobrosHechosMoraVencida ?? 0,
+                TotalRecuperarMoraVencida = Modelo.MetaTotalVencida ?? 0,
+                TotalRecuperadoMoraVencida = Modelo.TotalRecuperadoVencido ?? 0,
+                PorMetaMora = Modelo.PorMetaMora,
+                PorMetaMoraVencida = Modelo.PorMetaMoraVencida
+            };
+
+            await _context.DisposeAsync();
+            return PartialView("_MetaMora", model);
         }
 
         [HttpGet]

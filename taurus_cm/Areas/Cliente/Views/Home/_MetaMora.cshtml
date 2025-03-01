@@ -1,0 +1,85 @@
+﻿@using taurus_data.Models.Database.Manual
+@model MetasMora
+
+<div class="row">
+    <div class="col-md-6">
+        <h5><b>Info:</b> <span>@Model.Nombre</span></h5>
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>
+                    <i class="fas fa-wallet text-success me-2"></i>
+                    <strong class="text-dark">Mora Corriente:</strong>
+                </span>
+                <span >C$ @Model.MoraCorriente.ToString("N")</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>
+                    <i class="fas fa-clipboard-list text-primary me-2"></i>
+                    <strong class="text-dark">Cantidad de Créditos en Mora Corriente:</strong>
+                </span>
+                <span id="cantidadCreditosCorriente">@Model.CantidadCreditosCorriente</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>
+                    <i class="fas fa-percent text-info me-2"></i>
+                    <strong class="text-dark">Meta Mora (@Model.PorMetaMora%):</strong>
+                </span>
+                <span id="metaMora">@Model.TotalRecuperarMora.ToString("N")</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>
+                    <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                    <strong class="text-dark">Cobros Hechos Mora Corriente:</strong>
+                </span>
+                <span id="cobrosHechosCorriente">@Model.CobrosHechosMora</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>
+                    <i class="fas fa-percent text-info me-2"></i>
+                    <strong class="text-dark">Total Recuperado Mora Corriente:</strong>
+                </span>
+                <span id="totalRecuperadoCorriente">C$ @Model.TotalRecuperadoMora.ToString("N")</span>
+            </li>
+        </ul>
+    </div>
+    <div class="col-md-6">
+        <br />
+        <ul class="list-group list-group-flush">
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>
+                    <i class="fas fa-calendar-times text-danger me-2"></i>
+                    <strong class="text-dark">Mora Vencida:</strong>
+                </span>
+                <span id="moraVencida">C$ @Model.MoraVencida.ToString("N")</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>
+                    <i class="fas fa-clipboard-list text-danger me-2"></i>
+                    <strong class="text-dark">Cantidad de Créditos en Mora Vencida:</strong>
+                </span>
+                <span id="cantidadCreditosVencida">@Model.CantidadCreditosVencida</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>
+                    <i class="fas fa-percent text-info me-2"></i>
+                    <strong class="text-dark">Meta Mora Vencida (@Model.PorMetaMoraVencida%):</strong>
+                </span>
+                <span id="metaMoraVencida">@Model.TotalRecuperarMoraVencida.ToString("N")</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>
+                    <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                    <strong class="text-dark">Cobros Hechos Mora Vencida:</strong>
+                </span>
+                <span id="cobrosHechosVencida">@Model.CobrosHechosMoraVencida</span>
+            </li>
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>
+                    <i class="fas fa-percent text-info me-2"></i>
+                    <strong class="text-dark">Total Recuperado Mora Vencida:</strong>
+                </span>
+                <span id="totalRecuperadoVencida">C$ @Model.TotalRecuperadoMoraVencida.ToString("N")</span>
+            </li>
+        </ul>
+    </div>
+</div>
