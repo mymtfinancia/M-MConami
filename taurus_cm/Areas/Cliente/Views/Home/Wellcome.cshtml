@@ -15,22 +15,7 @@
     }
     .nav-tabs {
         margin-top:20px;
-        display: flex;
-        justify-content: space-between;
-        width: 100%;
-        border-bottom: 2px solid #dee2e6;
     }
-
-        .nav-tabs .nav-item {
-            flex-grow: 1;
-            text-align: center; 
-        }
-
-        .nav-tabs .nav-link {
-            width: 100%;
-            border-radius: 0; 
-            font-weight: bold;
-        }
 
     .tab-content {
         width: 100%;
@@ -42,80 +27,81 @@
         min-width: 420px;
     }
 
-    .table th, .table td {
+/*     .table th, .table td {
         text-align: center;
         vertical-align: middle;
-    }
+    } */
 </style>
 
 <div class="container-fluid flex-grow-1 container-p-y">
     <div class="container-m-nx container-m-ny theme-bg-white container-p-x py-1 mb-0">
         <div class="row mt-2">
-            <div class="col-sm-3">
+            <div class="col-sm-3" style="padding-left:0;">
                 <div class="card">
                     <div class="card-body">
-                        <h3 class="card-title font-weight-bold ">Total cobros</h3>
+                        <h4 class="card-title text-success">Total de Cobros</h4>
                         <h4 class="card-text font-weight-bold">@resul.Sum(a => a.CobrosARealizarTotal)</h4>
                         <p class="">@resul.Sum(a => a.CobrosHechosTotal) Cobrados</p>
                     </div>
                 </div>
             </div>
-            <div class="col-sm-3">
+            <div class="col-sm-3" style="padding-left:0;">
                 <div class="card">
                     <div class="card-body">
-                        <h3 class="card-title font-weight-bold ">Meta del día</h3>
+                        <h4 class="card-title text-success">Total en Monto</h4>
                         <h4 class="card-text font-weight-bold">C$ @resul.Sum(a => a.MetaTotalDia)?.ToString("N")</h4>
                         <p class="">C$ @resul.Sum(a => a.TotalRecuperadoDia) cumplido</p>
                     </div>
                 </div>
             </div>
-            <div class="col-sm-3">
+            <div class="col-sm-3" style="padding-left:0;">
                 <div class="card">
                     <div class="card-body">
-                        <h3 class="card-title">Meta Mora</h3>
+                        <h4 class="card-title text-success">Meta de Mora</h4>
                         <h4 class="card-text font-weight-bold">C$ @resul.Sum(a => a.MetaTotalMora)?.ToString("N")</h4>
                         <p class="">C$ @resul.Sum(a => a.TotalRecuperadoMora)?.ToString("N") cumplido</p>
                     </div>
                 </div>
             </div>
-            <div class="col-sm-3">
+            <div class="col-sm-3" style="padding-left:0;">
                 <div class="card">
                     <div class="card-body">
-                        <h3 class="card-title font-weight-bold ">Meta Mora Vencida</h3>
+                        <h4 class="card-title text-success">Meta Mora Vencida</h4>
                         <h4 class="card-text font-weight-bold">C$ @resul.Sum(a => a.MetaTotalVencida)?.ToString("N")</h4>
                         <p class="">C$ @resul.Sum(a => a.TotalRecuperadoVencido)?.ToString("N") cumplido</p>
                     </div>
                 </div>
             </div>
 
+
             <ul class="nav nav-tabs">
                 <li class="nav-item">
                     <a class="nav-link active" data-toggle="tab" href="#tab-2">
-                        <span class="text-success">Tabla Sucursales</span>
+                        <span class="text-success">Sucursales</span>
                     </a>
                 </li>
-                <li class="nav-item">
+                @* <li class="nav-item">
                     <a class="nav-link" data-toggle="tab" href="#tab-3">
                         <span class="text-info">Grafico Comparativo</span>
                     </a>
-                </li>
+                </li> *@
                 <li class="nav-item">
                     <a class="nav-link" data-toggle="tab" href="#tab-4">
-                        <span class="text-primary">Gestores</span>
+                        <span class="text-primary">Oficiales de crédito</span>
                     </a>
                 </li>
             </ul>
 
             <!-- Contenido de los Tabs -->
             <div class="tab-content">
-                <div class="tab-pane fade active show" id="tab-2">
-                    <div class="table-responsive">
+                <div class="tab-pane fade active show" id="tab-2" style="overflow:scroll;">
+                    <div style="min-width:580px;">
                         <table class="table table-reportes">
                             <thead>
                                 <tr>
                                     <th>Sucursal</th>
                                     <th>Cobros a Realizar</th>
-                                    <th>Meta Dìa</th>
+                                    <th>Meta del Día</th>
                                     <th>Cumplimiento</th>
                                     <th>%</th>
                                 </tr>
@@ -125,8 +111,7 @@
                                 {
                                     <tr>
                                         <td><a href="javascript:void(0)" class="btn-Meta-Sucursal" data-id="@item.IdSucursal">@item.Sucursal</a></td>
-                                        <td><span class="text-facebook">@item.CobrosARealizarTotal &nbsp;</td>
-
+                                        <td><span class="text-facebook">@item.CobrosARealizarTotal &nbsp;</span></td>
                                         <td><span class="text-facebook"><b>(@item.MetaTotalDia?.ToString("N"))</b></span></td>
                                         <td><span class="text-facebook">@item.CobrosHechosTotal &nbsp;<b>(@item.TotalRecuperadoDia?.ToString("N"))</b></span></td>
                                         <td><span class="text-vimeo">@item.PorcentajeMetaDia%</span></td>
@@ -149,15 +134,14 @@
                     </div>
                 </div>
 
-                <div class="tab-pane fade" id="tab-3">
+                @* <div class="tab-pane fade" id="tab-3">
                     <div class="table-responsive">
                         <canvas id="graficoCumplimiento" width="400" height="200"></canvas>
-
                     </div>
-                </div>
+                </div> *@
 
-                <div class="tab-pane fade" id="tab-4">
-                    <div class="table-responsive">
+                <div class="tab-pane fade" id="tab-4" style="overflow:scroll;">
+                    <div style="min-width:740px;">
                         <table class="table table-reportes">
                             <thead>
                                 <tr>
@@ -230,10 +214,10 @@
 <div class="modal modal-top fade" id="modal-Meta">
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title">Detalle de Mora</h5>
-            </div>
-            <div class="modal-body">
+            @* <div class="modal-header">
+                <h5 class="modal-title">Metas para Mora Vigente</h5>
+            </div> *@
+            <div class="modal-body" style="padding:15px;">
             </div>
         </div>
     </div>
@@ -255,50 +239,50 @@
                 CumplimientoVencido = item.PorcentajeMetaVencido ?? 0
             })));
 
-        var ctx = document.getElementById('graficoCumplimiento').getContext('2d');
-        var chart = new Chart(ctx, {
-            type: 'bar', // Cambiado a gráfico de barras
-            data: {
-                labels: datosSucursal.map(s => s.sucursal), // Usar "Sucursal" para las etiquetas
-                datasets: [
-                    {
-                        label: 'Cumplimiento Día (%)',
-                        data: datosSucursal.map(s => s.cumplimientoDia),
-                        borderColor: 'blue',
-                        backgroundColor: 'rgba(54, 162, 235, 0.2)',
-                        borderWidth: 1
-                    },
-                    {
-                        label: 'Cumplimiento Mora (%)',
-                        data: datosSucursal.map(s => s.cumplimientoMora),
-                        borderColor: 'orange',
-                        backgroundColor: 'rgba(255, 206, 86, 0.2)',
-                        borderWidth: 1
-                    },
-                    {
-                        label: 'Cumplimiento Mora Vencida (%)',
-                        data: datosSucursal.map(s => s.cumplimientoVencido),
-                        borderColor: 'green',
-                        backgroundColor: 'rgba(75, 192, 192, 0.2)',
-                        borderWidth: 1
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        max: 100,
-                        title: {
-                            display: true,
-                            text: 'Porcentaje de Cumplimiento (%)'
-                        }
-                    }
-                }
-            }
-        });
+        // var ctx = document.getElementById('graficoCumplimiento').getContext('2d');
+        // var chart = new Chart(ctx, {
+        //     type: 'bar', // Cambiado a gráfico de barras
+        //     data: {
+        //         labels: datosSucursal.map(s => s.sucursal), // Usar "Sucursal" para las etiquetas
+        //         datasets: [
+        //             {
+        //                 label: 'Cumplimiento Día (%)',
+        //                 data: datosSucursal.map(s => s.cumplimientoDia),
+        //                 borderColor: 'blue',
+        //                 backgroundColor: 'rgba(54, 162, 235, 0.2)',
+        //                 borderWidth: 1
+        //             },
+        //             {
+        //                 label: 'Cumplimiento Mora (%)',
+        //                 data: datosSucursal.map(s => s.cumplimientoMora),
+        //                 borderColor: 'orange',
+        //                 backgroundColor: 'rgba(255, 206, 86, 0.2)',
+        //                 borderWidth: 1
+        //             },
+        //             {
+        //                 label: 'Cumplimiento Mora Vencida (%)',
+        //                 data: datosSucursal.map(s => s.cumplimientoVencido),
+        //                 borderColor: 'green',
+        //                 backgroundColor: 'rgba(75, 192, 192, 0.2)',
+        //                 borderWidth: 1
+        //             }
+        //         ]
+        //     },
+        //     options: {
+        //         responsive: true,
+        //         maintainAspectRatio: false,
+        //         scales: {
+        //             y: {
+        //                 beginAtZero: true,
+        //                 max: 100,
+        //                 title: {
+        //                     display: true,
+        //                     text: 'Porcentaje de Cumplimiento (%)'
+        //                 }
+        //             }
+        //         }
+        //     }
+        // });
 
   
             $(".btn-Meta-Gestor").click(function () {
