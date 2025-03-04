@@ -64,6 +64,15 @@ namespace taurus_cm.Areas.Reports.Controllers
             }));
         }
 
+        public IActionResult Pic(int idCliente, int idCredito)
+        {
+            return View("Template", new ReportRecord("Credito/PIC", new
+            {
+                IdCliente = idCliente,
+                IdCredito = idCredito
+            }));
+        }
+
         public async Task<IActionResult> CobrosDelDia()
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
