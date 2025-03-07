@@ -19,7 +19,29 @@
 
 @if (Model != null){
 <div class="mt-4" style="width:90%; margin:0 auto">
-    <h1 class="h3 mb-4">Dashboard de @Model.Promotor</h1>
+        <div class="row d-flex justify-content-between align-items-center">
+            <h3 class="mb-4">Dashboard de @Model.Promotor</h3>
+
+            <div class="row col-12 col-md-8">
+                <!-- Otras Recuperaciones -->
+                <div class="col-12 col-md-6 d-flex align-items-center mb-2">
+                    <p class="mb-0 mr-1">Otras Recuperaciones</p>
+                    <div class="px-3 py-2 bg-success text-white rounded w-100 text-center">
+                        <p class="mb-0">C$ @Model.RecuperacionOtros.ToString("N")</p>
+                    </div>
+                </div>
+
+                <!-- Total Recuperado -->
+                <div class="col-12 col-md-6 d-flex align-items-center mb-2">
+                    <p class="mb-0 mr-1">Total Recuperado</p>
+                    <div class="px-3 py-2 bg-primary text-white rounded w-100 text-center">
+                        <p class="mb-0">C$ @Model.TotalRec.ToString("N")</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+       
 
     <!-- Tarjetas de Recuperación -->
     <div class="row">
@@ -27,7 +49,7 @@
             <div class="card">
                 <div class="card-header">Recuperación del Día</div>
                 <div class="card-body">
-                    <h5 class="card-title">@Model.TotalRecuperarDia.ToString("N")</h5>
+                    <h5 class="card-title"> C$ @Model.TotalRecuperarDia.ToString("N")</h5>
                     <p class="card-text">de @Model.TotalRecuperadoDia.ToString("N")</p>
                     <span class="text-success fw-bold">@Model.PorcentajeMetaDia %</span>
                 </div>
@@ -37,7 +59,7 @@
             <div class="card">
                 <div class="card-header">Recuperación en Mora</div>
                 <div class="card-body">
-                    <h5 class="card-title">@Model.TotalRecuperadoMora.ToString("N")</h5>
+                     <h5 class="card-title">C$ @Model.TotalRecuperadoMora.ToString("N")</h5>
                     <p class="card-text">de @Model.TotalRecuperarMora.ToString("N")</p>
                     <span class="text-success fw-bold">@Model.PorcentajeMetaMora %</span>
                 </div>
@@ -48,7 +70,7 @@
             <div class="card">
                 <div class="card-header">Recuperación en Mora Vencida</div>
                 <div class="card-body">
-                    <h5 class="card-title">@Model.TotalRecuperadoMoraVencida.ToString("N")</h5>
+                        <h5 class="card-title">C$ @Model.TotalRecuperadoMoraVencida.ToString("N")</h5>
                     <p class="card-text">de @Model.TotalRecuperarMoraVencida.ToString("N")</p>
                     <span class="text-success fw-bold">@Model.PorcentajeMetaVencido %</span>
                 </div>
@@ -57,7 +79,6 @@
     </div>
 
 
-    <!-- Gráficos -->
     <div class="row mt-4">
         <div class="col-md-6">
             <div class="card">
@@ -134,18 +155,20 @@ else
                 var totalRecuperadoMora = @((Model?.TotalRecuperadoMora ?? 0));
                 var totalRecuperadoMoraVencida = @((Model?.TotalRecuperadoMoraVencida ?? 0));
 
+
+
                 //configuracion basica
-                const chartOptions = {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: true },
-                    tooltip: { enabled: true }
-                },
-                scales: {
-                    y: { beginAtZero: true }
-                }
-            };
+                    const chartOptions = {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: true },
+                        tooltip: { enabled: true }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                };
                 // Gráfico de montos recuperados (Barras apiladas)
                 var recuperacionCtx = document.getElementById('recuperacionChart').getContext('2d');
                 new Chart(recuperacionCtx, {
@@ -153,17 +176,17 @@ else
                     data: {
                         labels: ['Mora', 'Vencida'],
                         datasets: [
-                {
-                    label: 'Monto Recuperado Mora',
-                    data: [TotalRecuperadoMora, 0],  // Asume que Mora solo tiene valores para "Mora"
-                    backgroundColor: '#28a745'
-                },
-                {
-                    label: 'Monto Recuperado Vencida',
-                    data: [0, TotalRecuperadoMoraVencida],  // Asume que Vencida solo tiene valores para "Vencida"
-                    backgroundColor: '#17a2b8'
-                }
-            ]
+                                    {
+                                        label: 'Monto Recuperado Mora',
+                                        data: [totalRecuperadoMora, 0],  // Asume que Mora solo tiene valores para "Mora"
+                                        backgroundColor: '#28a745'
+                                    },
+                                    {
+                                        label: 'Monto Recuperado Vencida',
+                                        data: [0, totalRecuperadoMoraVencida],  // Asume que Vencida solo tiene valores para "Vencida"
+                                        backgroundColor: '#17a2b8'
+                                    }
+                        ]
                 },
                     options: {
                         ...chartOptions,

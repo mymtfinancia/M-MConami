@@ -2,6 +2,8 @@
 @{
     ViewData["Title"] = "Inicio";
     List<sp_MetasConsolidadoSucursalResult> resul = ViewBag.sp_MetasConsolidadoSucursalResult;
+    List<Sucursal> sucu = ViewBag.Sucursal;
+    List<ObtenerUsuariosResult> gestores = ViewBag.ObtenerUsuariosResult;
 }
 
 <style>
@@ -27,10 +29,6 @@
         min-width: 420px;
     }
 
-/*     .table th, .table td {
-        text-align: center;
-        vertical-align: middle;
-    } */
 </style>
 
 <div class="container-fluid flex-grow-1 container-p-y">
@@ -48,7 +46,7 @@
             <div class="col-sm-3" style="padding-left:0;">
                 <div class="card">
                     <div class="card-body">
-                        <h4 class="card-title text-success">Total en Monto</h4>
+                        <h4 class="card-title text-success">Meta del día</h4>
                         <h4 class="card-text font-weight-bold">C$ @resul.Sum(a => a.MetaTotalDia)?.ToString("N")</h4>
                         <p class="">C$ @resul.Sum(a => a.TotalRecuperadoDia) cumplido</p>
                     </div>
@@ -95,6 +93,26 @@
             <!-- Contenido de los Tabs -->
             <div class="tab-content">
                 <div class="tab-pane fade active show" id="tab-2" style="overflow:scroll;">
+                    <div class="row d-flex justify-content-between align-center">
+                        <div class="col-md-2  mb-3">
+                            <label class="form-label">Sucursal</label>
+                            <select id="sucursal" class="form-control">
+                                <option value="0">Todas las Sucursales</option>
+                                @foreach (var sucursal in sucu)
+                                {
+                                    <option value="@sucursal.Id" @(ViewBag.IdSucursalSeleccionada == sucursal.Id ? "selected" : "")>
+                                        @sucursal.Nombre
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3 mt-2">
+                            <a class="btn form-control btn-success my-2 pull-right" id="metasSucursal" href="javascript:void(0);" data-url="@Url.Action("ExcelMetaSucursal")">
+                                <i class="far fa-file-excel text-big mr-1"></i>
+                                Descargar Metas
+                            </a>
+                        </div>
+                    </div>
                     <div style="min-width:580px;">
                         <table class="table table-reportes">
                             <thead>
@@ -141,10 +159,31 @@
                 </div> *@
 
                 <div class="tab-pane fade" id="tab-4" style="overflow:scroll;">
+                    <div class="row d-flex justify-content-between align-center">
+                        <div class="col-md-2  mb-3">
+                            <label class="form-label">Gestores</label>
+                            <select id="gestor" class="form-control">
+                                <option value="0">Todos los gestores</option>
+                                @foreach (var gestor in gestores)
+                                {
+                                    <option value="@gestor.Id" @(ViewBag.IdOficialSeleccionado == gestor.Id ? "selected" : "")>
+                                        @gestor.Nombre  @gestor.Apellido
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-3 mt-2">
+                            <a class="btn form-control btn-success my-2 pull-right" id="metasGestor" href="javascript:void(0);" data-url="@Url.Action("ExcelMetasGestor")">
+                                <i class="far fa-file-excel text-big mr-1"></i>
+                                Descargar Metas
+                            </a>
+                        </div>
+                    </div>
                     <div style="min-width:740px;">
                         <table class="table table-reportes">
                             <thead>
                                 <tr>
+                                    <th>Id</th>
                                     <th>Oficial de crédito</th>
                                     <th>Sucursal</th>
                                     <th>Meta dia</th>
@@ -156,6 +195,12 @@
                                 @foreach (var item in Model.OrderBy(a => a.Sucursal))
                                 {
                                     <tr>
+                                        <td>
+                                            <a href="@Url.Action("MetaGestor", "MetaGestor", new { area = "Credit", idPromotor = item.Idpromotor })">
+                                                @item.Idpromotor
+                                            </a>
+                                        </td>
+
                                         <td><a href="javascript:void(0)" class="btn-Meta-Gestor" data-id="@item.Idpromotor">@item.Promotor</a></td>
                                         <td><span class="text-facebook">@item.Sucursal</span></td>
 
@@ -168,6 +213,7 @@
                             </tbody>
                             <tfoot>
                                 <tr>
+                                    <th></th>
                                     <th>Totales</th>
                                     <th></th>
                                     <th>@Model.Sum(a => a.CobrosArealizar) &nbsp;<b>(@Model.Sum(a => a.TotalRecuperarDia).ToString("N"))</b></th>
@@ -300,6 +346,20 @@
                 });
             });
 
+            $("#metasSucursal").click(function () {
+                const baseUrl = $(this).attr("data-url");
+                const idSucursal = $("#sucursal").val();
+
+                window.open(`${baseUrl}?idSucursal=${idSucursal}`);
+            })
+            $("#metasGestor").click(function () {
+                const baseUrl = $(this).attr("data-url");
+                const idOficial = $("#gestor").val();
+                const idSucursal = $("#sucursal").val();
+
+                window.open(`${baseUrl}?idSucursal=${idSucursal}&idOficial=${idOficial}`);
+            })
+
             $(".btn-Meta-Sucursal").click(function () {
                 var id = $(this).data("id");
                 $.ajax({
@@ -314,6 +374,13 @@
                     }
                 });
             });
+            $("#sucursal, #gestor").change(function () {
+                var idSucursal = $("#sucursal").val();  // Obtén el valor de #sucursal
+                var idOficial = $("#gestor").val();     // Obtén el valor de #gestor
+
+                window.location.href = "@Url.Action("Wellcome")" + "?idSucursal=" + idSucursal + "&idOficial=" + idOficial;
+             });
+
         })
     </script>
 
