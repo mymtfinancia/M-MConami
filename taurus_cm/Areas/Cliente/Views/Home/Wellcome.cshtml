@@ -37,9 +37,9 @@
             <div class="col-sm-3" style="padding-left:0;">
                 <div class="card">
                     <div class="card-body">
-                        <h4 class="card-title text-success">Total de Cobros</h4>
+                        <h4 class="card-title text-success">Cobros del Día</h4>
                         <h4 class="card-text font-weight-bold">@resul.Sum(a => a.CobrosARealizarTotal)</h4>
-                        <p class="">@resul.Sum(a => a.CobrosHechosTotal) Cobrados</p>
+                        <p class="">Cobrados: @resul.Sum(a => a.CobrosHechosTotal)</p>
                     </div>
                 </div>
             </div>
@@ -48,16 +48,16 @@
                     <div class="card-body">
                         <h4 class="card-title text-success">Meta del día</h4>
                         <h4 class="card-text font-weight-bold">C$ @resul.Sum(a => a.MetaTotalDia)?.ToString("N")</h4>
-                        <p class="">C$ @resul.Sum(a => a.TotalRecuperadoDia) cumplido</p>
+                        <p class="">Recuperado: @resul.Sum(a => a.TotalRecuperadoDia)</p>
                     </div>
                 </div>
             </div>
             <div class="col-sm-3" style="padding-left:0;">
                 <div class="card">
                     <div class="card-body">
-                        <h4 class="card-title text-success">Meta de Mora</h4>
+                        <h4 class="card-title text-success">Meta Mora Vigente</h4>
                         <h4 class="card-text font-weight-bold">C$ @resul.Sum(a => a.MetaTotalMora)?.ToString("N")</h4>
-                        <p class="">C$ @resul.Sum(a => a.TotalRecuperadoMora)?.ToString("N") cumplido</p>
+                        <p class="">Recuperado: @resul.Sum(a => a.TotalRecuperadoMora)?.ToString("N")</p>
                     </div>
                 </div>
             </div>
@@ -66,7 +66,7 @@
                     <div class="card-body">
                         <h4 class="card-title text-success">Meta Mora Vencida</h4>
                         <h4 class="card-text font-weight-bold">C$ @resul.Sum(a => a.MetaTotalVencida)?.ToString("N")</h4>
-                        <p class="">C$ @resul.Sum(a => a.TotalRecuperadoVencido)?.ToString("N") cumplido</p>
+                        <p class="">Recuperado: @resul.Sum(a => a.TotalRecuperadoVencido)?.ToString("N")</p>
                     </div>
                 </div>
             </div>
@@ -94,8 +94,8 @@
             <div class="tab-content">
                 <div class="tab-pane fade active show" id="tab-2" style="overflow:scroll;">
                     <div class="row d-flex justify-content-between align-center">
-                        <div class="col-md-2  mb-3">
-                            <label class="form-label">Sucursal</label>
+                        <div class="col-md-4  mb-3">
+                            <label class="form-label">Filtro por Sucursales</label>
                             <select id="sucursal" class="form-control">
                                 <option value="0">Todas las Sucursales</option>
                                 @foreach (var sucursal in sucu)
@@ -160,10 +160,10 @@
 
                 <div class="tab-pane fade" id="tab-4" style="overflow:scroll;">
                     <div class="row d-flex justify-content-between align-center">
-                        <div class="col-md-2  mb-3">
-                            <label class="form-label">Gestores</label>
+                        <div class="col-md-4  mb-3">
+                            <label class="form-label">Filtro por Oficial De Crédito</label>
                             <select id="gestor" class="form-control">
-                                <option value="0">Todos los gestores</option>
+                                <option value="0">Todos los oficiales</option>
                                 @foreach (var gestor in gestores)
                                 {
                                     <option value="@gestor.Id" @(ViewBag.IdOficialSeleccionado == gestor.Id ? "selected" : "")>
