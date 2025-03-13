@@ -146,7 +146,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
             if (table is not null)
             {
                 table.ShowTotal = true;
-                ExcelHelper.SetColumnsFormat(sheet, table, integerColumns, ExcelHelper.NUMBER_PRECISION_0_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, integerColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
                 
             }
 
@@ -224,7 +224,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
             if (table is not null)
             {
                 table.ShowTotal = true;
-                ExcelHelper.SetColumnsFormat(sheet, table, integerColumns, ExcelHelper.NUMBER_PRECISION_0_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, integerColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
 
             }
 
