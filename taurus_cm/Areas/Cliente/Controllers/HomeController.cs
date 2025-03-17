@@ -54,17 +54,24 @@ namespace taurus_cm.Areas.Cliente.Controllers
             IQueryable<MetasGestorV> metas = _context.MetasGestorV.Where(m => m.FechaCreacion.Date == DateTime.Now.Date);
 
             var gestores = await _context.Procedures.ObtenerUsuariosAsync(_aplication.UsuarioLogeado.UserId);
+
             metas = RestriccionesHelper.AplicarRestricciones(
                 metas,
                 _aplication.UsuarioLogeado,
                 metas => metas.Where(m => m.IdSucursal == _aplication.UsuarioLogeado.IdSucursal));
 
             List<sp_MetasConsolidadoSucursalResult> resul = await _context.Procedures.sp_MetasConsolidadoSucursalAsync(null,null);
+            List<SP_EstadisticasResult> data = await _context.Procedures.SP_EstadisticasAsync();
 
             resul = RestriccionesHelper.AplicarRestricciones_SP(
                 resul,
                 _aplication.UsuarioLogeado,
                 resul => resul.Where(r => r.IdSucursal == _aplication.UsuarioLogeado.IdSucursal).ToList());
+
+            data = RestriccionesHelper.AplicarRestricciones_SP(
+                data,
+                _aplication.UsuarioLogeado,
+                data => data.Where(d => d.IdSucursal == _aplication.UsuarioLogeado.IdSucursal).ToList());
 
             List<MetasGestorV> MetasGestor = await metas.ToListAsync();
 
@@ -73,6 +80,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
             {
                 resul = resul.Where(s => s.IdSucursal == idSucursal).ToList();
                 MetasGestor = MetasGestor.Where(a => a.IdSucursal == idSucursal).ToList();
+                data = data.Where(d => d.IdSucursal == idSucursal).ToList();
             }
 
             if (idOficial.HasValue && idOficial != 0)
@@ -80,6 +88,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
 
             var sucursales = await _context.Sucursal.ToListAsync();
 
+            ViewBag.SP_EstadisticasResult = data;
             ViewBag.ObtenerUsuariosResult = gestores;
             ViewBag.IdSucursalSeleccionada = idSucursal ?? 0;
             ViewBag.IdOficialSeleccionado = idOficial ?? 0;
