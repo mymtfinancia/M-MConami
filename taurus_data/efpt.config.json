@@ -439,6 +439,10 @@
          "ObjectType": 1
       },
       {
+         "Name": "[Core].[SP_Estadisticas]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Core].[sp_obtenerImagen]",
          "ObjectType": 1
       },

@@ -50,6 +50,7 @@ namespace taurus_data.Models.Database
             modelBuilder.Entity<ReporteMoraResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<SP_CalcularCuotaResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<sp_clientesCuotasMoraResult>().HasNoKey().ToView(null);
+            modelBuilder.Entity<SP_EstadisticasResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<sp_MetasConsolidadoSucursalResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<sp_obtenerImagenResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<sp_TransaccionesPorCajaResult>().HasNoKey().ToView(null);
@@ -1161,6 +1162,26 @@ namespace taurus_data.Models.Database
                 parameterreturnValue,
             };
             var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Caja].[SP_CrearTransaccionConversion] @IdCaja = @IdCaja, @MontoTransaccion = @MontoTransaccion, @IdMoneda = @IdMoneda, @UsuarioId = @UsuarioId, @TasaCambio = @TasaCambio", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
+        public virtual async Task<List<SP_EstadisticasResult>> SP_EstadisticasAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                parameterreturnValue,
+            };
+            var _ = await _context.SqlQueryAsync<SP_EstadisticasResult>("EXEC @returnValue = [Core].[SP_Estadisticas]", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 

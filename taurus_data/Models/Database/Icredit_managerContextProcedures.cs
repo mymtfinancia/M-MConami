@@ -42,6 +42,7 @@ namespace taurus_data.Models.Database
         Task<List<SP_CalcularCuotaResult>> SP_CalcularCuotaAsync(int? Modalidad, decimal? Capital, decimal? Seguro, decimal? InteresMensual, decimal? PlazoMeses, decimal? CuotaDigitada, int? DiasDeCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<List<sp_clientesCuotasMoraResult>> sp_clientesCuotasMoraAsync(int? NumInicio, int? NumFinal, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<int> SP_CrearTransaccionConversionAsync(int? IdCaja, decimal? MontoTransaccion, int? IdMoneda, Guid? UsuarioId, decimal? TasaCambio, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
+        Task<List<SP_EstadisticasResult>> SP_EstadisticasAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<int> SP_InsertarMensajesEnviadosAsync(string Mensajes, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<List<sp_MetasConsolidadoSucursalResult>> sp_MetasConsolidadoSucursalAsync(DateTime? FechaInicio, DateTime? FechaFin, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<List<sp_obtenerImagenResult>> sp_obtenerImagenAsync(int? IdCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
