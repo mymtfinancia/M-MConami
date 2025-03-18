@@ -85,7 +85,10 @@
                 </div>
                 <div class="row col-12">
                     <div class="col-md-3" style="padding-left:0;">
-                        <div class="card">
+                        <div class="card position-relative">
+                            <button type="button" class="btn btn-light btn-cobros btn-md position-absolute m-2" style="top: 0; right: 0; padding: 2px 6px;">
+                                <i class="fas fa-info fa-xs"></i>
+                            </button>
                             <div class="card-body">
                                 <h5 class="card-title text-success">Cobros a Realizar</h5>
                                 <h5 class="card-text font-weight-bold">@resul.Sum(a => a.CobrosARealizarTotal)</h5>
@@ -94,29 +97,60 @@
                         </div>
                     </div>
                     <div class="col-lg-3" style="padding-left:0;">
-                        <div class="card">
+                        <div class="card position-relative">
+                            <button type="button" class="btn btn-light btn-metaDia btn-md position-absolute m-2" style="top: 0; right: 0; padding: 2px 6px;">
+                                <i class="fas fa-info fa-xs"></i>
+                            </button>
                             <div class="card-body">
                                 <h5 class="card-title text-success">Meta del día</h5>
                                 <h5 class="card-text font-weight-bold">C$ @resul.Sum(a => a.MetaTotalDia)?.ToString("N")</h5>
-                                <p class="">Recuperado: @resul.Sum(a => a.TotalRecuperadoDia)?.ToString("N")</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <p class="">Recuperado: @resul.Sum(a => a.TotalRecuperadoDia)?.ToString("N")</p>
+                                    <p class="font-weight-bold">
+                                        @(resul.Sum(a => a.MetaTotalDia) > 0
+                                            ? (resul.Sum(a => a.TotalRecuperadoDia) / resul.Sum(a => a.MetaTotalDia) * 100)?.ToString("N2")
+                                            : "0.00")%
+                                    </p>
+                                </div>
                             </div>
                         </div>
+
                     </div>
                     <div class="col-lg-3" style="padding-left:0;">
-                        <div class="card">
+                        <div class="card position-relative">
+                            <button type="button" class="btn btn-light btn-metaMora btn-md position-absolute m-2" style="top: 0; right: 0; padding: 2px 6px;">
+                                <i class="fas fa-info fa-xs"></i>
+                            </button>
                             <div class="card-body">
                                 <h5 class="card-title text-success">Meta Mora Vigente</h5>
                                 <h5 class="card-text font-weight-bold">C$ @resul.Sum(a => a.MetaTotalMora)?.ToString("N")</h5>
-                                <p class="">Recuperado: @resul.Sum(a => a.TotalRecuperadoMora)?.ToString("N")</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <p class="">Recuperado: @resul.Sum(a => a.TotalRecuperadoMora)?.ToString("N")</p>
+                                    <p class="font-weight-bold">
+                                        @(resul.Sum(a => a.MetaTotalMora) > 0
+                                            ? (resul.Sum(a => a.TotalRecuperadoMora) / resul.Sum(a => a.MetaTotalMora) * 100)?.ToString("N2")
+                                            : "0.00")%
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     </div>
                     <div class="col-lg-3" style="padding-left:0;">
-                        <div class="card">
+                        <div class="card position-relative">
+                            <button type="button" class="btn btn-light btn-metaVencida btn-sm position-absolute m-2" style="top: 0; right: 0; padding: 2px 6px;">
+                                <i class="fas fa-info fa-xs"></i>
+                            </button>
                             <div class="card-body">
                                 <h5 class="card-title text-success">Meta Mora Vencida</h5>
                                 <h5 class="card-text font-weight-bold">C$ @resul.Sum(a => a.MetaTotalVencida)?.ToString("N")</h5>
-                                <p class="">Recuperado: @resul.Sum(a => a.TotalRecuperadoVencido)?.ToString("N")</p>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <p class="">Recuperado: @resul.Sum(a => a.TotalRecuperadoVencido)?.ToString("N")</p>
+                                    <p class="font-weight-bold">
+                                        @(resul.Sum(a => a.MetaTotalDia) > 0
+                                            ? (resul.Sum(a => a.TotalRecuperadoVencido) / resul.Sum(a => a.MetaTotalVencida) * 100)?.ToString("N2")
+                                            : "0.00")%
+                                    </p>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -329,6 +363,22 @@
                 CumplimientoMora = item.PorcentajeMetaMora ?? 0,
                 CumplimientoVencido = item.PorcentajeMetaVencido ?? 0
             })));
+
+            const popovers = [
+                { selector: ".btn-metaDia", title: "Meta del Día", content: "Suma total de todas las metas de cobro establecidas para el día en cada sucursal." },
+                { selector: ".btn-metaMora", title: "Meta Mora Vigente", content: "Suma total de las metas de cobro correspondientes a cuentas en mora en todas las sucursales." },
+                { selector: ".btn-metaVencida", title: "Meta Mora Vencida", content: "Sumatoria de todas las metas de cobro asignadas a cuentas en mora que ya han vencido en cada sucursal." },
+                { selector: ".btn-cobros", title: "Cobros", content: "Cantidad total de gestiones de cobro programadas para realizar durante el día." }
+            ];
+
+            popovers.forEach(pop => {
+                $(pop.selector).popover({
+                    title: pop.title,
+                    content: pop.content,
+                    animation: true,
+                    customClass: "popover-success" 
+                });
+            });
 
             // var ctx = document.getElementById('graficoCumplimiento').getContext('2d');
             // var chart = new Chart(ctx, {
