@@ -266,7 +266,9 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 TotalRecuperarMoraVencida = metaGestor.TotalRecuperarMoraVencida,
                 TotalRecuperadoMoraVencida = metaGestor.TotalRecuperadoMoraVencida,
                 PorMetaMora = metaGestor.PorMetaMora,
-                PorMetaMoraVencida = metaGestor.PorMetaMoraVencida
+                PorMetaMoraVencida = metaGestor.PorMetaMoraVencida,
+                PorCentajeMetaMora = metaGestor.PorcentajeMetaMora ?? 0,
+                PorCentajeMetaMoraVencida = metaGestor.PorcentajeMetaVencido ?? 0
             };
 
             await _context.DisposeAsync();
@@ -298,7 +300,9 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 TotalRecuperarMoraVencida = Modelo.MetaTotalVencida ?? 0,
                 TotalRecuperadoMoraVencida = Modelo.TotalRecuperadoVencido ?? 0,
                 PorMetaMora = Modelo.PorMetaMora,
-                PorMetaMoraVencida = Modelo.PorMetaMoraVencida
+                PorMetaMoraVencida = Modelo.PorMetaMoraVencida,
+                PorCentajeMetaMora = Modelo.PorcentajeMetaMora ?? 0,
+                PorCentajeMetaMoraVencida = Modelo.PorcentajeMetaVencido ?? 0
             };
 
             await _context.DisposeAsync();

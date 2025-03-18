@@ -42,6 +42,12 @@
                     </td>
                     <td><span id="totalRecuperadoCorriente">@Model.TotalRecuperadoMora.ToString("N")</span></td>
                 </tr>
+                <tr>
+                    <td>
+                        <span class="text-dark font-weight-bold">Porcentage de Recuperacion:</span>
+                    </td>
+                    <td><span class="font-weight-bold" id="PorRecuperacionCorriente">@Model.PorCentajeMetaMora %</span></td>
+                </tr>
             </tbody>
         </table>
     </div>
@@ -79,6 +85,12 @@
                         <span class="text-dark">Monto total Recuperado:</span>
                     </td>
                     <td><span id="totalRecuperadoVencida">@Model.TotalRecuperadoMoraVencida.ToString("N")</span></td>
+                </tr>
+                <tr>
+                    <td>
+                        <span  class="text-dark font-weight-bold">Porcentage de Recuperacion:</span>
+                    </td>
+                    <td><span class="font-weight-bold" id="PorRecuperacionVencida">@Model.PorCentajeMetaMoraVencida %</span></td>
                 </tr>
             </tbody>
         </table>

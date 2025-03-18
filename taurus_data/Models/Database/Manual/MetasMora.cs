@@ -20,6 +20,9 @@ namespace taurus_data.Models.Database.Manual
         public int CobrosHechosMoraVencida { get; set; }
         public decimal TotalRecuperarMoraVencida { get; set; }
         public decimal TotalRecuperadoMoraVencida { get; set; }
+
+        public decimal PorCentajeMetaMora { get; set; }
+        public decimal PorCentajeMetaMoraVencida { get; set; }
         public int PorMetaMora { get; set; }
         public int PorMetaMoraVencida { get; set; }
     }
