@@ -1,12 +1,16 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using OfficeOpenXml.Table;
+using OfficeOpenXml;
 using taurus_cm.Areas.Core.Controllers;
+using taurus_cm.Helpers;
 using taurus_cm.Utils;
 using taurus_data.Constants;
 using taurus_data.Interfaces;
 using taurus_data.Models.Cliente;
 using taurus_data.Models.Database;
+using taurus_data.Models.Database.Manual;
 using Wangkanai.Detection.Services;
 using Wangkanai.Extensions;
 
@@ -19,13 +23,15 @@ namespace taurus_cm.Areas.Cliente.Controllers
         private readonly ILogger<HomeController> _logger;
         private readonly IUnitOfWork _unitOfWork;
         private readonly credit_managerContext _context;
+        private readonly IApplicationUser _aplication;
 
         public HomeController(ILogger<HomeController> logger, IUnitOfWork unitOfWork, IHttpContextAccessor accessor,
-            IConfiguration configuration, credit_managerContext context) : base(accessor, configuration)
+            IConfiguration configuration, credit_managerContext context,IApplicationUser applicationUser) : base(accessor, configuration)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _context = context;
+            _aplication = applicationUser;
         }
 
         public async Task<IActionResult> AppHome()
@@ -33,7 +39,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
             DatosGeneralesColaborador usuarioLogeado = await _context.DatosGeneralesColaborador
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
-            if (usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador || usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+            if (usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral ||  usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
             {
                 return RedirectToAction("Wellcome");
             }
@@ -43,35 +49,260 @@ namespace taurus_cm.Areas.Cliente.Controllers
 
 
         [HttpGet]
-        public async Task<IActionResult> Wellcome()
-        {
-            List<ObtenerEstadisticasResult> model = new List<ObtenerEstadisticasResult>();
-            var colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+        public async Task<IActionResult> Wellcome(int? idSucursal, int? idOficial)
+        {           
+            IQueryable<MetasGestorV> metas = _context.MetasGestorV.Where(m => m.FechaCreacion.Date == DateTime.Now.Date);
 
-            foreach (var item in colaboradores)
+            var gestores = await _context.Procedures.ObtenerUsuariosAsync(_aplication.UsuarioLogeado.UserId);
+
+            metas = RestriccionesHelper.AplicarRestricciones(
+                metas,
+                _aplication.UsuarioLogeado,
+                metas => metas.Where(m => m.IdSucursal == _aplication.UsuarioLogeado.IdSucursal));
+
+            List<sp_MetasConsolidadoSucursalResult> resul = await _context.Procedures.sp_MetasConsolidadoSucursalAsync(null,null);
+            List<SP_EstadisticasResult> data = await _context.Procedures.SP_EstadisticasAsync();
+
+            resul = RestriccionesHelper.AplicarRestricciones_SP(
+                resul,
+                _aplication.UsuarioLogeado,
+                resul => resul.Where(r => r.IdSucursal == _aplication.UsuarioLogeado.IdSucursal).ToList());
+
+            data = RestriccionesHelper.AplicarRestricciones_SP(
+                data,
+                _aplication.UsuarioLogeado,
+                data => data.Where(d => d.IdSucursal == _aplication.UsuarioLogeado.IdSucursal).ToList());
+
+            List<MetasGestorV> MetasGestor = await metas.ToListAsync();
+
+
+            if (idSucursal.HasValue && idSucursal != 0)
             {
-                var tieneCartera = await _context.Cartera.AnyAsync(c => c.IdPromotor == item.Id && c.Saldo > 0);
-                if (tieneCartera)
-                {
-                    var sqlParameters = new[]
-                    {
-                        new SqlParameter
-                        {
-                            ParameterName = "UserId",
-                            Value = item.UserId,
-                            SqlDbType = System.Data.SqlDbType.UniqueIdentifier
-                        }
-                    };
-
-                    List<ObtenerEstadisticasResult> result = await _context.SqlQueryAsync<ObtenerEstadisticasResult>("EXEC Core.ObtenerEstadisticas @UserId", sqlParameters);
-
-                    if (result != null)
-                        model.Add(result.FirstOrDefault());
-                }
+                resul = resul.Where(s => s.IdSucursal == idSucursal).ToList();
+                MetasGestor = MetasGestor.Where(a => a.IdSucursal == idSucursal).ToList();
+                data = data.Where(d => d.IdSucursal == idSucursal).ToList();
             }
 
+            if (idOficial.HasValue && idOficial != 0)
+                MetasGestor = MetasGestor.Where(a => a.Idpromotor == idOficial).ToList();
+
+            var sucursales = await _context.Sucursal.ToListAsync();
+
+            ViewBag.SP_EstadisticasResult = data;
+            ViewBag.ObtenerUsuariosResult = gestores;
+            ViewBag.IdSucursalSeleccionada = idSucursal ?? 0;
+            ViewBag.IdOficialSeleccionado = idOficial ?? 0;
+            ViewBag.Sucursal = sucursales;
+            ViewBag.sp_MetasConsolidadoSucursalResult = resul;
             await _context.DisposeAsync();
-            return View(model);
+            return View(MetasGestor);
+        }
+
+        public async Task<IActionResult> ExcelMetaSucursal(int idSucursal)
+        {
+            List<sp_MetasConsolidadoSucursalResult> resul = await _context.Procedures.sp_MetasConsolidadoSucursalAsync(null, null);
+
+            resul = RestriccionesHelper.AplicarRestricciones_SP(
+                resul,
+                _aplication.UsuarioLogeado,
+                resul => resul.Where(r => r.IdSucursal == _aplication.UsuarioLogeado.IdSucursal).ToList());
+
+            //filtrando data por sucursal
+            if (idSucursal != 0)
+            {
+                resul = resul.Where(s => s.IdSucursal == idSucursal).ToList();
+            }
+            var data = resul.Select(r => new
+            {
+                IDSucursal = r.IdSucursal,
+                NombreSucursal = r.Sucursal,
+                TotalCobrosARealizar = r.CobrosARealizarTotal,
+                TotalCobrosRealizados = r.CobrosHechosTotal,
+                PorcentajeCobrosRealizados = r.PorcentajeCobrosHechos,
+                MetaDia = r.MetaTotalDia,
+                r.TotalRecuperadoDia,
+                r.PorcentajeMetaDia,
+                CobrosEnMora = r.CobrosHechosMora,
+                MetaMoraCorriente = r.MetaTotalMora,
+                r.TotalRecuperadoMora,
+                r.PorcentajeMetaMora,
+                CobrosEnMoraVencida = r.CobrosHechosMoraVencida,
+                MetaMoraVencida = r.MetaTotalVencida,
+                r.TotalRecuperadoVencido,
+                PorcentajeMetaVencida = r.PorcentajeMetaVencido,
+                RecuperacionOtrosConceptos = r.RecuperacionOtros,
+                TotalGeneralRecuperado = r.TotalRecuperado,
+                r.MoraCorrienteTotal,
+                r.CantidadCreditosCorriente,
+                 r.MoraVencidaTotal,
+                CantidadCreditosVencida = r.CantidadCreditosVencidaTotal,
+                PorcentajeMetaMoraCorriente = r.PorMetaMora,
+                PorcentajeMetaMoraVencida = r.PorMetaMoraVencida
+            }).ToList();
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Metas");
+
+            sheet.Cells["A2"].Value = "Reporte de metas por Sucursal";
+
+            //Cargando tabla.
+            var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            //Columnas.
+            int[] integerColumns = new[] { 3,4,6,7,9,10,11,13,14,15,17,18,19,20,21,22 };
+
+            //Formato de columnas de tabla.
+            if (table is not null)
+            {
+                table.ShowTotal = true;
+                ExcelHelper.SetColumnsFormat(sheet, table, integerColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                
+            }
+
+            //Ajustando todas las columnas.
+            range.AutoFitColumns();
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Metas por Sucursal {DateTime.Now:dd/MM/yyyy}.xlsx");
+        }
+
+        public async Task<IActionResult> ExcelMetasGestor(int idSucursal,int idOficial)
+        {
+            IQueryable<MetasGestorV> metas = _context.MetasGestorV.Where(m => m.FechaCreacion.Date == DateTime.Now.Date);
+
+            metas = RestriccionesHelper.AplicarRestricciones(
+                metas,
+                _aplication.UsuarioLogeado,
+                metas => metas.Where(m => m.IdSucursal == _aplication.UsuarioLogeado.IdSucursal));
+
+            //filtrando data por sucursal
+            if (idSucursal != 0)
+            {
+                metas = metas.Where(s => s.IdSucursal == idSucursal);
+            }
+
+            if (idOficial != 0)
+            {
+                metas = metas.Where(s => s.Idpromotor == idOficial);
+            }
+
+            List<MetasGestorV> MetasGestor = await metas.ToListAsync();
+
+            var data = MetasGestor.Select(r => new
+            {
+                r.Id,
+                IdOficial = r.Idpromotor,         
+                Oficial = r.Promotor,             
+                r.IdSucursal,
+                r.Sucursal,
+                r.CobrosArealizar,               
+                CobrosRealizados = r.CobrosHechos,                   
+                TotalARecuperarDia = r.TotalRecuperarDia,             
+                r.TotalRecuperadoDia,           
+                PorcentajeMetaDiario = r.PorcentajeMetaDia,          
+                CobrosMoraRealizados = r.CobrosHechosMora,           
+                TotalARecuperarMora = r.TotalRecuperarMora,          
+                r.TotalRecuperadoMora,         
+                r.PorcentajeMetaMora,           
+                CobrosMoraVencidaRealizados = r.CobrosHechosMoraVencida, 
+                TotalARecuperarMoraVencida = r.TotalRecuperarMoraVencida,  
+                r.TotalRecuperadoMoraVencida, 
+                r.PorcentajeMetaVencido,        
+                RecuperacionOtrosConceptos = r.RecuperacionOtros,        
+                TotalRecuperado = r.TotalRec,                           
+                PorcentajeMetaMoraCorriente = r.PorMetaMora,            
+                PorcentajeMetaMoraVencida = r.PorMetaMoraVencida,         
+                r.MoraCorriente,
+                r.CantidadCreditosCorriente,
+                r.MoraVencida,
+                r.CantidadCreditosVencida
+            }).ToList();
+
+
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Metas");
+
+            sheet.Cells["A2"].Value = "Reporte de metas Gestor";
+
+            //Cargando tabla.
+            var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            //Columnas.
+            int[] integerColumns = new[] { 6,7,8,9,11,12,13,15,16,17,19,20,23,24,25,26 };
+
+            //Formato de columnas de tabla.
+            if (table is not null)
+            {
+                table.ShowTotal = true;
+                ExcelHelper.SetColumnsFormat(sheet, table, integerColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+
+            }
+
+            //Ajustando todas las columnas.
+            range.AutoFitColumns();
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Metas por gestor {DateTime.Now:dd/MM/yyyy}.xlsx");
+        }
+        [HttpGet]
+        public async Task<IActionResult> ObtenerMetaMoraGestor(int IdPromotor)
+        {
+            MetasGestorV metaGestor = await _context.MetasGestorV.Where(m => m.FechaCreacion.Date == DateTime.Now.Date)
+                                .FirstOrDefaultAsync(s=> s.Idpromotor == IdPromotor);
+
+            if (metaGestor == null)
+            {
+                return NotFound(); 
+            }
+            MetasMora model = new()
+            {
+                Id = metaGestor.Idpromotor,
+                Nombre = metaGestor.Promotor,  
+                MoraCorriente = metaGestor.MoraCorriente,
+                CantidadCreditosCorriente = metaGestor.CantidadCreditosCorriente,
+                MoraVencida = metaGestor.MoraVencida,
+                CantidadCreditosVencida = metaGestor.CantidadCreditosVencida,
+                CobrosHechosMora = metaGestor.CobrosHechosMora,
+                TotalRecuperarMora = metaGestor.TotalRecuperarMora,
+                TotalRecuperadoMora = metaGestor.TotalRecuperadoMora,
+                CobrosHechosMoraVencida = metaGestor.CobrosHechosMoraVencida,
+                TotalRecuperarMoraVencida = metaGestor.TotalRecuperarMoraVencida,
+                TotalRecuperadoMoraVencida = metaGestor.TotalRecuperadoMoraVencida,
+                PorMetaMora = metaGestor.PorMetaMora,
+                PorMetaMoraVencida = metaGestor.PorMetaMoraVencida
+            };
+
+            await _context.DisposeAsync();
+            return PartialView("_MetaMora",model);
+        }
+        [HttpGet]
+        public async Task<IActionResult> ObtenerMetaMoraSucursal(int IdSucursal)
+        {
+            List<sp_MetasConsolidadoSucursalResult> resul = await _context.Procedures.sp_MetasConsolidadoSucursalAsync(null, null);
+
+            var Modelo = resul.FirstOrDefault(r => r.IdSucursal == IdSucursal);
+
+            if(Modelo == null)
+            {
+                return NotFound();
+            }
+            MetasMora model = new()
+            {
+                Id = Modelo.IdSucursal, 
+                Nombre = Modelo.Sucursal, 
+                MoraCorriente = Modelo.MoraCorrienteTotal ?? 0, 
+                CantidadCreditosCorriente = Modelo.CantidadCreditosCorriente ?? 0,
+                MoraVencida = Modelo.MoraVencidaTotal ?? 0,
+                CantidadCreditosVencida = Modelo.CantidadCreditosVencidaTotal ?? 0,
+                CobrosHechosMora = Modelo.CobrosHechosMora ?? 0,
+                TotalRecuperarMora = Modelo.MetaTotalMora ?? 0,
+                TotalRecuperadoMora = Modelo.TotalRecuperadoMora ?? 0,
+                CobrosHechosMoraVencida = Modelo.CobrosHechosMoraVencida ?? 0,
+                TotalRecuperarMoraVencida = Modelo.MetaTotalVencida ?? 0,
+                TotalRecuperadoMoraVencida = Modelo.TotalRecuperadoVencido ?? 0,
+                PorMetaMora = Modelo.PorMetaMora,
+                PorMetaMoraVencida = Modelo.PorMetaMoraVencida
+            };
+
+            await _context.DisposeAsync();
+            return PartialView("_MetaMora", model);
         }
 
         [HttpGet]

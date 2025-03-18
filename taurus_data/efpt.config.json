@@ -307,6 +307,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Meta].[MetasGestor_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Reporte].[ActaComite]",
          "ObjectType": 3
       },
@@ -435,6 +439,10 @@
          "ObjectType": 1
       },
       {
+         "Name": "[Core].[SP_Estadisticas]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Core].[sp_obtenerImagen]",
          "ObjectType": 1
       },
@@ -496,6 +504,10 @@
       },
       {
          "Name": "[Credito].[sp_clientesCuotasMora]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Meta].[sp_MetasConsolidadoSucursal]",
          "ObjectType": 1
       },
       {

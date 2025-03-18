@@ -1,0 +1,88 @@
+﻿@using taurus_data.Models.Database.Manual
+@model MetasMora
+
+
+<div>
+    <h5>Metas de Mora: <b class="text-success">@Model.Nombre</b></h5>
+</div>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <table class="table table-bordered">
+            <tbody>
+                <tr>
+                    <td>
+                        <span class="text-info">Total Mora Corriente:</span>
+                    </td>
+                    <td><span>@Model.MoraCorriente.ToString("N")</span></td>
+                </tr>
+                <tr>
+                    <td>
+                        <span class="text-dark">Créditos en Mora Corriente:</span>
+                    </td>
+                    <td><span id="cantidadCreditosCorriente">@Model.CantidadCreditosCorriente</span></td>
+                </tr>
+                <tr>
+                    <td>
+                        <b class="text-dark">Meta establecida (@Model.PorMetaMora%):</b>
+                    </td>
+                    <td><b id="metaMora">@Model.TotalRecuperarMora.ToString("N")</b></td>
+                </tr>
+                <tr>
+                    <td>
+                        <span class="text-dark">Recuperaciones hechas:</span>
+                    </td>
+                    <td><span id="cobrosHechosCorriente">@Model.CobrosHechosMora</span></td>
+                </tr>
+                <tr>
+                    <td>
+                        <span class="text-dark">Monto total Recuperado:</span>
+                    </td>
+                    <td><span id="totalRecuperadoCorriente">@Model.TotalRecuperadoMora.ToString("N")</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="col-md-6">
+
+        <table class="table table-bordered">
+            <tbody>
+                <tr>
+                    <td>
+                        <span class="text-danger">Total Mora Vencida:</span>
+                    </td>
+                    <td><span id="moraVencida">@Model.MoraVencida.ToString("N")</span></td>
+                </tr>
+                <tr>
+                    <td>
+                        <span class="text-dark">Créditos en Mora Vencida:</span>
+                    </td>
+                    <td><span id="cantidadCreditosVencida">@Model.CantidadCreditosVencida</span></td>
+                </tr>
+                <tr>
+                    <td>
+                        <b class="text-dark">Meta establecida (@Model.PorMetaMoraVencida%):</b>
+                    </td>
+                    <td><b id="metaMoraVencida">@Model.TotalRecuperarMoraVencida.ToString("N")</b></td>
+                </tr>
+                <tr>
+                    <td>
+                        <span class="text-dark">Recuperaciones hechas:</span>
+                    </td>
+                    <td><span id="cobrosHechosVencida">@Model.CobrosHechosMoraVencida</span></td>
+                </tr>
+                <tr>
+                    <td>
+                        <span class="text-dark">Monto total Recuperado:</span>
+                    </td>
+                    <td><span id="totalRecuperadoVencida">@Model.TotalRecuperadoMoraVencida.ToString("N")</span></td>
+                </tr>
+            </tbody>
+        </table>
+
+
+    </div>
+</div>

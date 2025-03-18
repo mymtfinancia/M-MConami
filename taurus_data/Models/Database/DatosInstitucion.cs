@@ -29,5 +29,7 @@ namespace taurus_data.Models.Database
         public int? DiaDePago { get; set; }
         public int? EstadoDeFacturacion { get; set; }
         public string MensajeSistema { get; set; }
+        public int PorMetaMora { get; set; }
+        public int PorMetaMoraVencida { get; set; }
     }
 }
