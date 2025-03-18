@@ -378,7 +378,12 @@
                                 <a style="min-width:220px;" href="@Url.Action("EstadoDeCuentaInterno", "Credito", new { area = "Reports", Id = Model.IdCredito})" class="btn btn-outline-info">
                                     <i class="far fa-copy"></i> Estado de cuenta interno
                                 </a>
-                            </div>                            
+                            </div>
+                            <div class="form-group col-md-3">
+                                <a style="min-width:220px;" href="@Url.Action("Pic", "Credito", new { area = "Reports", idCliente = Model.IdCliente, idCredito = Model.IdCredito})" class="btn btn-outline-info">
+                                    <i class="fas fa-user-tag"></i> PIC
+                                </a>
+                            </div>
                         </div>
                         <h3>Contratos</h3>
                         <hr />

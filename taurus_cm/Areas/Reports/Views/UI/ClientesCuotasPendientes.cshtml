@@ -47,10 +47,19 @@
                     </select>
                 </div>
                 <div class="col-md-2">
+                    <label class="form-label">Estado</label>
+                    <select class="form-control estado">
+                        <option value="0">Todos</option>
+                        <option value="2">En Mora</option>
+                        <option value="4">Vencido</option>
+                        <option value="5">Saneado</option>
+                    </select>
+                </div>
+                <div class="col-md-1">
                     <label class="form-label">Rango Inicial</label>
                     <input type="number"  class="form-control" id="num-init"  value="2">
                 </div>
-                <div class="col-md-2">
+                <div class="col-md-1">
                     <label class="form-label">Rango Final</label>
                     <input type="number"  class="form-control" id="num-end"  value="4">
                 </div>
@@ -101,9 +110,10 @@
                 const numFinal = $("#num-end").val();
                 const idSucursal = $('.sucursal').val();
                 const idPromotor = $('.promotor').val();
+                const estado = $('.estado').val();
 
                 if (numInicio != "" && numInicio != "") {
-                    cargarDatos(numInicio, numFinal, idSucursal, idPromotor);
+                    cargarDatos(numInicio, numFinal, idSucursal, idPromotor,estado);
                 }
             });
             $('.descargar-excel').click(function () {
@@ -112,15 +122,16 @@
                 const numFinal = $("#num-end").val();
                 const idSucursal = $('.sucursal').val();
                 const idPromotor = $('.promotor').val();
+                const estado = $('.estado').val();
 
                 if (numInicio != "" && numInicio != "") {
 
-                    const url = `${baseUrl}?idSucursal=${idSucursal}&idPromotor=${idPromotor}&numInicio=${numInicio}&numFinal=${numFinal}`;
+                    const url = `${baseUrl}?idSucursal=${idSucursal}&idPromotor=${idPromotor}&numInicio=${numInicio}&numFinal=${numFinal}&estado=${estado}`;
                     window.open(url, '_blank');
                 }
             });
 
-            const cargarDatos = (numInicio, numFinal,idSucursal, idPromotor) => {
+            const cargarDatos = (numInicio, numFinal,idSucursal, idPromotor,estado) => {
 
                 $('.table-section').html("");
                 $('.loading').show();
@@ -132,7 +143,8 @@
                         "numInicio": numInicio,
                         "numFinal": numFinal,
                         "idPromotor": idPromotor,
-                        "idSucursal":idSucursal
+                        "idSucursal":idSucursal,
+                        "estado" : estado
                     }
                 });
                 xhr.done(function (response) {

@@ -25,7 +25,7 @@ namespace taurus_data.Repositories.Reports
         {
             var query = _dbContext.Desembolsos.Where(d => d.FechaDesembolso.Date >= start.Date && d.FechaDesembolso.Date <= end.Date);
             if (promotorId.HasValue)
-                query = query.Where(d => d.IdPromotor == promotorId);
+                query = query.Where(d => d.IdOficial == promotorId);
 
             if (sucursal != "0")
                 query = query.Where(d => d.Sucursal == sucursal);

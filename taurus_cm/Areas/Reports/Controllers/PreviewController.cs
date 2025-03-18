@@ -1,8 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using taurus_cm.Areas.Core.Controllers;
+using taurus_cm.Helpers;
 using taurus_cm.Utils;
 using taurus_data.Constants;
+using taurus_data.Interfaces;
 using taurus_data.Models.Database;
 using taurus_data.Repositories.Reports;
 
@@ -13,10 +15,11 @@ namespace taurus_cm.Areas.Reports.Controllers
     public class PreviewController : BaseController
     {
         private readonly credit_managerContext _context;
-
-        public PreviewController(credit_managerContext context, IHttpContextAccessor accessor, IConfiguration configuration) : base(accessor, configuration)
+        private readonly IApplicationUser _applicationUser;
+        public PreviewController(credit_managerContext context, IHttpContextAccessor accessor, IConfiguration configuration, IApplicationUser applicationUser) : base(accessor, configuration)
         {
             _context = context;
+            _applicationUser = applicationUser;
         }
 
         public async Task<IActionResult> IndicadoresPorPromotor()
@@ -48,25 +51,16 @@ namespace taurus_cm.Areas.Reports.Controllers
             
             if (start.HasValue && end.HasValue)
             {
-                DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
-                  .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
                 var data = await _reports.GetDesembolsosAsync(start.Value, end.Value, promotorId, sucursal);
-                
-                if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-                {
-                    if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                    {
-                        //Aplicar restriccion por sucursal.                    
-                        data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
-                    }
-                    else
-                    {
-                        //Solo puede ver su cartera.
-                        data = data.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
-                    }
-                }
 
-                return PartialView(data);
+                var result = RestriccionesHelper.AplicarRestricciones_SP(
+                    data,
+                    _applicationUser.UsuarioLogeado,
+                    data => data.Where(d => d.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal).ToList(),
+                    data => data.Where(d => d.IdOficial == _applicationUser.UsuarioLogeado.Id).ToList()
+                    );
+                
+                return PartialView(result);
             }
 
             return PartialView(new List<Desembolsos>());

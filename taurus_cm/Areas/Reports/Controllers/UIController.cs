@@ -674,18 +674,17 @@ namespace taurus_cm.Areas.Reports.Controllers
             //List<DatosGeneralesColaborador> gestores = new List<DatosGeneralesColaborador>();
             //gestores = await _context.DatosGeneralesColaborador.Where(a => a.Puesto == 1).ToListAsync();
             List<ObtenerUsuariosResult> colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+            var sucursales = await _context.Sucursal.ToListAsync();
             await _context.DisposeAsync();
 
+            this.ViewBag.Sucursal = sucursales;
             this.ViewBag.Gestores = colaboradores;
             await _context.DisposeAsync();
 
             return View();
         }
-        public async Task<IActionResult> RecuperacionesPromotorFiltro(int idPromotor, DateTime fechaInicio, DateTime fechaFinal)
+        public async Task<IActionResult> RecuperacionesPromotorFiltro(int idPromotor,int idSucursal, DateTime fechaInicio, DateTime fechaFinal)
         {
-            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
-                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
-
             var connection = new SqlConnection(_configuration.GetConnectionString("DefaultConnection"));
             var storedProcedureName = "Reporte.RecuperacionesGestor";
             var values = new { FechaInicio = fechaInicio, FechaFinal = fechaFinal };
@@ -693,24 +692,24 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             await connection.DisposeAsync();
 
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            if (!(_applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.GerenteGeneral || _applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.SuperAdministrador))
             {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                if (_applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.SupervisorDeCreditos)
                 {
                     //Aplicar restriccion por sucursal.                    
-                    results = results.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
+                    results = results.Where(a => a.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal).ToList();
                 }
                 else
                 {
                     //Solo puede ver su cartera.
-                    results = results.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
+                    results = results.Where(a => a.IdPromotor == _applicationUser.UsuarioLogeado.Id).ToList();
                 }
             }
 
+            if (idSucursal != 0)
+                results = results.Where(a => a.IdSucursal == idSucursal).ToList();
             if (idPromotor > 0)
-            {
                 results = results.Where(a => a.IdPromotor == idPromotor).ToList();
-            }
 
             await _context.DisposeAsync();
             return PartialView("_DetRecuperacionesPromotor", results);
@@ -829,7 +828,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             return View();
         }
 
-        public async Task<IActionResult> ClientesCuotasPendientesFiltro(int idSucursal,int idPromotor,int numInicio,int numFinal)
+        public async Task<IActionResult> ClientesCuotasPendientesFiltro(int idSucursal,int idPromotor,int numInicio,int numFinal,int estado)
         {
             try
             {
@@ -847,6 +846,8 @@ namespace taurus_cm.Areas.Reports.Controllers
                     result = result.Where(a => a.idSucursal == idSucursal).ToList();
                 if(idPromotor != 0)
                     result = result.Where(a => a.idOficialCredito == idPromotor).ToList();
+                if(estado != 0)
+                    result = result.Where(a => a.IdEstado == estado).ToList();
 
                 return PartialView("_ClientesCuotaPendiente",result);
             }
