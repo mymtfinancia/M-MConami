@@ -35,92 +35,94 @@
 
 <div class="container-fluid flex-grow-1 container-p-y">
     <div class="container-m-nx container-m-ny theme-bg-white container-p-x py-1 mb-0">
-        <div class="row mt-2 d-flex justify-content-center align-items-center">
-            <div class="row mb-2 col-12">
-                <div class=" col-lg-3 " style="padding-left:0;">
-                    <div class="card" >
-                        <a href="~/Credit/Bandejas/Pendientes" class="card-body media align-items-center text-body">
-                            <i style="font-size:20px;" class="far fa-edit text-danger"></i>
-                            <span class="media-body d-block ml-3">
-                                <span class="text-big"><span class="font-weight-bolder">@data.Sum(d => d.SolPendientes)</span> Pendientes</span><br>
-                                <small class="text-muted">Pendientes de analizar</small>
-                            </span>
-                        </a>
+        <div class="row mt-2 ">
+            <div class=" row d-flex justify-content-center align-items-center">
+                <div class="row mb-2 col-12">
+                    <div class=" col-lg-3 " style="padding-left:0;">
+                        <div class="card" >
+                            <a href="~/Credit/Bandejas/Pendientes" class="card-body media align-items-center text-body">
+                                <i style="font-size:20px;" class="far fa-edit text-danger"></i>
+                                <span class="media-body d-block ml-3">
+                                    <span class="text-big"><span class="font-weight-bolder">@data.Sum(d => d.SolPendientes)</span> Pendientes</span><br>
+                                    <small class="text-muted">Pendientes de analizar</small>
+                                </span>
+                            </a>
+                        </div>
                     </div>
-                </div>
-                <div class=" col-lg-3 " style="padding-left:0;">
-                    <div class="card">
-                        <a href="~/Credit/Bandejas/Aprobados" class="card-body media align-items-center text-body">
-                            <i style="font-size:20px;" class="fa fa-check text-info"></i>
-                            <span class="media-body d-block ml-3">
-                                <span class="text-big"><span class="font-weight-bolder">@data.Sum(d => d.SolAprobadas)</span> Aprobadas</span><br>
-                                <small class="text-muted">En espera de desembolso</small>
-                            </span>
-                        </a>
+                    <div class=" col-lg-3 " style="padding-left:0;">
+                        <div class="card">
+                            <a href="~/Credit/Bandejas/Aprobados" class="card-body media align-items-center text-body">
+                                <i style="font-size:20px;" class="fa fa-check text-info"></i>
+                                <span class="media-body d-block ml-3">
+                                    <span class="text-big"><span class="font-weight-bolder">@data.Sum(d => d.SolAprobadas)</span> Aprobadas</span><br>
+                                    <small class="text-muted">En espera de desembolso</small>
+                                </span>
+                            </a>
+                        </div>
                     </div>
-                </div>
-                <div class="col-lg-3 " style="padding-left:0;">
-                    <div class="card">
-                        <a href="~/Reports/UI/Desembolsos" class="card-body media align-items-center text-body">
-                            <i style="font-size:20px;" class="fas fa-check-double text-success"></i>
-                            <span class="media-body d-block ml-3">
-                                <span class="text-big"><span class="font-weight-bolder">@data.Sum(d => d.CantidadDesembolsadaHoy)</span> Desembolsos</span><br>
-                                <small class="text-muted">DESEMBOLSOS DE HOY*</small>
-                            </span>
-                        </a>
+                    <div class="col-lg-3 " style="padding-left:0;">
+                        <div class="card">
+                            <a href="~/Reports/UI/Desembolsos" class="card-body media align-items-center text-body">
+                                <i style="font-size:20px;" class="fas fa-check-double text-success"></i>
+                                <span class="media-body d-block ml-3">
+                                    <span class="text-big"><span class="font-weight-bolder">@data.Sum(d => d.CantidadDesembolsadaHoy)</span> Desembolsos</span><br>
+                                    <small class="text-muted">DESEMBOLSOS DE HOY*</small>
+                                </span>
+                            </a>
+                        </div>
                     </div>
-                </div>
-                <div class=" col-lg-3" style="padding-left:0;">
-                    <div class="card">
-                        <a href="~/Reports/UI/Desembolsos" class="card-body media align-items-center text-body">
-                            <i style="font-size:20px;" class="far fa-money-bill-alt text-success"></i>
-                            <span class="media-body d-block ml-3">
-                                <span class="text-big"><span class="font-weight-bolder">@data.Sum(d => d.MontoDesembolsadoHoy)?.ToString("N")</span> córdobas</span><br>
-                                <small class="text-muted">DESEMBOLSOS DE HOY*</small>
-                            </span>
-                        </a>
-                    </div>
-                </div>
-            </div>
-            <div class="row col-12">
-                <div class="col-md-3" style="padding-left:0;">
-                    <div class="card">
-                        <div class="card-body">
-                            <h5 class="card-title text-success">Cobros a Realizar</h5>
-                            <h5 class="card-text font-weight-bold">@resul.Sum(a => a.CobrosARealizarTotal)</h5>
-                            <p class="">Cobrados: @resul.Sum(a => a.CobrosHechosTotal)</p>
+                    <div class=" col-lg-3" style="padding-left:0;">
+                        <div class="card">
+                            <a href="~/Reports/UI/Desembolsos" class="card-body media align-items-center text-body">
+                                <i style="font-size:20px;" class="far fa-money-bill-alt text-success"></i>
+                                <span class="media-body d-block ml-3">
+                                    <span class="text-big"><span class="font-weight-bolder">@data.Sum(d => d.MontoDesembolsadoHoy)?.ToString("N")</span> córdobas</span><br>
+                                    <small class="text-muted">DESEMBOLSOS DE HOY*</small>
+                                </span>
+                            </a>
                         </div>
                     </div>
                 </div>
-                <div class="col-lg-3" style="padding-left:0;">
-                    <div class="card">
-                        <div class="card-body">
-                            <h5 class="card-title text-success">Meta del día</h5>
-                            <h5 class="card-text font-weight-bold">C$ @resul.Sum(a => a.MetaTotalDia)?.ToString("N")</h5>
-                            <p class="">Recuperado: @resul.Sum(a => a.TotalRecuperadoDia)</p>
+                <div class="row col-12">
+                    <div class="col-md-3" style="padding-left:0;">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title text-success">Cobros a Realizar</h5>
+                                <h5 class="card-text font-weight-bold">@resul.Sum(a => a.CobrosARealizarTotal)</h5>
+                                <p class="">Cobrados: @resul.Sum(a => a.CobrosHechosTotal)</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3" style="padding-left:0;">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title text-success">Meta del día</h5>
+                                <h5 class="card-text font-weight-bold">C$ @resul.Sum(a => a.MetaTotalDia)?.ToString("N")</h5>
+                                <p class="">Recuperado: @resul.Sum(a => a.TotalRecuperadoDia)?.ToString("N")</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3" style="padding-left:0;">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title text-success">Meta Mora Vigente</h5>
+                                <h5 class="card-text font-weight-bold">C$ @resul.Sum(a => a.MetaTotalMora)?.ToString("N")</h5>
+                                <p class="">Recuperado: @resul.Sum(a => a.TotalRecuperadoMora)?.ToString("N")</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-3" style="padding-left:0;">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5 class="card-title text-success">Meta Mora Vencida</h5>
+                                <h5 class="card-text font-weight-bold">C$ @resul.Sum(a => a.MetaTotalVencida)?.ToString("N")</h5>
+                                <p class="">Recuperado: @resul.Sum(a => a.TotalRecuperadoVencido)?.ToString("N")</p>
+                            </div>
                         </div>
                     </div>
                 </div>
-                <div class="col-lg-3" style="padding-left:0;">
-                    <div class="card">
-                        <div class="card-body">
-                            <h5 class="card-title text-success">Meta Mora Vigente</h5>
-                            <h5 class="card-text font-weight-bold">C$ @resul.Sum(a => a.MetaTotalMora)?.ToString("N")</h5>
-                            <p class="">Recuperado: @resul.Sum(a => a.TotalRecuperadoMora)?.ToString("N")</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-3" style="padding-left:0;">
-                    <div class="card">
-                        <div class="card-body">
-                            <h5 class="card-title text-success">Meta Mora Vencida</h5>
-                            <h5 class="card-text font-weight-bold">C$ @resul.Sum(a => a.MetaTotalVencida)?.ToString("N")</h5>
-                            <p class="">Recuperado: @resul.Sum(a => a.TotalRecuperadoVencido)?.ToString("N")</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
 
+            </div>
 
             <ul class="nav nav-tabs">
                 <li class="nav-item">
