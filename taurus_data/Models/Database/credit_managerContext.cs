@@ -3004,6 +3004,8 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(50)
                     .IsUnicode(false);
 
+                entity.Property(e => e.TotalArquear).HasColumnType("decimal(38, 2)");
+
                 entity.Property(e => e.UltimoArqueo).HasColumnType("datetime");
 
                 entity.Property(e => e.UserId)
@@ -3316,17 +3318,23 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.CobrosArealizar).HasColumnName("CobrosARealizar");
 
+                entity.Property(e => e.CobrosArealizarMoraDia).HasColumnName("CobrosARealizarMoraDia");
+
                 entity.Property(e => e.FechaCreacion).HasColumnType("datetime");
 
                 entity.Property(e => e.MoraCorriente).HasColumnType("decimal(18, 2)");
 
                 entity.Property(e => e.MoraVencida).HasColumnType("decimal(18, 2)");
 
-                entity.Property(e => e.PorcentajeMetaDia).HasColumnType("decimal(5, 2)");
+                entity.Property(e => e.PorcentajeMetaDia).HasColumnType("decimal(8, 2)");
 
-                entity.Property(e => e.PorcentajeMetaMora).HasColumnType("decimal(5, 2)");
+                entity.Property(e => e.PorcentajeMetaMora).HasColumnType("decimal(8, 2)");
 
-                entity.Property(e => e.PorcentajeMetaVencido).HasColumnType("decimal(5, 2)");
+                entity.Property(e => e.PorcentajeMetaMoraDia)
+                    .HasColumnType("decimal(8, 2)")
+                    .HasColumnName("porcentajeMetaMoraDia");
+
+                entity.Property(e => e.PorcentajeMetaVencido).HasColumnType("decimal(8, 2)");
 
                 entity.Property(e => e.Promotor)
                     .IsRequired()
@@ -3345,11 +3353,15 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.TotalRecuperadoMora).HasColumnType("decimal(12, 2)");
 
+                entity.Property(e => e.TotalRecuperadoMoraDia).HasColumnType("decimal(12, 2)");
+
                 entity.Property(e => e.TotalRecuperadoMoraVencida).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.TotalRecuperarDia).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.TotalRecuperarMora).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.TotalRecuperarMoraDia).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.TotalRecuperarMoraVencida).HasColumnType("decimal(12, 2)");
             });
