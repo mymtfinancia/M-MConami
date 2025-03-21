@@ -34,12 +34,12 @@
 </style>
 
 <div class="container-fluid flex-grow-1 container-p-y">
-    <div class="container-m-nx container-m-ny theme-bg-white container-p-x py-1 mb-0">
-        <div class="row mt-2 ">
-            <div class=" row d-flex justify-content-center align-items-center">
-                <div class="row mb-2 col-12">
-                    <div class=" col-lg-3 " style="padding-left:0;">
-                        <div class="card" >
+    <div>
+        <div>
+            <div>
+                <div class="row p-3 mb-3 theme-bg-white">
+                    <div class="col-lg-3">
+                        <div class="card">
                             <a href="~/Credit/Bandejas/Pendientes" class="card-body media align-items-center text-body">
                                 <i style="font-size:20px;" class="far fa-edit text-danger"></i>
                                 <span class="media-body d-block ml-3">
@@ -49,7 +49,7 @@
                             </a>
                         </div>
                     </div>
-                    <div class=" col-lg-3 " style="padding-left:0;">
+                    <div class="col-lg-3">
                         <div class="card">
                             <a href="~/Credit/Bandejas/Aprobados" class="card-body media align-items-center text-body">
                                 <i style="font-size:20px;" class="fa fa-check text-info"></i>
@@ -60,7 +60,7 @@
                             </a>
                         </div>
                     </div>
-                    <div class="col-lg-3 " style="padding-left:0;">
+                    <div class="col-lg-3">
                         <div class="card">
                             <a href="~/Reports/UI/Desembolsos" class="card-body media align-items-center text-body">
                                 <i style="font-size:20px;" class="fas fa-check-double text-success"></i>
@@ -71,7 +71,7 @@
                             </a>
                         </div>
                     </div>
-                    <div class=" col-lg-3" style="padding-left:0;">
+                    <div class="col-lg-3">
                         <div class="card">
                             <a href="~/Reports/UI/Desembolsos" class="card-body media align-items-center text-body">
                                 <i style="font-size:20px;" class="far fa-money-bill-alt text-success"></i>
@@ -83,26 +83,30 @@
                         </div>
                     </div>
                 </div>
-                <div class="row col-12">
-                    <div class="col-md-2" style="padding-left:0;">
+                
+                <div class="row p-2 mb-3 theme-bg-white">
+                    <div class="col-lg-12">
+                        <b class="lead text-info">Metas para Cobros Del Día</b>
+                    </div>
+                    <div class="col-lg-3">
                         <div class="card position-relative">
                             <button type="button" class="btn btn-light btn-cobros btn-md position-absolute m-2" style="top: 0; right: 0; padding: 2px 6px;">
                                 <i class="fas fa-info fa-xs"></i>
                             </button>
                             <div class="card-body">
-                                <h5 class="card-title text-muted">Cobros a Realizar</h5>
+                                <h5 class="card-title text-muted">Cobros a Realizar para <u>Clientes Al Día</u></h5>
                                 <h5 class="card-text font-weight-bold">@resul.Sum(a => a.CobrosARealizarTotal)</h5>
                                 <p class="small">Cobrados: @resul.Sum(a => a.CobrosHechosTotal)</p>
                             </div>
                         </div>
                     </div>
-                    <div class="col-lg-2" style="padding-left:0;">
+                    <div class="col-lg-3">
                         <div class="card position-relative">
                             <button type="button" class="btn btn-light btn-metaDia btn-md position-absolute m-2" style="top: 0; right: 0; padding: 2px 6px;">
                                 <i class="fas fa-info fa-xs"></i>
                             </button>
                             <div class="card-body">
-                                <h5 class="card-title text-muted">Meta del día</h5>
+                                <h5 class="card-title text-muted">Monto a recuperar para <u>Clientes Al Día</u></h5>
                                 <h5 class="card-text font-weight-bold">C$ @resul.Sum(a => a.MetaTotalDia)?.ToString("N")</h5>
                                 <div class="d-flex justify-content-between align-items-center">
                                     <p class="small">Recuperado: @resul.Sum(a => a.TotalRecuperadoDia)?.ToString("N")</p>
@@ -117,25 +121,25 @@
                         </div>
 
                     </div>
-                    <div class="col-md-2" style="padding-left:0;">
+                    <div class="col-lg-3">
                         <div class="card position-relative">
                             <button type="button" class="btn btn-light btn-moraDia btn-md position-absolute m-2" style="top: 0; right: 0; padding: 2px 6px;">
                                 <i class="fas fa-info fa-xs"></i>
                             </button>
                             <div class="card-body">
-                                <h5 class="card-title text-muted">Cobros mora a Realizar </h5>
+                                <h5 class="card-title text-muted">Cobros a Realizar para <u class="text-danger">Clientes En Mora</u></h5>
                                 <h5 class="card-text font-weight-bold">@resul.Sum(a => a.CobrosARealizarMoraDia)</h5>
                                 <p class="small">Cobrados: @resul.Sum(a => a.CobrosHechosMoraDia)</p>
                             </div>
                         </div>
                     </div>
-                    <div class="col-lg-2" style="padding-left:0;">
+                    <div class="col-lg-3">
                         <div class="card position-relative">
                             <button type="button" class="btn btn-light btn-metaMoraDia btn-md position-absolute m-2" style="top: 0; right: 0; padding: 2px 6px;">
                                 <i class="fas fa-info fa-xs"></i>
                             </button>
                             <div class="card-body">
-                                <h5 class="card-title text-muted">Meta del día mora</h5>
+                                <h5 class="card-title text-muted">Monto a recuperar para <u class="text-danger">Clientes En Mora</u></h5>
                                 <h5 class="card-text font-weight-bold">C$ @resul.Sum(a => a.MetaTotalMoraDia)?.ToString("N")</h5>
                                 <div class="d-flex justify-content-between align-items-center">
                                     <p class="small">Recuperado: @resul.Sum(a => a.TotalRecuperadoMoraDia)?.ToString("N")</p>
@@ -150,13 +154,19 @@
                         </div>
 
                     </div>
-                    <div class="col-lg-2" style="padding-left:0;">
+                </div>
+
+                <div class="row p-2 theme-bg-white">
+                    <div class="col-lg-12">
+                        <b class="lead text-info">Metas para créditos en atraso (Mora y Vencidos)</b>
+                    </div>
+                    <div class="col-lg-6">
                         <div class="card position-relative">
                             <button type="button" class="btn btn-light btn-metaMora btn-md position-absolute m-2" style="top: 0; right: 0; padding: 2px 6px;">
                                 <i class="fas fa-info fa-xs"></i>
                             </button>
                             <div class="card-body">
-                                <h5 class="card-title text-muted">Meta Mora Vigente</h5>
+                                <h5 class="card-title text-muted">Monto a recuperar para <u>Clientes En Mora</u></h5>
                                 <h5 class="card-text font-weight-bold">C$ @resul.Sum(a => a.MetaTotalMora)?.ToString("N")</h5>
                                 <div class="d-flex justify-content-between align-items-center">
                                     <p class="small">Recuperado: @resul.Sum(a => a.TotalRecuperadoMora)?.ToString("N")</p>
@@ -170,13 +180,13 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-lg-2" style="padding-left:0;">
+                    <div class="col-lg-6">
                         <div class="card position-relative">
                             <button type="button" class="btn btn-light btn-metaVencida btn-sm position-absolute m-2" style="top: 0; right: 0; padding: 2px 6px;">
                                 <i class="fas fa-info fa-xs"></i>
                             </button>
                             <div class="card-body">
-                                <h5 class="card-title text-muted">Meta Mora Vencida</h5>
+                                <h5 class="card-title text-muted">Monto a recuperar para <u>Clientes Vencidos</u></h5>
                                 <h5 class="card-text font-weight-bold">C$ @resul.Sum(a => a.MetaTotalVencida)?.ToString("N")</h5>
                                 <div class="d-flex justify-content-between align-items-center">
                                     <p class="small">Recuperado: @resul.Sum(a => a.TotalRecuperadoVencido)?.ToString("N")</p>
@@ -191,178 +201,164 @@
                         </div>
                     </div>
                 </div>
-
             </div>
 
-            <ul class="nav nav-tabs">
-                <li class="nav-item">
-                    <a class="nav-link active" data-toggle="tab" href="#tab-2">
-                        <span class="text-success">Sucursales</span>
-                    </a>
-                </li>
-                @* <li class="nav-item">
-                <a class="nav-link" data-toggle="tab" href="#tab-3">
-                <span class="text-info">Grafico Comparativo</span>
-                </a>
-                </li> *@
-                <li class="nav-item">
-                    <a class="nav-link" data-toggle="tab" href="#tab-4">
-                        <span class="text-primary">Oficiales de crédito</span>
-                    </a>
-                </li>
-            </ul>
-
-            <!-- Contenido de los Tabs -->
-            <div class="tab-content">
-                <div class="tab-pane fade active show" id="tab-2" style="overflow:scroll;">
-                    <div class="row d-flex justify-content-between align-center">
-                        <div class="col-md-4  mb-3">
-                            <label class="form-label">Filtro por Sucursales</label>
-                            <select id="sucursal" class="form-control">
-                                <option value="0">Todas las Sucursales</option>
-                                @foreach (var sucursal in sucu)
-                                {
-                                    <option value="@sucursal.Id" @(ViewBag.IdSucursalSeleccionada == sucursal.Id ? "selected" : "")>
-                                        @sucursal.Nombre
-                                    </option>
-                                }
-                            </select>
+            <div class="theme-bg-white p-2 mt-3 mb-3">
+                <ul class="nav nav-tabs">
+                    <li class="nav-item">
+                        <a class="nav-link active" data-toggle="tab" href="#tab-2">
+                            <span class="text-success">Sucursales</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-toggle="tab" href="#tab-4">
+                            <span class="text-primary">Oficiales de crédito</span>
+                        </a>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    <div class="tab-pane fade active show" id="tab-2" style="overflow:scroll;">
+                        <div class="row d-flex justify-content-between align-center">
+                            <div class="col-md-4  mb-3">
+                                <label class="form-label">Filtro por Sucursales</label>
+                                <select id="sucursal" class="form-control">
+                                    <option value="0">Todas las Sucursales</option>
+                                    @foreach (var sucursal in sucu)
+                                    {
+                                        <option value="@sucursal.Id" @(ViewBag.IdSucursalSeleccionada == sucursal.Id ? "selected" : "")>
+                                            @sucursal.Nombre
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-3 mt-2">
+                                <a class="btn form-control btn-success my-2 pull-right" id="metasSucursal" href="javascript:void(0);" data-url="@Url.Action("ExcelMetaSucursal")">
+                                    <i class="far fa-file-excel text-big mr-1"></i>
+                                    Descargar Metas
+                                </a>
+                            </div>
                         </div>
-                        <div class="col-md-3 mt-2">
-                            <a class="btn form-control btn-success my-2 pull-right" id="metasSucursal" href="javascript:void(0);" data-url="@Url.Action("ExcelMetaSucursal")">
-                                <i class="far fa-file-excel text-big mr-1"></i>
-                                Descargar Metas
-                            </a>
-                        </div>
-                    </div>
-                    <div style="min-width:580px;">
-                        <table class="table table-reportes">
-                            <thead>
-                                <tr>
-                                    <th>Sucursal</th>
-                                    <th>Cobros a Realizar</th>
-                                    <th>Meta del Día</th>
-                                    <th>Cumplimiento</th>
-                                    <th>%</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var item in resul.OrderBy(a => a.Sucursal))
-                                {
+                        <div style="min-width:580px;">
+                            <table class="table table-reportes">
+                                <thead>
                                     <tr>
-                                        <td><a href="javascript:void(0)" class="btn-Meta-Sucursal" data-id="@item.IdSucursal">@item.Sucursal</a></td>
-                                        <td><span class="text-facebook">@item.CobrosARealizarTotal &nbsp;</span></td>
-                                        <td><span class="text-facebook"><b>(@item.MetaTotalDia?.ToString("N"))</b></span></td>
-                                        <td><span class="text-facebook">@item.CobrosHechosTotal &nbsp;<b>(@item.TotalRecuperadoDia?.ToString("N"))</b></span></td>
-                                        <td><span class="text-vimeo">@item.PorcentajeMetaDia%</span></td>
+                                        <th>Sucursal</th>
+                                        <th>Cobros a Realizar</th>
+                                        <th>Meta del Día</th>
+                                        <th>Cumplimiento</th>
+                                        <th>%</th>
                                     </tr>
-                                }
-                            </tbody>
-                            <tfoot>
-                                <tr>
-                                    <th>Totales</th>
-                                    <th>@resul.Sum(a => a.CobrosARealizarTotal)</th>
-
-                                    <th><b>(@resul.Sum(a => a.MetaTotalDia)?.ToString("N"))</b></th>
-                                    <th>@resul.Sum(a => a.CobrosHechosTotal) &nbsp;<b>(@resul.Sum(a => a.TotalRecuperadoDia)?.ToString("N"))</b></th>
-                                    <th>@(resul.Sum(a => a.TotalRecuperadoDia) > 0 ? (resul.Sum(a => a.TotalRecuperadoDia) / resul.Sum(a => a.MetaTotalDia) * 100)?.ToString("N2") + "%" : "0%")</th>
-
-                                </tr>
-                            </tfoot>
-
-                        </table>
-                    </div>
-                </div>
-
-                @* <div class="tab-pane fade" id="tab-3">
-                <div class="table-responsive">
-                <canvas id="graficoCumplimiento" width="400" height="200"></canvas>
-                </div>
-                </div> *@
-
-                <div class="tab-pane fade" id="tab-4" style="overflow:scroll;">
-                    <div class="row d-flex justify-content-between align-center">
-                        <div class="col-md-4  mb-3">
-                            <label class="form-label">Filtro por Oficial De Crédito</label>
-                            <select id="gestor" class="form-control">
-                                <option value="0">Todos los oficiales</option>
-                                @foreach (var gestor in gestores)
-                                {
-                                    <option value="@gestor.Id" @(ViewBag.IdOficialSeleccionado == gestor.Id ? "selected" : "")>
-                                        @gestor.Nombre  @gestor.Apellido
-                                    </option>
-                                }
-                            </select>
-                        </div>
-                        <div class="col-md-3 mt-2">
-                            <a class="btn form-control btn-success my-2 pull-right" id="metasGestor" href="javascript:void(0);" data-url="@Url.Action("ExcelMetasGestor")">
-                                <i class="far fa-file-excel text-big mr-1"></i>
-                                Descargar Metas
-                            </a>
-                        </div>
-                    </div>
-                    <div style="min-width:740px;">
-                        <table class="table table-reportes">
-                            <thead>
-                                <tr>
-                                    <th>Oficial de crédito</th>
-                                    <th>Sucursal</th>
-                                    <th>Meta dia</th>
-                                    <th>Recuperado</th>
-                                    <th>%</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var item in Model.OrderBy(a => a.Sucursal))
-                                {
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in resul.OrderBy(a => a.Sucursal))
+                                    {
+                                        <tr>
+                                            <td><a href="javascript:void(0)" class="btn-Meta-Sucursal" data-id="@item.IdSucursal">@item.Sucursal</a></td>
+                                            <td><span class="text-facebook">@item.CobrosARealizarTotal &nbsp;</span></td>
+                                            <td><span class="text-facebook"><b>(@item.MetaTotalDia?.ToString("N"))</b></span></td>
+                                            <td><span class="text-facebook">@item.CobrosHechosTotal &nbsp;<b>(@item.TotalRecuperadoDia?.ToString("N"))</b></span></td>
+                                            <td><span class="text-vimeo">@item.PorcentajeMetaDia%</span></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot>
                                     <tr>
-                                      
-                                        <td><a href="javascript:void(0)" class="btn-Meta-Gestor" data-id="@item.Idpromotor">@item.Promotor</a></td>
-                                        <td><span class="text-facebook">@item.Sucursal</span></td>
+                                        <th>Totales</th>
+                                        <th>@resul.Sum(a => a.CobrosARealizarTotal)</th>
 
-                                        <td><span class="text-facebook">@item.CobrosArealizar &nbsp;<b>(@item.TotalRecuperarDia.ToString("N"))</b></span></td>
-                                        <td><span class="text-facebook">@item.CobrosHechos &nbsp;<b>(@item.TotalRecuperadoDia.ToString("N"))</b></span></td>
-                                        <td><span class="text-vimeo">@item.PorcentajeMetaDia%</span></td>
+                                        <th><b>(@resul.Sum(a => a.MetaTotalDia)?.ToString("N"))</b></th>
+                                        <th>@resul.Sum(a => a.CobrosHechosTotal) &nbsp;<b>(@resul.Sum(a => a.TotalRecuperadoDia)?.ToString("N"))</b></th>
+                                        <th>@(resul.Sum(a => a.TotalRecuperadoDia) > 0 ? (resul.Sum(a => a.TotalRecuperadoDia) / resul.Sum(a => a.MetaTotalDia) * 100)?.ToString("N2") + "%" : "0%")</th>
 
                                     </tr>
-                                }
-                            </tbody>
-                            <tfoot>
-                                <tr>
-                                    <th>Totales</th>
-                                    <th></th>
-                                    <th>@Model.Sum(a => a.CobrosArealizar) &nbsp;<b>(@Model.Sum(a => a.TotalRecuperarDia).ToString("N"))</b></th>
-                                    <th>@Model.Sum(a => a.CobrosHechos) &nbsp;<b>(@Model.Sum(a => a.TotalRecuperadoDia).ToString("N"))</b></th>
-                                    <th></th>
-                                </tr>
-                            </tfoot>
-                        </table>
+                                </tfoot>
+
+                            </table>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="tab-4" style="overflow:scroll;">
+                        <div class="row d-flex justify-content-between align-center">
+                            <div class="col-md-4  mb-3">
+                                <label class="form-label">Filtro por Oficial De Crédito</label>
+                                <select id="gestor" class="form-control">
+                                    <option value="0">Todos los oficiales</option>
+                                    @foreach (var gestor in gestores)
+                                    {
+                                        <option value="@gestor.Id" @(ViewBag.IdOficialSeleccionado == gestor.Id ? "selected" : "")>
+                                            @gestor.Nombre  @gestor.Apellido
+                                        </option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-3 mt-2">
+                                <a class="btn form-control btn-success my-2 pull-right" id="metasGestor" href="javascript:void(0);" data-url="@Url.Action("ExcelMetasGestor")">
+                                    <i class="far fa-file-excel text-big mr-1"></i>
+                                    Descargar Metas
+                                </a>
+                            </div>
+                        </div>
+                        <div style="min-width:740px;">
+                            <table class="table table-reportes">
+                                <thead>
+                                    <tr>
+                                        <th>Oficial de crédito</th>
+                                        <th>Sucursal</th>
+                                        <th>Meta dia</th>
+                                        <th>Recuperado</th>
+                                        <th>%</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.OrderBy(a => a.Sucursal))
+                                    {
+                                        <tr>
+
+                                            <td><a href="javascript:void(0)" class="btn-Meta-Gestor" data-id="@item.Idpromotor">@item.Promotor</a></td>
+                                            <td><span class="text-facebook">@item.Sucursal</span></td>
+
+                                            <td><span class="text-facebook">@item.CobrosArealizar &nbsp;<b>(@item.TotalRecuperarDia.ToString("N"))</b></span></td>
+                                            <td><span class="text-facebook">@item.CobrosHechos &nbsp;<b>(@item.TotalRecuperadoDia.ToString("N"))</b></span></td>
+                                            <td><span class="text-vimeo">@item.PorcentajeMetaDia%</span></td>
+
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th>Totales</th>
+                                        <th></th>
+                                        <th>@Model.Sum(a => a.CobrosArealizar) &nbsp;<b>(@Model.Sum(a => a.TotalRecuperarDia).ToString("N"))</b></th>
+                                        <th>@Model.Sum(a => a.CobrosHechos) &nbsp;<b>(@Model.Sum(a => a.TotalRecuperadoDia).ToString("N"))</b></th>
+                                        <th></th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
-            <div class="col-lg-12">
-                <div class="row">
-                    <div class="col-lg-12">
-                        <div class="row mt-4">
-                            <div class="col-sm-3 mb-2">
-                                <div>
-                                    <a style="width:100%;" href="~/Reports/UI/RepClientes" class="btn btn-outline-primary"><i class="fas fa-users"></i> Reporte de clientes</a>
-                                </div>
+
+            <div class="row theme-bg-white">
+                <div class="col-lg-12">
+                    <div class="row mt-4">
+                        <div class="col-sm-3 mb-2">
+                            <div>
+                                <a style="width:100%;" href="~/Reports/UI/RepClientes" class="btn btn-outline-primary"><i class="fas fa-users"></i> Reporte de clientes</a>
                             </div>
-                            <div class="col-sm-3 mb-2">
-                                <div>
-                                    <a style="width:100%;" href="~/Reports/UI/Gerente" class="btn btn-outline-danger"><i class="fas fa-chart-line"></i> Indicadores de mora</a>
-                                </div>
+                        </div>
+                        <div class="col-sm-3 mb-2">
+                            <div>
+                                <a style="width:100%;" href="~/Reports/UI/Gerente" class="btn btn-outline-danger"><i class="fas fa-chart-line"></i> Indicadores de mora</a>
                             </div>
-                            <div class="col-sm-3 mb-2">
-                                <div>
-                                    <a style="width:100%;" href="~/Reports/Credito/CobrosDelDia" class="btn btn-outline-success"><i class="far fa-calendar-check"></i> Cobros del día</a>
-                                </div>
+                        </div>
+                        <div class="col-sm-3 mb-2">
+                            <div>
+                                <a style="width:100%;" href="~/Reports/Credito/CobrosDelDia" class="btn btn-outline-success"><i class="far fa-calendar-check"></i> Cobros del día</a>
                             </div>
-                            <div class="col-sm-3 mb-2">
-                                <div>
-                                    <a style="width:100%;" href="~/Reports/UI/InformeDelMes" class="btn btn-outline-info"><i class="far fa-list-alt"></i> Resumen del mes</a>
-                                </div>
+                        </div>
+                        <div class="col-sm-3 mb-2">
+                            <div>
+                                <a style="width:100%;" href="~/Reports/UI/InformeDelMes" class="btn btn-outline-info"><i class="far fa-list-alt"></i> Resumen del mes</a>
                             </div>
                         </div>
                     </div>
@@ -375,9 +371,6 @@
 <div class="modal modal-top fade" id="modal-Meta">
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content">
-            @* <div class="modal-header">
-            <h5 class="modal-title">Metas para Mora Vigente</h5>
-            </div> *@
             <div class="modal-body" style="padding:15px;">
             </div>
         </div>
@@ -401,12 +394,15 @@
             })));
 
             const popovers = [
-                { selector: ".btn-metaDia", title: "Meta del Día", content: "Suma total de todas las metas de cobro establecidas para el día en cada sucursal." },
-                { selector: ".btn-metaMora", title: "Meta Mora Vigente", content: "Suma total de las metas de cobro correspondientes a cuentas en mora en todas las sucursales." },
-                { selector: ".btn-metaVencida", title: "Meta Mora Vencida", content: "Sumatoria de todas las metas de cobro asignadas a cuentas en mora que ya han vencido en cada sucursal." },
-                { selector: ".btn-cobros", title: "Cobros", content: "Cantidad total de gestiones de cobro programadas para realizar durante el día." },
-                { selector: ".btn-moraDia", title: "Cobros Mora", content: "Cantidad total de gestiones de cobro en mora programadas para realizar durante el día." },
-                { selector: ".btn-metaMoraDia", title: "Meta Mora Día", content: "Suma total de todas las metas de cobro en mora establecidas para el día en cada sucursal." }
+
+                { selector: ".btn-cobros", title: "Cobros a Realizar - Clientes Al Día", content: "Cantidad de cobros a realizar para créditos que VAN AL DÍA Y LA FECHA DE PAGO ES HOY." },
+                { selector: ".btn-moraDia", title: "Cobros a Realizar - Mora", content: "Cantidad de cobros a realizar para créditos que ESTÁN EN MORA Y LA FECHA DE PAGO ES HOY." },
+
+                { selector: ".btn-metaDia", title: "Monto a Recuperar - Clientes Al Día", content: "Monto total a recuperar para créditos que VAN AL DÍA Y LA FECHA DE PAGO ES HOY." },
+                { selector: ".btn-metaMoraDia", title: "Monto a Recuperar - Mora", content: "Monto total a recuperar para créditos que ESTÁN EN MORA Y LA FECHA DE PAGO ES HOY." },
+
+                { selector: ".btn-metaMora", title: "Créditos en atraso", content: "Monto a recuperar para créditos en atraso con FECHAS DE PAGO DISTINTAS A HOY." },
+                { selector: ".btn-metaVencida", title: "Créditos vencidos", content: "Monto a recuperar para créditos VENCIDOS" }
             ];
 
             popovers.forEach(pop => {
@@ -414,7 +410,7 @@
                     title: pop.title,
                     content: pop.content,
                     animation: true,
-                    customClass: "popover-success" 
+                    customClass: "popover-dark"
                 });
             });
 
