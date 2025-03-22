@@ -301,6 +301,7 @@
                             <table class="table table-reportes">
                                 <thead>
                                     <tr>
+                                        <th>Id</th>
                                         <th>Oficial de crédito</th>
                                         <th>Sucursal</th>
                                         <th>Meta dia</th>
@@ -312,10 +313,13 @@
                                     @foreach (var item in Model.OrderBy(a => a.Sucursal))
                                     {
                                         <tr>
-
+                                            <td>
+                                                <a href="@Url.Action("MetaGestor", "MetaGestor", new { area = "Credit", idPromotor = item.Idpromotor })">
+                                                    @item.Idpromotor
+                                                </a>
+                                            </td>
                                             <td><a href="javascript:void(0)" class="btn-Meta-Gestor" data-id="@item.Idpromotor">@item.Promotor</a></td>
                                             <td><span class="text-facebook">@item.Sucursal</span></td>
-
                                             <td><span class="text-facebook">@item.CobrosArealizar &nbsp;<b>(@item.TotalRecuperarDia.ToString("N"))</b></span></td>
                                             <td><span class="text-facebook">@item.CobrosHechos &nbsp;<b>(@item.TotalRecuperadoDia.ToString("N"))</b></span></td>
                                             <td><span class="text-vimeo">@item.PorcentajeMetaDia%</span></td>
