@@ -59,18 +59,35 @@ namespace taurus_cm.Areas.Reports.Controllers
                 _applicationUser.UsuarioLogeado,
                 data => data.Where(d => d.Sucursal.Equals(_applicationUser.UsuarioLogeado.Sucursal)).ToList(),
                 data => data.Where(d => d.Analista.Equals(_applicationUser.UsuarioLogeado.Nombre)).ToList());
-            
+
+            var dataSucursal = await _context.Procedures.IndicadoresPorSucursalAsync();
+
+            // Aplicando restricciones a la lista devuelta por el procedimiento almacenado (SP)
+            dataSucursal = RestriccionesHelper.AplicarRestricciones_SP(
+                dataSucursal,
+                _applicationUser.UsuarioLogeado,
+                dataSucursal => dataSucursal.Where(d => d.Sucursal.Equals(_applicationUser.UsuarioLogeado.Sucursal)).ToList());
+
+
+            IndicadorVM indicador = new()
+            {
+                IndicadoresPorSucursalResults = dataSucursal,
+                IndicadoresPromotorResults = resul
+            };
+
             List<Sucursal> suc = await _context.Sucursal.ToListAsync();
             ViewBag.Sucursal = suc;
 
             await _context.DisposeAsync();
-            return  View(resul);
+            return  View(indicador);
         }
         public async Task<IActionResult> IndicadoresPromotorFiltro(string sucursal)
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
             var data = await _context.Procedures.IndicadoresPromotorAsync();
+            var dataSucursal = await _context.Procedures.IndicadoresPorSucursalAsync();
 
             //Aplicar filtro por sucursal
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
@@ -79,6 +96,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                 {
                     //Aplicar restriccion por sucursal.                    
                     data = data.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
+                    dataSucursal = dataSucursal.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
                 }
                 else
                 {
@@ -90,12 +108,15 @@ namespace taurus_cm.Areas.Reports.Controllers
             if(sucursal != "0")
             {
                 data = data.Where(d => d.Sucursal.Equals(sucursal)).ToList();
+                dataSucursal = dataSucursal.Where(a => a.Sucursal.Equals(sucursal)).ToList();
             }
             await _context.DisposeAsync();
             var result = new
             {
                 vista1 = RenderRazorViewToString("_Gerente", data),
-                vista2 = RenderRazorViewToString("../Preview/IndicadoresPorPromotor", data)
+                vista2 = RenderRazorViewToString("../Preview/IndicadoresPorPromotor", data),
+                vista3 = RenderRazorViewToString("../Preview/CardSucursal", dataSucursal),
+                vista4 = RenderRazorViewToString("../Preview/IndicadoresPorSucursal", dataSucursal)
             };
 
             return Json(result);
