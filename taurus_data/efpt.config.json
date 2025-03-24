@@ -511,6 +511,10 @@
          "ObjectType": 1
       },
       {
+         "Name": "[Reporte].[IndicadoresPorSucursal]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Reporte].[IndicadoresPromotor]",
          "ObjectType": 1
       },
