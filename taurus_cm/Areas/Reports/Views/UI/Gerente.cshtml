@@ -1,4 +1,5 @@
-﻿@model List<IndicadoresPromotorResult>
+﻿@using taurus_data.Models.Reporte
+@model IndicadorVM
 @{
     ViewData["Title"] = "Reportes en excel";
     List<Sucursal> sucu = ViewBag.Sucursal;
@@ -40,10 +41,16 @@
                 <div class="nav-tabs-top mb-4">
                     <ul class="nav nav-tabs">
                         <li class="nav-item">
-                            <a class="nav-link active" data-toggle="tab" href="#navs-top-home">Resumen</a>
+                            <a class="nav-link active" data-toggle="tab" href="#navs-top-home">Oficial</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" data-toggle="tab" href="#navs-top-profile">Estadísticas</a>
+                            <a class="nav-link" data-toggle="tab" href="#navs-top-profile">Oficial Estadísticas</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#navs-top-sucursal">Sucursal</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#navs-top-sucursalE">Sucursal Estadísticas</a>
                         </li>
                     </ul>
                     <div class="tab-content">
@@ -55,11 +62,25 @@
                         </div>
                         <div class="tab-pane fade show active" id="navs-top-home">
                             <div class="card-body">
-                                @await Html.PartialAsync("_Gerente", Model)
+                                @await Html.PartialAsync("_Gerente", Model.IndicadoresPromotorResults)
+                                <hr/>
                             </div>
+
                         </div>
                         <div class="tab-pane fade" id="navs-top-profile">
-                            @await Html.PartialAsync("../Preview/IndicadoresPorPromotor", Model)
+                            @await Html.PartialAsync("../Preview/IndicadoresPorPromotor", Model.IndicadoresPromotorResults)
+                        </div>
+                        <div class="tab-pane fade " id="navs-top-sucursal">
+                            <div class="card-body">
+                                @await Html.PartialAsync("../Preview/CardSucursal", Model.IndicadoresPorSucursalResults)
+                                <hr />
+                            </div>
+                        </div>
+                        <div class="tab-pane fade " id="navs-top-sucursalE">
+                            <div class="card-body">
+                                @await Html.PartialAsync("../Preview/IndicadoresPorSucursal", Model.IndicadoresPorSucursalResults)
+                                <hr />
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -77,56 +98,7 @@
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
     <script src="~/assets/vendor/libs/chartjs/chartjs.js"></script>
     <script>
-        // let labels = @Html.Raw(Json.Serialize(Model.Select(x => x.Analista)));
-        // let data = @Html.Raw(Json.Serialize(Model.Select(x => x.ClientesTotales)));
-        // let dataMora = @Html.Raw(Json.Serialize(Model.Select(x => x.ClientesEnMora)))
-
-        // let ctx = document.getElementById('clientesChart').getContext('2d');
-        // let ctx2 = document.getElementById('clientesMoraChart').getContext('2d');
-
-        // let colors = generateColors(data.length);
-        // let colorsMora = generateColors(dataMora.length);
-
-        // let clientesChart = new Chart(ctx, {
-        //     type: 'pie',
-        //     data: {
-        //         labels: labels,
-        //         datasets: [{
-        //             label: 'Clientes Totales por Analista',
-        //             data: data,
-        //             backgroundColor: colors,
-        //             borderWidth: 1
-        //         }]
-        //     },
-        //     options: {
-        //         responsive: true,
-        //         plugins: {
-        //             legend: {
-        //                 position: 'top',
-        //             },
-        //         }
-        //     }
-        // });
-        // let clientesMoraChart = new Chart(ctx2, {
-        //     type: 'doughnut',
-        //     data: {
-        //         labels: labels,
-        //         datasets: [{
-        //             label: 'Clientes en mora por Analista',
-        //             data: dataMora,
-        //             backgroundColor: colorsMora,
-        //             borderWidth: 1
-        //         }]
-        //     },
-        //     options: {
-        //         responsive: true,
-        //         plugins: {
-        //             legend: {
-        //                 position: 'top',
-        //             },
-        //         }
-        //     }
-        // });
+       
         $(".sucursales").change(function () {
             const sucursal = $(this).val();
 
@@ -140,9 +112,12 @@
                     "sucursal": sucursal
                 },
                 success: function (data) {
-                    // Actualiza el contenido con los nuevos datos
+
+                    // Agrega cada vista sin sobrescribir la anterior
                     $("#navs-top-home .card-body").html(data.vista1);
                     $("#navs-top-profile").html(data.vista2);
+                    $("#navs-top-sucursal .card-body").html(data.vista3);
+                    $("#navs-top-sucursalE .card-body").html(data.vista4);
                 },
                 error: function (xhr, textStatus, errorThrown) {
                     console.error("Error al cargar los datos filtrados: " + errorThrown);
