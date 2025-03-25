@@ -54,7 +54,7 @@
                                                                     }
                                                                     else
                                                                     {
-                                                                        <a href="@Url.Action("ArqueoPromotor", new { userId = item.Id})" class="btn btn-sm btn-success"><i class="fas fa-check"></i> Iniciar arqueo</a>
+                                                                        <a href="@Url.Action("ArqueoPromotor", new { userId = item.Id, totalArquear = item.TotalArquear})" class="btn btn-sm btn-success"><i class="fas fa-check"></i> Iniciar arqueo</a>
                                                                         <a href="javascript:void(0);" data-id="@item.Id" class="liberar-usuario btn btn-sm btn-primary">
                                                                             <i class="fas fa-unlock"></i> Liberar usuario
                                                                         </a>
