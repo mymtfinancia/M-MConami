@@ -134,11 +134,17 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 TotalGeneralRecuperado = r.TotalRecuperado,
                 r.MoraCorrienteTotal,
                 r.CantidadCreditosCorriente,
-                 r.MoraVencidaTotal,
+                r.MoraVencidaTotal,
                 CantidadCreditosVencida = r.CantidadCreditosVencidaTotal,
                 PorcentajeMetaMoraCorriente = r.PorMetaMora,
-                PorcentajeMetaMoraVencida = r.PorMetaMoraVencida
+                PorcentajeMetaMoraVencida = r.PorMetaMoraVencida,
+                r.CobrosARealizarMoraDia,
+                r.CobrosHechosMoraDia,
+                MetaMoraDia = r.MetaTotalMoraDia,
+                 r.TotalRecuperadoMoraDia,
+                r.PorcentajeMetaMoraDia
             }).ToList();
+
             using var package = new ExcelPackage();
             using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Metas");
 
@@ -149,7 +155,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
             var table = sheet.Tables.FirstOrDefault();
 
             //Columnas.
-            int[] integerColumns = new[] { 3,4,6,7,9,10,11,13,14,15,17,18,19,20,21,22 };
+            int[] integerColumns = new[] { 3, 4, 6, 7, 9, 10, 11, 13, 14, 15, 17, 18, 19, 20, 21, 22, 25, 26, 27,28 };
 
             //Formato de columnas de tabla.
             if (table is not null)
@@ -213,8 +219,13 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 r.MoraCorriente,
                 r.CantidadCreditosCorriente,
                 r.MoraVencida,
-                r.CantidadCreditosVencida
-            }).ToList();
+                r.CantidadCreditosVencida,
+                r.CobrosArealizarMoraDia,
+                r.TotalRecuperarMoraDia ,
+                r.CobrosHechosMoraDia ,
+                r.TotalRecuperadoMoraDia ,
+                r.PorcentajeMetaMoraDia ,
+    }).ToList();
 
 
             using var package = new ExcelPackage();
@@ -227,7 +238,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
             var table = sheet.Tables.FirstOrDefault();
 
             //Columnas.
-            int[] integerColumns = new[] { 6,7,8,9,11,12,13,15,16,17,19,20,23,24,25,26 };
+            int[] integerColumns = new[] { 2, 4, 6, 7, 8, 9, 11, 12, 13, 15, 16, 17, 19, 20, 23, 24, 25, 26, 27,28, 29 ,30};
 
             //Formato de columnas de tabla.
             if (table is not null)
@@ -266,7 +277,9 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 TotalRecuperarMoraVencida = metaGestor.TotalRecuperarMoraVencida,
                 TotalRecuperadoMoraVencida = metaGestor.TotalRecuperadoMoraVencida,
                 PorMetaMora = metaGestor.PorMetaMora,
-                PorMetaMoraVencida = metaGestor.PorMetaMoraVencida
+                PorMetaMoraVencida = metaGestor.PorMetaMoraVencida,
+                PorCentajeMetaMora = metaGestor.PorcentajeMetaMora ?? 0,
+                PorCentajeMetaMoraVencida = metaGestor.PorcentajeMetaVencido ?? 0
             };
 
             await _context.DisposeAsync();
@@ -298,7 +311,9 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 TotalRecuperarMoraVencida = Modelo.MetaTotalVencida ?? 0,
                 TotalRecuperadoMoraVencida = Modelo.TotalRecuperadoVencido ?? 0,
                 PorMetaMora = Modelo.PorMetaMora,
-                PorMetaMoraVencida = Modelo.PorMetaMoraVencida
+                PorMetaMoraVencida = Modelo.PorMetaMoraVencida,
+                PorCentajeMetaMora = Modelo.PorcentajeMetaMora ?? 0,
+                PorCentajeMetaMoraVencida = Modelo.PorcentajeMetaVencido ?? 0
             };
 
             await _context.DisposeAsync();

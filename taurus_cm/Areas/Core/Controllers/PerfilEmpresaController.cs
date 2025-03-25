@@ -59,6 +59,7 @@ namespace taurus_cm.Areas.Core.Controllers
                 model.PorcentageReprestamos = data.porcentageReprestamo;
                 model.PorMetaMora = data.porcentageMetaMora;
                 model.PorMetaMoraVencida = data.porcentageMetaMoraVencida;
+                model.PorMetaMoraDia = data.porcentageMetaMoraDia;
                 await _context.SaveChangesAsync();
                 await _context.DisposeAsync();
                 return Json(new { Success = true, Message = "OK" });

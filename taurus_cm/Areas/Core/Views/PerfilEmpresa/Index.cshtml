@@ -105,7 +105,7 @@
                             Otros
                         </h4>
                     </div>
-                    <div class="form-group col-md-2">
+                    <div class="form-group col-md-3">
                         <label class="form-label">Tipo de cuota</label>
                         <select class="form-control" id="tipocuota">
                             <option value="0">--</option>
@@ -113,12 +113,12 @@
                             <option value="CERRADA" @(Model.TipoCalculoCuoa == "CERRADA" ? "selected" : "")>CERRADA</option>
                         </select>
                     </div>
-                    <div class="form-group col-md-2">
+                    <div class="form-group col-md-3">
                         <label class="form-label">Frecuencia de rastreo (En minutos)</label>
                         <input class="form-control" id="frecuenciarastreo" inputmode="numeric" type="text" maxlength="2" value="@Model.FrecuenciaDeRastreo" />
                     </div>
 
-                    <div class="form-group col-md-2">
+                    <div class="form-group col-md-3">
                         <label class="form-label">Habilitar geolocalizacion ?</label>
                         <select class="form-control" id="geolocal">
                             <option value="0">--</option>
@@ -126,19 +126,25 @@
                             <option value="false" @(Model.Geolocalizacion == false ? "selected" : "")>No</option>
                         </select>
                     </div>
-                    <div class="form-group col-md-2">
+                    <div class="form-group col-md-3">
                         <label class="form-label">% Represtamo</label>
                         <input class="form-control" id="porcentageRepres" inputmode="numeric" type="text" maxlength="2" value="@Model.PorcentageReprestamos.ToString("0")" />
                     </div>
-                    <div class="form-group col-md-2">
+                    
+                </div>
+                <div class="row ">
+                    <div class="form-group col-md-3">
                         <label class="form-label">% MetaMora</label>
                         <input class="form-control" id="metaMora" inputmode="numeric" type="text" maxlength="2" value="@Model.PorMetaMora.ToString("0")" />
                     </div>
-                    <div class="form-group col-md-2">
+                    <div class="form-group col-md-3">
                         <label class="form-label">% MetaMoraVencida</label>
                         <input class="form-control" id="metaMoraVencida" inputmode="numeric" type="text" maxlength="2" value="@Model.PorMetaMoraVencida.ToString("0")" />
                     </div>
-
+                    <div class="form-group col-md-3">
+                        <label class="form-label">% MetaMoraDia</label>
+                        <input class="form-control" id="metaMoraDia" inputmode="numeric" type="text" maxlength="2" value="@Model.PorMetaMoraDia.ToString("0")" />
+                    </div>
                 </div>
                 <hr />
 
@@ -234,6 +240,7 @@
             const porcentageReprestamo = $("#porcentageRepres").val();
             const porcentageMetaMora = $("#metaMora").val();
             const porcentageMetaMoraVencida = $("#metaMoraVencida").val();
+            const porcentageMetaMoraDia = $("#metaMoraDia").val();
             if (nombreEmpresa == '' || slogan == '') {
                 toastr.warning("Todos los campos son requeridos");
                 return;
@@ -260,7 +267,8 @@
                     "geolocal": geolocal,
                     "porcentageReprestamo": porcentageReprestamo,
                     "porcentageMetaMora": porcentageMetaMora,
-                    "porcentageMetaMoraVencida": porcentageMetaMoraVencida
+                    "porcentageMetaMoraVencida": porcentageMetaMoraVencida,
+                    "porcentageMetaMoraDia": porcentageMetaMoraDia
                 }
             });
             xhr.done(function (response) {
