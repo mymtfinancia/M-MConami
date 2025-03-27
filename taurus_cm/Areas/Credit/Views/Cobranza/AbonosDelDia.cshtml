@@ -59,7 +59,8 @@
                             <th>#</th>
                             <th>Código Crédito</th>
                             <th>Cliente</th>
-                            <th>Promotor</th>
+                            <th>Oficial</th>
+                            <th>CreadoPor</th>
                             <th>Sucursal</th>
                             <th>Monto Recibido</th>
                             <th>Hora</th>
@@ -70,9 +71,9 @@
                     </thead>
                     <tfoot>
                         <tr>
-                            <td colspan="4"></td>
+                            <td colspan="5"></td>
                             <td></td>
-                            <td colspan="4"></td>
+                            <td colspan="5"></td>
                         </tr>
                     </tfoot>
                 </table>
@@ -216,6 +217,7 @@
                     },
                     { data: 'cliente' },
                     { data: 'promotor' },
+                    { data: 'creadoPor' },
                     { data: 'sucursal' },
                     {
                         data: 'montoRecibido',
@@ -261,7 +263,7 @@
                 }, footerCallback: function (row, data, start, end, display) {
                     let api = this.api();
 
-                    $(api.column(5).footer()).html(`
+                    $(api.column(6).footer()).html(`
                             <div class="row  align-items-center">
                                 <div class="col-auto">
                                     <b>C$ ${montoTotalCordobas}</b>
