@@ -18,7 +18,6 @@ namespace taurus_data.Models.Database
         {
         }
 
-        public virtual DbSet<AbonosDelDiaV> AbonosDelDiaV { get; set; }
         public virtual DbSet<ActaComite> ActaComite { get; set; }
         public virtual DbSet<Arqueos> Arqueos { get; set; }
         public virtual DbSet<ArqueosV> ArqueosV { get; set; }
@@ -86,6 +85,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<NotaCredito> NotaCredito { get; set; }
         public virtual DbSet<NotaCreditoV> NotaCreditoV { get; set; }
         public virtual DbSet<Pagos> Pagos { get; set; }
+        public virtual DbSet<PagosPorUsuarioV> PagosPorUsuarioV { get; set; }
         public virtual DbSet<PagosV> PagosV { get; set; }
         public virtual DbSet<Pais> Pais { get; set; }
         public virtual DbSet<PermisosUsuario> PermisosUsuario { get; set; }
@@ -116,59 +116,6 @@ namespace taurus_data.Models.Database
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.Entity<AbonosDelDiaV>(entity =>
-            {
-                entity.HasNoKey();
-
-                entity.ToView("AbonosDelDia_V", "Credito");
-
-                entity.Property(e => e.Cliente)
-                    .IsRequired()
-                    .HasMaxLength(201)
-                    .IsUnicode(false);
-
-                entity.Property(e => e.CodigoCredito)
-                    .IsRequired()
-                    .HasMaxLength(20)
-                    .IsUnicode(false);
-
-                entity.Property(e => e.CreadoEn).HasColumnType("datetime");
-
-                entity.Property(e => e.DeudaActual).HasColumnType("decimal(12, 2)");
-
-                entity.Property(e => e.EstadoActualCredito)
-                    .IsRequired()
-                    .HasMaxLength(50)
-                    .IsUnicode(false);
-
-                entity.Property(e => e.Excusa)
-                    .HasMaxLength(100)
-                    .IsUnicode(false);
-
-                entity.Property(e => e.FechaAnulacion).HasColumnType("datetime");
-
-                entity.Property(e => e.MontoFavor).HasColumnType("decimal(12, 2)");
-
-                entity.Property(e => e.MontoMora).HasColumnType("decimal(12, 2)");
-
-                entity.Property(e => e.MontoRecibido).HasColumnType("decimal(12, 2)");
-
-                entity.Property(e => e.Promotor)
-                    .IsRequired()
-                    .HasMaxLength(100)
-                    .IsUnicode(false);
-
-                entity.Property(e => e.RazonAnulacion)
-                    .HasMaxLength(500)
-                    .IsUnicode(false);
-
-                entity.Property(e => e.SaldoActual).HasColumnType("decimal(12, 2)");
-
-                entity.Property(e => e.Sucursal)
-                    .HasMaxLength(50)
-                    .IsUnicode(false);
-            });
-
             modelBuilder.Entity<ActaComite>(entity =>
             {
                 entity.HasNoKey();
@@ -3564,6 +3511,63 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.SaldoActual).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.SaldoAnterior).HasColumnType("decimal(12, 2)");
+            });
+
+            modelBuilder.Entity<PagosPorUsuarioV>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("PagosPorUsuario_V", "Credito");
+
+                entity.Property(e => e.Cliente)
+                    .IsRequired()
+                    .HasMaxLength(201)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.CodigoCredito)
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.CreadoEn).HasColumnType("datetime");
+
+                entity.Property(e => e.CreadoPor)
+                    .HasMaxLength(511)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.DeudaActual).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.EstadoActualCredito)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Excusa)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.FechaAnulacion).HasColumnType("datetime");
+
+                entity.Property(e => e.MontoFavor).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.MontoMora).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.MontoRecibido).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Promotor)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.RazonAnulacion)
+                    .HasMaxLength(500)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.SaldoActual).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Sucursal)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
             });
 
             modelBuilder.Entity<PagosV>(entity =>

@@ -277,7 +277,7 @@ namespace taurus_cm.Areas.Credit.Controllers
         public async Task<IActionResult> ObtenerAbonosDelDia(DataTableAjaxRequest dataTableRequest, int oficial, int sucursal,int abono)
         {
             var dataTable = dataTableRequest.GetProcessed();
-            IQueryable<AbonosDelDiaV> query = _context.AbonosDelDiaV.Where(a => a.CreadoEn.Date == DateTime.Now.Date);
+            IQueryable<PagosPorUsuarioV> query = _context.PagosPorUsuarioV.Where(a => a.CreadoEn.Date == DateTime.Now.Date);
 
             query = RestriccionesHelper.AplicarRestricciones(
                 query,//consulta hacia la base de datos
@@ -289,7 +289,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                 query = query.Where(a => a.IdSucursal == sucursal);
 
             if (oficial != 0)
-                query = query.Where(a => a.IdPromotor == oficial);
+                query = query.Where(a => a.IdCreadoPor == oficial);
 
             if (abono == 1)
                 query = query.Where(a => a.NotaCredito);

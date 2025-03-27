@@ -5,7 +5,7 @@ using System.Collections.Generic;
 
 namespace taurus_data.Models.Database
 {
-    public partial class AbonosDelDiaV
+    public partial class PagosPorUsuarioV
     {
         public int Id { get; set; }
         public int IdGestion { get; set; }
@@ -24,7 +24,7 @@ namespace taurus_data.Models.Database
         public decimal? MontoFavor { get; set; }
         public decimal? MontoMora { get; set; }
         public DateTime CreadoEn { get; set; }
-        public Guid IdCreadoPor { get; set; }
+        public Guid UserIdCreadoPor { get; set; }
         public int? IdHistoricoCartera { get; set; }
         public bool? Anulado { get; set; }
         public Guid? IdAnuladoPor { get; set; }
@@ -35,5 +35,7 @@ namespace taurus_data.Models.Database
         public string Excusa { get; set; }
         public int? IdEstadoEnRuta { get; set; }
         public string EstadoActualCredito { get; set; }
+        public int IdCreadoPor { get; set; }
+        public string CreadoPor { get; set; }
     }
 }
