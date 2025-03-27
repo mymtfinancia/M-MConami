@@ -283,7 +283,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                 query,//consulta hacia la base de datos
                 _applicationUser.UsuarioLogeado,//Usuario logueado, utilizado para determinar su puesto y aplicar filtros
                 pagos => pagos.Where(p => p.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal),//filtro por sucursal
-                pagos => pagos.Where(p => p.IdPromotor == _applicationUser.UsuarioLogeado.Id));//filtro por promotor
+                pagos => pagos.Where(p => p.IdCreadoPor == _applicationUser.UsuarioLogeado.Id));//filtro por promotor
 
             if (sucursal != 0)
                 query = query.Where(a => a.IdSucursal == sucursal);
