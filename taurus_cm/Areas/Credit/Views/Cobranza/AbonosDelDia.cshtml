@@ -60,11 +60,11 @@
                             <th>Código Crédito</th>
                             <th>Cliente</th>
                             <th>Oficial</th>
-                            <th>CreadoPor</th>
+                            <th>Creado Por</th>
                             <th>Sucursal</th>
                             <th>Monto Recibido</th>
                             <th>Hora</th>
-                            <th>Nc</th>
+                            <th>Tipo De Abono</th>
                             <th>Nuevo Abono</th>
                             <th>Acciones</th>
                         </tr>
@@ -232,7 +232,7 @@
                     },
                     {
                         data: 'notaCredito',
-                        render: data => data ? `<b>Si</b>` : `<b>No</b>`
+                        render: data => data ? `<b>NC</b>` : `<b>Normal</b>`
                     },
                     {
                         data: 'nuevoAbono',
