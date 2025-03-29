@@ -1,4 +1,4 @@
-﻿@model List<IndicadoresPromotorResult>
+﻿@model List<IndicadoresColaborador>
 
 
 @* <div class="cont-graficos">
@@ -52,25 +52,25 @@
                     <td>@item.Sucursal</td>
                     <td>@item.ClientesTotales</td>
                     <td>@item.PrestamosTotales</td>
-                    <td>@item.SaldoCartera.ToString("N")</td>
-                    <td>@item.MontoRecuperadoMes.ToString("N")</td>
+                    <td>@item.SaldoCartera?.ToString("N")</td>
+                    <td>@item.MontoRecuperadoMes?.ToString("N")</td>
 
                     <td>@item.ClientesEnMora</td>
-                    <td>@item.MoraTotal.ToString("N")</td>
-                    <td>@item.PorEnMora</td>
+                    <td>@item.MoraTotal?.ToString("N")</td>
+                    <td>@item.PorEnmora</td>
 
                     <td>@item.NumClienteMoraVigente</td>
-                    <td>@item.MoraVigente.ToString("N")</td>
+                    <td>@item.MoraVigente?.ToString("N")</td>
                     <td>@item.PorMoraVigente</td>
 
                     <td>@item.NumClienteMoraVencida</td>
-                    <td>@item.MoraVencida.ToString("N")</td>
+                    <td>@item.MoraVencida?.ToString("N")</td>
                     <td>@item.PorMoraVencida</td>
 
                     <td>@item.ClienteAlDia</td>
                     <td>@item.ClienteAdelantados</td>
                     <td>@item.PorClienteAlDia</td>
-                    <td>@item.CreditoPromedio.ToString("N")</td>
+                    <td>@item.CreditoPromedio?.ToString("N")</td>
                 </tr>
             }
         </tbody>
@@ -84,20 +84,20 @@
                         <td></td>
                         <td><b>@Model.Sum(a => a.ClientesTotales)</b></td>
                         <td><b>@Model.Sum(a => a.PrestamosTotales)</b></td>
-                        <td><b>@Model.Sum(a => a.SaldoCartera).ToString("N")</b></td>
-                        <td><b>@Model.Sum(a => a.MontoRecuperadoMes).ToString("N")</b></td>
+                        <td><b>@Model.Sum(a => a.SaldoCartera)?.ToString("N")</b></td>
+                        <td><b>@Model.Sum(a => a.MontoRecuperadoMes)?.ToString("N")</b></td>
 
                         <td><b>@Model.Sum(a => a.ClientesEnMora)</b></td>
-                        <td><b>@Model.Sum(a => a.MoraTotal).ToString("N")</b></td>
-                        <td><b>@(((Model.Sum(a => a.MoraTotal) / Model.Sum(a => a.SaldoCartera)) * 100).ToString("N"))</b></td>
+                        <td><b>@Model.Sum(a => a.MoraTotal)?.ToString("N")</b></td>
+                        <td><b>@(((Model.Sum(a => a.MoraTotal) / Model.Sum(a => a.SaldoCartera)) * 100)?.ToString("N"))</b></td>
 
                         <td><b>@Model.Sum(a => a.NumClienteMoraVigente)</b></td>
-                        <td><b>@Model.Sum(a => a.MoraVigente).ToString("N")</b></td>
-                        <td><b>@(((Model.Sum(a => a.MoraVigente) / Model.Sum(a => a.SaldoCartera)) * 100).ToString("N"))</b></td>
+                        <td><b>@Model.Sum(a => a.MoraVigente)?.ToString("N")</b></td>
+                        <td><b>@(((Model.Sum(a => a.MoraVigente) / Model.Sum(a => a.SaldoCartera)) * 100)?.ToString("N"))</b></td>
 
                         <td><b>@Model.Sum(a => a.NumClienteMoraVencida)</b></td>
-                        <td><b>@Model.Sum(a => a.MoraVencida).ToString("N")</b></td>
-                        <td><b>@(((Model.Sum(a => a.MoraVencida) / Model.Sum(a => a.SaldoCartera)) * 100).ToString("N"))</b></td>
+                        <td><b>@Model.Sum(a => a.MoraVencida)?.ToString("N")</b></td>
+                        <td><b>@(((Model.Sum(a => a.MoraVencida) / Model.Sum(a => a.SaldoCartera)) * 100)?.ToString("N"))</b></td>
 
                         <td><b>@Model.Sum(a => a.ClienteAlDia)</b></td>
                         <td><b>@Model.Sum(a => a.ClienteAdelantados)</b></td>

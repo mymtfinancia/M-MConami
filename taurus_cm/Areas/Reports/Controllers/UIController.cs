@@ -52,7 +52,7 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> GerenteAsync()
         {
-            var data = await _context.Procedures.IndicadoresPromotorAsync();
+            var data = await _context.IndicadoresColaborador.Where(d => d.FechaCreacion == DateTime.Now.Date).ToListAsync();
             // Aplicando restricciones a la lista devuelta por el procedimiento almacenado (SP)
             var resul = RestriccionesHelper.AplicarRestricciones_SP(
                 data,
@@ -86,7 +86,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
-            var data = await _context.Procedures.IndicadoresPromotorAsync();
+            var data = await  _context.IndicadoresColaborador.Where(d => d.FechaCreacion == DateTime.Now.Date).ToListAsync();
             var dataSucursal = await _context.Procedures.IndicadoresPorSucursalAsync();
 
             //Aplicar filtro por sucursal
