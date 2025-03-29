@@ -10,6 +10,6 @@ namespace taurus_data.Models.Reporte
     public class IndicadorVM
     {
         public List<IndicadoresPorSucursalResult> IndicadoresPorSucursalResults { get; set; }
-        public List<IndicadoresPromotorResult> IndicadoresPromotorResults { get; set; }
+        public List<IndicadoresColaborador> IndicadoresPromotorResults { get; set; }
     }
 }

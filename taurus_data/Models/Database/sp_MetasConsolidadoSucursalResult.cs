@@ -45,5 +45,13 @@ namespace taurus_data.Models.Database
         public int? CantidadCreditosVencidaTotal { get; set; }
         public int PorMetaMora { get; set; }
         public int PorMetaMoraVencida { get; set; }
+        public int? CobrosARealizarMoraDia { get; set; }
+        public int? CobrosHechosMoraDia { get; set; }
+        [Column("MetaTotalMoraDia", TypeName = "decimal(38,2)")]
+        public decimal? MetaTotalMoraDia { get; set; }
+        [Column("TotalRecuperadoMoraDia", TypeName = "decimal(38,2)")]
+        public decimal? TotalRecuperadoMoraDia { get; set; }
+        [Column("PorcentajeMetaMoraDia", TypeName = "decimal(5,2)")]
+        public decimal? PorcentajeMetaMoraDia { get; set; }
     }
 }

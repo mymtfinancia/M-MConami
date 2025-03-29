@@ -203,6 +203,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Reporte].[IndicadoresColaborador]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Caja].[InfoArqueoPorCaja_V]",
          "ObjectType": 3
       },
@@ -260,10 +264,6 @@
       },
       {
          "Name": "[Core].[Usuarios]",
-         "ObjectType": 3
-      },
-      {
-         "Name": "[Credito].[AbonosDelDia_V]",
          "ObjectType": 3
       },
       {
