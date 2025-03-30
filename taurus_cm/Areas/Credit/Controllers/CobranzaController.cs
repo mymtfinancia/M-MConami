@@ -29,7 +29,6 @@ namespace taurus_cm.Areas.Credit.Controllers
             _unitOfWork = unitOfWork;
             _logger = logger;
             _applicationUser = applicationUser;
-            _applicationUser = applicationUser;
         }
 
         /// <summary>
@@ -268,7 +267,7 @@ namespace taurus_cm.Areas.Credit.Controllers
 
         public async Task<IActionResult> AbonosDelDia()
         {
-            List<ObtenerUsuariosResult> colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+            List<UsuariosConCobrosDelDiaV> colaboradores = await _context.UsuariosConCobrosDelDiaV.ToListAsync();
             var sucursales = await _context.Sucursal.ToListAsync();
             ViewBag.Sucursal = sucursales;
             return View(colaboradores);
@@ -277,7 +276,7 @@ namespace taurus_cm.Areas.Credit.Controllers
         public async Task<IActionResult> ObtenerAbonosDelDia(DataTableAjaxRequest dataTableRequest, int oficial, int sucursal,int abono)
         {
             var dataTable = dataTableRequest.GetProcessed();
-            IQueryable<PagosPorUsuarioV> query = _context.PagosPorUsuarioV.Where(a => a.CreadoEn.Date == DateTime.Now.Date);
+            IQueryable<PagosPorUsuarioV> query = _context.PagosPorUsuarioV.Where(a => a.FechaDePago == DateTime.Now.Date);
 
             query = RestriccionesHelper.AplicarRestricciones(
                 query,//consulta hacia la base de datos

@@ -113,6 +113,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<TransaccionesAnuladasV> TransaccionesAnuladasV { get; set; }
         public virtual DbSet<TransaccionesCaja> TransaccionesCaja { get; set; }
         public virtual DbSet<Usuarios> Usuarios { get; set; }
+        public virtual DbSet<UsuariosConCobrosDelDiaV> UsuariosConCobrosDelDiaV { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -3548,6 +3549,8 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.FechaAnulacion).HasColumnType("datetime");
 
+                entity.Property(e => e.FechaDePago).HasColumnType("date");
+
                 entity.Property(e => e.MontoFavor).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.MontoMora).HasColumnType("decimal(12, 2)");
@@ -4501,6 +4504,19 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.Sucursal)
                     .HasMaxLength(50)
                     .IsUnicode(false);
+            });
+
+            modelBuilder.Entity<UsuariosConCobrosDelDiaV>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("UsuariosConCobrosDelDia_V", "Reporte");
+
+                entity.Property(e => e.CreadoPor)
+                    .HasMaxLength(511)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.TotalCobrado).HasColumnType("decimal(38, 2)");
             });
 
             OnModelCreatingGeneratedProcedures(modelBuilder);

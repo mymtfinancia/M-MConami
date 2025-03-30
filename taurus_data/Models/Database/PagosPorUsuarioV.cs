@@ -37,5 +37,6 @@ namespace taurus_data.Models.Database
         public string EstadoActualCredito { get; set; }
         public int IdCreadoPor { get; set; }
         public string CreadoPor { get; set; }
+        public DateTime FechaDePago { get; set; }
     }
 }
