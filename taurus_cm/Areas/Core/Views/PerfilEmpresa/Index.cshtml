@@ -62,46 +62,6 @@
                 <div class="form-row">
                     <div class="col-md-12">
                         <h4 class="text-info">
-                            Mensajeria SMS
-                        </h4>
-                    </div>
-                    <div class="form-group col-md-12">
-                        <h5 class="text-success">Solicita asistencia para gestionar este servicio!</h5>
-                    </div>
-
-                    @* <div class="form-group col-md-3">
-                        <label class="form-label">Mensajes SMS habilitados ?</label>
-                        <select class="form-control" id="smshabilitados">
-                            <option value="0">--</option>
-                            <option value="true" @(Model.SmsHabilitado == true ? "selected" : "")>Si</option>
-                            <option value="false" @(Model.SmsHabilitado == false ? "selected" : "")>No</option>
-                        </select>
-                    </div>
-                    <div class="form-group col-md-3">
-                        <label class="form-label">Notificar creación de sol. de créd. ?</label>
-                        <select class="form-control " id="solvdecredito">
-                            <option value="0">--</option>
-                            <option value="true" @(Model.SmsNuevaSolicitud == true ? "selected" : "")>Si</option>
-                            <option value="false" @(Model.SmsNuevaSolicitud == false ? "selected" : "")>No</option>
-                        </select>
-                    </div>
-                    <div class="form-group col-md-3">
-                        <label class="form-label">Notificar al recepcionar nuevo abono ?</label>
-                        <select class="form-control" id="confirmarnuevoabono">
-                            <option value="0">--</option>
-                            <option value="true" @(Model.SmsConfirmacionPago == true ? "selected" : "")>Si</option>
-                            <option value="false" @(Model.SmsConfirmacionPago == false ? "selected" : "")>No</option>
-                        </select>
-                    </div>
-                    <div class="form-group col-md-3">
-                        <label class="form-label">Celular para notificar creación</label>
-                        <input class="form-control Celparanotificar" type="text" inputmode="numeric" maxlength="8" value="@Model.CelSmsNuevaSol" />
-                    </div> *@
-
-                </div>
-                <div class="form-row">
-                    <div class="col-md-12">
-                        <h4 class="text-info">
                             Otros
                         </h4>
                     </div>
@@ -130,22 +90,64 @@
                         <label class="form-label">% Represtamo</label>
                         <input class="form-control" id="porcentageRepres" inputmode="numeric" type="text" maxlength="2" value="@Model.PorcentageReprestamos.ToString("0")" />
                     </div>
-                    
+
                 </div>
                 <div class="row ">
                     <div class="form-group col-md-3">
-                        <label class="form-label">% MetaMora</label>
+                        <label class="form-label">% Meta para Mora Vigente</label>
                         <input class="form-control" id="metaMora" inputmode="numeric" type="text" maxlength="2" value="@Model.PorMetaMora.ToString("0")" />
                     </div>
                     <div class="form-group col-md-3">
-                        <label class="form-label">% MetaMoraVencida</label>
+                        <label class="form-label">% Meta para Mora Vencida</label>
                         <input class="form-control" id="metaMoraVencida" inputmode="numeric" type="text" maxlength="2" value="@Model.PorMetaMoraVencida.ToString("0")" />
                     </div>
                     <div class="form-group col-md-3">
-                        <label class="form-label">% MetaMoraDia</label>
+                        <label class="form-label">% Meta para Mora (Pagos Del Día)</label>
                         <input class="form-control" id="metaMoraDia" inputmode="numeric" type="text" maxlength="2" value="@Model.PorMetaMoraDia.ToString("0")" />
                     </div>
                 </div>
+
+                <div class="form-row">
+                    <div class="col-md-12">
+                        <h4 class="text-info">
+                            Mensajeria SMS
+                        </h4>
+                    </div>
+                    <div class="form-group col-md-12">
+                        <h5 class="text-success">Solicita asistencia para gestionar este servicio!</h5>
+                    </div>
+
+                    @* <div class="form-group col-md-3">
+                    <label class="form-label">Mensajes SMS habilitados ?</label>
+                    <select class="form-control" id="smshabilitados">
+                    <option value="0">--</option>
+                    <option value="true" @(Model.SmsHabilitado == true ? "selected" : "")>Si</option>
+                    <option value="false" @(Model.SmsHabilitado == false ? "selected" : "")>No</option>
+                    </select>
+                    </div>
+                    <div class="form-group col-md-3">
+                    <label class="form-label">Notificar creación de sol. de créd. ?</label>
+                    <select class="form-control " id="solvdecredito">
+                    <option value="0">--</option>
+                    <option value="true" @(Model.SmsNuevaSolicitud == true ? "selected" : "")>Si</option>
+                    <option value="false" @(Model.SmsNuevaSolicitud == false ? "selected" : "")>No</option>
+                    </select>
+                    </div>
+                    <div class="form-group col-md-3">
+                    <label class="form-label">Notificar al recepcionar nuevo abono ?</label>
+                    <select class="form-control" id="confirmarnuevoabono">
+                    <option value="0">--</option>
+                    <option value="true" @(Model.SmsConfirmacionPago == true ? "selected" : "")>Si</option>
+                    <option value="false" @(Model.SmsConfirmacionPago == false ? "selected" : "")>No</option>
+                    </select>
+                    </div>
+                    <div class="form-group col-md-3">
+                    <label class="form-label">Celular para notificar creación</label>
+                    <input class="form-control Celparanotificar" type="text" inputmode="numeric" maxlength="8" value="@Model.CelSmsNuevaSol" />
+                    </div> *@
+
+                </div>
+
                 <hr />
 
                 <div class="form-row">
