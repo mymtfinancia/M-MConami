@@ -86,6 +86,7 @@
         public int FrecuenciaDeRastreo { get; set; }
         public int EstadoDeFacturacion { get; set; }
         public string MensajeSistema { get; set; } = string.Empty;
+        public string ApiKey { get; set; } = string.Empty;
     }
 
     public class InfoCaja

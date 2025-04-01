@@ -50,10 +50,9 @@ function sendTextMessage(number, message, callback) {
 
     $.ajax(settings).done(callback);
 }
-function sendWhatsAppMessage(number, message, callback) {
+function sendWhatsAppMessage(number, message, apiKey, callback) {
 
     const referenceId = perfilEmpresa.nombreEmpresa;
-    const apiKey = "JSQSRAX7UT6HLIN1HUU4WDWNFRZX98";
     
     var settings = {
         "async": true,
