@@ -4300,6 +4300,10 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(100)
                     .IsUnicode(false);
 
+                entity.Property(e => e.Observaciones)
+                    .HasMaxLength(500)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.PlazoMeses).HasColumnType("decimal(6, 2)");
 
                 entity.Property(e => e.PorcentajePagado).HasColumnType("decimal(12, 2)");

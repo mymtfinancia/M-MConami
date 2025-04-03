@@ -62,5 +62,6 @@ namespace taurus_data.Models.Database
         public int? IdConsultaCdr { get; set; }
         public int? IdProfesionOficio { get; set; }
         public string Profesion { get; set; }
+        public string Observaciones { get; set; }
     }
 }

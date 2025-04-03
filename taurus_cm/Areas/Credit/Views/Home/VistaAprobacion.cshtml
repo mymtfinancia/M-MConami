@@ -37,16 +37,22 @@
             <a class="nav-link active" data-toggle="tab" href="#credito"><i class="ion ion-ios-list"></i>&nbsp; Crédito</a>
         </li>
         <li class="nav-item">
-            <a class="nav-link" data-toggle="tab" href="#garantias"><i class="ion ion-ios-images"></i>&nbsp; Garantías
-                (@garantias.Count())</a>
+            <a class="nav-link" data-toggle="tab" href="#garantias">
+                <i class="ion ion-ios-images"></i>&nbsp; Garantías
+                (@garantias.Count())
+            </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link" data-toggle="tab" href="#cdr"><i class="fas fa-user-shield"></i>&nbsp; CDR
-                (@cdr.Count())</a>
+            <a class="nav-link" data-toggle="tab" href="#cdr">
+                <i class="fas fa-user-shield"></i>&nbsp; CDR
+                (@cdr.Count())
+            </a>
         </li>
         <li class="nav-item">
-            <a class="nav-link" data-toggle="tab" href="#ubicacion"><i class="fas fa-map-marker-alt"></i>&nbsp;
-                Ubicación</a>
+            <a class="nav-link" data-toggle="tab" href="#ubicacion">
+                <i class="fas fa-map-marker-alt"></i>&nbsp;
+                Ubicación
+            </a>
         </li>
     </ul>
     <div class="tab-content">
@@ -70,67 +76,67 @@
                                 <div class="mt-2" style="font-size:15px; min-height:460px;">
                                     <table class="table borderless">
                                         <tbody>
-                                        <tr>
-                                            <td class="text-muted">Oficial de crédito:</td>
-                                            <td>
-                                                <select class="form-control oficiales-credito required-field">
-                                                    <option value="0">--</option>
-                                                    @{
-                                                        foreach (var item in colaboradores)
-                                                        {
-                                                            <option value="@item.Id"
-                                                                    @(Model.IdPromotor == item.Id ? "selected" : "")>@(item.Nombre + " " + item.Apellido)</option>
+                                            <tr>
+                                                <td class="text-muted">Oficial de crédito:</td>
+                                                <td>
+                                                    <select class="form-control oficiales-credito required-field">
+                                                        <option value="0">--</option>
+                                                        @{
+                                                            foreach (var item in colaboradores)
+                                                            {
+                                                                <option value="@item.Id"
+                                                                @(Model.IdPromotor == item.Id ? "selected" : "")>@(item.Nombre + " " + item.Apellido)</option>
+                                                            }
                                                         }
-                                                    }
-                                                </select>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-muted">Promotor:</td>
-                                            <td>@Model.PromotorOriginal</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-muted">Cédula:</td>
-                                            <td>@Model.Cedula</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-muted">Estado civil:</td>
-                                            <td>@cliente.EstadoCivil</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-muted">Conyugue:</td>
-                                            <td>@cliente.Conyugue</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-muted">Celular:</td>
-                                            <td>@cliente.Celular</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-muted">Direc. domicilio:</td>
-                                            <td>@cliente.DireccionDomicilio</td>
-                                        </tr>
+                                                    </select>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Promotor:</td>
+                                                <td>@Model.PromotorOriginal</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Cédula:</td>
+                                                <td>@Model.Cedula</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Estado civil:</td>
+                                                <td>@cliente.EstadoCivil</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Conyugue:</td>
+                                                <td>@cliente.Conyugue</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Celular:</td>
+                                                <td>@cliente.Celular</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Direc. domicilio:</td>
+                                                <td>@cliente.DireccionDomicilio</td>
+                                            </tr>
 
-                                        <tr>
-                                            <td class="text-muted">Municipio:</td>
-                                            <td>@cliente.Municipio</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="text-muted">Barrio/comarca:</td>
-                                            <td>@cliente.BarrioComarca</td>
-                                        </tr>
+                                            <tr>
+                                                <td class="text-muted">Municipio:</td>
+                                                <td>@cliente.Municipio</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="text-muted">Barrio/comarca:</td>
+                                                <td>@cliente.BarrioComarca</td>
+                                            </tr>
 
-                                        <tr>
-                                            <td class="text-muted">Tipo de negoc:</td>
-                                            <td>@cliente.TipoNegocio</td>
-                                        </tr>
-                                        <tr>
-                                            <td colspan="2"><span
-                                                    class="text-muted">Direc. del negocio:</span> @cliente.DireccionNegocio
-                                            </td>
-                                        </tr>
+                                            <tr>
+                                                <td class="text-muted">Tipo de negoc:</td>
+                                                <td>@cliente.TipoNegocio</td>
+                                            </tr>
+                                            <tr>
+                                                <td colspan="2">
+                                                    <span class="text-muted">Direc. del negocio:</span> @cliente.DireccionNegocio
+                                                </td>
+                                            </tr>
                                         </tbody>
                                     </table>
-                                    <hr/>
+                                    <hr />
                                     <h4 class="text-info">Fotos de cédula</h4>
                                     <div id="photoswipe-section-cedula" class="row mt-2" itemscope
                                          itemtype="http://schema.org/ImageGallery">
@@ -142,15 +148,14 @@
                                                         itemtype="http://schema.org/ImageObject" class="col-sm-5">
                                                     <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension })"
                                                        itemprop="contentUrl" data-size="1920x1280">
-                                                        <img
-                                                            src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension, width = 260 })"
-                                                            itemprop="thumbnail" alt="@file.Description">
+                                                        <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension, width = 260 })"
+                                                             itemprop="thumbnail" alt="@file.Description">
                                                     </a>
                                                 </figure>
                                             }
                                         }
                                     </div>
-                                    <hr/>
+                                    <hr />
                                     <h4 class="text-info">Fotos del negocio</h4>
                                     <div id="photoswipe-section-negocio" class="row mt-2" itemscope
                                          itemtype="http://schema.org/ImageGallery">
@@ -162,9 +167,8 @@
                                                         itemtype="http://schema.org/ImageObject" class="col-sm-5">
                                                     <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension })"
                                                        itemprop="contentUrl" data-size="1920x1280">
-                                                        <img
-                                                            src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension, width = 260 })"
-                                                            itemprop="thumbnail" alt="@file.Description">
+                                                        <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension, width = 260 })"
+                                                             itemprop="thumbnail" alt="@file.Description">
                                                     </a>
                                                 </figure>
                                             }
@@ -216,25 +220,27 @@
                                         <div class="form-group col-lg-6">
                                             <label class="text-muted">Monto solicitado</label>
                                             <input class="form-control mon-solicitado" type="text" inputmode="numeric"
-                                                   value="@Model.MontoSolicitado?.ToString("N")"/>
+                                                   value="@Model.MontoSolicitado?.ToString("N")" />
                                         </div>
                                         <div class="form-group col-lg-6">
                                             <label class="text-muted">Plazo en meses</label>
                                             <input class="form-control plazo-meses required-field" type="text"
-                                                   inputmode="numeric" value="@Model.PlazoMeses"/>
+                                                   inputmode="numeric" value="@Model.PlazoMeses" />
                                         </div>
                                         <div class="form-group col-lg-6">
                                             <label class="text-muted">Tasa mensual</label>
                                             <input class="form-control tasa-mensual" type="text" inputmode="numeric"
-                                                   value="@Model.TasaMensual"/>
+                                                   value="@Model.TasaMensual" />
                                         </div>
                                         <div class="form-group col-lg-6">
                                             <label class="text-muted">Forma de pago</label>
                                             <select class="form-control forma-pago">
                                                 <option value="">--</option>
-                                                <option value="1" @(Model.IdFormaPago == 1 ? "selected" : "")>Diario
+                                                <option value="1" @(Model.IdFormaPago == 1 ? "selected" : "")>
+                                                    Diario
                                                 </option>
-                                                <option value="2" @(Model.IdFormaPago == 2 ? "selected" : "")>Semanal
+                                                <option value="2" @(Model.IdFormaPago == 2 ? "selected" : "")>
+                                                    Semanal
                                                 </option>
                                                 <option value="7" @(Model.IdFormaPago == 7 ? "selected" : "")>
                                                     Catorcenal
@@ -242,7 +248,8 @@
                                                 <option value="3" @(Model.IdFormaPago == 3 ? "selected" : "")>
                                                     Quincenal
                                                 </option>
-                                                <option value="4" @(Model.IdFormaPago == 4 ? "selected" : "")>Mensual
+                                                <option value="4" @(Model.IdFormaPago == 4 ? "selected" : "")>
+                                                    Mensual
                                                 </option>
                                             </select>
                                         </div>
@@ -250,7 +257,7 @@
                                              style="display:@(Model.IdFormaPago == 1 ? "" : "none");">
                                             <label class="text-muted">Base de días</label>
                                             <input class="form-control dias-credito" type="text" inputmode="numeric"
-                                                   value="@Model.DiasCredito"/>
+                                                   value="@Model.DiasCredito" />
                                         </div>
                                     </div>
 
@@ -259,13 +266,13 @@
                                         <div class="form-group col-lg-6">
                                             <label class="text-muted">Otros gastos</label>
                                             <input class="form-control monto-seguro" type="text" inputmode="numeric"
-                                                   value="@Model.MontoDeSeguro.ToString()"/>
+                                                   value="@Model.MontoDeSeguro.ToString()" />
                                         </div>
                                         <div class="form-group col-lg-6">
                                             <label class="text-muted">Fecha de primera cuota</label>
                                             <input class="form-control fecha-primer-cuota" readonly type="text"
                                                    inputmode="numeric"
-                                                   value="@Model.FecPrimeraCuotaSolicitada?.ToString("dd/MM/yyyy")"/>
+                                                   value="@Model.FecPrimeraCuotaSolicitada?.ToString("dd/MM/yyyy")" />
                                         </div>
                                         <div class="form-group col-lg-6">
                                             <label class="text-muted">Monto cuota</label>
@@ -288,8 +295,13 @@
                                             <p style="font-size:16px;">@((Model.NumeroCuotas * Model.CuotaCalculada).HasValue ? (Model.NumeroCuotas * Model.CuotaCalculada).Value.ToString("N") : "")</p>
                                         </div>
                                         <div class="form-group col-lg-3 text-center">
-                                            <a class="btn btn-info btn-guardar" href="javascript:void(0)"><i
-                                                    class="fa fa-save"></i> Guardar</a>
+                                            <a class="btn btn-info btn-guardar" href="javascript:void(0)">
+                                                <i class="fa fa-save"></i> Guardar
+                                            </a>
+                                        </div>
+                                        <div class="form-group col-lg-12">
+                                            <label class="text-muted">Observaciones del promotor</label>
+                                            <textarea readonly class="form-control">@Model.Observaciones</textarea>
                                         </div>
                                         <div class="form-group col-lg-12">
                                             <textarea maxlength="450"
@@ -304,19 +316,25 @@
                                             <div class="actions-section text-center">
                                                 <div class="btn-group">
                                                     <button type="button" class="btn btn-success dropdown-toggle"
-                                                            data-toggle="dropdown" aria-expanded="false">Acciones
+                                                            data-toggle="dropdown" aria-expanded="false">
+                                                        Acciones
                                                     </button>
                                                     <div class="dropdown-menu" style="font-size:16px;">
                                                         <a class="dropdown-item btn-aprobar text-success"
-                                                           href="javascript:void(0)"><i class="fa fa-check"></i> Aprobar
-                                                            crédito</a>
+                                                           href="javascript:void(0)">
+                                                            <i class="fa fa-check"></i> Aprobar
+                                                            crédito
+                                                        </a>
                                                         <div class="dropdown-divider"></div>
                                                         <a class="dropdown-item btn-rechazar text-danger"
-                                                           href="javascript:void(0)"><i class="far fa-thumbs-down"></i>
-                                                            Rechazar</a>
+                                                           href="javascript:void(0)">
+                                                            <i class="far fa-thumbs-down"></i>
+                                                            Rechazar
+                                                        </a>
                                                         <a style="color:#c79e09;" class="dropdown-item btn-devolver"
-                                                           href="javascript:void(0)"><i
-                                                                class="ion ion-md-arrow-round-back"></i> Devolver</a>
+                                                           href="javascript:void(0)">
+                                                            <i class="ion ion-md-arrow-round-back"></i> Devolver
+                                                        </a>
                                                     </div>
                                                 </div>
                                             </div>
@@ -333,8 +351,10 @@
                                         {
                                             <div class="text-center">
                                                 <h1>@Model.Estado</h1>
-                                                <h2><i class="ion ion-md-warning text-warning"></i> Esta solicitud de
-                                                    crédito ya no puede ser modificada!</h2>
+                                                <h2>
+                                                    <i class="ion ion-md-warning text-warning"></i> Esta solicitud de
+                                                    crédito ya no puede ser modificada!
+                                                </h2>
                                             </div>
                                         }
                                     }
@@ -354,33 +374,35 @@
                             <div style="min-width:1700px;">
                                 <table class="table table-hover">
                                     <thead>
-                                    <tr>
-                                        <th>Descripción</th>
-                                        <th>Marca</th>
-                                        <th>Color</th>
-                                        <th>Modelo</th>
-                                        <th>Serie</th>
-                                        <th>Valor cliente</th>
-                                        <th>Valor asignado</th>
-                                    </tr>
+                                        <tr>
+                                            <th>Descripción</th>
+                                            <th>Marca</th>
+                                            <th>Color</th>
+                                            <th>Modelo</th>
+                                            <th>Serie</th>
+                                            <th>Valor cliente</th>
+                                            <th>Valor asignado</th>
+                                        </tr>
                                     </thead>
                                     <tbody>
-                                    @{
-                                        foreach (var item in garantias)
-                                        {
-                                            <tr class="new-row">
-                                                <td style="width:400px;"><span>@item.Descripcion</span></td>
-                                                <td style="width:200px;"><span>@item.Marca</span></td>
-                                                <td style="width:200px;"><span>@item.Color</span></td>
-                                                <td style="width:200px;"><span>@item.Modelo</span></td>
-                                                <td style="width:200px;"><span>@item.Serie</span></td>
-                                                <td style="width:200px;"><span>@item.ValorCliente.ToString("N")</span>
-                                                </td>
-                                                <td style="width:200px;">
-                                                    <span>@item.ValorInstitucion.ToString("N")</span></td>
-                                            </tr>
+                                        @{
+                                            foreach (var item in garantias)
+                                            {
+                                                <tr class="new-row">
+                                                    <td style="width:400px;"><span>@item.Descripcion</span></td>
+                                                    <td style="width:200px;"><span>@item.Marca</span></td>
+                                                    <td style="width:200px;"><span>@item.Color</span></td>
+                                                    <td style="width:200px;"><span>@item.Modelo</span></td>
+                                                    <td style="width:200px;"><span>@item.Serie</span></td>
+                                                    <td style="width:200px;">
+                                                        <span>@item.ValorCliente.ToString("N")</span>
+                                                    </td>
+                                                    <td style="width:200px;">
+                                                        <span>@item.ValorInstitucion.ToString("N")</span>
+                                                    </td>
+                                                </tr>
+                                            }
                                         }
-                                    }
                                     </tbody>
                                 </table>
                             </div>
@@ -393,7 +415,7 @@
                         </div>
                     }
                 }
-                <hr/>
+                <hr />
                 <div id="photoswipe-section" class="row mt-2" itemscope itemtype="http://schema.org/ImageGallery">
                     @{
                         foreach (var file in files.Where(a => a.SectionId == 2))
@@ -402,9 +424,8 @@
                                     class="col-sm-3">
                                 <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension })"
                                    itemprop="contentUrl" data-size="1920x1280">
-                                    <img
-                                        src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension, width = 260 })"
-                                        itemprop="thumbnail" alt="@file.Description">
+                                    <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension, width = 260 })"
+                                         itemprop="thumbnail" alt="@file.Description">
                                 </a>
                             </figure>
                         }
@@ -482,64 +503,65 @@
                         <div style="min-width:2200px;">
                             <table class="table tabla-cdr">
                                 <thead>
-                                <tr>
-                                    <th>#</th>
-                                    <th>Entidad</th>
-                                    <th>Departamento</th>
-                                    <th>Tipo de crédito</th>
-                                    <th>Fecha desembolso</th>
-                                    <th>Monto aprobado</th>
-                                    <th>Plazo en meses</th>
-                                    <th>Forma de pago</th>
-                                    <th>Saldo actual</th>
-                                    <th>Estado del crédito</th>
-                                    <th>Tipo obligación</th>
-                                    <th>Monto en atraso</th>
-                                    <th>Días mora</th>
-                                </tr>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Entidad</th>
+                                        <th>Departamento</th>
+                                        <th>Tipo de crédito</th>
+                                        <th>Fecha desembolso</th>
+                                        <th>Monto aprobado</th>
+                                        <th>Plazo en meses</th>
+                                        <th>Forma de pago</th>
+                                        <th>Saldo actual</th>
+                                        <th>Estado del crédito</th>
+                                        <th>Tipo obligación</th>
+                                        <th>Monto en atraso</th>
+                                        <th>Días mora</th>
+                                    </tr>
                                 </thead>
                                 <tbody>
-                                @{
-                                    var index = 1;
-                                    foreach (var cred in cdr)
-                                    {
-                                        <tr class="@(cred.MontoVencido > 0 ? "text-danger" : "")">
-                                            <td>@index</td>
-                                            <td>@cred.Entidad</td>
-                                            <td>@cred.Departamento</td>
-                                            <td>@cred.TipoDeCredito</td>
-                                            <td>@cred.FechaDesembolso?.ToString("dd/MM/yyyy")</td>
-                                            <td>@cred.MontoAprobado?.ToString("N")</td>
-                                            <td>@cred.PlazoEnMeses</td>
-                                            <td>@cred.FormaDePago</td>
-                                            <td>@cred.SaldoActual?.ToString("N")</td>
-                                            <td>@cred.EstadoDelCredito</td>
-                                            <td>@cred.TipoDeObligacion</td>
-                                            <td>@cred.MontoVencido?.ToString("N")</td>
-                                            <td>@cred.DiasMora</td>
-                                        </tr>
+                                    @{
+                                        var index = 1;
+                                        foreach (var cred in cdr)
+                                        {
+                                            <tr class="@(cred.MontoVencido > 0 ? "text-danger" : "")">
+                                                <td>@index</td>
+                                                <td>@cred.Entidad</td>
+                                                <td>@cred.Departamento</td>
+                                                <td>@cred.TipoDeCredito</td>
+                                                <td>@cred.FechaDesembolso?.ToString("dd/MM/yyyy")</td>
+                                                <td>@cred.MontoAprobado?.ToString("N")</td>
+                                                <td>@cred.PlazoEnMeses</td>
+                                                <td>@cred.FormaDePago</td>
+                                                <td>@cred.SaldoActual?.ToString("N")</td>
+                                                <td>@cred.EstadoDelCredito</td>
+                                                <td>@cred.TipoDeObligacion</td>
+                                                <td>@cred.MontoVencido?.ToString("N")</td>
+                                                <td>@cred.DiasMora</td>
+                                            </tr>
 
-                                        index++;
+                                            index++;
+                                        }
                                     }
-                                }
                                 </tbody>
                                 <tfoot>
-                                <tr>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td><b class="cdr-sum-aprobado">@cdr.Sum(a => a.MontoAprobado)?.ToString("N")</b>
-                                    </td>
-                                    <td></td>
-                                    <td></td>
-                                    <td><b class="cdr-sum-saldo">@cdr.Sum(a => a.SaldoActual)?.ToString("N")</b></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td><b class="cdr-sum-vencido">@cdr.Sum(a => a.MontoVencido)?.ToString("N")</b></td>
-                                    <td><b class="cdr-sum-diasmora">@cdr.Sum(a => a.DiasMora)</b></td>
-                                </tr>
+                                    <tr>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td>
+                                            <b class="cdr-sum-aprobado">@cdr.Sum(a => a.MontoAprobado)?.ToString("N")</b>
+                                        </td>
+                                        <td></td>
+                                        <td></td>
+                                        <td><b class="cdr-sum-saldo">@cdr.Sum(a => a.SaldoActual)?.ToString("N")</b></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td><b class="cdr-sum-vencido">@cdr.Sum(a => a.MontoVencido)?.ToString("N")</b></td>
+                                        <td><b class="cdr-sum-diasmora">@cdr.Sum(a => a.DiasMora)</b></td>
+                                    </tr>
                                 </tfoot>
                             </table>
                         </div>
@@ -579,7 +601,6 @@
         <form class="modal-content">
             <div class="modal-content">
                 <div class="modal-body">
-
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-danger" data-dismiss="modal">Cerrar</button>
@@ -595,7 +616,7 @@
     <link rel="stylesheet" href="~/assets/vendor/libs/blueimp-gallery/gallery-indicator.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/spinkit/spinkit.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/toastr/toastr.css">
-    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css"/>
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 }
 
 @section Scripts {
@@ -768,7 +789,7 @@
 
                 let fechaCuota = $('.fecha-primer-cuota').val().ToServerStringDate();
                 const idOficialCredito = $('.oficiales-credito').val();
-              
+
                 if (idOficialCredito == "0") {
                     toastr.warning("Primero debe seleccionar el oficial de crédito");
                     return;
@@ -795,7 +816,7 @@
                     IdPromotor: idOficialCredito,
                     IdCliente: "@Model.IdCliente"
                 }
- 
+
                 const xhr = $.ajax({
                     url: "@Url.Action("ActualizarSolicitud")",
                     type: "POST",
