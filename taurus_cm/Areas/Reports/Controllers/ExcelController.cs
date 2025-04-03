@@ -34,7 +34,8 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
-            List<IndicadoresPromotorResult> data = await _context.Procedures.IndicadoresPromotorAsync();
+            var data = await _context.IndicadoresColaborador.Where(d => d.FechaCreacion == DateTime.Now.Date).ToListAsync();
+
             var dataSucursal = await _context.Procedures.IndicadoresPorSucursalAsync();
 
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
@@ -50,6 +51,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                     //Solo puede ver su cartera.
                     string promotor = (usuarioLogeado.Nombres + usuarioLogeado.Apellidos).Replace(" ", "");
                     data = data.Where(a => a.Analista.Replace(" ", "").Equals(promotor)).ToList();
+                    dataSucursal = dataSucursal.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
                 }
             }
             //filtrando data por sucursal
@@ -73,8 +75,9 @@ namespace taurus_cm.Areas.Reports.Controllers
             var table2 = sheet2.Tables.FirstOrDefault();
 
             //Columnas.
-            int[] integerColumns = new[] { 3, 4, 7, 10, 13, 16, 17 };
-            int[] numberColumns = new[] { 5, 6, 8, 11, 14 };
+            int[] integerColumns = new[] { 4, 5, 8, 11, 14, 17, 18 };
+            int[] numberColumns = new[] { 6, 7, 9, 12, 15 };
+            int[] dateColumns = new[] { 21 };
 
             int[] integerColumns2 = new[] { 2, 3, 6, 9, 12, 15, 16 };
             int[] numberColumns2 = new[] { 4, 5, 7, 10, 13 };
@@ -85,6 +88,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                 table.ShowTotal = true;
                 ExcelHelper.SetColumnsFormat(sheet, table, integerColumns, ExcelHelper.NUMBER_PRECISION_0_FORMAT, RowFunctions.Sum);
                 ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
             }
             //Formato de columnas de tabla.
             if (table2 is not null)

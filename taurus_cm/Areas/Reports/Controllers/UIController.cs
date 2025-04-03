@@ -66,6 +66,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             dataSucursal = RestriccionesHelper.AplicarRestricciones_SP(
                 dataSucursal,
                 _applicationUser.UsuarioLogeado,
+                dataSucursal => dataSucursal.Where(d => d.Sucursal.Equals(_applicationUser.UsuarioLogeado.Sucursal)).ToList(),
                 dataSucursal => dataSucursal.Where(d => d.Sucursal.Equals(_applicationUser.UsuarioLogeado.Sucursal)).ToList());
 
 
