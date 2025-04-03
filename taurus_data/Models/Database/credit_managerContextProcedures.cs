@@ -583,7 +583,6 @@ namespace taurus_data.Models.Database
             };
             var _ = await _context.SqlQueryAsync<Hoja2Result>("EXEC @returnValue = [SinRiesgo].[Hoja2] @mes_cierre, @anyo_cierre", sqlParameters, cancellationToken);
 
-
             returnValue?.SetValue(parameterreturnValue.Value);
 
             return _;
@@ -603,7 +602,6 @@ namespace taurus_data.Models.Database
                 parameterreturnValue,
             };
             var _ = await _context.SqlQueryAsync<IndicadoresPorSucursalResult>("EXEC @returnValue = [Reporte].[IndicadoresPorSucursal]", sqlParameters, cancellationToken);
-
 
             returnValue?.SetValue(parameterreturnValue.Value);
 

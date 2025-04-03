@@ -2953,9 +2953,9 @@ namespace taurus_data.Models.Database
 
             modelBuilder.Entity<IndicadoresColaborador>(entity =>
             {
-                entity.HasNoKey();
-
                 entity.ToTable("IndicadoresColaborador", "Reporte");
+
+                entity.HasIndex(e => e.FechaCreacion, "NonClusteredIndex-FechaCreacion");
 
                 entity.Property(e => e.Analista)
                     .HasMaxLength(100)
@@ -2976,8 +2976,6 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.FechaCreacion)
                     .HasColumnType("date")
                     .HasDefaultValueSql("(CONVERT([date],getdate()))");
-
-                entity.Property(e => e.Id).ValueGeneratedOnAdd();
 
                 entity.Property(e => e.MontoRecuperadoMes)
                     .HasColumnType("decimal(12, 2)")
