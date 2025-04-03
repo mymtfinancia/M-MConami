@@ -32,5 +32,6 @@ namespace taurus_data.Models.Database
         public int PorMetaMora { get; set; }
         public int PorMetaMoraVencida { get; set; }
         public int PorMetaMoraDia { get; set; }
+        public string ApiKey { get; set; }
     }
 }
