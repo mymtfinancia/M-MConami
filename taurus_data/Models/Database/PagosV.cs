@@ -35,5 +35,6 @@ namespace taurus_data.Models.Database
         public string Excusa { get; set; }
         public int? IdEstadoEnRuta { get; set; }
         public string EstadoActualCredito { get; set; }
+        public DateTime FechaDePago { get; set; }
     }
 }

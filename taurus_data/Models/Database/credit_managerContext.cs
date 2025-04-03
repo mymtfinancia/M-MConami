@@ -18,6 +18,7 @@ namespace taurus_data.Models.Database
         {
         }
 
+        public virtual DbSet<AbonosDelDiaV> AbonosDelDiaV { get; set; }
         public virtual DbSet<ActaComite> ActaComite { get; set; }
         public virtual DbSet<Arqueos> Arqueos { get; set; }
         public virtual DbSet<ArqueosV> ArqueosV { get; set; }
@@ -116,6 +117,59 @@ namespace taurus_data.Models.Database
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            modelBuilder.Entity<AbonosDelDiaV>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("AbonosDelDia_V", "Credito");
+
+                entity.Property(e => e.Cliente)
+                    .IsRequired()
+                    .HasMaxLength(201)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.CodigoCredito)
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.CreadoEn).HasColumnType("datetime");
+
+                entity.Property(e => e.DeudaActual).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.EstadoActualCredito)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Excusa)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.FechaAnulacion).HasColumnType("datetime");
+
+                entity.Property(e => e.MontoFavor).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.MontoMora).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.MontoRecibido).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Promotor)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.RazonAnulacion)
+                    .HasMaxLength(500)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.SaldoActual).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Sucursal)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+            });
+
             modelBuilder.Entity<ActaComite>(entity =>
             {
                 entity.HasNoKey();
@@ -1909,6 +1963,10 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(255)
                     .IsUnicode(false);
 
+                entity.Property(e => e.ApiKey)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.CelSmsNuevaSol)
                     .IsRequired()
                     .HasMaxLength(50)
@@ -3027,6 +3085,8 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(50)
                     .IsUnicode(false);
 
+                entity.Property(e => e.TotalArquear).HasColumnType("decimal(38, 2)");
+
                 entity.Property(e => e.UltimoArqueo).HasColumnType("datetime");
 
                 entity.Property(e => e.UserId)
@@ -3339,17 +3399,23 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.CobrosArealizar).HasColumnName("CobrosARealizar");
 
+                entity.Property(e => e.CobrosArealizarMoraDia).HasColumnName("CobrosARealizarMoraDia");
+
                 entity.Property(e => e.FechaCreacion).HasColumnType("datetime");
 
                 entity.Property(e => e.MoraCorriente).HasColumnType("decimal(18, 2)");
 
                 entity.Property(e => e.MoraVencida).HasColumnType("decimal(18, 2)");
 
-                entity.Property(e => e.PorcentajeMetaDia).HasColumnType("decimal(5, 2)");
+                entity.Property(e => e.PorcentajeMetaDia).HasColumnType("decimal(8, 2)");
 
-                entity.Property(e => e.PorcentajeMetaMora).HasColumnType("decimal(5, 2)");
+                entity.Property(e => e.PorcentajeMetaMora).HasColumnType("decimal(8, 2)");
 
-                entity.Property(e => e.PorcentajeMetaVencido).HasColumnType("decimal(5, 2)");
+                entity.Property(e => e.PorcentajeMetaMoraDia)
+                    .HasColumnType("decimal(8, 2)")
+                    .HasColumnName("porcentajeMetaMoraDia");
+
+                entity.Property(e => e.PorcentajeMetaVencido).HasColumnType("decimal(8, 2)");
 
                 entity.Property(e => e.Promotor)
                     .IsRequired()
@@ -3368,11 +3434,15 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.TotalRecuperadoMora).HasColumnType("decimal(12, 2)");
 
+                entity.Property(e => e.TotalRecuperadoMoraDia).HasColumnType("decimal(12, 2)");
+
                 entity.Property(e => e.TotalRecuperadoMoraVencida).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.TotalRecuperarDia).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.TotalRecuperarMora).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.TotalRecuperarMoraDia).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.TotalRecuperarMoraVencida).HasColumnType("decimal(12, 2)");
             });
@@ -3607,6 +3677,8 @@ namespace taurus_data.Models.Database
                     .IsUnicode(false);
 
                 entity.Property(e => e.FechaAnulacion).HasColumnType("datetime");
+
+                entity.Property(e => e.FechaDePago).HasColumnType("date");
 
                 entity.Property(e => e.MontoFavor).HasColumnType("decimal(12, 2)");
 
@@ -4242,6 +4314,10 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.Nombres)
                     .IsRequired()
                     .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Observaciones)
+                    .HasMaxLength(500)
                     .IsUnicode(false);
 
                 entity.Property(e => e.PlazoMeses).HasColumnType("decimal(6, 2)");

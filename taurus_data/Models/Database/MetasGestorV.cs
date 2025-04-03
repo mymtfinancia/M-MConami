@@ -34,5 +34,10 @@ namespace taurus_data.Models.Database
         public int CantidadCreditosCorriente { get; set; }
         public decimal MoraVencida { get; set; }
         public int CantidadCreditosVencida { get; set; }
+        public int? CobrosArealizarMoraDia { get; set; }
+        public decimal? TotalRecuperarMoraDia { get; set; }
+        public int? CobrosHechosMoraDia { get; set; }
+        public decimal? TotalRecuperadoMoraDia { get; set; }
+        public decimal? PorcentajeMetaMoraDia { get; set; }
     }
 }
