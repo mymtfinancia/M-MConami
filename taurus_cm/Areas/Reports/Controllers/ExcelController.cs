@@ -35,7 +35,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
             List<IndicadoresPromotorResult> data = await _context.Procedures.IndicadoresPromotorAsync();
-
+            var dataSucursal = await _context.Procedures.IndicadoresPorSucursalAsync();
 
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
@@ -43,6 +43,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                 {
                     //Aplicar restriccion por sucursal.
                     data = data.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
+                    dataSucursal = dataSucursal.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
                 }
                 else
                 {
@@ -55,10 +56,12 @@ namespace taurus_cm.Areas.Reports.Controllers
             if (sucursal != "0")
             {
                 data = data.Where(d => d.Sucursal.Equals(sucursal)).ToList();
+                dataSucursal = dataSucursal.Where(a => a.Sucursal.Equals(sucursal)).ToList();
             }
 
             using var package = new ExcelPackage();
             using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Indicadores");
+            using ExcelWorksheet sheet2 = package.Workbook.Worksheets.Add("Sucursal");
 
             sheet.Cells["A2"].Value = "INDICADORES POR PROMOTOR";
 
@@ -66,9 +69,15 @@ namespace taurus_cm.Areas.Reports.Controllers
             var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
             var table = sheet.Tables.FirstOrDefault();
 
+            var range2 = sheet2.Cells["A4"].LoadFromCollection(dataSucursal, true, TableStyles.Light20);
+            var table2 = sheet2.Tables.FirstOrDefault();
+
             //Columnas.
             int[] integerColumns = new[] { 3, 4, 7, 10, 13, 16, 17 };
             int[] numberColumns = new[] { 5, 6, 8, 11, 14 };
+
+            int[] integerColumns2 = new[] { 2, 3, 6, 9, 12, 15, 16 };
+            int[] numberColumns2 = new[] { 4, 5, 7, 10, 13 };
 
             //Formato de columnas de tabla.
             if (table is not null)
@@ -77,9 +86,16 @@ namespace taurus_cm.Areas.Reports.Controllers
                 ExcelHelper.SetColumnsFormat(sheet, table, integerColumns, ExcelHelper.NUMBER_PRECISION_0_FORMAT, RowFunctions.Sum);
                 ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
             }
-
+            //Formato de columnas de tabla.
+            if (table2 is not null)
+            {
+                table2.ShowTotal = true;
+                ExcelHelper.SetColumnsFormat(sheet2, table2, integerColumns2, ExcelHelper.NUMBER_PRECISION_0_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet2, table2, numberColumns2, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+            }
             //Ajustando todas las columnas.
             range.AutoFitColumns();
+            range2.AutoFitColumns();
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Indicadores por Promotor {DateTime.Now:dd/MM/yyyy}.xlsx");
         }
 

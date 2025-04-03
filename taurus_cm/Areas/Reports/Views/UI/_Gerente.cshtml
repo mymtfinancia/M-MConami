@@ -1,4 +1,4 @@
-﻿@model List<IndicadoresPromotorResult>
+﻿@model List<IndicadoresColaborador>
 
 <div class="row">
     @foreach (var item in Model)
@@ -18,7 +18,7 @@
                                 <i class="fas fa-wallet text-success me-2"></i>
                                 <strong class="text-dark">Saldo de cartera:</strong>
                             </span>
-                            <span class="">C$<span id="saldoCartera">@item.SaldoCartera.ToString("N")</span></span>
+                            <span class="">C$<span id="saldoCartera">@item.SaldoCartera?.ToString("N")</span></span>
                         </li>
                         <li class="list-group-item d-flex justify-content-between align-items-center">
                             <span>
@@ -32,14 +32,14 @@
                                 <i class="fas fa-percentage text-info me-2"></i>
                                 <strong class="text-dark">Porcentaje de Mora:</strong>
                             </span>
-                            <span class=""><span id="porcentajeMora">@item.PorEnMora</span>%</span>
+                            <span class=""><span id="porcentajeMora">@item.PorEnmora</span>%</span>
                         </li>
                         <li class="list-group-item d-flex justify-content-between align-items-center">
                             <span>
                                 <i class="fas fa-exclamation-triangle text-info me-2"></i>
                                 <strong class="text-dark">Monto en Mora:</strong>
                             </span>
-                            <span class="">C$<span id="porcentajeMora">@item.MoraTotal.ToString("N")</span></span>
+                            <span class="">C$<span id="porcentajeMora">@item.MoraTotal?.ToString("N")</span></span>
                         </li>
                         <li class="list-group-item d-flex justify-content-between align-items-center">
                             <span>
@@ -53,7 +53,7 @@
                                 <i class="fas fa-coins text-warning me-2"></i>
                                 <strong class="text-dark">Recuperac. del Mes:</strong>
                             </span>
-                            <span class="">C$<span id="montoRecuperado">@item.MontoRecuperadoMes.ToString("N")</span></span>
+                            <span class="">C$<span id="montoRecuperado">@item.MontoRecuperadoMes?.ToString("N")</span></span>
                         </li>
                     </ul>
                 </div>

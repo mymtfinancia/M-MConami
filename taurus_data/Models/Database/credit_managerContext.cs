@@ -70,6 +70,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<HistorialPagosCompleto> HistorialPagosCompleto { get; set; }
         public virtual DbSet<HistorialPagosNc> HistorialPagosNc { get; set; }
         public virtual DbSet<HistoricoConsultasCdr> HistoricoConsultasCdr { get; set; }
+        public virtual DbSet<IndicadoresColaborador> IndicadoresColaborador { get; set; }
         public virtual DbSet<InfoArqueoPorCajaV> InfoArqueoPorCajaV { get; set; }
         public virtual DbSet<InfoArqueosPromotorV> InfoArqueosPromotorV { get; set; }
         public virtual DbSet<InformacionClienteV> InformacionClienteV { get; set; }
@@ -2947,6 +2948,82 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.Respuesta)
                     .IsRequired()
+                    .IsUnicode(false);
+            });
+
+            modelBuilder.Entity<IndicadoresColaborador>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToTable("IndicadoresColaborador", "Reporte");
+
+                entity.Property(e => e.Analista)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.ClienteAdelantados).HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.ClienteAlDia).HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.ClientesEnMora).HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.ClientesTotales).HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.CreditoPromedio)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.FechaCreacion)
+                    .HasColumnType("date")
+                    .HasDefaultValueSql("(CONVERT([date],getdate()))");
+
+                entity.Property(e => e.Id).ValueGeneratedOnAdd();
+
+                entity.Property(e => e.MontoRecuperadoMes)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.MoraTotal)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.MoraVencida)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.MoraVigente)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.NumClienteMoraVencida).HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.NumClienteMoraVigente).HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.PorClienteAlDia)
+                    .HasColumnType("decimal(8, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.PorEnmora)
+                    .HasColumnType("decimal(8, 2)")
+                    .HasColumnName("POR_ENMORA")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.PorMoraVencida)
+                    .HasColumnType("decimal(8, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.PorMoraVigente)
+                    .HasColumnType("decimal(8, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.PrestamosTotales).HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.SaldoCartera)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasDefaultValueSql("((0))");
+
+                entity.Property(e => e.Sucursal)
+                    .HasMaxLength(100)
                     .IsUnicode(false);
             });
 

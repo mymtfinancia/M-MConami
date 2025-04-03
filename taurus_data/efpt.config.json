@@ -204,6 +204,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Reporte].[IndicadoresColaborador]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Caja].[InfoArqueoPorCaja_V]",
          "ObjectType": 3
       },
@@ -517,6 +521,10 @@
       },
       {
          "Name": "[Meta].[sp_MetasConsolidadoSucursal]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Reporte].[IndicadoresPorSucursal]",
          "ObjectType": 1
       },
       {
