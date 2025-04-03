@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Data.SqlClient;
+using System.Security.Claims;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Utils;
 using taurus_data.Constants;
@@ -17,6 +18,7 @@ namespace taurus_cm.Areas.Arqueo.Controllers
         private readonly ILogger<HomeController> _logger;
         private readonly credit_managerContext _context;
         private readonly UserManager<IdentityUser> _userManager;
+        private readonly IHttpContextAccessor _accessor;
 
         public HomeController(credit_managerContext context, UserManager<IdentityUser> userManager, ILogger<HomeController> logger,
             IHttpContextAccessor accessor, IConfiguration configuration)
@@ -25,6 +27,7 @@ namespace taurus_cm.Areas.Arqueo.Controllers
             _logger = logger;
             _context = context;
             _userManager = userManager;
+            _accessor = accessor;
         }
 
         public async Task<IActionResult> Index()
@@ -88,16 +91,11 @@ namespace taurus_cm.Areas.Arqueo.Controllers
             }
         }
 
-        public async Task<ActionResult> ArqueoPromotor(int userId)
+        public async Task<ActionResult> ArqueoPromotor(int userId, decimal totalArquear)
         {
-            List<PagosV> pagosDelDia = new List<PagosV>();
-
             DatosGeneralesColaborador colaborador = _context.DatosGeneralesColaborador.Where(a => a.Id == userId).FirstOrDefault();
             TasaDeCambio tasa = _context.TasaDeCambio.OrderByDescending(a => a.Id).FirstOrDefault();
             Arqueos arqueoDeHoy = _context.Arqueos.Where(a => a.IdPromotor == userId && a.CreadoEn.Date == DateTime.Now.Date).FirstOrDefault();
-            //Arqueos ultimoArqueoHecho = _context.Arqueos
-            //    .Where(a => a.IdPromotor == userId && a.IdEstado == 2)
-            //    .OrderByDescending(a => a.Id).FirstOrDefault();
             
             if (colaborador == null)
             {
@@ -111,52 +109,35 @@ namespace taurus_cm.Areas.Arqueo.Controllers
                 return NotFound();
             }
 
-            pagosDelDia = await _context.PagosV.Where(a => a.IdPromotor == colaborador.Id && a.CreadoEn.Date == DateTime.Now.Date && a.IdExcusa == 0).ToListAsync();
+            //Sumar todos los pagos realizados por el usuario al que se esta arqueando.
+            totalArquear = await _context
+                .PagosV
+                .Where(a => a.IdCreadoPor == new Guid(colaborador.UserId) && a.FechaDePago == DateTime.Now.Date && a.MontoRecibido > 0)
+                .SumAsync(a => a.MontoRecibido);
 
-            //Si ya existe al menos un arqueo confirmado hecho en sistema.
-            //if (ultimoArqueoHecho != null)
-            //{
-            //    //Obtener todos pagos realizados pendientes de arquear desde la ultima fecha de arqueo.
-            //    pagosDelDia = await _context.PagosV
-            //        .Where(a => a.IdPromotor == colaborador.Id && a.CreadoEn.Date > ultimoArqueoHecho.CreadoEn.Date && !a.NotaCredito)
-            //        .ToListAsync();
-            //}
-            //else {
-            //    //Obtener todos pagos realizados en el dia actual. Ya que jamas antes se ha realizado un arqueo en sistema.
-            //    pagosDelDia = await _context.PagosV
-            //        .Where(a => a.IdPromotor == colaborador.Id && a.CreadoEn.Date == DateTime.Now.Date && !a.NotaCredito)
-            //        .ToListAsync();
-            //}
 
             if (arqueoDeHoy == null)
             {
-                //Cerrar la sesion en todos los dispositivos para el usuario al que se le hara el arqueo.
-                var userIdentity = await _userManager.FindByNameAsync(colaborador.Correo);
-                await _userManager.UpdateSecurityStampAsync(userIdentity);
-                await _context.Database.ExecuteSqlRawAsync($"UPDATE Colaborador.DatosGeneralesColaborador SET Idestado = 2 WHERE Id = {userId}");
+                var userLoged = _accessor.HttpContext?.User;
 
+                if (!colaborador.Correo.Equals(userLoged.Identity.Name)) {
+                    //Cerrar la sesion en todos los dispositivos para el usuario al que se le hara el arqueo.
+                    var userIdentity = await _userManager.FindByNameAsync(colaborador.Correo);
+                    await _userManager.UpdateSecurityStampAsync(userIdentity);
+                    await _context.Database.ExecuteSqlRawAsync($"UPDATE Colaborador.DatosGeneralesColaborador SET Idestado = 2 WHERE Id = {userId}");
+                }
+                
                 arqueoDeHoy = new Arqueos
                 {
                     CreadoEn = DateTime.Now,
-                    TotalAbonos = (pagosDelDia != null ? pagosDelDia.Sum(a => a.MontoRecibido) : 0),
+                    TotalAbonos = totalArquear,
                     TasaCambio = tasa.Valor,
                     IdPromotor = userId,
                     NombrePromotor = $"{colaborador.Nombres} {colaborador.Apellidos}"
                 };
             }
 
-            //arqueoDeHoy ??= new Arqueos
-            //{
-            //    CreadoEn = DateTime.Now,
-            //    TotalAbonos = (pagosDelDia != null ? pagosDelDia.Sum(a => a.MontoRecibido) : 0),
-            //    TasaCambio = tasa.Valor,
-            //    IdPromotor = userId,
-            //    NombrePromotor = $"{colaborador.Nombres} {colaborador.Apellidos}"
-            //};
-
             await _context.DisposeAsync();
-            //this.ViewBag.UltimoArqueo = (ultimoArqueoHecho != null ? ultimoArqueoHecho.CreadoEn.Date : DateTime.Now.Date);
-
             return View(arqueoDeHoy);
         }
 

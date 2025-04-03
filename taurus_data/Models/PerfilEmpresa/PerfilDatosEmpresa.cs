@@ -12,6 +12,7 @@ namespace taurus_data.Models.PerfilEmpresa
 
         public int porcentageMetaMora { get; set; }
         public int porcentageMetaMoraVencida { get; set; }
+        public int porcentageMetaMoraDia { get; set; }
         public string nombreEmpresa {  get; set; } = string.Empty;
         public string slogan { get; set; } = string.Empty;
         public string celular { get; set; } = string.Empty;

@@ -91,7 +91,7 @@ namespace taurus_cm.Utils
                                 --
                                 SELECT Nombre, Eslogan, Celular, SinRiesgo, SmsHabilitado, SmsNuevaSolicitud, SmsConfirmacionPago, 
                                        CelSmsNuevaSol, TipoCalculoCuoa, ImprimirCopiaRecibo, Geolocalizacion, FrecuenciaDeRastreo,
-                                       EstadoDeFacturacion, MensajeSistema
+                                       EstadoDeFacturacion, MensajeSistema, ApiKey
                                 FROM Parametros.DatosInstitucion;
                                 --
                                 SELECT c.Id AS IdCaja, c.IdSucursal, s.Nombre AS Sucursal 
@@ -176,6 +176,7 @@ namespace taurus_cm.Utils
                                     model.PerfilEmpresa.FrecuenciaDeRastreo = (int)reader["FrecuenciaDeRastreo"];
                                     model.PerfilEmpresa.EstadoDeFacturacion = reader["EstadoDeFacturacion"] as int? ?? 0;
                                     model.PerfilEmpresa.MensajeSistema = reader["MensajeSistema"] + "";
+                                    model.PerfilEmpresa.ApiKey = reader["ApiKey"] + "";
                                 }
                             }
                             if (reader.NextResult())

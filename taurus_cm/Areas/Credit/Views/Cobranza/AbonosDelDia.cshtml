@@ -1,4 +1,4 @@
-﻿@model List<ObtenerUsuariosResult>
+﻿@model List<UsuariosConCobrosDelDiaV>
 
 @{
     ViewData["Title"] = "Abonos del dia";
@@ -20,7 +20,7 @@
                 <div class="col-md-4 col-4">
                     <label class="form-label">Sucursales</label>
                     <select class="form-control sucursales required-field">
-                        <option value="0">--</option>
+                        <option value="0">** Todas **</option>
                         @foreach (var item in sucursales)
                         {
                             <option value="@item.Id">
@@ -30,21 +30,19 @@
                     </select>
                 </div>
                 <div class="col-md-4 col-4">
-                    <label class="form-label">Oficial de crédito</label>
+                    <label class="form-label">Cobradores</label>
                     <select class="form-control oficial required-field">
-                        <option value="0">--</option>
+                        <option value="0">** Todos **</option>
                         @foreach (var item in Model)
                         {
-                            <option value="@item.Id">
-                                @(item.Nombre + " " + item.Apellido)
-                            </option>
+                            <option value="@item.IdUsuario">@item.CreadoPor</option>
                         }
                     </select>
                 </div>
                 <div class="col-md-4 col-4">
                     <label class="form-label">Tipo de abono</label>
                     <select class="form-control abono required-field">
-                        <option value="0">--</option>
+                        <option value="0">** Todos **</option>
                         <option value="1">Abono NC</option>
                         <option value="2">Abono Normal</option>
                     </select>
@@ -57,22 +55,23 @@
                     <thead>
                         <tr>
                             <th>#</th>
-                            <th>Código Crédito</th>
+                            <th>Código</th>
                             <th>Cliente</th>
-                            <th>Promotor</th>
+                            <th>Oficial de crédito</th>
+                            <th>Cobrado por</th>
                             <th>Sucursal</th>
-                            <th>Monto Recibido</th>
+                            <th>Monto</th>
                             <th>Hora</th>
-                            <th>Nc</th>
-                            <th>Nuevo Abono</th>
-                            <th>Acciones</th>
+                            <th>Tipo abono</th>
+                            <th>--</th>
+                            <th>--</th>
                         </tr>
                     </thead>
                     <tfoot>
                         <tr>
-                            <td colspan="4"></td>
+                            <td colspan="5"></td>
                             <td></td>
-                            <td colspan="4"></td>
+                            <td colspan="5"></td>
                         </tr>
                     </tfoot>
                 </table>
@@ -203,19 +202,20 @@
                             if (globalSecurityModel.puedeEliminar) {
                                 return row.notaCredito
                                     ? `<span>${data}</span>`
-                                    : `<a class='more-info' 
-                                          data-id='${row.id}' 
-                                          data-hora='${row.creadoEn}' 
-                                          data-monto='${row.montoRecibido}' 
-                                          data-promotor='${row.promotor}' 
-                                          data-name='${data} / ${row.cliente}' 
-                                          href='javascript:void(0);'>${data}</a>`;
+                                    : `<a class='more-info'
+                                                  data-id='${row.id}'
+                                                  data-hora='${row.creadoEn}'
+                                                  data-monto='${row.montoRecibido}'
+                                                  data-promotor='${row.promotor}'
+                                                  data-name='${data} / ${row.cliente}'
+                                                  href='javascript:void(0);'>${data}</a>`;
                             }
                             return `<span>${data}</span>`;
                         }
                     },
                     { data: 'cliente' },
                     { data: 'promotor' },
+                    { data: 'creadoPor' },
                     { data: 'sucursal' },
                     {
                         data: 'montoRecibido',
@@ -230,15 +230,15 @@
                     },
                     {
                         data: 'notaCredito',
-                        render: data => data ? `<b>Si</b>` : `<b>No</b>`
+                        render: data => data ? `<b>NC</b>` : `<b>Normal</b>`
                     },
                     {
                         data: 'nuevoAbono',
                         render: function (data, type, row) {
                             return row.deudaActual > 0
                                 ? `<a style='text-decoration:underline;' class='text-primary'
-                                         href='../../../Credit/Cobranza/AbonarPago?idCartera=${row.idCartera}&idGestion=${row.idGestion}'>
-                                         Nuevo abono</a>`
+                                                 href='../../../Credit/Cobranza/AbonarPago?idCartera=${row.idCartera}&idGestion=${row.idGestion}'>
+                                                 Nuevo abono</a>`
                                 : "<span class='text-success'>**Cancelado**</span>";
                         }
                     },
@@ -246,7 +246,7 @@
                         data: 'acciones',
                         render: function (data, type, row) {
                             return `<a style='text-decoration:underline;'
-                                         href='../../../Credit/Cobranza/ImprimirRecibo?idPago=${row.id}'>Reimprimir</a>`;
+                                                 href='../../../Credit/Cobranza/ImprimirRecibo?idPago=${row.id}'>Reimprimir</a>`;
                         }
                     }
                 ],
@@ -261,14 +261,14 @@
                 }, footerCallback: function (row, data, start, end, display) {
                     let api = this.api();
 
-                    $(api.column(5).footer()).html(`
-                            <div class="row  align-items-center">
-                                <div class="col-auto">
-                                    <b>C$ ${montoTotalCordobas}</b>
-                                </div>
-                            </div>
+                    $(api.column(6).footer()).html(`
+                                    <div class="row  align-items-center">
+                                        <div class="col-auto">
+                                            <b>${montoTotalCordobas}</b>
+                                        </div>
+                                    </div>
 
-                        `);
+                                `);
 
                 }
             });

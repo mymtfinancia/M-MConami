@@ -29,7 +29,6 @@ namespace taurus_cm.Areas.Credit.Controllers
             _unitOfWork = unitOfWork;
             _logger = logger;
             _applicationUser = applicationUser;
-            _applicationUser = applicationUser;
         }
 
         /// <summary>
@@ -268,7 +267,7 @@ namespace taurus_cm.Areas.Credit.Controllers
 
         public async Task<IActionResult> AbonosDelDia()
         {
-            List<ObtenerUsuariosResult> colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+            List<UsuariosConCobrosDelDiaV> colaboradores = await _context.UsuariosConCobrosDelDiaV.ToListAsync();
             var sucursales = await _context.Sucursal.ToListAsync();
             ViewBag.Sucursal = sucursales;
             return View(colaboradores);
@@ -277,19 +276,19 @@ namespace taurus_cm.Areas.Credit.Controllers
         public async Task<IActionResult> ObtenerAbonosDelDia(DataTableAjaxRequest dataTableRequest, int oficial, int sucursal,int abono)
         {
             var dataTable = dataTableRequest.GetProcessed();
-            IQueryable<AbonosDelDiaV> query = _context.AbonosDelDiaV.Where(a => a.CreadoEn.Date == DateTime.Now.Date);
+            IQueryable<PagosPorUsuarioV> query = _context.PagosPorUsuarioV.Where(a => a.FechaDePago == DateTime.Now.Date);
 
             query = RestriccionesHelper.AplicarRestricciones(
                 query,//consulta hacia la base de datos
                 _applicationUser.UsuarioLogeado,//Usuario logueado, utilizado para determinar su puesto y aplicar filtros
                 pagos => pagos.Where(p => p.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal),//filtro por sucursal
-                pagos => pagos.Where(p => p.IdPromotor == _applicationUser.UsuarioLogeado.Id));//filtro por promotor
+                pagos => pagos.Where(p => p.IdCreadoPor == _applicationUser.UsuarioLogeado.Id));//filtro por promotor
 
             if (sucursal != 0)
                 query = query.Where(a => a.IdSucursal == sucursal);
 
             if (oficial != 0)
-                query = query.Where(a => a.IdPromotor == oficial);
+                query = query.Where(a => a.IdCreadoPor == oficial);
 
             if (abono == 1)
                 query = query.Where(a => a.NotaCredito);

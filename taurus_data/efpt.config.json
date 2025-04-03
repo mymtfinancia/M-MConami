@@ -296,6 +296,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Credito].[PagosPorUsuario_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Credito].[PlanDePago_V]",
          "ObjectType": 3
       },
@@ -397,6 +401,10 @@
       },
       {
          "Name": "[Reporte].[RutaTrabajo]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[UsuariosConCobrosDelDia_V]",
          "ObjectType": 3
       },
       {
