@@ -28,5 +28,7 @@ namespace taurus_data.Models.Database
         public decimal? PorClienteAlDia { get; set; }
         public decimal? CreditoPromedio { get; set; }
         public DateTime? FechaCreacion { get; set; }
+        public int? IdAnalista { get; set; }
+        public DateTime? FechaHoraCreacion { get; set; }
     }
 }

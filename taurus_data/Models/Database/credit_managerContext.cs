@@ -842,7 +842,7 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(50)
                     .IsUnicode(false);
 
-                entity.Property(e => e.Tasa).HasColumnType("decimal(12, 2)");
+                entity.Property(e => e.Tasa).HasColumnType("decimal(12, 4)");
 
                 entity.Property(e => e.TotalRecibidoHoy).HasColumnType("decimal(38, 2)");
             });
@@ -2976,6 +2976,8 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.FechaCreacion)
                     .HasColumnType("date")
                     .HasDefaultValueSql("(CONVERT([date],getdate()))");
+
+                entity.Property(e => e.FechaHoraCreacion).HasColumnType("datetime");
 
                 entity.Property(e => e.MontoRecuperadoMes)
                     .HasColumnType("decimal(12, 2)")

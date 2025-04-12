@@ -11,27 +11,27 @@ namespace taurus_data.Models.Database
         public string Sucursal { get; set; }
         public int? CobrosARealizarTotal { get; set; }
         public int? CobrosHechosTotal { get; set; }
-        [Column("PorcentajeCobrosHechos", TypeName = "decimal(5,2)")]
+        [Column("PorcentajeCobrosHechos", TypeName = "decimal(12,2)")]
         public decimal? PorcentajeCobrosHechos { get; set; }
         [Column("MetaTotalDia", TypeName = "decimal(38,2)")]
         public decimal? MetaTotalDia { get; set; }
         [Column("TotalRecuperadoDia", TypeName = "decimal(38,2)")]
         public decimal? TotalRecuperadoDia { get; set; }
-        [Column("PorcentajeMetaDia", TypeName = "decimal(5,2)")]
+        [Column("PorcentajeMetaDia", TypeName = "decimal(12,2)")]
         public decimal? PorcentajeMetaDia { get; set; }
         public int? CobrosHechosMora { get; set; }
         [Column("MetaTotalMora", TypeName = "decimal(38,2)")]
         public decimal? MetaTotalMora { get; set; }
         [Column("TotalRecuperadoMora", TypeName = "decimal(38,2)")]
         public decimal? TotalRecuperadoMora { get; set; }
-        [Column("PorcentajeMetaMora", TypeName = "decimal(5,2)")]
+        [Column("PorcentajeMetaMora", TypeName = "decimal(12,2)")]
         public decimal? PorcentajeMetaMora { get; set; }
         public int? CobrosHechosMoraVencida { get; set; }
         [Column("MetaTotalVencida", TypeName = "decimal(38,2)")]
         public decimal? MetaTotalVencida { get; set; }
         [Column("TotalRecuperadoVencido", TypeName = "decimal(38,2)")]
         public decimal? TotalRecuperadoVencido { get; set; }
-        [Column("PorcentajeMetaVencido", TypeName = "decimal(5,2)")]
+        [Column("PorcentajeMetaVencido", TypeName = "decimal(12,2)")]
         public decimal? PorcentajeMetaVencido { get; set; }
         [Column("RecuperacionOtros", TypeName = "decimal(38,2)")]
         public decimal? RecuperacionOtros { get; set; }
@@ -51,7 +51,7 @@ namespace taurus_data.Models.Database
         public decimal? MetaTotalMoraDia { get; set; }
         [Column("TotalRecuperadoMoraDia", TypeName = "decimal(38,2)")]
         public decimal? TotalRecuperadoMoraDia { get; set; }
-        [Column("PorcentajeMetaMoraDia", TypeName = "decimal(5,2)")]
+        [Column("PorcentajeMetaMoraDia", TypeName = "decimal(12,2)")]
         public decimal? PorcentajeMetaMoraDia { get; set; }
     }
 }

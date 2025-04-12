@@ -27,16 +27,24 @@ namespace taurus_cm.Areas.Reports.Controllers
             _applicationUser = applicationUser;
         }
 
-        public async Task<IActionResult> CreditoIndicadoresPorPromotorAsync(string sucursal)
+        public async Task<IActionResult> CreditoIndicadoresPorPromotorAsync(string sucursal , string gestores)
         {
 
-            //List<IndicadoresPromotorNewResult> data = await _context.Procedures.IndicadoresPromotorNewAsync();
+            //pasando de una cadena de caracteres a una lista de enteros
+            List<int> listaGestores = new();
+            if (!string.IsNullOrEmpty(gestores))
+            {
+                listaGestores = gestores
+                    .Split(",", StringSplitOptions.RemoveEmptyEntries)
+                    .Select(id => int.Parse(id))
+                    .ToList();
+            }
 
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
-            var data = await _context.IndicadoresColaborador.Where(d => d.FechaCreacion == DateTime.Now.Date).ToListAsync();
+            var data = await _context.IndicadoresColaborador.Where(d => d.FechaCreacion == DateTime.Now.Date && listaGestores.Contains(d.IdAnalista.Value)).ToListAsync();
 
-            var dataSucursal = await _context.Procedures.IndicadoresPorSucursalAsync();
+            var dataSucursal = await _context.Procedures.IndicadoresPorSucursalAsync(gestores);
 
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
@@ -77,7 +85,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             //Columnas.
             int[] integerColumns = new[] { 4, 5, 8, 11, 14, 17, 18 };
             int[] numberColumns = new[] { 6, 7, 9, 12, 15 };
-            int[] dateColumns = new[] { 21 };
+            int[] dateColumns = new[] { 21,23 };
 
             int[] integerColumns2 = new[] { 2, 3, 6, 9, 12, 15, 16 };
             int[] numberColumns2 = new[] { 4, 5, 7, 10, 13 };
@@ -103,11 +111,11 @@ namespace taurus_cm.Areas.Reports.Controllers
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Indicadores por Promotor {DateTime.Now:dd/MM/yyyy}.xlsx");
         }
 
-        public async Task<IActionResult> CreditoReporteMora(string sucursal)
+        public async Task<IActionResult> CreditoReporteMora(string sucursal, string gestores)
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
-            var data = await _context.Procedures.ReporteMoraAsync();
+            var data = await _context.Procedures.ReporteMoraAsync(gestores);
 
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {

@@ -22,28 +22,28 @@ namespace taurus_cm.Areas.Reports.Controllers
             _applicationUser = applicationUser;
         }
 
-        public async Task<IActionResult> IndicadoresPorPromotor()
-        {
-            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
-                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+        //public async Task<IActionResult> IndicadoresPorPromotor()
+        //{
+        //    DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+        //        .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
-            var data = await _context.Procedures.IndicadoresPromotorAsync();      
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    //Aplicar restriccion por sucursal.
-                    data = data.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
-                }
-                else
-                {
-                    //Solo puede ver su cartera.
-                    string promotor = (usuarioLogeado.Nombres + usuarioLogeado.Apellidos).Replace(" ", "");
-                    data = data.Where(a => a.Analista.Replace(" ", "").Equals(promotor)).ToList();
-                }
-            }
-            return PartialView(data);
-        }
+        //    var data = await _context.Procedures.IndicadoresPromotorAsync();      
+        //    if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+        //    {
+        //        if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+        //        {
+        //            //Aplicar restriccion por sucursal.
+        //            data = data.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
+        //        }
+        //        else
+        //        {
+        //            //Solo puede ver su cartera.
+        //            string promotor = (usuarioLogeado.Nombres + usuarioLogeado.Apellidos).Replace(" ", "");
+        //            data = data.Where(a => a.Analista.Replace(" ", "").Equals(promotor)).ToList();
+        //        }
+        //    }
+        //    return PartialView(data);
+        //}
 
         [HttpPost]
         public async Task<IActionResult> Desembolsos(DateTime? start, DateTime? end, int? promotorId, string sucursal, [FromServices] IReportsRepository _reports)
