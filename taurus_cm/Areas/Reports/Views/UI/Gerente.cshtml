@@ -1,10 +1,47 @@
-﻿@using taurus_data.Models.Reporte
-@model IndicadorVM
+﻿@using taurus_data.Models.ModelDTO
+@model List<AnalistaDTO>
 @{
     ViewData["Title"] = "Reportes en excel";
     List<Sucursal> sucu = ViewBag.Sucursal;
+    var grupos = Model.GroupBy(a => a.Sucursal);
 }
-<div class="container-fluid flex-grow-1 container-p-y">
+
+<div class="w-100">
+    <div id="step1" class="card step  container mt-3">
+        <div class="container mt-3">
+
+            <h3 class="m-3 text-center ">Seleccione para ver estadísticas</h3>
+            <hr />
+        </div>
+        <div class="mt-3 row">
+            @foreach (var grupo in grupos)
+            {
+                <div class="col-md-4 mb-4">
+                    <h5 class="mt-3 text-primary">@grupo.Key</h5>
+                    @foreach (var item in grupo)
+                    {
+                        <div class="d-flex align-items-center mt-2" style="gap:8px">
+                            <input class="custom-checkbox" type="checkbox" name="name" value="@item.IdAnalista" />
+                            <p class="font-weight-bold m-0">@item.Analista</p>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+        <div class="card-footer ">
+            <div class="row d-block" style="text-align:end">
+                <div class="w-full ">
+                    <button class="btn btn-success w-100 w-md-50 w-lg-auto disabled btn-load btn-nav" disabled data-next="step2">
+                        <i class="fas fa-arrow-circle-right"></i>
+                        Siguiente
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="step2" class="container-fluid step flex-grow-1 container-p-y d-none">
     <div class="form-section-container">
         <div class="card mb-2">
             <div class="card-header">
@@ -62,23 +99,22 @@
                         </div>
                         <div class="tab-pane fade show active" id="navs-top-home">
                             <div class="card-body">
-                                @await Html.PartialAsync("_Gerente", Model.IndicadoresPromotorResults)
-                                <hr/>
+
+                                <hr />
                             </div>
 
                         </div>
                         <div class="tab-pane fade" id="navs-top-profile">
-                            @await Html.PartialAsync("../Preview/IndicadoresPorPromotor", Model.IndicadoresPromotorResults)
                         </div>
                         <div class="tab-pane fade " id="navs-top-sucursal">
                             <div class="card-body">
-                                @await Html.PartialAsync("../Preview/CardSucursal", Model.IndicadoresPorSucursalResults)
+
                                 <hr />
                             </div>
                         </div>
                         <div class="tab-pane fade " id="navs-top-sucursalE">
                             <div class="card-body">
-                                @await Html.PartialAsync("../Preview/IndicadoresPorSucursal", Model.IndicadoresPorSucursalResults)
+
                                 <hr />
                             </div>
                         </div>
@@ -97,20 +133,50 @@
 @section Scripts {
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
     <script src="~/assets/vendor/libs/chartjs/chartjs.js"></script>
-    <script>
-       
-        $(".sucursales").change(function () {
-            const sucursal = $(this).val();
 
+    <script>
+        let selectedValues = [];
+
+        $(".btn-nav").on("click", function () {
+            let currentStep = $(this).closest(".step"); // Encuentra el paso actual
+            let nextStep = $(this).data("next");
+            let prevStep = $(this).data("prev");
+            if (nextStep) {
+                $("#" + nextStep).removeClass("d-none");  // Muestra el siguiente paso
+                currentStep.addClass("d-none"); // Oculta el paso actual
+            }
+            if (prevStep) {
+                $("#" + prevStep).removeClass("d-none");  // Muestra el paso anterior
+                currentStep.addClass("d-none"); // Oculta el paso actual
+            }
+        });
+
+        $(".custom-checkbox").on("change", function () {
+            // Actualiza los valores seleccionados
+            selectedValues = $(".custom-checkbox:checked").map(function () {
+                return $(this).val();
+            }).get();
+            console.log(selectedValues)
+            if (selectedValues.length > 0) {
+                $(".btn-load").removeClass("disabled")
+                $(".btn-load").prop("disabled", false);
+            } else {
+                $(".btn-load").addClass("disabled")
+                $(".btn-load").prop("disabled", true);
+            }
+        });
+        $(".btn-load").click(function () {
             // Muestra un indicador de carga
             $('.loading').show();
 
             $.ajax({
                 url: '@Url.Action("IndicadoresPromotorFiltro")',
-                type: "GET",
-                data: {
-                    "sucursal": sucursal
-                },
+                type: "POST",
+                contentType: "application/json; charset=utf-8",
+                data: JSON.stringify({
+                    sucursal: "0",
+                    analistas: selectedValues
+                }),
                 success: function (data) {
 
                     // Agrega cada vista sin sobrescribir la anterior
@@ -129,18 +195,52 @@
             });
         });
 
-        $("#indicadoresAnalista").click(function(){
+        //step2
+        $(".sucursales").change(function () {
+            const sucursal = $(this).val();
+
+            console.log(sucursal)
+            // Muestra un indicador de carga
+            $('.loading').show();
+
+            $.ajax({
+                url: '@Url.Action("IndicadoresPromotorFiltro")',
+                type: "POST",
+                contentType: "application/json; charset=utf-8",
+                data: JSON.stringify({
+                    sucursal: sucursal,
+                    analistas: selectedValues
+                }),
+                success: function (data) {
+
+                    // Agrega cada vista sin sobrescribir la anterior
+                    $("#navs-top-home .card-body").html(data.vista1);
+                    $("#navs-top-profile").html(data.vista2);
+                    $("#navs-top-sucursal .card-body").html(data.vista3);
+                    $("#navs-top-sucursalE .card-body").html(data.vista4);
+                },
+                error: function (xhr, textStatus, errorThrown) {
+                    console.error("Error al cargar los datos filtrados: " + errorThrown);
+                },
+                complete: function () {
+                    // Oculta el indicador de carga
+                    $('.loading').hide();
+                }
+            });
+        });
+
+        $("#indicadoresAnalista").click(function () {
             const baseUrl = $(this).attr("data-url");
             const sucursal = $(".sucursales").val();
-
-            window.open(`${baseUrl}?sucursal=${sucursal}`);
+            const Idgestores = selectedValues.join(",");
+            window.open(`${baseUrl}?sucursal=${sucursal}&gestores=${Idgestores}`);
         })
 
         $("#indicadoresMora").click(function () {
             const baseUrl = $(this).attr("data-url");
             const sucursal = $(".sucursales").val();
-
-            window.open(`${baseUrl}?sucursal=${sucursal}`);
+            const Idgestores = selectedValues.join(",");
+            window.open(`${baseUrl}?sucursal=${sucursal}&gestores=${Idgestores}`);
         })
 
         function generateColors(count) {
@@ -153,7 +253,6 @@
             }
             return colors;
         }
-        
     </script>
 
 }

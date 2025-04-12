@@ -26,6 +26,7 @@ using Microsoft.AspNetCore.Mvc.ViewEngines;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Mvc.Razor;
 using taurus_data.Interfaces;
+using taurus_data.Models.ModelDTO;
 
 namespace taurus_cm.Areas.Reports.Controllers
 {
@@ -52,7 +53,11 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> GerenteAsync()
         {
-            var data = await _context.IndicadoresColaborador.Where(d => d.FechaCreacion == DateTime.Now.Date).ToListAsync();
+            //generar metas actuales y guardar en la tabla
+            await _context.Procedures.IndicadoresPromotorAsync();
+
+            var data = await _context.IndicadoresColaborador.Where(d => d.FechaCreacion == DateTime.Now.Date)
+                .Select(c => new AnalistaDTO { Analista = c.Analista, Sucursal = c.Sucursal, IdAnalista = c.IdAnalista }).ToListAsync();
             // Aplicando restricciones a la lista devuelta por el procedimiento almacenado (SP)
             var resul = RestriccionesHelper.AplicarRestricciones_SP(
                 data,
@@ -60,35 +65,22 @@ namespace taurus_cm.Areas.Reports.Controllers
                 data => data.Where(d => d.Sucursal.Equals(_applicationUser.UsuarioLogeado.Sucursal)).ToList(),
                 data => data.Where(d => d.Analista.Equals(_applicationUser.UsuarioLogeado.Nombre)).ToList());
 
-            var dataSucursal = await _context.Procedures.IndicadoresPorSucursalAsync();
-
-            // Aplicando restricciones a la lista devuelta por el procedimiento almacenado (SP)
-            dataSucursal = RestriccionesHelper.AplicarRestricciones_SP(
-                dataSucursal,
-                _applicationUser.UsuarioLogeado,
-                dataSucursal => dataSucursal.Where(d => d.Sucursal.Equals(_applicationUser.UsuarioLogeado.Sucursal)).ToList(),
-                dataSucursal => dataSucursal.Where(d => d.Sucursal.Equals(_applicationUser.UsuarioLogeado.Sucursal)).ToList());
-
-
-            IndicadorVM indicador = new()
-            {
-                IndicadoresPorSucursalResults = dataSucursal,
-                IndicadoresPromotorResults = resul
-            };
-
             List<Sucursal> suc = await _context.Sucursal.ToListAsync();
             ViewBag.Sucursal = suc;
-
             await _context.DisposeAsync();
-            return  View(indicador);
+            return View(resul);
         }
-        public async Task<IActionResult> IndicadoresPromotorFiltro(string sucursal)
+        [HttpPost]
+        public async Task<IActionResult> IndicadoresPromotorFiltro([FromBody] FiltroAnalistasDTO filtro)
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
-            var data = await  _context.IndicadoresColaborador.Where(d => d.FechaCreacion == DateTime.Now.Date).ToListAsync();
-            var dataSucursal = await _context.Procedures.IndicadoresPorSucursalAsync();
+            var data = _context.IndicadoresColaborador.Where(d => d.FechaCreacion == DateTime.Now.Date && filtro.Analistas.Contains(d.IdAnalista.Value)).ToList();
+
+            // Convertir la lista de IDs a un string separados por comas
+            string analistasCsv = string.Join(",", filtro.Analistas);
+            var dataSucursal = await _context.Procedures.IndicadoresPorSucursalAsync(analistasCsv);
 
             //Aplicar filtro por sucursal
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
@@ -106,10 +98,10 @@ namespace taurus_cm.Areas.Reports.Controllers
                 }
             }
             //aplicando filtro por sucursal 
-            if(sucursal != "0")
+            if (filtro.Sucursal != "0")
             {
-                data = data.Where(d => d.Sucursal.Equals(sucursal)).ToList();
-                dataSucursal = dataSucursal.Where(a => a.Sucursal.Equals(sucursal)).ToList();
+                data = data.Where(d => d.Sucursal.Equals(filtro.Sucursal)).ToList();
+                dataSucursal = dataSucursal.Where(a => a.Sucursal.Equals(filtro.Sucursal)).ToList();
             }
             await _context.DisposeAsync();
             var result = new
@@ -122,6 +114,7 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             return Json(result);
         }
+
         //Renderizar varias vistas parciales
         private string RenderRazorViewToString(string viewName, object model)
         {
@@ -139,34 +132,34 @@ namespace taurus_cm.Areas.Reports.Controllers
             }
         }
         [HttpGet]
-        public async Task<IActionResult> filtroIndicadoresMora(string sucursal)
-        {
-            try
-            {
-                var model = await _context.Procedures.IndicadoresPromotorAsync();
+        //public async Task<IActionResult> filtroIndicadoresMora(string sucursal)
+        //{
+        //    try
+        //    {
+        //        var model = await _context.Procedures.IndicadoresPromotorAsync();
 
-                if (model == null)
-                {
-                    return BadRequest("No se pudo recuperar los datos del procedimiento almacenado.");
-                }
+        //        if (model == null)
+        //        {
+        //            return BadRequest("No se pudo recuperar los datos del procedimiento almacenado.");
+        //        }
 
-                if (!string.IsNullOrEmpty(sucursal))
-                {
-                    model = model.Where(a => a.Sucursal == sucursal).ToList();
-                }
+        //        if (!string.IsNullOrEmpty(sucursal))
+        //        {
+        //            model = model.Where(a => a.Sucursal == sucursal).ToList();
+        //        }
 
-                var data = model.OrderByDescending(a => a.Sucursal).ToList();
+        //        var data = model.OrderByDescending(a => a.Sucursal).ToList();
 
-                await _context.DisposeAsync();
-                return PartialView("../Preview/IndicadoresPorPromotor", data);
-            }
-            catch (Exception ex)
-            {
-                // Registra el error para depuración y devuelve un mensaje amigable.
-                Console.WriteLine($"Error en filtroIndicadoresMora: {ex.Message}");
-                return StatusCode(500, "Error interno del servidor.");
-            }
-        }
+        //        await _context.DisposeAsync();
+        //        return PartialView("../Preview/IndicadoresPorPromotor", data);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        // Registra el error para depuración y devuelve un mensaje amigable.
+        //        Console.WriteLine($"Error en filtroIndicadoresMora: {ex.Message}");
+        //        return StatusCode(500, "Error interno del servidor.");
+        //    }
+        //}
 
         public async Task<IActionResult> CreditosPorVencer()
         {
