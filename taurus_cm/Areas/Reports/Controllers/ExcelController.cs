@@ -29,6 +29,8 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> CreditoIndicadoresPorPromotorAsync(string sucursal , string gestores)
         {
+            //generar metas actuales y guardar en la tabla
+            await _context.Procedures.IndicadoresPromotorAsync();
 
             //pasando de una cadena de caracteres a una lista de enteros
             List<int> listaGestores = new();

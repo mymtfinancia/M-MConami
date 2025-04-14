@@ -73,6 +73,9 @@ namespace taurus_cm.Areas.Reports.Controllers
         [HttpPost]
         public async Task<IActionResult> IndicadoresPromotorFiltro([FromBody] FiltroAnalistasDTO filtro)
         {
+            //generar metas actuales y guardar en la tabla
+            await _context.Procedures.IndicadoresPromotorAsync();
+
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
