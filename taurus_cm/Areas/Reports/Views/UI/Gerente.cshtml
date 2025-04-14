@@ -6,6 +6,18 @@
     var grupos = Model.GroupBy(a => a.Sucursal);
 }
 
+<style>
+    .dropdown-menu {
+        right: 0;
+        left: auto;
+        transform: translateX(-23%);
+    }
+    .custom-checkbox {
+        transform: scale(1.5); /* Ajusta el tamaño */
+        margin-right: 5px; /* Opcional: Espaciado */
+    }
+</style>
+
 <div class="w-100">
     <div id="step1" class="card step  container mt-3">
         <div class="container mt-3">
@@ -18,11 +30,19 @@
             {
                 <div class="col-md-4 mb-4">
                     <h5 class="mt-3 text-primary">@grupo.Key</h5>
+                    <!-- Checkbox para seleccionar todo el grupo -->
+                    <div class="d-flex align-items-center mt-2" style="gap:8px">
+                        <input type="checkbox"
+                               class="custom-checkbox select-all"
+                               data-group="@grupo.Key"
+                               id="selectAll-@grupo.Key" />
+                        <label class="font-weight-bold m-0" for="selectAll-@grupo.Key">Seleccionar todo</label>
+                    </div>
                     @foreach (var item in grupo)
                     {
                         <div class="d-flex align-items-center mt-2" style="gap:8px">
-                            <input class="custom-checkbox" type="checkbox" name="name" value="@item.IdAnalista" />
-                            <p class="font-weight-bold m-0">@item.Analista</p>
+                            <input class="custom-checkbox group-item" data-group="@grupo.Key" id="select-@item.Analista" type="checkbox" name="name" value="@item.IdAnalista" />
+                            <label class="font-weight-bold m-0" for="select-@item.Analista">@item.Analista</label>
                         </div>
                     }
                 </div>
@@ -60,17 +80,34 @@
                             }
                         </select>
                     </div>
-                    <div class="col-md-3">
-                        <a class="btn form-control btn-success my-2 pull-right" id="indicadoresAnalista" href='javascript:void(0);' data-url="@Url.Action("CreditoIndicadoresPorPromotor", "Excel")">
-                            <i class="far fa-file-excel text-big mr-1"></i>
-                            Indicadores por analista
-                        </a>
-                    </div>
-                    <div class="col-md-3">
-                        <a class="btn form-control btn-warning my-2 pull-right" id="indicadoresMora" href="javascript:void(0);" data-url="@Url.Action("CreditoReporteMora", "Excel")">
-                            <i class="far fa-file-excel text-big mr-1"></i>
-                            Indicadores de mora
-                        </a>
+                    <div class="col-12 col-md-6 text-md-end text-center mt-2 mt-md-0" style="display:flex; justify-content:end; align-items:center">
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-success dropdown-toggle d-flex align-items-center" data-toggle="dropdown" aria-expanded="false">
+                                <i class="fas fa-tasks mr-2"></i> Acciones
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-left p-2" style="border-radius: 0.5rem; background-color: #f8f9fa; min-width: 260px;">
+                                <a class="btn form-control btn-success my-2" id="indicadoresAnalista"
+                                   style="padding: 12px 20px; white-space: normal;"
+                                   href='javascript:void(0);'
+                                   data-url="@Url.Action("CreditoIndicadoresPorPromotor", "Excel")">
+                                    <i class="far fa-file-excel text-big mr-1"></i>
+                                    Indicadores por analista
+                                </a>
+                                <a class="btn form-control btn-warning my-2" id="indicadoresMora"
+                                   style="padding: 12px 20px; white-space: normal;"
+                                   href="javascript:void(0);"
+                                   data-url="@Url.Action("CreditoReporteMora", "Excel")">
+                                    <i class="far fa-file-excel text-big mr-1"></i>
+                                    Indicadores de mora
+                                </a>
+                                <a href="javascript:void(0);" class="btn btn-primary btn-reload form-control my-2">
+                                    <i class="fas fa-redo-alt mr-2"></i> actualizar
+                                </a>
+                                <a href="javascript:void(0);" class="btn btn-secondary btn-back form-control my-2">
+                                    <i class="fas fa-arrow-left mr-2"></i> Regresar
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -154,16 +191,29 @@
         $(".custom-checkbox").on("change", function () {
             // Actualiza los valores seleccionados
             selectedValues = $(".custom-checkbox:checked").map(function () {
-                return $(this).val();
-            }).get();
-            console.log(selectedValues)
+                let val = $(this).val();
+                return val !== "on" ? val : null;
+            }).get().filter(v => v !== null);
+
+            // Habilita o deshabilita el botón
             if (selectedValues.length > 0) {
-                $(".btn-load").removeClass("disabled")
-                $(".btn-load").prop("disabled", false);
+                $(".btn-load").removeClass("disabled").prop("disabled", false);
             } else {
-                $(".btn-load").addClass("disabled")
-                $(".btn-load").prop("disabled", true);
+                $(".btn-load").addClass("disabled").prop("disabled", true);
             }
+        });
+        //seleccionar de forma masiva un grupo de colaboradores
+        $(".select-all").on("change", function () {
+            var group = $(this).data("group");
+            var isChecked = $(this).is(":checked");
+
+            $(`.custom-checkbox.group-item[data-group="${group}"]`).prop("checked", isChecked).trigger("change");
+        });
+
+        //volver al paso anterior sin perder la data
+        $(".btn-back").click(function () {
+            $("#step1").removeClass("d-none");
+            $("#step2").addClass("d-none");
         });
         $(".btn-load").click(function () {
             // Muestra un indicador de carga
@@ -195,38 +245,16 @@
             });
         });
 
-        //step2
         $(".sucursales").change(function () {
             const sucursal = $(this).val();
 
+            cargarIndicadores(sucursal, selectedValues)
+        });
+        $(".btn-reload").click(function () {
+            const sucursal = $(".sucursales").val();
             console.log(sucursal)
-            // Muestra un indicador de carga
-            $('.loading').show();
-
-            $.ajax({
-                url: '@Url.Action("IndicadoresPromotorFiltro")',
-                type: "POST",
-                contentType: "application/json; charset=utf-8",
-                data: JSON.stringify({
-                    sucursal: sucursal,
-                    analistas: selectedValues
-                }),
-                success: function (data) {
-
-                    // Agrega cada vista sin sobrescribir la anterior
-                    $("#navs-top-home .card-body").html(data.vista1);
-                    $("#navs-top-profile").html(data.vista2);
-                    $("#navs-top-sucursal .card-body").html(data.vista3);
-                    $("#navs-top-sucursalE .card-body").html(data.vista4);
-                },
-                error: function (xhr, textStatus, errorThrown) {
-                    console.error("Error al cargar los datos filtrados: " + errorThrown);
-                },
-                complete: function () {
-                    // Oculta el indicador de carga
-                    $('.loading').hide();
-                }
-            });
+            console.log(selectedValues)
+            cargarIndicadores(sucursal, selectedValues)
         });
 
         $("#indicadoresAnalista").click(function () {
@@ -253,6 +281,37 @@
             }
             return colors;
         }
+
+        function cargarIndicadores(sucursal, gestores) {
+            // Muestra un indicador de carga
+            $('.loading').show();
+
+            $.ajax({
+                url: '@Url.Action("IndicadoresPromotorFiltro")',
+                type: "POST",
+                contentType: "application/json; charset=utf-8",
+                data: JSON.stringify({
+                    sucursal: sucursal,
+                    analistas: gestores
+                }),
+                success: function (data) {
+                    // Agrega cada vista sin sobrescribir la anterior
+                    $("#navs-top-home .card-body").html(data.vista1);
+                    $("#navs-top-profile").html(data.vista2);
+                    $("#navs-top-sucursal .card-body").html(data.vista3);
+                    $("#navs-top-sucursalE .card-body").html(data.vista4);
+                },
+                error: function (xhr, textStatus, errorThrown) {
+                    console.error("Error al cargar los datos filtrados: " + errorThrown);
+                },
+                complete: function () {
+                    // Oculta el indicador de carga
+                    $('.loading').hide();
+                }
+            });
+        }
+
+
     </script>
 
 }
