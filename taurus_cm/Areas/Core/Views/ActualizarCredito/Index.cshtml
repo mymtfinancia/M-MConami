@@ -372,9 +372,23 @@
             };
 
             $('.tasa-mensual, .plazo-meses, .select-modalidad, .monto-solicitado').change(function () {
-                const interesMensual = parseFloat($('.tasa-mensual').val());
-                const plazoMeses = parseInt($('.plazo-meses').val());
-                const capital = parseInt($('.monto-solicitado').val());
+                const interesMensualRaw = $('.tasa-mensual').val();
+                const plazoMesesRaw = $('.plazo-meses').val();
+                const capitalRaw = $('.monto-solicitado').val();
+
+                // Validación para campos vacíos o no numéricos
+                if (!interesMensualRaw || isNaN(interesMensualRaw) ||
+                    !plazoMesesRaw || isNaN(plazoMesesRaw) ||
+                    !capitalRaw || isNaN(capitalRaw)) {
+        
+                    toastr.warning("Todos los campos deben tener valores numéricos válidos.");
+                    $(".btn-actualizar").prop("disabled", true);
+                    return;
+                }
+
+                const interesMensual = parseFloat(interesMensualRaw);
+                const plazoMeses = parseInt(plazoMesesRaw);
+                const capital = parseInt(capitalRaw);
 
                 const hayErrores = validarParametros(interesMensual, plazoMeses, capital);
                 if (hayErrores) {
