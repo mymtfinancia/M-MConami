@@ -19,13 +19,13 @@
         </h4>
         @* <p class="text-muted small">Seleccione mínimo 1 y máximo 4 campos para actualizar.</p> *@
         <div class="mt-3">
-            <div class="d-flex g-3 align-items-center" style="gap:6px">
+           @*  <div class="d-flex g-3 align-items-center" style="gap:6px">
                 <input class="custom-checkbox" type="checkbox" id="fecDesembolso" name="name" value="desembolso-date" />
                 <label class="font-weight-bold m-0" for="fecDesembolso">Fecha de Desembolso Solicitada</label>
-            </div>
+            </div> *@
             <div class="d-flex g-3 align-items-center mt-3" style="gap:6px">
                 <input class="custom-checkbox" type="checkbox" id="fecCuotaSolicitada" name="name" value="primeraCuota-date" />
-                <label class="font-weight-bold m-0" for="fecCuotaSolicitada">Fecha Primera Cuota Solicitada</label>
+                <label class="font-weight-bold m-0" for="fecCuotaSolicitada">Fecha Primera Cuota</label>
             </div>
             <div class="d-flex g-3 align-items-center mt-3" style="gap:6px">
                 <input class="custom-checkbox" type="checkbox" id="otrosGastos" name="name" value="otros-gastos" />
@@ -53,7 +53,7 @@
             </div>
             <div class="d-flex g-3 align-items-center mt-3 mb-3" style="gap:6px">
                 <input class="custom-checkbox" type="checkbox" id="montoSolicitado" name="name" value="monto-solicitado" />
-                <label class="font-weight-bold m-0" for="montoSolicitado">Monto Solicitado</label>
+                <label class="font-weight-bold m-0" for="montoSolicitado">Monto Desembolsado</label>
             </div>
 
         </div>
@@ -119,13 +119,13 @@
                     </div>
                     <div class="col-md-6">
                         <div class="form-group">
-                            <label>Fecha de Desembolso Solicitada</label>
+                            <label>Fecha de Desembolso </label>
                             <input type="text" readonly class="form-control  desembolso-date" disabled />
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="form-group">
-                            <label>Fecha Primera Cuota Solicitada</label>
+                            <label>Fecha Primera Cuota </label>
                             <input type="text" readonly class="form-control primeraCuota-date" disabled />
                         </div>
                     </div>
@@ -148,22 +148,24 @@
                             </select>
                         </div>
                     </div>
-                    <div class="col-4">
-                        <div class="form-group">
-                            <label>Tasa Mensual</label>
-                            <input type="number" class="form-control tasa-mensual" disabled />
+                    <div class="row col-12 m-0 p-0">
+                        <div class="col-12 col-md-4">
+                            <div class="form-group">
+                                <label>Tasa Mensual</label>
+                                <input type="number" class="form-control tasa-mensual" disabled />
+                            </div>
                         </div>
-                    </div>
-                    <div class="col-4">
-                        <div class="form-group">
-                            <label>Monto Solicitado </label>
-                            <input type="number" class="form-control monto-solicitado" disabled />
+                        <div class="col-12 col-md-4">
+                            <div class="form-group">
+                                <label>Monto Desembolsado</label>
+                                <input type="number" class="form-control monto-solicitado" disabled />
+                            </div>
                         </div>
-                    </div>
-                    <div class="col-4">
-                        <div class="form-group">
-                            <label>Cuota</label>
-                            <input type="number" class="form-control cuota-calculada" disabled />
+                        <div class="col-12 col-md-4">
+                            <div class="form-group">
+                                <label>Cuota</label>
+                                <input type="number" class="form-control cuota-calculada" disabled />
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -257,58 +259,46 @@
                     }
                 }
             });
-            $(".id-credito").on("change", function () {
-                const input = $(this).val().trim();
-                const parts = input.split('_');
-                if (parts.length === 2) {
-                    const IdCredito = parts[1];
-                   //aplicar validacion para identificar el estado del credito y si existe
-                    $.ajax({
-                        url: '@Url.Action("ValidarCredito")',
-                        type: "POST",
-                        data: {
-                            "idCredito": IdCredito
-                        },
-                        success: function (data) {
-                            if (data.success) {
-                                toastr.success("Crédito encontrado exitosamente.");
-                                $(".btn-step2").prop("disabled", false);
-                                idCredito = data.credito.id
-                                // Inyectar los valores en los inputs
-                                $(".desembolso-date").val(formatDate(data.credito.fechaDesembolso));
-                                $(".primeraCuota-date").val(formatDate(data.credito.fechaPrimerCuota));
-                                $(".otros-gastos").val(data.credito.montoDeSeguro);
-                                $(".dias-credito").val(data.credito.diasCredito);
-                                $(".plazo-meses").val(data.credito.plazoMeses);
-                                $(".cuota-calculada").val(data.credito.cuotaCalculada);
+            $(".id-credito").on("select2:select", function (e) {
+                const result = e.params.data.id;
 
-                                $(".monto-solicitado").val(data.credito.montoSolicitado);
-                                $(".tasa-mensual").val(data.credito.tasaMensual);
+                const parts = result.split('_');
+                idCredito = parts[1];
 
-                                // Seleccionar la forma de pago correcta
-                                $(".select-modalidad").val(data.credito.idFormaPago);
+                $.ajax({
+                    url: '@Url.Action("ObtenerInformacionCredito")',
+                    type: "GET",
+                    data: { idCredito },
+                    success: function (data) {
+                        if (data && data.success && data.credito) {
+                            toastr.success("Crédito encontrado exitosamente.");
+                            $(".btn-step2").prop("disabled", false);
 
-                                //activar inputs
-                                selectedValues.forEach(clase => {
-                                    $(`.${clase}`).prop("disabled", false); // Habilita los campos seleccionados
-                                });
 
-                            } else {
-                                toastr.warning(data.message);
-                                $(".btn-step2").prop("disabled", true);
-                            }
-                        },
-                        error: function (xhr, textStatus, errorThrown) {
-                            console.error("Error al cargar los datos filtrados: " + errorThrown);
-                            $(".btn-step2").prop("disabled", true)
+                            $(".desembolso-date").val(formatDate(data.credito.fechaDesembolso));
+                            $(".primeraCuota-date").val(formatDate(data.credito.fechaPrimerCuota));
+                            $(".otros-gastos").val(data.credito.montoDeSeguro);
+                            $(".dias-credito").val(data.credito.diasCredito);
+                            $(".plazo-meses").val(data.credito.plazoMeses);
+                            $(".cuota-calculada").val(data.credito.cuotaCalculada);
+                            $(".monto-solicitado").val(data.credito.montoSolicitado);
+                            $(".tasa-mensual").val(data.credito.tasaMensual);
+                            $(".select-modalidad").val(data.credito.idFormaPago);
+
+                            selectedValues.forEach(clase => {
+                                $(`.${clase}`).prop("disabled", false);
+                            });
+                        } else {
+                            toastr.warning(data.message || "No se encontró información del crédito.");
+                            $(".btn-step2").prop("disabled", true);
                         }
-                    });
-                } else {
-                    toastr.warning("Formato de ID incorrecto.");
-                    $(".btn-step2").prop("disabled", true)
-                }
-
-            })
+                    },
+                    error: function (xhr, status, error) {
+                        toastr.error("Ocurrió un error al obtener la información del crédito.");
+                        $(".btn-step2").prop("disabled", true);
+                    }
+                });
+            });
             $(".btn-actualizar").click(function () {``
                 let btn = $(this);
                 let icon = btn.find("i");
@@ -319,7 +309,8 @@
                 setTimeout(function(){
 
                     const desembolsoDate = $(".desembolso-date").val().ToServerStringDate();
-                    const primeraCuota = $(".primeraCuota-date").val().ToServerStringDate();
+                    const primeraCuotaInput = $(".primeraCuota-date").val();
+                    const primeraCuota = primeraCuotaInput ? primeraCuotaInput.ToServerStringDate() : null;
                     const otrosGatos = $(".otros-gastos").val();
                     const diasCredito = $(".dias-credito").val();
                     const plazo = $(".plazo-meses").val();
@@ -345,21 +336,22 @@
                         },
                         success: function (data) {
                             if (data.success) {
-                                Swal.fire({
-                                    title: data.message,
-                                    icon: "success",
-                                    draggable: true
-                                });
-                                setTimeout(function () {
-                                    location.reload();
-                                }, 1200);
-                            }
+                                Swal.fire({ title: data.message, icon: "success" });
+                                setTimeout(() => location.reload(), 1200);
+                            } 
                         },
-                        error: function (xhr, textStatus, errorThrown) {
-                            console.error("Error en la ejecucion: " + errorThrown);
+                        error: function (xhr) {
+                            const data = xhr.responseJSON;
+                            Swal.fire({
+                                title: "Error al actualizar el credito",
+                                text: data?.error || "Error inesperado",
+                                icon: "error"
+                            });
+                            btn.prop("disabled", false);
+                            icon.removeClass("fa-spinner fa-spin").addClass("fa-arrow-circle-right");
                         }
                     });
-                },2000);
+                }, 2000);
             });
             $('.btn-clean').on("click", function () {
                 $('.id-credito').val(null).trigger('change.select2');
