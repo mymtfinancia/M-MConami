@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ViewEngines;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using SinRiesgoServices;
+
 using taurus_cm.Areas.Reports.Controllers;
 using taurus_cm.Utils;
 using taurus_data.Interfaces;
@@ -50,10 +52,12 @@ namespace taurus_cm.Areas.Core.Controllers
             else
             {
                 Cartera = await _context.Cartera
-                    .Where(x => x.CodigoCredito.Contains(search) || x.Nombres.Contains(search) || x.Apellidos.Contains(search))
-                    .ToListAsync();
+                .Where(x => (x.CodigoCredito.Contains(search) || x.Nombres.Contains(search) || x.Apellidos.Contains(search)) &&
+                    x.Saldo > 0 &&
+                    x.IdEstado != 5)
+                .ToListAsync();
             }
-
+                
             foreach (var item in Cartera)
             {
                 string cliente = item.CodigoCredito + " - " + (item.Nombres + " " + item.Apellidos);
@@ -62,20 +66,20 @@ namespace taurus_cm.Areas.Core.Controllers
 
             return Json(result);
         }
-        public async Task<IActionResult> ValidarCredito(int idCredito)
+        public async Task<IActionResult> ObtenerInformacionCredito(int idCredito)
         {
-            var cartera = _context.Cartera.Where(c => c.Saldo > 0).FirstOrDefault(a => a.IdCredito == idCredito);
+            var cartera = await _context.Cartera
+                .FirstOrDefaultAsync(c => c.Saldo > 0 && c.IdCredito == idCredito);
 
             if (cartera == null)
-            {
-                return Json(new
-                {
-                    success = false,
-                    message = "el Credito no fue encontrado o esta cancelado."
-                });
-            }
+                return Json(new { success = false, message = "No se encontró información en cartera." });
 
-            var solicitud = _context.SolicitudCredito.FirstOrDefault(a => a.Id == idCredito);
+            var solicitud = await _context.SolicitudCredito
+                .FirstOrDefaultAsync(a => a.Id == idCredito);
+
+            if (solicitud == null)
+                return Json(new { success = false, message = "No se encontró la solicitud de crédito." });
+
             var responseObject = new
             {
                 success = true,
@@ -91,13 +95,12 @@ namespace taurus_cm.Areas.Core.Controllers
                     solicitud.CuotaCalculada,
                     solicitud.TasaMensual,
                     solicitud.MontoSolicitado
-
                 }
             };
 
             return Json(responseObject);
-
         }
+
         public async Task<IActionResult> CalcularCuota(int modalidad, decimal capital, decimal seguro, decimal interesMensual, decimal plazoMeses,
             decimal cuotaDigitada, int diasDeCredito)
         {
@@ -124,22 +127,24 @@ namespace taurus_cm.Areas.Core.Controllers
             }
         }
         public async Task<IActionResult> ActualizarCredito(
-            int idCredito, int otrosGatos, int diasCredito, int plazo, decimal nuevaCuota, int nuevaModalidad, DateTime desembolsoDate, DateTime primeraCuota, decimal tasaMensual, decimal montoSolicitado)
+            int idCredito, int otrosGatos, int diasCredito, int plazo, decimal nuevaCuota, int nuevaModalidad, DateTime desembolsoDate, DateTime? primeraCuota, decimal tasaMensual, decimal montoSolicitado)
         {
             try
             {
-
-
                 var result = await _context.Procedures.SP_ActualizarCreditoAsync(idCredito, _applicationUser.UsuarioLogeado.UserId,
-                                        desembolsoDate.Date, primeraCuota.Date, otrosGatos, diasCredito, plazo, nuevaModalidad, nuevaCuota, tasaMensual, montoSolicitado);
-
+                                        desembolsoDate.Date, primeraCuota, otrosGatos, diasCredito, plazo, nuevaModalidad, nuevaCuota, tasaMensual, montoSolicitado);
 
                 return Json(new { success = true, message = "Crédito actualizado correctamente" });
             }
-            catch (Exception ex)
+            catch (SqlException sqlEx)
             {
-                _logger.LogError(ex, "Error al actualizar el credito.");
-                return Json(new { success = false, message = "Error al actualizar el crédito", error = ex.Message });
+                _logger.LogError(sqlEx, "Error SQL al actualizar el crédito.");
+                return StatusCode(StatusCodes.Status500InternalServerError, new
+                {
+                    success = false,
+                    message = "Error al actualizar el crédito.",
+                    error = sqlEx.Message
+                });
             }
         }
 
