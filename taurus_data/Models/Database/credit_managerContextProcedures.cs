@@ -990,7 +990,7 @@ namespace taurus_data.Models.Database
                 {
                     ParameterName = "TasaMensual",
                     Precision = 12,
-                    Scale = 2,
+                    Scale = 4,
                     Value = TasaMensual ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Decimal,
                 },
