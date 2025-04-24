@@ -3,16 +3,16 @@ using Microsoft.AspNetCore.Mvc.ViewEngines;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using SinRiesgoServices;
-
+using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Areas.Reports.Controllers;
 using taurus_cm.Utils;
 using taurus_data.Interfaces;
 using taurus_data.Models.Database;
 
-namespace taurus_cm.Areas.Core.Controllers
+namespace taurus_cm.Areas.Credit.Controllers
 {
     [SecurityFilter]
-    [Area("Core")]
+    [Area("Credit")]
     public class ActualizarCreditoController : BaseController
     {
         private readonly ILogger<ActualizarCreditoController> _logger;
@@ -57,10 +57,10 @@ namespace taurus_cm.Areas.Core.Controllers
                     x.IdEstado != 5)
                 .ToListAsync();
             }
-                
+
             foreach (var item in Cartera)
             {
-                string cliente = item.CodigoCredito + " - " + (item.Nombres + " " + item.Apellidos);
+                string cliente = item.CodigoCredito + " - " + item.Nombres + " " + item.Apellidos;
                 result.Add(new { id = item.CodigoCredito, text = cliente });
             }
 
