@@ -511,6 +511,10 @@
          "ObjectType": 1
       },
       {
+         "Name": "[Credito].[SP_ActualizarCredito]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Credito].[SP_CalcularCuota]",
          "ObjectType": 1
       },

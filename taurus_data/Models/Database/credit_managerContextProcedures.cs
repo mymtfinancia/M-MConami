@@ -48,6 +48,7 @@ namespace taurus_data.Models.Database
             modelBuilder.Entity<ObtenerUsuariosResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<RecuperacionPorEstadoResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<ReporteMoraResult>().HasNoKey().ToView(null);
+            modelBuilder.Entity<SP_ActualizarCreditoResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<SP_CalcularCuotaResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<sp_clientesCuotasMoraResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<SP_EstadisticasResult>().HasNoKey().ToView(null);
@@ -908,6 +909,102 @@ namespace taurus_data.Models.Database
                 parameterreturnValue,
             };
             var _ = await _context.SqlQueryAsync<ReporteMoraResult>("EXEC @returnValue = [Reporte].[ReporteMora] @ListaId = @ListaId", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
+        public virtual async Task<List<SP_ActualizarCreditoResult>> SP_ActualizarCreditoAsync(int? IdCredito, Guid? IdUsuario, DateTime? FechaDesemSolicitada, DateTime? FechaPrimerCuotaSolicitada, decimal? OtrosGastos, int? DiasDeCredito, decimal? NuevoPlazo, int? NuevaModalidad, decimal? NuevaCuota, decimal? TasaMensual, decimal? MontoSolicitado, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "IdCredito",
+                    Value = IdCredito ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "IdUsuario",
+                    Value = IdUsuario ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.UniqueIdentifier,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "FechaDesemSolicitada",
+                    Value = FechaDesemSolicitada ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "FechaPrimerCuotaSolicitada",
+                    Value = FechaPrimerCuotaSolicitada ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "OtrosGastos",
+                    Precision = 12,
+                    Scale = 2,
+                    Value = OtrosGastos ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Decimal,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "DiasDeCredito",
+                    Value = DiasDeCredito ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "NuevoPlazo",
+                    Precision = 12,
+                    Scale = 2,
+                    Value = NuevoPlazo ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Decimal,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "NuevaModalidad",
+                    Value = NuevaModalidad ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "NuevaCuota",
+                    Precision = 12,
+                    Scale = 2,
+                    Value = NuevaCuota ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Decimal,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "TasaMensual",
+                    Precision = 12,
+                    Scale = 4,
+                    Value = TasaMensual ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Decimal,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "MontoSolicitado",
+                    Precision = 12,
+                    Scale = 2,
+                    Value = MontoSolicitado ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Decimal,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.SqlQueryAsync<SP_ActualizarCreditoResult>("EXEC @returnValue = [Credito].[SP_ActualizarCredito] @IdCredito = @IdCredito, @IdUsuario = @IdUsuario, @FechaDesemSolicitada = @FechaDesemSolicitada, @FechaPrimerCuotaSolicitada = @FechaPrimerCuotaSolicitada, @OtrosGastos = @OtrosGastos, @DiasDeCredito = @DiasDeCredito, @NuevoPlazo = @NuevoPlazo, @NuevaModalidad = @NuevaModalidad, @NuevaCuota = @NuevaCuota, @TasaMensual = @TasaMensual, @MontoSolicitado = @MontoSolicitado", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 

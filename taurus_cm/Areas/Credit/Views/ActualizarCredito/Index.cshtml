@@ -1,0 +1,478 @@
+﻿@{
+    ViewData["Title"] = "Actualizar Credito";
+}
+<style>
+    .custom-checkbox {
+        transform: scale(1.5); /* Ajusta el tamaño */
+        margin-right: 5px; /* Opcional: Espaciado */
+    }
+</style>
+
+<div class="w-100">
+    <div class="card container mt-3">
+
+        <h3 class="m-3 text-center ">Actualización de Crédito</h3>
+    </div>
+    <div id="step1" class="card step  container">
+        <h4 class="mb-0 mt-3">
+            Paso 1: Seleccione los campos a editar
+        </h4>
+        @* <p class="text-muted small">Seleccione mínimo 1 y máximo 4 campos para actualizar.</p> *@
+        <div class="mt-3">
+           @*  <div class="d-flex g-3 align-items-center" style="gap:6px">
+                <input class="custom-checkbox" type="checkbox" id="fecDesembolso" name="name" value="desembolso-date" />
+                <label class="font-weight-bold m-0" for="fecDesembolso">Fecha de Desembolso Solicitada</label>
+            </div> *@
+            <div class="d-flex g-3 align-items-center mt-3" style="gap:6px">
+                <input class="custom-checkbox" type="checkbox" id="fecCuotaSolicitada" name="name" value="primeraCuota-date" />
+                <label class="font-weight-bold m-0" for="fecCuotaSolicitada">Fecha Primera Cuota</label>
+            </div>
+            <div class="d-flex g-3 align-items-center mt-3" style="gap:6px">
+                <input class="custom-checkbox" type="checkbox" id="otrosGastos" name="name" value="otros-gastos" />
+                <label class="font-weight-bold m-0" for="otrosGastos">Otros Gastos</label>
+            </div>
+            <div class="d-flex g-3 align-items-center mt-3" style="gap:6px">
+                <input class="custom-checkbox" type="checkbox" id="diasCredito" name="name" value="dias-credito" />
+                <label class="font-weight-bold m-0" for="diasCredito">Días de Crédito</label>
+            </div>
+            <div class="d-flex g-3 align-items-center mt-3" style="gap:6px">
+                <input class="custom-checkbox" type="checkbox" id="PlazoMeses" name="name" value="plazo-meses" />
+                <label class="font-weight-bold m-0" for="PlazoMeses">Plazo</label>
+            </div>
+            <div class="d-flex g-3 align-items-center mt-3" style="gap:6px">
+                <input class="custom-checkbox" type="checkbox" id="nuevaModalidad" name="name" value="select-modalidad" />
+                <label class="font-weight-bold m-0" for="nuevaModalidad">Modalidad</label>
+            </div>
+            <div class="d-flex g-3 align-items-center mt-3 mb-3" style="gap:6px">
+                <input class="custom-checkbox" type="checkbox" id="CuotaCalculada" name="name" value="cuota-calculada" />
+                <label class="font-weight-bold m-0" for="CuotaCalculada">Cuota</label>
+            </div>
+            <div class="d-flex g-3 align-items-center mt-3 mb-3" style="gap:6px">
+                <input class="custom-checkbox" type="checkbox" id="TasaMensual" name="name" value="tasa-mensual" />
+                <label class="font-weight-bold m-0" for="TasaMensual">Tasa Mensual</label>
+            </div>
+            <div class="d-flex g-3 align-items-center mt-3 mb-3" style="gap:6px">
+                <input class="custom-checkbox" type="checkbox" id="montoSolicitado" name="name" value="monto-solicitado" />
+                <label class="font-weight-bold m-0" for="montoSolicitado">Monto Desembolsado</label>
+            </div>
+
+        </div>
+        <div class="card-footer ">
+            <div class="row d-block" style="text-align:end">
+                <div class="w-full ">
+                    <button class="btn btn-success w-100 w-md-50 w-lg-auto disabled btn-step1 btn-nav" disabled data-next="step2">
+                        <i class="fas fa-arrow-circle-right"></i>
+                        Siguiente
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="step2" class="card step  container d-none">
+        <h4 class="mb-0 mt-3">
+            Paso 2: Ingrese el ID del Crédito
+        </h4>
+        <p class="text-muted small">Ingrese el identificador del crédito que desea actualizar.</p>
+        <div class="mt-3 form-group">
+            <label class="form-label">
+                ID del Crédito
+            </label>
+            <select class="form-control id-credito" type="text" name="name"></select>
+
+        </div>
+        <div class="card-footer">
+            <div class="row d-block" style="text-align:end">
+                <div class="w-full">
+                    <button class="btn btn-dark  btn-nav" data-prev="step1">
+                        <i class="fas fa-arrow-circle-left"></i>
+                        atras
+                    </button>
+                    <button class="btn btn-success btn-nav btn-step2" disabled data-next="step3">
+                        <i class="fas fa-arrow-circle-right"></i>
+                        Siguiente
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="step3" class="card  step  container d-none">
+        <div class="w-100 p-4">
+            <h4 class="mb-3 ">
+                Paso 3: Actualizar información del crédito
+            </h4>
+            <p class="text-muted small">
+                Actualice los campos seleccionados para el crédito.
+            </p>
+            <div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Otros Gastos</label>
+                            <input type="number" class="form-control otros-gastos" disabled />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Días de Crédito</label>
+                            <input type="number" class="form-control  dias-credito" disabled />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Fecha de Desembolso </label>
+                            <input type="text" readonly class="form-control  desembolso-date" disabled />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Fecha Primera Cuota </label>
+                            <input type="text" readonly class="form-control primeraCuota-date" disabled />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Plazo</label>
+                            <input type="number" class="form-control plazo-meses" disabled />
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label>Modalidad</label>
+                            <select class="form-control select-modalidad required-field" disabled>
+                                <option value="">--</option>
+                                <option value="1">Diario</option>
+                                <option value="2">Semanal</option>
+                                <option value="7">Catorcenal</option>
+                                <option value="3">Quincenal</option>
+                                <option value="4">Mensual</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row col-12 m-0 p-0">
+                        <div class="col-12 col-md-4">
+                            <div class="form-group">
+                                <label>Tasa Mensual</label>
+                                <input type="number" class="form-control tasa-mensual" disabled />
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="form-group">
+                                <label>Monto Desembolsado</label>
+                                <input type="number" class="form-control monto-solicitado" disabled />
+                            </div>
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <div class="form-group">
+                                <label>Cuota</label>
+                                <input type="number" class="form-control cuota-calculada" disabled />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-3 d-flex justify-content-between">
+                    <button class="btn btn-dark btn-nav btn-clean" data-prev="step2">
+                        <i class="fas fa-arrow-circle-left"></i>
+                        Atrás
+                    </button>
+                    <button class="btn btn-success btn-actualizar">
+                        <i class="fas fa-arrow-circle-right"></i>
+                        Siguiente
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+}
+
+@section Scripts {
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+    <script>
+        $(document).ready(function () {
+
+            let selectedValues = [];
+            let idCredito = 0
+
+            $('.desembolso-date , .primeraCuota-date').datepicker({
+                format: 'dd/mm/yyyy',
+                autoclose: true
+            });
+
+            $(".btn-nav").on("click", function () {
+                let currentStep = $(this).closest(".step"); // Encuentra el paso actual
+                let nextStep = $(this).data("next");
+                let prevStep = $(this).data("prev");
+
+                if (nextStep) {
+                    $("#" + nextStep).removeClass("d-none");  // Muestra el siguiente paso
+                    currentStep.addClass("d-none"); // Oculta el paso actual
+                }
+
+                if (prevStep) {
+                    $("#" + prevStep).removeClass("d-none");  // Muestra el paso anterior
+                    currentStep.addClass("d-none"); // Oculta el paso actual
+                }
+            });
+
+            $(".custom-checkbox").on("change", function () {
+                let checkedBoxes = $(".custom-checkbox:checked"); // Obtiene checkboxes seleccionados
+
+                // if (checkedBoxes.length > 4) {
+                //     $(this).prop("checked", false); // Desmarca si intenta seleccionar más de 2
+                //     toastr.warning("Solo puedes seleccionar un máximo de 4 opciones.");
+                // }
+
+                // Actualiza los valores seleccionados
+                selectedValues = $(".custom-checkbox:checked").map(function () {
+                    return $(this).val();
+                }).get();
+
+                if (selectedValues.length > 0) {
+                    $(".btn-step1").removeClass("disabled")
+                    $(".btn-step1").prop("disabled", false);
+
+                } else {
+                    $(".btn-step1").addClass("disabled")
+                    $(".btn-step1").prop("disabled", true);
+                }
+            });
+
+            $('.id-credito').select2({
+                width: '100%',
+                placeholder: 'Seleccione un crédito',
+                ajax: {
+                    url: 'GetCreditCodeList',
+                    data: function (params) {
+                        var query = {
+                            search: params.term
+                        }
+                        return query;
+                    },
+                    processResults: function (data) {
+                        return {
+                            results: data
+                        };
+                    }
+                }
+            });
+            $(".id-credito").on("select2:select", function (e) {
+                const result = e.params.data.id;
+
+                const parts = result.split('_');
+                idCredito = parts[1];
+
+                $.ajax({
+                    url: '@Url.Action("ObtenerInformacionCredito")',
+                    type: "GET",
+                    data: { idCredito },
+                    success: function (data) {
+                        if (data && data.success && data.credito) {
+                            toastr.success("Crédito encontrado exitosamente.");
+                            $(".btn-step2").prop("disabled", false);
+
+
+                            $(".desembolso-date").val(formatDate(data.credito.fechaDesembolso));
+                            $(".primeraCuota-date").val(formatDate(data.credito.fechaPrimerCuota));
+                            $(".otros-gastos").val(data.credito.montoDeSeguro);
+                            $(".dias-credito").val(data.credito.diasCredito);
+                            $(".plazo-meses").val(data.credito.plazoMeses);
+                            $(".cuota-calculada").val(data.credito.cuotaCalculada);
+                            $(".monto-solicitado").val(data.credito.montoSolicitado);
+                            $(".tasa-mensual").val(data.credito.tasaMensual);
+                            $(".select-modalidad").val(data.credito.idFormaPago);
+
+                            selectedValues.forEach(clase => {
+                                $(`.${clase}`).prop("disabled", false);
+                            });
+                        } else {
+                            toastr.warning(data.message || "No se encontró información del crédito.");
+                            $(".btn-step2").prop("disabled", true);
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        toastr.error("Ocurrió un error al obtener la información del crédito.");
+                        $(".btn-step2").prop("disabled", true);
+                    }
+                });
+            });
+            $(".btn-actualizar").click(function () {``
+                let btn = $(this);
+                let icon = btn.find("i");
+
+                btn.prop("disabled", true);
+                icon.removeClass("fa-arrow-circle-right").addClass("fa-spinner fa-spin");
+
+                setTimeout(function(){
+
+                    const desembolsoDate = $(".desembolso-date").val().ToServerStringDate();
+                    const primeraCuotaInput = $(".primeraCuota-date").val();
+                    const primeraCuota = primeraCuotaInput ? primeraCuotaInput.ToServerStringDate() : null;
+                    const otrosGatos = $(".otros-gastos").val();
+                    const diasCredito = $(".dias-credito").val();
+                    const plazo = $(".plazo-meses").val();
+                    const nuevaCuota = $(".cuota-calculada").val();
+                    const nuevaModalidad = $(".select-modalidad").val();
+                    const TasaMensual = $(".tasa-mensual").val();
+                    const MontoSolicitado = $(".monto-solicitado").val();
+
+                    $.ajax({
+                        url: '@Url.Action("ActualizarCredito")',
+                        type: "POST",
+                        data: {
+                            idCredito: idCredito,
+                            desembolsoDate: desembolsoDate,
+                            primeraCuota: primeraCuota,
+                            otrosGatos: otrosGatos,
+                            diasCredito: diasCredito,
+                            plazo: plazo,
+                            nuevaCuota: nuevaCuota,
+                            nuevaModalidad: nuevaModalidad,
+                            tasaMensual :TasaMensual,
+                            montoSolicitado:MontoSolicitado
+                        },
+                        success: function (data) {
+                            if (data.success) {
+                                Swal.fire({ title: data.message, icon: "success" });
+                                setTimeout(() => location.reload(), 1200);
+                            } 
+                        },
+                        error: function (xhr) {
+                            const data = xhr.responseJSON;
+                            Swal.fire({
+                                title: "Error al actualizar el credito",
+                                text: data?.error || "Error inesperado",
+                                icon: "error"
+                            });
+                            btn.prop("disabled", false);
+                            icon.removeClass("fa-spinner fa-spin").addClass("fa-arrow-circle-right");
+                        }
+                    });
+                }, 2000);
+            });
+            $('.btn-clean').on("click", function () {
+                $('.id-credito').val(null).trigger('change.select2');
+                $('.btn-step2').prop("disabled", true);
+            });
+            const formatDate = (dateString) => {
+                if (!dateString) return null;
+                const [year, month, day] = dateString.split("T")[0].split("-");
+                return `${day}/${month}/${year}`; // Formato DD/MM/YYYY
+            };
+
+            $('.tasa-mensual, .plazo-meses, .select-modalidad, .monto-solicitado').change(function () {
+                const interesMensualRaw = $('.tasa-mensual').val();
+                const plazoMesesRaw = $('.plazo-meses').val();
+                const capitalRaw = $('.monto-solicitado').val();
+
+                // Validación para campos vacíos o no numéricos
+                if (!interesMensualRaw || isNaN(interesMensualRaw) ||
+                    !plazoMesesRaw || isNaN(plazoMesesRaw) ||
+                    !capitalRaw || isNaN(capitalRaw)) {
+        
+                    toastr.warning("Todos los campos deben tener valores numéricos válidos.");
+                    $(".btn-actualizar").prop("disabled", true);
+                    return;
+                }
+
+                const interesMensual = parseFloat(interesMensualRaw);
+                const plazoMeses = parseInt(plazoMesesRaw);
+                const capital = parseInt(capitalRaw);
+
+                const hayErrores = validarParametros(interesMensual, plazoMeses, capital);
+                if (hayErrores) {
+                    $(".btn-actualizar").prop("disabled", true);
+                    return;
+                }
+
+                $(".btn-actualizar").prop("disabled", false);
+
+                const modeloCuota = {
+                    modalidad: $('.select-modalidad').val(),
+                    capital: capital,
+                    seguro: $('.otros-gastos').val(),
+                    interesMensual: interesMensual,
+                    plazoMeses: plazoMeses,
+                    montoCuota: 0,
+                    diasDeCredito: $('.dias-credito').val()
+                };
+
+                calcularCuota(modeloCuota);
+            });
+
+            $('.cuota-calculada').change(function () {
+                const montoCuota = parseFloat($('.cuota-calculada').val());
+                const plazoMeses = parseInt($('.plazo-meses').val());
+
+                if (montoCuota <= 0) {
+                    toastr.error("La cuota no puede ser menor o igual a 0.");
+                    return;
+                }
+                if (plazoMeses <= 0) {
+                    toastr.error("El plazo no puede ser menor o igual a 0.");
+                    return;
+                }
+
+                const modeloCuota = {
+                    modalidad: $('.select-modalidad').val(),
+                    capital: $('.monto-solicitado').val(),
+                    seguro: $('.otros-gastos').val(),
+                    interesMensual: 0,
+                    plazoMeses: plazoMeses,
+                    montoCuota: montoCuota,
+                    diasDeCredito: $('.dias-credito').val()
+                }
+                console.log(modeloCuota)
+                calcularCuota(modeloCuota);
+            });
+
+
+            function calcularCuota(modeloCuota) {
+                const xhr = $.ajax({
+                    url: "@Url.Action("calcularCuota")",
+                    type: "POST",
+                    data: {
+                        "modalidad": modeloCuota.modalidad,
+                        "capital": modeloCuota.capital,
+                        "seguro": modeloCuota.seguro,
+                        "interesMensual": modeloCuota.interesMensual,
+                        "plazoMeses": modeloCuota.plazoMeses,
+                        "cuotaDigitada": modeloCuota.montoCuota,
+                        "diasDeCredito": modeloCuota.diasDeCredito
+                    }
+                });
+                xhr.done(function (response) {
+                    if (response.success) {
+                        let cuota = parseFloat(response.totalCouta.replace(/,/g, ''));
+                        $('.cuota-calculada').val(cuota);
+                        $('.tasa-mensual').val(response.interesMensual);
+                    }
+                });
+            }
+            function validarParametros(interesMensual, plazoMeses,capital) {
+                let esvalido = false
+                if (interesMensual <= 0) {
+                    toastr.error("La tasa de interés no puede ser menor o igual a 0.");
+                    $('.tasa-mensual').val(1); // valor por defecto mínimo
+                     esvalido = true;
+                }
+                if (plazoMeses <= 0) {
+                    toastr.error("El plazo no puede ser menor o igual a 0.");
+                    $('.plazo-meses').val(1); // valor por defecto mínimo
+                      esvalido = true;
+                }
+                if (capital <= 0) {
+                    toastr.error("El monto no puede ser menor o igual a 0.");
+                    $('.monto-solicitado').val(1); // valor por defecto mínimo
+                    esvalido = true;
+                }
+                $(".btn-actualizar").prop("disabled", esvalido);
+
+                return esvalido;
+            }
+        });
+    </script>
+}
