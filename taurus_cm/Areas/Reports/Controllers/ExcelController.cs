@@ -27,7 +27,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             _applicationUser = applicationUser;
         }
 
-        public async Task<IActionResult> CreditoIndicadoresPorPromotorAsync(string sucursal , string gestores)
+        public async Task<IActionResult> CreditoIndicadoresPorPromotorAsync(string sucursal , string gestores,DateTime fechaIndicador)
         {
             //generar metas actuales y guardar en la tabla
             await _context.Procedures.IndicadoresPromotorAsync();
@@ -44,9 +44,9 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
-            var data = await _context.IndicadoresColaborador.Where(d => d.FechaCreacion == DateTime.Now.Date && listaGestores.Contains(d.IdAnalista.Value)).ToListAsync();
+            var data = await _context.IndicadoresColaborador.Where(d => d.FechaCreacion == fechaIndicador.Date && listaGestores.Contains(d.IdAnalista.Value)).ToListAsync();
 
-            var dataSucursal = await _context.Procedures.IndicadoresPorSucursalAsync(gestores);
+            var dataSucursal = await _context.Procedures.IndicadoresPorSucursalAsync(gestores, fechaIndicador.Date);
 
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {

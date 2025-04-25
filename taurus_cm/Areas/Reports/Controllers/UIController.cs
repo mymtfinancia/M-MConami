@@ -79,11 +79,11 @@ namespace taurus_cm.Areas.Reports.Controllers
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
-            var data = _context.IndicadoresColaborador.Where(d => d.FechaCreacion == DateTime.Now.Date && filtro.Analistas.Contains(d.IdAnalista.Value)).ToList();
+            var data = _context.IndicadoresColaborador.Where(d => d.FechaCreacion == filtro.FechaIndicador.Date && filtro.Analistas.Contains(d.IdAnalista.Value)).ToList();
 
             // Convertir la lista de IDs a un string separados por comas
             string analistasCsv = string.Join(",", filtro.Analistas);
-            var dataSucursal = await _context.Procedures.IndicadoresPorSucursalAsync(analistasCsv);
+            var dataSucursal = await _context.Procedures.IndicadoresPorSucursalAsync(analistasCsv,filtro.FechaIndicador.Date);
 
             //Aplicar filtro por sucursal
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
