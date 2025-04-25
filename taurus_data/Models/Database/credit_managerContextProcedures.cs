@@ -589,7 +589,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<List<IndicadoresPorSucursalResult>> IndicadoresPorSucursalAsync(string ListaId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<IndicadoresPorSucursalResult>> IndicadoresPorSucursalAsync(string ListaId, DateTime? FechaIndicador, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -607,9 +607,15 @@ namespace taurus_data.Models.Database
                     Value = ListaId ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.VarChar,
                 },
+                new SqlParameter
+                {
+                    ParameterName = "FechaIndicador",
+                    Value = FechaIndicador ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
                 parameterreturnValue,
             };
-            var _ = await _context.SqlQueryAsync<IndicadoresPorSucursalResult>("EXEC @returnValue = [Reporte].[IndicadoresPorSucursal] @ListaId = @ListaId", sqlParameters, cancellationToken);
+            var _ = await _context.SqlQueryAsync<IndicadoresPorSucursalResult>("EXEC @returnValue = [Reporte].[IndicadoresPorSucursal] @ListaId = @ListaId, @FechaIndicador = @FechaIndicador", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
