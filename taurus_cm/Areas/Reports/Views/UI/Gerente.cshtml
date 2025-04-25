@@ -7,7 +7,7 @@
 }
 
 <style>
-    .dropdown-menu {
+    .acciones-container .btn-group .dropdown-menu {
         right: 0;
         left: auto;
         transform: translateX(-23%);
@@ -16,6 +16,7 @@
         transform: scale(1.5); /* Ajusta el tamaño */
         margin-right: 5px; /* Opcional: Espaciado */
     }
+
 </style>
 
 <div class="w-100">
@@ -69,7 +70,7 @@
                     <div class="col-md-3">
                         <h4 class="text-info mt-3">Reporte de Indicadores</h4>
                     </div>
-                    <div class="my-2 col-md-3">
+                    <div class="my-2 col-md-2">
                         <select class="form-control sucursales required-field" id="sucursal">
                             <option value="0">Todas las Sucursales</option>
                             @foreach (var item in sucu)
@@ -80,7 +81,10 @@
                             }
                         </select>
                     </div>
-                    <div class="col-12 col-md-6 text-md-end text-center mt-2 mt-md-0" style="display:flex; justify-content:end; align-items:center">
+                    <div class="col-md-2 my-2">
+                        <input type="text" class="form-control fechaIndicador" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
+                    </div>
+                    <div class="col-12 col-md-5 text-md-end text-center mt-2 mt-md-0 acciones-container" style="display:flex; justify-content:end; align-items:center">
                         <div class="btn-group">
                             <button type="button" class="btn btn-success dropdown-toggle d-flex align-items-center" data-toggle="dropdown" aria-expanded="false">
                                 <i class="fas fa-tasks mr-2"></i> Acciones
@@ -165,13 +169,19 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
 }
 
 @section Scripts {
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
     <script src="~/assets/vendor/libs/chartjs/chartjs.js"></script>
-
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
     <script>
+        $('.fechaIndicador').datepicker({
+            format: 'dd/mm/yyyy',
+            autoclose: true
+        });
+
         let selectedValues = [];
 
         $(".btn-nav").on("click", function () {
@@ -216,58 +226,44 @@
             $("#step2").addClass("d-none");
         });
         $(".btn-load").click(function () {
-            // Muestra un indicador de carga
-            $('.loading').show();
+            let fechaIndicador = $('.fechaIndicador').val().ToServerStringDate();
 
-            $.ajax({
-                url: '@Url.Action("IndicadoresPromotorFiltro")',
-                type: "POST",
-                contentType: "application/json; charset=utf-8",
-                data: JSON.stringify({
-                    sucursal: "0",
-                    analistas: selectedValues
-                }),
-                success: function (data) {
-
-                    // Agrega cada vista sin sobrescribir la anterior
-                    $("#navs-top-home .card-body").html(data.vista1);
-                    $("#navs-top-profile").html(data.vista2);
-                    $("#navs-top-sucursal .card-body").html(data.vista3);
-                    $("#navs-top-sucursalE .card-body").html(data.vista4);
-                },
-                error: function (xhr, textStatus, errorThrown) {
-                    console.error("Error al cargar los datos filtrados: " + errorThrown);
-                },
-                complete: function () {
-                    // Oculta el indicador de carga
-                    $('.loading').hide();
-                }
-            });
+            cargarIndicadores('0', selectedValues, fechaIndicador)
         });
 
         $(".sucursales").change(function () {
             const sucursal = $(this).val();
+            let fechaIndicador = $('.fechaIndicador').val().ToServerStringDate();
 
-            cargarIndicadores(sucursal, selectedValues)
+            cargarIndicadores(sucursal, selectedValues, fechaIndicador)
+        });
+        $('.fechaIndicador').change(function () {
+            const fechaIndicador = $(this).val().ToServerStringDate();
+            const sucursal = $(".sucursales").val();
+
+            cargarIndicadores(sucursal, selectedValues, fechaIndicador)
         });
         $(".btn-reload").click(function () {
             const sucursal = $(".sucursales").val();
-            console.log(sucursal)
-            console.log(selectedValues)
-            cargarIndicadores(sucursal, selectedValues)
+            let fechaIndicador = $('.fechaIndicador').val().ToServerStringDate();
+
+            cargarIndicadores(sucursal, selectedValues, fechaIndicador)
         });
 
         $("#indicadoresAnalista").click(function () {
             const baseUrl = $(this).attr("data-url");
             const sucursal = $(".sucursales").val();
             const Idgestores = selectedValues.join(",");
-            window.open(`${baseUrl}?sucursal=${sucursal}&gestores=${Idgestores}`);
+            let fechaIndicador = $('.fechaIndicador').val().ToServerStringDate();
+
+            window.open(`${baseUrl}?sucursal=${sucursal}&gestores=${Idgestores}&fechaIndicador=${fechaIndicador}`);
         })
 
         $("#indicadoresMora").click(function () {
             const baseUrl = $(this).attr("data-url");
             const sucursal = $(".sucursales").val();
             const Idgestores = selectedValues.join(",");
+
             window.open(`${baseUrl}?sucursal=${sucursal}&gestores=${Idgestores}`);
         })
 
@@ -282,7 +278,7 @@
             return colors;
         }
 
-        function cargarIndicadores(sucursal, gestores) {
+        function cargarIndicadores(sucursal, gestores, fechaIndicador) {
             // Muestra un indicador de carga
             $('.loading').show();
 
@@ -292,7 +288,8 @@
                 contentType: "application/json; charset=utf-8",
                 data: JSON.stringify({
                     sucursal: sucursal,
-                    analistas: gestores
+                    analistas: gestores,
+                    fechaIndicador: fechaIndicador
                 }),
                 success: function (data) {
                     // Agrega cada vista sin sobrescribir la anterior
