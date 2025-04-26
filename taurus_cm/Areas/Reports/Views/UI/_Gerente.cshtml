@@ -7,8 +7,13 @@
             <div class="card shadow-sm border-0 mb-4" style="border-radius: 12px; overflow: hidden;">
                 <div class="card-header bg-secondary text-white">
                     <h5 class="card-title mb-0 fw-bold">@(item.Analista)</h5>
-                    <div>
-                        <span>@item.Sucursal</span>
+                    <div style="display:flex; justify-content:space-between; align-items:center">
+                        <div>
+                            <span>@item.Sucursal</span>
+                        </div>
+                        <div>
+                            <span>@item.FechaCreacion?.ToString("dd/MM/yyyy")</span>
+                        </div>
                     </div>
                 </div>
                 <div class="card-body p-0">
