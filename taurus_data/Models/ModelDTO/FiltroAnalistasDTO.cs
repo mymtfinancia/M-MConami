@@ -10,5 +10,6 @@ namespace taurus_data.Models.ModelDTO
     {
         public string Sucursal { get; set; }
         public List<int> Analistas { get; set; }
+        public DateTime FechaIndicador { get; set; }
     }
 }
