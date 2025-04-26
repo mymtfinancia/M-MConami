@@ -75,7 +75,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Indicadores");
             using ExcelWorksheet sheet2 = package.Workbook.Worksheets.Add("Sucursal");
 
-            sheet.Cells["A2"].Value = "INDICADORES POR PROMOTOR";
+            sheet.Cells["A2"].Value = $"INDICADORES POR PROMOTOR - FECHA INDICADOR: {fechaIndicador.Date:dd/MM/yyy}";
 
             //Cargando tabla.
             var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
