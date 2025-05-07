@@ -81,15 +81,9 @@ namespace taurus_data.Repositories.Core
 
                 if (file != null)
                 {
-                    FileDataExtension extension = await _dbContext.FileDataExtension
-                        .Where(a => a.FileDataId == file.FileDataId)
-                        .FirstOrDefaultAsync();
 
-                    if (extension != null)
-                    {
-                        _dbContext.FileDataExtension.Remove(extension);
+                    
                         _dbContext.FileData.Remove(file);
-                    }
                 }
 
                 await _dbContext.SaveChangesAsync();

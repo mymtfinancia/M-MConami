@@ -37,7 +37,7 @@ namespace taurus_cm.Utils.Injections
 
                 //Estableciendo valor de compresión.
                 IImageEncoder? encoder = null;
-                
+
                 switch ((await formatTask).FileExtensions.FirstOrDefault())
                 {
                     case "png":

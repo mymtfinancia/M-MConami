@@ -48,19 +48,33 @@
                         </select>
                     </div>
 
-                    <div class="col-auto d-flex align-items-end w-100 w-md-auto mb-2 mb-md-0">
-                        <a href="javascript:void(0);" class="btn btn-success">Refrescar</a>
+                    <div class="col-auto d-flex align-items-end w-100 w-md-auto mt-4">
+                        <a href="javascript:void(0);" class="btn btn-refrescar btn-success w-100 w-md-auto">Refrescar</a>
                     </div>
 
                     @if (securityModel.PermisoPorRecurso.DescargaReportes)
                     {
-                        <div class="col-auto w-100 w-md-auto d-flex flex-column">
+                        <div class="col-auto w-100 w-md-auto" style="margin-top: 20px">
+                            <div class="btn-group w-100 w-md-auto">
+                                <button type="button" class="btn btn-success dropdown-toggle w-100 w-md-auto" data-toggle="dropdown" aria-expanded="false">
+                                    <i class="fas fa-tasks mr-2"></i> Acciones
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-left p-2" style="border-radius: 0.5rem; background-color: #f8f9fa; min-width: 260px;">
+                                    <a href="javascript:void(0);" data-url="@Url.Action("ExcelHistorialTransaccionesActivas", "TransaccionesCaja")"
+                                       class="btn btn-success mb-1 descargar-excel-activas" style="width:100%" ><i class="far fa-file-excel"></i> Descargar</a>
+                                    <a href="javascript:void(0);" data-url="@Url.Action("ExcelHistorialTransaccionesAnuladas", "TransaccionesCaja")"
+                                       class="btn btn-success descargar-excel-anuladas" style="width:100%"><i class="far fa-file-excel"></i> Descargar Anuladas</a>
+                                </div>
+                            </div>
+                        </div>
+
+                        @* <div class="col-auto w-100 w-md-auto d-flex flex-column">
                             <a href="javascript:void(0);" data-url="@Url.Action("ExcelHistorialTransaccionesActivas", "TransaccionesCaja")"
                                class="btn btn-success mb-1 descargar-excel-activas"><i class="far fa-file-excel"></i> Descargar</a>
 
                             <a href="javascript:void(0);" data-url="@Url.Action("ExcelHistorialTransaccionesAnuladas", "TransaccionesCaja")"
                                class="btn btn-success descargar-excel-anuladas"><i class="far fa-file-excel"></i> Descargar Anuladas</a>
-                        </div>
+                        </div> *@
                     }
                 </div>
 
