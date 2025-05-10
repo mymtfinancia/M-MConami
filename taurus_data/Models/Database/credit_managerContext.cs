@@ -104,6 +104,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<ReciboPagoV> ReciboPagoV { get; set; }
         public virtual DbSet<ReferenciasPersonales> ReferenciasPersonales { get; set; }
         public virtual DbSet<RutaTrabajo> RutaTrabajo { get; set; }
+        public virtual DbSet<SaldosPorPromotorV> SaldosPorPromotorV { get; set; }
         public virtual DbSet<SituacionCredito> SituacionCredito { get; set; }
         public virtual DbSet<SolicitudCredito> SolicitudCredito { get; set; }
         public virtual DbSet<SolicitudCreditoV> SolicitudCreditoV { get; set; }
@@ -4212,6 +4213,26 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.Telefono)
                     .HasMaxLength(16)
                     .IsUnicode(false);
+            });
+
+            modelBuilder.Entity<SaldosPorPromotorV>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("SaldosPorPromotor_V", "Reporte");
+
+                entity.Property(e => e.Promotor)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.SaldoCapital).HasColumnType("decimal(38, 2)");
+
+                entity.Property(e => e.SaldoIntCorriente).HasColumnType("decimal(38, 2)");
+
+                entity.Property(e => e.SaldoOtrosGastos).HasColumnType("decimal(38, 2)");
+
+                entity.Property(e => e.SaldoTotal).HasColumnType("decimal(38, 2)");
             });
 
             modelBuilder.Entity<SituacionCredito>(entity =>

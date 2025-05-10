@@ -876,7 +876,10 @@ namespace taurus_cm.Areas.Reports.Controllers
             }
         }
 
-
-
+        public async Task<IActionResult> SaldosPorPromotor(int idPromotor)
+        {
+            SaldosPorPromotorV model = await _context.SaldosPorPromotorV.FirstOrDefaultAsync(a => a.IdPromotor == idPromotor);
+            return PartialView("_InfoSaldos", model);
+        }
     }
 }

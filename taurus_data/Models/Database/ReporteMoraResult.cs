@@ -28,11 +28,17 @@ namespace taurus_data.Models.Database
         public decimal Capital { get; set; }
         [Column("Interes", TypeName = "decimal(12,2)")]
         public decimal Interes { get; set; }
-        [Column("Seguro", TypeName = "decimal(12,2)")]
-        public decimal Seguro { get; set; }
-        [Column("Deuda_Total", TypeName = "decimal(12,2)")]
-        public decimal Deuda_Total { get; set; }
-        [Column("Saldo_Pendiente", TypeName = "decimal(12,2)")]
-        public decimal Saldo_Pendiente { get; set; }
+        [Column("OtrosGastos", TypeName = "decimal(12,2)")]
+        public decimal OtrosGastos { get; set; }
+        [Column("DeudaTotal", TypeName = "decimal(12,2)")]
+        public decimal DeudaTotal { get; set; }
+        [Column("SaldoCapital", TypeName = "decimal(12,2)")]
+        public decimal? SaldoCapital { get; set; }
+        [Column("SaldoIntCorriente", TypeName = "decimal(12,2)")]
+        public decimal? SaldoIntCorriente { get; set; }
+        [Column("SaldoOtrosGastos", TypeName = "decimal(12,2)")]
+        public decimal? SaldoOtrosGastos { get; set; }
+        [Column("SaldoActual", TypeName = "decimal(12,2)")]
+        public decimal SaldoActual { get; set; }
     }
 }

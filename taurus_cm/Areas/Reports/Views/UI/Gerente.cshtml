@@ -43,7 +43,7 @@
                     {
                         <div class="d-flex align-items-center mt-2" style="gap:8px">
                             <input class="custom-checkbox group-item" data-group="@grupo.Key" id="select-@item.Analista" type="checkbox" name="name" value="@item.IdAnalista" />
-                            <label class="font-weight-bold m-0" for="select-@item.Analista">@item.Analista</label>
+                            <label class="m-0" for="select-@item.Analista">@item.Analista</label>
                         </div>
                     }
                 </div>
@@ -85,6 +85,11 @@
                         <input type="text" class="form-control fechaIndicador" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
                     </div>
                     <div class="col-12 col-md-5 text-md-end text-center mt-2 mt-md-0 acciones-container" style="display:flex; justify-content:end; align-items:center">
+                        
+                        <a href="javascript:void(0);" class="btn btn-info btn-back form-control my-2">
+                            <i class="fas fa-arrow-left mr-2"></i> Regresar
+                        </a>
+                        &nbsp;&nbsp;
                         <div class="btn-group">
                             <button type="button" class="btn btn-success dropdown-toggle d-flex align-items-center" data-toggle="dropdown" aria-expanded="false">
                                 <i class="fas fa-tasks mr-2"></i> Acciones
@@ -107,9 +112,6 @@
                                 <a href="javascript:void(0);" class="btn btn-primary btn-reload form-control my-2">
                                     <i class="fas fa-redo-alt mr-2"></i> actualizar
                                 </a>
-                                <a href="javascript:void(0);" class="btn btn-secondary btn-back form-control my-2">
-                                    <i class="fas fa-arrow-left mr-2"></i> Regresar
-                                </a>
                             </div>
                         </div>
                     </div>
@@ -119,16 +121,16 @@
                 <div class="nav-tabs-top mb-4">
                     <ul class="nav nav-tabs">
                         <li class="nav-item">
-                            <a class="nav-link active" data-toggle="tab" href="#navs-top-home">Oficial</a>
+                            <a class="nav-link active" data-toggle="tab" href="#navs-top-home">Oficiales</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" data-toggle="tab" href="#navs-top-profile">Oficial Estadísticas</a>
+                            <a class="nav-link" data-toggle="tab" href="#navs-top-profile">Estadísticas por oficial</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" data-toggle="tab" href="#navs-top-sucursal">Sucursal</a>
+                            <a class="nav-link" data-toggle="tab" href="#navs-top-sucursal">Sucursales</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" data-toggle="tab" href="#navs-top-sucursalE">Sucursal Estadísticas</a>
+                            <a class="nav-link" data-toggle="tab" href="#navs-top-sucursalE">Estadísticas por Sucursales</a>
                         </li>
                     </ul>
                     <div class="tab-content">
@@ -140,10 +142,8 @@
                         </div>
                         <div class="tab-pane fade show active" id="navs-top-home">
                             <div class="card-body">
-
                                 <hr />
                             </div>
-
                         </div>
                         <div class="tab-pane fade" id="navs-top-profile">
                         </div>
@@ -163,6 +163,19 @@
                 </div>
             </div>
         </div>
+    </div>
+</div>
+
+
+<div class="modal modal-top fade" id="modalSaldos">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <form class="modal-content">
+            <div class="modal-body body-saldos">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Cerrar</button>
+            </div>
+        </form>
     </div>
 </div>
 
@@ -267,6 +280,28 @@
             window.open(`${baseUrl}?sucursal=${sucursal}&gestores=${Idgestores}`);
         })
 
+        $('body').on('click', '#saldoCartera', function () {
+
+            const id = $(this).attr('data-id');
+
+            $.ajax({
+                url: '@Url.Action("SaldosPorPromotor")',
+                type: "GET",
+                contentType: "application/json; charset=utf-8",
+                data: {
+                    "idPromotor": id
+                },
+                success: function (data) {
+                    $('.body-saldos').html(data);
+                    $('#modalSaldos').modal('show');
+                },
+                error: function (xhr, textStatus, errorThrown) {
+                    console.error("Error al cargar los datos filtrados: " + errorThrown);
+                },
+                complete: function () { }
+            });            
+        })
+
         function generateColors(count) {
             const colors = [];
             for (let i = 0; i < count; i++) {
@@ -277,7 +312,6 @@
             }
             return colors;
         }
-
         function cargarIndicadores(sucursal, gestores, fechaIndicador) {
             // Muestra un indicador de carga
             $('.loading').show();
@@ -307,8 +341,6 @@
                 }
             });
         }
-
-
     </script>
 
 }
