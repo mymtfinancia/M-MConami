@@ -237,12 +237,18 @@
                                         <label class="form-label">Monto a recibir</label>
                                         <input inputmode="numeric" value="" class="form-control total-pagar">
                                     </div>
-                                    <div class="form-check">
-                                        <input class="form-check-input" value="" type="checkbox" id="notaDeCredito" />
-                                        <label class="form-label fw-bold" style="font-size:16px;" for="notaDeCredito">
-                                            ¿Este abono es nota de crédito?
-                                        </label>
-                                    </div>
+
+                                    @{
+                                        if (securityModel.AplicaDispensa)
+                                        {
+                                            <div class="form-check">
+                                                <input class="form-check-input" value="" type="checkbox" id="notaDeCredito" />
+                                                <label class="form-label fw-bold" style="font-size:16px;" for="notaDeCredito">
+                                                    ¿Este abono es nota de crédito?
+                                                </label>
+                                            </div>
+                                        }
+                                    }                                    
                                 </div>
                                 <hr />
                                 <div>

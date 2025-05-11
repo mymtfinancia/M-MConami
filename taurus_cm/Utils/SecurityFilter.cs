@@ -64,8 +64,8 @@ namespace taurus_cm.Utils
 
                     using (SqlCommand command = conn.CreateCommand())
                     {
-                        command.CommandText = @"SELECT  IdProcesoSistema, IdGrupo, GrupoSistema, NombreProceso,
-		                                Area, Controlador, Accion, IdEstadoProceso
+                        command.CommandText = @"SELECT  IdProcesoSistema, IdGrupo, GrupoSistema, NombreProceso,Area, 
+                                    Controlador, Accion, IdEstadoProceso
                                 FROM Core.[PermisosUsuario_V]
                                 WHERE IdEstadoProceso = 1 AND GuidUserId = @GuidUserId
                                 ORDER BY IdProcesoSistema;
@@ -99,7 +99,10 @@ namespace taurus_cm.Utils
                                 INNER JOIN Colaborador.DatosGeneralesColaborador dgc ON dgc.Sucursal = c.IdSucursal
                                 INNER JOIN Catalogo.Sucursal s ON s.Id = c.IdSucursal
                                 WHERE dgc.UserId = @GuidUserId 
-                                AND c.IdEstado = 3;";
+                                AND c.IdEstado = 3;
+                                --
+                                SELECT AplicaDispensa
+                                FROM [Colaborador].[DatosGeneralesColaborador] WHERE UserId = @GuidUserId";
 
                         command.Parameters.AddWithValue("@GuidUserId", userId);
 
@@ -186,6 +189,13 @@ namespace taurus_cm.Utils
                                     model.InfoCaja.IdCaja = (int)reader["IdCaja"];
                                     model.InfoCaja.IdSucursal = (int)reader["IdSucursal"];
                                     model.InfoCaja.Sucursal = reader["Sucursal"] + "";
+                                }
+                            }
+                            if (reader.NextResult())
+                            {
+                                if (reader.Read())
+                                {
+                                    model.AplicaDispensa= (bool)reader["AplicaDispensa"];
                                 }
                             }
                         }

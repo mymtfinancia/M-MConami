@@ -1950,7 +1950,8 @@ namespace taurus_data.Models.Database
                     .IsUnicode(false);
 
                 entity.Property(e => e.ProfileImageName)
-                    .HasMaxLength(51)
+                    .IsRequired()
+                    .HasMaxLength(1)
                     .IsUnicode(false);
 
                 entity.Property(e => e.UserId)
