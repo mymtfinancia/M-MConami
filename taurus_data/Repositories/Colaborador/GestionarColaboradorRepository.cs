@@ -74,9 +74,8 @@ namespace taurus_data.Repositories.Colaborador
         public async Task<bool> ModificarColaboradorAsync(DatosGeneralesColaborador entry)
         {
             try
-            {
+            {                
                 var item = await _dbContext.DatosGeneralesColaborador.FindAsync(entry.Id);
-
                 if (item is not null)
                 {
                     item.Nombres = entry.Nombres;
@@ -90,9 +89,17 @@ namespace taurus_data.Repositories.Colaborador
                     item.NombreEnRecibo= entry.NombreEnRecibo;
                     item.Celular = entry.Celular;
                     item.AplicaDispensa = entry.AplicaDispensa;
-
+                                        
                     await _dbContext.SaveChangesAsync();
                 }
+
+
+                string updateNombre = @$"UPDATE c SET c.Promotor = col.Nombres + ' ' + col.Apellidos
+                    FROM Credito.Cartera c
+                    INNER JOIN Colaborador.DatosGeneralesColaborador col ON col.Id = c.IdPromotor
+                    WHERE col.Id = {entry.Id};";
+                await _dbContext.Database.ExecuteSqlRawAsync(updateNombre);
+                await _dbContext.SaveChangesAsync();
 
                 return item is not null;
             }
