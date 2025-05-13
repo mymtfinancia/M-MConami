@@ -36,7 +36,7 @@ namespace taurus_cm.Areas.Usuario.Controllers
             SignInManager<IdentityUser> signInManager,
             ILogger<ColaboradorController> logger,
             IEmailSender emailSender,
-            IUnitOfWork unitOfWork, IHttpContextAccessor accessor, IConfiguration configuration, credit_managerContext context) 
+            IUnitOfWork unitOfWork, IHttpContextAccessor accessor, IConfiguration configuration, credit_managerContext context)
             : base(accessor, configuration)
         {
             _userManager = userManager;
@@ -96,9 +96,9 @@ namespace taurus_cm.Areas.Usuario.Controllers
                         IdEstado = 1,
                         AccesoDomingo = entry.AccesoDomingoSi ? true : false,
                         GestionaCreditos = entry.GestionaCreditosSi ? true : false,
-                        NombreEnRecibo =entry.NombreEnRecibo,
-                        Celular=entry.Celular
-
+                        NombreEnRecibo = entry.NombreEnRecibo,
+                        Celular = entry.Celular,
+                        AplicaDispensa = entry.AplicaDispensaSi ? true : false
                     },
                     entry.NuevaContraseña, _userManager, _userStore, _emailStore); ;
 
@@ -129,8 +129,7 @@ namespace taurus_cm.Areas.Usuario.Controllers
                 if (!ModelState.IsValid)
                     return Json(new { Success = false, Message = "Datos no validos.", ModelState.Values });
 
-                //Actualizando usuario.
-                if (await _unitOfWork.DatosGeneralesColaborador.ModificarColaboradorAsync(new DatosGeneralesColaborador()
+                DatosGeneralesColaborador model = new DatosGeneralesColaborador()
                 {
                     Id = entry.Id,
                     Nombres = entry.Nombres,
@@ -139,11 +138,17 @@ namespace taurus_cm.Areas.Usuario.Controllers
                     Puesto = entry.Puesto,
                     Sucursal = entry.Sucursal,
                     Estado = entry.Estado == 1,
-                    AccesoDomingo = entry.AccesoDomingoSi == true ? true : false,
+                    AccesoDomingo = entry.AccesoDomingoSi ? true : false,
                     GestionaCreditos = entry.GestionaCreditosSi ? true : false,
-                    NombreEnRecibo =entry.NombreEnRecibo,
-                    Celular=entry.Celular
-                }))
+                    NombreEnRecibo = entry.NombreEnRecibo,
+                    Celular = entry.Celular,
+                    AplicaDispensa = entry.AplicaDispensaSi ? true : false
+                };
+
+                bool success = await _unitOfWork.DatosGeneralesColaborador.ModificarColaboradorAsync(model);
+
+                //Actualizando usuario.
+                if (success)
                 {
                     if (entry.Estado == 0)
                     {
@@ -156,9 +161,9 @@ namespace taurus_cm.Areas.Usuario.Controllers
                 }
                 else
                 {
+                    _logger.LogError("Error al modificar colaborador.");
                     return NotFound();
                 }
-
             }
             catch (Exception ex)
             {
@@ -251,20 +256,24 @@ namespace taurus_cm.Areas.Usuario.Controllers
         }
         public async Task<IActionResult> LiberarUsuario([FromBody] ColaboradorRequest entry)
         {
-            try { 
-                if(!ModelState.IsValid) 
+            try
+            {
+                if (!ModelState.IsValid)
                     return Json(new { Success = false, Message = "Datos no validos.", ModelState.Values });
 
-                if (await _unitOfWork.DatosGeneralesColaborador.LiberarUsuario(new DatosGeneralesColaborador() {
-                    Id = entry.Id 
-                })){
+                if (await _unitOfWork.DatosGeneralesColaborador.LiberarUsuario(new DatosGeneralesColaborador()
+                {
+                    Id = entry.Id
+                }))
+                {
                     return Json(new { Success = true });
                 }
                 else
                 {
                     return NotFound();
                 }
-            }catch(Exception ex)
+            }
+            catch (Exception ex)
             {
                 return StatusCode((int)HttpStatusCode.InternalServerError, new { Success = false, ex.Message });
             }
@@ -300,6 +309,6 @@ namespace taurus_cm.Areas.Usuario.Controllers
             }
         }
 
-        
+
     }
 }

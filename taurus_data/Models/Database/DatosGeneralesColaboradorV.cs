@@ -25,5 +25,6 @@ namespace taurus_data.Models.Database
         public bool GestionaCreditos { get; set; }
         public string NombreEnRecibo { get; set; }
         public string Celular { get; set; }
+        public bool AplicaDispensa { get; set; }
     }
 }

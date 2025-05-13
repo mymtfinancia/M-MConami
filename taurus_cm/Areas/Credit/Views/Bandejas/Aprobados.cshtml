@@ -74,7 +74,7 @@
             { "data": "formaPago", "autoWidth": true },
             { "data": "modificadoEn", "autoWidth": true, render: $.fn.dataTable.render.moment("YYYY-MM-DDTHH:mm:ss", "DD/MM/YYYY") }            
         ], {
-            order: [[8, 'desc']]
+            order: [[10, 'asc']]
         });
 
         function RenderNombre(data, type, row) {
@@ -84,7 +84,7 @@
         function RenderAccion(data, type, row) {
 
             if (globalSecurityModel.puedeEditar) {
-                return `<a class="btn btn-sm btn-info" href="@Url.Action("Desembolso", "Operaciones",new {area="Credit"})?idSolicitud=${row.idSolicitudCredito}&idCliente=${row.idCliente}">Desembolsar</a>`;
+                return `<a class="btn btn-sm btn-info" href="@Url.Action("Desembolso", "Operaciones",new {area="Credit"})?idSolicitud=${row.idSolicitudCredito}&idCliente=${row.idCliente}">Ir a Desembolsar</a>`;
             }
 
             return `<span>N/A</span>`;            

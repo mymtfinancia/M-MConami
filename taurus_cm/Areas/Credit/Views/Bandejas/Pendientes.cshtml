@@ -26,11 +26,11 @@
                                 <th>Cliente</th>
                                 <th>Cedula</th>
                                 <th>Tipo crédito</th>
-                                <th>Saldo</th>
+                                <th>Saldo pendiente</th>
                                 <th>Sucursal</th>
                                 <th>Promotor</th>
                                 <th>Monto Solicitado</th>
-                                <th>Fecha</th>
+                                <th>Fecha solicitud</th>
                             </tr>
                         </thead>
                     </table>
@@ -60,7 +60,7 @@
             { "data": "montoSolicitado", render: $.fn.dataTable.render.number(',', '.', 0, '') },
             { "data": "fechaSolicitud", "autoWidth": true, render: $.fn.dataTable.render.moment("YYYY-MM-DDTHH:mm:ss", "DD/MM/YYYY") }
         ], {
-            "pageLength": 50
+            order: [[9, 'asc']]
         });
 
         function RenderNombre(data, type, row) {

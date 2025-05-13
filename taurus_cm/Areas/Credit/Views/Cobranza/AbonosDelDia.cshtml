@@ -43,8 +43,8 @@
                     <label class="form-label">Tipo de abono</label>
                     <select class="form-control abono required-field">
                         <option value="0">** Todos **</option>
-                        <option value="1">Abono NC</option>
-                        <option value="2">Abono Normal</option>
+                        <option value="1">Nota De Crédito (NC)</option>
+                        <option value="2">Efectivo</option>
                     </select>
                 </div>
             </div>
@@ -178,7 +178,6 @@
                         type: "POST",
                         data: data,
                         success: function (result) {
-                            console.log(result)
                             montoTotalCordobas = result.totalSum.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                             callback(result);
                         },
@@ -203,12 +202,12 @@
                                 return row.notaCredito
                                     ? `<span>${data}</span>`
                                     : `<a class='more-info'
-                                                  data-id='${row.id}'
-                                                  data-hora='${row.creadoEn}'
-                                                  data-monto='${row.montoRecibido}'
-                                                  data-promotor='${row.promotor}'
-                                                  data-name='${data} / ${row.cliente}'
-                                                  href='javascript:void(0);'>${data}</a>`;
+                                            data-id='${row.id}'
+                                            data-hora='${new Date(row.creadoEn).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', hour12: true })}'
+                                            data-monto='${row.montoRecibido}'
+                                            data-promotor='${row.promotor}'
+                                            data-name='${data} / ${row.cliente}'
+                                            href='javascript:void(0);'>${data}</a>`;
                             }
                             return `<span>${data}</span>`;
                         }
@@ -230,23 +229,22 @@
                     },
                     {
                         data: 'notaCredito',
-                        render: data => data ? `<b>NC</b>` : `<b>Normal</b>`
+                        render: data => data ? `<b>NC</b>` : `<b>Efectivo</b>`
                     },
                     {
                         data: 'nuevoAbono',
                         render: function (data, type, row) {
                             return row.deudaActual > 0
                                 ? `<a style='text-decoration:underline;' class='text-primary'
-                                                 href='../../../Credit/Cobranza/AbonarPago?idCartera=${row.idCartera}&idGestion=${row.idGestion}'>
-                                                 Nuevo abono</a>`
+                                                         href='../../../Credit/Cobranza/AbonarPago?idCartera=${row.idCartera}&idGestion=${row.idGestion}'>
+                                                         Nuevo abono</a>`
                                 : "<span class='text-success'>**Cancelado**</span>";
                         }
                     },
                     {
                         data: 'acciones',
                         render: function (data, type, row) {
-                            return `<a style='text-decoration:underline;'
-                                                 href='../../../Credit/Cobranza/ImprimirRecibo?idPago=${row.id}'>Reimprimir</a>`;
+                            return `<a style='text-decoration:underline;' href='../../../Credit/Cobranza/ImprimirRecibo?idPago=${row.id}'>Reimprimir</a>`;
                         }
                     }
                 ],
@@ -262,14 +260,12 @@
                     let api = this.api();
 
                     $(api.column(6).footer()).html(`
-                                    <div class="row  align-items-center">
-                                        <div class="col-auto">
-                                            <b>${montoTotalCordobas}</b>
-                                        </div>
-                                    </div>
-
-                                `);
-
+                        <div class="row  align-items-center">
+                            <div class="col-auto">
+                                <b>${montoTotalCordobas}</b>
+                            </div>
+                        </div>
+                    `);
                 }
             });
             $('.oficial, .sucursales, .abono').on('change', function () {

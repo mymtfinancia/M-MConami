@@ -192,7 +192,7 @@
                                     <p class="small">Recuperado: @resul.Sum(a => a.TotalRecuperadoVencido)?.ToString("N")</p>
                                     <p class="small font-weight-bold text-success">
                                         <i class="fas fa-arrow-up me-2"></i>
-                                        @(resul.Sum(a => a.MetaTotalDia) > 0
+                                        @(resul.Sum(a => a.MetaTotalVencida) > 0
                                             ? (resul.Sum(a => a.TotalRecuperadoVencido) / resul.Sum(a => a.MetaTotalVencida) * 100)?.ToString("N2")
                                             : "0.00")%
                                     </p>

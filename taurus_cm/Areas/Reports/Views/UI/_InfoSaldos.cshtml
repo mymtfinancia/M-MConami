@@ -1,0 +1,28 @@
+﻿@model taurus_data.Models.Database.SaldosPorPromotorV
+
+<h4>
+    Distribución de saldos para <span class="text-info">@Model.Promotor</span>
+</h4>
+<table class="table">
+    <tbody>
+        <tr>
+            <td>Saldo capital</td>
+            <td>@Model.SaldoCapital?.ToString("N")</td>
+        </tr>
+        <tr>
+            <td>Saldo de interés</td>
+            <td>@Model.SaldoIntCorriente?.ToString("N")</td>
+        </tr>
+        <tr>
+            <td>Saldo de otros gastos</td>
+            <td>@Model.SaldoOtrosGastos?.ToString("N")</td>
+        </tr>
+        <tr>
+            <td><b>Saldo Total</b></td>
+            <td><b>@Model.SaldoTotal?.ToString("N")</td>
+        </tr>
+</table>
+
+<div class="text-success">
+    <b>NOTA:</b> Saldos al día actual (@DateTime.Now.ToString("dd/MM/yyyy"))
+</div>

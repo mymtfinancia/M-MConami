@@ -13,6 +13,7 @@
 
         public Guid UserLogedId { get; set; }
         public string UserLoged { get; set; } = string.Empty;
+        public bool AplicaDispensa { get; set; }
 
 
         /// <summary>
@@ -67,7 +68,7 @@
         public bool TieneAcceso { get; set; }
         public bool DescargaReportes { get; set; }
         public bool PuedeEditar { get; set; }
-        public bool PuedeEliminar { get; set; }
+        public bool PuedeEliminar { get; set; }        
     }
 
     public class PerfilEmpresa

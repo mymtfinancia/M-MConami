@@ -133,11 +133,6 @@ namespace taurus_cm.Areas.Reports.Controllers
                     data = data.Where(a => a.Colaborador.Replace(" ", "").Equals(promotor)).ToList();
                 }
             }
-            //if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-            //{
-            //    //Aplicar restriccion por sucursal.
-            //    data = data.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
-            //}
 
             //filtrando data por sucursal
             if (sucursal != "0")
@@ -154,7 +149,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             var table = sheet.Tables.FirstOrDefault();
 
             //Columnas.
-            int[] numberColumns = new[] { 12, 13, 14, 15, 16, 17, 18, 19 };
+            int[] numberColumns = new[] { 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22 };
             int[] dateColumns = new[] { 9, 10 };
 
             //Formato de columnas de tabla.
