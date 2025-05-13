@@ -963,12 +963,12 @@ namespace taurus_cm.Areas.Reports.Controllers
             await _context.DisposeAsync();
             var result = new
             {
-                vista1 =  RenderRazorViewToString("_ComparativaMes", data),
+                vista1 = RenderRazorViewToString("_ComparativaMes", data),
                 vista2 = RenderRazorViewToString("../Preview/_ComparativaMesSucursal", data2)
             };
 
             return Json(result);
-
+        }
         public async Task<IActionResult> SaldosPorPromotor(int idPromotor)
         {
             SaldosPorPromotorV model = await _context.SaldosPorPromotorV.FirstOrDefaultAsync(a => a.IdPromotor == idPromotor);
