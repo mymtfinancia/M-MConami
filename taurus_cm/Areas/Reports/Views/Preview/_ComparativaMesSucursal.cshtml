@@ -1,0 +1,143 @@
+﻿
+<style>
+    .table th, .table td {
+        vertical-align: middle;
+        text-align: center;
+    }
+
+    .bg-lightgreen {
+        background-color: #e6f4ea;
+    }
+
+    .text-green {
+        color: green;
+    }
+
+    .text-red {
+        color: red;
+    }
+
+    .fw-italic-bold {
+        font-style: italic;
+        font-weight: bold;
+    }
+
+    .bg-title {
+        background-color: #003366;
+        color: white;
+    }
+</style>
+@using taurus_data.Models.ViewModels
+@model ComparativaSucursalViewModel
+@{
+    var idsAnalistas = Model.DatosFecha1.Select(x => x.Sucursal)
+        .Union(Model.DatosFecha2.Select(x => x.Sucursal))
+        .Distinct()
+        .OrderBy(x => x);
+
+}
+
+
+<div class="container p-4" style="overflow-x:scroll">
+    <table class="table table-bordered">
+
+
+        @foreach (var id in idsAnalistas)
+        {
+
+            var f1 = Model.DatosFecha1.FirstOrDefault(x => x.Sucursal == id);
+            var f2 = Model.DatosFecha2.FirstOrDefault(x => x.Sucursal == id);
+
+            <thead>
+                <tr>
+                    <th rowspan="2">Sucursal<br><span class="fw-italic-bold">@(f1.Sucursal ?? "-")</span></th>
+                    <th rowspan="2">Indicadores</th>
+                    <th class="bg-title fechafin"></th>
+                    <th class="bg-title fechainicio"></th>
+                    <th class="bg-light">Diferencia</th>
+                </tr>
+            </thead>
+
+
+            decimal? difSaldo = (f1?.SaldoCartera ?? 0) - (f2?.SaldoCartera ?? 0);
+            decimal? difClientes = (f1?.ClientesTotales ?? 0) - (f2?.ClientesTotales ?? 0);
+            decimal? difMoraVigenteClientes = (f1?.NumClienteMoraVigente ?? 0) - (f2?.NumClienteMoraVigente ?? 0);
+            decimal? difMoraVigente = (f1?.MoraVigente ?? 0) - (f2?.MoraVigente ?? 0);
+            decimal? difPorMoraVigente = (f1?.PorMoraVigente ?? 0) - (f2?.PorMoraVigente ?? 0);
+            decimal? difMoraTotal = (f1?.MoraTotal ?? 0) - (f2?.MoraTotal ?? 0);
+            decimal? difPorMoraTotal = (f1?.PorEnMora ?? 0) - (f2?.PorEnMora ?? 0);
+            decimal? difMoraVencida = (f1?.MoraVencida ?? 0) - (f2?.MoraVencida ?? 0);
+            decimal? difPorMoraVencida = (f1?.PorMoraVencida ?? 0) - (f2?.PorMoraVencida ?? 0);
+            decimal? difClientesVencidos = (f1?.NumClienteMoraVencida ?? 0) - (f2?.NumClienteMoraVencida ?? 0);
+            decimal? difRecuperacion = (f1?.MontoRecuperadoMes ?? 0) - (f2?.MontoRecuperadoMes ?? 0);
+
+            <tr>
+                <td rowspan="11"></td>
+                <td>SALDO CARTERA</td>
+                <td>@(f2?.SaldoCartera?.ToString("N2") ?? "-")</td>
+                <td>@(f1?.SaldoCartera?.ToString("N2") ?? "-")</td>
+                <td class="@(difSaldo >= 0 ? "text-green" : "text-red")">@difSaldo?.ToString("N2")</td>
+            </tr>
+            <tr>
+                <td>CLIENTES TOTALES</td>
+                <td>@(f2?.ClientesTotales ?? 0)</td>
+                <td>@(f1?.ClientesTotales ?? 0)</td>
+                <td class="@(difClientes >= 0 ? "text-green" : "text-red")">@difClientes</td>
+            </tr>
+            <tr>
+                <td>CLIENTES EN MORA CORRIENTE</td>
+                <td>@(f2?.NumClienteMoraVigente ?? 0)</td>
+                <td>@(f1?.NumClienteMoraVigente ?? 0)</td>
+                <td class="@(difMoraVigenteClientes >= 0 ? "text-green" : "text-red")">@difMoraVigenteClientes</td>
+            </tr>
+            <tr>
+                <td>MORA CORRIENTE</td>
+                <td>@(f2?.MoraVigente?.ToString("N2") ?? "0")</td>
+                <td>@(f1?.MoraVigente?.ToString("N2") ?? "0")</td>
+                <td class="@(difMoraVigente >= 0 ? "text-green" : "text-red")">@difMoraVigente?.ToString("N2")</td>
+            </tr>
+            <tr>
+                <td>% MORA CORRIENTE</td>
+                <td>@(f2?.PorMoraVigente?.ToString("N2") ?? "0")</td>
+                <td>@(f1?.PorMoraVigente?.ToString("N2") ?? "0")</td>
+                <td class="@(difPorMoraVigente >= 0 ? "text-red" : "text-green")">@difPorMoraVigente?.ToString("N2")</td>
+            </tr>
+            <tr>
+                <td>MORA TOTAL</td>
+                <td>@(f2?.MoraTotal?.ToString("N2") ?? "0")</td>
+                <td>@(f1?.MoraTotal?.ToString("N2") ?? "0")</td>
+                <td class="@(difMoraTotal >= 0 ? "text-green" : "text-red")">@difMoraTotal?.ToString("N2")</td>
+            </tr>
+            <tr>
+                <td>% MORA TOTAL</td>
+                <td>@(f2?.PorEnMora?.ToString("N2") ?? "0")</td>
+                <td>@(f1?.PorEnMora?.ToString("N2") ?? "0")</td>
+                <td class="@(difPorMoraTotal >= 0 ? "text-red" : "text-green")">@difPorMoraTotal?.ToString("N2")</td>
+            </tr>
+            <tr>
+                <td>SALDOS VENCIDOS</td>
+                <td>@(f2?.MoraVencida?.ToString("N2") ?? "0")</td>
+                <td>@(f1?.MoraVencida?.ToString("N2") ?? "0")</td>
+                <td class="@(difMoraVencida >= 0 ? "text-green" : "text-red")">@difMoraVencida?.ToString("N2")</td>
+            </tr>
+            <tr>
+                <td>% SALDOS VENCIDOS</td>
+                <td>@(f2?.PorMoraVencida?.ToString("N2") ?? "0")</td>
+                <td>@(f1?.PorMoraVencida?.ToString("N2") ?? "0")</td>
+                <td class="@(difPorMoraVencida >= 0 ? "text-red" : "text-green")">@difPorMoraVencida?.ToString("N2")</td>
+            </tr>
+            <tr>
+                <td>TOTAL CLIENTES VENCIDOS</td>
+                <td>@(f2?.NumClienteMoraVencida ?? 0)</td>
+                <td>@(f1?.NumClienteMoraVencida ?? 0)</td>
+                <td class="@(difClientesVencidos >= 0 ? "text-green" : "text-red")">@difClientesVencidos</td>
+            </tr>
+            <tr>
+                <td>RECUPERACION</td>
+                <td>@(f2?.MontoRecuperadoMes?.ToString("N2") ?? "0")</td>
+                <td>@(f1?.MontoRecuperadoMes?.ToString("N2") ?? "0")</td>
+                <td class="@(difRecuperacion >= 0 ? "text-green" : "text-red")">@difRecuperacion?.ToString("N2")</td>
+            </tr>
+        }
+    </table>
+</div>

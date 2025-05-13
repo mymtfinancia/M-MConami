@@ -27,6 +27,7 @@ using Microsoft.AspNetCore.Mvc.ViewFeatures;
 using Microsoft.AspNetCore.Mvc.Razor;
 using taurus_data.Interfaces;
 using taurus_data.Models.ModelDTO;
+using taurus_data.Models.ViewModels;
 
 namespace taurus_cm.Areas.Reports.Controllers
 {
@@ -876,10 +877,103 @@ namespace taurus_cm.Areas.Reports.Controllers
             }
         }
 
+        [HttpGet]
+        public async Task<IActionResult> ComparativoMes()
+        {
+            //generar metas actuales y guardar en la tabla
+            await _context.Procedures.IndicadoresPromotorAsync();
+
+            var data = await _context.IndicadoresColaborador.Where(d => d.FechaCreacion == DateTime.Now.Date)
+                .Select(c => new AnalistaDTO { Analista = c.Analista, Sucursal = c.Sucursal, IdAnalista = c.IdAnalista }).ToListAsync();
+            // Aplicando restricciones a la lista devuelta por el procedimiento almacenado (SP)
+            var resul = RestriccionesHelper.AplicarRestricciones_SP(
+                data,
+                _applicationUser.UsuarioLogeado,
+                data => data.Where(d => d.Sucursal.Equals(_applicationUser.UsuarioLogeado.Sucursal)).ToList(),
+                data => data.Where(d => d.Analista.Equals(_applicationUser.UsuarioLogeado.Nombre)).ToList());
+
+            List<Sucursal> suc = await _context.Sucursal.ToListAsync();
+            ViewBag.Sucursal = suc;
+            await _context.DisposeAsync();
+            return View(resul);
+        }
+
+        public async Task<IActionResult> ComparativoMesFiltro([FromBody] ComparativaMesDTO filtro)
+        {
+            //generar metas actuales y guardar en la tabla
+            await _context.Procedures.IndicadoresPromotorAsync();
+
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            List<DateTime> listaFechas = new();
+
+            listaFechas.Add(filtro.FechaInicio);
+            listaFechas.Add(filtro.FechaFin);
+
+            List<IndicadoresColaborador> ResultadoFiltro = _context.IndicadoresColaborador
+                    .Where(d => listaFechas.Contains(d.FechaCreacion.Value.Date) && filtro.Analistas.Contains(d.IdAnalista.Value)).ToList();
+
+            // Convertir la lista de IDs a un string separados por comas
+            string analistasCsv = string.Join(",", filtro.Analistas);
+
+            var dataSucursalInicio = await _context.Procedures.IndicadoresPorSucursalAsync(analistasCsv, filtro.FechaInicio.Date);
+
+            var dataSucursalFin = await _context.Procedures.IndicadoresPorSucursalAsync(analistasCsv, filtro.FechaFin.Date);
+
+            //Aplicar filtro por sucursal
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    //Aplicar restriccion por sucursal.                    
+                    ResultadoFiltro = ResultadoFiltro.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
+                    dataSucursalInicio = dataSucursalInicio.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
+                    dataSucursalFin = dataSucursalFin.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
+                }
+                else
+                {
+                    //Solo puede ver su cartera.
+                    ResultadoFiltro = ResultadoFiltro.Where(a => a.Analista.Equals(usuarioLogeado.Nombres + " " + usuarioLogeado.Apellidos)).ToList();
+                    dataSucursalInicio = dataSucursalInicio.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
+                    dataSucursalFin = dataSucursalFin.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
+                }
+            }
+            //aplicando filtro por sucursal 
+            if (filtro.Sucursal != "0")
+            {
+                ResultadoFiltro = ResultadoFiltro.Where(a => a.Sucursal.Equals(filtro.Sucursal)).ToList();
+                dataSucursalInicio = dataSucursalInicio.Where(a => a.Sucursal.Equals(filtro.Sucursal)).ToList();
+                dataSucursalFin = dataSucursalFin.Where(a => a.Sucursal.Equals(filtro.Sucursal)).ToList();
+            }
+
+            ComparativaIndicadoresViewModel data = new()
+            {
+                DatosFecha1 = ResultadoFiltro.Where(r => r.FechaCreacion.Value.Date == filtro.FechaInicio.Date).ToList(),
+                DatosFecha2 = ResultadoFiltro.Where(r => r.FechaCreacion.Value.Date == filtro.FechaFin.Date).ToList()
+
+            };
+
+            ComparativaSucursalViewModel data2 = new()
+            {
+                DatosFecha1 = dataSucursalInicio,
+                DatosFecha2 = dataSucursalFin
+            };
+
+            await _context.DisposeAsync();
+            var result = new
+            {
+                vista1 =  RenderRazorViewToString("_ComparativaMes", data),
+                vista2 = RenderRazorViewToString("../Preview/_ComparativaMesSucursal", data2)
+            };
+
+            return Json(result);
+
         public async Task<IActionResult> SaldosPorPromotor(int idPromotor)
         {
             SaldosPorPromotorV model = await _context.SaldosPorPromotorV.FirstOrDefaultAsync(a => a.IdPromotor == idPromotor);
             return PartialView("_InfoSaldos", model);
+
         }
     }
 }

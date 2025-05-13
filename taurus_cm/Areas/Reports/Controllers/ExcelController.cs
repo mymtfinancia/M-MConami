@@ -885,5 +885,178 @@ namespace taurus_cm.Areas.Reports.Controllers
             range.AutoFitColumns();
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_ClientesMora {DateTime.Now}.xlsx");
         }
+
+        public async Task<IActionResult> ComparativaMes(DateTime fechaInicio, DateTime fechaFin, string gestores, string filtroSucursal)
+        {
+            List<int> listaGestores = new();
+            if (!string.IsNullOrEmpty(gestores))
+            {
+                listaGestores = gestores
+                    .Split(",", StringSplitOptions.RemoveEmptyEntries)
+                    .Select(id => int.Parse(id))
+                    .ToList();
+            }
+
+            using var package = new ExcelPackage();
+            using ExcelWorksheet hoja = package.Workbook.Worksheets.Add("Gestores");
+            using ExcelWorksheet hoja2 = package.Workbook.Worksheets.Add("Sucursal");
+
+            //titulo 
+            hoja.Cells["C1"].Value = "Reporte Comparativo";
+            hoja.Cells["C2"].Value = $"{fechaFin:dd/MM/yyyy} - {fechaInicio:dd/MM/yyyy}";
+
+            // ===== Hoja de Sucursales =====
+            hoja2.Cells["C1"].Value = "Reporte Comparativo por Sucursal";
+            hoja2.Cells["C2"].Value = $"{fechaFin:dd/MM/yyyy} - {fechaInicio:dd/MM/yyyy}";
+
+            // Encabezados
+            hoja.Cells["C4"].Value = "Analista";
+            hoja.Cells["D4"].Value = "Indicadores";
+            hoja.Cells["E4"].Value = $"{fechaFin:dd/MM/yyyy}";
+            hoja.Cells["F4"].Value = $"{fechaInicio:dd/MM/yyyy}";
+            hoja.Cells["G4"].Value = "Diferencia";
+
+            hoja2.Cells["C4"].Value = "Sucursal";
+            hoja2.Cells["D4"].Value = "Indicadores";
+            hoja2.Cells["E4"].Value = $"{fechaFin:dd/MM/yyyy}";
+            hoja2.Cells["F4"].Value = $"{fechaInicio:dd/MM/yyyy}";
+            hoja2.Cells["G4"].Value = "Diferencia";
+
+            List<DateTime> listaFechas = new() { fechaInicio.Date, fechaFin.Date };
+
+            // Unificamos resultados
+            var ResultadoFiltro = _context.IndicadoresColaborador
+                .Where(d => d.FechaCreacion.HasValue && listaFechas.Contains(d.FechaCreacion.Value.Date) && listaGestores.Contains(d.IdAnalista.Value))
+                .ToList();
+
+            var dataSucursalInicio = await _context.Procedures.IndicadoresPorSucursalAsync(gestores, fechaInicio.Date);
+            var dataSucursalFin = await _context.Procedures.IndicadoresPorSucursalAsync(gestores, fechaFin.Date);
+
+            if (filtroSucursal != "0")
+            {
+                ResultadoFiltro = ResultadoFiltro.Where(a => a.Sucursal.Equals(filtroSucursal)).ToList();
+                dataSucursalInicio = dataSucursalInicio.Where(a => a.Sucursal.Equals(filtroSucursal)).ToList();
+                dataSucursalFin = dataSucursalFin.Where(a => a.Sucursal.Equals(filtroSucursal)).ToList();
+            }
+
+            var analistas = ResultadoFiltro
+                .Select(x => x.IdAnalista)
+                .Distinct()
+                .OrderBy(x => x);
+
+            int startRow = 5;
+            int row = startRow;
+
+            // Combinar resultados
+            var sucursales = dataSucursalInicio
+                .Select(x => x.Sucursal)
+                .Union(dataSucursalFin.Select(x => x.Sucursal))
+                .Distinct()
+                .OrderBy(x => x)
+                .ToList();
+
+            int rowSucursal = 5;
+
+            foreach (var id in analistas)
+            {
+                var f1 = ResultadoFiltro.FirstOrDefault(x => x.IdAnalista == id && x.FechaCreacion.Value.Date == fechaInicio.Date);
+                var f2 = ResultadoFiltro.FirstOrDefault(x => x.IdAnalista == id && x.FechaCreacion.Value.Date == fechaFin.Date);
+
+                string analista = f1?.Analista ?? f2?.Analista ?? "N/A";
+
+                var indicadores = new (string Nombre, object? ValorF2, object? ValorF1, object? Diferencia)[]
+                {
+                    ("SALDO CARTERA", f2?.SaldoCartera, f1?.SaldoCartera, (f1?.SaldoCartera ?? 0) - (f2?.SaldoCartera ?? 0)),
+                    ("CLIENTES TOTALES", f2?.ClientesTotales, f1?.ClientesTotales, (f1?.ClientesTotales ?? 0) - (f2?.ClientesTotales ?? 0)),
+                    ("CLIENTES EN MORA CORRIENTE", f2?.NumClienteMoraVigente, f1?.NumClienteMoraVigente, (f1?.NumClienteMoraVigente ?? 0) - (f2?.NumClienteMoraVigente ?? 0)),
+                    ("MORA CORRIENTE", f2?.MoraVigente, f1?.MoraVigente, (f1?.MoraVigente ?? 0) - (f2?.MoraVigente ?? 0)),
+                    ("% MORA CORRIENTE", f2?.PorMoraVigente, f1?.PorMoraVigente, (f1?.PorMoraVigente ?? 0) - (f2?.PorMoraVigente ?? 0)),
+                    ("MORA TOTAL", f2?.MoraTotal, f1?.MoraTotal, (f1?.MoraTotal ?? 0) - (f2?.MoraTotal ?? 0)),
+                    ("% MORA TOTAL", f2?.PorEnmora, f1?.PorEnmora, (f1?.PorEnmora ?? 0) - (f2?.PorEnmora ?? 0)),
+                    ("SALDOS VENCIDOS", f2?.MoraVencida, f1?.MoraVencida, (f1?.MoraVencida ?? 0) - (f2?.MoraVencida ?? 0)),
+                    ("% SALDOS VENCIDOS", f2?.PorMoraVencida, f1?.PorMoraVencida, (f1?.PorMoraVencida ?? 0) - (f2?.PorMoraVencida ?? 0)),
+                    ("TOTAL CLIENTES VENCIDOS", f2?.NumClienteMoraVencida, f1?.NumClienteMoraVencida, (f1?.NumClienteMoraVencida ?? 0) - (f2?.NumClienteMoraVencida ?? 0)),
+                    ("RECUPERACION", f2?.MontoRecuperadoMes, f1?.MontoRecuperadoMes, (f1?.MontoRecuperadoMes ?? 0) - (f2?.MontoRecuperadoMes ?? 0)),
+                };
+
+                for (int i = 0; i < indicadores.Length; i++)
+                {
+                    var indicador = indicadores[i];
+
+                    if (i == 0)
+                    {
+                        hoja.Cells[row, 3].Value = analista;
+                        hoja.Cells[row, 3].Style.Font.Bold = true;
+                    }
+
+                    hoja.Cells[row, 4].Value = indicador.Nombre;
+                    hoja.Cells[row, 5].Value = indicador.ValorF2;
+                    hoja.Cells[row, 6].Value = indicador.ValorF1;
+                    hoja.Cells[row, 7].Value = indicador.Diferencia;
+
+                    hoja.Cells[row, 5, row, 7].Style.Numberformat.Format = "#,##0.00";
+                    row++;
+                }
+
+                row++; // Fila en blanco después de cada analista
+            }
+            foreach (var sucursal in sucursales)
+            {
+                var f1 = dataSucursalInicio.FirstOrDefault(x => x.Sucursal == sucursal);
+                var f2 = dataSucursalFin.FirstOrDefault(x => x.Sucursal == sucursal);
+
+                var indicadores = new (string Nombre, object? ValorF2, object? ValorF1, object? Diferencia)[]
+                {
+                    ("SALDO CARTERA", f2?.SaldoCartera, f1?.SaldoCartera, (f1?.SaldoCartera ?? 0) - (f2?.SaldoCartera ?? 0)),
+                    ("CLIENTES TOTALES", f2?.ClientesTotales, f1?.ClientesTotales, (f1?.ClientesTotales ?? 0) - (f2?.ClientesTotales ?? 0)),
+                    ("CLIENTES EN MORA CORRIENTE", f2?.NumClienteMoraVigente, f1?.NumClienteMoraVigente, (f1?.NumClienteMoraVigente ?? 0) - (f2?.NumClienteMoraVigente ?? 0)),
+                    ("MORA CORRIENTE", f2?.MoraVigente, f1?.MoraVigente, (f1?.MoraVigente ?? 0) - (f2?.MoraVigente ?? 0)),
+                    ("% MORA CORRIENTE", f2?.PorMoraVigente, f1?.PorMoraVigente, (f1?.PorMoraVigente ?? 0) - (f2?.PorMoraVigente ?? 0)),
+                    ("MORA TOTAL", f2?.MoraTotal, f1?.MoraTotal, (f1?.MoraTotal ?? 0) - (f2?.MoraTotal ?? 0)),
+                    ("% MORA TOTAL", f2?.PorEnMora, f1?.PorEnMora, (f1?.PorEnMora ?? 0) - (f2?.PorEnMora ?? 0)),
+                    ("SALDOS VENCIDOS", f2?.MoraVencida, f1?.MoraVencida, (f1?.MoraVencida ?? 0) - (f2?.MoraVencida ?? 0)),
+                    ("% SALDOS VENCIDOS", f2?.PorMoraVencida, f1?.PorMoraVencida, (f1?.PorMoraVencida ?? 0) - (f2?.PorMoraVencida ?? 0)),
+                    ("TOTAL CLIENTES VENCIDOS", f2?.NumClienteMoraVencida, f1?.NumClienteMoraVencida, (f1?.NumClienteMoraVencida ?? 0) - (f2?.NumClienteMoraVencida ?? 0)),
+                    ("RECUPERACIÓN", f2?.MontoRecuperadoMes, f1?.MontoRecuperadoMes, (f1?.MontoRecuperadoMes ?? 0) - (f2?.MontoRecuperadoMes ?? 0)),
+                };
+
+                var rep = 1;
+                foreach (var indicador in indicadores)
+                {
+
+                    if (rep == 1)
+                    {
+                        hoja2.Cells[rowSucursal, 3].Value = sucursal;
+                        hoja2.Cells[rowSucursal, 3].Style.Font.Bold = true;
+                    }
+                    rep++;
+                    hoja2.Cells[rowSucursal, 4].Value = indicador.Nombre;
+                    hoja2.Cells[rowSucursal, 5].Value = indicador.ValorF2;
+                    hoja2.Cells[rowSucursal, 6].Value = indicador.ValorF1;
+                    hoja2.Cells[rowSucursal, 7].Value = indicador.Diferencia;
+
+                    hoja2.Cells[rowSucursal, 5, rowSucursal, 7].Style.Numberformat.Format = "#,##0.00";
+                    rowSucursal++;
+                }
+                rowSucursal++;
+            }
+            // Aplicar estilo de tabla
+            var rangoTabla = hoja.Cells[4, 3, row - 1, 7]; ;
+            var tabla = hoja.Tables.Add(rangoTabla, "Gestores");
+            tabla.ShowHeader = true;
+
+            // Aplicar estilo de tabla
+            var rangoTabla2 = hoja2.Cells[4, 3, rowSucursal - 1, 7];
+            var tabla2 = hoja2.Tables.Add(rangoTabla2, "Sucursales");
+            tabla2.ShowHeader = true;
+
+
+            hoja.Cells[4, 3, row - 1, 7].AutoFitColumns();
+            hoja2.Cells[4, 3, row - 1, 7].AutoFitColumns();
+
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Comparativa_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx");
+        }
     }
+
+
 }
