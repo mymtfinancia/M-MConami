@@ -1,11 +1,13 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
 using Serilog;
 using SixLabors.ImageSharp.Web.Caching;
 using SixLabors.ImageSharp.Web.DependencyInjection;
 using SixLabors.ImageSharp.Web.Processors;
 using SixLabors.ImageSharp.Web.Providers;
+using System.IO.Compression;
 using taurus_cm.Data;
 using taurus_cm.Utils.Injections;
 using taurus_cm.Utils.Services;
@@ -48,14 +50,30 @@ builder.Services.AddAuthorization(options =>
         .RequireAuthenticatedUser()
         .Build();
 });
-
-builder.Services.AddProgressiveWebApp(new PwaOptions
+builder.Services.AddResponseCompression(opt =>
 {
-    RegisterServiceWorker = true,
-    RegisterWebmanifest = false,
-    Strategy = ServiceWorkerStrategy.CustomStrategy,
-    CustomServiceWorkerStrategyFileName = "sw.js"
+    opt.EnableForHttps = true;
+    opt.Providers.Add<BrotliCompressionProvider>();
+    opt.Providers.Add<GzipCompressionProvider>();
 });
+builder.Services.Configure<BrotliCompressionProviderOptions>(opt =>
+{
+    opt.Level = CompressionLevel.Fastest;
+});
+
+builder.Services.Configure<GzipCompressionProviderOptions>(opt =>
+{
+    opt.Level = CompressionLevel.Optimal ;
+});
+
+
+//builder.Services.AddProgressiveWebApp(new PwaOptions
+//{
+//    RegisterServiceWorker = true,
+//    RegisterWebmanifest = false,
+//    Strategy = ServiceWorkerStrategy.CustomStrategy,
+//    CustomServiceWorkerStrategyFileName = "sw.js"
+//});
 
 #region Custom
 //Loger
@@ -70,7 +88,7 @@ builder.Services.AddScoped<IReportsRepository, ReportsRepository>();
 
 //Tratamiento de imagenes
 builder.Services.AddScoped<IImageSharpDependency, ImageSharpDependency>();
-builder.Services.AddImageSharp().ConfigureDefaults(builder.Configuration);
+builder.Services.ConfigureImageSharpDefaults(builder.Configuration);
 
 //Reportes.
 builder.Services.AddTelerikReporting(builder.Configuration);

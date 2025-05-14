@@ -16,7 +16,7 @@
                         <hr />
                         <div class="row text-center">
                             <div class="col-12 msg-eliminar-foto">
-                                <span style="cursor:pointer;" data-id="@file.FileDataId" class="text-danger eliminar-foto"><i class="fa fa-trash"></i> Eliminar</span>
+                                <span style="cursor:pointer;" data-id="@file.FileDataId" data-extencion="@file.Extension" class="text-danger eliminar-foto"><i class="fa fa-trash"></i> Eliminar</span>
                             </div>
                         </div>
                     </figure>
@@ -39,7 +39,7 @@
                         <hr />
                         <div class="row text-center">
                             <div class="col-12 msg-eliminar-foto">
-                                <span style="cursor:pointer;" data-id="@file.FileDataId" class="text-danger eliminar-foto"><i class="fa fa-trash"></i> Eliminar</span>
+                                <span style="cursor:pointer;" data-id="@file.FileDataId" data-extencion="@file.Extension" class="text-danger eliminar-foto"><i class="fa fa-trash"></i> Eliminar</span>
                             </div>
                         </div>
                     </figure>
@@ -62,7 +62,7 @@
                         <hr />
                         <div class="row text-center">
                             <div class="col-12 msg-eliminar-foto">
-                                <span style="cursor:pointer;" data-id="@file.FileDataId" class="text-danger eliminar-foto"><i class="fa fa-trash"></i> Eliminar</span>
+                                <span style="cursor:pointer;" data-id="@file.FileDataId" data-extencion="@file.Extension"  class="text-danger eliminar-foto"><i class="fa fa-trash"></i> Eliminar</span>
                             </div>
                         </div>
                     </figure>
@@ -85,7 +85,7 @@
                         <hr />
                         <div class="row text-center">
                             <div class="col-12 msg-eliminar-foto">
-                                <span style="cursor:pointer;" data-id="@file.FileDataId" class="text-danger eliminar-foto"><i class="fa fa-trash"></i> Eliminar</span>
+                                <span style="cursor:pointer;" data-id="@file.FileDataId" data-extencion="@file.Extension" class="text-danger eliminar-foto"><i class="fa fa-trash"></i> Eliminar</span>
                             </div>
                         </div>
                     </figure>
@@ -113,11 +113,13 @@
             $('.msg-eliminar-foto').html('<span>Eliminando foto...</span>')
 
             const idFoto = $(this).attr('data-id');
+            const extencion = $(this).attr('data-extencion');
             const xhr = $.ajax({
                 url: "../../Core/FileData/EliminarFoto",
                 type: "POST",
                 data: {
-                    "id": idFoto
+                    "id": idFoto,
+                    "extencion": extencion
                 }
             });
             xhr.done(function (response) {
