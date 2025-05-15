@@ -966,17 +966,17 @@ namespace taurus_cm.Areas.Reports.Controllers
 
                 var indicadores = new (string Nombre, object? ValorF2, object? ValorF1, object? Diferencia)[]
                 {
-                    ("SALDO CARTERA", f2?.SaldoCartera, f1?.SaldoCartera, (f1?.SaldoCartera ?? 0) - (f2?.SaldoCartera ?? 0)),
-                    ("CLIENTES TOTALES", f2?.ClientesTotales, f1?.ClientesTotales, (f1?.ClientesTotales ?? 0) - (f2?.ClientesTotales ?? 0)),
+                    ("SALDO TOTAL CARTERA", f2?.SaldoCartera, f1?.SaldoCartera, (f1?.SaldoCartera ?? 0) - (f2?.SaldoCartera ?? 0)),
+                    ("PRÉSTAMOS Totales", f2?.ClientesTotales, f1?.ClientesTotales, (f1?.ClientesTotales ?? 0) - (f2?.ClientesTotales ?? 0)),
                     ("CLIENTES EN MORA CORRIENTE", f2?.NumClienteMoraVigente, f1?.NumClienteMoraVigente, (f1?.NumClienteMoraVigente ?? 0) - (f2?.NumClienteMoraVigente ?? 0)),
                     ("MORA CORRIENTE", f2?.MoraVigente, f1?.MoraVigente, (f1?.MoraVigente ?? 0) - (f2?.MoraVigente ?? 0)),
                     ("% MORA CORRIENTE", f2?.PorMoraVigente, f1?.PorMoraVigente, (f1?.PorMoraVigente ?? 0) - (f2?.PorMoraVigente ?? 0)),
                     ("MORA TOTAL", f2?.MoraTotal, f1?.MoraTotal, (f1?.MoraTotal ?? 0) - (f2?.MoraTotal ?? 0)),
                     ("% MORA TOTAL", f2?.PorEnmora, f1?.PorEnmora, (f1?.PorEnmora ?? 0) - (f2?.PorEnmora ?? 0)),
-                    ("SALDOS VENCIDOS", f2?.MoraVencida, f1?.MoraVencida, (f1?.MoraVencida ?? 0) - (f2?.MoraVencida ?? 0)),
-                    ("% SALDOS VENCIDOS", f2?.PorMoraVencida, f1?.PorMoraVencida, (f1?.PorMoraVencida ?? 0) - (f2?.PorMoraVencida ?? 0)),
+                    ("MORA VENCIDA", f2?.MoraVencida, f1?.MoraVencida, (f1?.MoraVencida ?? 0) - (f2?.MoraVencida ?? 0)),
+                    ("% MORA VENCIDA", f2?.PorMoraVencida, f1?.PorMoraVencida, (f1?.PorMoraVencida ?? 0) - (f2?.PorMoraVencida ?? 0)),
                     ("TOTAL CLIENTES VENCIDOS", f2?.NumClienteMoraVencida, f1?.NumClienteMoraVencida, (f1?.NumClienteMoraVencida ?? 0) - (f2?.NumClienteMoraVencida ?? 0)),
-                    ("RECUPERACION", f2?.MontoRecuperadoMes, f1?.MontoRecuperadoMes, (f1?.MontoRecuperadoMes ?? 0) - (f2?.MontoRecuperadoMes ?? 0)),
+                    ("RECUPERACION DE EL MES", f2?.MontoRecuperadoMes, f1?.MontoRecuperadoMes, (f1?.MontoRecuperadoMes ?? 0) - (f2?.MontoRecuperadoMes ?? 0)),
                 };
 
                 for (int i = 0; i < indicadores.Length; i++)

@@ -39,23 +39,23 @@
 
 <div class="container p-4 " style="overflow-x:scroll">
     <table class="table table-bordered">
-       
 
-            @foreach (var id in idsAnalistas)
-            {
 
-                var f1 = Model.DatosFecha1.FirstOrDefault(x => x.IdAnalista == id);
-                var f2 = Model.DatosFecha2.FirstOrDefault(x => x.IdAnalista == id);
+        @foreach (var id in idsAnalistas)
+        {
 
-                <thead>
-                    <tr>
-                        <th rowspan="2">Analista<br><span class="fw-italic-bold">@(f1?.Analista ?? "-") - @(f1?.Sucursal ?? "-")</span></th>
-                        <th rowspan="2">Indicadores</th>
-                        <th class="bg-title fechafin"></th>
-                        <th class="bg-title  fechainicio"></th>
-                        <th class="bg-light">Diferencia</th>
-                    </tr>
-                </thead>
+            var f1 = Model.DatosFecha1.FirstOrDefault(x => x.IdAnalista == id);
+            var f2 = Model.DatosFecha2.FirstOrDefault(x => x.IdAnalista == id);
+
+            <thead>
+                <tr>
+                    <th rowspan="2">Analista<br><span class="fw-italic-bold">@(f1?.Analista ?? "-") - @(f1?.Sucursal ?? "-")</span></th>
+                    <th rowspan="2">Indicadores</th>
+                    <th class="bg-title fechafin"></th>
+                    <th class="bg-title  fechainicio"></th>
+                    <th class="bg-light">Diferencia</th>
+                </tr>
+            </thead>
 
 
             decimal? difSaldo = (f1?.SaldoCartera ?? 0) - (f2?.SaldoCartera ?? 0);
@@ -70,73 +70,159 @@
             int? difClientesVencidos = (f1?.NumClienteMoraVencida ?? 0) - (f2?.NumClienteMoraVencida ?? 0);
             decimal? difRecuperacion = (f1?.MontoRecuperadoMes ?? 0) - (f2?.MontoRecuperadoMes ?? 0);
 
-                <tr>
-                    <td rowspan="11"></td>
-                    <td>SALDO CARTERA</td>
-                    <td>@(f2?.SaldoCartera?.ToString("N2") ?? "0")</td>
-                    <td>@(f1?.SaldoCartera?.ToString("N2") ?? "0")</td>
-                    <td class="@(difSaldo >= 0 ? "text-green" : "text-red")">@difSaldo?.ToString("N2")</td>
-                </tr>
-                <tr>
-                    <td>CLIENTES TOTALES</td>
-                    <td>@(f2?.ClientesTotales ?? 0)</td>
-                    <td>@(f1?.ClientesTotales ?? 0)</td>
-                    <td class="@(difClientes >= 0 ? "text-green" : "text-red")">@difClientes</td>
-                </tr>
-                <tr>
-                    <td>CLIENTES EN MORA CORRIENTE</td>
-                    <td>@(f2?.NumClienteMoraVigente ?? 0)</td>
-                    <td>@(f1?.NumClienteMoraVigente ?? 0)</td>
-                <td class="@(difMoraVigenteClientes >= 0 ? "text-green" : "text-red")">@difMoraVigenteClientes</td>
-                </tr>
-                <tr>
-                    <td>MORA CORRIENTE</td>
-                    <td>@(f2?.MoraVigente?.ToString("N2") ?? "0")</td>
-                    <td>@(f1?.MoraVigente?.ToString("N2") ?? "0")</td>
-                <td class="@(difMoraVigente >= 0 ? "text-green" : "text-red")">@difMoraVigente?.ToString("N2")</td>
-                </tr>
-                <tr>
-                    <td>% MORA CORRIENTE</td>
-                    <td>@(f2?.PorMoraVigente?.ToString("N2") ?? "0")</td>
-                    <td>@(f1?.PorMoraVigente?.ToString("N2") ?? "0")</td>
-                <td class="@(difPorMoraVigente >= 0? "text-green" : "text-red")">@difPorMoraVigente?.ToString("N2")</td>
-                </tr>
-                <tr>
-                    <td>MORA TOTAL</td>
-                    <td>@(f2?.MoraTotal?.ToString("N2") ?? "0")</td>
-                    <td>@(f1?.MoraTotal?.ToString("N2") ?? "0")</td>
-                    <td class="@(difMoraTotal >= 0 ? "text-green" : "text-red")">@difMoraTotal?.ToString("N2")</td>
-                </tr>
-                <tr>
-                    <td>% MORA TOTAL</td>
-                    <td>@(f2?.PorEnmora?.ToString("N2") ?? "0")</td>
-                    <td>@(f1?.PorEnmora?.ToString("N2") ?? "0")</td>
-                <td class="@(difPorMoraTotal >= 0 ? "text-green" : "text-red")">@difPorMoraTotal?.ToString("N2")</td>
-                </tr>
-                <tr>
-                    <td>SALDOS VENCIDOS</td>
-                    <td>@(f2?.MoraVencida?.ToString("N2") ?? "0")</td>
-                    <td>@(f1?.MoraVencida?.ToString("N2") ?? "0")</td>
-                <td class="@(difMoraVencida >= 0 ? "text-green" : "text-red")">@difMoraVencida?.ToString("N2")</td>
-                </tr>
-                <tr>
-                    <td>% SALDOS VENCIDOS</td>
-                    <td>@(f2?.PorMoraVencida?.ToString("N2") ?? "0")</td>
-                    <td>@(f1?.PorMoraVencida?.ToString("N2") ?? "0")</td>
-                <td class="@(difPorMoraVencida >= 0 ? "text-green" : "text-red")">@difPorMoraVencida?.ToString("N2")</td>
-                </tr>
-                <tr>
-                    <td>TOTAL CLIENTES VENCIDOS</td>
-                    <td>@(f2?.NumClienteMoraVencida ?? 0)</td>
-                    <td>@(f1?.NumClienteMoraVencida ?? 0)</td>
-                <td class="@(difClientesVencidos >= 0 ? "text-green" : "text-red")">@difClientesVencidos</td>
-                </tr>
-                <tr>
-                    <td>RECUPERACION</td>
-                    <td>@(f2?.MontoRecuperadoMes?.ToString("N2") ?? "0")</td>
-                    <td>@(f1?.MontoRecuperadoMes?.ToString("N2") ?? "0")</td>
-                <td class="@(difRecuperacion >= 0 ? "text-green" : "text-red")">@difRecuperacion?.ToString("N2")</td>
-                </tr>
-            }
+            <tr>
+                <td rowspan="11"></td>
+                <td>SALDO TOTAL CARTERA</td>
+                <td>@(f2?.SaldoCartera?.ToString("N2") ?? "0")</td>
+                <td>@(f1?.SaldoCartera?.ToString("N2") ?? "0")</td>
+                <td class="@(difSaldo >= 0 ? "text-green" : "text-red")">
+                    @difSaldo?.ToString("N2")
+                    <i class="@(difSaldo >= 0 ? "popover-saldo-bueno" : "popover-saldo-malo") fas fa-info-circle ms-1" data-bs-toggle="popover"></i>
+                </td>
+            </tr>
+            <tr>
+                <td>PRÉSTAMOS Totales</td>
+                <td>@(f2?.ClientesTotales ?? 0)</td>
+                <td>@(f1?.ClientesTotales ?? 0)</td>
+                <td class="@(difClientes >= 0 ? "text-green" : "text-red")">
+                    @difClientes
+                    <i class="@(difClientes >= 0 ? "popover-clientes-bueno" : "popover-clientes-malo") fas fa-info-circle ms-1" data-bs-toggle="popover"></i>
+                </td>
+            </tr>
+            <tr>
+                <td>CLIENTES EN MORA CORRIENTE</td>
+                <td>@(f2?.NumClienteMoraVigente ?? 0)</td>
+                <td>@(f1?.NumClienteMoraVigente ?? 0)</td>
+                <td class="@(difMoraVigenteClientes < 0 ? "text-green" : "text-red")">
+                    @difMoraVigenteClientes
+                    <i class="@(difMoraVigenteClientes < 0 ? "popover-moraActual-bueno" : "popover-moraActual-malo") fas fa-info-circle ms-1" data-bs-toggle="popover"></i>
+                </td>
+            </tr>
+            <tr>
+                <td>MORA CORRIENTE</td>
+                <td>@(f2?.MoraVigente?.ToString("N2") ?? "0")</td>
+                <td>@(f1?.MoraVigente?.ToString("N2") ?? "0")</td>
+                <td class="@(difMoraVigente < 0 ? "text-green" : "text-red")">
+                    @difMoraVigente?.ToString("N2")
+                    <i class="@(difMoraVigente < 0 ? "popover-moraC-bueno" : "popover-moraC-malo") fas fa-info-circle ms-1" data-bs-toggle="popover"></i>
+                </td>
+            </tr>
+            <tr>
+                <td>% MORA CORRIENTE</td>
+                <td>@(f2?.PorMoraVigente?.ToString("N2") ?? "0")</td>
+                <td>@(f1?.PorMoraVigente?.ToString("N2") ?? "0")</td>
+                <td class="@(difPorMoraVigente < 0 ? "text-green" : "text-red")">
+                    @difPorMoraVigente?.ToString("N2")
+                    <i class="@(difPorMoraVigente < 0 ? "popover-pmoraC-bueno" : "popover-pmoraC-malo") fas fa-info-circle ms-1" data-bs-toggle="popover"></i>
+                </td>
+            </tr>
+            <tr>
+                <td>MORA TOTAL</td>
+                <td>@(f2?.MoraTotal?.ToString("N2") ?? "0")</td>
+                <td>@(f1?.MoraTotal?.ToString("N2") ?? "0")</td>
+                <td class="@(difMoraTotal < 0 ? "text-green" : "text-red")">
+                    @difMoraTotal?.ToString("N2")
+                    <i class="@(difMoraTotal < 0 ? "popover-moraTotal-bueno" : "popover-moraTotal-malo") fas fa-info-circle ms-1" data-bs-toggle="popover"></i>
+                </td>
+            </tr>
+            <tr>
+                <td>% MORA TOTAL</td>
+                <td>@(f2?.PorEnmora?.ToString("N2") ?? "0")</td>
+                <td>@(f1?.PorEnmora?.ToString("N2") ?? "0")</td>
+                <td class="@(difPorMoraTotal < 0 ? "text-green" : "text-red")">
+                    @difPorMoraTotal?.ToString("N2")
+                    <i class="@(difPorMoraTotal < 0 ? "popover-porMoraTotal-bueno" : "popover-porMoraTotal-malo") fas fa-info-circle ms-1" data-bs-toggle="popover"></i>
+                </td>
+            </tr>
+            <tr>
+                <td>MORA VENCIDA</td>
+                <td>@(f2?.MoraVencida?.ToString("N2") ?? "0")</td>
+                <td>@(f1?.MoraVencida?.ToString("N2") ?? "0")</td>
+                <td class="@(difMoraVencida < 0 ? "text-green" : "text-red")">
+                    @difMoraVencida?.ToString("N2")
+                    <i class="@(difMoraVencida < 0 ? "popover-moraVencida-bueno" : "popover-moraVencida-malo") fas fa-info-circle ms-1" data-bs-toggle="popover"></i>
+                </td>
+            </tr>
+            <tr>
+                <td>% MORA VENCIDA</td>
+                <td>@(f2?.PorMoraVencida?.ToString("N2") ?? "0")</td>
+                <td>@(f1?.PorMoraVencida?.ToString("N2") ?? "0")</td>
+                <td class="@(difPorMoraVencida < 0 ? "text-green" : "text-red")">
+                    @difPorMoraVencida?.ToString("N2")
+                    <i class="@(difPorMoraVencida < 0 ? "popover-porMoraVencida-bueno" : "popover-porMoraVencida-malo") fas fa-info-circle ms-1" data-bs-toggle="popover"></i>
+                </td>
+            </tr>
+            <tr>
+                <td>TOTAL CLIENTES VENCIDOS</td>
+                <td>@(f2?.NumClienteMoraVencida ?? 0)</td>
+                <td>@(f1?.NumClienteMoraVencida ?? 0)</td>
+                <td class="@(difClientesVencidos < 0 ? "text-green" : "text-red")">
+                    @difClientesVencidos
+                    <i class="@(difClientesVencidos < 0 ? "popover-clientesVencidos-bueno" : "popover-clientesVencidos-malo") fas fa-info-circle ms-1" data-bs-toggle="popover"></i>
+                </td>
+            </tr>
+            <tr>
+                <td>RECUPERACION DE EL MES</td>
+                <td>@(f2?.MontoRecuperadoMes?.ToString("N2") ?? "0")</td>
+                <td>@(f1?.MontoRecuperadoMes?.ToString("N2") ?? "0")</td>
+                <td class="@(difRecuperacion >= 0 ? "text-green" : "text-red")">
+                    @difRecuperacion?.ToString("N2")
+                    <i class="@(difRecuperacion >= 0 ? "popover-recuperacion-bueno" : "popover-recuperacion-malo") fas fa-info-circle ms-1" data-bs-toggle="popover"></i>
+                </td>
+            </tr>
+
+        }
     </table>
 </div>
+
+
+    <script>
+        $(document).ready(function () {
+        const popovers = [
+            { selector: ".popover-saldo-bueno", title: "Saldo  Cartera ", content: "Incremento en el saldo de cartera. Buen desempeño de colocación o bajo nivel de cancelaciones." },
+            { selector: ".popover-saldo-malo", title: "Saldo Cartera ", content: "Disminución en saldo de cartera. Posibles cancelaciones o baja colocación." },
+
+            { selector: ".popover-clientes-bueno", title: "Préstamos Activos ", content: "Aumento de clientes activos. Refleja buen ritmo de colocaciones." },
+            { selector: ".popover-clientes-malo", title: "Préstamos Activos", content: "Disminución de clientes con préstamos. Puede indicar falta de colocación." },
+
+            { selector: ".popover-moraActual-bueno", title: "Clientes en Mora Actual ", content: "Menos clientes en mora. Es una señal positiva de recuperación." },
+            { selector: ".popover-moraActual-malo", title: "Clientes en Mora Actual ", content: "Más clientes en mora. Atención al seguimiento de cobros." },
+
+            { selector: ".popover-moraC-bueno", title: "Mora Corriente ", content: "Disminución del monto en mora corriente. Bien." },
+            { selector: ".popover-moraC-malo", title: "Mora Corriente", content: "Aumento del monto en mora corriente. Vigilar recuperación." },
+
+            { selector: ".popover-pmoraC-bueno", title: "% Mora Corriente ", content: "Menor proporción de cartera en mora corriente. Excelente." },
+            { selector: ".popover-pmoraC-malo", title: "% Mora Corriente ", content: "Mayor porcentaje en mora corriente. Alerta." },
+
+            { selector: ".popover-moraTotal-bueno", title: "Mora Total ", content: "Menor monto total en mora. Buen control de cartera." },
+            { selector: ".popover-moraTotal-malo", title: "Mora Total ", content: "Aumento en la mora total. Tomar medidas." },
+
+            { selector: ".popover-porMoraTotal-bueno", title: "% Mora Total ", content: "Disminución del porcentaje total en mora. Muy positivo." },
+            { selector: ".popover-porMoraTotal-malo", title: "% Mora Total ", content: "Aumento en el % total en mora. Cuidado." },
+
+            { selector: ".popover-moraVencida-bueno", title: "Mora Vencida ", content: "Disminución en mora vencida. Bien hecho." },
+            { selector: ".popover-moraVencida-malo", title: "Mora Vencida ", content: "Aumento en mora vencida. Revisar cobros." },
+
+            { selector: ".popover-porMoraVencida-bueno", title: "% Mora Vencida ", content: "Menor porcentaje en mora vencida. Control adecuado." },
+            { selector: ".popover-porMoraVencida-malo", title: "% Mora Vencida ", content: "Mayor porcentaje en mora vencida. Riesgo creciente." },
+
+            { selector: ".popover-clientesVencidos-bueno", title: "Clientes Vencidos ", content: "Menos clientes vencidos. Es positivo." },
+            { selector: ".popover-clientesVencidos-malo", title: "Clientes Vencidos ", content: "Más clientes vencidos. Requiere atención." },
+
+            { selector: ".popover-recuperacion-bueno", title: "Recuperación ", content: "Aumento en el monto recuperado. Excelente gestión de cobros." },
+            { selector: ".popover-recuperacion-malo", title: "Recuperación", content: "Menor recuperación este mes. Revisar seguimiento de pagos." }
+        ];
+
+        popovers.forEach(pop => {
+            $(pop.selector).popover({
+                title: pop.title,
+                content: pop.content,
+                trigger: 'hover',
+                placement: 'top',
+                animation: true,
+                customClass: 'popover-dark'
+            });
+        });
+
+        })
+    </script>
