@@ -22,6 +22,7 @@ namespace taurus_data.Models.Database
         public DateTime ModifiedOn { get; set; }
         public Guid ModifiedByUserId { get; set; }
         public short StatusId { get; set; }
+        public bool? Respaldada { get; set; }
         public string NombreOficial { get; set; }
     }
 }
