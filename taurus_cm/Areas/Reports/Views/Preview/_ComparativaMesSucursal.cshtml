@@ -100,7 +100,7 @@
                 <td>% MORA CORRIENTE</td>
                 <td>@(f2?.PorMoraVigente?.ToString("N2") ?? "0")</td>
                 <td>@(f1?.PorMoraVigente?.ToString("N2") ?? "0")</td>
-                <td class="@(difPorMoraVigente < 0 ? "text-red" : "text-green")">@difPorMoraVigente?.ToString("N2")</td>
+                <td class="@(difPorMoraVigente < 0 ? "text-green" : "text-red")">@difPorMoraVigente?.ToString("N2")</td>
             </tr>
             <tr>
                 <td>MORA TOTAL</td>
@@ -112,7 +112,7 @@
                 <td>% MORA TOTAL</td>
                 <td>@(f2?.PorEnMora?.ToString("N2") ?? "0")</td>
                 <td>@(f1?.PorEnMora?.ToString("N2") ?? "0")</td>
-                <td class="@(difPorMoraTotal < 0 ? "text-red" : "text-green")">@difPorMoraTotal?.ToString("N2")</td>
+                <td class="@(difPorMoraTotal < 0 ? "text-green" : "text-red")">@difPorMoraTotal?.ToString("N2")</td>
             </tr>
             <tr>
                 <td>MORA VENCIDA</td>
@@ -124,7 +124,7 @@
                 <td>% MORA VENCIDA</td>
                 <td>@(f2?.PorMoraVencida?.ToString("N2") ?? "0")</td>
                 <td>@(f1?.PorMoraVencida?.ToString("N2") ?? "0")</td>
-                <td class="@(difPorMoraVencida < 0 ? "text-red" : "text-green")">@difPorMoraVencida?.ToString("N2")</td>
+                <td class="@(difPorMoraVencida < 0 ? "text-green" : "text-red")">@difPorMoraVencida?.ToString("N2")</td>
             </tr>
             <tr>
                 <td>TOTAL CLIENTES VENCIDOS</td>
