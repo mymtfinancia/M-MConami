@@ -445,8 +445,8 @@
                     then(json => {
                         toastr.success(json.message);
                         setTimeout(function () {
-                            location.reload();
-                        }, 1200);
+                            window.history.back();
+                        }, 1000);
                     }).catch(error => {
                         toastr.error("Error al devolver el arqueo!");
                     })
