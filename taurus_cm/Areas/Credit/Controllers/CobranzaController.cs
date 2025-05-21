@@ -44,7 +44,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                 return NotFound();
 
             Arqueos arqueoDeHoy = await _context.Arqueos
-                    .Where(a => a.CreadoEn.Date == DateTime.Now.Date && a.IdEstado == 2 && a.IdPromotor == cartera.IdPromotor)
+                    .Where(a => a.CreadoEn.Date == DateTime.Now.Date && a.IdPromotor == cartera.IdPromotor)
                     .FirstOrDefaultAsync();
 
             if (arqueoDeHoy != null)
@@ -358,6 +358,14 @@ namespace taurus_cm.Areas.Credit.Controllers
         {
             DatosGeneralesColaborador usuarioLogeado = await _context.DatosGeneralesColaborador
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            bool estaEnLista = await _context.UsuariosConCobrosDelDiaV.AnyAsync(u => u.IdUsuario == usuarioLogeado.Id);
+
+            Arqueos temp = _context.Arqueos.Where(a => a.IdPromotor == usuarioLogeado.Id 
+            & a.CreadoEn.Date == DateTime.Now.Date).FirstOrDefault();
+
+            int estadoArqueo = temp != null ? temp.IdEstado : 0;
+
             var promotores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
             var sucursales = await _context.Sucursal.ToListAsync();
 
@@ -393,7 +401,10 @@ namespace taurus_cm.Areas.Credit.Controllers
             await _context.DisposeAsync();
             this.ViewBag.IdPuesto = usuarioLogeado.Puesto;
             this.ViewBag.Promotores = promotores;
+            this.ViewBag.IdGestor = usuarioLogeado.Id;
             this.ViewBag.Sucursal = sucursales;
+            this.ViewBag.EnLista = estaEnLista;
+            this.ViewBag.EstadoArqueo = estadoArqueo;
             return View(model);
         }
 

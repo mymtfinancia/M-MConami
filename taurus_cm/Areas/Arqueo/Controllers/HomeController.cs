@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using DocumentFormat.OpenXml.Spreadsheet;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -118,14 +119,14 @@ namespace taurus_cm.Areas.Arqueo.Controllers
 
             if (arqueoDeHoy == null)
             {
-                var userLoged = _accessor.HttpContext?.User;
+                //var userLoged = _accessor.HttpContext?.User;
 
-                if (!colaborador.Correo.Equals(userLoged.Identity.Name)) {
-                    //Cerrar la sesion en todos los dispositivos para el usuario al que se le hara el arqueo.
-                    var userIdentity = await _userManager.FindByNameAsync(colaborador.Correo);
-                    await _userManager.UpdateSecurityStampAsync(userIdentity);
-                    await _context.Database.ExecuteSqlRawAsync($"UPDATE Colaborador.DatosGeneralesColaborador SET Idestado = 2 WHERE Id = {userId}");
-                }
+                //if (!colaborador.Correo.Equals(userLoged.Identity.Name)) {
+                //    //Cerrar la sesion en todos los dispositivos para el usuario al que se le hara el arqueo.
+                //    var userIdentity = await _userManager.FindByNameAsync(colaborador.Correo);
+                //    await _userManager.UpdateSecurityStampAsync(userIdentity);
+                //    await _context.Database.ExecuteSqlRawAsync($"UPDATE Colaborador.DatosGeneralesColaborador SET Idestado = 2 WHERE Id = {userId}");
+                //}
                 
                 arqueoDeHoy = new Arqueos
                 {
@@ -163,6 +164,7 @@ namespace taurus_cm.Areas.Arqueo.Controllers
         {
             try
             {
+                DatosGeneralesColaborador colaborador = _context.DatosGeneralesColaborador.Where(a => a.Id == modelo.IdPromotor).FirstOrDefault();
                 if (modelo.Id > 0)
                 {
                     Arqueos temp = _context.Arqueos.Where(a => a.Id == modelo.Id).FirstOrDefault();
@@ -183,6 +185,15 @@ namespace taurus_cm.Areas.Arqueo.Controllers
                 //Cambiando el estado del arqueo a "Finalizado"
                 if (modelo.IdEstado == 2)
                 {
+                    var userLoged = _accessor.HttpContext?.User;
+
+                    if (!colaborador.Correo.Equals(userLoged.Identity.Name))
+                    {
+                        //Cerrar la sesion en todos los dispositivos para el usuario al que se le hara el arqueo.
+                        var userIdentity = await _userManager.FindByNameAsync(colaborador.Correo);
+                        await _userManager.UpdateSecurityStampAsync(userIdentity);
+                        await _context.Database.ExecuteSqlRawAsync($"UPDATE Colaborador.DatosGeneralesColaborador SET Idestado = 2 WHERE Id = {modelo.IdPromotor}");
+                    }
                     //Insertar los pagos cero para el promotor arqueado.
                     //var result = await _context.Database.ExecuteSqlRawAsync($"EXEC Credito.PagoCeroPorPromotor @IdPromotor = {modelo.IdPromotor}");
                     var resEstado = await _context.Database.ExecuteSqlRawAsync($"UPDATE Colaborador.DatosGeneralesColaborador " +
@@ -195,6 +206,31 @@ namespace taurus_cm.Areas.Arqueo.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al crear un arqueo");
+                return Json(new { success = false, message = ex.Message, Id = 0 });
+            }
+        }
+        public async Task<ActionResult> DevolverArqueoGestor(int idArqueo)
+        {
+            try
+            {
+
+                Arqueos temp = _context.Arqueos.Where(a => a.Id == idArqueo).FirstOrDefault();
+                if (temp != null)
+                {
+                    temp.IdEstado = 0;
+                    await _context.SaveChangesAsync();
+                }
+                else
+                {
+                    return Json(new { success = false, message = "Ocurrio un error al devolver el arqueo" });
+                }
+              
+                await _context.DisposeAsync();
+                return Json(new { success = true, message = "Devuelto correctamente" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al devolver el arqueo");
                 return Json(new { success = false, message = ex.Message, Id = 0 });
             }
         }

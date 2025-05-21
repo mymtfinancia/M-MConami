@@ -61,5 +61,7 @@ namespace taurus_data.Models.Database
         public Guid IdCreadoPor { get; set; }
         public DateTime CreadoEn { get; set; }
         public int IdEstado { get; set; }
+        public int? Cordobas001 { get; set; }
+        public decimal? MontoCordobas001 { get; set; }
     }
 }
