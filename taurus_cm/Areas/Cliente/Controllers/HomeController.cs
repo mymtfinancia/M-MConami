@@ -47,7 +47,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 return RedirectToAction("RutaDeTrabajo", "Cobranza", new { Area = "Credit" });
         }
 
-
+        [SecurityFilter("AppHome")]
         [HttpGet]
         public async Task<IActionResult> Wellcome(int? idSucursal, int? idOficial)
         {           

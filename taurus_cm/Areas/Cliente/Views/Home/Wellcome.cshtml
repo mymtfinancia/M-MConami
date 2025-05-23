@@ -5,6 +5,12 @@
     List<Sucursal> sucu = ViewBag.Sucursal;
     List<ObtenerUsuariosResult> gestores = ViewBag.ObtenerUsuariosResult;
     List<SP_EstadisticasResult> data = ViewBag.SP_EstadisticasResult;
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+
+    bool tienePermisoIndicadores = securityModel.ListaMenu.Any(menu => menu.IdMenu == 21);
+    bool tienePermisoInformeMes = securityModel.ListaMenu.Any(menu => menu.IdMenu == 37);
+    bool tienePermisoRepClient = securityModel.ListaMenu.Any(menu => menu.IdMenu == 23);
+    bool tienePermisoCobrosDia = securityModel.ListaMenu.Any(menu => menu.IdMenu == 27);
 }
 
 <style>
@@ -347,22 +353,24 @@
                     <div class="row mt-4">
                         <div class="col-sm-3 mb-2">
                             <div>
-                                <a style="width:100%;" href="~/Reports/UI/RepClientes" class="btn btn-outline-primary"><i class="fas fa-users"></i> Reporte de clientes</a>
+                                <a style="width:100%;" href="~/Reports/UI/RepClientes" class="btn btn-outline-primary @(tienePermisoRepClient ? "" : "disabled")"><i class="fas fa-users"></i> Reporte de clientes</a>
+                            </div>
+                        </div>
+ 
+                            <div class="col-sm-3 mb-2">
+                                <div>
+                                <a style="width:100%;" href="~/Reports/UI/Gerente" class="btn btn-outline-danger @(tienePermisoIndicadores ? "" : "disabled")"><i class="fas fa-chart-line"></i> Indicadores de mora</a>
+                                </div>
+                            </div>
+                            
+                        <div class="col-sm-3 mb-2">
+                            <div>
+                                <a style="width:100%;" href="~/Reports/Credito/CobrosDelDia" class="btn btn-outline-success @(tienePermisoCobrosDia ? "" : "disabled")"><i class="far fa-calendar-check"></i> Cobros del día</a>
                             </div>
                         </div>
                         <div class="col-sm-3 mb-2">
                             <div>
-                                <a style="width:100%;" href="~/Reports/UI/Gerente" class="btn btn-outline-danger"><i class="fas fa-chart-line"></i> Indicadores de mora</a>
-                            </div>
-                        </div>
-                        <div class="col-sm-3 mb-2">
-                            <div>
-                                <a style="width:100%;" href="~/Reports/Credito/CobrosDelDia" class="btn btn-outline-success"><i class="far fa-calendar-check"></i> Cobros del día</a>
-                            </div>
-                        </div>
-                        <div class="col-sm-3 mb-2">
-                            <div>
-                                <a style="width:100%;" href="~/Reports/UI/InformeDelMes" class="btn btn-outline-info"><i class="far fa-list-alt"></i> Resumen del mes</a>
+                                <a style="width:100%;" href="~/Reports/UI/InformeDelMes" class="btn btn-outline-info @(tienePermisoInformeMes ? "" : "disabled")"><i class="far fa-list-alt"></i> Resumen del mes</a>
                             </div>
                         </div>
                     </div>
