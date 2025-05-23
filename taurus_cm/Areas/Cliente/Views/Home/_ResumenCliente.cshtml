@@ -73,11 +73,11 @@
                                             //Fotos de la cedula.
                                             foreach (var file in files.Where(a => a.SectionId == 1))
                                             {
-                                                        <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-6">
-                                                            <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", Id = file.FileDataId})" itemprop="contentUrl" data-size="1920x1280">
-                                                                <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", Id = file.FileDataId})" itemprop="thumbnail" alt="@file.Description">
-                                                            </a>
-                                                        </figure>
+                                                <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-6">
+                                                    <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", Id = file.FileDataId + "." + file.Extension})" itemprop="contentUrl" data-size="1920x1280">
+                                                        <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", Id = file.FileDataId + "." + file.Extension})" itemprop="thumbnail" alt="@file.Description">
+                                                    </a>
+                                                </figure>
                                             }
                                             }
                                         </div>

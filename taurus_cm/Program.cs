@@ -67,13 +67,13 @@ builder.Services.Configure<GzipCompressionProviderOptions>(opt =>
 });
 
 
-//builder.Services.AddProgressiveWebApp(new PwaOptions
-//{
-//    RegisterServiceWorker = true,
-//    RegisterWebmanifest = false,
-//    Strategy = ServiceWorkerStrategy.CustomStrategy,
-//    CustomServiceWorkerStrategyFileName = "sw.js"
-//});
+builder.Services.AddProgressiveWebApp(new PwaOptions
+{
+    RegisterServiceWorker = true,
+    RegisterWebmanifest = false,
+    Strategy = ServiceWorkerStrategy.CustomStrategy,
+    CustomServiceWorkerStrategyFileName = "sw.js"
+});
 
 #region Custom
 //Loger
