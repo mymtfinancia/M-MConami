@@ -695,6 +695,10 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> RepResumenMes(DateTime fecInicio, DateTime fecFinal, int idOficialCredito,int idSucursal)
         {
+            var usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+                .FirstOrDefaultAsync();
+
             var sqlParameters = new[]
             {
                 new Microsoft.Data.SqlClient.SqlParameter
@@ -712,16 +716,39 @@ namespace taurus_cm.Areas.Reports.Controllers
             };
             var result = await _context.SqlQueryAsync<InformeDelMesResult>("EXEC Reporte.InformeDelMes @Start, @End", sqlParameters);
 
-            result = RestriccionesHelper.AplicarRestricciones_SP(
-                result,
-                _applicationUser.UsuarioLogeado,
-                result => result.Where(r => r.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal).ToList());
+            // Separar cancelados (IdGrupo == 3)
+            var creditosCancelados = result.Where(r => r.IdGrupo == 3).ToList();
+
+            // Restricción por puesto
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    result = result.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
+                }
+                else
+                {
+                    result = result.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
+                    creditosCancelados = creditosCancelados.Where(c => c.IdOficial == usuarioLogeado.Id).ToList();
+                }
+            }
+
+            result.RemoveAll(r => r.IdGrupo == 3); // Eliminar cancelados del result original
 
             if (idOficialCredito > 0)
+            {
                 result = result.Where(a => a.IdPromotor == idOficialCredito).ToList();
+                creditosCancelados = creditosCancelados.Where(c => c.IdOficial == idOficialCredito).ToList();
+            }
 
             if (idSucursal != 0)
+            {
                 result = result.Where(a => a.IdSucursal == idSucursal).ToList();
+                creditosCancelados = creditosCancelados.Where(c => c.IdSucursal == idSucursal).ToList();
+            }
+
+            // Agregar cancelados filtrados nuevamente
+            result.AddRange(creditosCancelados);
 
             using var package = new ExcelPackage();
             using ExcelWorksheet sheet1 = package.Workbook.Worksheets.Add("Total_Clientes");
@@ -1055,6 +1082,46 @@ namespace taurus_cm.Areas.Reports.Controllers
             hoja2.Cells[4, 3, row - 1, 7].AutoFitColumns();
 
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Comparativa_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx");
+        }
+        public async Task<IActionResult> RetencionGestores(DateTime fecInicio, DateTime fecFinal, int idOficialCredito, int idSucursal)
+        {
+            List<RetencionResult> RetencionGestores = await _context.Procedures.RetencionAsync(fecInicio, fecFinal);
+
+            RetencionGestores = RestriccionesHelper.AplicarRestricciones_SP(
+                RetencionGestores,
+                _applicationUser.UsuarioLogeado,
+                result => result.Where(r => r.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal).ToList(),
+                result => result.Where(r => r.IdGestor == _applicationUser.UsuarioLogeado.Id).ToList());
+
+            if (idOficialCredito > 0)
+                RetencionGestores = RetencionGestores.Where(a => a.IdGestor == idOficialCredito).ToList();
+
+            if (idSucursal != 0)
+                RetencionGestores = RetencionGestores.Where(a => a.IdSucursal == idSucursal).ToList();
+
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet1 = package.Workbook.Worksheets.Add("Retencion");
+
+            sheet1.Cells["A1"].Value = (ViewData[this.SecurityKey] as SecurityFilterModel).PerfilEmpresa.NombreEmpresa;
+            sheet1.Cells["A2"].Value = $"REPORTE DE RETENCION - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
+            sheet1.Cells["C2"].Value = $"Fecha Inicio  {fecInicio:dd/MM/yyyy} - Fecha Fin {fecFinal:dd/MM/yyyy}";
+            //Cargando tabla.
+            var range1 = sheet1.Cells["B4"].LoadFromCollection(RetencionGestores, true, TableStyles.Light20);
+            var table1 = sheet1.Tables.FirstOrDefault();
+
+            //Columnas para sumatoria
+            int[] numberColumns = new[] { 5,6,7,8,9,10};
+
+            if (table1 is not null)
+            {
+                table1.ShowTotal = true;
+                ExcelHelper.SetColumnsFormat(sheet1, table1, numberColumns, ExcelHelper.NUMBER_PRECISION_0_FORMAT, RowFunctions.Sum);
+            }
+          
+            //Ajustando todas las columnas.
+            range1.AutoFitColumns();
+
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Retencion - Gestores {DateTime.Now}.xlsx");
         }
     }
 

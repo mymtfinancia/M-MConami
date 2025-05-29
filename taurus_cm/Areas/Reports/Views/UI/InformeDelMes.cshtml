@@ -61,7 +61,31 @@
                 <div class="col-md-3 text-center">
                     <br />
                     <a href="javascript:void(0);" class="btn btn-success btn-refrescar">Generar</a>
-                    <a href="javascript:void(0);" data-url="@Url.Action("RepResumenMes", "Excel")" class="btn btn-info descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
+                    <div class="btn-group">
+                        <button type="button" class="btn btn-success dropdown-toggle d-flex align-items-center" data-toggle="dropdown" aria-expanded="false">
+                            <i class="fas fa-tasks mr-2"></i> Acciones
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-left p-2" style="border-radius: 0.5rem; background-color: #f8f9fa; min-width: 260px;">
+                            
+                            <a class="btn form-control btn-success  descargar-excel"
+                                style="padding: 12px 20px; white-space: normal;"
+                                data-url="@Url.Action("RepResumenMes", "Excel")"
+                                href="javascript:void(0);" >
+                            <i class="far fa-file-excel"></i>
+                            Descargar Informe</a>
+
+
+                            <a class="btn form-control btn-warning my-2" id="RetencionGestor"
+                               style="padding: 12px 20px; white-space: normal;"
+                               href="javascript:void(0);"
+                               data-url="@Url.Action("RetencionGestores", "Excel")">
+                                <i class="far fa-file-excel text-big mr-1"></i>
+                                Retencion
+                            </a>
+                           
+                        </div>
+                    </div>
+                    
                 </div>
             </div>
             <div class="text-center h-100 p-3 loading" style="display:none;">
@@ -114,6 +138,16 @@
             });
 
             $('.descargar-excel').click(function () {
+                const baseUrl = $(this).attr("data-url");
+                const fecInicio = $("#date-init").val().ToServerStringDate();
+                const fecFinal = $("#date-end").val().ToServerStringDate();
+                const idOficialCredito = $('.filtro-promotores').val();
+                const sucursal = $(".sucursal").val();
+
+                window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&idOficialCredito=${idOficialCredito}&idSucursal=${sucursal}`);
+            });
+
+            $('#RetencionGestor').click(function () {
                 const baseUrl = $(this).attr("data-url");
                 const fecInicio = $("#date-init").val().ToServerStringDate();
                 const fecFinal = $("#date-end").val().ToServerStringDate();

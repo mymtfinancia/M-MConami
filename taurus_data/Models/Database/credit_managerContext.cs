@@ -620,7 +620,8 @@ namespace taurus_data.Models.Database
 
             modelBuilder.Entity<Cartera>(entity =>
             {
-                entity.HasNoKey();
+                entity.HasKey(e => e.IdCredito)
+                    .IsClustered(false);
 
                 entity.ToTable("Cartera", "Credito");
 
@@ -632,6 +633,8 @@ namespace taurus_data.Models.Database
                 entity.HasIndex(e => e.Id, "NonClusteredIndex-Id");
 
                 entity.HasIndex(e => e.IdCliente, "NonClusteredIndex-IdCliente");
+
+                entity.Property(e => e.IdCredito).ValueGeneratedNever();
 
                 entity.Property(e => e.Apellidos)
                     .IsRequired()

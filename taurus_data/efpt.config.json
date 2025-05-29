@@ -551,6 +551,10 @@
          "ObjectType": 1
       },
       {
+         "Name": "[Reporte].[Retencion]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[SinRiesgo].[Hoja1]",
          "ObjectType": 1
       },

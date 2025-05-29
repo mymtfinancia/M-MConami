@@ -48,6 +48,7 @@ namespace taurus_data.Models.Database
             modelBuilder.Entity<ObtenerUsuariosResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<RecuperacionPorEstadoResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<ReporteMoraResult>().HasNoKey().ToView(null);
+            modelBuilder.Entity<RetencionResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<SP_ActualizarCreditoResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<SP_CalcularCuotaResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<sp_clientesCuotasMoraResult>().HasNoKey().ToView(null);
@@ -915,6 +916,38 @@ namespace taurus_data.Models.Database
                 parameterreturnValue,
             };
             var _ = await _context.SqlQueryAsync<ReporteMoraResult>("EXEC @returnValue = [Reporte].[ReporteMora] @ListaId = @ListaId", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
+        public virtual async Task<List<RetencionResult>> RetencionAsync(DateTime? fechaIncio, DateTime? FechaFin, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "fechaIncio",
+                    Value = fechaIncio ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "FechaFin",
+                    Value = FechaFin ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.SqlQueryAsync<RetencionResult>("EXEC @returnValue = [Reporte].[Retencion] @fechaIncio = @fechaIncio, @FechaFin = @FechaFin", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 

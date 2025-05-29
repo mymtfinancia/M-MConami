@@ -506,50 +506,58 @@ namespace taurus_cm.Areas.Reports.Controllers
             this.ViewBag.Promotores = colaboradores;
             return View(result);
         }
-        public async Task<IActionResult> InformeDelMesFiltro(DateTime fecInicio, DateTime fecFinal, int idOficialCredito,int idSucursal)
+        public async Task<IActionResult> InformeDelMesFiltro(DateTime fecInicio, DateTime fecFinal, int idOficialCredito, int idSucursal)
         {
-            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
-                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+            var usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+                .FirstOrDefaultAsync();
+
             var sqlParameters = new[]
             {
-                new Microsoft.Data.SqlClient.SqlParameter
-                {
-                    ParameterName = "Start",
-                    Value = fecInicio,
-                    SqlDbType = System.Data.SqlDbType.Date
-                },
-                new Microsoft.Data.SqlClient.SqlParameter
-                {
-                    ParameterName = "End",
-                    Value = fecFinal,
-                    SqlDbType = System.Data.SqlDbType.Date
-                }
+                new SqlParameter("Start", SqlDbType.Date) { Value = fecInicio },
+                new SqlParameter("End", SqlDbType.Date) { Value = fecFinal }
             };
 
             var result = await _context.SqlQueryAsync<InformeDelMesResult>("EXEC Reporte.InformeDelMes @Start, @End", sqlParameters);
 
+            // Separar cancelados (IdGrupo == 3)
+            var creditosCancelados = result.Where(r => r.IdGrupo == 3).ToList();
+
+            // Restricción por puesto
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
                 if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
                 {
-                    //Aplicar restriccion por sucursal.                    
                     result = result.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
                 }
                 else
                 {
-                    //Solo puede ver su cartera.
                     result = result.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
+                    creditosCancelados = creditosCancelados.Where(c => c.IdOficial == usuarioLogeado.Id).ToList();
                 }
             }
 
-            if (idOficialCredito > 0)
-                result = result.Where(a => a.IdPromotor == idOficialCredito).ToList();
+            result.RemoveAll(r => r.IdGrupo == 3); // Eliminar cancelados del result original
 
-            if (idSucursal != 0)     
+            // Aplicar filtros
+            if (idOficialCredito > 0)
+            {
+                result = result.Where(a => a.IdPromotor == idOficialCredito).ToList();
+                creditosCancelados = creditosCancelados.Where(c => c.IdOficial == idOficialCredito).ToList();
+            }
+
+            if (idSucursal != 0)
+            {
                 result = result.Where(a => a.IdSucursal == idSucursal).ToList();
+                creditosCancelados = creditosCancelados.Where(c => c.IdSucursal == idSucursal).ToList();
+            }
+
+            // Agregar cancelados filtrados nuevamente
+            result.AddRange(creditosCancelados);
 
             return PartialView("_InformeDelMesTabla", result);
         }
+
 
         public IActionResult ReportePagosAnulados()
         {
