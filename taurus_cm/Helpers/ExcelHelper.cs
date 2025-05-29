@@ -19,5 +19,12 @@ namespace taurus_cm.Helpers
             }
                 
         }
+        public static void FormatTotalsRow(ExcelWorksheet sheet, ExcelTable table, int columnIndex, string format)
+        {
+            int totalRow = table.Address.End.Row; // Última fila de la tabla (donde está el total)
+            var totalCell = sheet.Cells[totalRow, columnIndex]; 
+            totalCell.Style.Numberformat.Format = format;
+        }
+
     }
 }

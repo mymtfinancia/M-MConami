@@ -1111,11 +1111,15 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             //Columnas para sumatoria
             int[] numberColumns = new[] { 5,6,7,8,9,10};
+            int[] decimalColums = new[] { 11 }; 
 
             if (table1 is not null)
             {
                 table1.ShowTotal = true;
                 ExcelHelper.SetColumnsFormat(sheet1, table1, numberColumns, ExcelHelper.NUMBER_PRECISION_0_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet1, table1, decimalColums, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Average);
+
+                ExcelHelper.FormatTotalsRow(sheet1, table1, 12, ExcelHelper.NUMBER_PRECISION_2_FORMAT);
             }
           
             //Ajustando todas las columnas.
