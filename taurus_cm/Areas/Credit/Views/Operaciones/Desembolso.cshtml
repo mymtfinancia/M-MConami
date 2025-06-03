@@ -46,7 +46,12 @@
                                                         </tr>
                                                         <tr>
                                                             <td class="text-muted">Código crédito:</td>
-                                                            <td>@Model.CodCredito</td>
+                                                            <td> <a href="javascript:void(0)" 
+                                                                    class="btn-historico" 
+                                                                    data-id="@Model.IdCliente">
+                                                                    <span>@Model.CodCredito</span>
+                                                                </a> 
+                                                            </td>
                                                         </tr>
                                                         <tr>
                                                             <td class="text-muted">Cédula:</td>
@@ -84,6 +89,10 @@
                                             <div class="col-lg-6">
                                                 <table class="table borderless">
                                                     <tbody>
+                                                        <tr>
+                                                            <td class="text-muted">Saldo Pendiente:</td>
+                                                            <td style="font-weight:bold">@Model.SaldoPorCliente.ToString("N")</td>
+                                                        </tr>
                                                         <tr>
                                                             <td class="text-muted">Tipo de crédito:</td>
                                                             <td>
@@ -318,6 +327,18 @@
     </div>
 </div>
 
+<div class="modal modal-top fade" id="modal-historico">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <form class="modal-content">
+            <div class="modal-body">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" data-dismiss="modal">Cerrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 @section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/dropzone/dropzone.css">
 }
@@ -384,7 +405,26 @@
                         .catch(response => toastr.error("Error al desembolsar el credito."))
                         .finally(() => UI.value.SaveLoading = false)
                 }
+                const urlHistoricoDeCredito = "@Url.Action("HistoricoDeCredito", "Home", new { Area = "Credit" })";
 
+                $(document).on('click', '.btn-historico', function () {
+                    const id = $(this).data('id');
+                    loadHistory(id);
+                });
+
+                function loadHistory(idCliente) {
+                    $.ajax({
+                        url: urlHistoricoDeCredito,
+                        type: "POST",
+                        data: {
+                            "idCliente": idCliente
+                        },
+                        success: (response) => {
+                            $("#modal-historico .modal-body").html(response);
+                            $("#modal-historico").modal("show");
+                        }
+                    });
+                }
                 function retornar(ev) {
                     UI.value.SaveLoading = true;
 
@@ -428,6 +468,27 @@
                 }
             }
         });
+
+        const urlHistoricoDeCredito = "@Url.Action("HistoricoDeCredito", "Home", new { Area = "Credit" })";
+
+        $('.btn-historico').on('click', function () {
+            const id = $(this).data('id');
+            console.log("este es el id del cliente: ", id)
+            loadHistory(id);
+        });
+        function loadHistory(idCliente) {
+            $.ajax({
+                url: urlHistoricoDeCredito,
+                type: "POST",
+                data: {
+                    "idCliente": idCliente
+                },
+                success: (response) => {
+                    $("#modal-historico .modal-body").html(response);
+                    $("#modal-historico").modal("show");
+                }
+            });
+        }
         app.mount('#app');
     </script>
 }
