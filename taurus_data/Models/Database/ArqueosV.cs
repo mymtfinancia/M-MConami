@@ -28,6 +28,7 @@ namespace taurus_data.Models.Database
         public int? Cordobas5 { get; set; }
         public int? Cordobas1 { get; set; }
         public int? Cordobas05 { get; set; }
+        public int? Cordobas001 { get; set; }
         public decimal? MontoCordobas1000 { get; set; }
         public decimal? MontoCordobas500 { get; set; }
         public decimal? MontoCordobas200 { get; set; }
@@ -38,6 +39,7 @@ namespace taurus_data.Models.Database
         public decimal? MontoCordobas5 { get; set; }
         public decimal? MontoCordobas1 { get; set; }
         public decimal? MontoCordobas05 { get; set; }
+        public decimal? MontoCordobas001 { get; set; }
         public decimal TotalCordobas { get; set; }
         public int? Dolares100 { get; set; }
         public int? Dolares50 { get; set; }

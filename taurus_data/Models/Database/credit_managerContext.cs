@@ -322,6 +322,8 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.Diferencia).HasColumnType("decimal(12, 2)");
 
+                entity.Property(e => e.MontoCordobas001).HasColumnType("decimal(12, 2)");
+
                 entity.Property(e => e.MontoCordobas05).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.MontoCordobas1).HasColumnType("decimal(12, 2)");
