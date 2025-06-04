@@ -124,6 +124,20 @@
     </div>
 </div>
 
+<div class="modal modal-top fade" id="modal-referencias">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <form class="modal-content">
+            <div class="modal-content">
+                <div class="modal-body">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-danger" data-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
 @section Styles{
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
 }
@@ -184,8 +198,26 @@
                 window.open(`${baseUrl}?IdPromotor=${IdPromotor}&IdEstado=${IdEstado}&idSucursal=${sucursal}`);
             })
 
-        });
+            $('.verReferencias').click(function () {
+                const IdCredito = $(this).attr("data-id");
 
+                ObtenerReferencia(IdCredito);
+            });
+            function ObtenerReferencia(IdCredito) {
+                $.ajax({
+                    url: "@Url.Action("ReferenciasPersonales", "Home")",
+                    type: "POST",
+                    data: {
+                        "idSolicitud": IdCredito
+                    },
+                    success: (response) => {
+                        $("#modal-referencias .modal-body").html(response);
+                        $("#modal-referencias").modal("show");
+                    }
+                });
+            };
+
+        });
     </script>
 
 }
