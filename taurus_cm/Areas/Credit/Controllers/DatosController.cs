@@ -79,6 +79,35 @@ namespace taurus_cm.Areas.Credit.Controllers
             {
                 return Ok();
             }
-        }       
+        }
+        public async Task<IActionResult> Represtar(int Id, int idSolicitud, string pageAction, bool puedeEditar)
+        {
+            DatosGeneralesColaborador usuarioLogeado = await _context.DatosGeneralesColaborador
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            var credito = _context.Cartera.FirstOrDefault(c => c.IdCliente == Id && c.Saldo > 0);
+
+            // Si no tiene crédito activo, dejar pasar
+            if (credito == null)
+            {
+                return RedirectToAction("Edit", "Home", new { area = "Cliente", Id, idSolicitud, pageAction });
+            }
+
+            if (credito.IdEstado == 2 || credito.IdEstado == 4 )
+            {
+                if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+                {
+                    if (!puedeEditar)
+                    {
+                        TempData["SwalError"] = "El cliente tiene un credito en mora o vencido y usted no tiene permisos para represtar.";
+                        return RedirectToAction("Represtamo", "Bandejas"); // o a otra vista
+                    }
+                }
+
+            }
+
+            // Si pasa todas las validaciones, continuar con el represtamo
+             return RedirectToAction("Edit", "Home", new { area = "Cliente", Id, idSolicitud, pageAction });
+        }
     }
 }
