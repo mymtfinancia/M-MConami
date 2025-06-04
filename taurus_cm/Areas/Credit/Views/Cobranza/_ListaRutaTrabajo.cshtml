@@ -40,7 +40,7 @@
                                                    style="text-decoration:underline;" href="javascript:void(0);">
                                                     @(item.Nombres + " " + item.Apellidos)
                                                 </a>
-                                            </span>                                            
+                                            </span>
                                         }
                                         else
                                         {
@@ -80,9 +80,16 @@
                                         <span><b>Barrio/Comarca:</b> @item.BarrioComarca</span><br>
                                         <span><b>Direc. Domicilio:</b> @item.DireccionDomicilio</span><br>
                                         <span><b>Direc. Negocio:</b> &nbsp;&nbsp;@item.DireccionNegocio</span>
-                                        <div class="mt-2">
-                                            <a href="~/Credit/Cobranza/BuscarGestion?idCredito=@item.IdCredito" class="btn btn-primary">Realizar abono</a>
-                                        </div>                                        
+                                        <div class="row align-items-center">
+                                            <div class="mt-2">
+                                                <a href="~/Credit/Cobranza/BuscarGestion?idCredito=@item.IdCredito" class="btn  btn-outline-primary">Realizar abono</a>
+                                            </div>
+                                            <div class="mt-2">
+                                                <a href="javascript:void(0);" class="btn btn-outline-secondary mx-2 verReferencias" data-id="@item.IdCredito">
+                                                    <i class="lnr lnr-users"></i> Ver Referencias
+                                                </a>
+                                            </div>
+                                        </div>
                                     </div>
                                 </td>
                             </tr>
