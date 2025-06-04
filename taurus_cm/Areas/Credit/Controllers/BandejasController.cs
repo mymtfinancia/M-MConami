@@ -29,7 +29,8 @@ namespace taurus_cm.Areas.Credit.Controllers
         {
             return View();
         }
-        
+
+        [SecurityFilter]
         //Bandejas de operaciones.
         public IActionResult Represtamo()
         {

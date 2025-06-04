@@ -1,5 +1,6 @@
 ﻿@{
     ViewData["Title"] = "Represtamos";
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
 }
 
 <div id="app" class="container-fluid flex-grow-1 container-p-y">
@@ -53,10 +54,15 @@
                             <i class="far fa-calendar-alt"></i>&nbsp; Ver historial
                         </a>
                         &nbsp;&nbsp;
-                        <a :href="'@Url.Action("Edit", "Home", new {area="Cliente"})' + `?Id=${item.id}&idSolicitud=0&pageAction=represtamo`"
+                        <a :href="`@Url.Action("Represtar", "Datos", new { area = "Credit" })?Id=${item.id}&idSolicitud=0&pageAction=represtamo&puedeEditar=@(securityModel.PermisoPorRecurso.PuedeEditar.ToString().ToLower())`"
                            class="btn btn-success md-btn-flat">
                             <i class="ion ion-md-cash"></i>&nbsp; Represtar
                         </a>
+
+                         @* <a :href="'@Url.Action("Edit", "Home", new {area="Cliente"})' + `?Id=${item.id}&idSolicitud=0&pageAction=represtamo`"
+                            class="btn btn-success md-btn-flat">
+                             <i class="ion ion-md-cash"></i>&nbsp; Represtar
+                         </a> *@
                     </div>                    
                 </div>
             </div>
@@ -75,6 +81,20 @@
     </div>
 </div>
 @section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        @if (TempData["SwalError"] != null)
+        {
+            <text>
+                    Swal.fire({
+                        icon: 'error',
+                    title: 'Acceso denegado',
+                    text: '@TempData["SwalError"]'
+                            });
+            </text>
+        }
+    </script>
+
     <script type="module">
         const { createApp, nextTick, ref, onMounted } = Vue;
         const urlHistoricoDeCredito = "@Url.Action("HistoricoDeCredito", "Home", new { Area = "Credit" })";
