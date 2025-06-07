@@ -910,7 +910,7 @@ function cedulaEsValida(cedula) {
 
 function calcularCuota(modeloCuota) {
     const xhr = $.ajax({
-        url: "CalcularCuota",
+        url: Url,
         type: "POST",
         data: {
             "modalidad": modeloCuota.modalidad,
