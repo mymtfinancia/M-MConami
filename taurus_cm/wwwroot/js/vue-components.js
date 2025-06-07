@@ -258,8 +258,6 @@ export const Gallery = {
 
         function deleteImage(img) {
 
-            console.log("Imagen a eliminar:", img.fileDataId);
-
             if (img.fileDataId && img.extension) {
                 emit('delete', {
                     id: img.fileDataId,
