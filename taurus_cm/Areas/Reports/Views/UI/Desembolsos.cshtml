@@ -94,6 +94,20 @@
                     sucursal: () => $("#sucursal").val()
                 }
 
+                $(document).on('click', '.verificar', function () {
+                    const codigoCredito = $(this).attr("data-codigo"); // ej. "3629_11279"
+
+                    const [idCliente, idSolicitud] = codigoCredito.split("_");
+
+                    // Usa Razor para generar la base de la URL y JS para agregar los parámetros dinámicos
+                    const baseUrl = '@Url.Action("Desembolso", "Operaciones", new { area = "Credit" })';
+
+                    const url = `${baseUrl}?idSolicitud=${idSolicitud}&idCliente=${idCliente}&desdeTabla=true`;
+
+                    window.location.href = url;
+                });
+
+
                 const submit = () => {
 
                     const start = dates.start();

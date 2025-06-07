@@ -4,6 +4,7 @@
     <table class="table display text-nowrap" style="width:90%">
         <thead>
             <tr>
+                <th>Verificar</th>
                 <th>#</th>
                 <th>Código</th>
                 <th>Cliente</th>
@@ -27,6 +28,16 @@
                 foreach (var item in Model)
                 {
                     <tr>
+                        <td>
+                            <a href="javascript:void(0);"
+                               class="btn btn-sm btn-outline-success verificar"
+                               title="Ver evidencia de desembolso"
+                               data-codigo="@item.CodigoCredito">
+                                <i class="fas fa-check-circle"></i>
+                            </a>
+
+                        </td>
+
                         <td>@index</td>
                         <td>@item.CodigoCredito</td>
                         <td>@item.Nombres @item.Apellidos</td>
@@ -49,6 +60,7 @@
         </tbody>
         <tfoot>
             <tr>
+                <td></td>
                 <td></td>
                 <td></td>
                 <td></td>

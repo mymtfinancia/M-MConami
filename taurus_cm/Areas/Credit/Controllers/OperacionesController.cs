@@ -30,7 +30,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             return View();
         }
 
-        public async Task<IActionResult> Desembolso(int idCliente, int idSolicitud)
+        public async Task<IActionResult> Desembolso(int idCliente, int idSolicitud,bool? desdeTabla = false)
         {
             SolicitudCreditoV credito = _context.SolicitudCreditoV.Where(a => a.IdSolicitudCredito == idSolicitud).FirstOrDefault();
             InformacionClienteV cliente = _context.InformacionClienteV.Where(a => a.Id == idCliente).FirstOrDefault();
@@ -43,8 +43,15 @@ namespace taurus_cm.Areas.Credit.Controllers
             this.ViewBag.Files = totalFileData;
             this.ViewBag.Cliente = cliente;
             this.ViewBag.Garantias = garantias;
+            this.ViewBag.desdeTabla = desdeTabla;
 
             return View(credito);
+        }
+        [HttpGet]
+        public async Task<IActionResult> DesembolsoArchivos(Guid guid)
+        {
+            var files = await _unitOfWork.FileData.RetriveMultipleFileData(guid);
+            return Json(files);
         }
 
         [HttpPost]
