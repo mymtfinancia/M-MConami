@@ -143,6 +143,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Credito].[ArqueoDesembolsador]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Credito].[Arqueos]",
          "ObjectType": 0
       },
@@ -160,6 +164,14 @@
       },
       {
          "Name": "[Credito].[DatosDelNegocio]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Credito].[Desembolso]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Credito].[EntregaEfectivo]",
          "ObjectType": 0
       },
       {
@@ -271,6 +283,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Credito].[ArqueoDesembolsador_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Credito].[Arqueos_v]",
          "ObjectType": 3
       },
@@ -280,6 +296,10 @@
       },
       {
          "Name": "[Credito].[CarteraPromotores_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Credito].[InfoArqueoDesembolsador_V]",
          "ObjectType": 3
       },
       {
@@ -512,6 +532,10 @@
       },
       {
          "Name": "[Credito].[RealizarAbono]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Credito].[SincronizarDesembolsosDelDia]",
          "ObjectType": 1
       },
       {
