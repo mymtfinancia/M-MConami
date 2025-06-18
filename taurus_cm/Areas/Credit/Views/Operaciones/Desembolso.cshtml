@@ -26,17 +26,14 @@
             <li class="nav-item">
                 <a class="nav-link active" data-toggle="tab" href="#desembolso"><i class="fas fa-money-bill-wave"></i>&nbsp; Desembolso</a>
             </li>
-            @if (!desdeTabla)
-            {
-                <li class="nav-item">
-                    <a class="nav-link" data-toggle="tab" href="#garantias">
-                        <i class="ion ion-ios-images"></i> &nbsp; Garantías
-                        <span :class="[Fotos.Garantias.length == 0 ? 'badge badge-outline-secondary' : 'badge badge-outline-success']">
-                            @garantias.Count()
-                        </span>
-                    </a>
-                </li>
-            }
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#garantias">
+                    <i class="ion ion-ios-images"></i> &nbsp; Garantías
+                    <span :class="[Fotos.Garantias.length == 0 ? 'badge badge-outline-secondary' : 'badge badge-outline-success']">
+                        @garantias.Count()
+                    </span>
+                </a>
+            </li>
         </ul>
 
         <div class="tab-content">
@@ -209,6 +206,34 @@
                                         </div>
                                     </div>
                                 </div>
+                                @if (desdeTabla)
+                                {
+                                    <div class="row justify-content-center mb-4">
+                                        <!-- Si hay fotos: mostrar solo botón "Completar Desembolso" centrado -->
+                                        <div v-if="Fotos.Desembolso.length > 0" class="col-md-4 d-flex justify-content-center">
+                                            <a href="@Url.Action("CambiarEstadoDesembolso", "Preview", new { Area = "Reports", codigoCredito = Model.CodCredito, nuevoEstado = 2 })" class="btn btn-outline-success">
+                                                <i class="fas fa-check-circle"></i>
+                                                Completar Desembolso
+                                            </a>
+                                        </div>
+
+                                        <!-- Si no hay fotos: mostrar botones "Volver" y "Devolver" centrados -->
+                                        <template v-else>
+                                            <div class="col-md-4 d-flex justify-content-center mb-2">
+                                                <a href="@Url.Action("Desembolsos", "UI", new { Area = "Reports"})" class="btn btn-outline-success">
+                                                    <i class="fas fa-arrow-left"></i>
+                                                    Volver
+                                                </a>
+                                            </div>
+                                            <div class="col-md-4 d-flex justify-content-center mb-2">
+                                                <a href="@Url.Action("CambiarEstadoDesembolso", "Preview", new { Area = "Reports", codigoCredito = Model.CodCredito, nuevoEstado = 3 })" class="btn btn-outline-danger">
+                                                    <i class="fas fa-undo"></i>
+                                                    Devolver Desembolso
+                                                </a>
+                                            </div>
+                                        </template>
+                                    </div>
+                                }
                             </div>
                         </div>
                         @if (!desdeTabla)
