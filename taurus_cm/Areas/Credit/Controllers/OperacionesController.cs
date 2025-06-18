@@ -93,6 +93,7 @@ namespace taurus_cm.Areas.Credit.Controllers
 
                 //Generando plan de pago y trasladandolo a cartera activa.
                 await _context.Procedures.GenerarPlanDePagoAsync(idSolicitud, _userLoggedId);
+                await _context.Procedures.SincronizarDesembolsosDelDiaAsync();
                 await _context.SaveChangesAsync();
                 await _context.DisposeAsync();
 

@@ -260,7 +260,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                         SqlDbType = System.Data.SqlDbType.Int
                     }
                 });
-
+                await _context.Procedures.SincronizarDesembolsosDelDiaAsync();
                 await _context.DisposeAsync();
             }
             catch (Exception ex)
