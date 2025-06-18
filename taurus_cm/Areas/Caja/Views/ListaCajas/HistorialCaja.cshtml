@@ -76,7 +76,7 @@
             $(document).on('click', '.btn-print', function () {
                 const btn_print = $(this);
                 const Id = btn_print.data('id').toString();
-                console.log(Id)
+ 
                 btn_print.attr('disabled', '').find('span').text('Generando...');
 
                 telerikReportViewer.printManager.print('@Url.Action("ToPDF", "Export", new { area = "Reports", report = "Operaciones/ArqueoCaja" })&Id=' + Id)
