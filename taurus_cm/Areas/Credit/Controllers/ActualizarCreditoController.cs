@@ -134,6 +134,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                 var result = await _context.Procedures.SP_ActualizarCreditoAsync(idCredito, _applicationUser.UsuarioLogeado.UserId,
                                         desembolsoDate.Date, primeraCuota, otrosGatos, diasCredito, plazo, nuevaModalidad, nuevaCuota, tasaMensual, montoSolicitado);
 
+                await _context.Procedures.SincronizarDesembolsosDelDiaAsync();
                 return Json(new { success = true, message = "Crédito actualizado correctamente" });
             }
             catch (SqlException sqlEx)
