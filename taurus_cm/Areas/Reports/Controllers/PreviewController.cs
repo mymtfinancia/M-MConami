@@ -76,5 +76,35 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             return PartialView(new List<ActaComite>());
         }
+
+        public async Task<IActionResult> CambiarEstadoDesembolso(string codigoCredito, int nuevoEstado)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(codigoCredito))
+                {
+                    return BadRequest("Código de crédito inválido.");
+                }
+
+                var desembolso = await _context.Desembolso
+                    .FirstOrDefaultAsync(r => r.CodigoCredito == codigoCredito);
+
+                if (desembolso == null)
+                {
+                    return NotFound("Desembolso no encontrado.");
+                }
+
+                desembolso.IdEstado = nuevoEstado;
+                await _context.SaveChangesAsync();
+
+                return RedirectToAction("Desembolsos", "UI", new { Area = "Reports" });
+            }
+            catch
+            {
+                return StatusCode(500, "Ocurrió un error al actualizar el estado.");
+            }
+        }
+
+
     }
 }
