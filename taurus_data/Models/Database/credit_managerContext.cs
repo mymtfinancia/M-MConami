@@ -317,6 +317,8 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.TotalDelArqueo).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.TotalDepositos).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.TotalEntregar).HasColumnType("decimal(12, 2)");
             });
 
             modelBuilder.Entity<Arqueos>(entity =>

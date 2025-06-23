@@ -43,6 +43,7 @@ namespace taurus_data.Models.Database
         public int? TotalDesembolso { get; set; }
         public int? TotalDevoluciones { get; set; }
         public decimal? TotalDepositos { get; set; }
+        public decimal? TotalEntregar { get; set; }
         public string CreadoPor { get; set; }
         public string NombreSucursal { get; set; }
     }
