@@ -4,7 +4,8 @@
     //DateTime ultimoArqueo = ViewBag.UltimoArqueo;
     ViewData["Title"] = "EntregaEfectivo";
     List<string> codigos_creditos = ViewBag.codigoCreditos;
-    List<ObtenerUsuariosResult> colaboradores = ViewBag.ObtenerUsuariosResult;
+    List<DatosGeneralesColaboradorV> colaboradores = ViewBag.ObtenerUsuariosResult;
+    int IdCaja = ViewBag.IdCaja;
 }
 
 <style>
@@ -70,13 +71,13 @@
                         </div>
                         <div class="form-group col-lg-2">
                             <label class="form-label">Colaboradores</label>
-                            <select class="form-control Colaboradores">
+                            <select class="form-control Colaboradores" id="colaboradorSelect">
                                 <option value="">--</option>
-                                @{
-                                    foreach (var item in colaboradores)
-                                    {
-                                        <option value="@item.Id" data-value="@(item.Nombre + " " + item.Apellido)">@(item.Nombre + " " + item.Apellido)</option>
-                                    }
+                                @foreach (var item in colaboradores)
+                                {
+                                    <option value="@item.Id" data-value="@(item.Nombres + " " + item.Apellidos)" @(Model.IdDesembolsador == item.Id ? "selected" : "")>
+                                        @(item.Nombres + " " + item.Apellidos)
+                                    </option>
                                 }
                             </select>
                         </div>
@@ -315,7 +316,7 @@
                                     {
                                         <div class="row d-flex justify-content-center align-items-center">
                                             <div class="col-12 col-md-6 col-lg-3 ">
-                                                <a href="javascript:void(0);" class="btn btn-success btn-completar w-100 disabled">
+                                                <a href="javascript:void(0);" class="btn btn-success btn-completar w-100">
                                                     <i class="fa fa-check"></i> Completar
                                                 </a>
 
@@ -346,24 +347,34 @@
     <script>
 
         $(document).ready(function () {
-
-            $('.Colaboradores').change(function () {
+            $('.Colaboradores').on('change', function () {
                 var colaboradores = $(this).val();
 
-                if (colaboradores === null || colaboradores === '') {
+                if (!colaboradores) {
                     $('.btn-completar')
-                        .addClass('disabled')        // visual
-                        .addClass('btn-secondary')   // cambiar estilo 
-                        .removeClass('btn-success')  // quitar estilo de "activo"
-                        .off('click');               // evitar que funcione
+                        .addClass('disabled')
+                        .addClass('btn-secondary')
+                        .removeClass('btn-success')
+                        .attr('disabled', true); //  desactiva el botón real
                 } else {
                     $('.btn-completar')
                         .removeClass('disabled')
                         .removeClass('btn-secondary')
                         .addClass('btn-success')
+                        .removeAttr('disabled'); // vuelve a habilitar el botón
                 }
             });
 
+            // Llamarlo al cargar
+            $('.Colaboradores').trigger('change');
+
+            $('#colaboradorSelect').on('change', function () {
+                const idColaborador = $(this).val();
+                const idCaja = '@IdCaja';
+                if (idColaborador) {
+                    window.location.href = '@Url.Action("EntregarEfectivo")' + '?IdCaja=' + idCaja + '&idColaborador=' + idColaborador;
+                }
+            });
 
             $('.btn-completar').click(function () {
                 ejecutarSalvado(2);
@@ -494,6 +505,10 @@
                     mensaje = `quieres entregar el efectivo a: <span style="color: green; font-size: 1.5em;">${modelo.NombreDesembolsador}</span>`
                 }
 
+                if (modelo.IdColaborador == 0) {
+                    mensaje = 'No has seleccionado a ningun colaborador.'
+                }
+
                 const codigos = $("#codigosSeleccionados").val();
 
                 Swal.fire({
@@ -518,7 +533,7 @@
                                     toastr.success("¡Acción ejecutada correctamente!");
 
                                     setTimeout(function () {
-                                        window.history.back();
+                                        window.location.href = '@Url.Action("iniciarCaja")' + '?IdCaja=' + '@IdCaja';
                                     }, 1000);
                                     $('.btn-completar, .btn-liberar, .btn-refrescar').hide();
                                 } else {
