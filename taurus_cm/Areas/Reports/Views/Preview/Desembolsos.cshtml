@@ -1,11 +1,18 @@
 @model List<Desembolso>
-
+@{
+    bool esAdmin = ViewBag.esAdmin;
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+}
  <style>
     tbody .caducado{
         pointer-events: none;
     }
 
     tbody .analizado {
+        pointer-events: none;
+    }
+
+    tbody .entregado {
         pointer-events: none;
     }
  </style>
@@ -29,7 +36,8 @@
                 <th>Plazo</th>
                 <th>Monto de cuota</th>
                 <th>Fecha desembolso</th>
-                <th>Tipo crédito</th>                
+                <th>Tipo crédito</th> 
+                <th>--</th>
             </tr>
         </thead>
         <tbody>
@@ -39,11 +47,18 @@
                 {
                     <tr>
                         <td>
+                            @{
+
+                                bool esAnalizado = (item.IdEstado == 2 || item.IdEstado == 3) && !esAdmin;
+                                bool esCaducado = item.FechaDesembolso.Value.Date != DateTime.Now.Date;
+                            }
+
                             <a href="javascript:void(0);"
                                class="btn btn-sm @(item.IdEstado == 1 ? "btn-outline-warning" : item.IdEstado == 2 ? "btn-outline-success" : "btn-outline-danger") verificar
-                               @(item.FechaDesembolso.Value.Date != DateTime.Now.Date ? "caducado" : "")
-                               @(item.IdEstado == 3  || item.IdEstado == 2 ? "analizado" : "")"
+                               @(esCaducado ? " caducado" : "")
+                               @(esAnalizado ? " analizado" : "")"
                                title="Ver evidencia de desembolso"
+                               data-admin="@esAdmin.ToString().ToLower()"
                                data-codigo="@item.CodigoCredito">
                                 <i class="fas fa-check-circle"></i>
                             </a>
@@ -65,6 +80,16 @@
                         <td>@item.MontoCuota?.ToString("n")</td>
                         <td>@item.FechaDesembolso?.ToString("dd/M/yyyy")</td>
                         <td>@(item.TipoCredito)</td>
+                        <td>
+                            <a href="javascript:void(0);"
+                                class="btn-editar-colaborador @(item.EntregadoEnCaja == true? "entregado" : "")"
+                                data-id-desembolso="@item.Id"
+                                data-id-actual="@item.IdDesembolsador"
+                                style="font-size:20px;">
+                            <i class="fa fa-edit @(item.EntregadoEnCaja == true? "text-danger" : "text-success") "></i>
+                            </a>
+
+                        </td>
                     </tr>
                     index++;
                 }                
@@ -86,6 +111,7 @@
 
                 <td></td>
                 <td><b>@Model.Sum(e => e.MontoCuota)?.ToString("n")</b></td>
+                <td></td>
                 <td></td>
                 <td></td>
             </tr>
