@@ -163,13 +163,14 @@ namespace taurus_cm.Areas.Arqueo.Controllers
 
             var desembolsos = await _context.Desembolso.ToListAsync();
 
-            var TotalDesembolsos = desembolsos.Count(d => d.FechaCreacion.Value.Date == DateTime.Now.Date);
+            var TotalDesembolsos = desembolsos.Count(d => d.FechaCreacion.Value.Date == DateTime.Now.Date && d.IdDesembolsador == userId);
             //obtener el numero de desembolsos devueltos
-            var  DesemDevueltos = desembolsos.Count(d => d.FechaCreacion.Value.Date == DateTime.Now.Date && d.IdEstado == 3);
+            var  DesemDevueltos = desembolsos.Count(d => d.FechaCreacion.Value.Date == DateTime.Now.Date && d.IdEstado == 3 && d.IdDesembolsador == userId);
 
             desembolsos = desembolsos.Where(d => d.FechaCreacion.Value.Date == DateTime.Today &&
                             d.IdEstado == 3 &&
-                            d.IdSucursal == sucursal).ToList();
+                            d.IdSucursal == sucursal && 
+                            d.IdDesembolsador == userId).ToList();
 
             if (arqueoDeHoy == null)
             {
