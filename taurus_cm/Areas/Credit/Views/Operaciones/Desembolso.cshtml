@@ -7,6 +7,9 @@
     InformacionClienteV cliente = this.ViewBag.Cliente;
     List<Garantias> garantias = this.ViewBag.Garantias;
     bool desdeTabla = this.ViewBag.desdeTabla;
+    bool esAdmin = this.ViewBag.esAdmin;
+    List<DatosGeneralesColaborador> colaboradores = this.ViewBag.Colaboradores;
+    int IdDesembolsador = this.ViewBag.IdDesembolsador;
     SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
 }
 
@@ -162,6 +165,18 @@
                                                             <td class="text-muted">Fecha primer cuota:</td>
                                                             <td>@Model.FecPrimeraCuotaSolicitada?.ToString("dd/MM/yyyy")</td>
                                                         </tr>
+                                                        <tr>
+                                                            <label class="">Colaboradores</label>
+                                                            <select class="form-control Colaboradores" @(desdeTabla ? "disabled" : "")>
+                                                                <option value="">--</option>
+                                                                @foreach (var item in colaboradores)
+                                                                {
+                                                                    <option value="@item.Id" @(item.Id == IdDesembolsador ? "selected" : "")>
+                                                                        @(item.Nombres + " " + item.Apellidos)
+                                                                    </option>
+                                                                }
+                                                            </select>
+                                                        </tr>
                                                     </tbody>
                                                 </table>
                                             </div>
@@ -209,7 +224,19 @@
                                 @if (desdeTabla)
                                 {
                                     <div class="row justify-content-center mb-4">
-                                        <!-- Si hay fotos: mostrar solo botón "Completar Desembolso" centrado -->
+
+                                        @* Si ES administrador: solo mostrar el botón "Volver a Pendiente" *@
+                                        @if (esAdmin)
+                                        {
+                                            <div class="col-md-4 d-flex justify-content-center">
+                                                <a href="@Url.Action("CambiarEstadoDesembolso", "Preview", new { Area = "Reports", codigoCredito = Model.CodCredito, nuevoEstado = 1 })" class="btn btn-outline-primary">
+                                                    <i class="fas fa-reply"></i>
+                                                    Volver a Pendiente
+                                                </a>
+                                            </div>
+                                        }
+
+                                        @* Si hay fotos (Vue): mostrar botón "Completar Desembolso" *@
                                         <div v-if="Fotos.Desembolso.length > 0" class="col-md-4 d-flex justify-content-center">
                                             <a href="@Url.Action("CambiarEstadoDesembolso", "Preview", new { Area = "Reports", codigoCredito = Model.CodCredito, nuevoEstado = 2 })" class="btn btn-outline-success">
                                                 <i class="fas fa-check-circle"></i>
@@ -217,10 +244,10 @@
                                             </a>
                                         </div>
 
-                                        <!-- Si no hay fotos: mostrar botones "Volver" y "Devolver" centrados -->
+                                        @* Si NO hay fotos (Vue): mostrar botones "Volver" y "Devolver Desembolso" *@
                                         <template v-else>
                                             <div class="col-md-4 d-flex justify-content-center mb-2">
-                                                <a href="@Url.Action("Desembolsos", "UI", new { Area = "Reports"})" class="btn btn-outline-success">
+                                                <a href="@Url.Action("Desembolsos", "UI", new { Area = "Reports" })" class="btn btn-outline-success">
                                                     <i class="fas fa-arrow-left"></i>
                                                     Volver
                                                 </a>
@@ -267,7 +294,7 @@
                                                     {
                                                         <div v-else class="row">
                                                             <div class="col-12 col-md-6 mb-4">
-                                                                <button class="btn btn-success" v-on:click="desembolsar" :disabled="UI.SaveLoading">
+                                                                <button class="btn btn-success btn-completar" v-on:click="desembolsar" :disabled="UI.SaveLoading">
                                                                     <i class="fa fa-check"></i> Confirmar Desembolso
                                                                 </button>
                                                             </div>
@@ -401,6 +428,30 @@
             },
             setup() {
 
+                $(document).ready(function () {
+                    $('.Colaboradores').on('change', function () {
+                        var colaboradores = $(this).val();
+
+                        if (!colaboradores) {
+                            $('.btn-completar')
+                                .addClass('disabled')
+                                .addClass('btn-secondary')
+                                .removeClass('btn-success')
+                                .attr('disabled', true); //  desactiva el botón real
+                        } else {
+                            $('.btn-completar')
+                                .removeClass('disabled')
+                                .removeClass('btn-secondary')
+                                .addClass('btn-success')
+                                .removeAttr('disabled'); // vuelve a habilitar el botón
+                        }
+                    });
+
+                    // Llamarlo al cargar 
+                    $('.Colaboradores').trigger('change');
+                });
+
+
                 //obteniendo nuevas imagenes tras haberlas subido 
                 async function recargarDesembolso() {
                     const response = await fetch(`@Url.Action("DesembolsoArchivos", "Operaciones", new { Area = "Credit", guid = Model.GuidId })`);
@@ -438,14 +489,19 @@
                 function desembolsar(ev) {
                     UI.value.SaveLoading = true;
 
+                    var idColaborador = $(".Colaboradores option:selected").val();
+
                     fetch("@Url.Action("CambiarEstadoDesembolso")", {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(@Model.IdSolicitudCredito)
+                        body: JSON.stringify({
+                            idSolicitud: @Model.IdSolicitudCredito,
+                            idColaborador: idColaborador
+                        })
                     }).then(response => response.json())
                         .then((json) => {
                             if (json.success && json.message == "OK") {
-                                toastr.success("Credito desembolsado correctamente!");
+                                toastr.success("Credito desembolsado correctamente!");1
                                 UI.value.IsDelivered = true;
 
                                 nextTick(() => {
