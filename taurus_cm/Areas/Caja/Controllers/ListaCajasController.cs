@@ -886,41 +886,61 @@ namespace taurus_cm.Areas.Caja.Controllers
             await _context.DisposeAsync();
             return View(historialTransaccion);
         }
-        [SecurityFilter("Index")]
-        public async Task<IActionResult> EntregarEfectivo(int IdCaja)
+        public async Task<IActionResult> EntregarEfectivo(int IdCaja, int? idColaborador = 0)
         {
             var objCaja = await _context.Cajas.FindAsync(IdCaja);
             if (objCaja == null) return NotFound();
 
-            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
-               .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+            var usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .FirstOrDefaultAsync(a => a.UserId.ToLower() == _userLoggedId.ToString().ToLower());
 
-
-            List<ObtenerUsuariosResult> colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
-            colaboradores = colaboradores.Where(c => c.IdSucursal == objCaja.IdSucursal).ToList();
-
-            var desembolsos = await _context.Desembolso
-                .Where(d => d.FechaCreacion.Value.Date == DateTime.Today &&
+            // Obtener los IdColaborador que tienen desembolsos pendientes hoy en esta sucursal
+            var idsColaboradoresConDesembolsos = await _context.Desembolso
+                .Where(d => d.FechaCreacion.Value.Date == DateTime.Now.Date &&
                             d.EntregadoEnCaja == false &&
                             d.IdSucursal == objCaja.IdSucursal)
+                .Select(d => d.IdDesembolsador)
+                .Distinct()
                 .ToListAsync();
 
-            var codigos_creditos = desembolsos.Select(d => d.CodigoCredito).ToList();
+            // Obtener la lista de colaboradores (datos) con esos IDs
+            var colaboradores = await _context.DatosGeneralesColaboradorV
+                .Where(c => idsColaboradoresConDesembolsos.Contains(c.Id))
+                .ToListAsync();
 
-            var entregaEfectivo = new EntregaEfectivo
+            List<Desembolso> desembolsos = new();
+            EntregaEfectivo entregaEfectivo = new();
+            List<string> codigos_creditos = new();
+
+            // Si ya seleccionaron un colaborador, obtenemos los desembolsos y armamos el modelo
+            if (idColaborador != 0 && idsColaboradoresConDesembolsos.Contains(idColaborador.Value))
             {
-                IdColaborador = usuarioLogeado.Id,
-                NombreColaborador = $"{usuarioLogeado.Nombres} {usuarioLogeado.Apellidos}",
-                TotalDesembolsado = desembolsos.Sum(d => d.Capital ?? 0),
-                TotalNc = desembolsos.Sum(d => d.MontoNc ?? 0),
-                TotalArquear = (desembolsos.Sum(d => d.Capital ?? 0) - desembolsos.Sum(d => d.MontoNc ?? 0)),
-                CreadoEn = DateTime.Now,
-                IdEstado = 1,
-                IdSucursal = objCaja.IdSucursal
-            };
+                desembolsos = await _context.Desembolso
+                    .Where(d => d.FechaCreacion.Value.Date == DateTime.Today &&
+                                d.EntregadoEnCaja == false &&
+                                d.IdSucursal == objCaja.IdSucursal &&
+                                d.IdDesembolsador == idColaborador)
+                    .ToListAsync();
+
+                codigos_creditos = desembolsos.Select(d => d.CodigoCredito).ToList();
+
+                entregaEfectivo = new EntregaEfectivo
+                {
+                    IdColaborador = usuarioLogeado.Id,
+                    NombreColaborador = $"{usuarioLogeado.Nombres} {usuarioLogeado.Apellidos}",
+                    TotalDesembolsado = desembolsos.Sum(d => d.Capital ?? 0),
+                    TotalNc = desembolsos.Sum(d => d.MontoNc ?? 0),
+                    TotalArquear = (desembolsos.Sum(d => d.Capital ?? 0) - desembolsos.Sum(d => d.MontoNc ?? 0)),
+                    CreadoEn = DateTime.Now,
+                    IdEstado = 1,
+                    IdSucursal = objCaja.IdSucursal,
+                    IdDesembolsador = idColaborador
+                };
+            }
 
             ViewBag.codigoCreditos = codigos_creditos;
             ViewBag.ObtenerUsuariosResult = colaboradores;
+            ViewBag.IdCaja = IdCaja;
             return View(entregaEfectivo);
         }
 
