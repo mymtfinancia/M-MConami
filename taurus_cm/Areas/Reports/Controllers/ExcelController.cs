@@ -230,6 +230,35 @@ namespace taurus_cm.Areas.Reports.Controllers
                     data => data.Where(d => d.IdOficial == _applicationUser.UsuarioLogeado.Id).ToList()
                     );
 
+                var filteredData = result.Select(d => new
+                {
+                    d.CodigoCredito,
+                    d.Nombres,
+                    d.Apellidos,
+                    d.DireccionDomicilio,
+                    d.TipoCredito,
+                    d.IdSucursal,
+                    d.Sucursal,
+                    d.IdOficial,
+                    d.OficialCredito,
+                    d.Capital,
+                    d.MontoNc,
+                    d.MontoEntregar,
+                    d.OtrosGastos,
+                    d.InteresDelCredito,
+                    d.Plazo,
+                    d.MontoCuota,
+                    d.NumeroDeCuotas,
+                    d.FechaDesembolso,
+                    d.FechaCancelacion,
+                    d.NombresElaborador,
+                    d.ApellidosElaborador,
+                    d.IdPromotor,
+                    d.Promotor,
+                    d.FechaCreacion,
+                    d.EntregadoEnCaja
+                }).ToList();
+
                 using var package = new ExcelPackage();
                 using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Desembolsos");
 
@@ -237,12 +266,12 @@ namespace taurus_cm.Areas.Reports.Controllers
                 sheet.Cells["A3"].Value = $"{start:dd/MM/yyyy} - {end:dd/MM/yyyy}";
 
                 //Cargando tabla.
-                var range = sheet.Cells["A5"].LoadFromCollection(result, true, TableStyles.Light20);
+                var range = sheet.Cells["A5"].LoadFromCollection(filteredData, true, TableStyles.Light20);
                 var table = sheet.Tables.FirstOrDefault();
 
                 //Columnas.
-                int[] numberColumns = new[] { 10, 11, 12, 13, 14, 16 };
-                int[] dateColumns = new[] { 18, 19 };
+                int[] numberColumns = new[] { 10, 11, 12, 13, 14,15, 16,17 };
+                int[] dateColumns = new[] { 18, 19,20,25 };
 
                 //Formato de columnas de tabla.
                 if (table is not null)
