@@ -107,7 +107,7 @@
         const { createApp, ref, nextTick, computed, watch } = Vue;
         const app = createApp({
             setup() {
-
+               
                 const loading = ref(false);
                 const table = ref();
                 const downloadUrl = '@Url.Action("Desembolsos", "Excel")';
@@ -126,16 +126,10 @@
 
                     const [idCliente, idSolicitud] = codigoCredito.split("_");
 
-                    const esAdmin = $(this).data("admin") === true || $(this).data("admin") === "true";
-
                     // Usa Razor para generar la base de la URL y JS para agregar los parámetros dinámicos
                     const baseUrl = '@Url.Action("Desembolso", "Operaciones", new { area = "Credit" })';
 
                     let url = `${baseUrl}?idSolicitud=${idSolicitud}&idCliente=${idCliente}&desdeTabla=true`;
-
-                    if (esAdmin) {
-                        url += "&esAdmin=true";
-                    }
 
                     window.location.href = url;
                 });
