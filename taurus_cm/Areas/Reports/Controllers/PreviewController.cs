@@ -44,7 +44,7 @@ namespace taurus_cm.Areas.Reports.Controllers
         //    }
         //    return PartialView(data);
         //}
-
+        [SecurityFilter(actionName: "Desembolsos", controller: "UI")]
         [HttpPost]
         public async Task<IActionResult> Desembolsos(DateTime? start, DateTime? end, int? promotorId, string sucursal, [FromServices] IReportsRepository _reports)
         {
