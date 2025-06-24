@@ -32,8 +32,9 @@ namespace taurus_cm.Areas.Credit.Controllers
             return View();
         }
 
-        public async Task<IActionResult> Desembolso(int idCliente, int idSolicitud,bool? desdeTabla = false, bool? esAdmin = false)
+        public async Task<IActionResult> Desembolso(int idCliente, int idSolicitud,bool? desdeTabla = false)
         {
+            bool esAdmin = false;
             DatosGeneralesColaborador usuarioLogeado = await _context.DatosGeneralesColaborador
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
@@ -56,9 +57,12 @@ namespace taurus_cm.Areas.Credit.Controllers
             if (desdeTabla == true)
             {
                 IdDesembolsador = (int)_context.Desembolso
-                   .Where(d => d.CodigoCredito == credito.CodCredito)
-                   .Select(c => c.IdDesembolsador)
-                   .FirstOrDefault();
+                   .Where(d => d.CodigoCredito == credito.CodCredito).Select(c => c.IdDesembolsador).FirstOrDefault();
+            }
+
+            if (usuarioLogeado.Puesto is ((int)EnumPuestos.GerenteGeneral) or ((int)EnumPuestos.SuperAdministrador))
+            {
+                esAdmin = true;
             }
 
             this.ViewBag.Files = totalFileData;
