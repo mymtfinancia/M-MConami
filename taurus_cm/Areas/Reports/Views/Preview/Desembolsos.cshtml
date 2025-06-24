@@ -58,7 +58,6 @@
                                @(esCaducado ? " caducado" : "")
                                @(esAnalizado ? " analizado" : "")"
                                title="Ver evidencia de desembolso"
-                               data-admin="@esAdmin.ToString().ToLower()"
                                data-codigo="@item.CodigoCredito">
                                 <i class="fas fa-check-circle"></i>
                             </a>
@@ -81,13 +80,16 @@
                         <td>@item.FechaDesembolso?.ToString("dd/M/yyyy")</td>
                         <td>@(item.TipoCredito)</td>
                         <td>
-                            <a href="javascript:void(0);"
-                                class="btn-editar-colaborador @(item.EntregadoEnCaja == true? "entregado" : "")"
-                                data-id-desembolso="@item.Id"
-                                data-id-actual="@item.IdDesembolsador"
-                                style="font-size:20px;">
-                            <i class="fa fa-edit @(item.EntregadoEnCaja == true? "text-danger" : "text-success") "></i>
-                            </a>
+                            @if (securityModel.PermisoPorRecurso.PuedeEditar)
+                            { 
+                                <a href="javascript:void(0);"
+                                    class="btn-editar-colaborador @(item.EntregadoEnCaja == true? "entregado" : "")"
+                                    data-id-desembolso="@item.Id"
+                                    data-id-actual="@item.IdDesembolsador"
+                                    style="font-size:20px;">
+                                <i class="fa fa-edit @(item.EntregadoEnCaja == true? "text-danger" : "text-success") "></i>
+                                </a>
+                            }
 
                         </td>
                     </tr>
