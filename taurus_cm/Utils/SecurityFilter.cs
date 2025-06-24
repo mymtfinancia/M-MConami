@@ -13,11 +13,13 @@ namespace taurus_cm.Utils
     public class SecurityFilter : ActionFilterAttribute
     {
         private readonly string _actionName;
+        private readonly string _controller;
         private string _connString = string.Empty;
 
-        public SecurityFilter(string actionName = "")
+        public SecurityFilter(string actionName = "", string controller = "")
         {
             _actionName = actionName;
+            _controller = controller;
         }
         public override void OnActionExecuting(ActionExecutingContext context)
         {
@@ -28,7 +30,7 @@ namespace taurus_cm.Utils
             if (controller != null)
             {
                 string area = context.RouteData.Values["area"] + "";
-                string controlador = context.RouteData.Values["controller"] + "";
+                string controlador = (string.IsNullOrEmpty(_controller) ? context.RouteData.Values["controller"] + "" : _controller);
                 string accion = (string.IsNullOrEmpty(_actionName) ? context.RouteData.Values["action"] + "" : _actionName);
 
                 SecurityFilterModel menuModel = ObtenerMenu(userId, area, controlador, accion);
