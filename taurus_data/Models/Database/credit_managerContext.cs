@@ -189,6 +189,10 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(201)
                     .IsUnicode(false);
 
+                entity.Property(e => e.Desembolsador)
+                    .HasMaxLength(510)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.FechaAprobacion).HasColumnType("date");
 
                 entity.Property(e => e.MontoCapital).HasColumnType("decimal(12, 2)");

@@ -24,5 +24,7 @@ namespace taurus_data.Models.Database
         public string Sucursal { get; set; }
         public int? IdPromotor { get; set; }
         public string Promotor { get; set; }
+        public int? IdDesembolsador { get; set; }
+        public string Desembolsador { get; set; }
     }
 }
