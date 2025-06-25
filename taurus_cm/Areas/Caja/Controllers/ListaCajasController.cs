@@ -888,6 +888,7 @@ namespace taurus_cm.Areas.Caja.Controllers
         }
         public async Task<IActionResult> EntregarEfectivo(int IdCaja, int? idColaborador = 0)
         {
+            int canDesembolso = 0;
             var objCaja = await _context.Cajas.FindAsync(IdCaja);
             if (objCaja == null) return NotFound();
 
@@ -922,6 +923,7 @@ namespace taurus_cm.Areas.Caja.Controllers
                                 d.IdDesembolsador == idColaborador)
                     .ToListAsync();
 
+                canDesembolso = desembolsos.Count;
                 codigos_creditos = desembolsos.Select(d => d.CodigoCredito).ToList();
 
                 entregaEfectivo = new EntregaEfectivo
@@ -939,6 +941,7 @@ namespace taurus_cm.Areas.Caja.Controllers
             }
 
             ViewBag.codigoCreditos = codigos_creditos;
+            ViewBag.canDesembolso = canDesembolso;
             ViewBag.ObtenerUsuariosResult = colaboradores;
             ViewBag.IdCaja = IdCaja;
             return View(entregaEfectivo);
