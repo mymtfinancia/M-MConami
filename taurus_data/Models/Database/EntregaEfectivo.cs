@@ -44,5 +44,6 @@ namespace taurus_data.Models.Database
         public int? IdEstado { get; set; }
         public int? IdDesembolsador { get; set; }
         public string NombreDesembolsador { get; set; }
+        public int? NumDesembolsos { get; set; }
     }
 }
