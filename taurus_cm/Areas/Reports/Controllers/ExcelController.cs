@@ -271,7 +271,7 @@ namespace taurus_cm.Areas.Reports.Controllers
 
                 //Columnas.
                 int[] numberColumns = new[] { 10, 11, 12, 13, 14,15, 16,17 };
-                int[] dateColumns = new[] { 18, 19,20,25 };
+                int[] dateColumns = new[] { 18, 19,24};
 
                 //Formato de columnas de tabla.
                 if (table is not null)
