@@ -6,6 +6,7 @@
     List<string> codigos_creditos = ViewBag.codigoCreditos;
     List<DatosGeneralesColaboradorV> colaboradores = ViewBag.ObtenerUsuariosResult;
     int IdCaja = ViewBag.IdCaja;
+    int canDesembolso = ViewBag.canDesembolso;
 }
 
 <style>
@@ -48,6 +49,11 @@
                             @*revisar aca*@
                             <label class="form-label">Fecha de entrega</label>
                             <p>@Model.CreadoEn.ToString("dd/MM/yyyy")</p>
+                        </div>
+                        <div class="form-group col-lg-2">
+                            @*revisar aca*@
+                            <label class="form-label">Desembolsos asignados</label>
+                            <p class="canDesembolso" data-value="@canDesembolso">@canDesembolso</p>
                         </div>
                     </div>
                 </div>
@@ -486,6 +492,7 @@
                     IdDesembolsador: $(".Colaboradores").val(),
                     NombreDesembolsador: $(".Colaboradores option:selected").data('value'),
 
+                    NumDesembolsos: $(".canDesembolso").attr('data-value'),
                     CreadoEn: new Date().toISOString(),
                     IdEstado: idEstado,
                     IdSucursal: "@Model.IdSucursal"
@@ -511,6 +518,8 @@
 
                 const codigos = $("#codigosSeleccionados").val();
 
+                console.log(@IdCaja)
+
                 Swal.fire({
                     title: "¿Estás seguro?",
                     html: mensaje,
@@ -533,7 +542,7 @@
                                     toastr.success("¡Acción ejecutada correctamente!");
 
                                     setTimeout(function () {
-                                        window.location.href = '@Url.Action("iniciarCaja")' + '?IdCaja=' + '@IdCaja';
+                                            window.location.href = '@Url.Action("Caja")' + '?id=@IdCaja';
                                     }, 1000);
                                     $('.btn-completar, .btn-liberar, .btn-refrescar').hide();
                                 } else {
