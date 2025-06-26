@@ -9,7 +9,7 @@
     bool desdeTabla = this.ViewBag.desdeTabla;
     bool esAdmin = this.ViewBag.esAdmin;
     List<DatosGeneralesColaborador> colaboradores = this.ViewBag.Colaboradores;
-    int IdDesembolsador = this.ViewBag.IdDesembolsador;
+    int IdDesembolsador = ViewBag.IdDesembolsador as int? ?? 0;
     SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
 }
 
@@ -167,8 +167,9 @@
                                                         </tr>
                                                         <tr>
                                                             <label class="">Colaboradores</label>
-                                                            <select class="form-control Colaboradores" @(desdeTabla ? "disabled" : "")>
-                                                                <option value="">--</option>
+                                                            <select class="form-control Colaboradores"
+                                                            @(desdeTabla ? "disabled" : "")>
+                                                                <option value="">-- sin asignar --</option>
                                                                 @foreach (var item in colaboradores)
                                                                 {
                                                                     <option value="@item.Id" @(item.Id == IdDesembolsador ? "selected" : "")>
