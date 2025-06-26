@@ -67,6 +67,33 @@
     </div>
 </div>
 
+<div class="modal fade" id="modalActualizarColaborador" tabindex="-1" role="dialog" aria-labelledby="modalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Actualizar Colaborador</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p><strong>Colaborador actual:</strong> <span id="nombreActual"></span></p>
+                <div class="form-group">
+                    <label for="nuevoColaborador">Nuevo colaborador</label>
+                    <select id="nuevoColaborador" class="form-control">
+                        <option value="">Seleccione...</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                <button type="button" id="btnActualizarColaborador" class="btn btn-primary">Actualizar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
 @section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
@@ -80,7 +107,7 @@
         const { createApp, ref, nextTick, computed, watch } = Vue;
         const app = createApp({
             setup() {
-
+               
                 const loading = ref(false);
                 const table = ref();
                 const downloadUrl = '@Url.Action("Desembolsos", "Excel")';
@@ -93,6 +120,80 @@
                     end: () => $("#date-end").val()?.ToServerStringDate(),
                     sucursal: () => $("#sucursal").val()
                 }
+
+                $(document).on('click', '.verificar', function () {
+                    const codigoCredito = $(this).attr("data-codigo"); // ej. "3629_11279"
+
+                    const [idCliente, idSolicitud] = codigoCredito.split("_");
+
+                    // Usa Razor para generar la base de la URL y JS para agregar los parámetros dinámicos
+                    const baseUrl = '@Url.Action("Desembolso", "Operaciones", new { area = "Credit" })';
+
+                    let url = `${baseUrl}?idSolicitud=${idSolicitud}&idCliente=${idCliente}&desdeTabla=true`;
+
+                    window.location.href = url;
+                });
+
+                let idDesembolsoSeleccionado = null;
+
+                $(document).on('click', '.btn-editar-colaborador', function () {
+                    const idDesembolso = $(this).data('id-desembolso');
+                    const idActual = $(this).data('id-actual');
+                    idDesembolsoSeleccionado = idDesembolso;
+
+                    // Obtener nombre actual del colaborador
+                    $.ajax({
+                        url: '@Url.Action("ObtenerNombreColaborador")',
+                        data: { id: idActual },
+                        type: 'GET',
+                        success: function (nombre) {
+                            $('#nombreActual').text(nombre);
+                        }
+                    });
+
+                    // Obtener lista de posibles candidatos
+                    $.ajax({
+                        url: '@Url.Action("ObtenerColaboradoresCandidatos")',
+                        data: { idDesembolso: idDesembolso },
+                        type: 'GET',
+                        success: function (data) {
+                            const $select = $('#nuevoColaborador');
+                            $select.empty().append('<option value="">Seleccione...</option>');
+                            data.forEach(function (col) {
+                                $select.append(`<option value="${col.id}">${col.nombre}</option>`);
+                            });
+                        }
+                    });
+
+                    $('#modalActualizarColaborador').modal('show');
+                });
+
+                $('#btnActualizarColaborador').on('click', function () {
+                    const idNuevo = $('#nuevoColaborador').val();
+
+                    if (!idNuevo) {
+                        alert("Seleccione un nuevo colaborador.");
+                        return;
+                    }
+
+                    $.ajax({
+                        url: '@Url.Action("ActualizarColaborador")',
+                        type: 'POST',
+                        data: {
+                            idDesembolso: idDesembolsoSeleccionado,
+                            nuevoColaboradorId: idNuevo
+                        },
+                        success: function (res) {
+                            if (res.success) {
+                                $('#modalActualizarColaborador').modal('hide');
+                                location.reload(); // Recarga la tabla después de actualizar
+                            } else {
+                                alert("Error al actualizar.");
+                            }
+                        }
+                    });
+                });
+
 
                 const submit = () => {
 

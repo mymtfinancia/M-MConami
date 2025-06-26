@@ -14,6 +14,7 @@ using taurus_data.Models.Vendor;
 using OfficeOpenXml.Table;
 using OfficeOpenXml;
 using taurus_cm.Helpers;
+using System.Text.Json;
 
 namespace taurus_cm.Areas.Caja.Controllers
 {
@@ -43,8 +44,8 @@ namespace taurus_cm.Areas.Caja.Controllers
 
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
-                    //Aplicar restriccion por sucursal.
-                    model = model.Where(a => a.IdSucursal.Equals(usuarioLogeado.Sucursal));
+                //Aplicar restriccion por sucursal.
+                model = model.Where(a => a.IdSucursal.Equals(usuarioLogeado.Sucursal));
             }
             var data = model.OrderByDescending(a => a.Id).ToList();
             var sucursales = await _context.Sucursal.ToListAsync();
@@ -486,7 +487,7 @@ namespace taurus_cm.Areas.Caja.Controllers
         {
             return View(IdCaja);
         }
-    
+
         public async Task<ActionResult> HistorialCierreCaja(DataTableAjaxRequest dataTableRequest, DateTime? fecInicio, DateTime? fecFinal, int IdCaja)
         {
             var dataTable = dataTableRequest.GetProcessed();
@@ -747,7 +748,7 @@ namespace taurus_cm.Areas.Caja.Controllers
             {
                 tableCordobas.ShowTotal = true;
 
-                int[] numberColumns = new[] { 10 }; 
+                int[] numberColumns = new[] { 10 };
                 int[] dateColumns = new[] { 11, 19 };
 
                 ExcelHelper.SetColumnsFormat(sheetCordobas, tableCordobas, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
@@ -769,8 +770,8 @@ namespace taurus_cm.Areas.Caja.Controllers
                 tableDolares.ShowTotal = true;
 
                 // Formatos personalizados
-                int[] numberColumns = new[] {10 }; 
-                int[] dateColumns = new[] { 11, 19 }; 
+                int[] numberColumns = new[] {10 };
+                int[] dateColumns = new[] { 11, 19 };
 
                 ExcelHelper.SetColumnsFormat(sheetDolares, tableDolares, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
                 ExcelHelper.SetColumnsFormat(sheetDolares, tableDolares, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
@@ -797,7 +798,7 @@ namespace taurus_cm.Areas.Caja.Controllers
                 return NotFound($"No se encontró un registro de billetaje con Id {idBilletaje}");
             }
 
-            return View("ArqueoCaja", arqueo); 
+            return View("ArqueoCaja", arqueo);
         }
         public async Task<IActionResult> DescargarTransaccionesCajaExcel(int idCaja,int idTipoTransaccion)
         {
@@ -885,8 +886,133 @@ namespace taurus_cm.Areas.Caja.Controllers
             await _context.DisposeAsync();
             return View(historialTransaccion);
         }
+        public async Task<IActionResult> EntregarEfectivo(int IdCaja, int? idColaborador = 0)
+        {
+            int canDesembolso = 0;
+            var objCaja = await _context.Cajas.FindAsync(IdCaja);
+            if (objCaja == null) return NotFound();
+
+            var usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .FirstOrDefaultAsync(a => a.UserId.ToLower() == _userLoggedId.ToString().ToLower());
+
+            // Obtener los IdColaborador que tienen desembolsos pendientes hoy en esta sucursal
+            var idsColaboradoresConDesembolsos = await _context.Desembolso
+                .Where(d => d.FechaCreacion.Value.Date == DateTime.Now.Date &&
+                            d.EntregadoEnCaja == false &&
+                            d.IdSucursal == objCaja.IdSucursal)
+                .Select(d => d.IdDesembolsador)
+                .Distinct()
+                .ToListAsync();
+
+            // Obtener la lista de colaboradores (datos) con esos IDs
+            var colaboradores = await _context.DatosGeneralesColaboradorV
+                .Where(c => idsColaboradoresConDesembolsos.Contains(c.Id))
+                .ToListAsync();
+
+            List<Desembolso> desembolsos = new();
+            EntregaEfectivo entregaEfectivo = new();
+            List<string> codigos_creditos = new();
+
+            // Si ya seleccionaron un colaborador, obtenemos los desembolsos y armamos el modelo
+            if (idColaborador != 0 && idsColaboradoresConDesembolsos.Contains(idColaborador.Value))
+            {
+                desembolsos = await _context.Desembolso
+                    .Where(d => d.FechaCreacion.Value.Date == DateTime.Today &&
+                                d.EntregadoEnCaja == false &&
+                                d.IdSucursal == objCaja.IdSucursal &&
+                                d.IdDesembolsador == idColaborador)
+                    .ToListAsync();
+
+                canDesembolso = desembolsos.Count;
+                codigos_creditos = desembolsos.Select(d => d.CodigoCredito).ToList();
+
+                entregaEfectivo = new EntregaEfectivo
+                {
+                    IdColaborador = usuarioLogeado.Id,
+                    NombreColaborador = $"{usuarioLogeado.Nombres} {usuarioLogeado.Apellidos}",
+                    TotalDesembolsado = desembolsos.Sum(d => d.Capital ?? 0),
+                    TotalNc = desembolsos.Sum(d => d.MontoNc ?? 0),
+                    TotalArquear = (desembolsos.Sum(d => d.Capital ?? 0) - desembolsos.Sum(d => d.MontoNc ?? 0)),
+                    CreadoEn = DateTime.Now,
+                    IdEstado = 1,
+                    IdSucursal = objCaja.IdSucursal,
+                    IdDesembolsador = idColaborador
+                };
+            }
+
+            ViewBag.codigoCreditos = codigos_creditos;
+            ViewBag.canDesembolso = canDesembolso;
+            ViewBag.ObtenerUsuariosResult = colaboradores;
+            ViewBag.IdCaja = IdCaja;
+            return View(entregaEfectivo);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> GuardarEntregaEfectivo(EntregaEfectivo modelo, string codigosJson)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(codigosJson))
+                    return BadRequest("Lista de códigos vacía o inválida.");
+
+                var codigos = JsonSerializer.Deserialize<List<string>>(codigosJson);
+                if (codigos == null || !codigos.Any())
+                    return BadRequest("No se pudieron procesar los códigos.");
+
+                var usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                    .FirstOrDefaultAsync(a => a.UserId.ToLower() == _userLoggedId.ToString().ToLower());
+
+                modelo.Id = 0;
+                modelo.IdCreadoPor = _userLoggedId;
+                modelo.CreadoEn = DateTime.Now;
+
+                await _context.EntregaEfectivo.AddAsync(modelo);
+
+                var desembolsos = await _context.Desembolso
+                    .Where(d => codigos.Contains(d.CodigoCredito))
+                    .ToListAsync();
+
+                foreach (var d in desembolsos)
+                {
+                    d.EntregadoEnCaja = true;
+                }
+
+                await _context.SaveChangesAsync();
+
+                return Json(new { success = true, message = "OK", id = modelo.Id });
+            }
+            catch (JsonException jex)
+            {
+                _logger.LogError(jex, "Error de deserialización en los códigos.");
+                return Json(new { success = false, message = "Error al procesar la lista de códigos.", Id = 0 });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al crear el registro de entrega de efectivo");
+                return Json(new { success = false, message = ex.Message, Id = 0 });
+            }
+        }
+
+        public async Task<IActionResult> HistorialEntregaEfectivo(int idSucursal)
+        {
+            List<EntregaEfectivo> entregaEfectivos = _context.EntregaEfectivo.Where(x => x.CreadoEn.Date == DateTime.Now.Date && x.IdSucursal == idSucursal).OrderByDescending(a => a.CreadoEn).ThenByDescending(a => a.Id).ToList();
+
+            ViewBag.IdSucursal = idSucursal;
+            return View(entregaEfectivos);
+        }
+        public async Task<IActionResult> HistorialEntregaFiltro(DateTime fecFinal, DateTime fecInicio, int idSucursal)
+        {
+            List<EntregaEfectivo> entregaEfectivos = _context.EntregaEfectivo
+                .Where(x =>
+                    x.CreadoEn.Date >= fecInicio.Date &&
+                    x.CreadoEn.Date <= fecFinal.Date &&
+                    x.IdSucursal == idSucursal)
+                .OrderByDescending(a => a.CreadoEn)
+                .ThenByDescending(a => a.Id)
+                .ToList();
+            return PartialView("PartialView/_ListaEntregaEfectivo", entregaEfectivos);
+        }
 
     }
-
 
 }

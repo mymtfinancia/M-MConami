@@ -954,6 +954,26 @@ namespace taurus_data.Models.Database
             return _;
         }
 
+        public virtual async Task<int> SincronizarDesembolsosDelDiaAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                parameterreturnValue,
+            };
+            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Credito].[SincronizarDesembolsosDelDia]", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
         public virtual async Task<List<SP_ActualizarCreditoResult>> SP_ActualizarCreditoAsync(int? IdCredito, Guid? IdUsuario, DateTime? FechaDesemSolicitada, DateTime? FechaPrimerCuotaSolicitada, decimal? OtrosGastos, int? DiasDeCredito, decimal? NuevoPlazo, int? NuevaModalidad, decimal? NuevaCuota, decimal? TasaMensual, decimal? MontoSolicitado, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter

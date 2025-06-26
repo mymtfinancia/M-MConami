@@ -38,19 +38,29 @@ namespace taurus_cm.Areas.Arqueo.Controllers
 
             IQueryable<InfoArqueosPromotorV> query = _context.InfoArqueosPromotorV.OrderBy(a => a.Nombres);
 
+            IQueryable<InfoArqueoDesembolsadorV> info = _context.InfoArqueoDesembolsadorV.OrderBy(a => a.NombreColaborador);
+
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
                 if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
                 {
                     //Aplicar restriccion por sucursal.
                     query = query.Where(a => a.Idsucursal == usuarioLogeado.Sucursal);
+
+                    info = info.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
                 }
                 else
                 {
                     query = query.Where(a => a.Id == usuarioLogeado.Id);
+
+                    info = info.Where(a => a.Id == usuarioLogeado.Id);
                 }
             }
             List<InfoArqueosPromotorV> colaboradores = await query.ToListAsync();
+            List<InfoArqueoDesembolsadorV> result = await info.ToListAsync();
+
+            ViewBag.InfoArqueoDesembolsadorV = result;
+
             return View(colaboradores);
         }
 
@@ -59,8 +69,10 @@ namespace taurus_cm.Areas.Arqueo.Controllers
         }
         public async Task<IActionResult> Historico()
         {
-            DateTime fecha_actual = DateTime.Now.Date.AddDays(-30);
+            DateTime fecha_actual = DateTime.Now.Date.AddDays(-1);
             List<ArqueosV> arqueos = _context.ArqueosV.Where(x => x.CreadoEn.Date >= fecha_actual.Date).OrderByDescending(a => a.CreadoEn).ThenByDescending(a => a.Id).ToList();
+
+            List<ArqueoDesembolsadorV> arqDesembolsador = _context.ArqueoDesembolsadorV.Where(d => d.CreadoEn.Date == fecha_actual.Date).OrderByDescending(a => a.CreadoEn).ThenByDescending(a => a.Id).ToList();
 
             List<DatosGeneralesColaborador> promotores = _context.DatosGeneralesColaborador.Where(a => a.Estado.Value && a.Puesto == 1).ToList();
             
@@ -68,6 +80,7 @@ namespace taurus_cm.Areas.Arqueo.Controllers
 
             ViewBag.Sucursal = sucursales;
             this.ViewBag.Promotores = promotores;
+            ViewBag.ArqueoDesembolsadorV = arqDesembolsador;
             return View(arqueos);
         }
 
@@ -142,11 +155,55 @@ namespace taurus_cm.Areas.Arqueo.Controllers
             return View(arqueoDeHoy);
         }
 
+        public async Task<ActionResult> ArqueoDesembolsador(int userId,int sucursal)
+        {
+            DatosGeneralesColaborador colaborador = _context.DatosGeneralesColaborador.Where(a => a.Id == userId).FirstOrDefault();
+            
+            ArqueoDesembolsador arqueoDeHoy = _context.ArqueoDesembolsador.Where(a => a.IdColaborador == userId && a.CreadoEn.Date == DateTime.Now.Date).FirstOrDefault();
+
+            var desembolsos = await _context.Desembolso.ToListAsync();
+
+            var TotalDesembolsos = desembolsos.Count(d => d.FechaCreacion.Value.Date == DateTime.Now.Date && d.IdDesembolsador == userId);
+            //obtener el numero de desembolsos devueltos
+            var  DesemDevueltos = desembolsos.Count(d => d.FechaCreacion.Value.Date == DateTime.Now.Date && d.IdEstado == 3 && d.IdDesembolsador == userId);
+
+            desembolsos = desembolsos.Where(d => d.FechaCreacion.Value.Date == DateTime.Today &&
+                            d.IdEstado == 3 &&
+                            d.IdSucursal == sucursal && 
+                            d.IdDesembolsador == userId).ToList();
+
+            if (arqueoDeHoy == null)
+            {
+
+                var totalDesembolsado = desembolsos.Sum(d => d.Capital ?? 0);
+                var totalNC = desembolsos.Sum(d => d.MontoNc ?? 0);
+
+                arqueoDeHoy = new ArqueoDesembolsador
+                {
+                    CreadoEn = DateTime.Now,
+                    TotalEntregar = totalDesembolsado - totalNC,
+                    IdColaborador = userId,
+                    NombreColaborador = $"{colaborador.Nombres} {colaborador.Apellidos}",
+                    TotalDesembolso = TotalDesembolsos,
+                    TotalDevoluciones = DesemDevueltos
+                };
+            }
+
+            await _context.DisposeAsync();
+            return View(arqueoDeHoy);
+        }
         public ActionResult VerArqueo(int id)
         {
             Arqueos arqueo = _context.Arqueos.Where(a => a.Id == id).FirstOrDefault();
             ViewBag.UltimoArqueo = DateTime.MinValue;
             return View("ArqueoPromotor", arqueo);
+        }
+
+        public ActionResult VerArqueoDesembolsador(int id)
+        {
+            ArqueoDesembolsador arqueo = _context.ArqueoDesembolsador.Where(a => a.Id == id).FirstOrDefault();
+
+            return View("ArqueoDesembolsador", arqueo);
         }
 
         /// <summary>
@@ -206,6 +263,56 @@ namespace taurus_cm.Areas.Arqueo.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al crear un arqueo");
+                return Json(new { success = false, message = ex.Message, Id = 0 });
+            }
+        }
+        public async Task<ActionResult> GuardarArqueoDesembolsador(ArqueoDesembolsador modelo)
+        {
+            try
+            {
+                DatosGeneralesColaborador colaborador = _context.DatosGeneralesColaborador.Where(a => a.Id == modelo.IdColaborador).FirstOrDefault();
+                if (modelo.Id > 0)
+                {
+                    ArqueoDesembolsador temp = _context.ArqueoDesembolsador.Where(a => a.Id == modelo.Id).FirstOrDefault();
+                    if (temp != null)
+                    {
+                        _context.ArqueoDesembolsador.Remove(temp);
+                        await _context.SaveChangesAsync();
+                    }
+                }
+
+                modelo.Id = 0;
+                modelo.IdCreadoPor = this._userLoggedId;
+                modelo.CreadoEn = DateTime.Now;
+                modelo.IdSucursal = colaborador.Sucursal;
+
+                await _context.ArqueoDesembolsador.AddAsync(modelo);
+                await _context.SaveChangesAsync();
+
+                //Cambiando el estado del arqueo a "Finalizado"
+                if (modelo.IdEstado == 2)
+                {
+                    var userLoged = _accessor.HttpContext?.User;
+
+                    if (!colaborador.Correo.Equals(userLoged.Identity.Name))
+                    {
+                        //Cerrar la sesion en todos los dispositivos para el usuario al que se le hara el arqueo.
+                        var userIdentity = await _userManager.FindByNameAsync(colaborador.Correo);
+                        await _userManager.UpdateSecurityStampAsync(userIdentity);
+                        await _context.Database.ExecuteSqlRawAsync($"UPDATE Colaborador.DatosGeneralesColaborador SET Idestado = 2 WHERE Id = {modelo.IdColaborador}");
+                    }
+                    //Insertar los pagos cero para el promotor arqueado.
+                    //var result = await _context.Database.ExecuteSqlRawAsync($"EXEC Credito.PagoCeroPorPromotor @IdPromotor = {modelo.IdPromotor}");
+                    var resEstado = await _context.Database.ExecuteSqlRawAsync($"UPDATE Colaborador.DatosGeneralesColaborador " +
+                        $"SET Idestado = 1 WHERE Id = {modelo.IdColaborador} AND AccesoDomingo = 0");
+                }
+
+                await _context.DisposeAsync();
+                return Json(new { success = true, message = "OK", id = modelo.Id });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al crear un arqueo de desembolsador");
                 return Json(new { success = false, message = ex.Message, Id = 0 });
             }
         }
@@ -291,6 +398,43 @@ namespace taurus_cm.Areas.Arqueo.Controllers
 
             return PartialView("_ListadoArqueo", arqueos);
         }
+
+        [SecurityFilter("Historico")]
+        public async Task<IActionResult> ArqueoFiltroDesembolsador(DateTime fecInicio, DateTime fecFinal, int sucursal)
+        {
+
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            IQueryable<ArqueoDesembolsadorV> arqueosQuery = _context.ArqueoDesembolsadorV;
+
+            arqueosQuery = arqueosQuery.Where(x => x.CreadoEn.Date >= fecInicio.Date && x.CreadoEn.Date <= fecFinal.Date);
+
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                {
+                    arqueosQuery = arqueosQuery.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
+                }
+                else
+                {
+                    arqueosQuery = arqueosQuery.Where(a => a.Id == usuarioLogeado.Id);
+                }
+            }
+
+            if (sucursal != 0)
+            {
+                arqueosQuery = arqueosQuery.Where(a => a.IdSucursal == sucursal);
+            }
+            
+
+            arqueosQuery = arqueosQuery.OrderByDescending(a => a.CreadoEn).ThenByDescending(a => a.Id);
+
+            List<ArqueoDesembolsadorV> arqueos = await arqueosQuery.ToListAsync();
+
+            return PartialView("_ListaArqueoDesembolso", arqueos);
+        }
+
         #endregion
     }
 }

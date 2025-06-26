@@ -44,11 +44,18 @@ namespace taurus_cm.Areas.Reports.Controllers
         //    }
         //    return PartialView(data);
         //}
-
+        [SecurityFilter(actionName: "Desembolsos", controller: "UI")]
         [HttpPost]
         public async Task<IActionResult> Desembolsos(DateTime? start, DateTime? end, int? promotorId, string sucursal, [FromServices] IReportsRepository _reports)
         {
-            
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+              .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+            bool esAdmin = false;
+
+            if ((usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+                esAdmin = true;
+
+
             if (start.HasValue && end.HasValue)
             {
                 var data = await _reports.GetDesembolsosAsync(start.Value, end.Value, promotorId, sucursal);
@@ -60,9 +67,10 @@ namespace taurus_cm.Areas.Reports.Controllers
                     data => data.Where(d => d.IdOficial == _applicationUser.UsuarioLogeado.Id).ToList()
                     );
                 
+                ViewBag.esAdmin = esAdmin;
                 return PartialView(result);
             }
-
+            ViewBag.esAdmin = esAdmin;
             return PartialView(new List<Desembolsos>());
         }
         [HttpPost]
@@ -76,5 +84,35 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             return PartialView(new List<ActaComite>());
         }
+
+        public async Task<IActionResult> CambiarEstadoDesembolso(string codigoCredito, int nuevoEstado)
+        {
+            try
+            {
+                if (string.IsNullOrWhiteSpace(codigoCredito))
+                {
+                    return BadRequest("Código de crédito inválido.");
+                }
+
+                var desembolso = await _context.Desembolso
+                    .FirstOrDefaultAsync(r => r.CodigoCredito == codigoCredito);
+
+                if (desembolso == null)
+                {
+                    return NotFound("Desembolso no encontrado.");
+                }
+
+                desembolso.IdEstado = nuevoEstado;
+                await _context.SaveChangesAsync();
+
+                return RedirectToAction("Desembolsos", "UI", new { Area = "Reports" });
+            }
+            catch
+            {
+                return StatusCode(500, "Ocurrió un error al actualizar el estado.");
+            }
+        }
+
+
     }
 }

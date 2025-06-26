@@ -7,6 +7,8 @@ using taurus_data.Interfaces;
 using taurus_data.Models.Credito;
 using taurus_data.Models.Database;
 using Microsoft.Data.SqlClient;
+using taurus_data.Constants;
+using taurus_data.Models.ModelDTO;
 
 namespace taurus_cm.Areas.Credit.Controllers
 {
@@ -30,9 +32,19 @@ namespace taurus_cm.Areas.Credit.Controllers
             return View();
         }
 
-        public async Task<IActionResult> Desembolso(int idCliente, int idSolicitud)
+        public async Task<IActionResult> Desembolso(int idCliente, int idSolicitud,bool? desdeTabla = false)
         {
+            bool esAdmin = false;
+            DatosGeneralesColaborador usuarioLogeado = await _context.DatosGeneralesColaborador
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
             SolicitudCreditoV credito = _context.SolicitudCreditoV.Where(a => a.IdSolicitudCredito == idSolicitud).FirstOrDefault();
+
+            List<int> puestos = new List<int> { (int)EnumPuestos.Desembolsador, (int)EnumPuestos.SupervisorDeCreditos, (int)EnumPuestos.GerenteOperativa };
+            List<DatosGeneralesColaborador> colaboradores = _context.DatosGeneralesColaborador
+                .Where(dc => dc.Estado == true && puestos.Contains(dc.Puesto) && dc.Sucursal == credito.IdSucursal).OrderBy(c=> c.Sucursal)
+                .ToList();
+
             InformacionClienteV cliente = _context.InformacionClienteV.Where(a => a.Id == idCliente).FirstOrDefault();
             List<FileData> totalFileData = new();
             List<Garantias> garantias = _context.Garantias.Where(a => a.IdCredito == idSolicitud).ToList();
@@ -40,16 +52,41 @@ namespace taurus_cm.Areas.Credit.Controllers
             totalFileData.AddRange(await _unitOfWork.FileData.RetriveMultipleFileData(credito.GuidId));
             totalFileData.AddRange(await _unitOfWork.FileData.RetriveMultipleFileData(cliente.GuidId));
 
+            int IdDesembolsador = 0;
+
+            if (desdeTabla == true)
+            {
+                IdDesembolsador = (int)_context.Desembolso
+                   .Where(d => d.CodigoCredito == credito.CodCredito).Select(c => c.IdDesembolsador).FirstOrDefault();
+            }
+
+            if (usuarioLogeado.Puesto is ((int)EnumPuestos.GerenteGeneral) or ((int)EnumPuestos.SuperAdministrador))
+            {
+                esAdmin = true;
+            }
+
             this.ViewBag.Files = totalFileData;
             this.ViewBag.Cliente = cliente;
             this.ViewBag.Garantias = garantias;
+            this.ViewBag.desdeTabla = desdeTabla;
+            this.ViewBag.esAdmin = esAdmin;
+            this.ViewBag.Colaboradores = colaboradores;
+            this.ViewBag.IdDesembolsador = IdDesembolsador;
 
             return View(credito);
         }
+        [HttpGet]
+        public async Task<IActionResult> DesembolsoArchivos(Guid guid)
+        {
+            var files = await _unitOfWork.FileData.RetriveMultipleFileData(guid);
+            return Json(files);
+        }
 
         [HttpPost]
-        public async Task<IActionResult> CambiarEstadoDesembolso([FromBody] int idSolicitud)
+        public async Task<IActionResult> CambiarEstadoDesembolso([FromBody] CambiarEstadoDTO data)
         {
+            int idSolicitud = data.idSolicitud;
+            int idColaborador = data.idColaborador;
             try
             {
                 //Este es el credito nuevo que se esta intentando desembolsar.
@@ -86,6 +123,15 @@ namespace taurus_cm.Areas.Credit.Controllers
 
                 //Generando plan de pago y trasladandolo a cartera activa.
                 await _context.Procedures.GenerarPlanDePagoAsync(idSolicitud, _userLoggedId);
+                await _context.Procedures.SincronizarDesembolsosDelDiaAsync();
+                await _context.SaveChangesAsync();
+
+                //obteniendo credito activo
+                Cartera objcredito = _context.Cartera.FirstOrDefault(c => c.IdCredito == idSolicitud);
+                //colocando desembolsador al credito recien desembolsado
+                Desembolso objDesembolso = _context.Desembolso.FirstOrDefault(c => c.CodigoCredito.Equals(objcredito.CodigoCredito));
+                objDesembolso.IdDesembolsador = idColaborador;
+
                 await _context.SaveChangesAsync();
                 await _context.DisposeAsync();
 

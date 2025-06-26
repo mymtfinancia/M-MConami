@@ -983,5 +983,40 @@ namespace taurus_cm.Areas.Reports.Controllers
             return PartialView("_InfoSaldos", model);
 
         }
+        [HttpGet]
+        public async Task<IActionResult> ObtenerNombreColaborador(int id)
+        {
+            var col = await _context.DatosGeneralesColaborador.FindAsync(id);
+            var nombre = col != null ? $"{col.Nombres} {col.Apellidos}" : "No encontrado";
+            return Content(nombre);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ObtenerColaboradoresCandidatos(int idDesembolso)
+        {
+            var desembolso = await _context.Desembolso.FindAsync(idDesembolso);
+            if (desembolso == null)
+                return Json(new List<object>());
+
+            List<int> puestos = new List<int> { (int)EnumPuestos.Desembolsador, (int)EnumPuestos.SupervisorDeCreditos, (int)EnumPuestos.GerenteOperativa };
+            var colaboradores = await _context.DatosGeneralesColaborador
+                .Where(dc => dc.Estado == true && puestos.Contains(dc.Puesto) && dc.Sucursal == desembolso.IdSucursal)
+                .Select(c => new { id = c.Id, nombre = c.Nombres + " " + c.Apellidos })
+                .ToListAsync();
+
+            return Json(colaboradores);
+        }
+        [HttpPost]
+        public async Task<IActionResult> ActualizarColaborador(int idDesembolso, int nuevoColaboradorId)
+        {
+            var desembolso = await _context.Desembolso.FindAsync(idDesembolso);
+            if (desembolso == null)
+                return Json(new { success = false });
+
+            desembolso.IdDesembolsador = nuevoColaboradorId;
+            await _context.SaveChangesAsync();
+
+            return Json(new { success = true });
+        }
     }
 }

@@ -1,0 +1,133 @@
+﻿@model List<EntregaEfectivo>
+@{
+    ViewData["Title"] = "Historial de Entrega Efectivo";
+    int idSucursal = ViewBag.IdSucursal;
+}
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="form-section-container">
+        <div class="card">
+            <h4 class="card-header text-info">
+                <i class="fas fa-check-double"></i> Historial de Entrega Efectivo <span class="d-none idSucursal" data-value="@idSucursal"></span>
+            </h4>
+            <div class="card-body">
+                <div class="row d-flex align-items-center">
+                    <div class="col-md-4 col-6">
+                        <label class="form-label">Fecha inicial</label>
+                        <input type="text" class="form-control" id="date-init" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
+                    </div>
+
+                    <div class="col-md-4 col-6">
+                        <label class="form-label">Fecha final</label>
+                        <input type="text" class="form-control" id="date-end" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
+                    </div>
+                </div>
+                <div class="card-datatable">
+                    <div style="overflow-x:scroll; min-height:400%;">
+                        <div class="text-center h-100 p-3 loading" style="display:none;">
+                            <div class="spinner-border text-primary mt-2 mb-2" style="height: 2.5rem; width: 2.5rem" role="status">
+                                <span class="sr-only">Loading...</span>
+                            </div>
+                            <h5 class="text-primary mb-0">Cargando reporte...</h5>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="table tabla-historial table-bordered display nowrap" style="width:100%">
+                                <thead>
+                                    <tr class="table-success">
+
+                                        <th>Id</th>
+                                        <th>Entregado Por</th>
+                                        <th>Recibido Por</th>
+                                        <th>Fecha entrega</th>
+                                        <th>Hora</th>
+                                        <th>-</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @await Html.PartialAsync("PartialView/_ListaEntregaEfectivo", Model)
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+}
+
+@section Scripts {
+
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+    <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script src="/api/reports/resources/js/telerikReportViewer"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            $("table").on("click", ".btnExportar", function () {
+                const id = $(this).data("id");
+                const params = `scrollbars=no,resizable=no,status=no,location=no,toolbar=no,menubar=no,
+                                            width=0,height=0,left=-1000,top=-1000`;
+                window.open(`@Url.Action("ToPDF", "Export", new { area = "Reports", report = "Credito/EntregaEfectivo" })&IdEntrega=${id}`, params);
+            });
+
+            $("#date-init, #date-end").datepicker({
+                format: 'dd/mm/yyyy',
+                autoclose: true
+            });
+
+            // Función para cargar los datos con las fechas seleccionadas
+            const cargarDatos = (fecInicio, fecFinal, sucursal) => {
+                $('.tabla-historial tbody').html("");
+                $('.loading').show(); // Muestra el indicador de carga
+
+                const xhr = $.ajax({
+                    url: '@Url.Action("HistorialEntregaFiltro")', 
+                    type: "POST",
+                    data: {
+                        "fecInicio": fecInicio,
+                        "fecFinal": fecFinal,
+                        "idSucursal": sucursal
+                    }
+                });
+
+                xhr.done(function (response) {//cambiar clase
+                    $('.tabla-historial tbody').html(response);
+                });
+                xhr.fail(function (data, textStatus) {
+                    console.error('Error al cargar los datos:', textStatus);
+                });
+                xhr.always(function () {
+                    $('.loading').hide();
+                });
+                
+                
+            };
+
+            $('#date-init, #date-end').change(function () {
+                const fecInicio = $("#date-init").val().ToServerStringDate();
+                const fecFinal = $("#date-end").val().ToServerStringDate();
+                const idSucursal = $(".idSucursal").attr("data-value");
+                if (fecInicio && fecFinal) {
+                    cargarDatos(fecInicio, fecFinal,idSucursal)
+                }
+            });
+
+            const fecInicio = $("#date-init").val().ToServerStringDate();
+            const fecFinal = $("#date-end").val().ToServerStringDate();
+            const idSucursal = $(".idSucursal").attr("data-value");
+            // Carga los datos inicialmente
+            if (fecInicio && fecFinal) {
+                cargarDatos(fecInicio, fecFinal,idSucursal)
+            }
+
+        });
+    </script>
+}

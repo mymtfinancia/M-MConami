@@ -4,6 +4,7 @@
     ViewData["Title"] = "Arqueo promotores";
     List<DatosGeneralesColaborador> promotores = ViewBag.Promotores;
     List<Sucursal> sucu = ViewBag.Sucursal;
+    List<ArqueoDesembolsadorV> arqDesembolsador = ViewBag.ArqueoDesembolsadorV;
 }
 
 <style>
@@ -26,93 +27,145 @@
 
 <div class="container-fluid flex-grow-1 container-p-y">
 
-    <div class="form-section-container">
-        <div class="card" style="overflow-x;" min-height:400px;">
-            <h4 class="card-header text-info">
-                Histórico de arqueos
-            </h4>
-            <div class="row card-header text-info">
-
-                <div class="col-md-2 text-center">
-                    <label class="form-label">Fecha Inicial</label>
-                    <input type="text" class="form-control" id="date-init" readonly value="@DateTime.Now.AddDays(-7).ToString("dd/MM/yyyy")">
-                </div>
-
-                <div class="col-md-2 text-center">
-                    <label class="form-label">Fecha Final</label>
-                    <input type="text" class="form-control" id="date-end" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")">
-                </div>
-                <div class="col-md-2 text-center">
-
-                    <label class="form-label">Oficial de Credito</label>
-                    <select class="form-control filtro-promotores">
-                        <option value="0">**Todos los oficiales**</option>
-                        @{
-                            foreach (var item in promotores)
-                            {
-                                <option value="@item.Id">@(item.Nombres + " " + item.Apellidos)</option>
-                            }
-                        }
-                    </select>
-                </div>
-                <div class="col-md-2 col-6 mb-3">
-                    <label class="form-label">Sucursal</label>
-                    <select class="form-control sucursales required-field" id="sucursal">
-                        <option value="0">Todas las Sucursales</option>
-                        @foreach (var item in sucu)
-                        {
-                            <option value="@item.Id">
-                                @item.Nombre
-                            </option>
-                        }
-                    </select>
-                </div>
-                <div class="col-md-3 text-center">
-                    <br />
-                    <a href="javascript:void(0);" class="btn btn-success btn-refrescar">Buscar</a>
-                </div>
+    <!-- 🟢 FILTROS ARRIBA -->
+    <div class="card mb-3">
+        <h4 class="card-header text-info">Filtros</h4>
+        <div class="row card-body">
+            <div class="col-md-2 text-center">
+                <label class="form-label">Fecha Inicial</label>
+                <input type="text" class="form-control" id="date-init" readonly value="@DateTime.Now.AddDays(-1).ToString("dd/MM/yyyy")">
             </div>
 
-            <div class="text-center h-100 p-3 loading" style="display:none;">
-                <div class="spinner-border text-primary mt-2 mb-2" style="height: 2.5rem; width: 2.5rem" role="status">
-                    <span class="sr-only">Loading...</span>
-                </div>
-                <h5 class="text-primary mb-0">Cargando reporte...</h5>
+            <div class="col-md-2 text-center">
+                <label class="form-label">Fecha Final</label>
+                <input type="text" class="form-control" id="date-end" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")">
             </div>
 
-            <div class="row card-header text-info">
-                <div class="col-12 table-responsive">
-                    <table class="table tabla-arqueos display nowrap" style="margin-top:20px; align-content-center">
-                        <thead>
-                            <tr>
-                                <th>Oficial de Crédito</th>
-                                <th>Arqueado por</th>
-                                <th>Fecha Arqueo</th>
-                                <th>Sucursal</th>
-                                <th>Estado</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @await Html.PartialAsync("_ListadoArqueo", Model)
-                        </tbody>
-                    </table>
-                </div>
+            <div class="col-md-2 text-center">
+                <label class="form-label">Oficial de Crédito</label>
+                <select class="form-control filtro-promotores">
+                    <option value="0">**Todos los oficiales**</option>
+                    @foreach (var item in promotores)
+                    {
+                        <option value="@item.Id">@(item.Nombres + " " + item.Apellidos)</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2 col-6 mb-3">
+                <label class="form-label">Sucursal</label>
+                <select class="form-control sucursales required-field" id="sucursal">
+                    <option value="0">Todas las Sucursales</option>
+                    @foreach (var item in sucu)
+                    {
+                        <option value="@item.Id">@item.Nombre</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-3 text-center align-self-end">
+                <a href="javascript:void(0);" class="btn btn-success btn-refrescar">Buscar</a>
             </div>
         </div>
     </div>
+
+    <!-- 🔽 ACORDEÓN CON DOS SECCIONES -->
+    <div class="accordion" id="accordionArqueos">
+
+        <!-- Sección 1: Histórico de Arqueos -->
+        <div class="card">
+            <div class="card-header" id="headingOne">
+                <h2 class="mb-0">
+                    <button class="btn btn-link text-info" type="button" data-toggle="collapse" data-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                        Histórico de arqueos
+                    </button>
+                </h2>
+            </div>
+
+            <div id="collapseOne" class="collapse show" aria-labelledby="headingOne" data-parent="#accordionArqueos">
+                <div class="card-body">
+                    <div class="text-center h-100 p-3 loading" style="display:none;">
+                        <div class="spinner-border text-primary mt-2 mb-2" style="height: 2.5rem; width: 2.5rem" role="status">
+                            <span class="sr-only">Loading...</span>
+                        </div>
+                        <h5 class="text-primary mb-0">Cargando reporte...</h5>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table tabla-arqueos display nowrap" style="margin-top:20px;">
+                            <thead>
+                                <tr>
+                                    <th>Oficial de Crédito</th>
+                                    <th>Arqueado por</th>
+                                    <th>Fecha Arqueo</th>
+                                    <th>Sucursal</th>
+                                    <th>Estado</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @await Html.PartialAsync("_ListadoArqueo", Model)
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección 2: Histórico de Arqueos Desembolsador -->
+        <div class="card">
+            <div class="card-header" id="headingTwo">
+                <h2 class="mb-0">
+                    <button class="btn btn-link text-info collapsed" type="button" data-toggle="collapse" data-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                        Histórico de arqueos Desembolsador
+                    </button>
+                </h2>
+            </div>
+
+            <div id="collapseTwo" class="collapse" aria-labelledby="headingTwo" data-parent="#accordionArqueos">
+                <div class="card-body">
+                    <div class="text-center h-100 p-3 loading" style="display:none;">
+                        <div class="spinner-border text-primary mt-2 mb-2" style="height: 2.5rem; width: 2.5rem" role="status">
+                            <span class="sr-only">Loading...</span>
+                        </div>
+                        <h5 class="text-primary mb-0">Cargando reporte...</h5>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table tabla-arqueos-desem display nowrap">
+                            <thead>
+                                <tr>
+                                    <th>Oficial de Crédito</th>
+                                    <th>Arqueado por</th>
+                                    <th>Fecha Arqueo</th>
+                                    <th>Sucursal</th>
+                                    <th>Estado</th>
+                                    <th></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @await Html.PartialAsync("_ListaArqueoDesembolso", arqDesembolsador)
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
 </div>
+
 
 
 @section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/toastr/toastr.css">
+
 }
 
 @section Scripts {
     <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
     <script src="~/assets/vendor/libs/moment/moment.js"></script>
-
     <script>
         $(document).ready(function () {
 
@@ -125,7 +178,8 @@
             // Función para cargar los datos con las fechas seleccionadas
             const cargarDatos = (fecInicio, fecFinal, idOficialCredito, sucursal) => {
                 $('.btn-refrescar').hide(); // Oculta el botón de refresco durante la carga
-                $('.tabla-arqueos tbody').html(""); // Limpia los datos existentes
+                $('.tabla-arqueos tbody').html("");
+                $('.tabla-arqueos-desem tbody').html("");// Limpia los datos existentes
                 $('.loading').show(); // Muestra el indicador de carga
 
                 const xhr = $.ajax({
@@ -145,7 +199,24 @@
                 xhr.fail(function (data, textStatus) {
                     console.error('Error al cargar los datos:', textStatus);
                 });
-                xhr.always(function () {
+                
+                const xhr2 = $.ajax({
+                    url: '@Url.Action("ArqueoFiltroDesembolsador")',
+                    type: "GET",
+                    data: {
+                        "fecInicio": fecInicio,
+                        "fecFinal": fecFinal,
+                        "sucursal": sucursal
+                        }
+                });
+
+                xhr2.done(function (response) {
+                    $('.tabla-arqueos-desem tbody').html(response);
+                });
+                xhr2.fail(function (data, textStatus) {
+                    console.error('Error al cargar los datos:', textStatus);
+                });
+                xhr2.always(function () {
                     $('.loading').hide();
                     $('.btn-refrescar').show();
                 });
@@ -179,6 +250,14 @@
                                     width=0,height=0,left=-1000,top=-1000`;
                 window.open(`@Url.Action("ToPDF", "Export", new { area = "Reports", report = "Operaciones/Arqueo" })&IdArqueo=${id}`, params);
             });
+
+            $("table").on("click", ".btnDesembolso", function () {
+                const id = $(this).data("id");
+                const params = `scrollbars=no,resizable=no,status=no,location=no,toolbar=no,menubar=no,
+                                            width=0,height=0,left=-1000,top=-1000`;
+                window.open(`@Url.Action("ToPDF", "Export", new { area = "Reports", report = "Operaciones/ArqueoDesembolsador" })&IdArqueo=${id}`, params);
+            });
+
 
             const fecInicio = $("#date-init").val().ToServerStringDate();
             const fecFinal = $("#date-end").val().ToServerStringDate();

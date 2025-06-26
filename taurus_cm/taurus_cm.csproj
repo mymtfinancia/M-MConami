@@ -152,6 +152,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Update="Areas\Arqueo\Views\Home\ArqueoDesembolsador.cshtml">
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
     <Content Update="Areas\Catalogo\Views\Lista\TasaDeCambio.cshtml">
       <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>

@@ -1,0 +1,32 @@
+﻿@model List<ArqueoDesembolsadorV>
+@{
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+}
+
+@{
+    foreach (var item in Model)
+    {
+        <tr>
+            <td><a href="@Url.Action("VerArqueoDesembolsador", new { id = item.Id})">@item.NombreColaborador</a></td>
+            <td>@item.CreadoPor</td>
+            <td>@item.CreadoEn.ToString("dd/MM/yyyy")</td>
+            <td>@item.NombreSucursal</td>
+            <td>
+                @{
+                    if (item.IdEstado == 1)
+                    {
+                        <span>Arqueo en procceso</span>
+                    }
+                    if (item.IdEstado == 2)
+                    {
+                        <span class="text-success">Arqueo finalizado <i class="fa fa-check"></i></span>
+                    }
+                }
+            </td>
+            @if (securityModel.PermisoPorRecurso.DescargaReportes)
+            {
+                <td><button class="btn btn-info btn-sm btnDesembolso" id="btnDesembolso-@item.Id" data-id="@item.Id"><i class="fa fa-file-pdf"></i> Exportar</button></td>
+            }
+        </tr>
+    }
+}

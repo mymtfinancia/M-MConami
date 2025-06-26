@@ -207,12 +207,20 @@ export const DropZone = {
 
 export const Gallery = {
     template: ` <div class="row w-100 photoswipe-section" itemtype="http://schema.org/ImageGallery" itemscope>
-                    <figure v-for="image in ImageCollection" :key="image" itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-3">
-                        <a :href="GetImageUrl(image, false)" itemprop="contentUrl" data-size="1920x1280">
-                            <img :src='GetImageUrl(image, true)' itemprop="thumbnail" alt="Foto">
-                        </a>
-                    </figure>
-                </div>`,
+            <figure v-for="image in ImageCollection" :key="image" itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-3 text-center">
+                <a :href="GetImageUrl(image, false)" itemprop="contentUrl" data-size="1920x1280">
+                    <img :src='GetImageUrl(image, true)' itemprop="thumbnail" alt="Foto">
+                </a>
+               <span
+            @click="deleteImage(image)"
+            class="btn btn-outline-danger eliminar-foto mt-2"
+            style="cursor:pointer;">
+            <i class="fa fa-trash"></i> Eliminar
+        </span>
+
+            </figure>
+        </div>
+    `,
     props: {
         url: {
             type: String,
@@ -222,7 +230,8 @@ export const Gallery = {
         files: Array,
         thumbWidth: Number
     },
-    setup(props) {
+    emits: ['delete'],
+    setup(props, { emit }) {
         const ImageCollection = computed(() => props.files ? props.files : props.images);
         const PreviewParam = computed(() => props.thumbWidth ? "?width=" + props.thumbWidth : '');
 
@@ -232,9 +241,7 @@ export const Gallery = {
         });
 
         function GetImageUrl(img, preview) {
-            //Identificando tipo de imagen, FileId, Base64 o URL.
-            let image = img; //La imagen es ya una url.
-
+            let image = img;
             if (typeof img === "object") {
                 if (img.fileDataId && img.extension)
                     image = img.fileDataId + "." + img.extension;
@@ -242,7 +249,6 @@ export const Gallery = {
                     image = img.Url;
             }
 
-            //Redimension Query
             let query = '';
             if (preview)
                 query = PreviewParam.value;
@@ -250,11 +256,24 @@ export const Gallery = {
             return image.startsWith("data:") ? image : BaseUrl.value + image + query;
         }
 
+        function deleteImage(img) {
+
+            if (img.fileDataId && img.extension) {
+                emit('delete', {
+                    id: img.fileDataId,
+                    extension: img.extension
+                });
+            } else {
+                emit('delete', img); // fallback
+            }
+        }
+
         return {
             ImageCollection,
             BaseUrl,
             PreviewParam,
-            GetImageUrl
+            GetImageUrl,
+            deleteImage
         }
     }
-}
+};
