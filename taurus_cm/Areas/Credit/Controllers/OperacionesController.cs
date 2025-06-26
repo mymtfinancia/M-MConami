@@ -56,8 +56,12 @@ namespace taurus_cm.Areas.Credit.Controllers
 
             if (desdeTabla == true)
             {
-                IdDesembolsador = (int)_context.Desembolso
-                   .Where(d => d.CodigoCredito == credito.CodCredito).Select(c => c.IdDesembolsador).FirstOrDefault();
+                int? idDesembolsadorNullable = _context.Desembolso
+                       .Where(d => d.CodigoCredito == credito.CodCredito)
+                       .Select(c => c.IdDesembolsador)
+                       .FirstOrDefault();
+
+                IdDesembolsador = idDesembolsadorNullable ?? 0;
             }
 
             if (usuarioLogeado.Puesto is ((int)EnumPuestos.GerenteGeneral) or ((int)EnumPuestos.SuperAdministrador))
