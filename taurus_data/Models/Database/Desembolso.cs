@@ -37,5 +37,6 @@ namespace taurus_data.Models.Database
         public DateTime? FechaCreacion { get; set; }
         public bool? EntregadoEnCaja { get; set; }
         public int? IdDesembolsador { get; set; }
+        public string ComentarioDevolucion { get; set; }
     }
 }

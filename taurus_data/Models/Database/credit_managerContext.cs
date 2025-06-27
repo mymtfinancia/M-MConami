@@ -2215,6 +2215,8 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(50)
                     .IsUnicode(false);
 
+                entity.Property(e => e.ComentarioDevolucion).HasMaxLength(250);
+
                 entity.Property(e => e.DireccionDomicilio).HasMaxLength(200);
 
                 entity.Property(e => e.EntregadoEnCaja).HasDefaultValueSql("((0))");

@@ -16,10 +16,12 @@ namespace taurus_cm.Areas.Reports.Controllers
     {
         private readonly credit_managerContext _context;
         private readonly IApplicationUser _applicationUser;
-        public PreviewController(credit_managerContext context, IHttpContextAccessor accessor, IConfiguration configuration, IApplicationUser applicationUser) : base(accessor, configuration)
+        private readonly ILogger<PreviewController> _logger;
+        public PreviewController(credit_managerContext context, IHttpContextAccessor accessor, IConfiguration configuration, IApplicationUser applicationUser, ILogger<PreviewController> logger) : base(accessor, configuration)
         {
             _context = context;
             _applicationUser = applicationUser;
+            _logger = logger;
         }
 
         //public async Task<IActionResult> IndicadoresPorPromotor()
@@ -101,18 +103,45 @@ namespace taurus_cm.Areas.Reports.Controllers
                 {
                     return NotFound("Desembolso no encontrado.");
                 }
-
+                // Si el nuevo estado es Pendiente (1) y el actual era Devuelto (3), limpiar comentario
+                if (nuevoEstado == 1 && desembolso.IdEstado == 3)
+                {
+                    desembolso.ComentarioDevolucion = null;
+                }
                 desembolso.IdEstado = nuevoEstado;
                 await _context.SaveChangesAsync();
 
                 return RedirectToAction("Desembolsos", "UI", new { Area = "Reports" });
             }
-            catch
+            catch (Exception ex)
             {
+                _logger.LogError(ex, "Error al cambiar el estado");
                 return StatusCode(500, "Ocurrió un error al actualizar el estado.");
             }
         }
+        [HttpPost]
+        public async Task<IActionResult> GuardarComentarioDevolucion(string codigoCredito, string comentario)
+        {
+            try
+            {
+                var desembolso = await _context.Desembolso
+                    .FirstOrDefaultAsync(r => r.CodigoCredito == codigoCredito);
 
+                if (desembolso == null)
+                {
+                    return NotFound("Desembolso no encontrado.");
+                }
 
+                desembolso.ComentarioDevolucion = comentario;
+                await _context.SaveChangesAsync();
+
+                return Json(new { success = true, message = "Devuelto exitosamente." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al guardar el comentario");
+                return StatusCode(500, new { success = false, message = "Ocurrió un error al procesar la solicitud.", error = ex.Message });
+            }
+        }
     }
 }

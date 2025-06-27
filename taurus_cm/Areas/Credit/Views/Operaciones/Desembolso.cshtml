@@ -11,6 +11,7 @@
     List<DatosGeneralesColaborador> colaboradores = this.ViewBag.Colaboradores;
     int IdDesembolsador = ViewBag.IdDesembolsador as int? ?? 0;
     SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
+    int estado = this.ViewBag.estado;
 }
 
 <style>
@@ -115,11 +116,11 @@
                                                                 @{
                                                                     if (string.IsNullOrEmpty(Model.TipoCredito))
                                                                     {
-                                                                        <span>NUEVO</span>
+                                                                                <span>NUEVO</span>
                                                                     }
                                                                     else
                                                                     {
-                                                                        <span>@Model.TipoCredito</span>
+                                                                                <span>@Model.TipoCredito</span>
                                                                     }
                                                                 }
                                                             </td>
@@ -147,10 +148,10 @@
                                                         @{
                                                             if (Model.IdFormaPago == 1)
                                                             {
-                                                                <tr>
-                                                                    <td class="text-muted">Base de días:</td>
-                                                                    <td>@Model.DiasCredito días</td>
-                                                                </tr>
+                                                                        <tr>
+                                                                            <td class="text-muted">Base de días:</td>
+                                                                            <td>@Model.DiasCredito días</td>
+                                                                        </tr>
                                                             }
                                                         }
                                                         <tr>
@@ -225,11 +226,10 @@
                                 @if (desdeTabla)
                                 {
                                     <div class="row justify-content-center mb-4">
-
-                                        @* Si ES administrador: solo mostrar el botón "Volver a Pendiente" *@
-                                        @if (esAdmin)
+                                        @* Mostrar "Volver a Pendiente" si es Admin o estado es Devuelto o Completado *@
+                                        @if (esAdmin || estado == 3 || estado == 2)
                                         {
-                                            <div class="col-md-4 d-flex justify-content-center">
+                                            <div class="col-md-4 d-flex justify-content-center mb-2">
                                                 <a href="@Url.Action("CambiarEstadoDesembolso", "Preview", new { Area = "Reports", codigoCredito = Model.CodCredito, nuevoEstado = 1 })" class="btn btn-outline-primary">
                                                     <i class="fas fa-reply"></i>
                                                     Volver a Pendiente
@@ -237,30 +237,34 @@
                                             </div>
                                         }
 
-                                        @* Si hay fotos (Vue): mostrar botón "Completar Desembolso" *@
-                                        <div v-if="Fotos.Desembolso.length > 0" class="col-md-4 d-flex justify-content-center">
+                                        @* Botones "Volver" y "Devolver Desembolso" solo si estado es Pendiente y no hay fotos *@
+                                        @if (estado == 1)
+                                        {
+                                            <template v-if="Fotos.Desembolso.length === 0" v-cloak>
+                                                <div class="col-md-4 d-flex justify-content-center mb-2">
+                                                    <a href="@Url.Action("Desembolsos", "UI", new { Area = "Reports" })" class="btn btn-outline-success">
+                                                        <i class="fas fa-arrow-left"></i>
+                                                        Volver
+                                                    </a>
+                                                </div>
+                                                <div class="col-md-4 d-flex justify-content-center mb-2">
+                                                    <button type="button" class="btn btn-outline-danger" id="btn-modal-devolver">
+                                                        <i class="fas fa-undo"></i>
+                                                        Devolver Desembolso
+                                                    </button>
+                                                </div>
+                                            </template>
+                                        }
+
+                                        @* Mostrar botón "Completar Desembolso" solo si hay fotos y aún no está completado *@
+                                        <div v-if="Fotos.Desembolso.length > 0 && @estado != 2" class="col-md-4 d-flex justify-content-center mb-2" v-cloak>
                                             <a href="@Url.Action("CambiarEstadoDesembolso", "Preview", new { Area = "Reports", codigoCredito = Model.CodCredito, nuevoEstado = 2 })" class="btn btn-outline-success">
                                                 <i class="fas fa-check-circle"></i>
                                                 Completar Desembolso
                                             </a>
                                         </div>
-
-                                        @* Si NO hay fotos (Vue): mostrar botones "Volver" y "Devolver Desembolso" *@
-                                        <template v-else>
-                                            <div class="col-md-4 d-flex justify-content-center mb-2">
-                                                <a href="@Url.Action("Desembolsos", "UI", new { Area = "Reports" })" class="btn btn-outline-success">
-                                                    <i class="fas fa-arrow-left"></i>
-                                                    Volver
-                                                </a>
-                                            </div>
-                                            <div class="col-md-4 d-flex justify-content-center mb-2">
-                                                <a href="@Url.Action("CambiarEstadoDesembolso", "Preview", new { Area = "Reports", codigoCredito = Model.CodCredito, nuevoEstado = 3 })" class="btn btn-outline-danger">
-                                                    <i class="fas fa-undo"></i>
-                                                    Devolver Desembolso
-                                                </a>
-                                            </div>
-                                        </template>
                                     </div>
+
                                 }
                             </div>
                         </div>
@@ -287,30 +291,30 @@
                                                 @{
                                                     if (securityModel.InfoCaja.IdCaja > 0)
                                                     {
-                                                        <div class="text-center">
-                                                            <h3>Caja pendiente de aperturar</h3>
-                                                        </div>
+                                                                <div class="text-center">
+                                                                    <h3>Caja pendiente de aperturar</h3>
+                                                                </div>
                                                     }
                                                     else
                                                     {
-                                                        <div v-else class="row">
-                                                            <div class="col-12 col-md-6 mb-4">
-                                                                <button class="btn btn-success btn-completar" v-on:click="desembolsar" :disabled="UI.SaveLoading">
-                                                                    <i class="fa fa-check"></i> Confirmar Desembolso
-                                                                </button>
-                                                            </div>
-                                                            <div class="col-12 col-md-6 mb-4">
-                                                                <div class="btn-group">
-                                                                    <button type="button" class="btn btn-info dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Más opciones</button>
-                                                                    <div class="dropdown-menu" style="">
-                                                                        <button class="dropdown-item mb-0 text-big"
-                                                                                data-toggle="modal" data-target="#modal-retorno">
-                                                                            <i class="fa fa-paper-plane mr-2 text-primary"></i>Enviar a reaprobación
+                                                                <div v-else class="row">
+                                                                    <div class="col-12 col-md-6 mb-4">
+                                                                        <button class="btn btn-success btn-completar" v-on:click="desembolsar" :disabled="UI.SaveLoading">
+                                                                            <i class="fa fa-check"></i> Confirmar Desembolso
                                                                         </button>
                                                                     </div>
+                                                                    <div class="col-12 col-md-6 mb-4">
+                                                                        <div class="btn-group">
+                                                                            <button type="button" class="btn btn-info dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Más opciones</button>
+                                                                            <div class="dropdown-menu" style="">
+                                                                                <button class="dropdown-item mb-0 text-big"
+                                                                                        data-toggle="modal" data-target="#modal-retorno">
+                                                                                    <i class="fa fa-paper-plane mr-2 text-primary"></i>Enviar a reaprobación
+                                                                                </button>
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
                                                                 </div>
-                                                            </div>
-                                                        </div>
                                                     }
                                                 }
                                             </div>
@@ -326,40 +330,40 @@
             <div class="tab-pane fade" id="garantias">
                 <div>
                     @{
-                        <div style="overflow:scroll;" class="card">
-                            <div style="min-width:1700px;">
-                                <table class="table table-hover">
-                                    <thead>
-                                        <tr>
-                                            <th>Descripción</th>
-                                            <th>Marca</th>
-                                            <th>Color</th>
-                                            <th>Modelo</th>
-                                            <th>Serie</th>
-                                            <th>Valor cliente</th>
-                                            <th>Valor asignado</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @{
+                                <div style="overflow:scroll;" class="card">
+                                    <div style="min-width:1700px;">
+                                        <table class="table table-hover">
+                                            <thead>
+                                                <tr>
+                                                    <th>Descripción</th>
+                                                    <th>Marca</th>
+                                                    <th>Color</th>
+                                                    <th>Modelo</th>
+                                                    <th>Serie</th>
+                                                    <th>Valor cliente</th>
+                                                    <th>Valor asignado</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                @{
                                             foreach (var item in garantias)
                                             {
-                                                <tr class="new-row">
-                                                    <td style="width:400px;"><span>@item.Descripcion</span></td>
-                                                    <td style="width:200px;"><span>@item.Marca</span></td>
-                                                    <td style="width:200px;"><span>@item.Color</span></td>
-                                                    <td style="width:200px;"><span>@item.Modelo</span></td>
-                                                    <td style="width:200px;"><span>@item.Serie</span></td>
-                                                    <td style="width:200px;"><span>@item.ValorCliente.ToString("N")</span></td>
-                                                    <td style="width:200px;"><span>@item.ValorInstitucion.ToString("N")</span></td>
-                                                </tr>
+                                                                <tr class="new-row">
+                                                                    <td style="width:400px;"><span>@item.Descripcion</span></td>
+                                                                    <td style="width:200px;"><span>@item.Marca</span></td>
+                                                                    <td style="width:200px;"><span>@item.Color</span></td>
+                                                                    <td style="width:200px;"><span>@item.Modelo</span></td>
+                                                                    <td style="width:200px;"><span>@item.Serie</span></td>
+                                                                    <td style="width:200px;"><span>@item.ValorCliente.ToString("N")</span></td>
+                                                                    <td style="width:200px;"><span>@item.ValorInstitucion.ToString("N")</span></td>
+                                                                </tr>
                                             }
-                                        }
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                        <hr />
+                                                }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <hr />
                         // <div>
                         //     // <gallery :thumb-width="300" :files="Fotos.Garantias" class="mt-2"></gallery>
                         // </div>
@@ -368,6 +372,33 @@
             </div>
         </div>
     </div>
+    <div class="modal fade" id="modal-devolucion" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="modal-dialog" role="document">
+            <form class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        Descripción de Devolución
+                    </h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="comentario-devolucion">Comentario, motivo o condición:</label>
+                        <textarea id="comentario-devolucion" class="form-control" rows="4" required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="button" id="btn-enviar-devolucion" class="btn btn-danger" disabled>
+                        <i class="fa fa-paper-plane mr-2"></i> Enviar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
 
     <div class="modal fade" id="modal-retorno" style="display: none;" aria-hidden="true">
         <div class="modal-dialog">
@@ -450,8 +481,68 @@
 
                     // Llamarlo al cargar 
                     $('.Colaboradores').trigger('change');
-                });
 
+                    const $textarea = $('#comentario-devolucion');
+                    const $btnEnviar = $('#btn-enviar-devolucion');
+
+                    // Mostrar modal al hacer clic en el botón
+                    $('#btn-modal-devolver').on('click', function () {
+                        $textarea.val('');
+                        $btnEnviar.prop('disabled', true);
+                        $('#modal-devolucion').modal('show');
+                    });
+
+                    // Habilitar o deshabilitar botón según contenido del textarea
+                    $textarea.on('input', function () {
+                        const contenido = $(this).val().trim();
+                        $btnEnviar.prop('disabled', contenido.length === 0);
+                    });
+
+                    // Enviar los datos por AJAX
+                    $btnEnviar.on('click', function () {
+                        const comentario = $textarea.val().trim();
+                        const codigoCredito = '@Model.CodCredito';
+                        $btnEnviar.addClass("desable").attr("disabled", true);
+
+                        // 1. Cambiar estado del desembolso
+                        $.ajax({
+                            url: '@Url.Action("CambiarEstadoDesembolso", "Preview", new { Area = "Reports" })',
+                            method: 'POST',
+                            data: {
+                                codigoCredito: codigoCredito,
+                                nuevoEstado: 3
+                            },
+                            success: function () {
+                                // 2. Guardar el comentario
+                                $.ajax({
+                                    url: '@Url.Action("GuardarComentarioDevolucion", "Preview", new { Area = "Reports" })',
+                                    method: 'POST',
+                                    data: {
+                                        codigoCredito: codigoCredito,
+                                        comentario: comentario
+                                    },
+                                    success: function (response) {
+                                        if (response.success) {
+                                            $('#modal-devolucion').modal('hide');
+                                            toastr.success(response.message);
+                                            setTimeout(() => {
+                                                window.location.href = '@Url.Action("Desembolsos", "UI", new { Area = "Reports" })'
+                                            },1000)
+                                        }
+                                    },
+                                    error: function () {
+                                        toastr.error('Error al guardar el comentario.');
+                                        $btnEnviar.removeClass("desable").attr("disabled", false);
+                                    }
+                                });
+                            },
+                            error: function () {
+                                toastr.error('Error al cambiar el estado del desembolso.');
+                                $btnEnviar.removeClass("desable").attr("disabled", false);
+                            }
+                        });
+                    });
+                });
 
                 //obteniendo nuevas imagenes tras haberlas subido 
                 async function recargarDesembolso() {
@@ -502,7 +593,7 @@
                     }).then(response => response.json())
                         .then((json) => {
                             if (json.success && json.message == "OK") {
-                                toastr.success("Credito desembolsado correctamente!");1
+                                toastr.success("Credito desembolsado correctamente!");
                                 UI.value.IsDelivered = true;
 
                                 nextTick(() => {
