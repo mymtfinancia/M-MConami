@@ -53,15 +53,20 @@ namespace taurus_cm.Areas.Credit.Controllers
             totalFileData.AddRange(await _unitOfWork.FileData.RetriveMultipleFileData(cliente.GuidId));
 
             int IdDesembolsador = 0;
+            int estado = 1;
 
             if (desdeTabla == true)
             {
-                int? idDesembolsadorNullable = _context.Desembolso
-                       .Where(d => d.CodigoCredito == credito.CodCredito)
-                       .Select(c => c.IdDesembolsador)
-                       .FirstOrDefault();
+                var desembolso = await _context.Desembolso
+              .Where(d => d.CodigoCredito == credito.CodCredito)
+              .Select(d => new { d.IdDesembolsador, d.IdEstado })
+              .FirstOrDefaultAsync();
 
-                IdDesembolsador = idDesembolsadorNullable ?? 0;
+                if (desembolso != null)
+                {
+                    IdDesembolsador = desembolso.IdDesembolsador ?? 0;
+                    estado = desembolso.IdEstado ?? 1;
+                }
             }
 
             if (usuarioLogeado.Puesto is ((int)EnumPuestos.GerenteGeneral) or ((int)EnumPuestos.SuperAdministrador))
@@ -76,6 +81,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             this.ViewBag.esAdmin = esAdmin;
             this.ViewBag.Colaboradores = colaboradores;
             this.ViewBag.IdDesembolsador = IdDesembolsador;
+            this.ViewBag.estado = estado;
 
             return View(credito);
         }
