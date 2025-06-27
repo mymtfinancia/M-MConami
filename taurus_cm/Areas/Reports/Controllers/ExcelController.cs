@@ -256,7 +256,8 @@ namespace taurus_cm.Areas.Reports.Controllers
                     d.IdPromotor,
                     d.Promotor,
                     d.FechaCreacion,
-                    d.EntregadoEnCaja
+                    d.EntregadoEnCaja,
+                    d.ComentarioDevolucion
                 }).ToList();
 
                 using var package = new ExcelPackage();
@@ -284,7 +285,14 @@ namespace taurus_cm.Areas.Reports.Controllers
 
                 //Ajustando todas las columnas.
                 range.AutoFitColumns();
+                int headerRow = range.Start.Row; // La fila del encabezado
+                int columnIndex = 26; // ComentarioDevolucion
 
+                var headerCell = sheet.Cells[headerRow, columnIndex];
+                headerCell.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                headerCell.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.Red);
+                headerCell.Style.Font.Color.SetColor(System.Drawing.Color.White);
+                headerCell.Style.Font.Bold = true;
                 return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Desembolsos {start:dd/MM/yyyy} - {end:dd/MM/yyyy}.xlsx");
             }
         }
