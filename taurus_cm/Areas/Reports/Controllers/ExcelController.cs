@@ -169,13 +169,13 @@ namespace taurus_cm.Areas.Reports.Controllers
         }
 
 
-        public async Task<IActionResult> Desembolsos(DateTime start, DateTime end, int? promotorId, string sucursal, bool acta, [FromServices] IReportsRepository _reports)
+        public async Task<IActionResult> Desembolsos(DateTime start, DateTime end, int? promotorId, string sucursal, bool acta,int IdDesembolsador, [FromServices] IReportsRepository _reports)
         {
             if (acta)
             {
                 DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                   .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
-                var actaData = await _reports.GetActaComiteAsync(start, end, sucursal);
+                var actaData = await _reports.GetActaComiteAsync(start, end, sucursal, IdDesembolsador);
 
                 using var package = new ExcelPackage();
                 using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Acta de Comité");
@@ -221,7 +221,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             }
             else
             {
-                var data = await _reports.GetDesembolsosAsync(start, end, promotorId, sucursal);
+                var data = await _reports.GetDesembolsosAsync(start, end, promotorId, sucursal, IdDesembolsador);
 
                 var result = RestriccionesHelper.AplicarRestricciones_SP(
                     data,
