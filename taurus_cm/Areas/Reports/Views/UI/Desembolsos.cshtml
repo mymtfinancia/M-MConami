@@ -21,20 +21,26 @@
                         <input type="text" class="form-control" id="date-end" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
                     </div>
 
-                    <div class="col-md-3 col-12 mb-3">
+                    <div class="col-md-2 col-6 mb-3">
                         <label class="form-label">Sucursal</label>
                         <select class="form-control sucursales required-field" id="sucursal">
                             <option value="0">Todas las Sucursales</option>
                             @foreach (var item in sucu)
                             {
-                                <option value="@item.Sucursal">
+                                <option data-id="@item.IdSucursal" value="@item.Sucursal">
                                     @item.Sucursal
                                 </option>
                             }
                         </select>
                     </div>
+                    <div class="col-md-2 col-6 mb-3">
+                        <label class="form-label" for="IdOficial">Oficial de Credito</label>
+                        <select id="IdOficial" name="IdOficial" class="form-control ">
+                            <option value=0>Seleccionar Oficial</option>
+                        </select>
+                    </div>
 
-                    <div class="col-md-5 col-12 text-center">
+                    <div class="col-md-4 col-12 text-center">
                         <div class="d-flex flex-md-row flex-column justify-content-center align-items-center gap-2">
                             <a style="min-width:130px;" href="javascript:void(0);" class="btn btn-success mb-md-0 mb-2 mr-md-2 mr-2 " v-on:click.prevent="submit">Actualizar</a>
                             <a style="min-width:130px;" :href="`${downloadUrl}?${downloadParams}&acta=false`" class="btn btn-info mb-md-0 mb-2 mr-md-2 mr-2 fs-2 fs-md-4">
@@ -118,7 +124,8 @@
                 const dates = {
                     start: () => $("#date-init").val()?.ToServerStringDate(),
                     end: () => $("#date-end").val()?.ToServerStringDate(),
-                    sucursal: () => $("#sucursal").val()
+                    sucursal: () => $("#sucursal").val(),
+                    IdDesembolsador: () => $("#IdOficial").val()
                 }
 
                 $(document).on('click', '.verificar', function () {
@@ -194,6 +201,33 @@
                     });
                 });
 
+                $(document).on('change', '#sucursal', function () {
+                    // Opción seleccionada
+                    var selectedOption = $(this).find('option:selected');
+
+                    var idSucursal = selectedOption.data('id');
+
+                    var cajeroSelect = $('#IdOficial');
+                    cajeroSelect.html('<option value="0">Seleccionar Oficial</option>');
+
+                    console.log("ID de la sucursal:", idSucursal);
+
+                    if (idSucursal && idSucursal !== 0) {
+                        $.ajax({
+                            url: '@Url.Action("OficialSucursal")',
+                            type: 'GET',
+                            data: { idSucursal: idSucursal },
+                            success: function (data) {
+                                $.each(data, function (index, oficial) {
+                                    cajeroSelect.append('<option value="' + oficial.id + '">' + oficial.nombre + ' ' + oficial.apellido + '</option>');
+                                });
+                            },
+                            error: function (xhr, status, error) {
+                                console.error('Error al obtener los cajeros:', error);
+                            }
+                        });
+                    }
+                });
 
                 const submit = () => {
 
@@ -212,6 +246,7 @@
                             start: dates.start(),
                             end: dates.end(),
                             sucursal: dates.sucursal,
+                            IdDesembolsador: dates.IdDesembolsador
                         },
                     })
                         .done(function (response) {
@@ -227,15 +262,16 @@
                 }
                 // Nueva función para activar la descarga de Acta de Comité
                 const updateDownloadParams = (isActa = false) => {
-
                     const start = dates.start();
                     const end = dates.end();
                     const sucursal = dates.sucursal();
+                    const idDesembolsador = dates.IdDesembolsador();
 
                     downloadParams.value = start && end
-                        ? `start=${start}&end=${end}&sucursal=${sucursal}${isActa ? '&acta=true' : ''}`
+                        ? `start=${start}&end=${end}&sucursal=${sucursal}&IdDesembolsador=${idDesembolsador}${isActa ? '&acta=true' : ''}`
                         : '';
                 };
+
                 return {
                     dates,
                     table,
@@ -248,15 +284,16 @@
             },
             mounted() {
                 const vue = this;
-
-                $('#date-init, #date-end, #sucursal').change(function () {
+                $('#date-init, #date-end, #sucursal, #IdOficial').change(function () {
                     const start = vue.dates.start();
                     const end = vue.dates.end();
                     const sucursal = vue.dates.sucursal();
+                    const idDesembolsador = vue.dates.IdDesembolsador();
 
-                    vue.downloadParams = start && end ? `start=${start}&end=${end}&sucursal=${sucursal}` : '';
+                    vue.downloadParams = start && end ? `start=${start}&end=${end}&sucursal=${sucursal}&IdDesembolsador=${idDesembolsador}` : '';
                     vue.submit();
                 });
+
 
                 $('#date-init, #date-end').datepicker({
                     format: 'dd/mm/yyyy',
@@ -268,8 +305,9 @@
                     const start = $("#date-init").val()?.ToServerStringDate();
                     const end = $("#date-end").val()?.ToServerStringDate();
                     const sucursal = $("#sucursal").val();
+                    const idDesembolsador = $("#IdOficial").val();
 
-                    vue.downloadParams = start && end ? `start=${start}&end=${end}&sucursal=${sucursal}` : '';
+                    vue.downloadParams = start && end ? `start=${start}&end=${end}&sucursal=${sucursal}&IdDesembolsador=${idDesembolsador}` : '';
                     vue.submit();
 
                 }, 500);
