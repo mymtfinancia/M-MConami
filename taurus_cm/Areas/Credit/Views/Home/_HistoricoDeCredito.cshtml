@@ -30,7 +30,16 @@
             {
                 <tr>
                     <td><span>@item.NumCiclo</span></td>
-                    <td><span>@item.CodigoCredito</span></td>
+                    <td>
+                        <a href="javascript:void(0);"
+                           class="btnExportar"
+                           data-id="@item.IdCredito"
+                           data-url="@Url.Action("ToPDF", "Export", new { area = "Reports", report = "Credito/EstadoDeCuentaInterno" })"
+                           title="Descargar reporte">
+                            @item.CodigoCredito
+                        </a>
+
+                    </td>
                     <td>
                         @{
                             if (item.EstadoActualCredito.Equals("Cancelado"))
