@@ -8,6 +8,7 @@ namespace taurus_data.Models.Database
     public partial class HistorialCreditos
     {
         public long? NumCiclo { get; set; }
+        public int IdCredito { get; set; }
         public string CodigoCredito { get; set; }
         public string Cliente { get; set; }
         public decimal Capital { get; set; }
