@@ -48,7 +48,7 @@ namespace taurus_cm.Areas.Reports.Controllers
         //}
         [SecurityFilter(actionName: "Desembolsos", controller: "UI")]
         [HttpPost]
-        public async Task<IActionResult> Desembolsos(DateTime? start, DateTime? end, int? promotorId, string sucursal, [FromServices] IReportsRepository _reports)
+        public async Task<IActionResult> Desembolsos(DateTime? start, DateTime? end, int? promotorId, string sucursal,int IdDesembolsador, [FromServices] IReportsRepository _reports)
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
               .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
@@ -60,8 +60,7 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             if (start.HasValue && end.HasValue)
             {
-                var data = await _reports.GetDesembolsosAsync(start.Value, end.Value, promotorId, sucursal);
-
+                var data = await _reports.GetDesembolsosAsync(start.Value, end.Value, promotorId, sucursal,IdDesembolsador);
                 var result = RestriccionesHelper.AplicarRestricciones_SP(
                     data,
                     _applicationUser.UsuarioLogeado,
@@ -75,17 +74,17 @@ namespace taurus_cm.Areas.Reports.Controllers
             ViewBag.esAdmin = esAdmin;
             return PartialView(new List<Desembolsos>());
         }
-        [HttpPost]
-        public async Task<IActionResult> ActaComite(DateTime? start, DateTime? end, string sucursal, [FromServices] IReportsRepository _reports)
-        {
-            if (start.HasValue && end.HasValue)
-            {
-                var data = await _reports.GetActaComiteAsync(start.Value, end.Value, sucursal);
-                return PartialView(data);
-            }
+        //[HttpPost]
+        //public async Task<IActionResult> ActaComite(DateTime? start, DateTime? end, string sucursal, [FromServices] IReportsRepository _reports)
+        //{
+        //    if (start.HasValue && end.HasValue)
+        //    {
+        //        var data = await _reports.GetActaComiteAsync(start.Value, end.Value, sucursal,81);
+        //        return PartialView(data);
+        //    }
 
-            return PartialView(new List<ActaComite>());
-        }
+        //    return PartialView(new List<ActaComite>());
+        //}
 
         public async Task<IActionResult> CambiarEstadoDesembolso(string codigoCredito, int nuevoEstado)
         {
