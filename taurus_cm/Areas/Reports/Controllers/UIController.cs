@@ -785,6 +785,22 @@ namespace taurus_cm.Areas.Reports.Controllers
         }
 
         [HttpGet]
+        public async Task<JsonResult> ColaboradorDesembolsador(int idSucursal)
+        {
+            List<int> puestos = new List<int> { (int)EnumPuestos.Desembolsador, (int)EnumPuestos.SupervisorDeCreditos, (int)EnumPuestos.GerenteOperativa };
+            List<DatosGeneralesColaborador> colaboradores = _context.DatosGeneralesColaborador
+                .Where(dc => dc.Estado == true && puestos.Contains(dc.Puesto) && dc.Sucursal == idSucursal).OrderBy(c => c.Sucursal)
+                .ToList();
+
+            var oficial = colaboradores.Where(c => c.Sucursal == idSucursal)
+                            .Select(c => new { c.Id, c.Nombres, c.Apellidos })
+                            .ToList();
+
+            await _context.DisposeAsync();
+            return Json(oficial);
+        }
+
+        [HttpGet]
         public async Task<IActionResult> ClientesCuotasPendientes()
         {
 
