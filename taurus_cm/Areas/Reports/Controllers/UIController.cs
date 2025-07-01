@@ -86,21 +86,17 @@ namespace taurus_cm.Areas.Reports.Controllers
             string analistasCsv = string.Join(",", filtro.Analistas);
             var dataSucursal = await _context.Procedures.IndicadoresPorSucursalAsync(analistasCsv,filtro.FechaIndicador.Date);
 
-            //Aplicar filtro por sucursal
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    //Aplicar restriccion por sucursal.                    
-                    data = data.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
-                    dataSucursal = dataSucursal.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
-                }
-                else
-                {
-                    //Solo puede ver su cartera.
-                    data = data.Where(a => a.Analista.Equals(usuarioLogeado.Nombres + " " + usuarioLogeado.Apellidos)).ToList();
-                }
-            }
+            var resul = RestriccionesHelper.AplicarRestricciones_SP(
+               data,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(d => d.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList(),
+               data => data.Where(d => d.Analista.Equals(usuarioLogeado.Nombres + " " + usuarioLogeado.Apellidos)).ToList());
+
+            var resulSucurlsa = RestriccionesHelper.AplicarRestricciones_SP(
+               dataSucursal,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(d => d.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList());
+
             //aplicando filtro por sucursal 
             if (filtro.Sucursal != "0")
             {
@@ -110,10 +106,10 @@ namespace taurus_cm.Areas.Reports.Controllers
             await _context.DisposeAsync();
             var result = new
             {
-                vista1 = RenderRazorViewToString("_Gerente", data),
-                vista2 = RenderRazorViewToString("../Preview/IndicadoresPorPromotor", data),
-                vista3 = RenderRazorViewToString("../Preview/CardSucursal", dataSucursal),
-                vista4 = RenderRazorViewToString("../Preview/IndicadoresPorSucursal", dataSucursal)
+                vista1 = RenderRazorViewToString("_Gerente", resul),
+                vista2 = RenderRazorViewToString("../Preview/IndicadoresPorPromotor", resul),
+                vista3 = RenderRazorViewToString("../Preview/CardSucursal", resulSucurlsa),
+                vista4 = RenderRazorViewToString("../Preview/IndicadoresPorSucursal", resulSucurlsa)
             };
 
             return Json(result);
@@ -209,22 +205,11 @@ namespace taurus_cm.Areas.Reports.Controllers
                     && a.DateFecCancelacion.Value.Date >= initDate.Value.Date && a.DateFecCancelacion.Value.Date <= endDate.Value.Date);
             }
 
-
-
-            //Aplicar filtro por sucursal
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    //Aplicar restriccion por sucursal.                    
-                    model = model.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
-                }
-                else
-                {
-                    //Solo puede ver su cartera.
-                    model = model.Where(a => a.IdPromotor == usuarioLogeado.Id);
-                }
-            }
+            model = RestriccionesHelper.AplicarRestricciones(
+               model,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             var dataTableResult = await model.GetPaginatedForDataTable(dataTable,
                 (x => x.Cliente.Contains(dataTable.Search) || x.Cedula.Contains(dataTable.Search)),
@@ -252,19 +237,12 @@ namespace taurus_cm.Areas.Reports.Controllers
             IQueryable<HistorialPagosCompleto> model = _context.HistorialPagosCompleto;
             model = model.Where(a => a.Fecha.Date >= fecInicio.Date && a.Fecha.Date <= fecFinal.Date);
 
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    //Aplicar restriccion por sucursal.
-                    model = model.Where(a => a.IdSucursal.Equals(usuarioLogeado.Sucursal));
-                }
-                else
-                {
-                    //Solo puede ver su cartera.
-                    model = model.Where(a => a.IdPromotor.Equals(usuarioLogeado.Id));
-                }
-            }
+            model = RestriccionesHelper.AplicarRestricciones(
+               model,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal.Equals(usuarioLogeado.Sucursal)),
+               data => data.Where(a => a.IdPromotor.Equals(usuarioLogeado.Id)));
+
             if (sucursal != 0)
             {
                 model = model.Where(a => a.IdSucursal == sucursal);
@@ -285,26 +263,17 @@ namespace taurus_cm.Areas.Reports.Controllers
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
-
             //DATOS QUE SE MUESTRAN EN LA TABLA PAGOS DE NOTAS DE CREDITOS
             List<HistorialPagosNc> model = _context.HistorialPagosNc
                 .Where(a => a.Fecha.Date >= fecInicio.Date && a.Fecha.Date <= fecFinal.Date)
                 .OrderBy(a => a.Id)
                 .ToList();
 
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    //Aplicar restriccion por sucursal.
-                    model = model.Where(a => a.IdSucursal.Equals(usuarioLogeado.Sucursal)).ToList();
-                }
-                else
-                {
-                    //Solo puede ver su cartera.
-                    model = model.Where(a => a.IdPromotor.Equals(usuarioLogeado.Id)).ToList();
-                }
-            }
+            model = RestriccionesHelper.AplicarRestricciones_SP(
+               model,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal.Equals(usuarioLogeado.Sucursal)).ToList(),
+               data => data.Where(a => a.IdPromotor.Equals(usuarioLogeado.Id)).ToList());
 
             await _context.DisposeAsync();
             return PartialView("_HistorialPagosTablaNC", model);
@@ -362,6 +331,9 @@ namespace taurus_cm.Areas.Reports.Controllers
         public IActionResult Desembolsos()
         {
             List<Desembolsos> sucu = _context.Desembolsos.GroupBy(x => x.Sucursal).Select(g => g.First()).ToList();
+            List<Desembolso> idDesembolsador = _context.Desembolso.GroupBy(x => x.IdDesembolsador).Select(g => g.First()).ToList();
+
+
             ViewBag.sucursal = sucu;
 
             _context.Dispose();
@@ -378,19 +350,11 @@ namespace taurus_cm.Areas.Reports.Controllers
                 .OrderBy(a => a.FechaCancelacion)
                 .ToList();
 
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    //Aplicar restriccion por sucursal.
-                    model = model.Where(a => a.IdSucursal.Equals(usuarioLogeado.Sucursal)).ToList();
-                }
-                else
-                {
-                    //Solo puede ver su cartera.
-                    model = model.Where(a => a.IdPromotor.Equals(usuarioLogeado.Id)).ToList();
-                }
-            }
+            model = RestriccionesHelper.AplicarRestricciones_SP(
+               model,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal.Equals(usuarioLogeado.Sucursal)).ToList(),
+               data => data.Where(a => a.IdPromotor.Equals(usuarioLogeado.Id)).ToList());
 
             if (sucursal != 0)
             {
@@ -408,19 +372,12 @@ namespace taurus_cm.Areas.Reports.Controllers
             List<ObtenerUsuariosResult> colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
             List<RecuperacionPorEstadoResult> model = await _context.Procedures.RecuperacionPorEstadoAsync(null, null, null, null);
 
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    //Aplicar restriccion por sucursal.                    
-                    model = model.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
-                }
-                else
-                {
-                    //Solo puede ver su cartera.
-                    model = model.Where(a => a.IdOficialCred == usuarioLogeado.Id).ToList();
-                }
-            }
+            model = RestriccionesHelper.AplicarRestricciones_SP(
+               model,
+               _applicationUser.UsuarioLogeado,
+               data => model.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList(),
+               data => data.Where(a => a.IdOficialCred == usuarioLogeado.Id).ToList());
+
             var sucursales = await _context.Sucursal.ToListAsync();
             await _context.DisposeAsync();
 
@@ -434,19 +391,11 @@ namespace taurus_cm.Areas.Reports.Controllers
                  .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
             List<RecuperacionPorEstadoResult> model = await _context.Procedures.RecuperacionPorEstadoAsync(fecInicio, fecFinal, idAnalista, idSucursal);
 
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    //Aplicar restriccion por sucursal.
-                    model = model.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
-                }
-                else
-                {
-                    //Solo puede ver su cartera.
-                    model = model.Where(a => a.IdOficialCred == usuarioLogeado.Id).ToList();
-                }
-            }
+            model = RestriccionesHelper.AplicarRestricciones_SP(
+               model,
+               _applicationUser.UsuarioLogeado,
+               data => model.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList(),
+               data => data.Where(a => a.IdOficialCred == usuarioLogeado.Id).ToList());
 
             await _context.DisposeAsync();
             return PartialView("_RecPorEstadoTabla", model);
@@ -488,19 +437,12 @@ namespace taurus_cm.Areas.Reports.Controllers
             };
 
             var result = await _context.SqlQueryAsync<InformeDelMesResult>("EXEC Reporte.InformeDelMes @Start, @End", sqlParameters);
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    //Aplicar restriccion por sucursal.                    
-                    result = result.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
-                }
-                else
-                {
-                    //Solo puede ver su cartera.
-                    result = result.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
-                }
-            }
+            
+            result = RestriccionesHelper.AplicarRestricciones_SP(
+               result,
+               _applicationUser.UsuarioLogeado,
+               data => result.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList(),
+               data => result.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList());
 
             ViewBag.Sucursal = sucursales;
             this.ViewBag.Promotores = colaboradores;

@@ -11,8 +11,8 @@ namespace taurus_data.Repositories.Reports
 {
     public interface IReportsRepository : IRepository<ReportsRepository>
     {
-        public Task<List<Desembolso>> GetDesembolsosAsync(DateTime start, DateTime end, int? promotorId, string sucursal); 
-        public Task<List<ActaComite>> GetActaComiteAsync(DateTime start, DateTime end, string sucursal);
+        public Task<List<Desembolso>> GetDesembolsosAsync(DateTime start, DateTime end, int? promotorId, string sucursal,int IdDesembolsador); 
+        public Task<List<ActaComite>> GetActaComiteAsync(DateTime start, DateTime end, string sucursal, int IdDesembolsador);
     }
 
     public class ReportsRepository : Repository<ReportsRepository>, IReportsRepository
@@ -21,7 +21,7 @@ namespace taurus_data.Repositories.Reports
         {
         }
 
-        public async Task<List<Desembolso>> GetDesembolsosAsync(DateTime start, DateTime end, int? promotorId, string sucursal)
+        public async Task<List<Desembolso>> GetDesembolsosAsync(DateTime start, DateTime end, int? promotorId, string sucursal,int IdDesembolsador)
         {
             var query = _dbContext.Desembolso.Where(d => d.FechaDesembolso.Value.Date >= start.Date && d.FechaDesembolso.Value.Date <= end.Date);
             if (promotorId.HasValue)
@@ -30,15 +30,21 @@ namespace taurus_data.Repositories.Reports
             if (sucursal != "0")
                 query = query.Where(d => d.Sucursal == sucursal);
 
+            if(IdDesembolsador != 0)
+                query = query.Where(d => d.IdDesembolsador == IdDesembolsador);
+
             return await query.OrderBy(d => d.FechaDesembolso).ToListAsync();
         }
-        public async Task<List<ActaComite>> GetActaComiteAsync(DateTime start, DateTime end, string sucursal)
+        public async Task<List<ActaComite>> GetActaComiteAsync(DateTime start, DateTime end, string sucursal,int IdDesembolsador)
         {
             var query = _dbContext.ActaComite
                 .Where(a => a.FechaAprobacion >= start.Date && a.FechaAprobacion <= end.Date);
 
             if (sucursal != "0")
                 query = query.Where(a => a.Sucursal == sucursal);
+
+            if (IdDesembolsador != 0)
+                query = query.Where(d => d.IdDesembolsador == IdDesembolsador);
 
             return await query.OrderBy(a => a.FechaAprobacion).ToListAsync();
 
