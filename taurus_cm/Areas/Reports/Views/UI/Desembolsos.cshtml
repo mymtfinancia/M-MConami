@@ -34,7 +34,7 @@
                         </select>
                     </div>
                     <div class="col-md-2 col-6 mb-3">
-                        <label class="form-label" for="IdOficial">Oficial de Credito</label>
+                        <label class="form-label" for="IdOficial">Desembolsador</label>
                         <select id="IdOficial" name="IdOficial" class="form-control ">
                             <option value=0>Seleccionar Oficial</option>
                         </select>
@@ -214,12 +214,12 @@
 
                     if (idSucursal && idSucursal !== 0) {
                         $.ajax({
-                            url: '@Url.Action("OficialSucursal")',
+                            url: '@Url.Action("ColaboradorDesembolsador")',
                             type: 'GET',
                             data: { idSucursal: idSucursal },
                             success: function (data) {
                                 $.each(data, function (index, oficial) {
-                                    cajeroSelect.append('<option value="' + oficial.id + '">' + oficial.nombre + ' ' + oficial.apellido + '</option>');
+                                    cajeroSelect.append('<option value="' + oficial.id + '">' + oficial.nombres + ' ' + oficial.apellidos + '</option>');
                                 });
                             },
                             error: function (xhr, status, error) {
