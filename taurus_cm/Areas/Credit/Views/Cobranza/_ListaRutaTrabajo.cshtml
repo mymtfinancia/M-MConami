@@ -13,6 +13,7 @@
                     <tr>
                         <th>Cliente</th>
                         <th>Estado</th>
+                        <th>Ultimo Pago</th>
                         <th>Fecha vencim.</th>
                         <th>Saldo</th>
                         <th>Monto a pagar</th>
@@ -68,6 +69,7 @@
                                     }
                                     @item.Estado
                                 </td>
+                                <td>@item.FechaDelUltimoPago?.ToString("dd/MM/yyyy")</td>
                                 <td>@item.FechaCancelacion.ToString("dd/MM/yyyy")</td>
                                 <td>@item.Saldo.ToString("N")</td>
                                 <td><span>@((cuotaDelDia + item.MontoEnMora)?.ToString("N"))</span></td>
@@ -100,6 +102,7 @@
                 </tbody>
                 <tfoot>
                     <tr>
+                        <td></td>
                         <td></td>
                         <td></td>
                         <td></td>

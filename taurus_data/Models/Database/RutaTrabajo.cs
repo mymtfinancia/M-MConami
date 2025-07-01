@@ -15,6 +15,7 @@ namespace taurus_data.Models.Database
         public DateTime? FechaVencimiento { get; set; }
         public string Estado { get; set; }
         public decimal Saldo { get; set; }
+        public DateTime? FechaDelUltimoPago { get; set; }
         public decimal? MontoAPagar { get; set; }
         public string Municipio { get; set; }
         public string BarrioComarca { get; set; }

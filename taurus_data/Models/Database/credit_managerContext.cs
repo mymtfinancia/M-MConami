@@ -4438,6 +4438,8 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(50)
                     .IsUnicode(false);
 
+                entity.Property(e => e.FechaDelUltimoPago).HasColumnType("datetime");
+
                 entity.Property(e => e.FechaVencimiento).HasColumnType("date");
 
                 entity.Property(e => e.MontoAPagar)
