@@ -39,7 +39,10 @@ namespace taurus_cm.Areas.Cliente.Controllers
             DatosGeneralesColaborador usuarioLogeado = await _context.DatosGeneralesColaborador
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
-            if (usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral ||  usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+            if (usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador 
+                || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral 
+                ||  usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos
+                || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteOperativa)
             {
                 return RedirectToAction("Wellcome");
             }
@@ -328,19 +331,12 @@ namespace taurus_cm.Areas.Cliente.Controllers
             IQueryable<InformacionClienteV> infoClienteResult = _context.InformacionClienteV;
 
             infoClienteResult = infoClienteResult.Where(a => a.CantidadDeCreditos > 0);
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    //Aplicar restriccion por sucursal.                    
-                    infoClienteResult = infoClienteResult.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
-                }
-                else
-                {
-                    //Solo puede ver su cartera.
-                    infoClienteResult = infoClienteResult.Where(a => a.IdPromotor == usuarioLogeado.Id);
-                }
-            }
+           
+            infoClienteResult = RestriccionesHelper.AplicarRestricciones(
+               infoClienteResult,
+               _aplication.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             infoClienteResult = infoClienteResult.Take(25);
             var model = infoClienteResult.OrderByDescending(a => a.Id).ToList();
@@ -356,19 +352,11 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
             IQueryable<InformacionClienteV> infoClienteResult = _context.InformacionClienteV;
 
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    //Aplicar restriccion por sucursal.                    
-                    infoClienteResult = infoClienteResult.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
-                }
-                else
-                {
-                    //Solo puede ver su cartera.
-                    infoClienteResult = infoClienteResult.Where(a => a.IdPromotor == usuarioLogeado.Id);
-                }
-            }
+            infoClienteResult = RestriccionesHelper.AplicarRestricciones(
+              infoClienteResult,
+              _aplication.UsuarioLogeado,
+              data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+              data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             if (!string.IsNullOrEmpty(search))
             {

@@ -16,7 +16,11 @@ namespace taurus_cm.Helpers
         {
             if (!(usuarioLogeado.IdPuesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.IdPuesto == (int)EnumPuestos.SuperAdministrador))
             {
-                if (usuarioLogeado.IdPuesto == (int)EnumPuestos.SupervisorDeCreditos || usuarioLogeado.IdPuesto == (int)EnumPuestos.Desembolsador)
+                if (usuarioLogeado.IdPuesto == (int)EnumPuestos.SupervisorDeCreditos 
+                    || usuarioLogeado.IdPuesto == (int)EnumPuestos.Desembolsador 
+                    || usuarioLogeado.IdPuesto == (int)EnumPuestos.GerenteOperativa
+                    || usuarioLogeado.IdPuesto == (int)EnumPuestos.Cajero
+                    )
                     return accionSucursal(query);
 
                 if (accionPromotor != null)
@@ -37,7 +41,11 @@ namespace taurus_cm.Helpers
             // Aplicar restricciones según el puesto del usuario
             if (!(usuarioLogeado.IdPuesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.IdPuesto == (int)EnumPuestos.SuperAdministrador))
             {
-                if (usuarioLogeado.IdPuesto == (int)EnumPuestos.SupervisorDeCreditos || usuarioLogeado.IdPuesto == (int)EnumPuestos.Desembolsador)
+                if (usuarioLogeado.IdPuesto == (int)EnumPuestos.SupervisorDeCreditos
+                    || usuarioLogeado.IdPuesto == (int)EnumPuestos.Desembolsador
+                    || usuarioLogeado.IdPuesto == (int)EnumPuestos.GerenteOperativa
+                    || usuarioLogeado.IdPuesto == (int)EnumPuestos.Cajero
+                    )
                 {
                     lista = accionSucursal(lista); // Aplica el filtro de sucursal
                 }

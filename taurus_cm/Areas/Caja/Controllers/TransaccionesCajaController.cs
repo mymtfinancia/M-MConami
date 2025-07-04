@@ -96,19 +96,11 @@ namespace taurus_cm.Areas.Caja.Controllers
                 model = model.Where(a => a.FechaTransaccion.Date >= fecInicio && a.FechaTransaccion.Date <= fecFinal);
             }
             //Aplicar filtro por sucursal
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    //Aplicar restriccion por sucursal.                    
-                    model = model.Where(a => a.Sucursal == usuarioLogeado.Sucursal);
-                }
-                else
-                {
-                    //Solo puede ver su cartera.
-                    model = model.Where(a => a.CreadoPorId == usuarioLogeado.Id);
-                }
-            }
+            model = RestriccionesHelper.AplicarRestricciones(
+              model,
+              _applicationUser.UsuarioLogeado,
+              data => data.Where(a => a.Sucursal == usuarioLogeado.Sucursal),
+              data => data.Where(a => a.CreadoPorId == usuarioLogeado.Id));
 
             return Json(await model.GetPaginatedForDataTable(dataTable,
                     x => x.Id == int.Parse(dataTable.Search) || x.TipodeTransaccion.Contains(dataTable.Search),
@@ -286,22 +278,6 @@ namespace taurus_cm.Areas.Caja.Controllers
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                  .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
                  .FirstOrDefaultAsync();
-            IQueryable<TransaccionesCaja> transacciones = _context.TransaccionesCaja;
-
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    //Aplicar restriccion por sucursal.                    
-                    transacciones = transacciones.Where(a => a.Id == usuarioLogeado.Id);
-                }
-                else
-                {
-                    //Solo puede ver su cartera.
-                    transacciones = transacciones.Where(a => a.Id == usuarioLogeado.Id);
-                }
-            }
-
             try
             {
                 var cajaOrigen = await _context.Cajas

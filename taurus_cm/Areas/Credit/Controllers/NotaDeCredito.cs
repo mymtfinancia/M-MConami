@@ -13,6 +13,7 @@ using System.Linq;
 using OfficeOpenXml.Table;
 using OfficeOpenXml;
 using taurus_cm.Helpers;
+using taurus_data.Interfaces;
 
 namespace taurus_cm.Areas.Credit.Controllers
 {
@@ -22,12 +23,15 @@ namespace taurus_cm.Areas.Credit.Controllers
     {
         private readonly credit_managerContext _context;
         private readonly ILogger _logger;
+        private readonly IApplicationUser _applicationUser;
 
-        public NotaDeCreditoController(IHttpContextAccessor accessor, IConfiguration configuration, credit_managerContext context, ILogger<NotaDeCreditoController> logger)
+        public NotaDeCreditoController(IHttpContextAccessor accessor, IConfiguration configuration, credit_managerContext context, ILogger<NotaDeCreditoController> logger,
+            IApplicationUser applicationUser)
             : base(accessor, configuration)
         {
             _context = context;
             _logger = logger;
+            _applicationUser = applicationUser;
         }
 
         public async Task<IActionResult> Index()
@@ -40,20 +44,12 @@ namespace taurus_cm.Areas.Credit.Controllers
             // Obtener la lista completa de notas de crédito
             IQueryable<NotaCreditoV> notaCreditoList = _context.NotaCreditoV;
             
-            // Aplicar restricciones según el tipo de usuario
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    // El Supervisor de Créditos solo puede ver las notas de su sucursal.
-                    notaCreditoList = notaCreditoList.Where(x => x.IdSucursal == usuarioLogeado.Sucursal);
-                }
-                else
-                {
-                  
-                    notaCreditoList = notaCreditoList.Where(x => x.IdPromotor == usuarioLogeado.Id);
-                }
-            }
+            notaCreditoList = RestriccionesHelper.AplicarRestricciones(
+                notaCreditoList,
+                _applicationUser.UsuarioLogeado,
+                data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+                data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
+
             // Convertir a lista y cerrar el contexto
             var list = await notaCreditoList.OrderByDescending(a => a.Id).ToListAsync();
             List<Sucursal> suc = await _context.Sucursal.ToListAsync();
@@ -73,20 +69,13 @@ namespace taurus_cm.Areas.Credit.Controllers
 
             IQueryable<NotaCreditoV> notaCreditoList = _context.NotaCreditoV.Where(a => a.IdEstado == IdEstado);
 
-            // Aplicar restricciones según el tipo de usuario
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    // El Supervisor de Créditos solo puede ver las notas de su sucursal.
-                    notaCreditoList = notaCreditoList.Where(x => x.IdSucursal == usuarioLogeado.Sucursal);
-                }
-                else
-                {
-                    notaCreditoList = notaCreditoList.Where(x => x.IdPromotor == usuarioLogeado.Id);
-                }
-            }
-            if(Sucursal != 0)
+            notaCreditoList = RestriccionesHelper.AplicarRestricciones(
+               notaCreditoList,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
+
+            if (Sucursal != 0)
             {
                 notaCreditoList = notaCreditoList.Where(nc => nc.IdSucursal == Sucursal);
             }
@@ -113,17 +102,12 @@ namespace taurus_cm.Areas.Credit.Controllers
 
             IQueryable<NotaCreditoV> notaCreditoList = _context.NotaCreditoV.Where(a => a.IdEstado == IdEstado);
 
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    notaCreditoList = notaCreditoList.Where(x => x.IdSucursal == usuarioLogeado.Sucursal);
-                }
-                else
-                {
-                    notaCreditoList = notaCreditoList.Where(x => x.IdPromotor == usuarioLogeado.Id);
-                }
-            }
+            notaCreditoList = RestriccionesHelper.AplicarRestricciones(
+               notaCreditoList,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
+
             if (Sucursal != 0)
             {
                 notaCreditoList = notaCreditoList.Where(nc => nc.IdSucursal == Sucursal);
@@ -179,19 +163,12 @@ namespace taurus_cm.Areas.Credit.Controllers
 
             carteras = carteras.Where(a => a.Saldo > 0).ToList();
 
-            // Aplicar restricciones según el tipo de usuario
-            if (usuarioLogeado.Puesto is not (((int)EnumPuestos.GerenteGeneral) or ((int)EnumPuestos.SuperAdministrador)))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    // El Supervisor de Créditos solo puede ver las notas de su sucursal.
-                    carteras = carteras.Where(x => x.IdSucursal == usuarioLogeado.Sucursal).ToList();
-                }
-                else
-                {
-                    carteras = carteras.Where(x => x.IdPromotor == usuarioLogeado.Id).ToList();
-                }
-            }
+            carteras = RestriccionesHelper.AplicarRestricciones_SP(
+               carteras,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList(),
+               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList());
+
             if (carteras.Count == 0)
             {
                 return Json(new

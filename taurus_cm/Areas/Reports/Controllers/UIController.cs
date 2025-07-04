@@ -465,10 +465,14 @@ namespace taurus_cm.Areas.Reports.Controllers
             // Separar cancelados (IdGrupo == 3)
             var creditosCancelados = result.Where(r => r.IdGrupo == 3).ToList();
 
-            // Restricción por puesto
+            // TODO: restriccion manual
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos
+                    || usuarioLogeado.Puesto == (int)EnumPuestos.Desembolsador
+                    || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteOperativa
+                    || usuarioLogeado.Puesto == (int)EnumPuestos.Cajero
+                    )
                 {
                     result = result.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
                 }
@@ -661,9 +665,13 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             await connection.DisposeAsync();
 
+            // TODO: restriccion manual
             if (!(_applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.GerenteGeneral || _applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.SuperAdministrador))
             {
-                if (_applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.SupervisorDeCreditos)
+                if (_applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.SupervisorDeCreditos
+                    || _applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.Desembolsador
+                    || _applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.GerenteOperativa
+                    || _applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.Cajero)
                 {
                     //Aplicar restriccion por sucursal.                    
                     results = results.Where(a => a.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal).ToList();
@@ -887,10 +895,13 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             var dataSucursalFin = await _context.Procedures.IndicadoresPorSucursalAsync(analistasCsv, filtro.FechaFin.Date);
 
-            //Aplicar filtro por sucursal
+            // TODO: restriccion manual
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos
+                    || usuarioLogeado.Puesto == (int)EnumPuestos.Desembolsador
+                    || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteOperativa
+                    || usuarioLogeado.Puesto == (int)EnumPuestos.Cajero)
                 {
                     //Aplicar restriccion por sucursal.                    
                     ResultadoFiltro = ResultadoFiltro.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
