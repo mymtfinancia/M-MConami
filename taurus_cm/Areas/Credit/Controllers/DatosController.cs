@@ -82,32 +82,56 @@ namespace taurus_cm.Areas.Credit.Controllers
         }
         public async Task<IActionResult> Represtar(int Id, int idSolicitud, string pageAction, bool puedeEditar)
         {
-            DatosGeneralesColaborador usuarioLogeado = await _context.DatosGeneralesColaborador
-                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+            var usuarioLogeado = await _context.DatosGeneralesColaborador
+                .FirstOrDefaultAsync(a => a.UserId.ToLower() == _userLoggedId.ToString().ToLower());
 
-            var credito = _context.Cartera.FirstOrDefault(c => c.IdCliente == Id && c.Saldo > 0);
+            var credito = await _context.Cartera
+                .Where(c => c.IdCliente == Id && c.Saldo > 0)
+                .OrderByDescending(c => c.IdCredito)
+                .FirstOrDefaultAsync();
 
-            // Si no tiene crédito activo, dejar pasar
             if (credito == null)
             {
+                // No tiene crédito activo
                 return RedirectToAction("Edit", "Home", new { area = "Cliente", Id, idSolicitud, pageAction });
             }
 
-            if (credito.IdEstado == 2 || credito.IdEstado == 4 )
+            // Si el crédito está vigente
+            if (credito.IdEstado == 1)
+            {
+                // Consultar si hay cuota programada para hoy
+                var cuotaHoy = await _context.PlanDePago
+                    .FirstOrDefaultAsync(p => p.IdCredito == credito.IdCredito && p.FechaPago.Date == DateTime.Today);
+
+                if (cuotaHoy != null)
+                {
+                    if (cuotaHoy.IdEstadoCuota == 1) // Pendiente
+                    {
+                        TempData["SwalError"] = "El cliente tiene una cuota pendiente para hoy. Debe pagarla antes de solicitar el represtamo.";
+                        return RedirectToAction("Represtamo", "Bandejas");
+                    }
+                    // Si la cuota está pagada (2), puede continuar
+                }
+
+                // Si no hay cuota programada para hoy, también puede continuar
+            }
+
+            // Si el crédito está en mora o vencido, aplicar validaciones según el rol
+            if (credito.IdEstado == 2 || credito.IdEstado == 4)
             {
                 if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
                 {
                     if (!puedeEditar)
                     {
-                        TempData["SwalError"] = "El cliente tiene un credito en mora o vencido y usted no tiene permisos para represtar.";
-                        return RedirectToAction("Represtamo", "Bandejas"); // o a otra vista
+                        TempData["SwalError"] = "El cliente tiene un crédito en mora o vencido y usted no tiene permisos para represtar.";
+                        return RedirectToAction("Represtamo", "Bandejas");
                     }
                 }
-
             }
 
-            // Si pasa todas las validaciones, continuar con el represtamo
-             return RedirectToAction("Edit", "Home", new { area = "Cliente", Id, idSolicitud, pageAction });
+            // Todas las validaciones pasaron
+            return RedirectToAction("Edit", "Home", new { area = "Cliente", Id, idSolicitud, pageAction });
         }
+
     }
 }
