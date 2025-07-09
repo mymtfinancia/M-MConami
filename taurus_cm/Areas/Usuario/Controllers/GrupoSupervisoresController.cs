@@ -34,27 +34,89 @@ namespace taurus_cm.Areas.Usuario.Controllers
 
         public async Task<IActionResult> AsignarGestor()
         {
+            // Obtener supervisores activos
             var supervisores = await _context.DatosGeneralesColaboradorV
-                    .Where(s => s.Puesto == (int)EnumPuestos.SupervisorDeCreditos && s.Estado == true)
-                    .OrderBy(c => c.NombreSucursal)         
-                    .ThenBy(c => c.Nombres)
-                    .ToListAsync();
+                .Where(s => s.Puesto == (int)EnumPuestos.SupervisorDeCreditos && s.Estado == true)
+                .ToListAsync();
 
+            // Obtener gestores activos
             var gestores = await _context.DatosGeneralesColaboradorV
-                    .Where(s => s.Puesto == (int)EnumPuestos.OficialDeCredito && s.Estado == true)
-                    .OrderBy(c => c.NombreSucursal)
-                    .ThenBy(c => c.Nombres)
+                .Where(s => s.Puesto == (int)EnumPuestos.OficialDeCredito && s.Estado == true)
+                .ToListAsync();
+
+            // Sucursales donde hay gestores
+            var sucursalesGestores = gestores
+                .Select(g => g.NombreSucursal)
+                .Distinct()
+                .ToList();
+
+            // Sucursales donde ya hay supervisores
+            var sucursalesConSupervisores = supervisores
+                .Select(s => s.NombreSucursal)
+                .Distinct()
+                .ToList();
+
+            // Buscar sucursales sin supervisor
+            var sucursalesSinSupervisor = sucursalesGestores
+                .Except(sucursalesConSupervisores)
+                .ToList();
+
+            if (sucursalesSinSupervisor.Any())
+            {
+                // Obtener gerentes de sucursal solo para las sucursales que no tienen supervisor
+                var gerentesRespaldo = await _context.DatosGeneralesColaboradorV
+                    .Where(g => g.Puesto == (int)EnumPuestos.GerenteOperativa && g.Estado == true && sucursalesSinSupervisor.Contains(g.NombreSucursal))
                     .ToListAsync();
 
-            ViewBag.supervisores = supervisores;
-            ViewBag.gestores = gestores;
+                // Agregar gerentes a la lista de supervisores
+                supervisores.AddRange(gerentesRespaldo);
+            }
+
+            // Ordenar supervisores para visualización
+            var supervisoresOrdenados = supervisores
+                .OrderBy(c => c.NombreSucursal)
+                .ThenBy(c => c.Nombres)
+                .ToList();
+
+            var gestoresOrdenados = gestores
+                .OrderBy(c => c.NombreSucursal)
+                .ThenBy(c => c.Nombres)
+                .ToList();
+
+            ViewBag.supervisores = supervisoresOrdenados;
+            ViewBag.gestores = gestoresOrdenados;
+
             return View();
         }
+
         [HttpPost]
-        public IActionResult GuardarAsignaciones([FromBody] Dictionary<string, string> asignaciones)
+        public async Task<IActionResult> GuardarAsignaciones([FromBody] Dictionary<int, int?> asignaciones)
         {
-            Console.WriteLine(asignaciones.ToList());
-            return Ok();
+            try
+            {
+                var idsGestores = asignaciones.Keys.ToList();
+
+                var gestores = await _context.DatosGeneralesColaborador
+                    .Where(c => idsGestores.Contains(c.Id))
+                    .ToListAsync();
+
+                foreach (var gestor in gestores)
+                {
+                    if (asignaciones.TryGetValue(gestor.Id, out int? idSupervisor))
+                    {
+                        gestor.Idsupervisor = idSupervisor;
+                    }
+                }
+
+                await _context.SaveChangesAsync();
+
+                return Json(new { Success = true, Message = "Gestores asignados correctamente." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al guardar las asignaciones");
+                return BadRequest(new { Success = false, Message = "Ocurrió un error al guardar las asignaciones." });
+            }
         }
 
     }
