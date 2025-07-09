@@ -29,6 +29,7 @@ namespace taurus_data.Models.Database
         public string NombreEnRecibo { get; set; }
         public string Celular { get; set; }
         public bool AplicaDispensa { get; set; }
+        public int? Idsupervisor { get; set; }
 
         public virtual Puesto PuestoNavigation { get; set; }
         public virtual Sucursal SucursalNavigation { get; set; }
