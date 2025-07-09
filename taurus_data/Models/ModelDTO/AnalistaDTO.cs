@@ -11,5 +11,7 @@ namespace taurus_data.Models.ModelDTO
         public int? IdAnalista { get; set; }
         public string Analista { get; set; }
         public string Sucursal { get; set; }
+        public int? IdSupervisor { get; set; }
+        public string? NombreSupervisor { get; set; }
     }
 }

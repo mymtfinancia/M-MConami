@@ -57,8 +57,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             //generar metas actuales y guardar en la tabla
             await _context.Procedures.IndicadoresPromotorAsync();
 
-            var data = await _context.IndicadoresColaborador.Where(d => d.FechaCreacion == DateTime.Now.Date)
-                .Select(c => new AnalistaDTO { Analista = c.Analista, Sucursal = c.Sucursal, IdAnalista = c.IdAnalista }).ToListAsync();
+            var data = await _context.IndicadoresColaborador.Where(d => d.FechaCreacion == DateTime.Now.Date).ToListAsync();
             // Aplicando restricciones a la lista devuelta por el procedimiento almacenado (SP)
             var resul = RestriccionesHelper.AplicarRestricciones_SP(
                 data,
@@ -66,10 +65,19 @@ namespace taurus_cm.Areas.Reports.Controllers
                 data => data.Where(d => d.Sucursal.Equals(_applicationUser.UsuarioLogeado.Sucursal)).ToList(),
                 data => data.Where(d => d.Analista.Equals(_applicationUser.UsuarioLogeado.Nombre)).ToList());
 
+            var idsAnalistas = resul.Select(r => r.IdAnalista).ToList();
+
+            var Colaboradores = await _context.GrupoSupervisoresV
+                .Where(c => idsAnalistas.Contains(c.IdGestor))
+                .Select(c => new AnalistaDTO{ IdAnalista = c.IdGestor, Analista = c.NombreGestor, 
+                                              Sucursal = c.Sucursal,IdSupervisor = c.IdSupervisor,
+                                              NombreSupervisor = c.NombreSupervisor })
+                .ToListAsync();
+
             List<Sucursal> suc = await _context.Sucursal.ToListAsync();
             ViewBag.Sucursal = suc;
             await _context.DisposeAsync();
-            return View(resul);
+            return View(Colaboradores);
         }
         [HttpPost]
         public async Task<IActionResult> IndicadoresPromotorFiltro([FromBody] FiltroAnalistasDTO filtro)
@@ -86,6 +94,8 @@ namespace taurus_cm.Areas.Reports.Controllers
             string analistasCsv = string.Join(",", filtro.Analistas);
             var dataSucursal = await _context.Procedures.IndicadoresPorSucursalAsync(analistasCsv,filtro.FechaIndicador.Date);
 
+            var dataSupervisor = await _context.Procedures.IndicadoresPorSupervisorAsync(analistasCsv, filtro.FechaIndicador.Date);
+
             var resul = RestriccionesHelper.AplicarRestricciones_SP(
                data,
                _applicationUser.UsuarioLogeado,
@@ -94,6 +104,12 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             var resulSucurlsa = RestriccionesHelper.AplicarRestricciones_SP(
                dataSucursal,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(d => d.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList());
+
+
+            var resulSupervisor = RestriccionesHelper.AplicarRestricciones_SP(
+               dataSupervisor,
                _applicationUser.UsuarioLogeado,
                data => data.Where(d => d.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList());
 
@@ -109,7 +125,9 @@ namespace taurus_cm.Areas.Reports.Controllers
                 vista1 = RenderRazorViewToString("_Gerente", resul),
                 vista2 = RenderRazorViewToString("../Preview/IndicadoresPorPromotor", resul),
                 vista3 = RenderRazorViewToString("../Preview/CardSucursal", resulSucurlsa),
-                vista4 = RenderRazorViewToString("../Preview/IndicadoresPorSucursal", resulSucurlsa)
+                vista4 = RenderRazorViewToString("../Preview/IndicadoresPorSucursal", resulSucurlsa),
+                vista5 = RenderRazorViewToString("../Preview/CardSupervisor", resulSupervisor),
+                vista6 = RenderRazorViewToString("../Preview/IndicadoresPorSupervisor", resulSupervisor)
             };
 
             return Json(result);
