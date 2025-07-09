@@ -17,89 +17,90 @@
     .drop-target.drag-over {
         background-color: #e0f0ff;
     }
+
+    .list-group{
+        background-color: #ffff;
+    }
 </style>
-<div class="bg-light">
-    <div class="container py-5">
-        <h2 class="mb-4">Supervisores y sus Equipos</h2>
-        <div class="row g-4">
-            @foreach (var supervisor in supervisors)
-            {
-                <div class="col-12 col-md-6">
-                    <div class="card drop-target" data-supervisor-id="@supervisor.Id">
-                        <div class="card-header">
-                            <h5 class="card-title">@supervisor.Nombres (@supervisor.NombreSucursal))</h5>
-                            <p class="card-subtitle">@supervisor.Correo</p>
-                        </div>
-                        <div class="card-body">
-                            <h6>Gestores Asignados:</h6>
-                            <ul class="list-group list-group-flush" id="list-@supervisor.Id">
-                                @foreach (var manager in managers.Where(m => m.Idsupervisor == supervisor.Id))
-                                {
-                                    <li class="list-group-item d-flex justify-content-between align-items-center manager" data-id="@manager.Id" data-department="@manager.NombreSucursal">
-                                        <span><strong>@manager.Nombres</strong> - @manager.Correo</span>
-                                        <button class="btn btn-sm btn-outline-danger quitar-btn">Quitar</button>
-                                    </li>
-                                }
-                            </ul>
-                        </div>
+
+<div class="container-lg py-5">
+    <h2 class="mb-4">Supervisores y sus Equipos</h2>
+    <div class="row g-4">
+        @foreach (var supervisor in supervisors)
+        {
+            <div class="col-12 col-md-6">
+                <div class="card drop-target" data-supervisor-id="@supervisor.Id">
+                    <div class="card-header">
+                        <h5 class="card-title">@supervisor.Nombres (@supervisor.NombreSucursal))</h5>
+                        <p class="card-subtitle">@supervisor.Correo</p>
+                    </div>
+                    <div class="card-body">
+                        <h6>Gestores Asignados:</h6>
+                        <ul class="list-group list-group-flush" id="list-@supervisor.Id">
+                            @foreach (var manager in managers.Where(m => m.Idsupervisor == supervisor.Id))
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center manager" data-id="@manager.Id" data-department="@manager.NombreSucursal">
+                                    <span><strong>@manager.Nombres</strong> - @manager.Correo</span>
+                                    <button class="btn btn-sm btn-outline-danger quitar-btn" data-manager-id="@manager.Id" data-manager-dept="@manager.NombreSucursal">Quitar</button>
+                                </li>
+                            }
+                        </ul>
                     </div>
                 </div>
-            }
-        </div>
-
-        <h2 class="mt-5 mb-3">Gestores Disponibles</h2>
-        <div class="row">
-            <div class="col-12">
-                <ul class="list-group" id="unassigned-list">
-                    @foreach (var manager in managers.Where(m => m.Idsupervisor == null))
-                    {
-                        var matchingSupervisors = supervisors.Where(s => s.NombreSucursal == manager.NombreSucursal).ToList();
-                        <li class="list-group-item manager d-flex justify-content-between align-items-start" data-id="@manager.Id" data-department="@manager.NombreSucursal">
-                            <div>
-                                <strong>@manager.Nombres</strong> - @manager.Correo (@manager.NombreSucursal)
-                            </div>
-                            <div class="ms-2 asignar-dropdown">
-                                <div class="dropdown">
-                                    <button class="btn btn-sm btn-primary dropdown-toggle asignar-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                        Asignar
-                                    </button>
-                                    <ul class="dropdown-menu dropdown-menu-end">
-                                        @foreach (var supervisor in matchingSupervisors)
-                                        {
-                                            <li>
-                                                <a class="dropdown-item asignar-opcion" href="#" data-supervisor-id="@supervisor.Id">@supervisor.Nombres</a>
-                                            </li>
-                                        }
-                                    </ul>
-                                </div>
-                            </div>
-                        </li>
-                    }
-                </ul>
             </div>
-        </div>
-
-        <div class="text-center mt-5">
-            <button class="btn btn-success" id="guardar-btn">Guardar</button>
-        </div>
-
+        }
     </div>
-</div>
 
-@section Styles {
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-}
+    <h2 class="mt-5 mb-3">Gestores Disponibles</h2>
+    <div class="row">
+        <div class="col-12">
+            <ul class="list-group" id="unassigned-list">
+                @foreach (var manager in managers.Where(m => m.Idsupervisor == null))
+                {
+                    var matchingSupervisors = supervisors.Where(s => s.NombreSucursal == manager.NombreSucursal).ToList();
+                    <li class="list-group-item manager d-flex justify-content-between align-items-start" data-id="@manager.Id" data-department="@manager.NombreSucursal">
+                        <div>
+                            <strong>@manager.Nombres</strong> - @manager.Correo (@manager.NombreSucursal)
+                        </div>
+                        <div class="ms-2 asignar-dropdown">
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-primary dropdown-toggle asignar-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Asignar
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    @foreach (var supervisor in matchingSupervisors)
+                                    {
+                                        <li>
+                                            <a class="dropdown-item asignar-opcion" href="#" data-supervisor-id="@supervisor.Id">@supervisor.Nombres</a>
+                                        </li>
+                                    }
+                                </ul>
+                            </div>
+                        </div>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <div class="text-center mt-5">
+        <button class="btn btn-success" id="guardar-btn">Guardar</button>
+    </div>
+
+</div>
 
 @section Scripts {
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        let asignaciones = {}; // { gestorId: supervisorId | null }
+        let asignaciones = {}; //estado visual 
+        let cambios = {}; // cambios de forma interna 
 
         const departmentMap = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(supervisors.ToDictionary(s => s.Id, s => s.NombreSucursal)));
         const supervisors = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(supervisors));
 
         $(document).on('click', '.asignar-opcion', function (e) {
             e.preventDefault();
+
             const supervisorId = $(this).data('supervisor-id');
             const supervisorList = $('#list-' + supervisorId);
             const supervisorDept = departmentMap[supervisorId];
@@ -111,50 +112,18 @@
                 alert('No puedes asignar a un supervisor de otro departamento.');
                 return;
             }
+
             asignaciones[item.data('id')] = supervisorId;
-            // Remueve el dropdown de asignar
-            item.find('.asignar-dropdown').remove();
+            cambios[item.data('id')] = supervisorId;
 
-            // Agrega botón quitar
-            const quitarBtn = $('<button>')
+            item.find('.asignar-dropdown').remove(); // quita el dropdown
+            item.append($('<button>')
                 .addClass('btn btn-sm btn-outline-danger quitar-btn')
-                .text('Quitar')
-                .on('click', function () {
-                    item.appendTo('#unassigned-list');
-                    $(this).remove();
+                .text('Quitar'));
 
-                    // Volver a mostrar dropdown de asignar
-                    const sameDept = supervisors.filter(s => s.department === managerDept);
-                    const dropdown = $('<div>').addClass('ms-2 asignar-dropdown');
-                    const btnGroup = $('<div>').addClass('dropdown');
-                    const btn = $('<button>').addClass('btn btn-sm btn-primary dropdown-toggle asignar-btn')
-                        .attr('type', 'button')
-                        .attr('data-bs-toggle', 'dropdown')
-                        .attr('aria-expanded', 'false')
-                        .text('Asignar');
-
-                    const ul = $('<ul>').addClass('dropdown-menu dropdown-menu-end');
-                    sameDept.forEach(s => {
-                        const li = $('<li>');
-                        const a = $('<a>').addClass('dropdown-item asignar-opcion')
-                            .attr('href', '#')
-                            .attr('data-supervisor-id', s.id)
-                            .text(s.name);
-                        li.append(a);
-                        ul.append(li);
-                    });
-                    asignaciones[item.data('id')] = null;
-
-                    btnGroup.append(btn).append(ul);
-                    dropdown.append(btnGroup);
-                    item.append(dropdown);
-                });
-
-            item.append(quitarBtn);
-
-            // Mover a lista del supervisor
             supervisorList.append(item);
         });
+
         $('.manager').each(function () {
             const id = $(this).data('id');
             const parent = $(this).closest('ul').attr('id');
@@ -165,23 +134,70 @@
                 asignaciones[id] = supervisorId;
             }
         });
+        $(document).on('click', '.quitar-btn', function () {
+            const item = $(this).closest('.manager');
+            const managerId = item.data('id');
+            const managerDept = item.data('department');
+
+            item.appendTo('#unassigned-list');
+            $(this).remove(); // eliminar botón quitar
+
+            // Agregar nuevamente el dropdown con supervisores del mismo departamento
+            item.append(crearDropdownAsignar(managerDept));
+
+            asignaciones[managerId] = null;
+            cambios[managerId] = null;
+        });
 
         $('#guardar-btn').on('click', function () {
-            console.log(asignaciones)
+            if (Object.keys(cambios).length === 0) {
+                alert('No hay cambios que guardar.');
+                return;
+            }
+
+            console.log("Cambios a enviar:", cambios);
+
             $.ajax({
-                url: '@Url.Action("GuardarAsignaciones")', 
+                url: '@Url.Action("GuardarAsignaciones")',
                 type: 'POST',
                 contentType: 'application/json',
-                data: JSON.stringify(asignaciones),
+                data: JSON.stringify(cambios),
                 success: function (response) {
                     alert('Asignaciones guardadas correctamente.');
-                    // puedes redireccionar o actualizar la vista aquí
+                    cambios = {}; // limpiar cambios después de guardar
                 },
                 error: function (xhr, status, error) {
                     alert('Error al guardar: ' + error);
                 }
             });
         });
+
+
+        function crearDropdownAsignar(managerDept) {
+            const sameDept = supervisors.filter(s => s.NombreSucursal === managerDept);
+            const dropdown = $('<div>').addClass('ms-2 asignar-dropdown');
+            const btnGroup = $('<div>').addClass('dropdown');
+            const btn = $('<button>').addClass('btn btn-sm btn-primary dropdown-toggle asignar-btn')
+                .attr('type', 'button')
+                .attr('data-bs-toggle', 'dropdown')
+                .attr('aria-expanded', 'false')
+                .text('Asignar');
+
+            const ul = $('<ul>').addClass('dropdown-menu dropdown-menu-end');
+            sameDept.forEach(s => {
+                const li = $('<li>');
+                const a = $('<a>').addClass('dropdown-item asignar-opcion')
+                    .attr('href', '#')
+                    .attr('data-supervisor-id', s.Id)
+                    .text(s.NombreEnRecibo);
+                li.append(a);
+                ul.append(li);
+            });
+
+            btnGroup.append(btn).append(ul);
+            dropdown.append(btnGroup);
+            return dropdown;
+        }
 
     </script>
 
