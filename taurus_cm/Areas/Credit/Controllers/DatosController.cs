@@ -103,14 +103,17 @@ namespace taurus_cm.Areas.Credit.Controllers
                 var cuotaHoy = await _context.PlanDePago
                     .FirstOrDefaultAsync(p => p.IdCredito == credito.IdCredito && p.FechaPago.Date == DateTime.Today);
 
-                if (cuotaHoy != null)
+                if (cuotaHoy != null && cuotaHoy.IdEstadoCuota == 1) // Pendiente
                 {
-                    if (cuotaHoy.IdEstadoCuota == 1) // Pendiente
+                    // Validar si el usuario tiene permisos
+                    if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral ||
+                          usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador ||
+                          puedeEditar))
                     {
                         TempData["SwalError"] = "El cliente tiene una cuota pendiente para hoy. Debe pagarla antes de solicitar el represtamo.";
                         return RedirectToAction("Represtamo", "Bandejas");
                     }
-                    // Si la cuota está pagada (2), puede continuar
+                    // Si tiene permisos, continúa con el represtamo
                 }
 
                 // Si no hay cuota programada para hoy, también puede continuar
@@ -123,7 +126,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                 {
                     if (!puedeEditar)
                     {
-                        TempData["SwalError"] = "El cliente tiene un crédito en mora o vencido y usted no tiene permisos para represtar.";
+                        TempData["SwalError"] = "El cliente tiene un credito en mora o vencido y usted no tiene permisos para represtar.";
                         return RedirectToAction("Represtamo", "Bandejas");
                     }
                 }
