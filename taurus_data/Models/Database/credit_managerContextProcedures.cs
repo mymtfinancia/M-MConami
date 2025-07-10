@@ -604,7 +604,7 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "ListaId",
-                    Size = 100,
+                    Size = 300,
                     Value = ListaId ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.VarChar,
                 },
