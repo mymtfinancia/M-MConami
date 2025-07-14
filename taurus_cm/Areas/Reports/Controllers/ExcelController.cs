@@ -76,7 +76,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             {
                 data = data.Where(d => d.Sucursal.Equals(sucursal)).ToList();
                 dataSucursal = dataSucursal.Where(a => a.Sucursal.Equals(sucursal)).ToList();
-                dataSupervisor = dataSupervisor.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
+                dataSupervisor = dataSupervisor.Where(a => a.Sucursal.Equals(sucursal)).ToList();
             }
 
             var idsAnalistas = data.Select(d => d.IdAnalista).Distinct().ToList();
