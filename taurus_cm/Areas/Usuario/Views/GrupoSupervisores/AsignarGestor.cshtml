@@ -1,54 +1,62 @@
-﻿@model dynamic
-@{
+﻿@{
     ViewData["Title"] = "Nuevo usuario";
 
     List<DatosGeneralesColaboradorV> supervisors = ViewBag.supervisores;
     List<DatosGeneralesColaboradorV> managers = ViewBag.gestores;
-
+    var agrupadoSupervisores = supervisors
+    .GroupBy(s => s.NombreSucursal)
+    .ToDictionary(g => g.Key, g => g.ToList());
 }
 
 <style>
-    .drop-target {
-        border: 2px dashed #aaa;
-        padding: 10px;
-        margin-bottom: 10px;
-    }
 
-    .drop-target.drag-over {
-        background-color: #e0f0ff;
-    }
+        .drop-target.drag-over {
+            background-color: #e0f0ff;
+        }
 
-    .list-group{
+    .list-group {
         background-color: #ffff;
     }
 </style>
 
 <div class="container-lg py-5">
     <h2 class="mb-4">Supervisores y sus Equipos</h2>
-    <div class="row g-4">
-        @foreach (var supervisor in supervisors)
-        {
-            <div class="col-12 col-md-6">
-                <div class="card drop-target" data-supervisor-id="@supervisor.Id">
-                    <div class="card-header">
-                        <h5 class="card-title">@supervisor.Nombres (@supervisor.NombreSucursal))</h5>
-                        <p class="card-subtitle">@supervisor.Correo</p>
-                    </div>
-                    <div class="card-body">
-                        <h6>Gestores Asignados:</h6>
-                        <ul class="list-group list-group-flush" id="list-@supervisor.Id">
-                            @foreach (var manager in managers.Where(m => m.Idsupervisor == supervisor.Id))
-                            {
-                                <li class="list-group-item d-flex justify-content-between align-items-center manager" data-id="@manager.Id" data-department="@manager.NombreSucursal">
-                                    <span><strong>@manager.Nombres</strong> - @manager.Correo</span>
-                                    <button class="btn btn-sm btn-outline-danger quitar-btn" data-manager-id="@manager.Id" data-manager-dept="@manager.NombreSucursal">Quitar</button>
-                                </li>
-                            }
-                        </ul>
+    <div class="card p-3">
+        <div class="mt-3 row">
+            @foreach (var sucursalGroup in agrupadoSupervisores)
+            {
+                <div class="col-md-4 mb-3">
+                    <button class="btn btn-outline-primary toggle-sucursal w-100 text-start" type="button" data-bs-toggle="collapse" data-target="#sucursal-@sucursalGroup.Key.Replace(" ", "")">
+                        <strong>@sucursalGroup.Key</strong>
+                    </button>
+                    <div class="collapse mt-2" id="sucursal-@sucursalGroup.Key.Replace(" ", "")">
+                        @foreach (var supervisor in sucursalGroup.Value)
+                        {
+                            <div class="card mb-3 drop-target" data-supervisor-id="@supervisor.Id">
+                                <div class="card-header bg-success bg-opacity-10">
+                                    <button class="btn btn-sm btn-success nombreSupervisor toggle-supervisor" type="button" data-bs-toggle="collapse" data-target="#supervisor-@supervisor.Id">
+                                        @(supervisor.Nombres ?? "Sin supervisor")
+                                    </button>
+                                </div>
+                                <div class="card-body collapse show" id="supervisor-@supervisor.Id">
+                                    <p class="card-subtitle">@supervisor.Correo</p>
+                                    <h6>Gestores Asignados:</h6>
+                                    <ul class="list-group list-group-flush" id="list-@supervisor.Id">
+                                        @foreach (var manager in managers.Where(m => m.Idsupervisor == supervisor.Id))
+                                        {
+                                            <li class="list-group-item d-flex justify-content-between align-items-center manager" data-id="@manager.Id" data-department="@manager.NombreSucursal">
+                                                <span><strong>@manager.Nombres</strong>  @manager.Correo</span>
+                                                <button class="btn btn-sm btn-outline-danger quitar-btn" data-manager-id="@manager.Id" data-manager-dept="@manager.NombreSucursal">Quitar</button>
+                                            </li>
+                                        }
+                                    </ul>
+                                </div>
+                            </div>
+                        }
                     </div>
                 </div>
-            </div>
-        }
+            }
+        </div>
     </div>
 
     <h2 class="mt-5 mb-3">Gestores Disponibles</h2>
@@ -92,8 +100,8 @@
 @section Scripts {
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        let asignaciones = {}; //estado visual 
-        let cambios = {}; // cambios de forma interna 
+        let asignaciones = {}; //estado visual
+        let cambios = {}; // cambios de forma interna
 
         const departmentMap = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(supervisors.ToDictionary(s => s.Id, s => s.NombreSucursal)));
         const supervisors = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(supervisors));
@@ -198,7 +206,16 @@
             dropdown.append(btnGroup);
             return dropdown;
         }
+        //animaciones
+        $(document).on('click', '.toggle-sucursal', function () {
+            const target = $(this).data('target');
+            $(target).slideToggle();
+        });
 
+        $(document).on('click', '.toggle-supervisor', function () {
+            const target = $(this).data('target');
+            $(target).slideToggle();
+        });
     </script>
 
 }
