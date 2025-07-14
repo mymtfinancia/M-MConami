@@ -28,7 +28,7 @@
         text-align: left;
     }
 
-    .card-header-data button {
+    .card-header .nombreSupervisor {
         background: none;
         border: none;
         padding: 0;
@@ -54,8 +54,8 @@
                         @foreach (var supervisorGroup in sucursalGroup.Value)
                         {
                             <div class="card mb-3">
-                                <div class="card-header-data bg-success bg-opacity-10">
-                                    <button class="btn btn-sm btn-success toggle-supervisor" type="button" data-bs-toggle="collapse" data-target="#supervisor-@supervisorGroup.Key.IdSupervisor">
+                                <div class="card-header bg-success bg-opacity-10">
+                                    <button class="btn btn-sm btn-success nombreSupervisor toggle-supervisor" type="button" data-bs-toggle="collapse" data-target="#supervisor-@supervisorGroup.Key.IdSupervisor">
                                         @(supervisorGroup.Key.NombreSupervisor ?? "Sin supervisor")
                                     </button>
                                 </div>
