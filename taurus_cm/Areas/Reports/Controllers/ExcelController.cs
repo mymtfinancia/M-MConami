@@ -10,6 +10,7 @@ using taurus_cm.Utils;
 using taurus_data.Constants;
 using taurus_data.Interfaces;
 using taurus_data.Models.Database;
+using taurus_data.Models.ModelDTO;
 using taurus_data.Repositories.Reports;
 
 namespace taurus_cm.Areas.Reports.Controllers
@@ -48,6 +49,7 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             var dataSucursal = await _context.Procedures.IndicadoresPorSucursalAsync(gestores, fechaIndicador.Date);
 
+            var dataSupervisor = await _context.Procedures.IndicadoresPorSupervisorAsync(gestores, fechaIndicador.Date);
             // TODO: restriccion manual
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
@@ -59,6 +61,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                     //Aplicar restriccion por sucursal.
                     data = data.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
                     dataSucursal = dataSucursal.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
+                    dataSupervisor = dataSupervisor.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
                 }
                 else
                 {
@@ -73,28 +76,92 @@ namespace taurus_cm.Areas.Reports.Controllers
             {
                 data = data.Where(d => d.Sucursal.Equals(sucursal)).ToList();
                 dataSucursal = dataSucursal.Where(a => a.Sucursal.Equals(sucursal)).ToList();
+                dataSupervisor = dataSupervisor.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
             }
+
+            var idsAnalistas = data.Select(d => d.IdAnalista).Distinct().ToList();
+
+            var supervisores = await _context.GrupoSupervisoresV
+                .Where(c => idsAnalistas.Contains(c.IdGestor))
+                .ToListAsync();
+
+            var indicadoresFinales = (
+                from d in data
+                join s in supervisores on d.IdAnalista equals s.IdGestor
+                select new IndicadorSupervisorDTO
+                {
+                    IdSupervisor = s.IdSupervisor,
+                    NombreSupervisor = s.NombreSupervisor,
+                    IdAnalista = s.IdGestor,
+                    Analista = d.Analista,
+                    Sucursal = d.Sucursal,
+                    ClientesTotales = d.ClientesTotales,
+                    PrestamosTotales = d.PrestamosTotales,
+                    SaldoCartera = d.SaldoCartera,
+                    MontoRecuperadoMes = d.MontoRecuperadoMes,
+                    ClientesEnMora = d.ClientesEnMora,
+                    MoraTotal = d.MoraTotal,
+                    PorEnmora = d.PorEnmora,
+                    NumClienteMoraVigente = d.NumClienteMoraVigente,
+                    MoraVigente = d.MoraVigente,
+                    PorMoraVigente = d.PorMoraVigente,
+                    NumClienteMoraVencida = d.NumClienteMoraVencida,
+                    MoraVencida = d.MoraVencida,
+                    PorMoraVencida = d.PorMoraVencida,
+                    ClienteAlDia = d.ClienteAlDia,
+                    ClienteAdelantados = d.ClienteAdelantados,
+                    PorClienteAlDia = d.PorClienteAlDia,
+                    CreditoPromedio = d.CreditoPromedio,
+                    FechaCreacion = d.FechaCreacion,
+                    FechaHoraCreacion = d.FechaHoraCreacion
+                }).OrderBy(i => i.NombreSupervisor)  
+                    .ThenBy(i => i.Sucursal)               
+                    .ThenBy(i => i.Analista)               
+                    .ToList();
 
             using var package = new ExcelPackage();
             using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Indicadores");
-            using ExcelWorksheet sheet2 = package.Workbook.Worksheets.Add("Sucursal");
+            using ExcelWorksheet sheet2 = package.Workbook.Worksheets.Add("Supervisores");
+            using ExcelWorksheet sheet3 = package.Workbook.Worksheets.Add("Sucursal");
 
             sheet.Cells["A2"].Value = $"INDICADORES POR PROMOTOR - FECHA INDICADOR: {fechaIndicador.Date:dd/MM/yyy}";
 
+            string lastSupervisor = null;
+            foreach (var item in indicadoresFinales)
+            {
+                if (item.NombreSupervisor == lastSupervisor) {
+                    item.NombreSupervisor = "";
+                    item.IdSupervisor = null;
+                }
+                else
+                    lastSupervisor = item.NombreSupervisor;
+            }
+
             //Cargando tabla.
-            var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
+            var range = sheet.Cells["A4"].LoadFromCollection(indicadoresFinales, true, TableStyles.Light20);
             var table = sheet.Tables.FirstOrDefault();
 
-            var range2 = sheet2.Cells["A4"].LoadFromCollection(dataSucursal, true, TableStyles.Light20);
+            var range2 = sheet2.Cells["A4"].LoadFromCollection(dataSupervisor, true, TableStyles.Light20);
             var table2 = sheet2.Tables.FirstOrDefault();
 
-            //Columnas.
-            int[] integerColumns = new[] { 4, 5, 8, 11, 14, 17, 18 };
-            int[] numberColumns = new[] { 6, 7, 9, 12, 15 };
-            int[] dateColumns = new[] { 21,23 };
+            var range3 = sheet3.Cells["A4"].LoadFromCollection(dataSucursal, true, TableStyles.Light20);
+            var table3 = sheet3.Tables.FirstOrDefault();
 
-            int[] integerColumns2 = new[] { 2, 3, 6, 9, 12, 15, 16 };
-            int[] numberColumns2 = new[] { 4, 5, 7, 10, 13 };
+            //Columnas.
+            int[] integerColumns = new[] { 6,7,10,13,16,19,20 };
+            int[] numberColumns = new[] { 8,9,11,14,17,22};
+            int[] porcentage = new[] { 12,15,18,21 };
+            int[] dateColumns = new[] { 23};
+            int[] dateColumnsHours = new[] { 24 };
+
+            int[] integerColumns2 = new[] { 3,4,7,10,13,16,17};
+            int[] porcentage2 = new[] { 9,12,15,18 };
+            int[] promedio = new[] { 19 };
+            int[] numberColumns2 = new[] { 5,6,8,11,14};
+
+            int[] integerColumns3 = new[] { 2, 3, 6, 9, 12, 15, 16 };
+            int[] promedio2 = new[] { 18};
+            int[] numberColumns3 = new[] { 4, 5, 7, 10, 13 };
 
             //Formato de columnas de tabla.
             if (table is not null)
@@ -102,18 +169,32 @@ namespace taurus_cm.Areas.Reports.Controllers
                 table.ShowTotal = true;
                 ExcelHelper.SetColumnsFormat(sheet, table, integerColumns, ExcelHelper.NUMBER_PRECISION_0_FORMAT, RowFunctions.Sum);
                 ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, porcentage, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.None);
                 ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+                ExcelHelper.SetColumnsFormat(sheet, table, dateColumnsHours, ExcelHelper.HOURS_FORMAT, RowFunctions.None);
             }
+
             //Formato de columnas de tabla.
             if (table2 is not null)
             {
                 table2.ShowTotal = true;
                 ExcelHelper.SetColumnsFormat(sheet2, table2, integerColumns2, ExcelHelper.NUMBER_PRECISION_0_FORMAT, RowFunctions.Sum);
                 ExcelHelper.SetColumnsFormat(sheet2, table2, numberColumns2, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet2, table2, porcentage2, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.None);
+                ExcelHelper.SetColumnsFormat(sheet2, table2, promedio, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Average);
+            }
+            //Formato de columnas de tabla.
+            if (table3 is not null)
+            {
+                table3.ShowTotal = true;
+                ExcelHelper.SetColumnsFormat(sheet3, table3, integerColumns3, ExcelHelper.NUMBER_PRECISION_0_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet3, table3, numberColumns3, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet3, table3, promedio2, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Average);
             }
             //Ajustando todas las columnas.
             range.AutoFitColumns();
             range2.AutoFitColumns();
+            range3.AutoFitColumns();
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Indicadores por Promotor {DateTime.Now:dd/MM/yyyy}.xlsx");
         }
 
@@ -909,15 +990,20 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             using var package = new ExcelPackage();
             using ExcelWorksheet hoja = package.Workbook.Worksheets.Add("Gestores");
-            using ExcelWorksheet hoja2 = package.Workbook.Worksheets.Add("Sucursal");
+            using ExcelWorksheet hoja2 = package.Workbook.Worksheets.Add("Supervisor");
+            using ExcelWorksheet hoja3 = package.Workbook.Worksheets.Add("Sucursal");
 
             //titulo 
             hoja.Cells["C1"].Value = "Reporte Comparativo";
             hoja.Cells["C2"].Value = $"{fechaFin:dd/MM/yyyy} - {fechaInicio:dd/MM/yyyy}";
 
             // ===== Hoja de Sucursales =====
-            hoja2.Cells["C1"].Value = "Reporte Comparativo por Sucursal";
+            hoja2.Cells["C1"].Value = "Reporte Comparativo por Supervisor";
             hoja2.Cells["C2"].Value = $"{fechaFin:dd/MM/yyyy} - {fechaInicio:dd/MM/yyyy}";
+
+            // ===== Hoja de Supervisor =====
+            hoja3.Cells["C1"].Value = "Reporte Comparativo por Sucursal";
+            hoja3.Cells["C2"].Value = $"{fechaFin:dd/MM/yyyy} - {fechaInicio:dd/MM/yyyy}";
 
             // Encabezados
             hoja.Cells["C4"].Value = "Analista";
@@ -926,11 +1012,17 @@ namespace taurus_cm.Areas.Reports.Controllers
             hoja.Cells["F4"].Value = $"{fechaInicio:dd/MM/yyyy}";
             hoja.Cells["G4"].Value = "Diferencia";
 
-            hoja2.Cells["C4"].Value = "Sucursal";
+            hoja2.Cells["C4"].Value = "Supervisor";
             hoja2.Cells["D4"].Value = "Indicadores";
             hoja2.Cells["E4"].Value = $"{fechaFin:dd/MM/yyyy}";
             hoja2.Cells["F4"].Value = $"{fechaInicio:dd/MM/yyyy}";
             hoja2.Cells["G4"].Value = "Diferencia";
+
+            hoja3.Cells["C4"].Value = "Sucursal";
+            hoja3.Cells["D4"].Value = "Indicadores";
+            hoja3.Cells["E4"].Value = $"{fechaFin:dd/MM/yyyy}";
+            hoja3.Cells["F4"].Value = $"{fechaInicio:dd/MM/yyyy}";
+            hoja3.Cells["G4"].Value = "Diferencia";
 
             List<DateTime> listaFechas = new() { fechaInicio.Date, fechaFin.Date };
 
@@ -942,11 +1034,16 @@ namespace taurus_cm.Areas.Reports.Controllers
             var dataSucursalInicio = await _context.Procedures.IndicadoresPorSucursalAsync(gestores, fechaInicio.Date);
             var dataSucursalFin = await _context.Procedures.IndicadoresPorSucursalAsync(gestores, fechaFin.Date);
 
+            var dataSupervisorInicio = await _context.Procedures.IndicadoresPorSupervisorAsync(gestores, fechaInicio.Date);
+            var dataSupervisorFin = await _context.Procedures.IndicadoresPorSupervisorAsync(gestores, fechaFin.Date);
+
             if (filtroSucursal != "0")
             {
                 ResultadoFiltro = ResultadoFiltro.Where(a => a.Sucursal.Equals(filtroSucursal)).ToList();
                 dataSucursalInicio = dataSucursalInicio.Where(a => a.Sucursal.Equals(filtroSucursal)).ToList();
                 dataSucursalFin = dataSucursalFin.Where(a => a.Sucursal.Equals(filtroSucursal)).ToList();
+                dataSupervisorInicio = dataSupervisorInicio.Where(a => a.Sucursal.Equals(filtroSucursal)).ToList();
+                dataSupervisorFin = dataSupervisorFin.Where(a => a.Sucursal.Equals(filtroSucursal)).ToList();
             }
 
             var analistas = ResultadoFiltro
@@ -964,6 +1061,16 @@ namespace taurus_cm.Areas.Reports.Controllers
                 .Distinct()
                 .OrderBy(x => x)
                 .ToList();
+
+            // Combinar resultados supervisor
+            var supervisores = dataSupervisorInicio
+                .Select(x => x.NombreSupervisor)
+                .Union(dataSupervisorFin.Select(x => x.NombreSupervisor))
+                .Distinct()
+                .OrderBy(x => x)
+                .ToList();
+
+            int rowSupervisor = 5;
 
             int rowSucursal = 5;
 
@@ -1010,6 +1117,47 @@ namespace taurus_cm.Areas.Reports.Controllers
 
                 row++; // Fila en blanco después de cada analista
             }
+            foreach (var supervisor in supervisores)
+            {
+                var f1 = dataSupervisorInicio.FirstOrDefault(x => x.NombreSupervisor == supervisor);
+                var f2 = dataSupervisorFin.FirstOrDefault(x => x.NombreSupervisor == supervisor);
+
+                var indicadores = new (string Nombre, object? ValorF2, object? ValorF1, object? Diferencia)[]
+                {
+                    ("SALDO CARTERA", f2?.SaldoCartera, f1?.SaldoCartera, (f1?.SaldoCartera ?? 0) - (f2?.SaldoCartera ?? 0)),
+                    ("CLIENTES TOTALES", f2?.ClientesTotales, f1?.ClientesTotales, (f1?.ClientesTotales ?? 0) - (f2?.ClientesTotales ?? 0)),
+                    ("CLIENTES EN MORA CORRIENTE", f2?.NumClienteMoraVigente, f1?.NumClienteMoraVigente, (f1?.NumClienteMoraVigente ?? 0) - (f2?.NumClienteMoraVigente ?? 0)),
+                    ("MORA CORRIENTE", f2?.MoraVigente, f1?.MoraVigente, (f1?.MoraVigente ?? 0) - (f2?.MoraVigente ?? 0)),
+                    ("% MORA CORRIENTE", f2?.PorMoraVigente, f1?.PorMoraVigente, (f1?.PorMoraVigente ?? 0) - (f2?.PorMoraVigente ?? 0)),
+                    ("MORA TOTAL", f2?.MoraTotal, f1?.MoraTotal, (f1?.MoraTotal ?? 0) - (f2?.MoraTotal ?? 0)),
+                    ("% MORA TOTAL", f2?.PorEnMora, f1?.PorEnMora, (f1?.PorEnMora ?? 0) - (f2?.PorEnMora ?? 0)),
+                    ("SALDOS VENCIDOS", f2?.MoraVencida, f1?.MoraVencida, (f1?.MoraVencida ?? 0) - (f2?.MoraVencida ?? 0)),
+                    ("% SALDOS VENCIDOS", f2?.PorMoraVencida, f1?.PorMoraVencida, (f1?.PorMoraVencida ?? 0) - (f2?.PorMoraVencida ?? 0)),
+                    ("TOTAL CLIENTES VENCIDOS", f2?.NumClienteMoraVencida, f1?.NumClienteMoraVencida, (f1?.NumClienteMoraVencida ?? 0) - (f2?.NumClienteMoraVencida ?? 0)),
+                    ("RECUPERACIÓN", f2?.MontoRecuperadoMes, f1?.MontoRecuperadoMes, (f1?.MontoRecuperadoMes ?? 0) - (f2?.MontoRecuperadoMes ?? 0)),
+                };
+
+                var rep = 1;
+                foreach (var indicador in indicadores)
+                {
+
+                    if (rep == 1)
+                    {
+                        hoja2.Cells[rowSupervisor, 3].Value = supervisor;
+                        hoja2.Cells[rowSupervisor, 3].Style.Font.Bold = true;
+                    }
+                    rep++;
+                    hoja2.Cells[rowSupervisor, 4].Value = indicador.Nombre;
+                    hoja2.Cells[rowSupervisor, 5].Value = indicador.ValorF2;
+                    hoja2.Cells[rowSupervisor, 6].Value = indicador.ValorF1;
+                    hoja2.Cells[rowSupervisor, 7].Value = indicador.Diferencia;
+
+                    hoja2.Cells[rowSupervisor, 5, rowSupervisor, 7].Style.Numberformat.Format = "#,##0.00";
+                    rowSupervisor++;
+                }
+                rowSupervisor++;
+            }
+
             foreach (var sucursal in sucursales)
             {
                 var f1 = dataSucursalInicio.FirstOrDefault(x => x.Sucursal == sucursal);
@@ -1036,33 +1184,38 @@ namespace taurus_cm.Areas.Reports.Controllers
 
                     if (rep == 1)
                     {
-                        hoja2.Cells[rowSucursal, 3].Value = sucursal;
-                        hoja2.Cells[rowSucursal, 3].Style.Font.Bold = true;
+                        hoja3.Cells[rowSucursal, 3].Value = sucursal;
+                        hoja3.Cells[rowSucursal, 3].Style.Font.Bold = true;
                     }
                     rep++;
-                    hoja2.Cells[rowSucursal, 4].Value = indicador.Nombre;
-                    hoja2.Cells[rowSucursal, 5].Value = indicador.ValorF2;
-                    hoja2.Cells[rowSucursal, 6].Value = indicador.ValorF1;
-                    hoja2.Cells[rowSucursal, 7].Value = indicador.Diferencia;
+                    hoja3.Cells[rowSucursal, 4].Value = indicador.Nombre;
+                    hoja3.Cells[rowSucursal, 5].Value = indicador.ValorF2;
+                    hoja3.Cells[rowSucursal, 6].Value = indicador.ValorF1;
+                    hoja3.Cells[rowSucursal, 7].Value = indicador.Diferencia;
 
-                    hoja2.Cells[rowSucursal, 5, rowSucursal, 7].Style.Numberformat.Format = "#,##0.00";
+                    hoja3.Cells[rowSucursal, 5, rowSucursal, 7].Style.Numberformat.Format = "#,##0.00";
                     rowSucursal++;
                 }
                 rowSucursal++;
             }
             // Aplicar estilo de tabla
-            var rangoTabla = hoja.Cells[4, 3, row - 1, 7]; ;
+            var rangoTabla = hoja.Cells[4, 3, row -  1, 7]; ;
             var tabla = hoja.Tables.Add(rangoTabla, "Gestores");
             tabla.ShowHeader = true;
 
             // Aplicar estilo de tabla
-            var rangoTabla2 = hoja2.Cells[4, 3, rowSucursal - 1, 7];
-            var tabla2 = hoja2.Tables.Add(rangoTabla2, "Sucursales");
+            var rangoTabla2= hoja2.Cells[4, 3, rowSupervisor - 1, 7];
+            var tabla2 = hoja2.Tables.Add(rangoTabla2, "Supervisores");
             tabla2.ShowHeader = true;
 
+            // Aplicar estilo de tabla
+            var rangoTabla3 = hoja3.Cells[4, 3, rowSucursal - 1, 7];
+            var tabla3 = hoja3.Tables.Add(rangoTabla3, "Sucursales");
+            tabla3.ShowHeader = true;
 
             hoja.Cells[4, 3, row - 1, 7].AutoFitColumns();
             hoja2.Cells[4, 3, row - 1, 7].AutoFitColumns();
+            hoja3.Cells[4, 3, row - 1, 7].AutoFitColumns();
 
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Comparativa_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx");
         }
