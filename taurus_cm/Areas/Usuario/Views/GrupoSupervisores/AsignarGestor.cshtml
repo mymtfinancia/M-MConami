@@ -96,7 +96,9 @@
     </div>
 
 </div>
-
+@section Styles{
+    <link rel="stylesheet" href="~/assets/vendor/libs/toastr/toastr.css">
+}
 @section Scripts {
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script>
@@ -159,7 +161,7 @@
 
         $('#guardar-btn').on('click', function () {
             if (Object.keys(cambios).length === 0) {
-                alert('No hay cambios que guardar.');
+                toastr.warning('No hay cambios que guardar.');
                 return;
             }
 
@@ -171,7 +173,7 @@
                 contentType: 'application/json',
                 data: JSON.stringify(cambios),
                 success: function (response) {
-                    alert('Asignaciones guardadas correctamente.');
+                    toastr.success('Asignaciones guardadas correctamente.');
                     cambios = {}; // limpiar cambios después de guardar
                 },
                 error: function (xhr, status, error) {
