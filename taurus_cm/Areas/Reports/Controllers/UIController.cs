@@ -51,19 +51,22 @@ namespace taurus_cm.Areas.Reports.Controllers
             _viewEngine = viewEngine;
             _applicationUser = applicationUser;
         }
-
+        [SecurityFilter("")]
         public async Task<IActionResult> GerenteAsync()
         {
             var usuarioLogeado = await _context.DatosGeneralesColaboradorV
-                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()));
 
             await _context.Procedures.IndicadoresPromotorAsync();
 
+            // Indicadores generales del día
             var data = await _context.IndicadoresColaborador
                 .Where(d => d.FechaCreacion == DateTime.Now.Date)
                 .ToListAsync();
 
+            List<IndicadoresColaborador> indicadoresSinSupervisor = new();
+
+            // Filtros según puesto
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
                 if (usuarioLogeado.Puesto == (int)EnumPuestos.GerenteOperativa)
@@ -84,8 +87,22 @@ namespace taurus_cm.Areas.Reports.Controllers
                     data = data.Where(d => d.Analista.Equals(_applicationUser.UsuarioLogeado.Nombre)).ToList();
                 }
             }
+            else
+            {
+                // Solo si es Gerente General o SuperAdministrador
+                var gestoresSinSupervisor = await _context.DatosGeneralesColaboradorV
+                    .Where(s => s.Puesto == (int)EnumPuestos.OficialDeCredito && s.Estado.Value && s.Idsupervisor == null)
+                    .Select(s => s.Id)
+                    .ToListAsync();
 
-            var idsAnalistas = data.Select(r => r.IdAnalista).ToList();
+                indicadoresSinSupervisor = await _context.IndicadoresColaborador
+                    .Where(d => d.FechaCreacion == DateTime.Now.Date &&
+                                d.IdAnalista.HasValue &&
+                                gestoresSinSupervisor.Contains(d.IdAnalista.Value))
+                    .ToListAsync();
+            }
+
+            var idsAnalistas = data.Select(r => r.IdAnalista).Distinct().ToList();
 
             var Colaboradores = await _context.GrupoSupervisoresV
                 .Where(c => idsAnalistas.Contains(c.IdGestor))
@@ -101,10 +118,13 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             List<Sucursal> suc = await _context.Sucursal.ToListAsync();
             ViewBag.Sucursal = suc;
+            ViewBag.IndicadoresSinSupervisor = indicadoresSinSupervisor;
+
             await _context.DisposeAsync();
 
             return View(Colaboradores);
         }
+
 
         [HttpPost]
         public async Task<IActionResult> IndicadoresPromotorFiltro([FromBody] FiltroAnalistasDTO filtro)

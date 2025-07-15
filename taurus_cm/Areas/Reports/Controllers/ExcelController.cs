@@ -43,6 +43,8 @@ namespace taurus_cm.Areas.Reports.Controllers
                     .ToList();
             }
 
+            List<IndicadoresColaborador> indicadoresSinSupervisor = new();
+
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
             var data = await _context.IndicadoresColaborador.Where(d => d.FechaCreacion == fechaIndicador.Date && listaGestores.Contains(d.IdAnalista.Value)).ToListAsync();
@@ -70,6 +72,20 @@ namespace taurus_cm.Areas.Reports.Controllers
                     data = data.Where(a => a.Analista.Replace(" ", "").Equals(promotor)).ToList();
                     dataSucursal = dataSucursal.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
                 }
+            }
+            else
+            {
+                // Solo si es Gerente General o SuperAdministrador
+                var gestoresSinSupervisor = await _context.DatosGeneralesColaboradorV
+                    .Where(s => s.Puesto == (int)EnumPuestos.OficialDeCredito && s.Estado.Value && s.Idsupervisor == null)
+                    .Select(s => s.Id)
+                    .ToListAsync();
+
+                indicadoresSinSupervisor = await _context.IndicadoresColaborador
+                    .Where(d => d.FechaCreacion == DateTime.Now.Date &&
+                                d.IdAnalista.HasValue &&
+                                gestoresSinSupervisor.Contains(d.IdAnalista.Value))
+                    .ToListAsync();
             }
             //filtrando data por sucursal
             if (sucursal != "0")
@@ -136,6 +152,38 @@ namespace taurus_cm.Areas.Reports.Controllers
                 else
                     lastSupervisor = item.NombreSupervisor;
             }
+
+            // Solo si hay indicadores sin supervisor
+            if (indicadoresSinSupervisor.Any())
+            {
+                var sheet4 = package.Workbook.Worksheets.Add("CreditosPersonales");
+
+                sheet4.Cells["A2"].Value = $"CRÉDITOS PERSONALES - FECHA INDICADOR: {fechaIndicador.Date:dd/MM/yyyy}";
+
+                var range4 = sheet4.Cells["A4"].LoadFromCollection(indicadoresSinSupervisor, true, TableStyles.Light20);
+                var table4 = sheet4.Tables.FirstOrDefault();
+
+                int[] integerColumns4 = new[] { 4, 5, 8, 11, 14, 17, 18 };
+                int[] numberColumns4 = new[] {6,7,9,12,15,20 };
+                int[] porcentage4 = new[] { 10,13,16,19};
+                int[] dateColumns4 = new[] { 21 };
+                int[] dateColumnsHours4 = new[] { 23};
+
+                // Formatos (usa los mismos que en la hoja principal)
+                if (table4 is not null)
+                {
+                    table4.ShowTotal = true;
+                    ExcelHelper.SetColumnsFormat(sheet4, table4, integerColumns4, ExcelHelper.NUMBER_PRECISION_0_FORMAT, RowFunctions.Sum);
+                    ExcelHelper.SetColumnsFormat(sheet4, table4, numberColumns4, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                    ExcelHelper.SetColumnsFormat(sheet4, table4, porcentage4, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.None);
+                    ExcelHelper.SetColumnsFormat(sheet4, table4, dateColumns4, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+                    ExcelHelper.SetColumnsFormat(sheet4, table4, dateColumnsHours4, ExcelHelper.HOURS_FORMAT, RowFunctions.None);
+                }
+
+                // Ajustar columnas
+                range4.AutoFitColumns();
+            }
+
 
             //Cargando tabla.
             var range = sheet.Cells["A4"].LoadFromCollection(indicadoresFinales, true, TableStyles.Light20);

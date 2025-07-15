@@ -3,6 +3,8 @@
 @{
     ViewData["Title"] = "Reportes en excel";
     List<Sucursal> sucu = ViewBag.Sucursal;
+    List<IndicadoresColaborador> indicadoresSinSupervisor = ViewBag.IndicadoresSinSupervisor;
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
     var agrupado = Model
        .GroupBy(x => x.Sucursal)
        .ToDictionary(
@@ -177,6 +179,11 @@
                         <li class="nav-item">
                             <a class="nav-link" data-toggle="tab" href="#navs-top-sucursalE">Estadísticas por Sucursales</a>
                         </li>
+                        @{
+                            <li class="nav-item">
+                                <a class="nav-link" data-toggle="tab" href="#navs-top-CreditosPersonales">Creditos Personales</a>
+                            </li>
+                        }
                     </ul>
                     <div class="tab-content">
                         <div class="text-center h-100 p-3 loading" style="display:none;">
@@ -213,6 +220,12 @@
                         <div class="tab-pane fade " id="navs-top-sucursalE">
                             <div class="card-body">
 
+                                <hr />
+                            </div>
+                        </div>
+                        <div class="tab-pane fade " id="navs-top-CreditosPersonales">
+                            <div class="card-body">
+                                @await Html.PartialAsync("../Preview/IndicadoresCreditosPersonales", indicadoresSinSupervisor)
                                 <hr />
                             </div>
                         </div>
