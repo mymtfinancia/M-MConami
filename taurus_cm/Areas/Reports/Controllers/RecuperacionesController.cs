@@ -12,6 +12,7 @@ using taurus_data.Repositories.Reports;
 using DocumentFormat.OpenXml.EMMA;
 using taurus_cm.Models;
 using taurus_cm.Areas.Reports;
+using taurus_data.Interfaces;
 
 namespace taurus_cm.Areas.Reports.Controllers
 {
@@ -21,11 +22,13 @@ namespace taurus_cm.Areas.Reports.Controllers
     {
         private readonly credit_managerContext _context;
         private readonly IConfiguration _configuration;
-
-        public RecuperacionesController(credit_managerContext context, IHttpContextAccessor accessor, IConfiguration configuration) : base(accessor, configuration)
+        private readonly IApplicationUser _applicationUser;
+        public RecuperacionesController(credit_managerContext context, IHttpContextAccessor accessor, IConfiguration configuration,
+            IApplicationUser applicationUser) : base(accessor, configuration)
         {
             _context = context;
             _configuration = configuration;
+            _applicationUser = applicationUser;
         }
 
         public async Task<IActionResult> ProyecciondeRecuperaciones()
@@ -50,17 +53,11 @@ namespace taurus_cm.Areas.Reports.Controllers
                         .Where(a => a.FechaPago.Date >= fecInicio.Value.Date && a.FechaPago.Date <= fecFinal.Value.Date)
                         .AsQueryable();
 
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    query = query.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
-                }
-                else
-                {
-                    query = query.Where(a => a.IdPromotor == usuarioLogeado.Id);
-                }
-            }
+            query = RestriccionesHelper.AplicarRestricciones(
+               query,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             // Aplicar filtros adicionales
             if (idPromotor > 0)
@@ -118,17 +115,11 @@ namespace taurus_cm.Areas.Reports.Controllers
                       .Where(x => x.FechaPago.Date >= fecInicio.Date && x.FechaPago.Date <= fecFinal.Date)
                       .AsQueryable();
 
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    query = query.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
-                }
-                else
-                {
-                    query = query.Where(a => a.IdPromotor == usuarioLogeado.Id);
-                }
-            }
+            query = RestriccionesHelper.AplicarRestricciones(
+               query,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             if (OficialCredito > 0)
                 query = query.Where(a => a.IdPromotor == OficialCredito);

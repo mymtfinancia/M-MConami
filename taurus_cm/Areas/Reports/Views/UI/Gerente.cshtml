@@ -3,7 +3,12 @@
 @{
     ViewData["Title"] = "Reportes en excel";
     List<Sucursal> sucu = ViewBag.Sucursal;
-    var grupos = Model.GroupBy(a => a.Sucursal);
+    var agrupado = Model
+       .GroupBy(x => x.Sucursal)
+       .ToDictionary(
+           g => g.Key,
+           g => g.GroupBy(x => new { x.IdSupervisor, x.NombreSupervisor })
+       );
 }
 
 <style>
@@ -17,6 +22,18 @@
         margin-right: 5px; /* Opcional: Espaciado */
     }
 
+    .toggle-sucursal,
+    .toggle-supervisor {
+        width: 100%;
+        text-align: left;
+    }
+
+    .card-header .nombreSupervisor {
+        background: none;
+        border: none;
+        padding: 0;
+        font-weight: bold;
+    }
 </style>
 
 <div class="w-100">
@@ -27,25 +44,47 @@
             <hr />
         </div>
         <div class="mt-3 row">
-            @foreach (var grupo in grupos)
+            @foreach (var sucursalGroup in agrupado)
             {
-                <div class="col-md-4 mb-4">
-                    <h5 class="mt-3 text-primary">@grupo.Key</h5>
-                    <!-- Checkbox para seleccionar todo el grupo -->
-                    <div class="d-flex align-items-center mt-2" style="gap:8px">
-                        <input type="checkbox"
-                               class="custom-checkbox select-all"
-                               data-group="@grupo.Key"
-                               id="selectAll-@grupo.Key" />
-                        <label class="font-weight-bold m-0" for="selectAll-@grupo.Key">Seleccionar todo</label>
+                <div class="col-md-4 mb-3">
+                    <button class="btn btn-outline-primary toggle-sucursal w-100 text-start" type="button" data-bs-toggle="collapse" data-target="#sucursal-@sucursalGroup.Key.Replace(" ", "")">
+                        <strong>@sucursalGroup.Key</strong>
+                    </button>
+                    <div class="collapse mt-2" id="sucursal-@sucursalGroup.Key.Replace(" ", "")">
+                        @foreach (var supervisorGroup in sucursalGroup.Value)
+                        {
+                            <div class="card mb-3">
+                                <div class="card-header bg-success bg-opacity-10">
+                                    <button class="btn btn-sm btn-success nombreSupervisor toggle-supervisor" type="button" data-bs-toggle="collapse" data-target="#supervisor-@supervisorGroup.Key.IdSupervisor">
+                                        @(supervisorGroup.Key.NombreSupervisor ?? "Sin supervisor")
+                                    </button>
+                                </div>
+                                <div class="card-body collapse show" id="supervisor-@supervisorGroup.Key.IdSupervisor">
+                                    <!-- Checkbox para seleccionar todo el grupo de este supervisor -->
+                                    <div class="d-flex align-items-center mt-2" style="gap:8px">
+                                        <input type="checkbox"
+                                               class="custom-checkbox select-all"
+                                               data-group="sup-@supervisorGroup.Key.IdSupervisor"
+                                               id="selectAll-@supervisorGroup.Key.IdSupervisor" />
+                                        <label class="font-weight-bold m-0" for="selectAll-@supervisorGroup.Key.IdSupervisor">Seleccionar todo</label>
+                                    </div>
+
+                                    @foreach (var analista in supervisorGroup)
+                                    {
+                                        <div class="d-flex align-items-center mt-2" style="gap:8px">
+                                            <input class="custom-checkbox group-item"
+                                                   data-group="sup-@supervisorGroup.Key.IdSupervisor"
+                                                   id="select-@analista.IdAnalista"
+                                                   type="checkbox"
+                                                   name="name"
+                                                   value="@analista.IdAnalista" />
+                                            <label class="m-0" for="select-@analista.IdAnalista">@analista.Analista</label>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
                     </div>
-                    @foreach (var item in grupo)
-                    {
-                        <div class="d-flex align-items-center mt-2" style="gap:8px">
-                            <input class="custom-checkbox group-item" data-group="@grupo.Key" id="select-@item.Analista" type="checkbox" name="name" value="@item.IdAnalista" />
-                            <label class="m-0" for="select-@item.Analista">@item.Analista</label>
-                        </div>
-                    }
                 </div>
             }
         </div>
@@ -127,6 +166,12 @@
                             <a class="nav-link" data-toggle="tab" href="#navs-top-profile">Estadísticas por oficial</a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#navs-top-supervisor">Supervisores</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#navs-top-supervisorE">Estadísticas por Supervisor</a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link" data-toggle="tab" href="#navs-top-sucursal">Sucursales</a>
                         </li>
                         <li class="nav-item">
@@ -146,6 +191,18 @@
                             </div>
                         </div>
                         <div class="tab-pane fade" id="navs-top-profile">
+                        </div>
+                        <div class="tab-pane fade " id="navs-top-supervisor">
+                            <div class="card-body">
+
+                                <hr />
+                            </div>
+                        </div>
+                        <div class="tab-pane fade " id="navs-top-supervisorE">
+                            <div class="card-body">
+
+                                <hr />
+                            </div>
                         </div>
                         <div class="tab-pane fade " id="navs-top-sucursal">
                             <div class="card-body">
@@ -331,6 +388,8 @@
                     $("#navs-top-profile").html(data.vista2);
                     $("#navs-top-sucursal .card-body").html(data.vista3);
                     $("#navs-top-sucursalE .card-body").html(data.vista4);
+                    $("#navs-top-supervisor .card-body").html(data.vista5);
+                    $("#navs-top-supervisorE .card-body").html(data.vista6);
                 },
                 error: function (xhr, textStatus, errorThrown) {
                     console.error("Error al cargar los datos filtrados: " + errorThrown);
@@ -341,6 +400,16 @@
                 }
             });
         }
+        //animaciones
+        $(document).on('click', '.toggle-sucursal', function () {
+            const target = $(this).data('target');
+            $(target).slideToggle();
+        });
+
+        $(document).on('click', '.toggle-supervisor', function () {
+            const target = $(this).data('target');
+            $(target).slideToggle();
+        });
     </script>
 
 }

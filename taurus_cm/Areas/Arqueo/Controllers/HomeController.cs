@@ -6,8 +6,10 @@ using Microsoft.EntityFrameworkCore;
 using System.Data.SqlClient;
 using System.Security.Claims;
 using taurus_cm.Areas.Core.Controllers;
+using taurus_cm.Helpers;
 using taurus_cm.Utils;
 using taurus_data.Constants;
+using taurus_data.Interfaces;
 using taurus_data.Models.Database;
 
 namespace taurus_cm.Areas.Arqueo.Controllers
@@ -20,15 +22,17 @@ namespace taurus_cm.Areas.Arqueo.Controllers
         private readonly credit_managerContext _context;
         private readonly UserManager<IdentityUser> _userManager;
         private readonly IHttpContextAccessor _accessor;
+        private readonly IApplicationUser _applicationUser;
 
         public HomeController(credit_managerContext context, UserManager<IdentityUser> userManager, ILogger<HomeController> logger,
-            IHttpContextAccessor accessor, IConfiguration configuration)
+            IHttpContextAccessor accessor, IConfiguration configuration, IApplicationUser applicationUser)
             : base(accessor, configuration)
         {
             _logger = logger;
             _context = context;
             _userManager = userManager;
             _accessor = accessor;
+            _applicationUser = applicationUser;
         }
 
         public async Task<IActionResult> Index()
@@ -40,22 +44,18 @@ namespace taurus_cm.Areas.Arqueo.Controllers
 
             IQueryable<InfoArqueoDesembolsadorV> info = _context.InfoArqueoDesembolsadorV.OrderBy(a => a.NombreColaborador);
 
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    //Aplicar restriccion por sucursal.
-                    query = query.Where(a => a.Idsucursal == usuarioLogeado.Sucursal);
+            query = RestriccionesHelper.AplicarRestricciones(
+                query,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.Idsucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => a.Id == usuarioLogeado.Id));
 
-                    info = info.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
-                }
-                else
-                {
-                    query = query.Where(a => a.Id == usuarioLogeado.Id);
+            info = RestriccionesHelper.AplicarRestricciones(
+               info,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => a.Id == usuarioLogeado.Id));
 
-                    info = info.Where(a => a.Id == usuarioLogeado.Id);
-                }
-            }
             List<InfoArqueosPromotorV> colaboradores = await query.ToListAsync();
             List<InfoArqueoDesembolsadorV> result = await info.ToListAsync();
 
@@ -371,17 +371,11 @@ namespace taurus_cm.Areas.Arqueo.Controllers
 
             arqueosQuery = arqueosQuery.Where(x => x.CreadoEn.Date >= fecInicio.Date && x.CreadoEn.Date <= fecFinal.Date);
 
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    arqueosQuery = arqueosQuery.Where(a => a.Idsucursal == usuarioLogeado.Sucursal);
-                }
-                else
-                {
-                    arqueosQuery = arqueosQuery.Where(a => a.Id == usuarioLogeado.Id);
-                }
-            }
+            arqueosQuery = RestriccionesHelper.AplicarRestricciones(
+              arqueosQuery,
+              _applicationUser.UsuarioLogeado,
+              data => data.Where(a => a.Idsucursal == usuarioLogeado.Sucursal),
+              data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             if (sucursal != 0)
             {
@@ -410,24 +404,17 @@ namespace taurus_cm.Areas.Arqueo.Controllers
 
             arqueosQuery = arqueosQuery.Where(x => x.CreadoEn.Date >= fecInicio.Date && x.CreadoEn.Date <= fecFinal.Date);
 
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    arqueosQuery = arqueosQuery.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
-                }
-                else
-                {
-                    arqueosQuery = arqueosQuery.Where(a => a.Id == usuarioLogeado.Id);
-                }
-            }
+            arqueosQuery = RestriccionesHelper.AplicarRestricciones(
+               arqueosQuery,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => a.Id == usuarioLogeado.Id));
 
             if (sucursal != 0)
             {
                 arqueosQuery = arqueosQuery.Where(a => a.IdSucursal == sucursal);
             }
             
-
             arqueosQuery = arqueosQuery.OrderByDescending(a => a.CreadoEn).ThenByDescending(a => a.Id);
 
             List<ArqueoDesembolsadorV> arqueos = await arqueosQuery.ToListAsync();

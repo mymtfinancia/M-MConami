@@ -8,6 +8,7 @@ using System.Linq;
 using System.Net.WebSockets;
 using System.Text;
 using System.Threading.Tasks;
+using taurus_data.Constants;
 using taurus_data.Models.Database;
 
 namespace taurus_data.Repositories.Colaborador
@@ -43,6 +44,27 @@ namespace taurus_data.Repositories.Colaborador
                 if (result.Succeeded)
                 {
                     entry.UserId = await _userManager.GetUserIdAsync(user);
+
+                    // 🔸 CASO: Si se está creando un supervisor
+                    if (entry.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                    {
+                        // Buscar si existe un gerente de sucursal en esa sucursal
+                        var gerente = await _dbContext.DatosGeneralesColaborador
+                            .FirstOrDefaultAsync(c => c.Sucursal == entry.Sucursal && c.Puesto == (int)EnumPuestos.GerenteOperativa && c.Estado.Value);
+
+                        if (gerente is not null)
+                        {
+                            // Buscar gestores asignados a ese gerente
+                            var gestoresAsignados = await _dbContext.DatosGeneralesColaborador
+                                .Where(c => c.Idsupervisor == gerente.Id && c.Sucursal == entry.Sucursal)
+                                .ToListAsync();
+
+                            // Liberar a los gestores
+                            foreach (var g in gestoresAsignados)
+                                g.Idsupervisor = null;
+                        }
+                    }
+
                     var tracker = await _dbContext.DatosGeneralesColaborador.AddAsync(entry);
                     return tracker.Entity;
                 }
@@ -78,6 +100,26 @@ namespace taurus_data.Repositories.Colaborador
                 var item = await _dbContext.DatosGeneralesColaborador.FindAsync(entry.Id);
                 if (item is not null)
                 {
+                    var actual = await _dbContext.DatosGeneralesColaborador
+                       .AsNoTracking()
+                       .FirstOrDefaultAsync(x => x.Id == entry.Id);
+
+                    bool eraSupervisor = actual.Puesto == (int)EnumPuestos.SupervisorDeCreditos
+                                      || actual.Puesto == (int)EnumPuestos.GerenteOperativa;
+
+                    bool fueInactivado = !entry.Estado.Value;
+
+                    // 🔸 CASO 1: Inactivar a un SUPERVISOR → liberar gestores
+                    if (eraSupervisor && fueInactivado)
+                    {
+                        var gestoresAsignados = await _dbContext.DatosGeneralesColaborador
+                            .Where(g => g.Idsupervisor == entry.Id)
+                            .ToListAsync();
+
+                        foreach (var g in gestoresAsignados)
+                            g.Idsupervisor = null;
+                    }
+
                     item.Nombres = entry.Nombres;
                     item.Apellidos = entry.Apellidos;
                     item.Cedula = entry.Cedula;

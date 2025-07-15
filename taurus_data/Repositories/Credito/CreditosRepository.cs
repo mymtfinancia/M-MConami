@@ -1,6 +1,7 @@
 ﻿using Azure.Core;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
@@ -29,6 +30,28 @@ namespace taurus_data.Repositories.Credito
             _logger = logger;
         }
 
+        public static IQueryable<T> AplicarRestricciones<T>(
+        IQueryable<T> query,
+        DatosGeneralesColaborador usuarioLogeado,
+        Func<IQueryable<T>, IQueryable<T>> accionSucursal,
+        Func<IQueryable<T>, IQueryable<T>>? accionPromotor = null
+        )
+        {
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos
+                    || usuarioLogeado.Puesto == (int)EnumPuestos.Desembolsador
+                    || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteOperativa
+                    || usuarioLogeado.Puesto == (int)EnumPuestos.Cajero
+                    )
+                    return accionSucursal(query);
+
+                if (accionPromotor != null)
+                    return accionPromotor(query);
+            }
+
+            return query;
+        }
         public async Task<DataTableAjaxResult<SolicitudCreditoV>> ObtenerCreditosForDataTable(EstadoCredito estado, DataTableAjaxRequest dataTableRequest)
         {
             //Consulta completa.
@@ -40,12 +63,11 @@ namespace taurus_data.Repositories.Credito
             var query = _dbContext.SolicitudCreditoV.Where(x => x.IdEstado == state && x.Devuelta == false);
 
             //Aplicando seguridad por sucursal
-            if (!(colaborador.Puesto == (int)EnumPuestos.GerenteGeneral || colaborador.Puesto == (int)EnumPuestos.SuperAdministrador))
-                query = query.Where(a => a.IdSucursal == colaborador.Sucursal);
-
-            //Aplicando seguridad por puestos.
-            if (colaborador.Puesto == (int)EnumPuestos.OficialDeCredito)
-                query = query.Where(a => a.IdPromotor == colaborador.Id);
+            query = AplicarRestricciones(
+               query,
+               colaborador,
+               data => data.Where(a => a.IdSucursal == colaborador.Sucursal),
+               data => data.Where(a => a.IdPromotor == colaborador.Id));
 
             //Devolviendo modelo para DataTable.
             return await ObtenerCreditosForDataTableComun(query, dataTableRequest);
@@ -60,13 +82,11 @@ namespace taurus_data.Repositories.Credito
             var query = _dbContext.SolicitudCreditoV.Where(a => a.Devuelta == true);
 
             //Aplicando seguridad por sucursal
-            if (!(colaborador.Puesto == (int)EnumPuestos.GerenteGeneral || colaborador.Puesto == (int)EnumPuestos.SuperAdministrador))
-                query = query.Where(a => a.IdSucursal == colaborador.Sucursal);
-
-            //Aplicando seguridad por puestos.
-            if (colaborador.Puesto == (int)EnumPuestos.OficialDeCredito)
-                query = query.Where(a => a.IdPromotor == colaborador.Id);
-            
+            query = AplicarRestricciones(
+               query,
+               colaborador,
+               data => data.Where(a => a.IdSucursal == colaborador.Sucursal),
+               data => data.Where(a => a.IdPromotor == colaborador.Id));
 
             //Devolviendo modelo para DataTable.
             return await ObtenerCreditosForDataTableComun(query, dataTableRequest);
@@ -80,12 +100,11 @@ namespace taurus_data.Repositories.Credito
             var query = _dbContext.SolicitudCreditoV.Where(a => a.IdEstado == dataTableRequest.IdEstado);
 
             //Aplicando seguridad por sucursal
-            if (!(colaborador.Puesto == (int)EnumPuestos.GerenteGeneral || colaborador.Puesto == (int)EnumPuestos.SuperAdministrador))
-                query = query.Where(a => a.IdSucursal == colaborador.Sucursal);
-
-            //Aplicando seguridad por puestos.
-            if (colaborador.Puesto == (int)EnumPuestos.OficialDeCredito)
-                query = query.Where(a => a.IdPromotor == colaborador.Id);
+            query = AplicarRestricciones(
+               query,
+               colaborador,
+               data => data.Where(a => a.IdSucursal == colaborador.Sucursal),
+               data => data.Where(a => a.IdPromotor == colaborador.Id));
 
             return await ObtenerCreditosForDataTableComun(query, dataTableRequest);
         }

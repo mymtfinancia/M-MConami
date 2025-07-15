@@ -67,6 +67,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<GeoDataUltimaUbicV> GeoDataUltimaUbicV { get; set; }
         public virtual DbSet<GeoDataV> GeoDataV { get; set; }
         public virtual DbSet<GrupoProcesoSistema> GrupoProcesoSistema { get; set; }
+        public virtual DbSet<GrupoSupervisoresV> GrupoSupervisoresV { get; set; }
         public virtual DbSet<HistAnulacionPagoV> HistAnulacionPagoV { get; set; }
         public virtual DbSet<HistorialCierresCaja> HistorialCierresCaja { get; set; }
         public virtual DbSet<HistorialCreditos> HistorialCreditos { get; set; }
@@ -2822,6 +2823,25 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.Nombre)
                     .IsRequired()
                     .HasMaxLength(100)
+                    .IsUnicode(false);
+            });
+
+            modelBuilder.Entity<GrupoSupervisoresV>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("GrupoSupervisores_V", "Colaborador");
+
+                entity.Property(e => e.NombreGestor)
+                    .HasMaxLength(511)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.NombreSupervisor)
+                    .HasMaxLength(511)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Sucursal)
+                    .HasMaxLength(50)
                     .IsUnicode(false);
             });
 

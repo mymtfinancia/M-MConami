@@ -130,31 +130,15 @@ namespace taurus_cm.Areas.Credit.Controllers
                 return NotFound();
             }
 
-            if (usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador)
-            {
-                cartera = await _context.CobrosDelDiaV
+            cartera = await _context.CobrosDelDiaV
                     .Where(a => a.FechaDeCobro == DateTime.Now.Date && a.Saldo > 0 && a.IdEstadoCobro == 1)
                     .OrderBy(a => a.Cliente).ToListAsync();
-            }
-            else
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    //Aplicar restriccion por sucursal.
-                    cartera = await _context.CobrosDelDiaV
-                    .Where(a => a.FechaDeCobro == DateTime.Now.Date && a.Saldo > 0 && a.IdEstadoCobro == 1 && a.IdSucursal == usuarioLogeado.Sucursal)
-                    .OrderBy(a => a.Cliente)
-                    .ToListAsync();
-                }
-                else
-                {
-                    //Solo puede ver su cartera.
-                    cartera = await _context.CobrosDelDiaV
-                    .Where(a => a.FechaDeCobro == DateTime.Now.Date && a.Saldo > 0 && a.IdEstadoCobro == 1 && a.PromotorUserId == this._userLoggedId)
-                    .OrderBy(a => a.Cliente)
-                    .ToListAsync();
-                }                
-            }
+
+            cartera =  RestriccionesHelper.AplicarRestricciones_SP(
+               cartera,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList(),
+               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList());
 
             return View(cartera);
         }
@@ -376,27 +360,20 @@ namespace taurus_cm.Areas.Credit.Controllers
             }
 
             //Todos los clientes que les toca pago hoy, sin importar si el credito esta o no en atraso.
-            List<ListadoRutaDeTrabajoV> model = new List<ListadoRutaDeTrabajoV>();
+            List<ListadoRutaDeTrabajoV> model = _context.ListadoRutaDeTrabajoV.ToList();
 
             //Ver todos los datos de todas las rutas.
-            //Todos los clientes que les toca pago hoy, sin importar si el credito esta o no en atraso. 
-            if (usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral)
-                model = await _context.ListadoRutaDeTrabajoV.ToListAsync();
-            else
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    model = await _context.ListadoRutaDeTrabajoV
-                        .Where(a => a.IdSucursalPromotor == usuarioLogeado.Sucursal).ToListAsync();
-                    promotores = promotores.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
-                }
-                else
-                {
-                    //Solo los datos que le pertenecen al usuario logueado.
-                    model = _context.ListadoRutaDeTrabajoV.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
-                    promotores = promotores.Where(a => a.Id == usuarioLogeado.Id).ToList();
-                }                
-            }
+            model = RestriccionesHelper.AplicarRestricciones_SP(
+               model,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursalPromotor == usuarioLogeado.Sucursal).ToList(),
+               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList());
+
+            promotores = RestriccionesHelper.AplicarRestricciones_SP(
+               promotores,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList(),
+               data => data.Where(a => a.Id == usuarioLogeado.Id).ToList());
 
             await _context.DisposeAsync();
             this.ViewBag.IdPuesto = usuarioLogeado.Puesto;
@@ -420,26 +397,15 @@ namespace taurus_cm.Areas.Credit.Controllers
             }
 
             //Todos los clientes que les toca pago hoy, sin importar si el credito esta o no en atraso.
-            List<ListadoRutaDeTrabajoV> model = new List<ListadoRutaDeTrabajoV>();
+            List<ListadoRutaDeTrabajoV> model = _context.ListadoRutaDeTrabajoV.ToList();
 
             //Aplicar seguridad por datos.
             //Filtrar solo la cartera que le pertenece al usuario logueado.
-            if (usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral)
-                model = await _context.ListadoRutaDeTrabajoV.ToListAsync();
-            else
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    model = await _context.ListadoRutaDeTrabajoV
-                        .Where(a => a.IdSucursalPromotor == usuarioLogeado.Sucursal).ToListAsync();
-                }
-                else
-                {
-                    //Solo los datos que le pertenecen al usuario logueado.
-                    model = _context.ListadoRutaDeTrabajoV.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
-                }
-            }
-
+            model = RestriccionesHelper.AplicarRestricciones_SP(
+               model,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursalPromotor == usuarioLogeado.Sucursal).ToList(),
+               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList());
 
             //Aplicar filtros, si es que hay alguno seleccionado en pantalla.
             if (idSucursal != 0)

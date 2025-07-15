@@ -259,6 +259,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Colaborador].[GrupoSupervisores_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Core].[AsignacPermisoUsuario_V]",
          "ObjectType": 3
       },
@@ -556,6 +560,10 @@
       },
       {
          "Name": "[Reporte].[IndicadoresPorSucursal]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Reporte].[IndicadoresPorSupervisor]",
          "ObjectType": 1
       },
       {

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using taurus_cm.Areas.Core.Controllers;
+using taurus_cm.Helpers;
 using taurus_cm.Utils;
 using taurus_data.Constants;
 using taurus_data.Interfaces;
@@ -14,12 +15,13 @@ namespace taurus_cm.Areas.Credit.Controllers
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly credit_managerContext _context;
-
+        private readonly IApplicationUser _applicationUser;
         public DatosController(IUnitOfWork unitOfWork, credit_managerContext context,
-            IHttpContextAccessor accessor, IConfiguration configuration) : base(accessor, configuration)
+            IHttpContextAccessor accessor, IConfiguration configuration,IApplicationUser applicationUser) : base(accessor, configuration)
         {
             _unitOfWork = unitOfWork;
             _context = context;
+            _applicationUser = applicationUser;
         }
 
         /*public IActionResult ObtenerFotos(Guid cliente)
@@ -34,19 +36,11 @@ namespace taurus_cm.Areas.Credit.Controllers
 
             IQueryable<InformacionClienteV> clientes = _context.InformacionClienteV;
 
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    //Aplicar restriccion por sucursal.                    
-                    clientes = clientes.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
-                }
-                else
-                {
-                    //Solo puede ver su cartera.
-                    clientes = clientes.Where(a => a.IdPromotor == usuarioLogeado.Id);
-                }
-            }
+            clientes = RestriccionesHelper.AplicarRestricciones(
+               clientes,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             clientes = clientes.Where(x => (x.Nombres + " " + x.Apellidos).Contains(query) || x.Cedula == query);
             var data = await clientes.ToListAsync();

@@ -18,6 +18,7 @@ using Telerik.Reporting.Services.AspNetCore;
 using Azure.Core;
 using taurus_data.Extensions;
 using DocumentFormat.OpenXml.Office2016.Excel;
+using taurus_data.Interfaces;
 
 namespace taurus_cm.Areas.Reports.Controllers
 {
@@ -27,10 +28,12 @@ namespace taurus_cm.Areas.Reports.Controllers
     {
         private readonly credit_managerContext _context;
         private readonly IConfiguration _configuration;
-        public CreditoController(credit_managerContext context, IHttpContextAccessor accessor, IConfiguration configuration) : base(accessor, configuration)
+        private readonly IApplicationUser _applicationUser;
+        public CreditoController(credit_managerContext context, IHttpContextAccessor accessor, IConfiguration configuration, IApplicationUser applicationUser) : base(accessor, configuration)
         {
             _context = context;
             _configuration = configuration;
+            _applicationUser = applicationUser;
         }
 
         public IActionResult EstadoDeCuenta(int id)
@@ -80,19 +83,11 @@ namespace taurus_cm.Areas.Reports.Controllers
             List<ObtenerUsuariosResult> oficial = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
             IQueryable<CobroDelDia> data = _context.CobroDelDia;//.OrderBy(a => a.Cliente).ToListAsync();
 
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    //Aplicar restriccion por sucursal.                    
-                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
-                }
-                else
-                {
-                    //Solo puede ver su cartera.
-                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id);
-                }
-            }
+            data = RestriccionesHelper.AplicarRestricciones(
+               data,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             ViewBag.oficiales = oficial;
             return View(data.OrderBy(a => a.Cliente).ToList());
@@ -156,19 +151,11 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             IQueryable<CobroDelDia> data = _context.CobroDelDia;
 
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    //Aplicar restriccion por sucursal.                    
-                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
-                }
-                else
-                {
-                    //Solo puede ver su cartera.
-                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id);
-                }
-            }
+            data = RestriccionesHelper.AplicarRestricciones(
+               data,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             List<CobroDelDia> filtered = data.ToList();
 
@@ -192,19 +179,11 @@ namespace taurus_cm.Areas.Reports.Controllers
             IQueryable<PrimerasCuotas> data = _context.PrimerasCuotas;
             data = data.Where(a => a.FechaPrimerCuota.Value.Date == DateTime.Now.Date);
 
-            if (usuarioLogeado.Puesto != (int)EnumPuestos.GerenteGeneral && usuarioLogeado.Puesto != (int)EnumPuestos.SuperAdministrador)
-            {
-
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
-                }
-                else
-                {
-
-                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id);
-                }
-            }
+            data = RestriccionesHelper.AplicarRestricciones(
+               data,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             List<PrimerasCuotas> result = await data.ToListAsync();
 
@@ -221,17 +200,12 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             IQueryable<PrimerasCuotas> data = _context.PrimerasCuotas; 
 
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
-                }
-                else
-                {
-                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id);
-                }
-            }
+            data = RestriccionesHelper.AplicarRestricciones(
+               data,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
+
             data = data.Where(a => a.FechaPrimerCuota.Value.Date >= start.Date && a.FechaPrimerCuota.Value.Date <= end.Date);
 
             if (sucursal != 0)
@@ -254,17 +228,11 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             data = data.Where(a => a.FechaPrimerCuota >= start.Date && a.FechaPrimerCuota <= end.Date);
 
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
-                }
-                else
-                {
-                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id);
-                }
-            }
+            data = RestriccionesHelper.AplicarRestricciones(
+               data,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             if (sucursal != 0)
             {
@@ -318,20 +286,11 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             IQueryable<ClientesReprestamo> data = _context.ClientesReprestamo;
 
-
-            if (usuarioLogeado.Puesto != (int)EnumPuestos.GerenteGeneral && usuarioLogeado.Puesto != (int)EnumPuestos.SuperAdministrador)
-            {
-
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
-                }
-                else
-                {
-
-                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id);
-                }
-            }
+            data = RestriccionesHelper.AplicarRestricciones(
+               data,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             List<ClientesReprestamo> result = await data.ToListAsync();
 
@@ -350,18 +309,11 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             IQueryable<ClientesReprestamo> data = _context.ClientesReprestamo;
 
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
-                }
-                else
-                {
-                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id);
-                }
-            }
-
+            data = RestriccionesHelper.AplicarRestricciones(
+               data,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             if (sucursal != 0)
             {
@@ -387,17 +339,11 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             IQueryable<ClientesReprestamo> data = _context.ClientesReprestamo;
 
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
-                }
-                else
-                {
-                    data = data.Where(a => a.IdPromotor == usuarioLogeado.Id);
-                }
-            }
+            data = RestriccionesHelper.AplicarRestricciones(
+               data,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             if (sucursal != 0)
             {

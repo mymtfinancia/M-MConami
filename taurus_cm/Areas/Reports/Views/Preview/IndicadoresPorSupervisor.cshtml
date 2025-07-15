@@ -1,0 +1,99 @@
+﻿@model List<IndicadoresPorSupervisorResult>
+
+
+<div class="card-datatable pt-3 pb-0" style="overflow-x:scroll">
+
+    <table class="table display text-nowrap" style="width:90%">
+        <thead>
+            <tr>
+                <th>Supervisor</th>
+                <th>Sucursal</th>
+                <th>Clientes Totales</th>
+                <th>Préstamos Totales</th>
+                <th>Saldo Cartera</th>
+                <th>Recup. del Mes</th>
+
+                <th>Préstamos En Mora</th>
+                <th>Mora Total</th>
+                <th>% en Mora</th>
+
+                <th>N° Préstamos Mora Vigente</th>
+                <th>Mora Vigente</th>
+                <th>% Mora Vigente</th>
+
+                <th>N° Préstamos Mora Vencida</th>
+                <th>Mora Vencida</th>
+                <th>% Mora Vencida</th>
+
+                <th>Préstamos al Día</th>
+                <th>Préstamos Adelantados</th>
+                <th>% Préstamos al Día</th>
+                <th>Credito Promedio</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.OrderBy(a => a.Sucursal))
+            {
+                <tr>
+                    <td>@item.NombreSupervisor</td>
+                    <td>@item.Sucursal</td>
+                    <td>@item.ClientesTotales</td>
+                    <td>@item.PrestamosTotales</td>
+                    <td>@item.SaldoCartera?.ToString("N")</td>
+                    <td>@item.MontoRecuperadoMes?.ToString("N")</td>
+
+                    <td>@item.ClientesEnMora</td>
+                    <td>@item.MoraTotal?.ToString("N")</td>
+                    <td>@item.PorEnMora</td>
+
+                    <td>@item.NumClienteMoraVigente</td>
+                    <td>@item.MoraVigente?.ToString("N")</td>
+                    <td>@item.PorMoraVigente</td>
+
+                    <td>@item.NumClienteMoraVencida</td>
+                    <td>@item.MoraVencida?.ToString("N")</td>
+                    <td>@item.PorMoraVencida?.ToString("N")</td>
+
+                    <td>@item.ClienteAlDia</td>
+                    <td>@item.ClienteAdelantados</td>
+                    <td>@item.PorClienteAlDia?.ToString("N")</td>
+                    <td>@item.CreditoPromedio?.ToString("N")</td>
+                </tr>
+            }
+        </tbody>
+        @{
+
+            if (Model.Count() > 0)
+            {
+                <tfoot>
+                    <tr>
+                        <td></td>
+                        <td></td>
+                        <td><b>@Model.Sum(a => a.ClientesTotales)</b></td>
+                        <td><b>@Model.Sum(a => a.PrestamosTotales)</b></td>
+                        <td><b>@Model.Sum(a => a.SaldoCartera)?.ToString("N")</b></td>
+                        <td><b>@Model.Sum(a => a.MontoRecuperadoMes)?.ToString("N")</b></td>
+
+                        <td><b>@Model.Sum(a => a.ClientesEnMora)</b></td>
+                        <td><b>@Model.Sum(a => a.MoraTotal)?.ToString("N")</b></td>
+                        <td><b>@(((Model.Sum(a => a.MoraTotal) / Model.Sum(a => a.SaldoCartera)) * 100)?.ToString("N"))</b></td>
+
+                        <td><b>@Model.Sum(a => a.NumClienteMoraVigente)</b></td>
+                        <td><b>@Model.Sum(a => a.MoraVigente)?.ToString("N")</b></td>
+                        <td><b>@(((Model.Sum(a => a.MoraVigente) / Model.Sum(a => a.SaldoCartera)) * 100)?.ToString("N"))</b></td>
+
+                        <td><b>@Model.Sum(a => a.NumClienteMoraVencida)</b></td>
+                        <td><b>@Model.Sum(a => a.MoraVencida)?.ToString("N")</b></td>
+                        <td><b>@(((Model.Sum(a => a.MoraVencida) / Model.Sum(a => a.SaldoCartera)) * 100)?.ToString("N"))</b></td>
+
+                        <td><b>@Model.Sum(a => a.ClienteAlDia)</b></td>
+                        <td><b>@Model.Sum(a => a.ClienteAdelantados)</b></td>
+                        <td><b>@(((Convert.ToDecimal(Model.Sum(a => a.ClienteAlDia)) * 100) / Convert.ToDecimal(Model.Sum(a => a.PrestamosTotales))).ToString("N"))</b></td>
+                        <td><b>@((Convert.ToDecimal(Model.Sum(a => a.SaldoCartera)) / Convert.ToDecimal(Model.Sum(a => a.PrestamosTotales))).ToString("N"))</b></td>
+                    </tr>
+                </tfoot>
+            }
+        }
+    </table>
+</div>
+
