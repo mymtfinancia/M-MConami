@@ -2,6 +2,7 @@
 @model List<AnalistaDTO>
 @{
     ViewData["Title"] = "Reportes en excel";
+    int PuestoUsuario = ViewBag.Puesto;
     List<Sucursal> sucu = ViewBag.Sucursal;
     List<IndicadoresColaborador> indicadoresSinSupervisor = ViewBag.IndicadoresSinSupervisor;
     taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
@@ -179,7 +180,7 @@
                         <li class="nav-item">
                             <a class="nav-link" data-toggle="tab" href="#navs-top-sucursalE">Estadísticas por Sucursales</a>
                         </li>
-                        @{
+                        @if(PuestoUsuario == 2 || PuestoUsuario == 4){
                             <li class="nav-item">
                                 <a class="nav-link" data-toggle="tab" href="#navs-top-CreditosPersonales">Creditos Personales</a>
                             </li>

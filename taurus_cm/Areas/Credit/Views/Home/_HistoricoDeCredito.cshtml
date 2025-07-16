@@ -31,14 +31,10 @@
                 <tr>
                     <td><span>@item.NumCiclo</span></td>
                     <td>
-                        <a href="javascript:void(0);"
-                           class="btnExportar"
-                           data-id="@item.IdCredito"
-                           data-url="@Url.Action("ToPDF", "Export", new { area = "Reports", report = "Credito/EstadoDeCuentaInterno" })"
+                        <a href="@Url.Action("EstadoDeCuentaInterno", "Credito", new { area = "Reports", Id = item.IdCredito })"
                            title="Descargar reporte">
-                            @item.CodigoCredito
+                                 @item.CodigoCredito
                         </a>
-
                     </td>
                     <td>
                         @{

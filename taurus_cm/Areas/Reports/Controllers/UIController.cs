@@ -118,6 +118,7 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             List<Sucursal> suc = await _context.Sucursal.ToListAsync();
             ViewBag.Sucursal = suc;
+            ViewBag.Puesto = usuarioLogeado.Puesto;
             ViewBag.IndicadoresSinSupervisor = indicadoresSinSupervisor;
 
             await _context.DisposeAsync();
