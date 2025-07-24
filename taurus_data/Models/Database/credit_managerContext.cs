@@ -37,6 +37,8 @@ namespace taurus_data.Models.Database
         public virtual DbSet<CobroDelDia> CobroDelDia { get; set; }
         public virtual DbSet<Cobros> Cobros { get; set; }
         public virtual DbSet<CobrosDelDiaV> CobrosDelDiaV { get; set; }
+        public virtual DbSet<ComiteMoraHistorico> ComiteMoraHistorico { get; set; }
+        public virtual DbSet<ComiteMoraV> ComiteMoraV { get; set; }
         public virtual DbSet<ConsultaCrediticia> ConsultaCrediticia { get; set; }
         public virtual DbSet<CreditosPorClienteV> CreditosPorClienteV { get; set; }
         public virtual DbSet<CreditosProximosVencer> CreditosProximosVencer { get; set; }
@@ -1515,6 +1517,139 @@ namespace taurus_data.Models.Database
                     .IsUnicode(false);
 
                 entity.Property(e => e.Tasa).HasColumnType("decimal(12, 4)");
+            });
+
+            modelBuilder.Entity<ComiteMoraHistorico>(entity =>
+            {
+                entity.HasKey(e => new { e.IdCredito, e.FechaRegistro })
+                    .HasName("PK__ComiteMo__51EE509250272EB6");
+
+                entity.ToTable("ComiteMoraHistorico", "Reporte");
+
+                entity.Property(e => e.FechaRegistro).HasColumnType("date");
+
+                entity.Property(e => e.AbonoParcial)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasColumnName("Abono_Parcial");
+
+                entity.Property(e => e.Arreglo)
+                    .HasMaxLength(250)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Comentario)
+                    .HasMaxLength(250)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Cuota).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.CuotaEnMora).HasColumnName("Cuota_En_Mora");
+
+                entity.Property(e => e.DiasEnMora).HasColumnName("Dias_En_Mora");
+
+                entity.Property(e => e.Estado)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.NombreCliente)
+                    .HasMaxLength(200)
+                    .IsUnicode(false)
+                    .HasColumnName("Nombre_Cliente");
+
+                entity.Property(e => e.OficialCredito)
+                    .HasMaxLength(200)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.PendienteDeCuota)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasColumnName("Pendiente_De_Cuota");
+
+                entity.Property(e => e.SaldoCredito)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasColumnName("Saldo_Credito");
+
+                entity.Property(e => e.SaldoEnMora)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasColumnName("Saldo_En_Mora");
+
+                entity.Property(e => e.Sucursal)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Telf)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.UltPago)
+                    .HasColumnType("date")
+                    .HasColumnName("Ult_Pago");
+
+                entity.Property(e => e.Vence).HasColumnType("date");
+            });
+
+            modelBuilder.Entity<ComiteMoraV>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("ComiteMora_V", "Reporte");
+
+                entity.Property(e => e.AbonoParcial)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasColumnName("Abono_Parcial");
+
+                entity.Property(e => e.Arreglo)
+                    .HasMaxLength(250)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Comentario)
+                    .HasMaxLength(250)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Cuota).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.CuotaEnMora).HasColumnName("Cuota_En_Mora");
+
+                entity.Property(e => e.DiasEnMora).HasColumnName("Dias_En_Mora");
+
+                entity.Property(e => e.Estado)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.FechaRegistro).HasColumnType("date");
+
+                entity.Property(e => e.NombreCliente)
+                    .HasMaxLength(200)
+                    .IsUnicode(false)
+                    .HasColumnName("Nombre_Cliente");
+
+                entity.Property(e => e.OficialCredito)
+                    .HasMaxLength(200)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.PendienteDeCuota)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasColumnName("Pendiente_De_Cuota");
+
+                entity.Property(e => e.SaldoCredito)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasColumnName("Saldo_Credito");
+
+                entity.Property(e => e.SaldoEnMora)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasColumnName("Saldo_En_Mora");
+
+                entity.Property(e => e.Sucursal)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Telf)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.UltPago)
+                    .HasColumnType("date")
+                    .HasColumnName("Ult_Pago");
+
+                entity.Property(e => e.Vence).HasColumnType("date");
             });
 
             modelBuilder.Entity<ConsultaCrediticia>(entity =>
