@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Razor.Language.Intermediate;
 using Microsoft.EntityFrameworkCore;
 using OfficeOpenXml;
 using OfficeOpenXml.Style;
@@ -1008,7 +1009,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             //Cargando tabla.
             var range = sheet.Cells["A4"].LoadFromCollection(result, true, TableStyles.Light20);
             var table = sheet.Tables.FirstOrDefault();
-
+            
             if (table is not null)
             {
                 //Columnas para sumatoria
@@ -1310,6 +1311,89 @@ namespace taurus_cm.Areas.Reports.Controllers
             range1.AutoFitColumns();
 
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Retencion - Gestores {DateTime.Now}.xlsx");
+        }
+
+        public async Task<IActionResult> ComiteDeMora(DateTime fecInicio, DateTime fecFinal, int sucursal, int IdOficial)
+        {
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            IQueryable<ComiteMoraV> data = _context.ComiteMoraV
+                .Where(a => a.FechaRegistro.Date >= fecInicio.Date && a.FechaRegistro.Date <= fecFinal.Date)
+                .OrderBy(a => a.Sucursal).ThenBy(a => a.Estado).ThenBy(a => a.NombreCliente);
+
+            data = RestriccionesHelper.AplicarRestricciones(
+               data,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => a.IdOficial == usuarioLogeado.Id));
+
+            if (sucursal != 0)
+            {
+                data = data.Where(a => a.IdSucursal == sucursal);
+            }
+            if (IdOficial != 0)
+            {
+                data = data.Where(a => a.IdOficial == IdOficial);
+            }
+
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("ComiteMora");
+
+            sheet.Cells["A2"].Value = "COMITE DE MORA";
+            sheet.Cells["C1"].Value = "Rango seleccionado";
+            sheet.Cells["C2"].Value = $"{fecInicio:dd/MM/yyyy} - {fecFinal:dd/MM/yyyy}";
+
+            //Cargando tabla.
+            var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+            //Columnas para sumatoria
+            int[] intColumns = new[] { 13 };
+            int[] numberColumns = new[] { 12,13,14,17,18 };
+            int[] dateColumns = new[] { 2,8,11};
+                
+            //Formato de columnas de tabla.
+            if (table is not null)
+            {
+                table.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet, table, intColumns, ExcelHelper.NUMBER_PRECISION_0_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+
+            int columnaEstado = 10;
+            int filaInicial = 5;
+
+            foreach (var i in Enumerable.Range(filaInicial, data.Count()))
+            {
+                var celda = sheet.Cells[i, columnaEstado];
+                var valor = celda.Text?.Trim();
+
+                if (valor == "Al Dia")
+                {
+                    celda.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    celda.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.LightGreen);
+                    celda.Style.Font.Color.SetColor(System.Drawing.Color.DarkGreen);
+                }
+                else if (valor == "En Mora")
+                {
+                    celda.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    celda.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.Khaki);
+                    celda.Style.Font.Color.SetColor(System.Drawing.Color.DarkGoldenrod);
+                }
+                else if (valor == "Vencido")
+                {
+                    celda.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    celda.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.LightCoral);
+                    celda.Style.Font.Color.SetColor(System.Drawing.Color.DarkRed);
+                }
+            }
+
+            //Ajustando todas las columnas.
+            range.AutoFitColumns();
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Comite_Mora {DateTime.Now}.xlsx");
+
         }
     }
 
