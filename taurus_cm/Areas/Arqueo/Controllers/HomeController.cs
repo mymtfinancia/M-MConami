@@ -256,6 +256,10 @@ namespace taurus_cm.Areas.Arqueo.Controllers
                     var resEstado = await _context.Database.ExecuteSqlRawAsync($"UPDATE Colaborador.DatosGeneralesColaborador " +
                         $"SET Idestado = 1 WHERE Id = {modelo.IdPromotor} AND AccesoDomingo = 0");
                 }
+                else
+                {
+                    await _context.Procedures.ComiteMoraAsync(modelo.IdPromotor);
+                }
 
                 await _context.DisposeAsync();
                 return Json(new { success = true, message = "OK", id = modelo.Id });
