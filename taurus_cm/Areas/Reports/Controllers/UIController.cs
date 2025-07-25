@@ -1103,5 +1103,85 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             return Json(new { success = true });
         }
+        
+        public async Task<IActionResult> ComiteMora()
+        {
+            var sucursales = await _context.Sucursal.ToListAsync();
+            ViewBag.Sucursal = sucursales;
+
+            await _context.DisposeAsync();
+            return View();
+        }
+        [SecurityFilter("ComiteMora")]
+        public async Task<IActionResult> InfoComiteMora(DateTime fecInicio, DateTime fecFinal, int sucursal, int IdOficial)
+        {
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            IQueryable<ComiteMoraV> model = _context.ComiteMoraV
+                                .Where(a => a.FechaRegistro.Date >= fecInicio.Date && a.FechaRegistro.Date <= fecFinal.Date);
+
+            model = RestriccionesHelper.AplicarRestricciones(
+               model,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal.Equals(usuarioLogeado.Sucursal)),
+               data => data.Where(a => a.IdOficial.Equals(usuarioLogeado.Id)));
+
+            if (sucursal != 0)
+            {
+                model = model.Where(a => a.IdSucursal == sucursal);
+            }
+            if (IdOficial != 0)
+            {
+                model = model.Where(a => a.IdOficial == IdOficial);
+            }
+
+            var data = model.OrderByDescending(a => a.NombreCliente)
+                .ThenBy(a => a.UltPago)
+                .ToList();
+
+            await _context.DisposeAsync();
+            return PartialView("_ComiteMoraTabla", data);
+        }
+        public async Task<IActionResult> ObtenerComentarioArreglo(int idCredito, DateTime FechaRegistro)
+        {
+            var registro = await _context.ComiteMoraHistorico
+                .FirstOrDefaultAsync(c => c.IdCredito == idCredito && c.FechaRegistro.Date == FechaRegistro.Date);
+
+            if (registro == null)
+            {
+                return NotFound();
+            }
+
+            return Json(new
+            {
+                comentario = registro.Comentario ?? "",
+                arreglo = registro.Arreglo ?? ""
+            });
+        }
+        [HttpPost]
+        public async Task<IActionResult> ActualizarComentario(int IdCredito, string Comentario, string Arreglo, DateTime FechaRegistro)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest("Datos inválidos.");
+            }
+
+            var registro = await _context.ComiteMoraHistorico
+                .FirstOrDefaultAsync(c => c.IdCredito == IdCredito && c.FechaRegistro.Date == FechaRegistro.Date);
+
+            if (registro == null)
+            {
+                return NotFound("Registro no encontrado.");
+            }
+
+            registro.Comentario = Comentario;
+            registro.Arreglo = Arreglo;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new { success = true, message = "Actualización exitosa." });
+        }
+
     }
 }

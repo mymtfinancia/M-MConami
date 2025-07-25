@@ -77,7 +77,7 @@ namespace taurus_cm.Utils
                                 WHERE IdEstadoProceso = 1 AND GuidUserId = @GuidUserId
                                 ORDER BY IdGrupo;
                                 --
-                                SELECT col.Id AS IdUsuario, ps.IdGrupo, ps.GrupoSistema, ps.Id AS IdProcesoSistema,
+                                SELECT col.Id AS IdUsuario,col.Puesto, ps.IdGrupo, ps.GrupoSistema, ps.Id AS IdProcesoSistema,
 	                                   ps.NombreProceso, ps.Area, ps.Controlador, ps.Accion,
 	                                   CAST(CASE WHEN u.Id IS NOT NULL THEN 1 ELSE 0 END AS BIT) AS TienePermiso,
 	                                   CAST(ISNULL(u.DescargaReportes, 0) AS BIT) AS DescargaReportes,
@@ -146,6 +146,7 @@ namespace taurus_cm.Utils
                                 while (reader.Read())
                                 {
                                     model.PermisoPorRecurso.IdUsuario = (int)reader["IdUsuario"];
+                                    model.PermisoPorRecurso.Puesto = (int)reader["Puesto"];
                                     model.PermisoPorRecurso.IdGrupo = (int)reader["IdGrupo"];
                                     model.PermisoPorRecurso.IdProcesoSistema = (int)reader["IdProcesoSistema"];
 

@@ -58,6 +58,7 @@
     public class PermisoPorRecurso
     {
         public int IdUsuario { get; set; }
+        public int Puesto { get;set; }
         public int IdGrupo { get; set; }
         public int IdProcesoSistema { get; set; }
         public string GrupoSistema { get; set; } = string.Empty;

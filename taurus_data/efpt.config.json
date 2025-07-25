@@ -211,6 +211,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Reporte].[ComiteMoraHistorico]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Reporte].[HistoricoConsultasCdr]",
          "ObjectType": 0
       },
@@ -364,6 +368,10 @@
       },
       {
          "Name": "[Reporte].[CobroDelDia]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[ComiteMora_V]",
          "ObjectType": 3
       },
       {
@@ -556,6 +564,10 @@
       },
       {
          "Name": "[Meta].[sp_MetasConsolidadoSucursal]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Reporte].[ComiteMora]",
          "ObjectType": 1
       },
       {

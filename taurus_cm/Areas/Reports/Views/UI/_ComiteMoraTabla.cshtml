@@ -1,0 +1,102 @@
+﻿@model List<ComiteMoraV>
+
+@{
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+}
+
+<div class="tab-content">
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-12">
+                <p class="text-black">Num de Clientes : <span class="text-primary fw-bold">@Model.Count()</span></p>
+            </div>
+        </div>
+
+        @if (!Model.Any())
+        {
+            <div class="alert alert-info text-center" role="alert">
+                No hay registros para mostrar. Aún no se ha iniciado el comité de mora o no hay clientes en mora para la fecha seleccionada.
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <div>
+                    <table class="table table-clientes display nowrap" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>Cliente</th>
+                                <th>Sucursal</th>
+                                <th>Vence</th>
+                                <th>Estado</th>
+                                <th>Últ. Pago</th>
+                                <th>Saldo</th>
+                                <th>Cuota</th>
+                                <th>Saldo M</th>
+                                <th>#CuotaM</th>
+                                <th>Días M</th>
+                                <th>Abono</th>
+                                <th>Pend.</th>
+                                <th>Opc.</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                foreach (var item in Model.OrderBy(a => a.Sucursal).ThenBy(a => a.Estado).ThenBy(a => a.NombreCliente))
+                                {
+                                    string estadoTexto = item.Estado switch
+                                    {
+                                        "Al Dia" => "<span class='badge bg-success text-white'>Al Día</span>",
+                                        "En Mora" => "<span class='badge bg-warning text-dark'>En Mora</span>",
+                                        "Vencido" => "<span class='badge bg-danger text-white'>Vencido</span>",
+                                        _ => $"<span class='badge bg-secondary text-white'>{item.Estado}</span>"
+                                    };
+                                    <tr>
+                                        <td>@item.NombreCliente</td>
+                                        <td>@item.Sucursal</td>
+                                        <td>@item.Vence?.ToString("dd/MM/yyyy")</td>
+                                        <td>@Html.Raw(estadoTexto)</td>
+                                        <td>@item.UltPago?.ToString("dd/MM/yyyy")</td>
+                                        <td>@item.SaldoCredito?.ToString("N")</td>
+                                        <td>@item.Cuota?.ToString("N")</td>
+                                        <td>@item.SaldoEnMora?.ToString("N")</td>
+                                        <td>@item.CuotaEnMora</td>
+                                        <td>@item.DiasEnMora</td>
+                                        <td>@item.AbonoParcial?.ToString("N")</td>
+                                        <td>@item.PendienteDeCuota?.ToString("N")</td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm" role="group">
+                                                <a href="javascript:void(0);" class="btn btn-outline-primary btn-ver" data-id="@item.IdCredito" data-fecha="@item.FechaRegistro" data-nombre="@item.NombreCliente" title="Ver">
+                                                    <i class="fa fa-eye"></i>
+                                                </a>
+
+                                                @if (item.FechaRegistro == DateTime.Now.Date || securityModel.PermisoPorRecurso.Puesto == 4)
+                                                {
+                                                    if (string.IsNullOrWhiteSpace(item.Comentario) && string.IsNullOrWhiteSpace(item.Arreglo))
+                                                    {
+                                                        <a href="javascript:void(0);" class="btn btn-outline-success btn-escribir" data-id="@item.IdCredito" data-fecha="@item.FechaRegistro" data-nombre="@item.NombreCliente" title="Escribir">
+                                                            <i class="fa fa-pen"></i>
+                                                        </a>
+                                                    }
+                                                    else
+                                                    {
+                                                        if (securityModel.PermisoPorRecurso.PuedeEditar)
+                                                        {
+                                                            <a href="javascript:void(0);" class="btn btn-outline-warning btn-editar" data-id="@item.IdCredito" data-fecha="@item.FechaRegistro" data-nombre="@item.NombreCliente" title="Editar">
+                                                                <i class="fa fa-edit"></i>
+                                                            </a>
+                                                        }
+                                                    }
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        }
+    </div>
+</div>

@@ -1,0 +1,311 @@
+﻿
+@{
+    ViewData["Title"] = "Comite de Mora";
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+    List<Sucursal> sucu = ViewBag.Sucursal;
+}
+
+<div class="container-fluid flex-grow-1 container-p-y">
+
+    <div class="form-section-container">
+
+        <div class="card">
+            <div class="row card-header text-info">
+                <div class="col-md-2">
+                    <label class="form-label">Fecha inicial</label>
+                    <input type="text" class="form-control" id="date-init" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Fecha final</label>
+                    <input type="text" class="form-control" id="date-end" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")">
+                </div>
+                <div class="col-md-2 6 mb-3">
+                    <label class="form-label">Sucursal</label>
+                    <select class="form-control sucursales required-field" id="sucursal">
+                        <option value=0>Todas las Sucursales</option>
+                        @foreach (var item in sucu)
+                        {
+                            <option value="@item.Id">
+                                @item.Nombre
+                            </option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label" for="IdOficial">Oficial de Credito</label>
+                    <select id="IdOficial" name="IdOficial" class="form-control ">
+                        <option value=0>Seleccionar Oficial</option>
+                    </select>
+                </div>
+                <div class="col-md-4 text-center">
+                    <br />
+                    <a href="javascript:void(0);" class="btn btn-success btn-refrescar">Refrescar</a>
+                    @if (securityModel.PermisoPorRecurso.DescargaReportes)
+                    {
+                        <a href="javascript:void(0);" data-url="@Url.Action("ComiteDeMora", "Excel")" class="btn btn-info descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
+                    }
+                </div>
+            </div>
+            <div class="">
+                <div class="text-center h-100 p-3 loading" style="display:none;">
+                    <div class="spinner-border text-primary mt-2 mb-2" style="height: 2.5rem; width: 2.5rem" role="status">
+                        <span class="sr-only">Cargando reporte...</span>
+                    </div>
+                    <h5 class="text-primary mb-0">Cargando reporte...</h5>
+                </div>
+                <div class="p-2 table-section">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalComite" tabindex="-1" aria-labelledby="modalComiteLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="modalComiteLabel">Ver Información</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" id="cerrar" aria-label="Cerrar">X</button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="modalIdCredito" />
+                <div class="mb-3">
+                    <label for="modalComentario" class="form-label">Comentario</label>
+                    <textarea class="form-control" id="modalComentario" rows="3"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label for="modalArreglo" class="form-label">Arreglo</label>
+                    <textarea class="form-control" id="modalArreglo" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnGuardarModal" class="btn btn-success d-none">Guardar</button>
+                <button type="button" id="cerrar"  class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+}
+
+@section Scripts {
+
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+    <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            $('#date-init, #date-end').datepicker({
+                format: 'dd/mm/yyyy',
+                autoclose: true
+            });
+            $('#date-init, #date-end').change(function () {
+
+                const fecInicio = $("#date-init").val().ToServerStringDate();
+                const fecFinal = $("#date-end").val().ToServerStringDate();
+                const sucursal = $("#sucursal").val();
+                const IdOficial = $("#IdOficial").val();
+
+                if (fecInicio != "" && fecFinal != "") {
+                    cargarDatos(fecInicio, fecFinal, sucursal, IdOficial);
+                }
+            });
+            $('.btn-refrescar').click(function () {
+                const fecInicio = $("#date-init").val().ToServerStringDate();
+                const fecFinal = $("#date-end").val().ToServerStringDate();
+                const sucursal = $("#sucursal").val();
+                const IdOficial = $("#IdOficial").val();
+
+                if (fecInicio != "" && fecFinal != "") {
+                    cargarDatos(fecInicio, fecFinal, sucursal,IdOficial)
+                }
+            });
+
+            $('#sucursal').change(function () {
+                var idSucursal = $(this).val();
+                var cajeroSelect = $('#IdOficial');
+
+                cajeroSelect.html('<option value="0">Seleccionar Oficial</option>');
+
+                if (idSucursal && idSucursal !== "0") {
+                    $.ajax({
+                        url: '@Url.Action("OficialSucursal")',
+                        type: 'GET',
+                        data: { idSucursal: idSucursal },
+                        success: function (data) {
+                            $.each(data, function (index, oficial) {
+                                cajeroSelect.append('<option value="' + oficial.id + '">' + oficial.nombre + ' ' + oficial.apellido + '</option>');
+                            });
+                        },
+                        error: function (xhr, status, error) {
+                            console.error('Error al obtener los cajeros:', error);
+                        }
+                    });
+                }
+            });
+            $('.descargar-excel').click(function () {
+                const baseUrl = $(this).attr("data-url");
+                const fecInicio = $("#date-init").val().ToServerStringDate();
+                const fecFinal = $("#date-end").val().ToServerStringDate();
+                const sucursal = $("#sucursal").val();
+                const IdOficial = $("#IdOficial").val();
+
+                window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&sucursal=${sucursal}&IdOficial=${IdOficial}`);
+            });
+
+            $(document).on('click', '.btn-ver', function () {
+                const id = $(this).data('id');
+                const nombre = $(this).data('nombre');
+                const fecha = $(this).data('fecha');
+
+                // Llamada Ajax para obtener comentario y arreglo
+                $.ajax({
+                    url: '@Url.Action("ObtenerComentarioArreglo")', // Asegúrate de que este método esté en el controlador correcto
+                    method: 'GET',
+                    data: { 
+                        idCredito: id,
+                        FechaRegistro : fecha
+                    },
+                    success: function (data) {
+                        $('#modalComiteLabel').text(`Ver Cliente: ${nombre}`);
+
+                        $('#modalComentario')
+                            .val(data.comentario || 'El cliente no tiene comentario de pago.')
+                            .prop('readonly', true);
+
+                        $('#modalArreglo')
+                            .val(data.arreglo || 'El cliente no cuenta con arreglo de pago')
+                            .prop('readonly', true);
+
+                        $('#btnGuardarModal').addClass('d-none');
+                        $('#modalComite').modal('show');
+                    },
+                    error: function () {
+                        alert('No se pudo obtener la información del crédito.');
+                    }
+                });
+            });
+
+            $(document).on('click', '.btn-escribir', function () {
+                const id = $(this).data('id');
+                const nombre = $(this).data('nombre');
+                const fecha = $(this).data('fecha');
+
+                $('#modalComiteLabel').text(`Agregar Comentario para ${nombre}`);
+                $('#modalComentario').val('').prop('readonly', false);
+                $('#modalArreglo').val('').prop('readonly', false);
+                $('#btnGuardarModal')
+                    .removeClass('d-none')
+                    .data('accion', 'crear')
+                    .data('id', id)
+                    .data('fecha', fecha);
+                $('#modalComite').modal('show');
+            });
+
+             $(document).on('click', '.btn-editar', function () {
+                const id = $(this).data('id');
+                const nombre = $(this).data('nombre');
+                const fecha = $(this).data('fecha');
+
+                // Llamada Ajax para obtener comentario y arreglo
+                $.ajax({
+                    url: '@Url.Action("ObtenerComentarioArreglo")',
+                    method: 'GET',
+                    data: { idCredito: id,FechaRegistro: fecha },
+                    success: function (data) {
+                        $('#modalComiteLabel').text(`Editar Comentario de ${nombre}`);
+                        $('#modalComentario').val(data.comentario).prop('readonly', false);
+                        $('#modalArreglo').val(data.arreglo).prop('readonly', false);
+                        $('#btnGuardarModal')
+                            .removeClass('d-none')
+                            .data('accion', 'editar')
+                            .data('id', id)
+                            .data('fecha', fecha);
+                        $('#modalComite').modal('show');
+                    },
+                    error: function () {
+                        alert('No se pudo obtener la información del crédito.');
+                    }
+                });
+             });
+
+            $(document).on('click', '#cerrar', function () {
+
+                $('#modalComite').modal('hide');
+            });
+
+            $('#btnGuardarModal').on('click', function () {
+                const id = $(this).data('id');
+                const comentario = $('#modalComentario').val();
+                const arreglo = $('#modalArreglo').val();
+                const fecha = $(this).data('fecha');
+
+                $.ajax({
+                    url: '@Url.Action("ActualizarComentario")',
+                    method: 'POST',
+                    data: {
+                        IdCredito: id,
+                        Comentario: comentario,
+                        Arreglo: arreglo,
+                        FechaRegistro : fecha
+                    },
+                    success: function (response) {
+                        $('#modalComite').modal('hide');
+                        toastr.success("Guardado correctamente.")
+                        const fecInicio = $("#date-init").val().ToServerStringDate();
+                        const fecFinal = $("#date-end").val().ToServerStringDate();
+                        const sucursal = $("#sucursal").val();
+                        const IdOficial = $("#IdOficial").val();
+                        cargarDatos(fecInicio, fecFinal, sucursal,IdOficial);
+
+                    },
+                    error: function () {
+                       Swal.fire({
+                            icon: "error",
+                            title: "Oops...",
+                            text: "Hubo un error al momento de guardar. Por favor, intente nuevamente.",
+                        });
+                    }
+                });
+            });
+
+            const cargarDatos = (fecInicio, fecFinal, sucursal, IdOficial) => {
+
+                $('.loading').show();
+                $('.table-section').html("");
+
+                const xhr = $.ajax({
+                    url: '@Url.Action("InfoComiteMora")',
+                    type: "GET",
+                    data: {
+                        "fecInicio": fecInicio,
+                        "fecFinal": fecFinal,
+                        "sucursal":sucursal,
+                        "idOficial": IdOficial
+                    }
+                });
+                xhr.done(function (response) {
+                    $('.table-section').html(response);
+                });
+                xhr.fail(function (data, textStatus) { });
+                xhr.always(function () { $('.loading').hide(); });
+            };
+
+            //Carga de datos inicial.
+            const fecInicio = $("#date-init").val().ToServerStringDate();
+            const fecFinal = $("#date-end").val().ToServerStringDate();
+            const sucursal = $("#sucursal").val();
+
+            cargarDatos(fecInicio, fecFinal, sucursal);
+
+        });
+    </script>
+}
