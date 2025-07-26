@@ -28,6 +28,7 @@
                                 <th>Cliente</th>
                                 <th>Sucursal</th>
                                 <th>Vence</th>
+                                <th>Tel</th>
                                 <th>Estado</th>
                                 <th>Últ. Pago</th>
                                 <th>Saldo</th>
@@ -55,6 +56,7 @@
                                         <td>@item.NombreCliente</td>
                                         <td>@item.Sucursal</td>
                                         <td>@item.Vence?.ToString("dd/MM/yyyy")</td>
+                                        <td>@item.Telf</td>
                                         <td>@Html.Raw(estadoTexto)</td>
                                         <td>@item.UltPago?.ToString("dd/MM/yyyy")</td>
                                         <td>@item.SaldoCredito?.ToString("N")</td>
