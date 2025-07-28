@@ -37,7 +37,7 @@
                         </select>
                     </div>
 
-                    <div class="col-auto w-100 w-md-auto mb-2 mb-md-0">
+                    <div class="col-md-3 w-100 w-md-auto mb-2 mb-md-0">
                         <label class="form-label">Tipo</label>
                         <select id="tipo" class="form-control tipo required-field">
                             <option value="0">**Tipo**</option>
@@ -159,6 +159,7 @@
     <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
 }
 
 @section Scripts {
@@ -166,9 +167,18 @@
     <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
     <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
 
     <script>
         $(document).ready(function () {
+            $('#tipo').select2({
+                 placeholder: "Tipo",
+                 minimumResultsForSearch: 0, // activa buscador siempre
+                 dropdownAutoWidth: true,
+                 width: '100%',
+                 dropdownCssClass: "select2-limit-height"
+            });
+
             let montoTotalCordobas = 0;
             let montoTotalDolares = 0;
             $("#date-init, #date-end").datepicker({
