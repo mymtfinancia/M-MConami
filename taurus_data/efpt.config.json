@@ -487,6 +487,10 @@
          "ObjectType": 1
       },
       {
+         "Name": "[Core].[ObtenerUsuariosConCartera]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Core].[SP_Estadisticas]",
          "ObjectType": 1
       },
