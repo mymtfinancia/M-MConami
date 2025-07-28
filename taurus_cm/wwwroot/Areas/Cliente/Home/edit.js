@@ -170,6 +170,14 @@ $(document).ready(function () {
             }
         }
     });
+    $('#colaboradores').select2({
+        placeholder: "--",
+        minimumResultsForSearch: 0, // activa buscador siempre
+        dropdownAutoWidth: true,
+        width: '100%',
+        dropdownCssClass: "select2-limit-height"
+    });
+
     //obteniendo valores iniciales de los select 2
     var municipioSeleccionado = $('.municipio-fiador').data('valor-inicial');
     if (municipioSeleccionado) {

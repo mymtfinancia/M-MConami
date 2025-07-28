@@ -1,7 +1,7 @@
 ﻿@model List<HistorialPagos>
 
 @{
-    List<ObtenerUsuariosResult> gestores = this.ViewBag.Gestores;
+    List<ObtenerUsuariosConCarteraResult> gestores = this.ViewBag.Gestores;
     List<Sucursal> sucu = ViewBag.Sucursal;
     ViewData["Title"] = "Recuperaciones por promotor";
 }
@@ -29,7 +29,7 @@
                 </div>
                 <div class="col-md-2">
                     <label class="form-label">Gestor</label>
-                    <select class="form-control promotor">
+                    <select class="form-control promotor" id="colaboradores">
                         @{
                             <option value="0">Todos</option>
                             foreach (var item in gestores)
@@ -76,6 +76,7 @@
     <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
 }
 
 @section Scripts{
@@ -83,9 +84,17 @@
     <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
     <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
 
     <script>
         $(document).ready(function () {
+            $('#colaboradores').select2({
+                 placeholder: "**Todos los oficiales **",
+                 minimumResultsForSearch: 0, // activa buscador siempre
+                 dropdownAutoWidth: true,
+                 width: '100%',
+                 dropdownCssClass: "select2-limit-height"
+            });
 
             $('#date-init, #date-end').datepicker({
                 format: 'dd/mm/yyyy',

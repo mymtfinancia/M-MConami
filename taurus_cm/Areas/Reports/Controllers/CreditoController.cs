@@ -80,7 +80,14 @@ namespace taurus_cm.Areas.Reports.Controllers
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
-            List<ObtenerUsuariosResult> oficial = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+            List<ObtenerUsuariosConCarteraResult> oficial = await _context.Procedures.ObtenerUsuariosConCarteraAsync(this._userLoggedId);
+
+            oficial = RestriccionesHelper.AplicarRestricciones_SP(
+              oficial,
+              _applicationUser.UsuarioLogeado,
+              data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList(),
+              data => data.Where(a => a.Id == usuarioLogeado.Id).ToList());
+
             IQueryable<CobroDelDia> data = _context.CobroDelDia;//.OrderBy(a => a.Cliente).ToListAsync();
 
             data = RestriccionesHelper.AplicarRestricciones(
@@ -277,7 +284,13 @@ namespace taurus_cm.Areas.Reports.Controllers
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
                 .FirstOrDefaultAsync();
 
-            var promotores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+            var promotores = await _context.Procedures.ObtenerUsuariosConCarteraAsync(this._userLoggedId);
+
+            promotores = RestriccionesHelper.AplicarRestricciones_SP(
+              promotores,
+              _applicationUser.UsuarioLogeado,
+              data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList(),
+              data => data.Where(a => a.Id == usuarioLogeado.Id).ToList());
 
             if (usuarioLogeado == null)
             {

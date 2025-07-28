@@ -61,7 +61,7 @@
                     <div class="form-row">
                         <div class="form-group col-md-3">
                             <label class="form-label">Promotor/Oficial de crédito</label>
-                            <select class="form-control promotores required-field">
+                            <select class="form-control promotores required-field" id="colaboradores">
                                 <option value="">--</option>
                                 @{
                                     foreach (var item in Model.Colaboradores.OrderBy(a => a.Nombre))
@@ -915,6 +915,6 @@
         const pageAction = "@pageAction";
     </script>
 
-    <script src="~/Areas/Cliente/Home/edit.js?v=3.4.20"></script>
+    <script src="~/Areas/Cliente/Home/edit.js?v=3.4.21"></script>
 
 }

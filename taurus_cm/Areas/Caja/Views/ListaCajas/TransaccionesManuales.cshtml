@@ -6,7 +6,10 @@
     DatosGeneralesColaborador colaborador = ViewBag.DatosGeneralesColaborador;
 }
 
+
+@section Styles{
 <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
 <style>
     .dashboard-item {
         flex: 1; /* Hace que ambos elementos ocupen el mismo ancho */
@@ -16,6 +19,7 @@
         padding: 16px; /* Espaciado interno */
     }
 </style>
+}
 <div class="form-section-container">
     <div class="card mb-2">
         <div class="card-body  h-xl-100">
@@ -36,7 +40,7 @@
                             </div>
                             <div class="col-12 col-md-6">
                                 <label class="form-label required-field text-sm-center">Tipo de Transacción</label>
-                                <select class="form-control TiposdeTransaccion required-field">
+                                <select class="form-control TiposdeTransaccion required-field" id="tipo">
                                     <option value="0">--</option>
                                     @foreach (var item in tipotransaccion)
                                     {
@@ -132,8 +136,16 @@
 
 @section Scripts {
     <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
     <script>
         $(document).ready(function () {
+            $('#tipo').select2({
+                 placeholder: "--",
+                 minimumResultsForSearch: 0, // activa buscador siempre
+                 dropdownAutoWidth: true,
+                 width: '100%',
+                 dropdownCssClass: "select2-limit-height"
+            });
             const guardarTransaccion = () => {
                 // Obtener los valores para la transacción
                 let tipodetransaccion = $('.TiposdeTransaccion').val();

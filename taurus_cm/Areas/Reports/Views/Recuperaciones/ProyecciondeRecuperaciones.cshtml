@@ -1,6 +1,6 @@
 ﻿@{
     ViewData["Title"] = "Reporte Proyeccion de Recuperaciones";
-    List<ObtenerUsuariosResult> Nombresdeoficiales = ViewBag.oficiales;
+    List<ObtenerUsuariosConCarteraResult> Nombresdeoficiales = ViewBag.oficiales;
     List<Sucursal> sucu = ViewBag.Sucursal;
     taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel; 
 }
@@ -53,7 +53,7 @@
                         <div class="col-md-2">
 
                             <label class="form-label">Oficial de Crédito</label>
-                            <select class="form-control filtro-promotores">
+                            <select class="form-control filtro-promotores" id="colaboradores">
                                 <option value="0">**Todos los oficiales**</option>
                                 @{
                                     foreach (var item in Nombresdeoficiales.OrderBy(a => a.Nombre))
@@ -86,15 +86,25 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
 }
 
 @section Scripts {
     <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
 }
 
 <script>
 
     $(document).ready(function () {
+
+        $('#colaboradores').select2({
+             placeholder: "**Todos los oficiales **",
+             minimumResultsForSearch: 0, // activa buscador siempre
+             dropdownAutoWidth: true,
+             width: '100%',
+             dropdownCssClass: "select2-limit-height"
+        });
 
         $('#date-init, #date-end').datepicker({
             format: 'dd/mm/yyyy',

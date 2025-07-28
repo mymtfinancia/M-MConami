@@ -34,7 +34,13 @@ namespace taurus_cm.Areas.Reports.Controllers
         public async Task<IActionResult> ProyecciondeRecuperaciones()
         {
             //List<CarteraRecuperacionV> rec = await _context.CarteraRecuperacionV.OrderBy(a => a.NombreCompleto).ToListAsync();
-            List<ObtenerUsuariosResult> oficial = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+            List<ObtenerUsuariosConCarteraResult> oficial = await _context.Procedures.ObtenerUsuariosConCarteraAsync(this._userLoggedId);
+            oficial = RestriccionesHelper.AplicarRestricciones_SP(
+               oficial,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal).ToList(),
+               data => data.Where(a => a.Id == _applicationUser.UsuarioLogeado.Id).ToList());
+
             var sucursales = await _context.Sucursal.ToListAsync();
 
             ViewBag.oficiales = oficial;

@@ -252,6 +252,13 @@ namespace taurus_cm.Areas.Credit.Controllers
         public async Task<IActionResult> AbonosDelDia()
         {
             List<UsuariosConCobrosDelDiaV> colaboradores = await _context.UsuariosConCobrosDelDiaV.ToListAsync();
+
+            colaboradores = RestriccionesHelper.AplicarRestricciones_SP(
+                colaboradores,//consulta hacia la base de datos
+                _applicationUser.UsuarioLogeado,//Usuario logueado, utilizado para determinar su puesto y aplicar filtros
+                colaboradores => colaboradores.Where(c => c.Sucursal == _applicationUser.UsuarioLogeado.IdSucursal).ToList(),//filtro por sucursal
+                colaboradores => colaboradores.Where(c => c.IdUsuario == _applicationUser.UsuarioLogeado.Id).ToList());//filtro por promotor
+
             var sucursales = await _context.Sucursal.ToListAsync();
             ViewBag.Sucursal = sucursales;
             return View(colaboradores);
@@ -350,7 +357,7 @@ namespace taurus_cm.Areas.Credit.Controllers
 
             int estadoArqueo = temp != null ? temp.IdEstado : 0;
 
-            var promotores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+            var promotores = await _context.Procedures.ObtenerUsuariosConCarteraAsync(this._userLoggedId);
             var sucursales = await _context.Sucursal.ToListAsync();
 
             if (usuarioLogeado == null)

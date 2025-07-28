@@ -12,7 +12,7 @@
                 <div class="form-row">
                     <div class="form-group col-md-4">
                         <h5>Cartera actual</h5>
-                        <select class="form-control viejo-promotor">
+                        <select class="form-control viejo-promotor" id="viejo-promotor">
                             <option value="">** Seleccione al oficial de crédito **</option>
                             @{
                                 foreach (var item in Model)
@@ -31,7 +31,7 @@
                     </div>
                     <div class="form-group col-md-4">
                         <h5>Cartera destino</h5>
-                        <select class="form-control nuevo-promotor">
+                        <select class="form-control nuevo-promotor" id="nuevo-promotor">
                             <option value="">** Nuevo oficial de crédito **</option>
                             @{
                                 foreach (var item in Model)
@@ -56,13 +56,29 @@
     </div>
 
 </div>
-
+@section Styles{
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
+}
 @section Scripts{
-
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
     <script>
 
         $(document).ready(function () {
 
+            $('#viejo-promotor').select2({
+                placeholder: "**Seleccione al oficial de crédito **",
+                minimumResultsForSearch: 0, // activa buscador siempre
+                dropdownAutoWidth: true,
+                width: '100%',
+                dropdownCssClass: "select2-limit-height"
+            });
+            $('#nuevo-promotor').select2({
+                placeholder: "**Nuevo oficial de crédito**",
+                minimumResultsForSearch: 0, // activa buscador siempre
+                dropdownAutoWidth: true,
+                width: '100%',
+                dropdownCssClass: "select2-limit-height"
+            });
             $('.btn-confirmar').click(function () {
 
                 const sucViejo = $('.viejo-promotor :selected').attr('data-sucursal');

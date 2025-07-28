@@ -238,7 +238,14 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> RepClientes()
         {
-            List<ObtenerUsuariosResult> colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+            List<ObtenerUsuariosConCarteraResult> colaboradores = await _context.Procedures.ObtenerUsuariosConCarteraAsync(this._userLoggedId);
+
+            colaboradores = RestriccionesHelper.AplicarRestricciones_SP(
+              colaboradores,
+              _applicationUser.UsuarioLogeado,
+              data => data.Where(a => a.Sucursal == _applicationUser.UsuarioLogeado.Sucursal).ToList(),
+              data => data.Where(a => a.Id == _applicationUser.UsuarioLogeado.Id).ToList());
+
             var sucursales = await _context.Sucursal.ToListAsync();
 
             ViewBag.Sucursal = sucursales;
@@ -712,7 +719,13 @@ namespace taurus_cm.Areas.Reports.Controllers
         {
             //List<DatosGeneralesColaborador> gestores = new List<DatosGeneralesColaborador>();
             //gestores = await _context.DatosGeneralesColaborador.Where(a => a.Puesto == 1).ToListAsync();
-            List<ObtenerUsuariosResult> colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+            List<ObtenerUsuariosConCarteraResult> colaboradores = await _context.Procedures.ObtenerUsuariosConCarteraAsync(this._userLoggedId);
+            colaboradores = RestriccionesHelper.AplicarRestricciones_SP(
+              colaboradores,
+              _applicationUser.UsuarioLogeado,
+              data => data.Where(a => a.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal).ToList(),
+              data => data.Where(a => a.Id == _applicationUser.UsuarioLogeado.Id).ToList());
+
             var sucursales = await _context.Sucursal.ToListAsync();
             await _context.DisposeAsync();
 
@@ -878,7 +891,13 @@ namespace taurus_cm.Areas.Reports.Controllers
         public async Task<IActionResult> ClientesCuotasPendientes()
         {
 
-            List<ObtenerUsuariosResult> colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+            List<ObtenerUsuariosConCarteraResult> colaboradores = await _context.Procedures.ObtenerUsuariosConCarteraAsync(this._userLoggedId);
+
+            colaboradores = RestriccionesHelper.AplicarRestricciones_SP(
+               colaboradores,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal).ToList(),
+               data => data.Where(a => a.Id == _applicationUser.UsuarioLogeado.Id).ToList());
             List<Sucursal> sucursal = _context.Sucursal.ToList();
 
             this.ViewBag.Gestores = colaboradores;
@@ -1029,8 +1048,8 @@ namespace taurus_cm.Areas.Reports.Controllers
                 ResultadoFiltro = ResultadoFiltro.Where(a => a.Sucursal.Equals(filtro.Sucursal)).ToList();
                 dataSucursalInicio = dataSucursalInicio.Where(a => a.Sucursal.Equals(filtro.Sucursal)).ToList();
                 dataSucursalFin = dataSucursalFin.Where(a => a.Sucursal.Equals(filtro.Sucursal)).ToList();
-                dataSupervisorInicio = dataSupervisorInicio.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
-                dataSupervisorFin = dataSupervisorFin.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
+                dataSupervisorInicio = dataSupervisorInicio.Where(a => a.Sucursal.Equals(filtro.Sucursal)).ToList();
+                dataSupervisorFin = dataSupervisorFin.Where(a => a.Sucursal.Equals(filtro.Sucursal)).ToList();
             }
 
             ComparativaIndicadoresViewModel data = new()

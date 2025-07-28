@@ -3,7 +3,7 @@
 @{
     ViewData["Title"] = "Reporte para rutas";
     SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
-    List<ObtenerUsuariosResult> promotores = ViewBag.Promotores;
+    List<ObtenerUsuariosConCarteraResult> promotores = ViewBag.Promotores;
     List<Sucursal> sucu = ViewBag.Sucursal;
     int IdGestor = ViewBag.IdGestor;
     bool EnLista = ViewBag.EnLista;
@@ -16,6 +16,10 @@
         margin: 0 auto;
     }
 
+    .select2-container .select2-results__options {
+        max-height: calc(8 * 36px); /* aprox 8 elementos de 36px cada uno */
+        overflow-y: auto;
+    }
     .cel-selected {
         background-color: #d3d9e9 !important;
     }
@@ -36,15 +40,13 @@
         </div>
 
         <div class="row col-12">
-
             <div class="form-group col-md-2">
-                <select class="form-control filtro-promotores">
+                <select id="filtroPromotores" class="form-control filtro-promotores">
+                    <option value=""></option> <!-- opción vacía para placeholder -->
                     <option value="0">**Todos los oficiales de crédito**</option>
-                    @{
-                        foreach (var promo in promotores)
-                        {
-                                        <option value="@promo.Id">@(promo.Nombre + " " + promo.Apellido)</option>
-                        }
+                    @foreach (var promo in promotores)
+                    {
+                        <option value="@promo.Id">@promo.Nombre @promo.Apellido</option>
                     }
                 </select>
             </div>
@@ -140,13 +142,23 @@
 
 @section Styles{
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
 }
 
 @section Scripts{
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
-
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
     <script>
         $(document).ready(function () {
+
+            $('#filtroPromotores').select2({
+                placeholder: "**Todos los oficiales de crédito**",
+                minimumResultsForSearch: 0, // activa buscador siempre
+                dropdownAutoWidth: true,
+                width: '100%',
+                dropdownCssClass: "select2-limit-height"
+            });
+
             $('.filtro-promotores, .filtro-estados, .sucursal').change(function () {
                 const idPromotor = $('.filtro-promotores').val();
                 const idEstado = $('.filtro-estados').val();

@@ -2,7 +2,7 @@
 
 @{
     ViewData["Title"] = "Arqueo promotores";
-    List<DatosGeneralesColaborador> promotores = ViewBag.Promotores;
+    List<ObtenerUsuariosResult> promotores = ViewBag.Promotores;
     List<Sucursal> sucu = ViewBag.Sucursal;
     List<ArqueoDesembolsadorV> arqDesembolsador = ViewBag.ArqueoDesembolsadorV;
 }
@@ -43,16 +43,16 @@
 
             <div class="col-md-2 text-center">
                 <label class="form-label">Oficial de Crédito</label>
-                <select class="form-control filtro-promotores">
+                <select class="form-control filtro-promotores" id="colaboradores">
                     <option value="0">**Todos los oficiales**</option>
                     @foreach (var item in promotores)
                     {
-                        <option value="@item.Id">@(item.Nombres + " " + item.Apellidos)</option>
+                        <option value="@item.Id">@(item.Nombre + " " + item.Apellido)</option>
                     }
                 </select>
             </div>
 
-            <div class="col-md-2 col-6 mb-3">
+            <div class="col-md-2 mb-3">
                 <label class="form-label">Sucursal</label>
                 <select class="form-control sucursales required-field" id="sucursal">
                     <option value="0">Todas las Sucursales</option>
@@ -63,7 +63,7 @@
                 </select>
             </div>
 
-            <div class="col-md-3 text-center align-self-end">
+            <div class="col-md-3 text-center d-flex justify-content-center align-items-center">
                 <a href="javascript:void(0);" class="btn btn-success btn-refrescar">Buscar</a>
             </div>
         </div>
@@ -160,15 +160,23 @@
 @section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/toastr/toastr.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
 
 }
 
 @section Scripts {
     <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
     <script src="~/assets/vendor/libs/moment/moment.js"></script>
     <script>
         $(document).ready(function () {
-
+           $('#colaboradores').select2({
+            placeholder: "**Todos los oficiales **",
+            minimumResultsForSearch: 0, // activa buscador siempre
+            dropdownAutoWidth: true,
+            width: '100%',
+            dropdownCssClass: "select2-limit-height"
+           });
             // Inicialización de los campos de fecha con el formato y autocierre
             $('#date-init, #date-end').datepicker({
                 format: 'dd/mm/yyyy',

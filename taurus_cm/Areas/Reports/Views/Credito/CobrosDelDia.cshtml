@@ -1,7 +1,7 @@
 ﻿@model List<CobroDelDia>
 @{
     ViewData["Title"] = "Cobros del día";
-    List<ObtenerUsuariosResult> oficiales = ViewBag.oficiales;
+    List<ObtenerUsuariosConCarteraResult> oficiales = ViewBag.oficiales;
     taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
 }
 
@@ -39,7 +39,7 @@
                             <center>
                                 <label class="form-label">Oficial de Crédito</label>
                             </center>
-                            <select class="form-control filtro-promotores">
+                            <select class="form-control filtro-promotores" id="colaboradores">
                                 <option value="0">**Todos los oficiales**</option>
                                 @{
                                     foreach (var item in oficiales.OrderBy(a => a.Nombre))
@@ -55,8 +55,8 @@
                                 <a href="javascript:void(0);" class="btn btn-success btn-filtrar">Generar</a>
                                 @if (securityModel.PermisoPorRecurso.DescargaReportes)
                                 {
-                                    
-                                <a href="javascript:void(0);" data-url="@Url.Action("DescargaExcel", "Credito")" class="btn btn-info descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
+
+                                    <a href="javascript:void(0);" data-url="@Url.Action("DescargaExcel", "Credito")" class="btn btn-info descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
                                 }
                             </div>
                         </div>
@@ -70,41 +70,55 @@
     </div>
 </div>
 
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
+}
 
+@section Scripts {
 
-<script>
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
+    <script>
 
-    $(document).ready(function () {
+        $(document).ready(function () {
 
-        $('.btn-filtrar').click(function () {
-            const idPromotor = $('.filtro-promotores').val();
-            cargarDatos(idPromotor);
+             $('#colaboradores').select2({
+                 placeholder: "**Todos los oficiales **",
+                 minimumResultsForSearch: 0, // activa buscador siempre
+                 dropdownAutoWidth: true,
+                 width: '100%',
+                 dropdownCssClass: "select2-limit-height"
+            });
+
+            $('.btn-filtrar').click(function () {
+                const idPromotor = $('.filtro-promotores').val();
+                cargarDatos(idPromotor);
+            });
+
+            $('.descargar-excel').click(function () {
+
+                const baseUrl = $(this).attr("data-url");
+                const idPromotor = $('.filtro-promotores').val();
+
+                window.open(`${baseUrl}?&idPromotor=${idPromotor}`);
+            })
+
+            const cargarDatos = (idPromotor) => {
+
+                $('.table-container').html("");
+                $('.loading').show();
+
+                const xhr = $.ajax({
+                    url: '@Url.Action("FiltroReporteCobrosDelDia")',
+                    type: "GET",
+                    data: {
+                        "idPromotor": idPromotor
+                    }
+                });
+                xhr.done(function (response) {
+                    $('.table-container').html(response);
+                });
+            };
         });
 
-        $('.descargar-excel').click(function () {
-
-            const baseUrl = $(this).attr("data-url");
-            const idPromotor = $('.filtro-promotores').val();
-
-            window.open(`${baseUrl}?&idPromotor=${idPromotor}`);
-        })
-
-        const cargarDatos = (idPromotor) => {
-
-            $('.table-container').html("");
-            $('.loading').show();
-
-            const xhr = $.ajax({
-                url: '@Url.Action("FiltroReporteCobrosDelDia")',
-                type: "GET",
-                data: {
-                    "idPromotor": idPromotor
-                }
-            });
-            xhr.done(function (response) {
-                $('.table-container').html(response);
-            });
-        };
-    });
-
-</script>
+    </script>
+}

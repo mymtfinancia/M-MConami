@@ -2,7 +2,7 @@
 @{
     ViewData["Title"] = "Clientes para Represtamo";
     List<Sucursal> sucu = ViewBag.Sucursal;
-    List<ObtenerUsuariosResult> promotores = ViewBag.Promotores;
+    List<ObtenerUsuariosConCarteraResult> promotores = ViewBag.Promotores;
     taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
 }
 
@@ -65,12 +65,13 @@
 @section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
 }
 
 @section Scripts {
     <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
-
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
 
     <script type="module">
         const { createApp, ref, nextTick } = Vue;
@@ -105,7 +106,14 @@
             }
         }).mount('#app');
 
-        $(document).ready(function () {            
+        $(document).ready(function () {
+             $('#promotor').select2({
+                 placeholder: "**Todos los oficiales de creditó.**",
+                 minimumResultsForSearch: 0, // activa buscador siempre
+                 dropdownAutoWidth: true,
+                 width: '100%',
+                 dropdownCssClass: "select2-limit-height"
+            });
             $('.descargar-excel').click(function () {
                 const baseUrl = $(this).attr("data-url");
                 const sucursal = $("#sucursal").val();

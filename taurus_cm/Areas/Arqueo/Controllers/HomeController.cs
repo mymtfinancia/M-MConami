@@ -74,8 +74,8 @@ namespace taurus_cm.Areas.Arqueo.Controllers
 
             List<ArqueoDesembolsadorV> arqDesembolsador = _context.ArqueoDesembolsadorV.Where(d => d.CreadoEn.Date == fecha_actual.Date).OrderByDescending(a => a.CreadoEn).ThenByDescending(a => a.Id).ToList();
 
-            List<DatosGeneralesColaborador> promotores = _context.DatosGeneralesColaborador.Where(a => a.Estado.Value && a.Puesto == 1).ToList();
-            
+            List<ObtenerUsuariosResult> promotores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+
             var sucursales = await _context.Sucursal.ToListAsync();
 
             ViewBag.Sucursal = sucursales;
