@@ -726,11 +726,32 @@ namespace taurus_cm.Areas.Reports.Controllers
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Clientes {DateTime.Now}.xlsx");
         }
 
-        public IActionResult RepRutaTrabajo(int IdPromotor, int IdEstado, int idSucursal)
+        public async Task<IActionResult> RepRutaTrabajo(int IdPromotor, int IdEstado, int idSucursal)
         {
-            List<RutaTrabajo> data = _context.RutaTrabajo
+            var usuarioLogeado = await _context.DatosGeneralesColaboradorV
+            .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+            .FirstOrDefaultAsync();
+
+            List<RutaTrabajo> data = await _context.RutaTrabajo
                 .OrderBy(a => a.Cliente)
-                 .ToList();
+                 .ToListAsync();
+            // TODO: restriccion manual
+            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            {
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos
+                    || usuarioLogeado.Puesto == (int)EnumPuestos.Desembolsador
+                    || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteOperativa
+                    || usuarioLogeado.Puesto == (int)EnumPuestos.Cajero)
+                {
+                    //Aplicar restriccion por sucursal.
+                    data = data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
+                }
+                else
+                {
+                    //Solo puede ver su cartera.
+                    data =  data.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList();
+                }
+            }
 
             if (idSucursal != 0)
                 data = data.Where(a => a.IdSucursal == idSucursal).ToList();
