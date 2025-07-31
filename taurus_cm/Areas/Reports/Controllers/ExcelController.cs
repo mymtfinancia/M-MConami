@@ -1062,7 +1062,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             using ExcelWorksheet hoja = package.Workbook.Worksheets.Add("Gestores");
             using ExcelWorksheet hoja2 = package.Workbook.Worksheets.Add("Supervisor");
             using ExcelWorksheet hoja3 = package.Workbook.Worksheets.Add("Sucursal");
-
+           
             //titulo 
             hoja.Cells["C1"].Value = "Reporte Comparativo";
             hoja.Cells["C2"].Value = $"{fechaFin:dd/MM/yyyy} - {fechaInicio:dd/MM/yyyy}";
@@ -1268,6 +1268,62 @@ namespace taurus_cm.Areas.Reports.Controllers
                 }
                 rowSucursal++;
             }
+
+            if (_applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.SuperAdministrador
+                 || _applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.GerenteGeneral)
+            {
+                var dataGlobalInicio = await _context.Procedures.IndicadoresGlobalesAsync(gestores, fechaInicio.Date);
+                var dataGlobalFin = await _context.Procedures.IndicadoresGlobalesAsync(gestores, fechaFin.Date);
+
+                var hoja4 = package.Workbook.Worksheets.Add("Global");
+
+                // ===== Hoja Global =====
+                hoja4.Cells["C1"].Value = "Reporte Comparativo Global";
+                hoja4.Cells["C2"].Value = $"{fechaFin:dd/MM/yyyy} - {fechaInicio:dd/MM/yyyy}";
+
+                hoja4.Cells["C4"].Value = "Global";
+                hoja4.Cells["D4"].Value = "Indicadores";
+                hoja4.Cells["E4"].Value = $"{fechaFin:dd/MM/yyyy}";
+                hoja4.Cells["F4"].Value = $"{fechaInicio:dd/MM/yyyy}";
+                hoja4.Cells["G4"].Value = "Diferencia";
+
+                var f1global = dataGlobalInicio.FirstOrDefault();
+                var f2global = dataGlobalFin.FirstOrDefault();
+
+                int rowGlobal = 5;
+
+                var indicadoresGlobal = new (string Nombre, object? ValorF2, object? ValorF1, object? Diferencia)[]
+                {
+                    ("SALDO TOTAL CARTERA", f2global?.SaldoCartera, f1global?.SaldoCartera, (f1global?.SaldoCartera ?? 0) - (f2global?.SaldoCartera ?? 0)),
+                    ("PRÉSTAMOS Totales", f2global?.ClientesTotales, f1global?.ClientesTotales, (f1global?.ClientesTotales ?? 0) - (f2global?.ClientesTotales ?? 0)),
+                    ("CLIENTES EN MORA CORRIENTE", f2global?.NumClienteMoraVigente, f1global?.NumClienteMoraVigente, (f1global?.NumClienteMoraVigente ?? 0) - (f2global?.NumClienteMoraVigente ?? 0)),
+                    ("MORA CORRIENTE", f2global?.MoraVigente, f1global?.MoraVigente, (f1global?.MoraVigente ?? 0) - (f2global?.MoraVigente ?? 0)),
+                    ("% MORA CORRIENTE", f2global?.PorMoraVigente, f1global?.PorMoraVigente, (f1global?.PorMoraVigente ?? 0) - (f2global?.PorMoraVigente ?? 0)),
+                    ("MORA TOTAL", f2global?.MoraTotal, f1global?.MoraTotal, (f1global?.MoraTotal ?? 0) - (f2global?.MoraTotal ?? 0)),
+                    ("% MORA TOTAL", f2global?.PorEnMora, f1global?.PorEnMora, (f1global?.PorEnMora ?? 0) - (f2global?.PorEnMora ?? 0)),
+                    ("MORA VENCIDA", f2global?.MoraVencida, f1global?.MoraVencida, (f1global?.MoraVencida ?? 0) - (f2global?.MoraVencida ?? 0)),
+                    ("% MORA VENCIDA", f2global?.PorMoraVencida, f1global?.PorMoraVencida, (f1global?.PorMoraVencida ?? 0) - (f2global?.PorMoraVencida ?? 0)),
+                    ("TOTAL CLIENTES VENCIDOS", f2global?.NumClienteMoraVencida, f1global?.NumClienteMoraVencida, (f1global?.NumClienteMoraVencida ?? 0) - (f2global?.NumClienteMoraVencida ?? 0)),
+                    ("RECUPERACIÓN DEL MES", f2global?.MontoRecuperadoMes, f1global?.MontoRecuperadoMes, (f1global?.MontoRecuperadoMes ?? 0) - (f2global?.MontoRecuperadoMes ?? 0)),
+                };
+
+                foreach (var indicador in indicadoresGlobal)
+                {
+                    hoja4.Cells[rowGlobal, 4].Value = indicador.Nombre;
+                    hoja4.Cells[rowGlobal, 5].Value = indicador.ValorF2;
+                    hoja4.Cells[rowGlobal, 6].Value = indicador.ValorF1;
+                    hoja4.Cells[rowGlobal, 7].Value = indicador.Diferencia;
+
+                    hoja4.Cells[rowGlobal, 4, rowGlobal, 6].Style.Numberformat.Format = "#,##0.00";
+                    rowGlobal++;
+                }
+
+                var rangoTabla4 = hoja4.Cells[4, 3, rowGlobal - 1, 7];
+                var tabla4 = hoja4.Tables.Add(rangoTabla4, "Global");
+                tabla4.ShowHeader = true;
+                hoja4.Cells[4, 3, row - 1, 7].AutoFitColumns();
+            }
+
             // Aplicar estilo de tabla
             var rangoTabla = hoja.Cells[4, 3, row -  1, 7]; ;
             var tabla = hoja.Tables.Add(rangoTabla, "Gestores");

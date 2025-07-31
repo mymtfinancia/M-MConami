@@ -937,6 +937,7 @@ namespace taurus_cm.Areas.Reports.Controllers
         }
 
         [HttpGet]
+        [SecurityFilter("ComparativoMes")]
         public async Task<IActionResult> ComparativoMes()
         {
             var usuarioLogeado = await _context.DatosGeneralesColaboradorV
@@ -1018,6 +1019,9 @@ namespace taurus_cm.Areas.Reports.Controllers
             var dataSupervisorInicio = await _context.Procedures.IndicadoresPorSupervisorAsync(analistasCsv, filtro.FechaInicio.Date);
 
             var dataSupervisorFin = await _context.Procedures.IndicadoresPorSupervisorAsync(analistasCsv, filtro.FechaFin.Date);
+            //informacion global
+            var dataGlobalInicio = await _context.Procedures.IndicadoresGlobalesAsync(analistasCsv,filtro.FechaInicio.Date);
+            var dataGlobalFin = await _context.Procedures.IndicadoresGlobalesAsync(analistasCsv,filtro.FechaFin.Date);
 
             // TODO: restriccion manual
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
@@ -1070,13 +1074,19 @@ namespace taurus_cm.Areas.Reports.Controllers
                 DatosFecha1 = dataSupervisorInicio,
                 DatosFecha2 = dataSupervisorFin
             };
+            ComparativoGlobal data4 = new()
+            {
+                DatosFecha1 = dataGlobalInicio,
+                DatosFecha2 = dataGlobalFin
+            };
 
             await _context.DisposeAsync();
             var result = new
             {
                 vista1 = RenderRazorViewToString("_ComparativaMes", data),
                 vista2 = RenderRazorViewToString("../Preview/_ComparativaMesSucursal", data2),
-                vista3 = RenderRazorViewToString("../Preview/_ComparativaMesSupervisor", data3)
+                vista3 = RenderRazorViewToString("../Preview/_ComparativaMesSupervisor", data3),
+                vista4 = RenderRazorViewToString("../Preview/_ComparativaMesGlobal", data4)
             };
 
             return Json(result);
