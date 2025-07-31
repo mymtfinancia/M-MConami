@@ -311,6 +311,9 @@
                                                                                         data-toggle="modal" data-target="#modal-retorno">
                                                                                     <i class="fa fa-paper-plane mr-2 text-primary"></i>Enviar a reaprobación
                                                                                 </button>
+                                                                                <button type="button" class=" dropdown-item text-big" data-toggle="modal" data-target="#modalActualizarCredito">
+                                                                                    <i class="fas fa-edit mr-2 text-primary"></i> Actualizar Crédito
+                                                                                </button>
                                                                             </div>
                                                                         </div>
                                                                     </div>
@@ -442,13 +445,115 @@
     </div>
 </div>
 
+<!-- Modal -->
+<div class="modal fade" id="modalActualizarCredito" tabindex="-1" role="dialog" aria-labelledby="modalActualizarCreditoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" role="document">
+        <!-- modal-xl para mayor ancho -->
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalActualizarCreditoLabel">Actualizar Crédito</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <!-- INICIO CONTENIDO -->
+                <div class="form-row mt-2">
+                    <div class="form-group col-lg-6">
+                        <label class="text-muted">Saldo pendiente</label>
+                        <p>@Model.SaldoPorCliente.ToString("N")</p>
+                    </div>
+                    <div class="form-group col-lg-6">
+                        <label class="text-muted">Tipo de crédito</label>
+                        <p class="text-info">@Model.TipoCredito</p>
+                    </div>
+                    <div class="form-group col-lg-6">
+                        <label class="text-muted">Monto solicitado</label>
+                        <input class="form-control mon-solicitado" type="text" inputmode="numeric"
+                               value="@Model.MontoSolicitado?.ToString("N")" />
+                    </div>
+                    <div class="form-group col-lg-6">
+                        <label class="text-muted">Plazo en meses</label>
+                        <input class="form-control plazo-meses required-field" type="text"
+                               inputmode="numeric" value="@Model.PlazoMeses" />
+                    </div>
+                    <div class="form-group col-lg-6">
+                        <label class="text-muted">Tasa mensual</label>
+                        <input class="form-control tasa-mensual" type="text" inputmode="numeric"
+                               value="@Model.TasaMensual" />
+                    </div>
+                    <div class="form-group col-lg-6">
+                        <label class="text-muted">Forma de pago</label>
+                        <select class="form-control forma-pago">
+                            <option value="">--</option>
+                            <option value="1" @(Model.IdFormaPago == 1 ? "selected" : "")>Diario</option>
+                            <option value="2" @(Model.IdFormaPago == 2 ? "selected" : "")>Semanal</option>
+                            <option value="7" @(Model.IdFormaPago == 7 ? "selected" : "")>Catorcenal</option>
+                            <option value="3" @(Model.IdFormaPago == 3 ? "selected" : "")>Quincenal</option>
+                            <option value="4" @(Model.IdFormaPago == 4 ? "selected" : "")>Mensual</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-lg-12 div-base-dias" style="display:@(Model.IdFormaPago == 1 ? "" : "none");">
+                        <label class="text-muted">Base de días</label>
+                        <input class="form-control dias-credito" type="text" inputmode="numeric"
+                               value="@Model.DiasCredito" />
+                    </div>
+                </div>
+
+                <div class="form-row mt-2">
+                    <div class="form-group col-lg-6">
+                        <label class="text-muted">Otros gastos</label>
+                        <input class="form-control monto-seguro" type="text" inputmode="numeric"
+                               value="@Model.MontoDeSeguro.ToString()" />
+                    </div>
+                    <div class="form-group col-lg-6">
+                        <label class="text-muted">Fecha de primera cuota</label>
+                        <input class="form-control fecha-primer-cuota" type="text" readonly
+                               inputmode="numeric" value="@Model.FecPrimeraCuotaSolicitada?.ToString("dd/MM/yyyy")" />
+                    </div>
+                    <div class="form-group col-lg-6">
+                        <label class="text-muted">Monto cuota</label>
+                        <input class="form-control monto-cuota" type="text" inputmode="numeric"
+                               value="@Model.CuotaCalculada.Value.ToString("N")" />
+                    </div>
+                </div>
+
+                <div class="form-row mt-2">
+                    <div class="form-group col-lg-3">
+                        <label class="text-muted"># De cuotas</label>
+                        <p style="font-size:16px;">@Model.NumeroCuotas</p>
+                    </div>
+                    <div class="form-group col-lg-3">
+                        <label class="text-muted">Monto cuota</label>
+                        <p style="font-size:16px;">@(Model.CuotaCalculada.HasValue? Model.CuotaCalculada.Value.ToString("N") : "")</p>
+                    </div>
+                    <div class="form-group col-lg-3">
+                        <label class="text-muted">Deuda total</label>
+                        <p style="font-size:16px;">@((Model.NumeroCuotas * Model.CuotaCalculada).HasValue ? (Model.NumeroCuotas * Model.CuotaCalculada).Value.ToString("N") : "")</p>
+                    </div>
+                </div>
+                <!-- FIN CONTENIDO -->
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                <button type="button" class="btn btn-info btn-guardar">
+                    <i class="fa fa-save"></i> Guardar cambios
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/dropzone/dropzone.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/toastr/toastr.css">
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 }
 
 @section Scripts {
     <script src="~/assets/vendor/libs/dropzone/dropzone.js"></script>
     <script src="~/Areas/Credit/Home/historial.js?v=1.0.4"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
     <script type="module">
         const { createApp, nextTick, ref, onMounted } = Vue;
         import { DropZone, Gallery } from '/js/vue-components.js?v=1.8';
@@ -461,6 +566,47 @@
             setup() {
 
                 $(document).ready(function () {
+                    const localeDate = {
+                        "format": "DD/MM/YYYY",
+                        "separator": " - ",
+                        "applyLabel": "Aplicar",
+                        "cancelLabel": "Cancelar",
+                        "weekLabel": "S",
+                        "daysOfWeek": [
+                            "Do",
+                            "Lu",
+                            "Ma",
+                            "Mi",
+                            "Ju",
+                            "Vi",
+                            "Sa"
+                        ],
+                        "monthNames": [
+                            "Enero",
+                            "Febrero",
+                            "Marzo",
+                            "Abril",
+                            "Mayo",
+                            "Junio",
+                            "Julio",
+                            "Agosto",
+                            "Septiembre",
+                            "Octubre",
+                            "Noviembre",
+                            "Diciembre"
+                        ],
+                        "firstDay": 1
+                    }
+                    $('.fecha-primer-cuota').daterangepicker({
+                        singleDatePicker: true,
+                        "locale": localeDate,
+                        autoUpdateInput: false,
+                        showDropdowns: false,
+                        autoApply: false
+                    });
+                    $('.fecha-primer-cuota').on('apply.daterangepicker', function (ev, picker) {
+                        $(this).val(picker.startDate.format('DD/MM/YYYY'));
+                    });
                     $('.Colaboradores').on('change', function () {
                         var colaboradores = $(this).val();
 
@@ -477,6 +623,69 @@
                                 .addClass('btn-success')
                                 .removeAttr('disabled'); // vuelve a habilitar el botón
                         }
+                    });
+                    let cuotaEditada = false;
+                    $('.monto-cuota').change(function () {
+                        cuotaEditada = true;
+                    });
+                     $('.forma-pago').change(function () {
+
+                        const selectedValue = $(this).val();
+                        if (selectedValue == 1) {
+                            $('.div-base-dias').show();
+                            $('.dias-credito').val(20);
+                        } else {
+                            $('.div-base-dias').hide();
+                            $('.dias-credito').val(0);
+                        }
+
+                    });
+                    $('.btn-guardar').click(function () {
+
+                        let fechaCuota = $('.fecha-primer-cuota').val().ToServerStringDate();
+
+                        console.log(fechaCuota)
+                        const idOficialCredito = '@Model.IdPromotor';
+
+                        $('.btn-guardar').addClass('disabled');
+
+                        const modelo = {
+                            Id: '@Model.IdSolicitudCredito',
+                            MontoSolicitado: $('.mon-solicitado').val(),
+                            PlazoMeses: $('.plazo-meses').val(),
+                            TasaMensual: cuotaEditada ? 0 : $('.tasa-mensual').val(),
+                            MontoDeSeguro: $('.monto-seguro').val(),
+                            IdFormaPago: $('.forma-pago').val(),
+                            NumeroCuotas: '0',
+                            FecPrimeraCuotaSolicitada: fechaCuota,
+                            FecDesembolsoSolicitada: null,
+                            CuotaCalculada: cuotaEditada ? $('.monto-cuota').val() : 0,
+                            DiasCredito: $('.dias-credito').val(),
+                            IdPromotor: idOficialCredito,
+                            IdCliente: "@Model.IdCliente"
+                        }
+
+                        const xhr = $.ajax({
+                            url: "@Url.Action("ActualizarSolicitud", "Home", new { Area = "Credit" })",
+                            type: "POST",
+                            data: {
+                                "credito": modelo
+                            }
+                        });
+
+                        xhr.done(function (response) {
+                            if (response.success && response.message == "OK") {
+                                toastr.success("Datos guardados correctamente!");
+                                setTimeout(function () {
+                                    location.reload();
+                                }, 1000);
+                            }
+                            if (!response.success) {
+                                toastr.warning(response.message);
+                            }
+                        });
+                        xhr.always(function (response) {
+                        });
                     });
 
                     // Llamarlo al cargar 
