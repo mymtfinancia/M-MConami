@@ -575,6 +575,10 @@
          "ObjectType": 1
       },
       {
+         "Name": "[Reporte].[IndicadoresGlobales]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Reporte].[IndicadoresPorSucursal]",
          "ObjectType": 1
       },

@@ -41,6 +41,7 @@ namespace taurus_data.Models.Database
             modelBuilder.Entity<GenerarPlanDePagosCalculadoraResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<Hoja1Result>().HasNoKey().ToView(null);
             modelBuilder.Entity<Hoja2Result>().HasNoKey().ToView(null);
+            modelBuilder.Entity<IndicadoresGlobalesResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<IndicadoresPorSucursalResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<IndicadoresPorSupervisorResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<InformeDelMesResult>().HasNoKey().ToView(null);
@@ -612,6 +613,39 @@ namespace taurus_data.Models.Database
                 parameterreturnValue,
             };
             var _ = await _context.SqlQueryAsync<Hoja2Result>("EXEC @returnValue = [SinRiesgo].[Hoja2] @mes_cierre = @mes_cierre, @anyo_cierre = @anyo_cierre", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
+        public virtual async Task<List<IndicadoresGlobalesResult>> IndicadoresGlobalesAsync(string ListaId, DateTime? FechaIndicador, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "ListaId",
+                    Size = 500,
+                    Value = ListaId ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.VarChar,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "FechaIndicador",
+                    Value = FechaIndicador ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.SqlQueryAsync<IndicadoresGlobalesResult>("EXEC @returnValue = [Reporte].[IndicadoresGlobales] @ListaId = @ListaId, @FechaIndicador = @FechaIndicador", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 

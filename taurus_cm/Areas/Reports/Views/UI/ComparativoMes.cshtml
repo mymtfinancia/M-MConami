@@ -4,6 +4,7 @@
     ViewData["Title"] = "ComparativoMes";
     List<Sucursal> sucu = ViewBag.Sucursal;
     List<ObtenerUsuariosResult> colaboradores = ViewBag.Gestores;
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
     var agrupado = Model
       .GroupBy(x => x.Sucursal)
       .ToDictionary(
@@ -25,6 +26,11 @@
 
             <h3 class="m-3 text-center ">Seleccione para ver estadísticas</h3>
             <hr />
+            <div class="row d-flex justify-content-end mb-3">
+                <input type="checkbox" id="selectAllGlobal" class="custom-checkbox" />
+                <label for="selectAllGlobal" class="font-weight-bold m-0">Todos</label>
+            </div>
+
         </div>
         <div class="mt-3 row">
             @foreach (var sucursalGroup in agrupado)
@@ -110,7 +116,7 @@
                             }
                         </select>
                     </div>
-                    
+
                     <div class="col-12 col-md-2 text-md-end text-center mt-2 mt-md-0 acciones-container" style="display:flex; justify-content:end; align-items:center">
                         <div class="btn-group">
                             <button type="button" class="btn btn-success dropdown-toggle d-flex align-items-center " data-toggle="dropdown" aria-expanded="false">
@@ -143,15 +149,18 @@
                         <li class="nav-item">
                             <a class="nav-link active" data-toggle="tab" href="#navs-top-home">Oficial</a>
                         </li>
-                         <li class="nav-item">
-                        <a class="nav-link" data-toggle="tab" href="#navs-top-supervisor">Supervisor</a>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#navs-top-supervisor">Supervisor</a>
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" data-toggle="tab" href="#navs-top-sucursal">Sucursal</a>
                         </li>
-                        @* <li class="nav-item">
-                        <a class="nav-link" data-toggle="tab" href="#navs-top-sucursalE">Sucursal Estadísticas</a>
-                        </li> *@
+                        @if (securityModel.PermisoPorRecurso.Puesto == 4 || securityModel.PermisoPorRecurso.Puesto == 2)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" data-toggle="tab" href="#navs-top-global">Global</a>
+                            </li>
+                        }
                     </ul>
                     <div class="tab-content">
                         <div class="text-center h-100 p-3 loading" style="display:none;">
@@ -177,6 +186,11 @@
                                 <hr />
                             </div>
                         </div>
+                        <div class="tab-pane fade " id="navs-top-global">
+                            <div class="card-body">
+                                <hr />
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -193,7 +207,7 @@
     <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
     <script>
         $(document).ready(function () {
-            
+
             function getUltimoDiaMesAnterior() {
                 const hoy = new Date();
                 const primeroDelMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
@@ -247,6 +261,8 @@
                 } else {
                     $(".btn-load").addClass("disabled").prop("disabled", true);
                 }
+                     // 👇 Aquí validamos si queda alguno seleccionado
+
             });
 
             //seleccionar de forma masiva un grupo de colaboradores
@@ -255,6 +271,23 @@
                 var isChecked = $(this).is(":checked");
 
                 $(`.custom-checkbox.group-item[data-group="${group}"]`).prop("checked", isChecked).trigger("change");
+            });
+            $('#selectAllGlobal').on('change', function () {
+                var isChecked = $(this).is(':checked');
+
+                // Marcar o desmarcar todos los checkbox individuales
+                $('.custom-checkbox.group-item').prop('checked', isChecked).trigger("change");
+                selectedValues = $(".custom-checkbox:checked").map(function () {
+                    let val = $(this).val();
+                    return val !== "on" ? val : null;
+                }).get().filter(v => v !== null);
+
+                // Habilita o deshabilita el botón
+                if (selectedValues.length > 0) {
+                    $(".btn-load").removeClass("disabled").prop("disabled", false);
+                } else {
+                    $(".btn-load").addClass("disabled").prop("disabled", true);
+                }
             });
             //volver al paso anterior sin perder la data
             $(".btn-back").click(function () {
@@ -302,6 +335,7 @@
                         $("#navs-top-home .card-body").html(data.vista1);
                         $("#navs-top-sucursal .card-body").html(data.vista2);
                         $("#navs-top-supervisor .card-body").html(data.vista3);
+                        $("#navs-top-global .card-body").html(data.vista4);
                     },
                     error: function (xhr, textStatus, errorThrown) {
                         console.error("Error al cargar los datos filtrados: " + errorThrown);
