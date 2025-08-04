@@ -207,6 +207,59 @@ export const DropZone = {
 
 export const Gallery = {
     template: ` <div class="row w-100 photoswipe-section" itemtype="http://schema.org/ImageGallery" itemscope>
+                    <figure v-for="image in ImageCollection" :key="image" itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-3">
+                        <a :href="GetImageUrl(image, false)" itemprop="contentUrl" data-size="1920x1280">
+                            <img :src='GetImageUrl(image, true)' itemprop="thumbnail" alt="Foto">
+                        </a>
+                    </figure>
+                </div>`,
+    props: {
+        url: {
+            type: String,
+            default: '/Core/FileData/GetFile/'
+        },
+        images: Array,
+        files: Array,
+        thumbWidth: Number
+    },
+    setup(props) {
+        const ImageCollection = computed(() => props.files ? props.files : props.images);
+        const PreviewParam = computed(() => props.thumbWidth ? "?width=" + props.thumbWidth : '');
+
+        const BaseUrl = computed(() => {
+            const baseUrl = props.url.replace("\\", "/");
+            return baseUrl.endsWith("/") ? baseUrl : baseUrl + "/";
+        });
+
+        function GetImageUrl(img, preview) {
+            //Identificando tipo de imagen, FileId, Base64 o URL.
+            let image = img; //La imagen es ya una url.
+
+            if (typeof img === "object") {
+                if (img.fileDataId && img.extension)
+                    image = img.fileDataId + "." + img.extension;
+                else
+                    image = img.Url;
+            }
+
+            //Redimension Query
+            let query = '';
+            if (preview)
+                query = PreviewParam.value;
+
+            return image.startsWith("data:") ? image : BaseUrl.value + image + query;
+        }
+
+        return {
+            ImageCollection,
+            BaseUrl,
+            PreviewParam,
+            GetImageUrl
+        }
+    }
+}
+export const GalleryDesem = {
+    template: ` <div class="row w-100 photoswipe-section" itemtype="http://schema.org/ImageGallery" itemscope>
             <figure v-for="image in ImageCollection" :key="image" itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-3 text-center">
                 <a :href="GetImageUrl(image, false)" itemprop="contentUrl" data-size="1920x1280">
                     <img :src='GetImageUrl(image, true)' itemprop="thumbnail" alt="Foto">
