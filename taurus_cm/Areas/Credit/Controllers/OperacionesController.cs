@@ -32,7 +32,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             return View();
         }
 
-        public async Task<IActionResult> Desembolso(int idCliente, int idSolicitud,bool? desdeTabla = false)
+        public async Task<IActionResult> Desembolso(int idCliente, int idSolicitud,bool? desdeTabla = false, int? idRegistro = 0)
         {
             bool esAdmin = false;
             DatosGeneralesColaborador usuarioLogeado = await _context.DatosGeneralesColaborador
@@ -58,8 +58,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             if (desdeTabla == true)
             {
                 var desembolso = await _context.Desembolso
-                    .Where(d => d.CodigoCredito == credito.CodCredito)
-                    .OrderByDescending(d => d.FechaDesembolso) // ← asegurás el más reciente
+                    .Where(d => d.Id == idRegistro)
                     .Select(d => new { d.IdDesembolsador, d.IdEstado })
                     .FirstOrDefaultAsync();
 
@@ -83,6 +82,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             this.ViewBag.Colaboradores = colaboradores;
             this.ViewBag.IdDesembolsador = IdDesembolsador;
             this.ViewBag.estado = estado;
+            this.ViewBag.idRegistro = idRegistro;
 
             return View(credito);
         }

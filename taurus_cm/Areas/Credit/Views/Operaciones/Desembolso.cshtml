@@ -12,6 +12,7 @@
     int IdDesembolsador = ViewBag.IdDesembolsador as int? ?? 0;
     SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
     int estado = this.ViewBag.estado;
+    int idRegistro = this.ViewBag.idRegistro;
 }
 
 <style>
@@ -230,7 +231,7 @@
                                         @if (esAdmin || estado == 3 || estado == 2)
                                         {
                                             <div class="col-md-4 d-flex justify-content-center mb-2">
-                                                <a href="@Url.Action("CambiarEstadoDesembolso", "Preview", new { Area = "Reports", codigoCredito = Model.CodCredito, nuevoEstado = 1 })" class="btn btn-outline-primary">
+                                                <a href="@Url.Action("CambiarEstadoDesembolso", "Preview", new { Area = "Reports", idRegistro = idRegistro, nuevoEstado = 1 })" class="btn btn-outline-primary">
                                                     <i class="fas fa-reply"></i>
                                                     Volver a Pendiente
                                                 </a>
@@ -258,7 +259,7 @@
 
                                         @* Mostrar botón "Completar Desembolso" solo si hay fotos y aún no está completado *@
                                         <div v-if="Fotos.Desembolso.length > 0 && @estado != 2" class="col-md-4 d-flex justify-content-center mb-2" v-cloak>
-                                            <a href="@Url.Action("CambiarEstadoDesembolso", "Preview", new { Area = "Reports", codigoCredito = Model.CodCredito, nuevoEstado = 2 })" class="btn btn-outline-success">
+                                            <a href="@Url.Action("CambiarEstadoDesembolso", "Preview", new { Area = "Reports", idRegistro = idRegistro, nuevoEstado = 2 })" class="btn btn-outline-success">
                                                 <i class="fas fa-check-circle"></i>
                                                 Completar Desembolso
                                             </a>
@@ -710,7 +711,6 @@
                     // Enviar los datos por AJAX
                     $btnEnviar.on('click', function () {
                         const comentario = $textarea.val().trim();
-                        const codigoCredito = '@Model.CodCredito';
                         $btnEnviar.addClass("desable").attr("disabled", true);
 
                         // 1. Cambiar estado del desembolso
@@ -718,8 +718,8 @@
                             url: '@Url.Action("CambiarEstadoDesembolso", "Preview", new { Area = "Reports" })',
                             method: 'POST',
                             data: {
-                                codigoCredito: codigoCredito,
-                                nuevoEstado: 3
+                                nuevoEstado: 3,
+                                idRegistro: @idRegistro
                             },
                             success: function () {
                                 // 2. Guardar el comentario
@@ -727,8 +727,8 @@
                                     url: '@Url.Action("GuardarComentarioDevolucion", "Preview", new { Area = "Reports" })',
                                     method: 'POST',
                                     data: {
-                                        codigoCredito: codigoCredito,
-                                        comentario: comentario
+                                        comentario: comentario,
+                                        idRegistro: @idRegistro
                                     },
                                     success: function (response) {
                                         if (response.success) {

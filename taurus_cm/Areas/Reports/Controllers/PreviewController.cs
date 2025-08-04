@@ -86,17 +86,17 @@ namespace taurus_cm.Areas.Reports.Controllers
         //    return PartialView(new List<ActaComite>());
         //}
 
-        public async Task<IActionResult> CambiarEstadoDesembolso(string codigoCredito, int nuevoEstado)
+        public async Task<IActionResult> CambiarEstadoDesembolso(int idRegistro, int nuevoEstado)
         {
             try
             {
-                if (string.IsNullOrWhiteSpace(codigoCredito))
+                if (idRegistro == null)
                 {
                     return BadRequest("Código de crédito inválido.");
                 }
 
                 var desembolso = await _context.Desembolso
-                    .FirstOrDefaultAsync(r => r.CodigoCredito == codigoCredito && r.FechaCreacion.Value.Date == DateTime.Now.Date);
+                    .FirstOrDefaultAsync(r => r.Id == idRegistro);
 
                 if (desembolso == null)
                 {
@@ -119,12 +119,12 @@ namespace taurus_cm.Areas.Reports.Controllers
             }
         }
         [HttpPost]
-        public async Task<IActionResult> GuardarComentarioDevolucion(string codigoCredito, string comentario)
+        public async Task<IActionResult> GuardarComentarioDevolucion(int idRegistro, string comentario)
         {
             try
             {
                 var desembolso = await _context.Desembolso
-                    .FirstOrDefaultAsync(r => r.CodigoCredito == codigoCredito && r.FechaCreacion.Value.Date == DateTime.Now.Date);
+                    .FirstOrDefaultAsync(r => r.Id == idRegistro);
 
                 if (desembolso == null)
                 {
