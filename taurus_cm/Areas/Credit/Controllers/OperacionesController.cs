@@ -58,9 +58,10 @@ namespace taurus_cm.Areas.Credit.Controllers
             if (desdeTabla == true)
             {
                 var desembolso = await _context.Desembolso
-              .Where(d => d.CodigoCredito == credito.CodCredito)
-              .Select(d => new { d.IdDesembolsador, d.IdEstado })
-              .FirstOrDefaultAsync();
+                    .Where(d => d.CodigoCredito == credito.CodCredito)
+                    .OrderByDescending(d => d.FechaDesembolso) // ← asegurás el más reciente
+                    .Select(d => new { d.IdDesembolsador, d.IdEstado })
+                    .FirstOrDefaultAsync();
 
                 if (desembolso != null)
                 {
@@ -139,7 +140,10 @@ namespace taurus_cm.Areas.Credit.Controllers
                 //obteniendo credito activo
                 Cartera objcredito = _context.Cartera.FirstOrDefault(c => c.IdCredito == idSolicitud);
                 //colocando desembolsador al credito recien desembolsado
-                Desembolso objDesembolso = _context.Desembolso.FirstOrDefault(c => c.CodigoCredito.Equals(objcredito.CodigoCredito));
+                Desembolso objDesembolso = _context.Desembolso
+                                            .Where(c => c.CodigoCredito == objcredito.CodigoCredito)
+                                            .OrderByDescending(c => c.FechaDesembolso)
+                                            .FirstOrDefault();
                 objDesembolso.IdDesembolsador = idColaborador;
 
                 await _context.SaveChangesAsync();

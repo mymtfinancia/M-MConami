@@ -96,7 +96,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                 }
 
                 var desembolso = await _context.Desembolso
-                    .FirstOrDefaultAsync(r => r.CodigoCredito == codigoCredito);
+                    .FirstOrDefaultAsync(r => r.CodigoCredito == codigoCredito && r.FechaCreacion.Value.Date == DateTime.Now.Date);
 
                 if (desembolso == null)
                 {
@@ -124,7 +124,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             try
             {
                 var desembolso = await _context.Desembolso
-                    .FirstOrDefaultAsync(r => r.CodigoCredito == codigoCredito);
+                    .FirstOrDefaultAsync(r => r.CodigoCredito == codigoCredito && r.FechaCreacion.Value.Date == DateTime.Now.Date);
 
                 if (desembolso == null)
                 {
