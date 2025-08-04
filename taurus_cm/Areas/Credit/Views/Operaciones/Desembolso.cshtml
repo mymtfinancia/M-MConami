@@ -219,7 +219,7 @@
                                         </div>
                                         <div class="tab-pane fade" :class="{'active': false, 'show': true}"
                                              id="tab-gallery-desembolso">
-                                            <gallery :thumb-width="300" :files="Fotos.Desembolso" v-on:delete="eliminarFoto" class="m-0 p-3"></gallery>
+                                            <gallery-desem :thumb-width="300" :files="Fotos.Desembolso" v-on:delete="eliminarFoto" class="m-0 p-3"></gallery-desem>
                                         </div>
                                     </div>
                                 </div>
@@ -556,12 +556,12 @@
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
     <script type="module">
         const { createApp, nextTick, ref, onMounted } = Vue;
-        import { DropZone, Gallery } from '/js/vue-components.js?v=1.8';
+        import { DropZone, GalleryDesem } from '/js/vue-components.js?v=1.9';
 
         const app = createApp({
             components: {
                 DropZone,
-                Gallery
+                GalleryDesem
             },
             setup() {
 
