@@ -130,13 +130,13 @@
 
                 $(document).on('click', '.verificar', function () {
                     const codigoCredito = $(this).attr("data-codigo"); // ej. "3629_11279"
-
+                    const idRegistro = $(this).attr("data-id");
                     const [idCliente, idSolicitud] = codigoCredito.split("_");
 
                     // Usa Razor para generar la base de la URL y JS para agregar los parámetros dinámicos
                     const baseUrl = '@Url.Action("Desembolso", "Operaciones", new { area = "Credit" })';
 
-                    let url = `${baseUrl}?idSolicitud=${idSolicitud}&idCliente=${idCliente}&desdeTabla=true`;
+                    let url = `${baseUrl}?idSolicitud=${idSolicitud}&idCliente=${idCliente}&desdeTabla=true&idRegistro=${idRegistro}`;
 
                     window.location.href = url;
                 });

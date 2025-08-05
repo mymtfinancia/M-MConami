@@ -308,20 +308,6 @@ namespace taurus_cm.Areas.Reports.Controllers
 
                 sheet.Cells["C1"].Value = $"ACTA DE COMITÉ DE CRÉDITO {start:dd/MM/yyyy}";
                 sheet.Cells["C2"].Value = $"{start:dd/MM/yyyy} - {end:dd/MM/yyyy}";
-                //sheet.Cells["A5"].Style.Font.Size = 16;                
-                //sheet.Cells["A6"].Style.Font.Size = 14;                
-                //sheet.Cells["A5"].Style.Font.Bold = true; 
-                //sheet.Cells["A6"].Style.Font.Italic = true;
-
-                // Carga la imagen (coloca la ruta de tu imagen o utiliza un byte array)
-                //var imagePath = "C:\\Users\\alexa\\Source\\Repos\\sacpro\\taurus_cm\\wwwroot\\images\\logo-empresa.png"; // Coloca aquí la ruta de la imagen
-                //using var imageStream = new FileStream(imagePath, FileMode.Open, FileAccess.Read);
-                //byte[] imageBytes = await System.IO.File.ReadAllBytesAsync(imagePath);
-
-                // Inserta la imagen en la celda especificada
-                //var picture = sheet.Drawings.AddPicture("Logo", new MemoryStream(imageBytes));
-                //picture.SetPosition(1, 10); // Posición en fila y columna, ajusta según tus necesidades
-                //picture.SetSize(120, 120);
 
                 var result = RestriccionesHelper.AplicarRestricciones_SP(
                     actaData,
@@ -383,18 +369,29 @@ namespace taurus_cm.Areas.Reports.Controllers
                     d.Promotor,
                     d.FechaCreacion,
                     d.EntregadoEnCaja,
-                    d.ComentarioDevolucion
+                    d.ComentarioDevolucion,
+                    d.IdEstado
                 }).ToList();
+                //pendientes completados
+                var desemPC = filteredData.Where(d => d.IdEstado != 3).ToList();
+                var desemAnulados = filteredData.Where(d => d.IdEstado == 3).ToList();
 
                 using var package = new ExcelPackage();
                 using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Desembolsos");
+                using ExcelWorksheet sheet2 = package.Workbook.Worksheets.Add("Desembolsos Anulados");
 
                 sheet.Cells["A2"].Value = "DESEMBOLSOS";
                 sheet.Cells["A3"].Value = $"{start:dd/MM/yyyy} - {end:dd/MM/yyyy}";
 
+                sheet2.Cells["A2"].Value = "DESEMBOLSOS ANULADOS";
+                sheet2.Cells["A3"].Value = $"{start:dd/MM/yyyy} - {end:dd/MM/yyyy}";
+
                 //Cargando tabla.
-                var range = sheet.Cells["A5"].LoadFromCollection(filteredData, true, TableStyles.Light20);
+                var range = sheet.Cells["A5"].LoadFromCollection(desemPC, true, TableStyles.Light20);
                 var table = sheet.Tables.FirstOrDefault();
+
+                var range2 = sheet2.Cells["A5"].LoadFromCollection(desemAnulados, true, TableStyles.Light20);
+                var table2 = sheet2.Tables.FirstOrDefault();
 
                 //Columnas.
                 int[] numberColumns = new[] { 10, 11, 12, 13, 14,15, 16,17 };
@@ -408,10 +405,24 @@ namespace taurus_cm.Areas.Reports.Controllers
                     ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
                     ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
                 }
+                //Columnas.
+                int[] numberColumns2 = new[] { 10, 11, 12, 13, 14, 15, 16, 17 };
+                int[] dateColumns2 = new[] { 18, 19, 24 };
+
+                //Formato de columnas de tabla.
+                if (table2 is not null)
+                {
+                    table2.ShowTotal = true;
+
+                    ExcelHelper.SetColumnsFormat(sheet2, table2, numberColumns2, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                    ExcelHelper.SetColumnsFormat(sheet2, table2, dateColumns2, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+                }
 
                 //Ajustando todas las columnas.
                 range.AutoFitColumns();
+                range2.AutoFitColumns();
                 int headerRow = range.Start.Row; // La fila del encabezado
+                int headerRow2 = range2.Start.Row; 
                 int columnIndex = 26; // ComentarioDevolucion
 
                 var headerCell = sheet.Cells[headerRow, columnIndex];
@@ -419,6 +430,12 @@ namespace taurus_cm.Areas.Reports.Controllers
                 headerCell.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.Red);
                 headerCell.Style.Font.Color.SetColor(System.Drawing.Color.White);
                 headerCell.Style.Font.Bold = true;
+
+                var headerCell2 = sheet2.Cells[headerRow2, columnIndex];
+                headerCell2.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                headerCell2.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.Red);
+                headerCell2.Style.Font.Color.SetColor(System.Drawing.Color.White);
+                headerCell2.Style.Font.Bold = true;
                 return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Desembolsos {start:dd/MM/yyyy} - {end:dd/MM/yyyy}.xlsx");
             }
         }

@@ -203,6 +203,12 @@ namespace taurus_cm.Areas.Credit.Controllers
         {
             try
             {
+                if (credito.MontoSolicitado is null or <= 0)
+                    return Json(new { Success = false, Message = "El monto solicitado debe ser mayor a cero." });
+
+                if (credito.TasaMensual is null or <= 0)
+                    return Json(new { Success = false, Message = "La tasa de interés debe ser mayor a cero." });
+
                 SolicitudCredito dCredito = _context.SolicitudCredito.Where(a => a.Id == credito.Id).FirstOrDefault();
                 DatosGeneralesCliente cliente = _context.DatosGeneralesCliente.Where(a => a.Id == credito.IdCliente).FirstOrDefault();
 
