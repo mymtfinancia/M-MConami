@@ -39,9 +39,16 @@
                                     <a href="javascript:void(0);" class="dropdown-item text-success d-flex align-items-center mb-2" data-toggle="modal" data-target="#conversionModal" style="border: 1px solid #28a745; border-radius: 0.25rem;">
                                         <i class="fas fa-exchange-alt mr-2"></i> Conversión de Moneda
                                     </a>
-                                    <a href="@Url.Action("EntregarEfectivo", new { IdCaja = @Model.Id })" class="dropdown-item text-success d-flex align-items-center"  style="border: 1px solid #28a745; border-radius: 0.25rem;">
-                                            <i class="fas fa-dollar-sign mr-2"></i> Entregar Efectivo
+                                    <a href="@Url.Action("EntregarEfectivo", new { IdCaja = @Model.Id })" class="dropdown-item text-success mb-2 d-flex align-items-center" style="border: 1px solid #28a745; border-radius: 0.25rem;">
+                                        <i class="fas fa-dollar-sign mr-2"></i> Entregar Efectivo
                                     </a>
+
+                                    <a class="dropdown-item text-success d-flex align-items-center" style="border: 1px solid #28a745; border-radius: 0.25rem;"
+                                       href="@Url.Action("ArqueoCaja", new { IdCaja = Model.Id, IdCajero = Model.IdCajero })">
+                                        <i class="fas fa-file-invoice-dollar mr-2"></i>
+                                        Iniciar Arqueo
+                                    </a>
+
                                 }
                             </div>
 
@@ -62,7 +69,7 @@
                     </div>
                 </div>
                 <div class="row">
-                     <div class="col-xl-3 col-md-6">
+                    <div class="col-xl-3 col-md-6">
                         <div class="card bg-primary text-white mb-4">
                             <div class="card-body">
                                 <h3 class="mb-4 text-center">
@@ -122,7 +129,7 @@
                         </div>
                     </div>
 
-                   
+
 
                     <div class="col-xl-3 col-md-6">
                         <div class="card bg-primary text-white mb-4">
@@ -185,8 +192,8 @@
                                             <th>Descripción</th>
                                             <th>Referencia</th>
                                             <th>Acciones</th>
- 
-                                         </tr>
+
+                                        </tr>
                                     </thead>
                                     <tfoot>
                                         <tr>
@@ -196,7 +203,7 @@
                                     </tfoot>
                                 </table>
                             </div>
-                        </div>         
+                        </div>
                     </div>
                 </div>
 
@@ -255,8 +262,8 @@
             </div>
             <div class="modal-body">
                 <form id="editForm" asp-action="Edit" method="post">
-                    <input type="hidden" id="cajaId" name="cajaId" >
-                    <input type="hidden" id="transaccionId" name="transaccionId" >
+                    <input type="hidden" id="cajaId" name="cajaId">
+                    <input type="hidden" id="transaccionId" name="transaccionId">
                     <div class="mb-3">
                         <label for="IdMovimiento" class="form-label">Movimiento</label>
                         <select class="form-control" id="IdMovimiento" name="IdMovimiento" required>
@@ -289,13 +296,13 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
-                <button type="submit"  class="btn btn-primary btn-confirmar">Guardar Cambios</button>
+                <button type="submit" class="btn btn-primary btn-confirmar">Guardar Cambios</button>
             </div>
         </div>
     </div>
 </div>
 
- 
+
 @section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
@@ -367,7 +374,7 @@
                         data: 'fechaTransaccion',
                         autoWidth: true,
                         render: function (data, type, row) {
-                             if (!data) return ''; 
+                             if (!data) return '';
                              const fecha = moment(data);
                             return fecha.format("DD/MM/YYYY");
                         }
@@ -376,11 +383,11 @@
                         data: 'horaTransaccion', autoWidth: true,
                         render: function (data, type, row) {
                             if (type === 'display' || type === 'filter') {
-                                const [hour, minute] = data.split(':'); 
-                                let h = parseInt(hour, 10); 
-                                const suffix = h >= 12 ? 'PM' : 'AM'; 
-                                h = h % 12 || 12; 
-                                return `${h}:${minute} ${suffix}`; 
+                                const [hour, minute] = data.split(':');
+                                let h = parseInt(hour, 10);
+                                const suffix = h >= 12 ? 'PM' : 'AM';
+                                h = h % 12 || 12;
+                                return `${h}:${minute} ${suffix}`;
                             }
                             return data;
                         }
@@ -474,7 +481,7 @@
                 }
             });
 
-            $(document).on('click', '.btn-confirmar', function () { 
+            $(document).on('click', '.btn-confirmar', function () {
 
                 EditarTransaccion();
             });
@@ -539,6 +546,18 @@
 
                 $("#conversionModal").modal("hide");
             });
+
+            var errorMessage = '@TempData["Error"]';
+
+            if (errorMessage) {
+                Swal.fire({
+                    icon: 'error',
+                    title: '¡Error!',
+                    text: errorMessage,
+                    confirmButtonColor: '#d33',
+                    confirmButtonText: 'Entendido'
+                });
+            }
 
             //funciones
             function actualizarMontoConvertido() {
@@ -645,7 +664,7 @@
 
             };
         });
-</script>
+    </script>
 }
 
 

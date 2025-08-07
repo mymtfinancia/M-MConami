@@ -442,45 +442,55 @@ namespace taurus_cm.Areas.Caja.Controllers
         }
         public async Task<ActionResult> ArqueoCaja(int IdCaja, int IdCajero)
         {
-            List<TransaccionV> TransaccionesDelDia = new List<TransaccionV>();
+            // Obtener información necesaria
+            var colaborador = await _context.DatosGeneralesColaborador.FirstOrDefaultAsync(a => a.Id == IdCajero);
+            var caja = await _context.Cajas.FirstOrDefaultAsync(a => a.Id == IdCaja);
+            var tasa = await _context.TasaDeCambio.OrderByDescending(a => a.Id).FirstOrDefaultAsync();
 
-            DatosGeneralesColaborador colaborador = _context.DatosGeneralesColaborador.Where(a => a.Id == IdCajero).FirstOrDefault();
-            Cajas cajas = _context.Cajas.Where(a => a.Id == IdCaja).FirstOrDefault();
-            TasaDeCambio tasa = _context.TasaDeCambio.OrderByDescending(a => a.Id).FirstOrDefault();
-            BilletajeArqueo arqueoDeHoy = _context.BilletajeArqueo.Where(a => a.IdCaja == IdCaja && a.CreadoEn.Date == DateTime.Now.Date).FirstOrDefault();
-
+            if (colaborador == null || caja == null)
+            {
+                return NotFound("Colaborador o caja no encontrada.");
+            }
 
             if (tasa == null)
             {
                 _logger.LogError("No existe tasa de cambio configurada");
-                return NotFound();
+                return NotFound("No existe tasa de cambio configurada.");
             }
 
-            TransaccionesDelDia = await _context.TransaccionV.Where(a => a.IdCaja == IdCaja && a.CreadoEn.Date == DateTime.Now.Date).ToListAsync();
+            // revisar si hay desembolsos pendientes en la sucursal de esta caja
+            var hayDesembolsosPendientes = await _context.Desembolso
+                .AnyAsync(d => d.FechaCreacion.Value.Date == DateTime.Now.Date &&
+                               d.EntregadoEnCaja == false &&
+                               d.IdSucursal == caja.IdSucursal);
 
+            if (hayDesembolsosPendientes)
+            {
+                TempData["Error"] = "No se puede realizar el arqueo. Existen desembolsos pendientes por entregar en caja.";
+                return RedirectToAction("Caja", new { id = IdCaja });
 
+            }
+
+            // Busca si ya existe un arqueo de billetaje para la caja en la fecha actual
+            var arqueoDeHoy = await _context.BilletajeArqueo
+                .FirstOrDefaultAsync(a => a.IdCaja == IdCaja && a.CreadoEn.Date == DateTime.Now.Date);
 
             if (arqueoDeHoy == null)
             {
-                //Cerrar la sesion en todos los dispositivos para el usuario al que se le hara el arqueo.
-                //var userIdentity = await _userManager.FindByNameAsync(colaborador.Correo);
-                //await _userManager.UpdateSecurityStampAsync(userIdentity);
-                //await _context.Database.ExecuteSqlRawAsync($"UPDATE Colaborador.DatosGeneralesColaborador SET Idestado = 2 WHERE Id = {userId}");
-
                 arqueoDeHoy = new BilletajeArqueo
                 {
                     CreadoEn = DateTime.Now,
                     TasaCambio = tasa.Valor,
                     IdCaja = IdCaja,
-                    TotalBalanceCordobas = cajas.Balance.Value,
-                    TotalBalanceDolares = cajas.BalanceDolares.Value,
+                    TotalBalanceCordobas = caja.Balance ?? 0,
+                    TotalBalanceDolares = caja.BalanceDolares ?? 0,
                     NombreCajero = $"{colaborador.Nombres} {colaborador.Apellidos}"
                 };
             }
 
-            await _context.DisposeAsync();
             return View(arqueoDeHoy);
         }
+
         [SecurityFilter("Index")]
         [HttpGet]
         public ActionResult HistorialCaja(int IdCaja)
