@@ -6,6 +6,9 @@
 }
 
 <div class="container-fluid flex-grow-1 container-p-y">
+        <div class="input-group mb-3">
+            <input id="filterClient" type="text" class="form-control" placeholder="Ingrese el nombre de un cliente">
+        </div>
     <div class="card mb-4">
         <div class="card-header">
             <h3 class="text-info">Crear nuevo arqueo</h3>
@@ -18,7 +21,7 @@
                         {
                             <tr>
                                 <td>
-                                    <div style="min-width:700px;">
+                                    <div class="item-abono" style="min-width:700px;">
                                         <div>
                                             <h4>@(item.Nombres + " " + item.Apellidos)</h4>
                                         </div>
@@ -161,7 +164,23 @@
                 xhr.fail(function (data, textStatus) { });
                 xhr.always(function () { });
             });
+            $('#filterClient').on('input', function () {
+                const toSearch = $(this).val().trim().toLowerCase();
 
+                if (toSearch === '') {
+                    $('.item-abono').removeClass("d-none");
+                    return;
+                }
+
+                $('.item-abono').each(function () {
+                    const name = $(this).find('.nombre-cliente').text().toLowerCase();
+                    if (!name.includes(toSearch)) {
+                        $(this).addClass("d-none");
+                    } else {
+                        $(this).removeClass("d-none");
+                    }
+                });
+            });
         });
     </script>
 }
