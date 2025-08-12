@@ -19,11 +19,11 @@
                     @{
                         foreach (var item in Model.OrderBy(a => a.Nombres))
                         {
-                            <tr>
+                            <tr class="item-abono">
                                 <td>
-                                    <div class="item-abono" style="min-width:700px;">
+                                    <div style="min-width:700px;">
                                         <div>
-                                            <h4>@(item.Nombres + " " + item.Apellidos)</h4>
+                                            <h4 class="nombre-colaborador">@(item.Nombres + " " + item.Apellidos)</h4>
                                         </div>
                                         <div class="mt-2">
                                             <table class="table-borderless">
@@ -173,7 +173,8 @@
                 }
 
                 $('.item-abono').each(function () {
-                    const name = $(this).find('.nombre-cliente').text().toLowerCase();
+                    const name = $(this).find('.nombre-colaborador').text().toLowerCase();
+                    console.log(name)
                     if (!name.includes(toSearch)) {
                         $(this).addClass("d-none");
                     } else {
