@@ -23,5 +23,6 @@ namespace taurus_data.Models.Database
         public string DireccionNegocio { get; set; }
         public string Telefono { get; set; }
         public int? IdEstadoEnRuta { get; set; }
+        public int EsCumpleHoy { get; set; }
     }
 }

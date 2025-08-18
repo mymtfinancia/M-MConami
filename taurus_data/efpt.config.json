@@ -303,6 +303,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Credito].[CarteraActivaCumpleanos_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Credito].[CarteraPromotores_V]",
          "ObjectType": 3
       },
