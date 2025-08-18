@@ -1489,6 +1489,48 @@ namespace taurus_cm.Areas.Reports.Controllers
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Comite_Mora {DateTime.Now}.xlsx");
 
         }
+
+        public async Task<IActionResult> ClientesCumpleGanadores(List<string>CodigoCreditos)
+        {
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            var result = await _context.CarteraActivaCumpleanosV
+                   .Where(c => CodigoCreditos.Contains(c.CodigoCredito))
+                   .Select(c => new
+                   {
+                       c.CodigoCredito,c.Ciclo,c.Nombres,c.Celular,c.Cedula,
+                       c.Sucursal,c.Promotor,c.MontoTotalDelCredito,c.Saldo,
+                       c.MontoCuota, c.Plazo,c.Tasa,c.Estado,c.PorcentajePagado, c.FechaDelUltimoPago,
+                       c.FechaCancelacion
+                   })
+                   .ToListAsync();
+
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Clientes");
+
+            sheet.Cells["C1"].Value = (ViewData[this.SecurityKey] as SecurityFilterModel).PerfilEmpresa.NombreEmpresa;
+            sheet.Cells["C2"].Value = $"CLIENTES SELECCIONADOS - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
+
+            //Cargando tabla.
+            var range = sheet.Cells["A4"].LoadFromCollection(result, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            if (table is not null)
+            {
+                //Columnas para sumatoria
+                int[] numberColumns = new[] { 8,9,10 };
+                int[] dateColumns = new[] { 15,16};
+                table.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+
+            //Ajustando todas las columnas.
+            range.AutoFitColumns();
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Clientes_Seleccionados {DateTime.Now}.xlsx");
+        }
     }
 
 
