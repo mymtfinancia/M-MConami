@@ -1,0 +1,323 @@
+﻿@{
+    ViewData["Title"] = "Cumple Clientes";
+    List<ObtenerUsuariosConCarteraResult> gestores = this.ViewBag.Gestores;
+    List<Sucursal> sucursal = this.ViewBag.Sucursal;
+    // taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+}
+
+<div class="container-fluid flex-grow-1 container-p-y">
+
+    <div class="form-section-container">
+
+        <div class="card">
+            <h4 class="card-header text-info">
+                Cumpleañeros
+            </h4>
+            <div class="row card-header text-info">
+                <div class="col-md-2 my-2">
+                    <input type="text" class="form-control fecha-inicio" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
+                </div>
+                <div class="col-md-2 my-2">
+                    <input type="text" class="form-control fecha-fin" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
+                </div>
+                <div class="col-md-2 my-2">
+                    <select class="form-control sucursal">
+                        @{
+                            <option value="0">** Sucursales **</option>
+                            foreach (var item in sucursal)
+                            {
+                                <option value="@item.Id">@item.Nombre</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2 my-2">
+                    <select class="form-control promotor" id="colaboradores">
+                        @{
+                            <option value="0">** Oficiales **</option>
+                            foreach (var item in gestores)
+                            {
+                                <option value="@item.Id">@(item.Nombre + " " + item.Apellido)</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4 btn-gruop my-2">
+                    <button type="button" class="btn btn-success dropdown-toggle d-flex align-items-center col-sm-12 col-md-4" data-toggle="dropdown" aria-expanded="false">
+                        <i class="fas fa-tasks mr-2"></i> Acciones
+                    </button>
+                    <div class="dropdown-menu dropdown-menu-left p-2" style="border-radius: 0.5rem; background-color: #f8f9fa; min-width: 260px;">
+
+                        <a href="javascript:void(0);"
+                           class="btn btn-success form-control  btn-refrescar mb-2 "
+                           style="padding: 12px 20px; white-space: normal;">
+                            <i class="fa fa-cogs"></i> Generar informe
+                        </a>
+                        <a href="javascript:void(0);"
+                           class="btn btn-success form-control" id="btnDescargarGanadores"
+                           data-url="@Url.Action("ClientesCumpleGanadores", "Excel")"
+                           style="padding: 12px 20px; white-space: normal; display:none;">
+                            <i class="fa fa-download"></i> Descargar Reporte
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-body " style="overflow-x:auto">
+                    <div class="card-datatable">
+                        <div style="overflow-x:scroll; min-height:400%;">
+                            <table class="table table_cumpleClientes table-bordered display nowrap" style="width:100%">
+                                <thead>
+                                    <tr class="table-primary">
+
+                                        <th>Codigo</th>
+                                        <th>Cliente</th>
+                                        <th>Sucursal</th>
+                                        <th>MT.Credito</th>
+                                        <th>Saldo</th>
+                                        <th>Porcentaje</th>
+                                        <th>Estado</th>
+                                        <th>Oficial</th>
+                                        <th>Ult.Pago</th>
+                                        <th>Fecha N</th>
+                                    </tr>
+                                </thead>
+                                <tfoot>
+                                    @* <tr>
+                                <td colspan="1" style="text-align: right;">Totales</td>
+                                <td colspan="8"></td>
+                            </tr> *@
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+}
+
+@section Scripts {
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
+    <script src="~/assets/vendor/libs/particulas/Particulas.js"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            var CodigoClientesGanadores = []
+
+            $('#colaboradores').select2({
+                 placeholder: "**Oficiales**",
+                 minimumResultsForSearch: 0,
+                 dropdownAutoWidth: true,
+                 width: '100%',
+                 dropdownCssClass: "select2-limit-height"
+            });
+
+            function getUltimoDiaMesAnterior() {
+                const hoy = new Date();
+                const primeroDelMes = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+                const ultimoDelMesAnterior = new Date(primeroDelMes - 1);
+                const yyyy = ultimoDelMesAnterior.getFullYear();
+                const mm = String(ultimoDelMesAnterior.getMonth() + 1).padStart(2, '0');
+                const dd = String(ultimoDelMesAnterior.getDate()).padStart(2, '0');
+                return `${dd}/${mm}/${yyyy}`;
+            }
+            const fecha = getUltimoDiaMesAnterior();
+            const $input = $('.fecha-inicio');
+
+            $input.datepicker({
+                format: 'dd/mm/yyyy',
+                autoclose: true
+            });
+
+            $input.datepicker('setDate', fecha).data('default', fecha);
+
+            $('.fecha-fin').datepicker({
+                format: 'dd/mm/yyyy',
+                autoclose: true
+            });
+
+            $('.btn-refrescar').click(function () {
+                const data = {};
+                data.fechaInicio = $(".fecha-inicio").val().ToServerStringDate();
+                data.fechaFin = $(".fecha-fin").val().ToServerStringDate();
+                data.idSucursal = $('.sucursal').val();
+                data.idPromotor = $('.promotor').val();
+
+                const xhr = $.ajax({
+                    url: '@Url.Action("CumpleClienteRandom")',
+                    type: "GET",
+                    data: data
+                });
+
+                xhr.done(function (response) {
+                    if (!response) {
+                        Swal.fire("Sin resultados", "No se encontró ningún cliente.", "warning");
+                        return;
+                    }
+                    CodigoClientesGanadores.push({
+                        codigoCredito: response.codigoCredito
+                    })
+                    // Código de crédito
+                    let codigoOriginal = response.codigoCredito || "0000_0000";
+                    let nombreCliente = response.nombres || "Cliente";
+
+                    // Inicializar SweetAlert2
+                    Swal.fire({
+                        title: "🎰 ¡Sorteando!",
+                        html: `<h2 id="codigoTombola" style="font-size:2rem;">----</h2>`,
+                        allowOutsideClick: false,
+                        showConfirmButton: false,
+                        didOpen: () => {
+                            let index = 0;
+                            let interval = setInterval(() => {
+                                // Generar un número aleatorio como "efecto tómbola"
+                                let randomCodigo = codigoOriginal
+                                    .split('')
+                                    .map(c => (c === '_' ? '_' : Math.floor(Math.random() * 10)))
+                                    .join('');
+
+                                document.getElementById("codigoTombola").innerHTML = randomCodigo;
+
+                                index++;
+                                if (index > 20) {
+                                    clearInterval(interval);
+                                    document.getElementById("codigoTombola").innerHTML = codigoOriginal;
+
+                                    // Mostrar el nombre del cliente
+                                    setTimeout(() => {
+                                        Swal.fire({
+                                            title: "🎉 ¡Ganador!",
+                                            html: `<h2 style="color:#ff4081;">${nombreCliente}</h2>
+                                                   <p>Código: <b>${codigoOriginal}</b></p>`,
+                                            icon: "success",
+                                        });
+                                    }, 800);
+                                    lanzarConfeti();
+                                }
+                            }, 100);
+                        }
+                    });
+                    if (CodigoClientesGanadores.length > 0) {
+                        $("#btnDescargarGanadores").show();
+                    }
+                });
+            });
+
+            function lanzarConfeti() {
+                var duration = 2 * 1000;
+                var end = Date.now() + duration;
+                (function frame() {
+                    confetti({
+                        particleCount: 5,
+                        angle: 60,
+                        spread: 55,
+                        origin: { x: 0 }
+                    });
+                    confetti({
+                        particleCount: 5,
+                        angle: 120,
+                        spread: 55,
+                        origin: { x: 1 }
+                    });
+                    if (Date.now() < end) {
+                        requestAnimationFrame(frame);
+                    }
+                })();
+            }
+            function descargarExcelGanadores() {
+                if (CodigoClientesGanadores.length === 0) {
+                    alert("No hay códigos seleccionados");
+                    return;
+                }
+
+                // Crear formulario temporal
+                let form = $('<form>', {
+                    method: 'POST',
+                    action: $('#btnDescargarGanadores').data('url')
+                });
+
+                // Agregar cada código como input
+                CodigoClientesGanadores.forEach(item => {
+                    form.append($('<input>', {
+                        type: 'hidden',
+                        name: 'CodigoCreditos', // Debe coincidir con el nombre del parámetro en C#
+                        value: item.codigoCredito
+                    }));
+                });
+
+                // Agregar al DOM, enviar y eliminar
+                $('body').append(form);
+                form.submit();
+                form.remove();
+            }
+
+
+            $('#btnDescargarGanadores').click(function () {
+               descargarExcelGanadores();
+            });
+
+            let table = $('.table_cumpleClientes').DataTable({
+                serverSide: true,
+                processing: true,
+                ajax: function (data, callback, setting) {
+
+                    data.fechaInicio = $(".fecha-inicio").val().ToServerStringDate();
+                    data.fechaFin = $(".fecha-fin").val().ToServerStringDate();
+                    data.idSucursal = $('.sucursal').val();
+                    data.idPromotor = $('.promotor').val();
+                    $.ajax({
+                        url: "@Url.Action("CumpleClientesDatatable")",
+                        type: "POST",
+                        data: data,
+                        success: function (result) {
+                            console.log("Datos recibidos:", result);    
+                            callback(result);
+                        },
+                        error: function (xhr, error, thrown) {
+                            console.error("Error en la petición AJAX:", error);
+                        }
+                    });
+                },
+                 columns: [
+                    { data: 'codigoCredito', autoWidth: true },
+                    { data: 'nombres', autoWidth: true },
+                    { data: 'sucursal', autoWidth: true },
+                    { data: 'montoTotalDelCredito', autoWidth: true, orderable: false,render: $.fn.dataTable.render.number(',', '.', 2, '') },
+                    { data: 'saldo', autoWidth: true, orderable: false,render: $.fn.dataTable.render.number(',', '.', 2, '') },
+                    { data: 'porcentajePagado', autoWidth: true },
+                    { data: 'estado', autoWidth: true },
+                    { data: 'promotor', autoWidth: true },
+                    { data: 'fechaDelUltimoPago', autoWidth: true,render: function (data, type, row) {
+                             if (!data) return '';
+                             const fecha = moment(data);
+                            return fecha.format("DD/MM/YYYY");
+                        } },
+                      { data: 'fechaNacimiento', autoWidth: true,render: function (data, type, row) {
+                                 if (!data) return '';
+                                 const fecha = moment(data);
+                                return fecha.format("DD/MM/YYYY");
+                            } },
+
+                 ],
+                 order: [[0, 'desc']]
+                 ,lengthMenu:[15,50,100]
+
+            });
+             $(".fecha-inicio, .fecha-fin, .sucursal, .promotor").on("change", function () {
+                table.ajax.reload(null, false);
+            });
+        });
+    </script>
+
+}

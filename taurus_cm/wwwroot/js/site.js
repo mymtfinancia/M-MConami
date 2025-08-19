@@ -1,10 +1,20 @@
 ﻿
-document.getElementsByClassName('go-to-left')[0].addEventListener('click', function () {
-    history.back();
-}, false);
-document.getElementsByClassName('go-to-right')[0].addEventListener('click', function () {
-    window.history.go(1);
-}, false);
+document.addEventListener('DOMContentLoaded', function () {
+    const btnLeft = document.getElementsByClassName('go-to-left')[0];
+    if (btnLeft) {
+        btnLeft.addEventListener('click', function () {
+            history.back();
+        });
+    }
+
+    const btnRight = document.getElementsByClassName('go-to-right')[0];
+    if (btnRight) {
+        btnRight.addEventListener('click', function () {
+            window.history.go(1);
+        });
+    }
+});
+
 
 function EsCedulaValida(cedula) {
     return true;

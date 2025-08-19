@@ -47,6 +47,8 @@ namespace taurus_cm.Areas.Credit.Controllers
                     .Where(a => a.CreadoEn.Date == DateTime.Now.Date && a.IdPromotor == cartera.IdPromotor)
                     .FirstOrDefaultAsync();
 
+            CarteraActivaCumpleanosV infoCliente = _context.CarteraActivaCumpleanosV.Where(c => c.IdCredito == cartera.IdCredito).FirstOrDefault();
+
             if (arqueoDeHoy != null)
                 diaCerrado = true;
 
@@ -62,6 +64,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             this.ViewBag.DiaCerrado = diaCerrado;
             this.ViewBag.Telefono = telefonoCliente;
             this.ViewBag.Excusas = excusas;
+            this.ViewBag.EsCumple = infoCliente?.EsCumpleHoy;
 
             return View(cartera);
         }

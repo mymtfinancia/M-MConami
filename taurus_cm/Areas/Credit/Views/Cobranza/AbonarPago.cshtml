@@ -9,6 +9,7 @@
     List<PagosV> pagos = this.ViewBag.Historico;
     bool diaCerrado = this.ViewBag.DiaCerrado;
     List<Excusas> excusas = this.ViewBag.Excusas;
+    int Escumple = ViewBag.EsCumple;
     SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
 
     //Verificar si al cliente le toca hoy un pago. Independientemente si la cuota esta o no aplicada.
@@ -478,9 +479,15 @@
 
     <script src="~/assets/vendor/libs/chartjs/chartjs.js">
     </script>
+    <script src="~/assets/vendor/libs/particulas/Particulas.js"></script>
 
     <script>
         $(document).ready(function () {
+
+            if(@Escumple == 1){
+                const NombreCliente = "@Model.Nombres @Model.Apellidos";
+                mostrarCumple(NombreCliente);
+            }
 
             let geoLocationCredit = null;
             const saldoCliente = parseFloat("@Model.Saldo");
@@ -664,6 +671,37 @@
                 .catch((error) => {
                     //console.error("Error al obtener la geolocalización: " + error.message);
                 });
+
+            function mostrarCumple(nombreCliente) {
+                Swal.fire({
+                    title: '🎂 ' + nombreCliente,
+                        text: '🎉 Está de cumpleaños hoy, un buen momento para felicitarlo y mostrar tu aprecio como cliente. 🎉',
+                    imageWidth: 200,
+                    imageHeight: 200,
+                })
+                lanzarConfeti()
+            }
+            function lanzarConfeti() {
+                var duration = 2 * 1000;
+                var end = Date.now() + duration;
+                (function frame() {
+                    confetti({
+                        particleCount: 5,
+                        angle: 60,
+                        spread: 55,
+                        origin: { x: 0 }
+                    });
+                    confetti({
+                        particleCount: 5,
+                        angle: 120,
+                        spread: 55,
+                        origin: { x: 1 }
+                    });
+                    if (Date.now() < end) {
+                        requestAnimationFrame(frame);
+                    }
+                })();
+            }
         })
     </script>
 }

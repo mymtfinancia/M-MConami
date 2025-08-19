@@ -1211,6 +1211,115 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             return Ok(new { success = true, message = "Actualización exitosa." });
         }
+        public async Task<IActionResult> CumpleClientes()
+        {
+            try
+            {
+                var Sucursales = await _context.Sucursal.ToListAsync();
+                var Gestores = await _context.Procedures.ObtenerUsuariosConCarteraAsync(this._userLoggedId);
+                ViewBag.Sucursal = Sucursales;
+                ViewBag.Gestores = Gestores;
+                await _context.DisposeAsync();
+                return View();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("error al cargar los datos", ex);
+                return View();
+            }
+        }
+        public async Task<IActionResult> CumpleClientesDatatable(DataTableAjaxRequest dataTableRequest, int idSucursal, int idPromotor, DateTime fechaInicio, DateTime fechaFin)
+        {
+            try
+            {
+                var dataTable = dataTableRequest.GetProcessed();
+
+                IQueryable<CarteraActivaCumpleanosV> result = _context.CarteraActivaCumpleanosV
+                 .Where(c => c.FechaNacimiento.HasValue &&
+                     (
+                         (c.FechaNacimiento.Value.Month > fechaInicio.Month ||
+                         (c.FechaNacimiento.Value.Month == fechaInicio.Month && c.FechaNacimiento.Value.Day >= fechaInicio.Day))
+                         &&
+                         (c.FechaNacimiento.Value.Month < fechaFin.Month ||
+                         (c.FechaNacimiento.Value.Month == fechaFin.Month && c.FechaNacimiento.Value.Day <= fechaFin.Day))
+                     ))
+                 .OrderBy(c => c.Nombres) 
+                 .ThenBy(c => c.FechaNacimiento.Value.Month) 
+                 .ThenBy(c => c.FechaNacimiento.Value.Day);  
+
+
+                result = RestriccionesHelper.AplicarRestricciones(
+                    result,
+                    _applicationUser.UsuarioLogeado,
+                    result => result.Where(r => r.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal),
+                    result => result.Where(r => r.IdPromotor == _applicationUser.UsuarioLogeado.Id));
+
+                if (idSucursal != 0)
+                    result = result.Where(a => a.IdSucursal == idSucursal);
+                if (idPromotor != 0)
+                    result = result.Where(a => a.IdPromotor == idPromotor);
+
+                return Json(await result.GetPaginatedForDataTable(dataTable,
+                //Filtro que se aplicara si es necesario hacer una busqueda.
+                x => x.Nombres.Contains(dataTable.Search)
+                    || x.CodigoCredito.Contains(dataTable.Search)
+                    || x.Cedula.Contains(dataTable.Search)));
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("error al cargar los datos", ex);
+                return View();
+            }
+        }
+        [HttpGet]
+        public async Task<IActionResult> CumpleClienteRandom(int idSucursal, int idPromotor, DateTime fechaInicio, DateTime fechaFin)
+        {
+            try
+            {
+                IQueryable<CarteraActivaCumpleanosV> result = _context.CarteraActivaCumpleanosV
+                    .Where(c => c.FechaNacimiento.HasValue &&
+                        (
+                            (c.FechaNacimiento.Value.Month > fechaInicio.Month ||
+                            (c.FechaNacimiento.Value.Month == fechaInicio.Month && c.FechaNacimiento.Value.Day >= fechaInicio.Day))
+                            &&
+                            (c.FechaNacimiento.Value.Month < fechaFin.Month ||
+                            (c.FechaNacimiento.Value.Month == fechaFin.Month && c.FechaNacimiento.Value.Day <= fechaFin.Day))
+                        ))
+                    .OrderBy(c => c.Nombres)
+                    .ThenBy(c => c.FechaNacimiento.Value.Month)
+                    .ThenBy(c => c.FechaNacimiento.Value.Day);
+
+                // Aplicar restricciones
+                result = RestriccionesHelper.AplicarRestricciones(
+                    result,
+                    _applicationUser.UsuarioLogeado,
+                    r => r.Where(x => x.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal),
+                    r => r.Where(x => x.IdPromotor == _applicationUser.UsuarioLogeado.Id));
+
+                // Filtros opcionales
+                if (idSucursal != 0)
+                    result = result.Where(a => a.IdSucursal == idSucursal);
+                if (idPromotor != 0)
+                    result = result.Where(a => a.IdPromotor == idPromotor);
+
+                // Traer la lista en memoria para hacer el random
+                var lista = await result.ToListAsync();
+
+                if (!lista.Any())
+                    return Json(null);
+
+                // Random usando el código como semilla (o totalmente aleatorio)
+                Random rnd = new Random();
+                var clienteRandom = lista[rnd.Next(lista.Count)];
+
+                return Json(clienteRandom);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError("Error al seleccionar cliente aleatorio", ex);
+                return Json(null);
+            }
+        }
 
     }
 }

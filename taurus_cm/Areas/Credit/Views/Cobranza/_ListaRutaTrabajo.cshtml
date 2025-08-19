@@ -46,7 +46,9 @@
                                         else
                                         {
                                             <span>
-                                                <i data-common="@commonData" style="font-size:22px; cursor:pointer;" class="fa fa-plus text-success more-info"></i>
+                                                <i data-common="@commonData"
+                                                   style="font-size:22px; cursor:pointer;"
+                                                   class="@(item.EsCumpleHoy == 1 ? "fas fa-birthday-cake text-primary" : "fas fa-plus text-success") more-info"></i>
                                                 &nbsp;&nbsp;&nbsp;@(item.Nombres + " " + item.Apellidos)
                                             </span>
                                         }
