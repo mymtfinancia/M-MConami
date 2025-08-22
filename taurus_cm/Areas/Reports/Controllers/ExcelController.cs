@@ -373,8 +373,8 @@ namespace taurus_cm.Areas.Reports.Controllers
                     d.IdEstado
                 }).ToList();
                 //pendientes completados
-                var desemPC = filteredData.Where(d => d.IdEstado != 3).ToList();
-                var desemAnulados = filteredData.Where(d => d.IdEstado == 3).ToList();
+                var desemPC = filteredData.Where(d => d.IdEstado != 3 && d.IdEstado != 4).ToList();
+                var desemAnulados = filteredData.Where(d => d.IdEstado == 3 || d.IdEstado == 4).ToList();
 
                 using var package = new ExcelPackage();
                 using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Desembolsos");

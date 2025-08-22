@@ -3,8 +3,8 @@
     bool esAdmin = ViewBag.esAdmin;
     taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
 
-    var pendientesYCompletados = Model.Where(x => x.IdEstado != 3).ToList();
-    var devueltos = Model.Where(x => x.IdEstado == 3).ToList();
+    var pendientesYCompletados = Model.Where(x => x.IdEstado != 3 && x.IdEstado != 4).ToList();
+    var devueltos = Model.Where(x => x.IdEstado == 3 || x.IdEstado == 4).ToList();
 }
 <style>
     tbody .caducado, tbody .analizado, tbody .entregado {
