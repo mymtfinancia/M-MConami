@@ -7,18 +7,18 @@
 }
 
 
-@section Styles{
-<link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
-<style>
-    .dashboard-item {
-        flex: 1; /* Hace que ambos elementos ocupen el mismo ancho */
-        display: flex; /* Activa el modelo flex para el diseño interno */
-        justify-content: center; /* Centra el contenido */
-        align-items: center; /* Alinea verticalmente */
-        padding: 16px; /* Espaciado interno */
-    }
-</style>
+    <style>
+        .dashboard-item {
+            flex: 1; /* Hace que ambos elementos ocupen el mismo ancho */
+            display: flex; /* Activa el modelo flex para el diseño interno */
+            justify-content: center; /* Centra el contenido */
+            align-items: center; /* Alinea verticalmente */
+            padding: 16px; /* Espaciado interno */
+        }
+    </style>
 }
 <div class="form-section-container">
     <div class="card mb-2">
@@ -44,14 +44,14 @@
                                     <option value="0">--</option>
                                     @foreach (var item in tipotransaccion)
                                     {
-                                        <option value="@item.Id" data-movimientoId="@item.MovimientoId" >@(item.Nombre)</option>
+                                        <option value="@item.Id" data-movimientoId="@item.MovimientoId">@(item.Nombre)</option>
                                     }
                                 </select>
                             </div>
 
                         </div>
 
-                        <div class="row justify-content-center mt-4">
+                        <div class="row justify-content-center mt-4 mb-4">
 
                             <div class="col-12 col-md-6">
                                 <label class="form-label required-field text-sm-center">Movimiento</label>
@@ -68,7 +68,10 @@
                             </div>
 
                         </div>
-
+                        <div id="contenedorDesembolsos" cite="row col-md-12 mt-4" style="display:none">
+                            <label for="listaDesembolsos" class="form-label">Seleccione un Desembolso:</label>
+                            <select id="listaDesembolsos" class="form-control"></select>
+                        </div>
                         <div class="row justify-content-center mt-4">
                             <div class="col-12 col-md-6">
                                 <label class="form-label required-field text-sm-center">Monto</label>
@@ -121,7 +124,7 @@
 
                         <div class="row justify-content-center mt-4">
                             <div class="col-6">
-                                <center> <a href="javascript:void(0);" class="btn btn-success btn-guardar">Crear Transacción</a></center>
+                                <center> <button class="btn btn-success btn-guardar">Crear Transacción</button></center>
                             </div>
                         </div>
 
@@ -139,6 +142,7 @@
     <script src="~/assets/vendor/libs/select2/select2.js"></script>
     <script>
         $(document).ready(function () {
+             var IdCaja = "@caja.Id";
             $('#tipo').select2({
                  placeholder: "--",
                  minimumResultsForSearch: 0, // activa buscador siempre
@@ -154,7 +158,18 @@
                 let tipodemoneda = $('.Moneda').val();
                 let descripcion = $('.Descripcion').val();
                 let referencia = $('.Referencia').val();
-                var IdCaja = "@caja.Id";
+
+                    // 🔹 Si es devolución de desembolso (26), obtener el id seleccionado
+                let idDesembolso = null;
+                if (tipodetransaccion === "26") {
+                    idDesembolso = $('#listaDesembolsos').val();
+
+                    if (!idDesembolso) {
+                        toastr.warning("Debes seleccionar un desembolso para procesar la devolución.");
+                        return;
+                    }
+                }
+                console.log("este es el tipo de transaccion:",tipodetransaccion)
 
                 var error = validarCampos(tipodetransaccion, movimiento, monto, tipodemoneda, descripcion, referencia);
                 if (error) {
@@ -182,7 +197,8 @@
                                 Moneda: tipodemoneda,
                                 Descripcion: descripcion,
                                 Referencia: referencia,
-                                IdCaja: IdCaja
+                                IdCaja: IdCaja,
+                                IdDesembolso: idDesembolso
                             },
                             success: function (response) {
 
@@ -208,14 +224,10 @@
             }
 
             function limpiarCaja() {
-                $('.TiposdeTransaccion').val("");
-                $('.TipodeMovimiento').val("");
-                $('.Monto').val("");
-                $('.Moneda').val("");;
-                $('.Descripcion').val("");
-                $('.Referencia').val("");
-                $("#date-transaccion").val("");
-                $(selector).val(""); // Limpia el contenido del input seleccionado
+                $('.Monto').val("").prop('readonly', false).prop('disabled', false);
+                $('.Moneda').val(2).prop('disabled', false); // Córdoba por defecto, habilitado
+                $('.Descripcion').val("").prop('readonly', false).prop('disabled', false);
+                $('.Referencia').val("").prop('readonly', false).prop('disabled', false);
             }
             // Captura el evento click del botón
             $('.btn-guardar').on('click', () => {
@@ -228,13 +240,79 @@
                 let movimiento = $(".TiposdeTransaccion option:selected").data('movimientoid');
 
                 if (movimiento) {
-                    
                     $('.TipodeMovimiento').val(movimiento).change();
                 } else {
-
                     $('.TipodeMovimiento').val('0').change();
                 }
+                console.log("Este es el tipo de transaccion",tipotransaccionid)
+                // Si es la transacción 26 devolución de desembolso
+                if (tipotransaccionid == '26') {
+                    $('.btn-guardar').prop('disabled', true);
+
+                    $.ajax({
+                        url: '@Url.Action("ObtenerDesembolsosDevueltos")',
+                        type: 'GET',
+                        dataType: 'json',
+                        data: {
+                            idCaja: IdCaja
+                        },
+                        success: function (data) {
+                            let select = $('#listaDesembolsos');
+                            select.empty().append('<option value="">Seleccione un desembolso</option>');
+
+                            data.forEach(desembolso => {
+                                select.append(`
+                                    <option value="${desembolso.id}"
+                                            data-codigocredito="${desembolso.codigoCredito}"
+                                            data-capital="${desembolso.capital}"
+                                            data-nombrecliente="${desembolso.nombreCliente}">
+                                        ${desembolso.codigoCredito} - ${desembolso.nombreCliente}
+                                    </option>
+                                `);
+                            });
+
+                            $('#contenedorDesembolsos').show(); // Mostrar el select si estaba oculto
+                        },
+                        error: function () {
+                            alert("Error al obtener los desembolsos.");
+                        }
+                    });
+                } else {
+                    $('.btn-guardar').prop('disabled', false);
+                    $('#contenedorDesembolsos').hide();
+                    limpiarCaja()
+                }
             });
+
+            // 🔹 Cuando selecciona un desembolso
+            $('#listaDesembolsos').on('change', function () {
+                let option = $('#listaDesembolsos option:selected');
+                let idRegistro = option.val();
+
+                if (!idRegistro) {
+                    $('.btn-guardar').prop('disabled', true);
+                    return;
+                }
+
+                // ✅ Activar botón y campos
+                $('.btn-guardar').prop('disabled', false);
+                $('#otrosCampos input, #otrosCampos select, #otrosCampos textarea').prop('disabled', false);
+
+                // 🔒 Llenar campos con datos del desembolso
+                let capital = option.data('capital');
+                let cliente = option.data('nombrecliente');
+
+                // Monto
+                $('.Monto').val(capital).prop('readonly', true);
+
+                // Moneda: seleccionar Córdoba (valor = 2)
+                $('.Moneda').val(2).prop('disabled', true);
+
+                // Descripción
+                let mensaje = `Devolución de efectivo para el cliente: ${cliente}`;
+                $('.Descripcion').val(mensaje).prop('readonly', true);
+            });
+
 
             function validarCampos(tipodetransaccion, movimiento, monto, tipodemoneda, descripcion, referencia) {
                 // Validación de tipo de transacción
