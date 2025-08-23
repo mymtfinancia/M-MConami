@@ -2,19 +2,20 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using System.Data;
 using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using OfficeOpenXml;
+using OfficeOpenXml.Table;
+using System.Data;
+using System.Text.Json;
 using taurus_cm.Areas.Core.Controllers;
+using taurus_cm.Helpers;
 using taurus_cm.Utils;
 using taurus_data.Constants;
 using taurus_data.Extensions;
 using taurus_data.Models.Database;
 using taurus_data.Models.Vendor;
-using OfficeOpenXml.Table;
-using OfficeOpenXml;
-using taurus_cm.Helpers;
-using System.Text.Json;
+using Wangkanai.Extensions;
 
 namespace taurus_cm.Areas.Caja.Controllers
 {
@@ -182,7 +183,7 @@ namespace taurus_cm.Areas.Caja.Controllers
         {
             var dataTable = dataTableRequest.GetProcessed();
             var caja = await _context.Cajas.FindAsync(IdCaja);
-            var transacciones =  _context.TransaccionV.Where(a => a.IdCaja == IdCaja && a.FechaTransaccion >= caja.FechaApertura && a.Estado == 0);
+            var transacciones = _context.TransaccionV.Where(a => a.IdCaja == IdCaja && a.FechaTransaccion >= caja.FechaApertura && a.Estado == 0);
 
             if (idTipoTransaccion != 0)
             {
@@ -323,7 +324,7 @@ namespace taurus_cm.Areas.Caja.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> CrearTransaccion(int TipoTransaccion, int movimiento, decimal monto, int Moneda, string descripcion, string referencia, int IdCaja)
+        public async Task<ActionResult> CrearTransaccion(int TipoTransaccion, int movimiento, decimal monto, int Moneda, string descripcion, string referencia, int IdCaja, int? IdDesembolso)
         {
             try
             {
@@ -370,7 +371,19 @@ namespace taurus_cm.Areas.Caja.Controllers
                 }
                 DateTime fechaActual = DateTime.Now;
 
-                await _context.Procedures.CrearTransaccionAsync(IdCaja, monto, movimiento, Moneda, descripcion, referencia, fechaActual, TipoTransaccion, this._userLoggedId,null);
+                await _context.Procedures.CrearTransaccionAsync(IdCaja, monto, movimiento, Moneda, descripcion, referencia, fechaActual, TipoTransaccion, this._userLoggedId, null);
+
+                //trasaccion de desembolso
+                if (TipoTransaccion == 26 && IdDesembolso.HasValue)
+                {
+                    var desembolso = await _context.Desembolso.FindAsync(IdDesembolso);
+                    if (desembolso != null)
+                    {
+                        desembolso.IdEstado = 4;
+                        _context.Update(desembolso);
+                        await _context.SaveChangesAsync();
+                    }
+                }
 
                 return Json(new
                 {
@@ -390,7 +403,7 @@ namespace taurus_cm.Areas.Caja.Controllers
         }
 
         [HttpPost]
-        public async Task<ActionResult> EditarTransaccion( int Movimiento, decimal Monto, int Moneda, string Descripcion, string Referencia, int IdTransaccion, int IdCaja)
+        public async Task<ActionResult> EditarTransaccion(int Movimiento, decimal Monto, int Moneda, string Descripcion, string Referencia, int IdTransaccion, int IdCaja)
         {
             try
             {
@@ -422,7 +435,7 @@ namespace taurus_cm.Areas.Caja.Controllers
                     }
                 }
 
-                await _context.Procedures.sp_actualizarTransaccionAsync(IdTransaccion, Movimiento, Moneda, Descripcion, Referencia, Monto,this._userLoggedId);
+                await _context.Procedures.sp_actualizarTransaccionAsync(IdTransaccion, Movimiento, Moneda, Descripcion, Referencia, Monto, this._userLoggedId);
 
                 return Json(new
                 {
@@ -780,7 +793,7 @@ namespace taurus_cm.Areas.Caja.Controllers
                 tableDolares.ShowTotal = true;
 
                 // Formatos personalizados
-                int[] numberColumns = new[] {10 };
+                int[] numberColumns = new[] { 10 };
                 int[] dateColumns = new[] { 11, 19 };
 
                 ExcelHelper.SetColumnsFormat(sheetDolares, tableDolares, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
@@ -823,7 +836,7 @@ namespace taurus_cm.Areas.Caja.Controllers
             }
 
             // Obtener las transacciones correspondientes
-            var query =  _context.TransaccionV
+            var query =_context.TransaccionV
                             .Where(a => a.IdCaja == infoCaja.Id
                                      && a.FechaTransaccion >= infoCaja.FechaApertura
                                      && a.FechaTransaccion <= DateTime.Now
@@ -1022,6 +1035,36 @@ namespace taurus_cm.Areas.Caja.Controllers
                 .ToList();
             return PartialView("PartialView/_ListaEntregaEfectivo", entregaEfectivos);
         }
+        [HttpGet]
+        public async Task<IActionResult> ObtenerDesembolsosDevueltos(int idCaja)
+        {
+            var objCaja = await _context.Cajas.FindAsync(idCaja);
+            if (objCaja == null)
+                return NotFound(new { estado = "Error", mensaje = "Caja no encontrada." });
+
+            // 🔹 Traer todos los desembolsos devueltos en la fecha actual y sucursal
+            var desembolsosDevueltos = from d in _context.Desembolso
+                                       where d.FechaDesembolso.Value.Date == DateTime.Now.Date
+                                             && d.IdEstado == 3
+                                             && d.IdSucursal == objCaja.IdSucursal
+                                       select d;
+
+            // 🔹 Filtrar: solo los que no tengan un crédito activo en Cartera
+            var resultado = await desembolsosDevueltos
+                .Where(d => !_context.Cartera.Any(c => c.CodigoCredito == d.CodigoCredito))
+                .Select(d => new
+                {
+                    d.Id,
+                    d.CodigoCredito,
+                    d.Capital,
+                    d.FechaDesembolso,
+                    NombreCliente = d.Nombres + " " + d.Apellidos
+                })
+                .ToListAsync();
+
+            return Json(resultado);
+        }
+
 
     }
 
