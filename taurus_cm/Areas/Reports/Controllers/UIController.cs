@@ -1320,6 +1320,9 @@ namespace taurus_cm.Areas.Reports.Controllers
                 return Json(null);
             }
         }
-
+        public async Task<IActionResult> ListadoReportes()
+        {  
+             return View();
+        }
     }
 }
