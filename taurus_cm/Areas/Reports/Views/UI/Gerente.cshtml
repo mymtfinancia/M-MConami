@@ -45,6 +45,10 @@
 
             <h3 class="m-3 text-center ">Seleccione para ver estadísticas</h3>
             <hr />
+            <div class="row d-flex justify-content-end mb-3">
+                <input type="checkbox" id="selectAllGlobal" class="custom-checkbox" />
+                <label for="selectAllGlobal" class="font-weight-bold m-0">Todos</label>
+            </div>
         </div>
         <div class="mt-3 row">
             @foreach (var sucursalGroup in agrupado)
@@ -303,7 +307,23 @@
 
             $(`.custom-checkbox.group-item[data-group="${group}"]`).prop("checked", isChecked).trigger("change");
         });
+        $('#selectAllGlobal').on('change', function () {
+                var isChecked = $(this).is(':checked');
 
+                // Marcar o desmarcar todos los checkbox individuales
+                $('.custom-checkbox.group-item').prop('checked', isChecked).trigger("change");
+                selectedValues = $(".custom-checkbox:checked").map(function () {
+                    let val = $(this).val();
+                    return val !== "on" ? val : null;
+                }).get().filter(v => v !== null);
+
+                // Habilita o deshabilita el botón
+                if (selectedValues.length > 0) {
+                    $(".btn-load").removeClass("disabled").prop("disabled", false);
+                } else {
+                    $(".btn-load").addClass("disabled").prop("disabled", true);
+                }
+            });
         //volver al paso anterior sin perder la data
         $(".btn-back").click(function () {
             $("#step1").removeClass("d-none");

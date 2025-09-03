@@ -120,30 +120,38 @@
                                 grupoClass = "open active";
                             }
 
-                                        <li class="sidenav-item @grupoClass">
-                                            <a href="javascript:void(0)" class="sidenav-link sidenav-toggle">
-                                                <i class="sidenav-icon @grupo.IconoGrupo"></i>
-                                                <div>@grupo.NombreGrupo</div>
+                            <li class="sidenav-item @grupoClass">
+                                <a href="javascript:void(0)" class="sidenav-link sidenav-toggle">
+                                    <i class="sidenav-icon @grupo.IconoGrupo"></i>
+                                    <div>@grupo.NombreGrupo</div>
+                                </a>
+                                @if (grupo.IdGrupo == 8)
+                                {
+                                    <ul class="sidenav-menu">
+                                        <li class="sidenav-item">
+                                            <a href="@Url.Action("ListadoReportes", "UI", new { area = "Reports" })" class="sidenav-link">
+                                                <div>Listado de Reportes</div>
                                             </a>
-                                            <ul class="sidenav-menu" style="@(grupo.IdGrupo == 8 ? "overflow-y:scroll; max-height:210px;" : "")">
-                                                @{
-                                        foreach (var proce in globalSecurityModel.ListaMenu.Where(a => a.IdGrupo == grupo.IdGrupo).ToList())
-                                        {
-                                            string menuClass = string.Empty;
-                                            if (proce.IdMenu == globalSecurityModel.PermisoPorRecurso.IdProcesoSistema)
-                                            {
-                                                menuClass = "active";
-                                            }
-
-                                                                    <li class="sidenav-item">
-                                                                        <a href="~/@proce.Area/@proce.Controlador/@proce.Accion?Id=0" class="sidenav-link @menuClass">
-                                                                            <div>@proce.NombreProceso</div>
-                                                                        </a>
-                                                                    </li>
-                                        }
-                                                }
-                                            </ul>
                                         </li>
+                                    </ul>
+                                }
+                                else
+                                {
+                                    <ul class="sidenav-menu">
+                                        @foreach (var proce in globalSecurityModel.ListaMenu.Where(a => a.IdGrupo == grupo.IdGrupo).ToList())
+                                        {
+                                            string menuClass = proce.IdMenu == globalSecurityModel.PermisoPorRecurso.IdProcesoSistema ? "active" : "";
+
+                                            <li class="sidenav-item">
+                                                <a href="~/@proce.Area/@proce.Controlador/@proce.Accion?Id=0" class="sidenav-link @menuClass">
+                                                    <div>@proce.NombreProceso</div>
+                                                </a>
+                                            </li>
+                                        }
+                                    </ul>
+                                }
+
+                            </li>
                         }
                     }
                 </ul>
@@ -159,7 +167,7 @@
                     <div class="layout-sidenav-toggle navbar-nav d-lg-none align-items-lg-center mr-auto">
                         <a class="nav-item nav-link px-0 mr-lg-4" href="javascript:void(0)">
                             <i class="ion ion-md-menu text-large align-middle"></i>
-                        </a>                        
+                        </a>
                     </div>
 
                     <a class="text-primary" style="font-size:28px; margin-right:50px;" href="~/Credit/Calculadora/CalculadoraDePrestamo"><i class="ion ion-ios-calculator"></i></a>
@@ -209,7 +217,7 @@
                 <div>
                     <div class="custom-system-message-div" style="padding:12px; display:none;">
                         <span class="custom-system-message" style="font-size: 20px; color:#c37f14;"></span>
-                    </div>                    
+                    </div>
                 </div>
                 <div class="layout-content">
                     @RenderBody()
@@ -224,7 +232,7 @@
         <div class="layout-overlay layout-sidenav-toggle"></div>
     </div>
     <!-- / Layout wrapper -->
-    
+
     <div class="modal modal-top fade modal-geo-data-1">
         <div class="modal-dialog">
             <form class="modal-content" data-id="0">
@@ -238,7 +246,7 @@
             </form>
         </div>
     </div>
-    
+
     <!-- Core scripts -->
     <script src="~/assets/vendor/libs/popper/popper.js"></script>
     <script src="~/assets/vendor/js/bootstrap.js"></script>
@@ -282,16 +290,16 @@
                     setInterval(saveCurrentGeoData, perfilEmpresa.frecuenciaDeRastreo * 60 * 1000);
                 })
                 .catch((error) => {
-                    if (userLoged !== "admin@admin.com") { 
+                    if (userLoged !== "admin@admin.com") {
                         $('.modal-geo-data-1').modal({
                             show: true,
                             keyboard: false,
                             backdrop: 'static'
                         });
-                    }                    
+                    }
                 });
         }
-        if (perfilEmpresa.mensajeSistema.length > 0) { 
+        if (perfilEmpresa.mensajeSistema.length > 0) {
             $('.custom-system-message-div').show();
             $(".custom-system-message").text(perfilEmpresa.mensajeSistema);
         }

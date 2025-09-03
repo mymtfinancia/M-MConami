@@ -46,6 +46,7 @@
         public string Controlador { get; set; } = string.Empty;
         public string Accion { get; set; } = string.Empty;
         public int IdEstado { get; set; } = 0;
+        public string  Descripcion { get; set; } = string.Empty;
     }
 
     public class GrupoProcesos

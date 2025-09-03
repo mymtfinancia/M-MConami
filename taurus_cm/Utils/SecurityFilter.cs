@@ -67,7 +67,7 @@ namespace taurus_cm.Utils
                     using (SqlCommand command = conn.CreateCommand())
                     {
                         command.CommandText = @"SELECT  IdProcesoSistema, IdGrupo, GrupoSistema, NombreProceso,Area, 
-                                    Controlador, Accion, IdEstadoProceso
+                                    Controlador, Accion, IdEstadoProceso,Descripcion
                                 FROM Core.[PermisosUsuario_V]
                                 WHERE IdEstadoProceso = 1 AND GuidUserId = @GuidUserId
                                 ORDER BY IdProcesoSistema;
@@ -126,7 +126,8 @@ namespace taurus_cm.Utils
                                     Area = reader["Area"] + "",
                                     Controlador = reader["Controlador"] + "",
                                     Accion = reader["Accion"] + "",
-                                    IdEstado = (int)reader["IdEstadoProceso"]
+                                    IdEstado = (int)reader["IdEstadoProceso"],
+                                    Descripcion = reader["Descripcion"] + ""
                                 });
                             }
                             if (reader.NextResult())
