@@ -19,5 +19,6 @@ namespace taurus_data.Models.Database
         public DateTime ModificadoEn { get; set; }
         public int IdEstado { get; set; }
         public int OrdenMenu { get; set; }
+        public string Descripcion { get; set; }
     }
 }
