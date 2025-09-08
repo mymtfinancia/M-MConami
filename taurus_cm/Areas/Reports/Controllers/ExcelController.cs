@@ -53,6 +53,8 @@ namespace taurus_cm.Areas.Reports.Controllers
             var dataSucursal = await _context.Procedures.IndicadoresPorSucursalAsync(gestores, fechaIndicador.Date);
 
             var dataSupervisor = await _context.Procedures.IndicadoresPorSupervisorAsync(gestores, fechaIndicador.Date);
+
+            List<IndicadoresGlobalesResult> dataGlobal = null;
             // TODO: restriccion manual
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
@@ -87,6 +89,8 @@ namespace taurus_cm.Areas.Reports.Controllers
                                 d.IdAnalista.HasValue &&
                                 gestoresSinSupervisor.Contains(d.IdAnalista.Value))
                     .ToListAsync();
+
+                 dataGlobal = await _context.Procedures.IndicadoresGlobalesAsync(gestores, fechaIndicador.Date);
             }
             //filtrando data por sucursal
             if (sucursal != "0")
@@ -185,6 +189,31 @@ namespace taurus_cm.Areas.Reports.Controllers
                 range4.AutoFitColumns();
             }
 
+            if (dataGlobal != null)
+            {
+                var sheet5 = package.Workbook.Worksheets.Add("Estadisticas Globales");
+
+                sheet5.Cells["A2"].Value = $"ESTADISTICAS DE EMPRESA M&MT-FINANCIA: {fechaIndicador.Date:dd/MM/yyyy}";
+
+                var range5 = sheet5.Cells["A4"].LoadFromCollection(dataGlobal, true, TableStyles.Light20);
+                var table5 = sheet5.Tables.FirstOrDefault();
+
+                int[] integerColumns5 = new[] { 2,3,4,7,10,13,16,17};
+                int[] numberColumns5 = new[] { 5,6,8,9,11,12,14,15,18,19};
+                int[] dateColumns5 = new[] { 1 };
+
+                // Formatos (usa los mismos que en la hoja principal)
+                if (table5 is not null)
+                {
+                    table5.ShowTotal = true;
+                    ExcelHelper.SetColumnsFormat(sheet5, table5, integerColumns5, ExcelHelper.NUMBER_PRECISION_0_FORMAT, RowFunctions.Sum);
+                    ExcelHelper.SetColumnsFormat(sheet5, table5, numberColumns5, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                    ExcelHelper.SetColumnsFormat(sheet5, table5, dateColumns5, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+                }
+
+                // Ajustar columnas
+                range5.AutoFitColumns();
+            }
 
             //Cargando tabla.
             var range = sheet.Cells["A4"].LoadFromCollection(indicadoresFinales, true, TableStyles.Light20);
@@ -1172,6 +1201,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                 {
                     ("SALDO TOTAL CARTERA", f2?.SaldoCartera, f1?.SaldoCartera, (f1?.SaldoCartera ?? 0) - (f2?.SaldoCartera ?? 0)),
                     ("PRÉSTAMOS Totales", f2?.ClientesTotales, f1?.ClientesTotales, (f1?.ClientesTotales ?? 0) - (f2?.ClientesTotales ?? 0)),
+                    ("CLIENTES CORRIENTES", (f2?.ClientesTotales - f2?.NumClienteMoraVencida), (f1?.ClientesTotales - f1?.NumClienteMoraVencida), ((f1?.ClientesTotales ?? 0) - (f1?.NumClienteMoraVencida ?? 0)) - ((f2?.ClientesTotales ?? 0) - (f2?.NumClienteMoraVencida ?? 0))),
                     ("CLIENTES EN MORA CORRIENTE", f2?.NumClienteMoraVigente, f1?.NumClienteMoraVigente, (f1?.NumClienteMoraVigente ?? 0) - (f2?.NumClienteMoraVigente ?? 0)),
                     ("MORA CORRIENTE", f2?.MoraVigente, f1?.MoraVigente, (f1?.MoraVigente ?? 0) - (f2?.MoraVigente ?? 0)),
                     ("% MORA CORRIENTE", f2?.PorMoraVigente, f1?.PorMoraVigente, (f1?.PorMoraVigente ?? 0) - (f2?.PorMoraVigente ?? 0)),
@@ -1212,7 +1242,8 @@ namespace taurus_cm.Areas.Reports.Controllers
                 var indicadores = new (string Nombre, object? ValorF2, object? ValorF1, object? Diferencia)[]
                 {
                     ("SALDO CARTERA", f2?.SaldoCartera, f1?.SaldoCartera, (f1?.SaldoCartera ?? 0) - (f2?.SaldoCartera ?? 0)),
-                    ("CLIENTES TOTALES", f2?.ClientesTotales, f1?.ClientesTotales, (f1?.ClientesTotales ?? 0) - (f2?.ClientesTotales ?? 0)),
+                    ("PRÉSTAMOS TOTALES" , f2 ?.PrestamosTotales, f1 ?.PrestamosTotales , (f1 ?.PrestamosTotales ?? 0) -(f2 ?.PrestamosTotales ?? 0)),
+                    ("CLIENTES CORRIENTES", f2?.ClientesCorrientes, f1?.ClientesCorrientes, (f1?.ClientesCorrientes ?? 0) - (f2?.ClientesCorrientes ?? 0)),
                     ("CLIENTES EN MORA CORRIENTE", f2?.NumClienteMoraVigente, f1?.NumClienteMoraVigente, (f1?.NumClienteMoraVigente ?? 0) - (f2?.NumClienteMoraVigente ?? 0)),
                     ("MORA CORRIENTE", f2?.MoraVigente, f1?.MoraVigente, (f1?.MoraVigente ?? 0) - (f2?.MoraVigente ?? 0)),
                     ("% MORA CORRIENTE", f2?.PorMoraVigente, f1?.PorMoraVigente, (f1?.PorMoraVigente ?? 0) - (f2?.PorMoraVigente ?? 0)),
@@ -1253,7 +1284,8 @@ namespace taurus_cm.Areas.Reports.Controllers
                 var indicadores = new (string Nombre, object? ValorF2, object? ValorF1, object? Diferencia)[]
                 {
                     ("SALDO CARTERA", f2?.SaldoCartera, f1?.SaldoCartera, (f1?.SaldoCartera ?? 0) - (f2?.SaldoCartera ?? 0)),
-                    ("CLIENTES TOTALES", f2?.ClientesTotales, f1?.ClientesTotales, (f1?.ClientesTotales ?? 0) - (f2?.ClientesTotales ?? 0)),
+                    ("PRÉSTAMOS TOTALES", f2?.PrestamosTotales, f1?.PrestamosTotales, (f1?.PrestamosTotales ?? 0) - (f2?.PrestamosTotales ?? 0)),
+                    ("CLIENTES CORRIENTES", f2?.ClientesCorrientes, f1?.ClientesCorrientes, (f1?.ClientesCorrientes ?? 0) - (f2?.ClientesCorrientes ?? 0)),
                     ("CLIENTES EN MORA CORRIENTE", f2?.NumClienteMoraVigente, f1?.NumClienteMoraVigente, (f1?.NumClienteMoraVigente ?? 0) - (f2?.NumClienteMoraVigente ?? 0)),
                     ("MORA CORRIENTE", f2?.MoraVigente, f1?.MoraVigente, (f1?.MoraVigente ?? 0) - (f2?.MoraVigente ?? 0)),
                     ("% MORA CORRIENTE", f2?.PorMoraVigente, f1?.PorMoraVigente, (f1?.PorMoraVigente ?? 0) - (f2?.PorMoraVigente ?? 0)),
@@ -1312,7 +1344,8 @@ namespace taurus_cm.Areas.Reports.Controllers
                 var indicadoresGlobal = new (string Nombre, object? ValorF2, object? ValorF1, object? Diferencia)[]
                 {
                     ("SALDO TOTAL CARTERA", f2global?.SaldoCartera, f1global?.SaldoCartera, (f1global?.SaldoCartera ?? 0) - (f2global?.SaldoCartera ?? 0)),
-                    ("PRÉSTAMOS Totales", f2global?.ClientesTotales, f1global?.ClientesTotales, (f1global?.ClientesTotales ?? 0) - (f2global?.ClientesTotales ?? 0)),
+                    ("PRÉSTAMOS  Totales", f2global?.PrestamosTotales, f1global?.PrestamosTotales, (f1global?.PrestamosTotales ?? 0) - (f2global?.PrestamosTotales ?? 0)),
+                    ("CLIENTES CORRIENTES", f2global?.ClientesCorrientes, f1global?.ClientesCorrientes, (f1global?.ClientesCorrientes ?? 0) - (f2global?.ClientesCorrientes ?? 0)),
                     ("CLIENTES EN MORA CORRIENTE", f2global?.NumClienteMoraVigente, f1global?.NumClienteMoraVigente, (f1global?.NumClienteMoraVigente ?? 0) - (f2global?.NumClienteMoraVigente ?? 0)),
                     ("MORA CORRIENTE", f2global?.MoraVigente, f1global?.MoraVigente, (f1global?.MoraVigente ?? 0) - (f2global?.MoraVigente ?? 0)),
                     ("% MORA CORRIENTE", f2global?.PorMoraVigente, f1global?.PorMoraVigente, (f1global?.PorMoraVigente ?? 0) - (f2global?.PorMoraVigente ?? 0)),

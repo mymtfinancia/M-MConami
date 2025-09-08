@@ -60,6 +60,9 @@
 
             decimal? difSaldo = (f1?.SaldoCartera ?? 0) - (f2?.SaldoCartera ?? 0);
             int? difClientes = (f1?.ClientesTotales ?? 0) - (f2?.ClientesTotales ?? 0);
+            int? difClientesCorrientes =
+            ((f1?.ClientesTotales ?? 0) - (f1?.NumClienteMoraVencida ?? 0)) -
+            ((f2?.ClientesTotales ?? 0) - (f2?.NumClienteMoraVencida ?? 0));
             int? difMoraVigenteClientes = (f1?.NumClienteMoraVigente ?? 0) - (f2?.NumClienteMoraVigente ?? 0);
             decimal? difMoraVigente = (f1?.MoraVigente ?? 0) - (f2?.MoraVigente ?? 0);
             decimal? difPorMoraVigente = (f1?.PorMoraVigente ?? 0) - (f2?.PorMoraVigente ?? 0);
@@ -71,7 +74,7 @@
             decimal? difRecuperacion = (f1?.MontoRecuperadoMes ?? 0) - (f2?.MontoRecuperadoMes ?? 0);
 
             <tr>
-                <td rowspan="11"></td>
+                <td rowspan="12"></td>
                 <td>SALDO TOTAL CARTERA</td>
                 <td>@(f2?.SaldoCartera?.ToString("N2") ?? "0")</td>
                 <td>@(f1?.SaldoCartera?.ToString("N2") ?? "0")</td>
@@ -87,6 +90,15 @@
                 <td class="@(difClientes >= 0 ? "text-green" : "text-red")">
                     @difClientes
                     <i class="@(difClientes >= 0 ? "popover-clientes-bueno" : "popover-clientes-malo") fas fa-info-circle ms-1" data-bs-toggle="popover"></i>
+                </td>
+            </tr>
+            <tr>
+                <td>CLIENTES CORRIENTES</td>
+                <td>@((f2?.ClientesTotales ?? 0) - (f2?.NumClienteMoraVencida ?? 0))</td>
+                <td>@((f1?.ClientesTotales ?? 0) - (f1?.NumClienteMoraVencida ?? 0))</td>
+                <td class="@(difClientesCorrientes >= 0 ? "text-green" : "text-red")">
+                    @difClientesCorrientes
+                    <i class="@(difClientesCorrientes >= 0 ? "popover-clientes-corrientes-bueno" : "popover-clientes-corrientes-bajo") fas fa-info-circle ms-1" data-bs-toggle="popover"></i>
                 </td>
             </tr>
             <tr>
@@ -184,6 +196,9 @@
 
             { selector: ".popover-clientes-bueno", title: "Préstamos Activos ", content: "Aumento de clientes activos. Refleja buen ritmo de colocaciones." },
             { selector: ".popover-clientes-malo", title: "Préstamos Activos", content: "Disminución de clientes con préstamos. Puede indicar falta de colocación." },
+
+            {selector: ".popover-clientes-corrientes-bajo",title: "Clientes Corrientes", content: "Menor proporción de clientes al día. Indica aumento en mora. Requiere seguimiento."},
+            {selector: ".popover-clientes-corrientes-alto",title: "Clientes Corrientes",content: "Alta proporción de clientes al día. Buena recuperación y control de mora."},
 
             { selector: ".popover-moraActual-bueno", title: "Clientes en Mora Actual ", content: "Menos clientes en mora. Es una señal positiva de recuperación." },
             { selector: ".popover-moraActual-malo", title: "Clientes en Mora Actual ", content: "Más clientes en mora. Atención al seguimiento de cobros." },
