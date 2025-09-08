@@ -735,8 +735,7 @@ namespace taurus_data.Models.Database
 
             modelBuilder.Entity<Cartera>(entity =>
             {
-                entity.HasKey(e => e.IdCredito)
-                    .IsClustered(false);
+                entity.HasNoKey();
 
                 entity.ToTable("Cartera", "Credito");
 
@@ -748,8 +747,6 @@ namespace taurus_data.Models.Database
                 entity.HasIndex(e => e.Id, "NonClusteredIndex-Id");
 
                 entity.HasIndex(e => e.IdCliente, "NonClusteredIndex-IdCliente");
-
-                entity.Property(e => e.IdCredito).ValueGeneratedNever();
 
                 entity.Property(e => e.Apellidos)
                     .IsRequired()
@@ -1590,7 +1587,7 @@ namespace taurus_data.Models.Database
             modelBuilder.Entity<ComiteMoraHistorico>(entity =>
             {
                 entity.HasKey(e => new { e.IdCredito, e.FechaRegistro })
-                    .HasName("PK__ComiteMo__51EE509250272EB6");
+                    .HasName("PK__ComiteMo__51EE50922B6C344D");
 
                 entity.ToTable("ComiteMoraHistorico", "Reporte");
 
@@ -4446,6 +4443,8 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.CreadoEn).HasColumnType("datetime");
 
+                entity.Property(e => e.Descripcion).HasMaxLength(300);
+
                 entity.Property(e => e.IdEstado).HasDefaultValueSql("((1))");
 
                 entity.Property(e => e.ModificadoEn).HasColumnType("datetime");
@@ -4478,6 +4477,8 @@ namespace taurus_data.Models.Database
                     .IsUnicode(false);
 
                 entity.Property(e => e.CreadoEn).HasColumnType("datetime");
+
+                entity.Property(e => e.Descripcion).HasMaxLength(300);
 
                 entity.Property(e => e.GrupoSistema)
                     .IsRequired()

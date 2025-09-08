@@ -144,6 +144,8 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             var dataSupervisor = await _context.Procedures.IndicadoresPorSupervisorAsync(analistasCsv, filtro.FechaIndicador.Date);
 
+            var dataGlobal = await _context.Procedures.IndicadoresGlobalesAsync(analistasCsv, filtro.FechaIndicador.Date);
+
             var resul = RestriccionesHelper.AplicarRestricciones_SP(
                data,
                _applicationUser.UsuarioLogeado,
@@ -175,7 +177,9 @@ namespace taurus_cm.Areas.Reports.Controllers
                 vista3 = RenderRazorViewToString("../Preview/CardSucursal", resulSucurlsa),
                 vista4 = RenderRazorViewToString("../Preview/IndicadoresPorSucursal", resulSucurlsa),
                 vista5 = RenderRazorViewToString("../Preview/CardSupervisor", resulSupervisor),
-                vista6 = RenderRazorViewToString("../Preview/IndicadoresPorSupervisor", resulSupervisor)
+                vista6 = RenderRazorViewToString("../Preview/IndicadoresPorSupervisor", resulSupervisor),
+                vista7 = RenderRazorViewToString("../Preview/CardGlobal", dataGlobal),
+                vista8 = RenderRazorViewToString("../Preview/IndicadorGlobal", dataGlobal)
             };
 
             return Json(result);

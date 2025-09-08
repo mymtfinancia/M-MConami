@@ -12,6 +12,8 @@ namespace taurus_data.Models.Database
         public decimal? ClientesTotales { get; set; }
         [Column("PrestamosTotales", TypeName = "decimal(12,2)")]
         public decimal? PrestamosTotales { get; set; }
+        [Column("ClientesCorrientes", TypeName = "decimal(12,2)")]
+        public decimal? ClientesCorrientes { get; set; }
         [Column("SaldoCartera", TypeName = "decimal(12,2)")]
         public decimal? SaldoCartera { get; set; }
         [Column("MontoRecuperadoMes", TypeName = "decimal(12,2)")]

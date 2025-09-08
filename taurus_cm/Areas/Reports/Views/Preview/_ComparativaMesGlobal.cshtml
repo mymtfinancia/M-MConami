@@ -50,6 +50,7 @@
 
                 decimal? difSaldo = (f1?.SaldoCartera ?? 0) - (f2?.SaldoCartera ?? 0);
                 decimal? difClientes = (f1?.ClientesTotales ?? 0) - (f2?.ClientesTotales ?? 0);
+                decimal? difClientesCorrientes = (f1?.ClientesCorrientes ?? 0) - (f2?.ClientesCorrientes ?? 0);
                 decimal? difMoraVigenteClientes = (f1?.NumClienteMoraVigente ?? 0) - (f2?.NumClienteMoraVigente ?? 0);
                 decimal? difMoraVigente = (f1?.MoraVigente ?? 0) - (f2?.MoraVigente ?? 0);
                 decimal? difPorMoraVigente = (f1?.PorMoraVigente ?? 0) - (f2?.PorMoraVigente ?? 0);
@@ -60,7 +61,7 @@
                 decimal? difClientesVencidos = (f1?.NumClienteMoraVencida ?? 0) - (f2?.NumClienteMoraVencida ?? 0);
                 decimal? difRecuperacion = (f1?.MontoRecuperadoMes ?? 0) - (f2?.MontoRecuperadoMes ?? 0);
                 <tr>
-                    <td rowspan="11"></td>
+                    <td rowspan="12"></td>
                     <td>SALDO TOTAL CARTERA</td>
                     <td>@(f2?.SaldoCartera?.ToString("N2") ?? "-")</td>
                     <td>@(f1?.SaldoCartera?.ToString("N2") ?? "-")</td>
@@ -71,6 +72,12 @@
                     <td>@(f2?.ClientesTotales ?? 0)</td>
                     <td>@(f1?.ClientesTotales ?? 0)</td>
                     <td class="@(difClientes >= 0 ? "text-green" : "text-red")">@difClientes</td>
+                </tr>
+                <tr>
+                    <td>CLIENTES CORRIENTES</td>
+                    <td>@(f2?.ClientesCorrientes ?? 0)</td>
+                    <td>@(f1?.ClientesCorrientes ?? 0)</td>
+                    <td class="@(difClientesCorrientes >= 0 ? "text-green" : "text-red")">@difClientesCorrientes</td>
                 </tr>
                 <tr>
                     <td>CLIENTES EN MORA CORRIENTE</td>

@@ -184,7 +184,14 @@
                         <li class="nav-item">
                             <a class="nav-link" data-toggle="tab" href="#navs-top-sucursalE">Estadísticas por Sucursales</a>
                         </li>
-                        @if(PuestoUsuario == 2 || PuestoUsuario == 4){
+                        @if (PuestoUsuario == 2 || PuestoUsuario == 4)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" data-toggle="tab" href="#navs-top-global">Global</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" data-toggle="tab" href="#navs-top-globalE">Estadísticas Globales</a>
+                            </li>
                             <li class="nav-item">
                                 <a class="nav-link" data-toggle="tab" href="#navs-top-CreditosPersonales">Creditos Personales</a>
                             </li>
@@ -223,6 +230,18 @@
                             </div>
                         </div>
                         <div class="tab-pane fade " id="navs-top-sucursalE">
+                            <div class="card-body">
+
+                                <hr />
+                            </div>
+                        </div>
+                        <div class="tab-pane fade " id="navs-top-global">
+                            <div class="card-body">
+
+                                <hr />
+                            </div>
+                        </div>
+                        <div class="tab-pane fade " id="navs-top-globalE">
                             <div class="card-body">
 
                                 <hr />
@@ -417,6 +436,7 @@
                     fechaIndicador: fechaIndicador
                 }),
                 success: function (data) {
+                    console.log(data)
                     // Agrega cada vista sin sobrescribir la anterior
                     $("#navs-top-home .card-body").html(data.vista1);
                     $("#navs-top-profile").html(data.vista2);
@@ -424,6 +444,8 @@
                     $("#navs-top-sucursalE .card-body").html(data.vista4);
                     $("#navs-top-supervisor .card-body").html(data.vista5);
                     $("#navs-top-supervisorE .card-body").html(data.vista6);
+                    $("#navs-top-global .card-body").html(data.vista7);
+                    $("#navs-top-globalE .card-body").html(data.vista8);
                 },
                 error: function (xhr, textStatus, errorThrown) {
                     console.error("Error al cargar los datos filtrados: " + errorThrown);

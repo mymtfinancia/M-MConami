@@ -10,6 +10,7 @@
                 <th>Sucursal</th>
                 <th>Clientes Totales</th>
                 <th>Préstamos Totales</th>
+                <th>Clientes Corrientes</th>
                 <th>Saldo Cartera</th>
                 <th>Recup. del Mes</th>
 
@@ -39,6 +40,7 @@
                     <td>@item.Sucursal</td>
                     <td>@item.ClientesTotales</td>
                     <td>@item.PrestamosTotales</td>
+                    <td>@item.ClientesCorrientes</td>
                     <td>@item.SaldoCartera?.ToString("N")</td>
                     <td>@item.MontoRecuperadoMes?.ToString("N")</td>
 
@@ -71,6 +73,7 @@
                         <td></td>
                         <td><b>@Model.Sum(a => a.ClientesTotales)</b></td>
                         <td><b>@Model.Sum(a => a.PrestamosTotales)</b></td>
+                        <td><b>@Model.Sum(a => a.ClientesCorrientes)</b></td>
                         <td><b>@Model.Sum(a => a.SaldoCartera)?.ToString("N")</b></td>
                         <td><b>@Model.Sum(a => a.MontoRecuperadoMes)?.ToString("N")</b></td>
 
