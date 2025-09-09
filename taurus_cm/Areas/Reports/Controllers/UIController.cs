@@ -59,62 +59,76 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             await _context.Procedures.IndicadoresPromotorAsync();
 
-            // Indicadores generales del día
-            var data = await _context.IndicadoresColaborador
+            var indicadoresHoy = await _context.IndicadoresColaborador
                 .Where(d => d.FechaCreacion == DateTime.Now.Date)
                 .ToListAsync();
 
             List<IndicadoresColaborador> indicadoresSinSupervisor = new();
 
-            // Filtros según puesto
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
-            {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.GerenteOperativa)
-                {
-                    data = data.Where(d => d.Sucursal.Equals(_applicationUser.UsuarioLogeado.Sucursal)).ToList();
-                }
-                else if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
-                {
-                    var gestoresDelSupervisor = await _context.GrupoSupervisoresV
-                        .Where(g => g.IdSupervisor == usuarioLogeado.Id)
-                        .Select(g => g.IdGestor)
-                        .ToListAsync();
+            // Primero definimos el conjunto de gestores que corresponden al usuario
+            IQueryable<GrupoSupervisoresV> queryGestores = _context.GrupoSupervisoresV;
 
-                    data = data.Where(d => gestoresDelSupervisor.Contains(d.IdAnalista.Value)).ToList();
-                }
-                else
-                {
-                    data = data.Where(d => d.Analista.Equals(_applicationUser.UsuarioLogeado.Nombre)).ToList();
-                }
-            }
-            else
+            if (usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador)
             {
-                // Solo si es Gerente General o SuperAdministrador
+                // Todos los gestores
+                queryGestores = _context.GrupoSupervisoresV;
+
+                // buscamos los que no tienen supervisor
                 var gestoresSinSupervisor = await _context.DatosGeneralesColaboradorV
                     .Where(s => s.Puesto == (int)EnumPuestos.OficialDeCredito && s.Estado.Value && s.Idsupervisor == null)
                     .Select(s => s.Id)
                     .ToListAsync();
 
-                indicadoresSinSupervisor = await _context.IndicadoresColaborador
-                    .Where(d => d.FechaCreacion == DateTime.Now.Date &&
-                                d.IdAnalista.HasValue &&
-                                gestoresSinSupervisor.Contains(d.IdAnalista.Value))
+                indicadoresSinSupervisor = indicadoresHoy
+                    .Where(d => d.IdAnalista.HasValue && gestoresSinSupervisor.Contains(d.IdAnalista.Value))
+                    .ToList();
+            }
+            else if (usuarioLogeado.Puesto == (int)EnumPuestos.GerenteOperativa)
+            {
+                queryGestores = _context.GrupoSupervisoresV
+                    .Where(g => g.Sucursal == _applicationUser.UsuarioLogeado.Sucursal);
+
+                indicadoresHoy = indicadoresHoy
+                    .Where(d => d.Sucursal.Equals(_applicationUser.UsuarioLogeado.Sucursal))
+                    .ToList();
+            }
+            else if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+            {
+                var gestoresDelSupervisor = await _context.GrupoSupervisoresV
+                    .Where(g => g.IdSupervisor == usuarioLogeado.Id)
+                    .Select(g => g.IdGestor)
                     .ToListAsync();
+
+                queryGestores = _context.GrupoSupervisoresV
+                    .Where(g => g.IdSupervisor == usuarioLogeado.Id);
+
+                indicadoresHoy = indicadoresHoy
+                    .Where(d => d.IdAnalista.HasValue && gestoresDelSupervisor.Contains(d.IdAnalista.Value))
+                    .ToList();
+            }
+            else
+            {
+                queryGestores = _context.GrupoSupervisoresV
+                    .Where(g => g.IdGestor == usuarioLogeado.Id);
+
+                indicadoresHoy = indicadoresHoy
+                    .Where(d => d.Analista.Equals(_applicationUser.UsuarioLogeado.Nombre))
+                    .ToList();
             }
 
-            var idsAnalistas = data.Select(r => r.IdAnalista).Distinct().ToList();
+            //  Left join entre gestores e indicadores
+            var gestoresFiltrados = await queryGestores.ToListAsync();
 
-            var Colaboradores = await _context.GrupoSupervisoresV
-                .Where(c => idsAnalistas.Contains(c.IdGestor))
+            var colaboradores = gestoresFiltrados
                 .Select(c => new AnalistaDTO
                 {
                     IdAnalista = c.IdGestor,
                     Analista = c.NombreGestor,
                     Sucursal = c.Sucursal,
                     IdSupervisor = c.IdSupervisor,
-                    NombreSupervisor = c.NombreSupervisor
+                    NombreSupervisor = c.NombreSupervisor,
                 })
-                .ToListAsync();
+                .ToList();
 
             List<Sucursal> suc = await _context.Sucursal.ToListAsync();
             ViewBag.Sucursal = suc;
@@ -123,8 +137,9 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             await _context.DisposeAsync();
 
-            return View(Colaboradores);
+            return View(colaboradores);
         }
+
 
 
         [HttpPost]
@@ -945,20 +960,31 @@ namespace taurus_cm.Areas.Reports.Controllers
         public async Task<IActionResult> ComparativoMes()
         {
             var usuarioLogeado = await _context.DatosGeneralesColaboradorV
-                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
-                .FirstOrDefaultAsync();
+                .FirstOrDefaultAsync(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()));
 
             await _context.Procedures.IndicadoresPromotorAsync();
 
-            var data = await _context.IndicadoresColaborador
-                .Where(d => d.FechaCreacion == DateTime.Now.Date)
+            var fechaInicio = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+            var fechaFin = DateTime.Now.Date;
+
+            var indicadoresMes = await _context.IndicadoresColaborador
+                .Where(d => d.FechaCreacion >= fechaInicio && d.FechaCreacion <= fechaFin)
                 .ToListAsync();
 
+            var todosLosGestores = await _context.GrupoSupervisoresV.ToListAsync();
+
+            // 🔹 Filtrar gestores según puesto
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
                 if (usuarioLogeado.Puesto == (int)EnumPuestos.GerenteOperativa)
                 {
-                    data = data.Where(d => d.Sucursal.Equals(_applicationUser.UsuarioLogeado.Sucursal)).ToList();
+                    todosLosGestores = todosLosGestores
+                        .Where(c => c.Sucursal.Equals(_applicationUser.UsuarioLogeado.Sucursal))
+                        .ToList();
+
+                    indicadoresMes = indicadoresMes
+                        .Where(d => d.Sucursal.Equals(_applicationUser.UsuarioLogeado.Sucursal))
+                        .ToList();
                 }
                 else if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
                 {
@@ -967,34 +993,45 @@ namespace taurus_cm.Areas.Reports.Controllers
                         .Select(g => g.IdGestor)
                         .ToListAsync();
 
-                    data = data.Where(d => gestoresDelSupervisor.Contains(d.IdAnalista.Value)).ToList();
+                    todosLosGestores = todosLosGestores
+                        .Where(c => gestoresDelSupervisor.Contains(c.IdGestor))
+                        .ToList();
+
+                    indicadoresMes = indicadoresMes
+                        .Where(d => d.IdAnalista.HasValue && gestoresDelSupervisor.Contains(d.IdAnalista.Value))
+                        .ToList();
                 }
                 else
                 {
-                    data = data.Where(d => d.Analista.Equals(_applicationUser.UsuarioLogeado.Nombre)).ToList();
+                    todosLosGestores = todosLosGestores
+                        .Where(c => c.IdGestor == usuarioLogeado.Id)
+                        .ToList();
+
+                    indicadoresMes = indicadoresMes
+                        .Where(d => d.Analista.Equals(_applicationUser.UsuarioLogeado.Nombre))
+                        .ToList();
                 }
             }
 
-            var idsAnalistas = data.Select(r => r.IdAnalista).ToList();
-
-            var Colaboradores = await _context.GrupoSupervisoresV
-                .Where(c => idsAnalistas.Contains(c.IdGestor))
+            var colaboradores = todosLosGestores
                 .Select(c => new AnalistaDTO
                 {
                     IdAnalista = c.IdGestor,
                     Analista = c.NombreGestor,
                     Sucursal = c.Sucursal,
                     IdSupervisor = c.IdSupervisor,
-                    NombreSupervisor = c.NombreSupervisor
+                    NombreSupervisor = c.NombreSupervisor,
                 })
-                .ToListAsync();
+                .ToList();
 
             List<Sucursal> suc = await _context.Sucursal.ToListAsync();
             ViewBag.Sucursal = suc;
+
             await _context.DisposeAsync();
 
-            return View(Colaboradores);
+            return View(colaboradores);
         }
+
 
         public async Task<IActionResult> ComparativoMesFiltro([FromBody] ComparativaMesDTO filtro)
         {
