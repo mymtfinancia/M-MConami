@@ -12,8 +12,8 @@ namespace taurus_data.Repositories.Credito
 {
     public interface ICreditosRepository : IRepository<SolicitudCreditoV>
     {
-        public Task<DataTableAjaxResult<SolicitudCreditoV>> ObtenerCreditosForDataTable(EstadoCredito estado, DataTableAjaxRequest dataTable);
-        public Task<DataTableAjaxResult<SolicitudCreditoV>> ObtenerCreditosDevueltosForDataTable(DataTableAjaxRequest dataTableRequest);
-        public Task<DataTableAjaxResult<SolicitudCreditoV>> ObtenerCreditosForDataTable(DataTableAjaxRequest dataTableRequest);
+        public Task<DataTableAjaxResult<SolicitudCreditoV>> ObtenerCreditosForDataTable(EstadoCredito estado, DataTableAjaxRequest dataTable, int filtroSucursal);
+        public Task<DataTableAjaxResult<SolicitudCreditoV>> ObtenerCreditosDevueltosForDataTable(DataTableAjaxRequest dataTableRequest, int filtroSucursal);
+        public Task<DataTableAjaxResult<SolicitudCreditoV>> ObtenerCreditosForDataTable(DataTableAjaxRequest dataTableRequest, int filtroSucursal = 0);
     }
 }

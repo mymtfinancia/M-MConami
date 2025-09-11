@@ -52,7 +52,7 @@ namespace taurus_data.Repositories.Credito
 
             return query;
         }
-        public async Task<DataTableAjaxResult<SolicitudCreditoV>> ObtenerCreditosForDataTable(EstadoCredito estado, DataTableAjaxRequest dataTableRequest)
+        public async Task<DataTableAjaxResult<SolicitudCreditoV>> ObtenerCreditosForDataTable(EstadoCredito estado, DataTableAjaxRequest dataTableRequest, int filtroSucursal = 0)
         {
             //Consulta completa.
             int state = (int)estado;
@@ -62,6 +62,11 @@ namespace taurus_data.Repositories.Credito
 
             var query = _dbContext.SolicitudCreditoV.Where(x => x.IdEstado == state && x.Devuelta == false);
 
+            if (filtroSucursal != 0)
+            {
+                query = query.Where(a => a.IdSucursal == filtroSucursal);
+            }
+
             //Aplicando seguridad por sucursal
             query = AplicarRestricciones(
                query,
@@ -73,7 +78,7 @@ namespace taurus_data.Repositories.Credito
             return await ObtenerCreditosForDataTableComun(query, dataTableRequest);
         }
 
-        public async Task<DataTableAjaxResult<SolicitudCreditoV>> ObtenerCreditosDevueltosForDataTable(DataTableAjaxRequest dataTableRequest)
+        public async Task<DataTableAjaxResult<SolicitudCreditoV>> ObtenerCreditosDevueltosForDataTable(DataTableAjaxRequest dataTableRequest, int filtroSucursal = 0)
         {
             DatosGeneralesColaborador colaborador = _dbContext.DatosGeneralesColaborador
                 .Where(a => a.UserId.ToLower().Equals(this._userId + "".ToLower())).FirstOrDefault();
@@ -81,6 +86,11 @@ namespace taurus_data.Repositories.Credito
             //Consulta completa.
             var query = _dbContext.SolicitudCreditoV.Where(a => a.Devuelta == true);
 
+            if (filtroSucursal != 0)
+            {
+                query = query.Where(a => a.IdSucursal == filtroSucursal);
+            }
+
             //Aplicando seguridad por sucursal
             query = AplicarRestricciones(
                query,
@@ -92,13 +102,17 @@ namespace taurus_data.Repositories.Credito
             return await ObtenerCreditosForDataTableComun(query, dataTableRequest);
         }
 
-        public async Task<DataTableAjaxResult<SolicitudCreditoV>> ObtenerCreditosForDataTable(DataTableAjaxRequest dataTableRequest)
+        public async Task<DataTableAjaxResult<SolicitudCreditoV>> ObtenerCreditosForDataTable(DataTableAjaxRequest dataTableRequest, int filtroSucursal = 0)
         {
             DatosGeneralesColaborador colaborador = _dbContext.DatosGeneralesColaborador
                 .Where(a => a.UserId.ToLower().Equals(this._userId + "".ToLower())).FirstOrDefault();
 
             var query = _dbContext.SolicitudCreditoV.Where(a => a.IdEstado == dataTableRequest.IdEstado);
 
+            if (filtroSucursal != 0)
+            {
+                query = query.Where(a => a.IdSucursal == filtroSucursal);
+            }
             //Aplicando seguridad por sucursal
             query = AplicarRestricciones(
                query,

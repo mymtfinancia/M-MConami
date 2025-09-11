@@ -1,5 +1,6 @@
 ﻿using DocumentFormat.OpenXml.Office2010.Excel;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Utils;
@@ -43,48 +44,65 @@ namespace taurus_cm.Areas.Credit.Controllers
         }
 
         //Bandejas de estados.
-        public IActionResult Pendientes()
+        public async Task<IActionResult> Pendientes()
         {
-            return View();
-        }
+            var sucursales = await _context.Sucursal.ToListAsync();
+            ViewBag.Sucursal = sucursales;
 
-        public IActionResult Aprobados()
-        {
+            await _context.DisposeAsync();
             return View();
         }
+        [SecurityFilter("")]
+        public async Task<IActionResult> Aprobados()
+        {
+            var sucursales = await _context.Sucursal.ToListAsync();
+            ViewBag.Sucursal = sucursales;
 
-        public IActionResult Rechazados()
-        {
+            await _context.DisposeAsync();
             return View();
         }
-        public IActionResult Devueltos()
+        [SecurityFilter("")]
+        public async Task<IActionResult> Rechazados()
         {
+            var sucursales = await _context.Sucursal.ToListAsync();
+            ViewBag.Sucursal = sucursales;
+
+            await _context.DisposeAsync();
             return View();
         }
-        public async Task<IActionResult> ObtenerCreditosDevueltos(DataTableAjaxRequest request)
+        [SecurityFilter("")]
+        public async Task<IActionResult> Devueltos()
         {
-            return Json(await _unitOfWork.Creditos.ObtenerCreditosDevueltosForDataTable(request));
+            var sucursales = await _context.Sucursal.ToListAsync();
+            ViewBag.Sucursal = sucursales;
+
+            await _context.DisposeAsync();
+            return View();
         }
-        public async Task<IActionResult> ObtenerPorEstado(EstadoCredito id, DataTableAjaxRequest dataTable)
+        public async Task<IActionResult> ObtenerCreditosDevueltos(DataTableAjaxRequest request, int filtroSucursal = 0)
         {
-            return Json(await _unitOfWork.Creditos.ObtenerCreditosForDataTable(id, dataTable));
+            return Json(await _unitOfWork.Creditos.ObtenerCreditosDevueltosForDataTable(request,filtroSucursal));
+        }
+        public async Task<IActionResult> ObtenerPorEstado(EstadoCredito id, DataTableAjaxRequest dataTable, int filtroSucursal = 0)
+        {
+            return Json(await _unitOfWork.Creditos.ObtenerCreditosForDataTable(id, dataTable,filtroSucursal));
         }
         
 
-        public async Task<IActionResult> ObtenerCreditos(DataTableAjaxRequest request)
+        public async Task<IActionResult> ObtenerCreditos(DataTableAjaxRequest request, int filtroSucursal = 0)
         {
             request.IdEstado = 4; //Activo
-            return Json(await _unitOfWork.Creditos.ObtenerCreditosForDataTable(request));
+            return Json(await _unitOfWork.Creditos.ObtenerCreditosForDataTable(request,filtroSucursal));
         }
-        public async Task<IActionResult> CreditosInactivos(DataTableAjaxRequest request)
+        public async Task<IActionResult> CreditosInactivos(DataTableAjaxRequest request, int filtroSucursal = 0)
         {
             request.IdEstado = 7; //Cancelado
-            return Json(await _unitOfWork.Creditos.ObtenerCreditosForDataTable(request));
+            return Json(await _unitOfWork.Creditos.ObtenerCreditosForDataTable(request,filtroSucursal));
         }
-        public async Task<IActionResult> CreditosSaneados(DataTableAjaxRequest request)
+        public async Task<IActionResult> CreditosSaneados(DataTableAjaxRequest request, int filtroSucursal = 0)
         {
             request.IdEstado = 8; //Saneado
-            return Json(await _unitOfWork.Creditos.ObtenerCreditosForDataTable(request));
+            return Json(await _unitOfWork.Creditos.ObtenerCreditosForDataTable(request, filtroSucursal));
         }
 
     }

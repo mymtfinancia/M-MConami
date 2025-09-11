@@ -1,5 +1,8 @@
-﻿@{
+﻿@using taurus_data.Constants
+@{
     ViewData["Title"] = "Bandeja aprobados";
+    SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
+    List<Sucursal> sucu = ViewBag.Sucursal;
 }
 
 <style>
@@ -28,8 +31,26 @@
             <h4 class="card-header text-success">
                 <i class="fas fa-check-double"></i> Créditos activos
             </h4>
+            @if (securityModel.PermisoPorRecurso.Puesto == (int)EnumPuestos.GerenteGeneral || securityModel.PermisoPorRecurso.Puesto == (int)EnumPuestos.SuperAdministrador)
+            {
+                <div class="row col-md-12">
+                    <div class="col-md-4 ">
+                        <label class="form-label">Sucursal</label>
+                        <select class="form-control sucursales required-field"
+                                v-model.number="filtroSucursal" id="sucursal">
+                            <option value="0">Todas las Sucursales</option>
+                            @foreach (var item in sucu)
+                            {
+                                <option value="@item.Id">@item.Nombre</option>
+                            }
+                        </select>
+
+                    </div>
+                </div>
+                <hr />
+            }
             <div class="card-datatable">
-                <data-table source-url="@Url.Action("ObtenerCreditos", "Bandejas")" :columns="DataTable.Colums" :custom="DataTable.Params">
+                <data-table source-url="@Url.Action("ObtenerCreditos", "Bandejas")" :columns="DataTable.Colums" :custom="DataTable.Params" :filtro-sucursal="filtroSucursal">
                     <table class="table table-striped table-bordered display nowrap" style="width:100%">
                         <thead>
                             <tr>
@@ -44,7 +65,7 @@
                                 <th>Crédito total</th>
                                 <th>Saldo</th>
                                 <th>Cuota</th>
-                                <th>Forma de Pago</th>                                
+                                <th>Forma de Pago</th>
                             </tr>
                         </thead>
                     </table>
@@ -54,13 +75,13 @@
     </div>
 </div>
 
-@section Styles{
+@section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
 }
 
-@section Scripts{
+@section Scripts {
     <script type="module">
-        import { App } from '/Areas/Credito/Bandeja/app.js?v=1.1';
+        import { App } from '/Areas/Credito/Bandeja/app.js?v=1.1.1';
 
         App.Run([
             { "data": "codCredito", "autoWidth": true,  render: RenderCod },
@@ -74,7 +95,7 @@
             { "data": "montoTotalDelCredito", render: $.fn.dataTable.render.number(',', '.', 0, '') },
             { "data": "saldoActual", render: $.fn.dataTable.render.number(',', '.', 0, '') },
             { "data": "cuotaCalculada", "autoWidth": true, render: $.fn.dataTable.render.number(',', '.', 0, '') },
-            { "data": "formaPago", "autoWidth": true }            
+            { "data": "formaPago", "autoWidth": true }
         ], {
             order: [[6, 'desc']]
         });
@@ -84,12 +105,12 @@
         }
 
         function RenderAccion(data, type, row) {
-            return `<a class="btn btn-sm btn-info" href="@Url.Action("Desembolso", "Operaciones",new {area="Credit"})?idSolicitud=${row.idSolicitudCredito}&idCliente=${row.idCliente}">Desembolsar</a>`;
+            return `<a class="btn btn-sm btn-info" href="@Url.Action("Desembolso", "Operaciones", new { area = "Credit" })?idSolicitud=${row.idSolicitudCredito}&idCliente=${row.idCliente}">Desembolsar</a>`;
         }
 
         function RenderCod(data, type, row) {
-            return `<a class="" href="@Url.Action("EstadoDeCuenta", "Home",new { area = "Credit" })?idCredito=${row.idSolicitudCredito}">${row.codCredito}</a>`;
+            return `<a class="" href="@Url.Action("EstadoDeCuenta", "Home", new { area = "Credit" })?idCredito=${row.idSolicitudCredito}">${row.codCredito}</a>`;
         }
 
     </script>
-    }
+}

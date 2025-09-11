@@ -105,7 +105,8 @@ export const DataTable = {
     props: {
         sourceUrl: String,
         columns: Array,
-        custom: Object
+        custom: Object,
+        filtroSucursal:Number
     },
     mounted: function () {
         const table = this.$el.firstElementChild;
@@ -115,6 +116,11 @@ export const DataTable = {
             ajax: {
                 url: this.sourceUrl,
                 type: 'POST',
+                data: (d) => {
+                    console.log('Filtro Sucursal:', this.filtroSucursal)
+                    d.filtroSucursal = this.filtroSucursal;
+                    
+                }
             },
             //deferRender: true,
             columns: this.columns,
