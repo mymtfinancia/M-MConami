@@ -13,12 +13,23 @@ export const App = {
             },
             data: function () {
                 return {
+                    filtroSucursal: 0,
                     DataTable: {
                         Colums: dataColumns,
                         Params: customParams
                     }
                 };
             },
+            watch: {
+                filtroSucursal(newVal) {
+                    this.$nextTick(() => {
+                        const table = this.$el.querySelector('table');
+                        if ($.fn.DataTable.isDataTable(table)) {
+                            $(table).DataTable().ajax.reload();
+                        }
+                    });
+                }
+            }
         });
         app.mount('#app');
     }

@@ -249,19 +249,31 @@ namespace taurus_cm.Areas.Credit.Controllers
                 return Json(new { Success = false, Message = ex.Message });
             }
         }
-
-        public IActionResult Activos()
+        [SecurityFilter("")]
+        public async Task<IActionResult> Activos()
         {
+            var sucursales = await _context.Sucursal.ToListAsync();
+            ViewBag.Sucursal = sucursales;
+
+            await _context.DisposeAsync();
             return View();
         }
-
-        public IActionResult CreditosInactivos()
+        [SecurityFilter("")]
+        public async Task<IActionResult> CreditosInactivos()
         {
+            var sucursales = await _context.Sucursal.ToListAsync();
+            ViewBag.Sucursal = sucursales;
+
+            await _context.DisposeAsync();
             return View();
         }
-
-        public IActionResult CreditosSaneados()
+        [SecurityFilter("")]
+        public async Task<IActionResult> CreditosSaneados()
         {
+            var sucursales = await _context.Sucursal.ToListAsync();
+            ViewBag.Sucursal = sucursales;
+
+            await _context.DisposeAsync();
             return View();
         }
 

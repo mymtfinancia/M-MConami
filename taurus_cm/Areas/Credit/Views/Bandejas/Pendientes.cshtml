@@ -1,6 +1,8 @@
-﻿@{
+﻿@using taurus_data.Constants
+@{
     ViewData["Title"] = "Bandeja pendientes";
     SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
+    List<Sucursal> sucu = ViewBag.Sucursal;
 }
 
 <style>
@@ -16,8 +18,26 @@
             <h3 class="card-header text-success">
                 <i class="far fa-flag"></i> Solicitudes pendientes
             </h3>
+            @if (securityModel.PermisoPorRecurso.Puesto == (int)EnumPuestos.GerenteGeneral || securityModel.PermisoPorRecurso.Puesto == (int)EnumPuestos.SuperAdministrador)
+            {
+                <div class="row col-md-12">
+                    <div class="col-md-4 ">
+                        <label class="form-label">Sucursal</label>
+                        <select class="form-control sucursales required-field"
+                                v-model.number="filtroSucursal" id="sucursal">
+                            <option value="0">Todas las Sucursales</option>
+                            @foreach (var item in sucu)
+                            {
+                                <option value="@item.Id">@item.Nombre</option>
+                            }
+                        </select>
+
+                    </div>
+                </div>
+                <hr />
+            }
             <div class="card-datatable">
-                <data-table source-url="@Url.Action("ObtenerPorEstado")/Pendiente" :columns="DataTable.Colums" :custom="DataTable.Params">
+                <data-table source-url="@Url.Action("ObtenerPorEstado")/Pendiente" :columns="DataTable.Colums" :custom="DataTable.Params" :filtro-sucursal="filtroSucursal">
                     <table class="table table-striped table-bordered display nowrap" style="width:100%">
                         <thead>
                             <tr>
@@ -40,13 +60,13 @@
     </div>
 </div>
 
-@section Styles{
+@section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
 }
 
 @section Scripts {
     <script type="module">
-        import { App } from '/Areas/Credito/Bandeja/app.js?v=1.2';
+        import { App } from '/Areas/Credito/Bandeja/app.js?v=2';
 
         App.Run([
             { "data": "codCredito", render: RenderAccion },
@@ -74,7 +94,7 @@
 
         function RenderAccion(data, type, row) {
             if (globalSecurityModel.puedeEditar) {
-                return `<a class="btn btn-sm btn-info" href="@Url.Action("VistaAprobacion", "Home",new {area="Credit"})?idSolicitud=${row.idSolicitudCredito}&idCliente=${row.idCliente}">Analizar</a>`;
+                return `<a class="btn btn-sm btn-info" href="@Url.Action("VistaAprobacion", "Home", new { area = "Credit" })?idSolicitud=${row.idSolicitudCredito}&idCliente=${row.idCliente}">Analizar</a>`;
             }
 
             return `<span>N/A</span>`;

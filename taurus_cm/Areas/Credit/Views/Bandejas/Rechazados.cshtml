@@ -1,5 +1,8 @@
-﻿@{
+﻿@using taurus_data.Constants
+@{
     ViewData["Title"] = "Bandeja de rechazados";
+    SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
+    List<Sucursal> sucu = ViewBag.Sucursal;
 }
 
 <style>
@@ -15,12 +18,30 @@
             <h3 class="card-header text-success">
                 <i class="far fa-thumbs-down"></i> Créditos denegados
             </h3>
+            @if (securityModel.PermisoPorRecurso.Puesto == (int)EnumPuestos.GerenteGeneral || securityModel.PermisoPorRecurso.Puesto == (int)EnumPuestos.SuperAdministrador)
+            {
+                <div class="row col-md-12">
+                    <div class="col-md-4 ">
+                        <label class="form-label">Sucursal</label>
+                        <select class="form-control sucursales required-field"
+                                v-model.number="filtroSucursal" id="sucursal">
+                            <option value="0">Todas las Sucursales</option>
+                            @foreach (var item in sucu)
+                            {
+                                <option value="@item.Id">@item.Nombre</option>
+                            }
+                        </select>
+
+                    </div>
+                </div>
+                <hr />
+            }
             <div class="card-datatable">
-                <data-table source-url="@Url.Action("ObtenerPorEstado")/Rechazado" :columns="DataTable.Colums" :custom="DataTable.Params">
+                <data-table source-url="@Url.Action("ObtenerPorEstado")/Rechazado" :columns="DataTable.Colums" :custom="DataTable.Params" :filtro-sucursal="filtroSucursal">
                     <table class="table table-striped table-bordered display nowrap" style="width:100%">
                         <thead>
                             <tr>
-                                <th>Código</th>                                
+                                <th>Código</th>
                                 <th>Nombre</th>
                                 <th>Cédula</th>
                                 <th>Sucursal</th>
@@ -36,13 +57,13 @@
     </div>
 </div>
 
-@section Styles{
-<link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
 }
 
 @section Scripts {
     <script type="module">
-        import { App } from '/Areas/Credito/Bandeja/app.js?v=1.1';
+        import { App } from '/Areas/Credito/Bandeja/app.js?v=1.1.1';
 
         App.Run([
             { "data": "codCredito", "autoWidth": true },
@@ -50,7 +71,7 @@
             { "data": "cedula", "autoWidth": true },
             { "data": "sucursal", "autoWidth": true },
             { "data": "montoSolicitado", render: $.fn.dataTable.render.number(',', '.', 0, '') },
-            { "data": "modificadoEn", "autoWidth": true, render: $.fn.dataTable.render.moment("YYYY-MM-DDTHH:mm:ss", "DD/MM/YYYY") },          
+            { "data": "modificadoEn", "autoWidth": true, render: $.fn.dataTable.render.moment("YYYY-MM-DDTHH:mm:ss", "DD/MM/YYYY") },
             { "data": "comentarioFinal", "autoWidth": true }
         ], {
             order: [[5, 'asc']]
