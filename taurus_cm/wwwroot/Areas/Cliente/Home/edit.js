@@ -131,7 +131,7 @@ $(document).ready(function () {
         placeholder: 'Seleccione un municipio',
         minimumResultsForSearch: Infinity,
         ajax: {
-            url: 'CargarMunicipios',
+            url: UrlMunicipios,
             data: function (params) {
                 var query = {
                     search: params.term,
@@ -155,7 +155,7 @@ $(document).ready(function () {
         minimumResultsForSearch: Infinity,
         width: '100%',
         ajax: {
-            url: 'CargarMunicipios',
+            url: UrlMunicipios,
             data: function (params) {
                 var query = {
                     search: params.term,
@@ -747,21 +747,23 @@ function crearObjetoNuevoCliente() {
         credito.IdEstado = "1";
         credito.CodCredito = "";
         credito.IdConsultaCdr = idCdrConsultada;
-        credito.DatosDelFiador.push({
-            Id: document.querySelector('#form-datos-fiador').attributes['data-id'].value,
-            IdSolicitudCredito: credito.Id,
-            Nombres: document.querySelector('.nombres-fiador').value,
-            Apellidos: document.querySelector('.apellidos-fiador').value,
-            Cedula: cedulaFiador,
-            LugarTrabajo: document.querySelector('.lugar-trabajo-fiador').value,
-            IngresosMensuales: document.querySelector('.ingresos-fiador').value,
-            Puesto: document.querySelector('.puesto-fiador').value,
-            DireccionDomiciliar: document.querySelector('.direccion-fiador').value,
-            IdEstadoCivil: document.querySelector('.estado-civil-fiador').value,
-            IdMunicipio: document.querySelector('.municipio-fiador').value,
-            IdDepartamento: document.querySelector('.departamento-fiador').value,
-            Celular: document.querySelector('.celular-fiador').value,
-        });
+        if (cedulaFiador != '') {
+            credito.DatosDelFiador.push({
+                Id: document.querySelector('#form-datos-fiador').attributes['data-id'].value,
+                IdSolicitudCredito: credito.Id,
+                Nombres: document.querySelector('.nombres-fiador').value,
+                Apellidos: document.querySelector('.apellidos-fiador').value,
+                Cedula: cedulaFiador,
+                LugarTrabajo: document.querySelector('.lugar-trabajo-fiador').value,
+                IngresosMensuales: document.querySelector('.ingresos-fiador').value,
+                Puesto: document.querySelector('.puesto-fiador').value,
+                DireccionDomiciliar: document.querySelector('.direccion-fiador').value,
+                IdEstadoCivil: document.querySelector('.estado-civil-fiador').value,
+                IdMunicipio: document.querySelector('.municipio-fiador').value,
+                IdDepartamento: document.querySelector('.departamento-fiador').value,
+                Celular: document.querySelector('.celular-fiador').value,
+            });
+        }
         credito.DatosDelNegocio.push({
             Id: document.querySelector('#form-datos-negocio').attributes['data-id'].value,
             IdSolicitudCredito: credito.Id,

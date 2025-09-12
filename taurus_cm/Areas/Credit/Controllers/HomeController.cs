@@ -37,6 +37,9 @@ namespace taurus_cm.Areas.Credit.Controllers
             EstadoCuentaCartera cartera = _context.EstadoCuentaCartera.Where(a => a.IdCredito == idCredito).FirstOrDefault();
             List<PlanDePago> planPago = _context.PlanDePago.Where(a => a.IdCredito == idCredito).OrderBy(a => a.Id).ToList();
             List<Pagos> pagos = _context.Pagos.Where(a => a.IdCredito == idCredito).OrderBy(a => a.Id).ToList();
+            DatosDelFiador datosDelFiador = _context.DatosDelFiador.Where(a => a.IdSolicitudCredito == idCredito).FirstOrDefault();
+            List<Departamentos> departamento = _context.Departamentos.ToList();
+            List<Municipios> municipios = _context.Municipios.ToList();
 
             List<FileData> totalFileData = new();
 
@@ -53,6 +56,9 @@ namespace taurus_cm.Areas.Credit.Controllers
             this.ViewBag.PlanPago = planPago;
             this.ViewBag.Pagos = pagos;
             this.ViewBag.Files = totalFileData;
+            this.ViewBag.DatosFiador = datosDelFiador;
+            this.ViewBag.departamentos = departamento;
+            this.ViewBag.municipios = municipios;
 
             return View(cartera);
         }

@@ -112,7 +112,7 @@ namespace taurus_data.Repositories
 
                     await this._dbContext.SolicitudCredito.AddAsync(credito);
 
-                    if (credito.DatosDelFiador != null)
+                    if (credito.DatosDelFiador.Any())
                     {
                         foreach (var item in credito.DatosDelFiador)
                         {
