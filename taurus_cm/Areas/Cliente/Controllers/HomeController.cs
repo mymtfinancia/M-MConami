@@ -472,6 +472,49 @@ namespace taurus_cm.Areas.Cliente.Controllers
 
             return Json(result);
         }
+        [HttpPost]
+        public IActionResult GuardarFiador(DatosDelFiador model)
+        {
+            if (model.Id > 0)
+            {
+                // Editar fiador
+                var fiador = _context.DatosDelFiador.Find(model.Id);
+                if (fiador != null)
+                {
+                    var cliente = _context.DatosGeneralesCliente.Find(model.IdCliente);
+                    if (cliente != null)
+                    {
+                        cliente.RequiereFiador = true;
+                    }
+                    fiador.Nombres = model.Nombres;
+                    fiador.Apellidos = model.Apellidos;
+                    fiador.Cedula = model.Cedula;
+                    fiador.LugarTrabajo = model.LugarTrabajo;
+                    fiador.IngresosMensuales = model.IngresosMensuales;
+                    fiador.Puesto = model.Puesto;
+                    fiador.IdDepartamento = model.IdDepartamento;
+                    fiador.IdMunicipio = model.IdMunicipio;
+                    fiador.IdEstadoCivil = model.IdEstadoCivil;
+                    fiador.Celular = model.Celular;
+                    fiador.DireccionDomiciliar = model.DireccionDomiciliar;
+                    fiador.IdModificadoPor = this._userLoggedId;
+                    fiador.ModificadoEn = DateTime.Now;
+                    _context.SaveChanges();
+                }
+            }
+            else
+            {
+                model.IdCreadoPor = this._userLoggedId;
+                model.CreadoEn = DateTime.Now;
+                model.IdModificadoPor = this._userLoggedId;
+                model.ModificadoEn = DateTime.Now;
+                // Nuevo fiador
+                _context.DatosDelFiador.Add(model);
+                _context.SaveChanges();
+            }
+
+            return Json(new { success = true });
+        }
 
         #region CRUD
 
