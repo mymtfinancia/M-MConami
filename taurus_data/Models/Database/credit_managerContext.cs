@@ -38,6 +38,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<CobroDelDia> CobroDelDia { get; set; }
         public virtual DbSet<Cobros> Cobros { get; set; }
         public virtual DbSet<CobrosDelDiaV> CobrosDelDiaV { get; set; }
+        public virtual DbSet<ComisionesMensualesV> ComisionesMensualesV { get; set; }
         public virtual DbSet<ComiteMoraHistorico> ComiteMoraHistorico { get; set; }
         public virtual DbSet<ComiteMoraV> ComiteMoraV { get; set; }
         public virtual DbSet<ConsultaCrediticia> ConsultaCrediticia { get; set; }
@@ -1582,6 +1583,33 @@ namespace taurus_data.Models.Database
                     .IsUnicode(false);
 
                 entity.Property(e => e.Tasa).HasColumnType("decimal(12, 4)");
+            });
+
+            modelBuilder.Entity<ComisionesMensualesV>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("comisionesMensualesV", "Comisiones");
+
+                entity.Property(e => e.Comision).HasColumnType("decimal(14, 2)");
+
+                entity.Property(e => e.FechaGeneracion).HasColumnType("date");
+
+                entity.Property(e => e.Nombre)
+                    .HasMaxLength(511)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.PorMora).HasColumnType("decimal(5, 2)");
+
+                entity.Property(e => e.Puesto)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.RecuperacionMes).HasColumnType("decimal(14, 2)");
+
+                entity.Property(e => e.Sucursal)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
             });
 
             modelBuilder.Entity<ComiteMoraHistorico>(entity =>

@@ -1365,5 +1365,44 @@ namespace taurus_cm.Areas.Reports.Controllers
         {  
              return View();
         }
+        public async Task<IActionResult> Comisiones()
+        {
+            var sucursales = await _context.Sucursal.ToListAsync();
+            ViewBag.Sucursal = sucursales;
+            return View();
+        }
+
+
+        public async Task<IActionResult> ComisionesFiltro(int idSucursal, DateTime fecha)
+        {
+            try
+            {
+                var query = _context.ComisionesMensualesV
+                    .Where(c => c.FechaGeneracion.Value.Year == fecha.Year
+                             && c.FechaGeneracion.Value.Month == fecha.Month);
+
+                // Aplicar restricciones
+                var result = RestriccionesHelper.AplicarRestricciones(
+                    query,
+                    _applicationUser.UsuarioLogeado,
+                    r => r.Where(x => x.SucursalId == _applicationUser.UsuarioLogeado.IdSucursal),
+                    r => r.Where(x => x.ColaboradorId == _applicationUser.UsuarioLogeado.Id));
+
+                if (idSucursal > 0)
+                {
+                    result = result.Where(q => q.SucursalId == idSucursal);
+                }
+
+                var data = await result.ToListAsync();
+
+                return PartialView("../Preview/_Comisiones", data);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al cargar los datos de comisiones");
+                return View();
+            }
+        }
+
     }
 }

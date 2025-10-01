@@ -1564,6 +1564,77 @@ namespace taurus_cm.Areas.Reports.Controllers
             range.AutoFitColumns();
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Clientes_Seleccionados {DateTime.Now}.xlsx");
         }
+
+        public async Task<IActionResult> ComisionesExcel(int idSucursal,DateTime fecha)
+        {
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            var query = _context.ComisionesMensualesV
+                    .Where(c => c.FechaGeneracion.Value.Year == fecha.Year
+                             && c.FechaGeneracion.Value.Month == fecha.Month);
+
+            var result = RestriccionesHelper.AplicarRestricciones(
+                  query,
+                  _applicationUser.UsuarioLogeado,
+                  r => r.Where(x => x.SucursalId == _applicationUser.UsuarioLogeado.IdSucursal),
+                  r => r.Where(x => x.ColaboradorId == _applicationUser.UsuarioLogeado.Id));
+
+            if (idSucursal > 0)
+            {
+                result = result.Where(q => q.SucursalId == idSucursal);
+            }
+
+            var gestoresSupervisores = result.Where(a => a.Tipo == 1).ToList();
+
+            var sucursales = result.Where(a => a.Tipo == 2).ToList();
+
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Gestores/Supervisores");
+            using ExcelWorksheet sheet2 = package.Workbook.Worksheets.Add("Sucursal");
+
+            sheet.Cells["A2"].Value = "COMISIONES DEL MES";
+            sheet.Cells["C1"].Value = "Mes seleccionado";
+            sheet.Cells["C2"].Value = $"{fecha:dd/MM/yyyy}";
+
+            sheet2.Cells["A2"].Value = "COMISIONES DEL MES";
+            sheet2.Cells["C1"].Value = "Mes seleccionado";
+            sheet2.Cells["C2"].Value = $"{fecha:dd/MM/yyyy}";
+
+            //Cargando tabla.
+            var range = sheet.Cells["A4"].LoadFromCollection(gestoresSupervisores, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            var range2 = sheet2.Cells["A4"].LoadFromCollection(sucursales, true, TableStyles.Light20);
+            var table2 = sheet2.Tables.FirstOrDefault();
+
+            //Formato de columnas de tabla.
+            if (table is not null)
+            {
+                //Columnas para sumatoria
+                int[] numberColumns = new[] { 9,10,11,12,14 };
+                int[] dateColumns = new[] { 8 };
+                table.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+            if (table2 is not null)
+            {
+                //Columnas para sumatoria
+                int[] numberColumns2 = new[] { 9,10,11,12,14 };
+                int[] dateColumns2 = new[] { 8 };
+                table2.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet2, table2, numberColumns2, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet2, table2, dateColumns2, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+            //Ajustando todas las columnas.
+            range.AutoFitColumns();
+            range2.AutoFitColumns();
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Comisiones_del_mes {DateTime.Now}.xlsx");
+
+        }
     }
 
 
