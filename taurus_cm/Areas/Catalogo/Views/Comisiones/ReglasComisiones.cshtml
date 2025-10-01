@@ -1,4 +1,7 @@
-﻿@{
+﻿@using taurus_data.Models.ViewModels
+@model ReglasComisionesVM
+
+@{
     ViewData["Title"] = "Comisiones";
 }
 <div class="card container-lg mt-2">
@@ -24,17 +27,28 @@
 
             <!-- Reglas Mora -->
             <div id="mora" class="tab-pane fade show active" role="tabpanel" aria-labelledby="mora-tab">
-                <div class="alert alert-warning d-flex align-items-center" role="alert">
-                    <i class="fas fa-exclamation-triangle fa-lg mr-2"></i>
+                <div class="alert alert-warning d-flex align-items-start" role="alert" style="font-size: 0.85rem;">
+                    <i class="fas fa-exclamation-triangle fa-lg mr-2 mt-1"></i>
                     <div>
-                        <strong>Indicador:</strong> Según la <em>cantidad de clientes vigentes</em>, se asigna un <em>bono fijo</em> en Córdobas (C$).
+                        <strong>Reglas de Mora:</strong> <br>
+                        La <em>escala de mora</em> aplica para <strong>Gestores, Supervisores y Gerentes de Sucursal</strong>. <br>
+                        <small>
+                            • Gestores → @Model.RecuperacionGestor100 % al llegar a 100 clientes corrientes y @Model.RecuperacionGestor130 % al llegar a 130.<br>
+                            • Supervisores → @Model.RecuperacionSupervisor % de la recuperación total.<br>
+                            • Gerentes de Sucursal → Según escala y bonificación adicional por clientes vigentes.
+                        </small>
                     </div>
                 </div>
+
                 <div class="d-flex justify-content-center mb-2">
-                    <a class="btn btn-outline-primary btn-edit" data-item=""><i class="ion ion-md-add"></i>&nbsp; Agregar nuevo</a>
+                    <button class="btn btn-outline-primary btn-create"
+                            data-tipo="mora"
+                            data-url="@Url.Action("SaveMora", "Comisiones", new { area = "Catalogo" })">
+                        <i class="ion ion-md-add"></i>&nbsp; Agregar nuevo
+                    </button>
                 </div>
-                <table class="table table-bordered ">
-                    <thead >
+                <table class="table table-bordered">
+                    <thead>
                         <tr>
                             <th>ID</th>
                             <th>Rango Min (%)</th>
@@ -44,77 +58,44 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td>1</td>
-                            <td>0.00</td>
-                            <td>3.00</td>
-                            <td>100.00</td>
-                            <td>
-                                <div class="btn-group" role="group">
-                                    <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                        Acciones
+                        @foreach (var item in Model.ReglasMora)
+                        {
+                            <tr>
+                                <td>@item.Id</td>
+                                <td>@item.RangoMin?.ToString("N")</td>
+                                <td>@item.RangoMax?.ToString("N")</td>
+                                <td>@item.PorcentajeComision?.ToString("N")</td>
+                                <td>
+                                    <button class="btn btn-primary btn-edit btn-sm"
+                                            data-id="@item.Id"
+                                            data-tipo="mora"
+                                            data-url-get="@Url.Action("EditMora", "Comisiones", new { area = "Catalogo" })"
+                                            data-url-post="@Url.Action("SaveMora", "Comisiones", new { area = "Catalogo" })">
+                                        Editar
                                     </button>
-                                    <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                                        <a class="dropdown-item" href="#">Dropdown link</a>
-                                        <a class="dropdown-item" href="#">Dropdown link</a>
-                                    </div>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>2</td>
-                            <td>3.10</td>
-                            <td>5.00</td>
-                            <td>90.00</td>
-                            <td>
-                                <button class="btn btn-warning btn-sm">Editar</button>
-                                <button class="btn btn-danger btn-sm">Eliminar</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>3</td>
-                            <td>5.10</td>
-                            <td>7.50</td>
-                            <td>70.00</td>
-                            <td>
-                                <button class="btn btn-warning btn-sm">Editar</button>
-                                <button class="btn btn-danger btn-sm">Eliminar</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>4</td>
-                            <td>7.60</td>
-                            <td>10.00</td>
-                            <td>50.00</td>
-                            <td>
-                                <button class="btn btn-warning btn-sm">Editar</button>
-                                <button class="btn btn-danger btn-sm">Eliminar</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>5</td>
-                            <td>10.01</td>
-                            <td>100.00</td>
-                            <td>0.00</td>
-                            <td>
-                                <button class="btn btn-warning btn-sm">Editar</button>
-                                <button class="btn btn-danger btn-sm">Eliminar</button>
-                            </td>
-                        </tr>
+                                </td>
+                            </tr>
+                        }
                     </tbody>
                 </table>
             </div>
 
             <!-- Reglas Clientes -->
             <div id="clientes" class="tab-pane fade" role="tabpanel" aria-labelledby="clientes-tab">
-                <div class="alert alert-warning d-flex align-items-center" role="alert">
+                <div class="alert alert-warning d-flex align-items-center" role="alert" style="font-size: 0.85rem;">
                     <i class="fas fa-exclamation-triangle fa-lg mr-2"></i>
                     <div>
-                        <strong>Indicador:</strong> Según la <em>cantidad de clientes vigentes</em>, se asigna un <em>bono fijo</em> en Córdobas (C$).
+                        <strong>Indicador (Gestores):</strong> Según la <em>cantidad de clientes vigentes</em> a partir de <strong>120 clientes</strong>,
+                        se asigna un <em>bono fijo</em> en Córdobas (C$).
                     </div>
                 </div>
+
                 <div class="d-flex justify-content-center mb-2">
-                    <a class="btn btn-outline-primary btn-edit" data-item=""><i class="ion ion-md-add"></i>&nbsp; Agregar nuevo</a>
+                    <button class="btn btn-outline-primary btn-create"
+                            data-tipo="gestores"
+                            data-url="@Url.Action("SaveGestor", "Comisiones", new { area = "Catalogo" })">
+                        <i class="ion ion-md-add"></i>&nbsp; Agregar nuevo
+                    </button>
                 </div>
                 <table class="table table-bordered">
                     <thead>
@@ -127,75 +108,50 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td>1</td>
-                            <td>120</td>
-                            <td>129</td>
-                            <td>2000.00</td>
-                            <td>
-                                <div class="btn-group" role="group">
-                                    <button id="btnGroupDrop1" type="button" class="btn btn-secondary dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                        Acciones
+                        @foreach (var item in Model.ReglasClientesGestores)
+                        {
+                            <tr>
+                                <td>@item.Id</td>
+                                <td>@item.RangoClientesMin?.ToString("N")</td>
+                                <td>@item.RangoClientesMax?.ToString("N")</td>
+                                <td>@item.BonoCliente?.ToString("N")</td>
+                                <td>
+                                    <button class="btn btn-primary btn-edit btn-sm"
+                                            data-id="@item.Id"
+                                            data-tipo="gestores"
+                                            data-url-get="@Url.Action("EditGestor", "Comisiones", new { area = "Catalogo" })"
+                                            data-url-post="@Url.Action("SaveGestor", "Comisiones", new { area = "Catalogo" })">
+                                        Editar
                                     </button>
-                                    <div class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                                        <a class="dropdown-item" href="#">Dropdown link</a>
-                                        <a class="dropdown-item" href="#">Dropdown link</a>
-                                    </div>
-                                </div>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>2</td>
-                            <td>130</td>
-                            <td>139</td>
-                            <td>3000.00</td>
-                            <td>
-                                <button class="btn btn-warning btn-sm">Editar</button>
-                                <button class="btn btn-danger btn-sm">Eliminar</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>3</td>
-                            <td>140</td>
-                            <td>149</td>
-                            <td>4000.00</td>
-                            <td>
-                                <button class="btn btn-warning btn-sm">Editar</button>
-                                <button class="btn btn-danger btn-sm">Eliminar</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>4</td>
-                            <td>150</td>
-                            <td>159</td>
-                            <td>5000.00</td>
-                            <td>
-                                <button class="btn btn-warning btn-sm">Editar</button>
-                                <button class="btn btn-danger btn-sm">Eliminar</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>5</td>
-                            <td>160</td>
-                            <td>169</td>
-                            <td>6000.00</td>
-                            <td>
-                                <button class="btn btn-warning btn-sm">Editar</button>
-                                <button class="btn btn-danger btn-sm">Eliminar</button>
-                            </td>
-                        </tr>
+                                </td>
+                            </tr>
+                        }
                     </tbody>
                 </table>
             </div>
 
             <!-- Reglas Clientes Sucursal -->
             <div id="clientesSucursal" class="tab-pane fade" role="tabpanel" aria-labelledby="clientesSucursal-tab">
-                <div class="alert alert-info">
-                    <strong>Indicador:</strong> Para un número exacto de clientes vigentes en la <em>sucursal</em>, se otorga un <em>bono fijo</em>.
+                <div class="alert alert-info" style="font-size: 0.85rem;">
+                    <i class="fas fa-info-circle fa-lg mr-2"></i>
+                    <div>
+                        <strong>Indicador (Gerentes de Sucursal):</strong> <br>
+                        <small>
+                            • Se pagan <strong>C$ @Model.RecuperacionSucursal400.ToString("N")</strong> por cada 100 clientes al llegar a <strong>400 vigentes</strong>. <br>
+                            • Se pagan <strong>C$ @Model.RecuperacionSucursal700.ToString("N")</strong> por cada 100 clientes vigentes a partir de <strong>700</strong>.
+                        </small>
+                    </div>
                 </div>
-                <button class="btn btn-success mb-2">➕ Agregar Regla Cliente Sucursal</button>
-                <table class="table table-bordered table-striped">
-                    <thead class="thead-light">
+
+                <div class="d-flex justify-content-center mb-2">
+                    <button class="btn btn-outline-primary btn-create"
+                            data-tipo="sucursal"
+                            data-url="@Url.Action("SaveSucursal", "Comisiones", new { area = "Catalogo" })">
+                        <i class="ion ion-md-add"></i>&nbsp; Agregar nuevo
+                    </button>
+                </div>
+                <table class="table table-bordered">
+                    <thead>
                         <tr>
                             <th>ID</th>
                             <th>Número de Clientes</th>
@@ -204,51 +160,23 @@
                         </tr>
                     </thead>
                     <tbody>
-                        <tr>
-                            <td>1</td>
-                            <td>400</td>
-                            <td>4000.00</td>
-                            <td>
-                                <button class="btn btn-warning btn-sm">Editar</button>
-                                <button class="btn btn-danger btn-sm">Eliminar</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>2</td>
-                            <td>500</td>
-                            <td>5000.00</td>
-                            <td>
-                                <button class="btn btn-warning btn-sm">Editar</button>
-                                <button class="btn btn-danger btn-sm">Eliminar</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>3</td>
-                            <td>600</td>
-                            <td>6000.00</td>
-                            <td>
-                                <button class="btn btn-warning btn-sm">Editar</button>
-                                <button class="btn btn-danger btn-sm">Eliminar</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>4</td>
-                            <td>700</td>
-                            <td>7500.00</td>
-                            <td>
-                                <button class="btn btn-warning btn-sm">Editar</button>
-                                <button class="btn btn-danger btn-sm">Eliminar</button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td>5</td>
-                            <td>800</td>
-                            <td>9000.00</td>
-                            <td>
-                                <button class="btn btn-warning btn-sm">Editar</button>
-                                <button class="btn btn-danger btn-sm">Eliminar</button>
-                            </td>
-                        </tr>
+                        @foreach (var item in Model.ReglasClientesSucursal)
+                        {
+                            <tr>
+                                <td>@item.Id</td>
+                                <td>@item.RangoClientes?.ToString("N")</td>
+                                <td>@item.BonoCliente?.ToString("N")</td>
+                                <td>
+                                    <button class="btn btn-primary btn-edit btn-sm"
+                                            data-id="@item.Id"
+                                            data-tipo="sucursal"
+                                            data-url-get="@Url.Action("EditSucursal", "Comisiones", new { area = "Catalogo" })"
+                                            data-url-post="@Url.Action("SaveSucursal", "Comisiones", new { area = "Catalogo" })">
+                                        Editar
+                                    </button>
+                                </td>
+                            </tr>
+                        }
                     </tbody>
                 </table>
             </div>
@@ -257,8 +185,148 @@
     </div>
 </div>
 
+<!-- Modal único para Crear / Editar -->
+<div class="modal fade" id="modalRegla" tabindex="-1" role="dialog" aria-labelledby="modalReglaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalReglaLabel"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+
+            <form id="formRegla" method="post">
+                <div class="modal-body">
+                    <!-- Los campos se generan dinámicamente por JS -->
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Guardar</button>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
 @section Scripts {
     <script>
-        // Aquí más adelante puedes enganchar eventos de Editar/Eliminar con jQuery
+        $(document).ready(function(){
+
+            // Definir campos por tipo de regla
+            var camposPorTipo = {
+                mora: [
+                    { label: "Rango Min (%)", name: "RangoMin", type: "number", step: "0.01", required: true },
+                    { label: "Rango Max (%)", name: "RangoMax", type: "number", step: "0.01", required: true },
+                    { label: "% Comisión", name: "PorcentajeComision", type: "number", step: "0.01", required: true }
+                ],
+                gestores: [
+                    { label: "Rango Clientes Min", name: "RangoClientesMin", type: "number", required: true },
+                    { label: "Rango Clientes Max", name: "RangoClientesMax", type: "number", required: true },
+                    { label: "Bono Cliente (C$)", name: "BonoCliente", type: "number", step: "0.01", required: true }
+                ],
+                sucursal: [
+                    { label: "Número de Clientes", name: "RangoClientes", type: "number", required: true },
+                    { label: "Bono Cliente (C$)", name: "BonoCliente", type: "number", step: "0.01", required: true }
+                ]
+            };
+
+            function generarCampos(tipo, datos){
+                var body = $('#modalRegla .modal-body');
+                body.empty();
+
+                // Agregar input hidden para Id si es edición
+                var idValue = datos?.id ?? 0;
+                body.append('<input type="hidden" name="Id" value="' + idValue + '">');
+
+                camposPorTipo[tipo].forEach(function(c){
+                    var valor = datos ? datos[c.name.charAt(0).toLowerCase() + c.name.slice(1)] ?? '' : '';
+                    var input = '<div class="form-group">' +
+                                '<label>'+c.label+'</label>' +
+                                '<input type="'+c.type+'" name="'+c.name+'" class="form-control" ' +
+                                (c.step ? 'step="'+c.step+'"' : '') +
+                                (c.required ? ' required' : '') +
+                                ' value="'+valor+'">' +
+                                '</div>';
+                    body.append(input);
+                });
+            }
+
+            $('.btn-create').click(function () {
+                var tipo = $(this).data('tipo');
+                var url = $(this).data('url');
+
+                $('#formRegla').attr('action', url);
+                $('#modalReglaLabel').text('Agregar nueva regla');
+                generarCampos(tipo);
+                $('#modalRegla').modal('show');
+            });
+
+            $('.btn-edit').click(function () {
+                var tipo = $(this).data('tipo');
+                var urlGet = $(this).data('url-get');
+                var urlPost = $(this).data('url-post');
+                var id = $(this).data('id');
+
+                // Setear el action al POST
+                $('#formRegla').attr('action', urlPost);
+                $('#modalReglaLabel').text('Editar regla');
+
+                // Obtener datos con GET
+                $.get(urlGet, { id: id }, function (data) {
+                    console.log(data)
+                    generarCampos(tipo, data);
+                    $('#modalRegla').modal('show');
+                });
+            });
+
+            $('#formRegla').submit(function (e) {
+            e.preventDefault();
+
+            var form = $(this)[0];
+
+
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            var url = $(this).attr('action');
+            var datos = $(this).serialize();
+
+            var submitBtn = $(this).find('button[type="submit"]');
+            submitBtn.prop('disabled', true).text('Guardando...');
+
+            $.post(url, datos)
+                .done(function (res) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: '¡Éxito!',
+                        text: 'La regla se guardó correctamente',
+                        timer: 1500,
+                        showConfirmButton: false
+                    });
+
+                    $('#modalRegla').modal('hide');
+
+                    setTimeout(function() {
+                        location.reload();
+                    }, 500);
+                })
+                .fail(function (xhr) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: 'Ocurrió un error: ' + xhr.statusText
+                    });
+                })
+                .always(function(){
+                    submitBtn.prop('disabled', false).text('Guardar');
+                });
+            });
+        });
     </script>
 }

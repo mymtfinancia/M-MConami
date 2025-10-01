@@ -113,6 +113,9 @@ namespace taurus_data.Models.Database
         public virtual DbSet<Puesto> Puesto { get; set; }
         public virtual DbSet<ReciboPagoV> ReciboPagoV { get; set; }
         public virtual DbSet<ReferenciasPersonales> ReferenciasPersonales { get; set; }
+        public virtual DbSet<ReglasClientes> ReglasClientes { get; set; }
+        public virtual DbSet<ReglasClientesSucursal> ReglasClientesSucursal { get; set; }
+        public virtual DbSet<ReglasMora> ReglasMora { get; set; }
         public virtual DbSet<RutaTrabajo> RutaTrabajo { get; set; }
         public virtual DbSet<SaldosPorPromotorV> SaldosPorPromotorV { get; set; }
         public virtual DbSet<SituacionCredito> SituacionCredito { get; set; }
@@ -4658,6 +4661,59 @@ namespace taurus_data.Models.Database
                     .HasForeignKey(d => d.IdSolicitudCredito)
                     .OnDelete(DeleteBehavior.ClientSetNull)
                     .HasConstraintName("FK_SolicitudCredito_ReferenciasPersonales");
+            });
+
+            modelBuilder.Entity<ReglasClientes>(entity =>
+            {
+                entity.ToTable("reglas_clientes", "Catalogo");
+
+                entity.Property(e => e.Id)
+                    .ValueGeneratedNever()
+                    .HasColumnName("id");
+
+                entity.Property(e => e.BonoCliente)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasColumnName("bono_cliente");
+
+                entity.Property(e => e.RangoClientesMax).HasColumnName("rango_clientes_max");
+
+                entity.Property(e => e.RangoClientesMin).HasColumnName("rango_clientes_min");
+            });
+
+            modelBuilder.Entity<ReglasClientesSucursal>(entity =>
+            {
+                entity.ToTable("reglas_clientes_sucursal", "Catalogo");
+
+                entity.Property(e => e.Id)
+                    .ValueGeneratedNever()
+                    .HasColumnName("id");
+
+                entity.Property(e => e.BonoCliente)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasColumnName("bono_cliente");
+
+                entity.Property(e => e.RangoClientes).HasColumnName("rango_clientes");
+            });
+
+            modelBuilder.Entity<ReglasMora>(entity =>
+            {
+                entity.ToTable("reglas_mora", "Catalogo");
+
+                entity.Property(e => e.Id)
+                    .ValueGeneratedNever()
+                    .HasColumnName("id");
+
+                entity.Property(e => e.PorcentajeComision)
+                    .HasColumnType("decimal(5, 2)")
+                    .HasColumnName("porcentaje_comision");
+
+                entity.Property(e => e.RangoMax)
+                    .HasColumnType("decimal(5, 2)")
+                    .HasColumnName("rango_max");
+
+                entity.Property(e => e.RangoMin)
+                    .HasColumnType("decimal(5, 2)")
+                    .HasColumnName("rango_min");
             });
 
             modelBuilder.Entity<RutaTrabajo>(entity =>
