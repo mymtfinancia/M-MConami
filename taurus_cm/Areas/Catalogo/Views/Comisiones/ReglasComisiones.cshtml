@@ -33,7 +33,7 @@
                         <strong>Reglas de Mora:</strong> <br>
                         La <em>escala de mora</em> aplica para <strong>Gestores, Supervisores y Gerentes de Sucursal</strong>. <br>
                         <small>
-                            • Gestores → @Model.RecuperacionGestor100 % al llegar a 100 clientes corrientes y @Model.RecuperacionGestor130 % al llegar a 130.<br>
+                            • Gestores → @Model.RecuperacionGestor100Clientes % al llegar a 100 clientes corrientes y @Model.RecuperacionGestor130Clientes % al llegar a 130.<br>
                             • Supervisores → @Model.RecuperacionSupervisor % de la recuperación total.<br>
                             • Gerentes de Sucursal → Según escala y bonificación adicional por clientes vigentes.
                         </small>
@@ -137,8 +137,8 @@
                     <div>
                         <strong>Indicador (Gerentes de Sucursal):</strong> <br>
                         <small>
-                            • Se pagan <strong>C$ @Model.RecuperacionSucursal400.ToString("N")</strong> por cada 100 clientes al llegar a <strong>400 vigentes</strong>. <br>
-                            • Se pagan <strong>C$ @Model.RecuperacionSucursal700.ToString("N")</strong> por cada 100 clientes vigentes a partir de <strong>700</strong>.
+                            • Se pagan <strong>C$ @Model.MetaSucursal400Clientes.ToString("N")</strong> por cada 100 clientes al llegar a <strong>400 vigentes</strong>. <br>
+                            • Se pagan <strong>C$ @Model.MetaSucursal700Clientes.ToString("N")</strong> por cada 100 clientes vigentes a partir de <strong>700</strong>.
                         </small>
                     </div>
                 </div>

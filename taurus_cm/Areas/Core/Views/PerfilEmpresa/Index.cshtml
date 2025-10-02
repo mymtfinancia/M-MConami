@@ -106,6 +106,42 @@
                         <input class="form-control" id="metaMoraDia" inputmode="numeric" type="text" maxlength="2" value="@Model.PorMetaMoraDia.ToString("0")" />
                     </div>
                 </div>
+                <div class="accordion mb-3" id="accordionConfiguracion">
+
+                    <!-- Sección: Comisiones -->
+                    <h2 class="mb-0">
+                        <button class="btn btn-link btn-sm text-info" type="button" data-toggle="collapse" data-target="#collapseComisiones" aria-expanded="true" aria-controls="collapseComisiones">
+                            Comisiones
+                        </button>
+                    </h2>
+
+                    <div id="collapseComisiones" class="collapse show" aria-labelledby="headingComisiones" data-parent="#accordionConfiguracion">
+                        <div class="row">
+                            <div class="form-group col-md-3">
+                                <label class="form-label" for="recuperacionGestorBase">Gestor 100 clientes (% Recuperacion)</label>
+                                <input class="form-control" id="RecuperacionGestor100Clientes" inputmode="decimal" type="text" value="@Model.RecuperacionGestor100Clientes.ToString("0.00")" />
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label class="form-label" for="recuperacionGestorExtendido">Gestor 130 clientes (% Recuperacion)</label>
+                                <input class="form-control" id="RecuperacionGestor130Clientes" inputmode="decimal" type="text" value="@Model.RecuperacionGestor130Clientes.ToString("0.00")" />
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label class="form-label" for="recuperacionSupervisor">Supervisor (% Recuperacion)</label>
+                                <input class="form-control" id="recuperacionSupervisor" inputmode="decimal" type="text"  value="@Model.RecuperacionSupervisor.ToString("0.00")" />
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label class="form-label" for="recuperacionSucursal400">Gerente Sucursal (Clientes 400)</label>
+                                <input class="form-control" id="metaSucursal400" inputmode="decimal" type="text" value="@Model.MetaSucursal400Clientes.ToString("N")" />
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="form-group col-md-3">
+                                <label class="form-label" for="recuperacionSucursal700">Gerente Sucursal (Clientes 700)</label>
+                                <input class="form-control" id="metaSucursal700" inputmode="decimal" type="text" value="@Model.MetaSucursal700Clientes.ToString("N")" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
                 <div class="form-row">
                     <div class="col-md-12">
@@ -158,7 +194,7 @@
             </form>
             <div class="form-row mt-3">
                 <div class="form-group col-md-6">
-                    <form action="@Url.Action("UploadLogo", "PerfilEmpresa", new { Area = "Core"})" class="dropzone" id="dropzoneArea">
+                    <form action="@Url.Action("UploadLogo", "PerfilEmpresa", new { Area = "Core" })" class="dropzone" id="dropzoneArea">
                         <div class="dz-message needsclick">
                             <i style="text-decoration:underline;">Cargar nuevo logotipo</i>
                         </div>
@@ -243,6 +279,12 @@
             const porcentageMetaMora = $("#metaMora").val();
             const porcentageMetaMoraVencida = $("#metaMoraVencida").val();
             const porcentageMetaMoraDia = $("#metaMoraDia").val();
+            const RecuperacionGestor100Clientes = $("#RecuperacionGestor100Clientes").val();
+            const RecuperacionGestor130Clientes = $("#RecuperacionGestor130Clientes").val();
+            const RecuperacionSupervisor = $("#recuperacionSupervisor").val();
+            const MetaSucursal400Clientes = $("#metaSucursal400").val();
+            const MetaSucursal700Clientes = $("#metaSucursal700").val();
+
             if (nombreEmpresa == '' || slogan == '') {
                 toastr.warning("Todos los campos son requeridos");
                 return;
@@ -270,7 +312,12 @@
                     "porcentageReprestamo": porcentageReprestamo,
                     "porcentageMetaMora": porcentageMetaMora,
                     "porcentageMetaMoraVencida": porcentageMetaMoraVencida,
-                    "porcentageMetaMoraDia": porcentageMetaMoraDia
+                    "porcentageMetaMoraDia": porcentageMetaMoraDia,
+                    "RecuperacionGestor100Clientes" : RecuperacionGestor100Clientes,
+                    "RecuperacionGestor130Clientes" : RecuperacionGestor130Clientes,
+                    "RecuperacionSupervisor" : RecuperacionSupervisor,
+                    "MetaSucursal400Clientes" :MetaSucursal400Clientes,
+                    "MetaSucursal700Clientes" : MetaSucursal700Clientes
                 }
             });
             xhr.done(function (response) {

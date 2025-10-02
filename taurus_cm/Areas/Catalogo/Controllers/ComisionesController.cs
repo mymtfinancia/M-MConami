@@ -21,11 +21,17 @@ namespace taurus_cm.Areas.Catalogo.Controllers
         }
         public IActionResult ReglasComisiones()
         {
+            var institucion =  _context.DatosInstitucion.FirstOrDefault();
             var vm = new ReglasComisionesVM
             {
                 ReglasMora = _context.ReglasMora.ToList(),
                 ReglasClientesGestores = _context.ReglasClientes.ToList(),
-                ReglasClientesSucursal = _context.ReglasClientesSucursal.ToList()
+                ReglasClientesSucursal = _context.ReglasClientesSucursal.ToList(),
+                RecuperacionGestor100Clientes = institucion.RecuperacionGestor100Clientes,
+                RecuperacionGestor130Clientes = institucion.RecuperacionGestor130Clientes,
+                RecuperacionSupervisor = institucion.RecuperacionSupervisor,
+                MetaSucursal400Clientes = institucion.MetaSucursal400Clientes,
+                MetaSucursal700Clientes = institucion.MetaSucursal700Clientes
             };
 
             return View(vm);

@@ -2335,6 +2335,14 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.FrecuenciaDeRastreo).HasDefaultValueSql("((1))");
 
+                entity.Property(e => e.MetaSucursal400Clientes)
+                    .HasColumnType("decimal(10, 2)")
+                    .HasDefaultValueSql("((1000.00))");
+
+                entity.Property(e => e.MetaSucursal700Clientes)
+                    .HasColumnType("decimal(10, 2)")
+                    .HasDefaultValueSql("((1500.00))");
+
                 entity.Property(e => e.Nombre)
                     .HasMaxLength(255)
                     .IsUnicode(false);
@@ -2352,6 +2360,19 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.PorcentageReprestamos)
                     .HasColumnType("decimal(10, 2)")
                     .HasDefaultValueSql("((35))");
+
+                entity.Property(e => e.RecuperacionGestor100Clientes)
+                    .HasColumnType("decimal(10, 2)")
+                    .HasColumnName("RecuperacionGestor100Clientes ")
+                    .HasDefaultValueSql("((1.00))");
+
+                entity.Property(e => e.RecuperacionGestor130Clientes)
+                    .HasColumnType("decimal(10, 2)")
+                    .HasDefaultValueSql("((1.30))");
+
+                entity.Property(e => e.RecuperacionSupervisor)
+                    .HasColumnType("decimal(10, 2)")
+                    .HasDefaultValueSql("((0.50))");
 
                 entity.Property(e => e.SinRiesgo).HasDefaultValueSql("((0))");
 

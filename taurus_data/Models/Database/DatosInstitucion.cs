@@ -33,5 +33,10 @@ namespace taurus_data.Models.Database
         public int PorMetaMoraVencida { get; set; }
         public int PorMetaMoraDia { get; set; }
         public string ApiKey { get; set; }
+        public decimal RecuperacionGestor100Clientes { get; set; }
+        public decimal RecuperacionGestor130Clientes { get; set; }
+        public decimal RecuperacionSupervisor { get; set; }
+        public decimal MetaSucursal400Clientes { get; set; }
+        public decimal MetaSucursal700Clientes { get; set; }
     }
 }
