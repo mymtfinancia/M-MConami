@@ -112,3 +112,17 @@ function saveCurrentGeoData() {
             console.error("ERROR GEOLOCALIZACIÓN: " + error.message);
         });
 }
+function sendWhatsAppMessage(number, message, apiKey, callback) {
+
+    const referenceId = perfilEmpresa.nombreEmpresa;
+
+    var settings = {
+        "async": true,
+        "crossDomain": true,
+        "url": `https://api.sacprosis1.com/api/Message?phoneNumber=${number}&body=${message}&referenceId=${referenceId}&apiKey=${apiKey}`,
+        "method": "POST",
+        "headers": {}
+    }
+
+    $.ajax(settings).always(callback);
+}
