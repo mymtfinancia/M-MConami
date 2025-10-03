@@ -112,14 +112,12 @@ function saveCurrentGeoData() {
             console.error("ERROR GEOLOCALIZACIÓN: " + error.message);
         });
 }
-function sendWhatsAppMessage(number, message, apiKey, callback) {
-
-    const referenceId = perfilEmpresa.nombreEmpresa;
+function sendWhatsAppMessage(number, message, apiKey,referenciaId, callback) {
 
     var settings = {
         "async": true,
         "crossDomain": true,
-        "url": `https://api.sacprosis1.com/api/Message?phoneNumber=${number}&body=${message}&referenceId=${referenceId}&apiKey=${apiKey}`,
+        "url": `https://api.mymtfinancia.com/api/Message/QueueWhatsAppMessage?phoneNumber=${number}&body=${message}&referenceId=${referenciaId}&apiKey=${apiKey}`,
         "method": "POST",
         "headers": {}
     }

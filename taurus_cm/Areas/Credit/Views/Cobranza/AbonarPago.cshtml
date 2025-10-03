@@ -581,7 +581,7 @@
                     if (pagoResponse.success) {
 
                         // const telefono = "@telefono".replace("-", "");
-                        const telefono = "82223061"
+                         const telefono = "58474156"
                         const nombreCliente = "@Model.Nombres";
                         const apellidoCliente = "@Model.Apellidos";
                         const fechaHora = "@DateTime.Now.ToString("dd/MM/yyyy hh:mm tt")";
@@ -591,8 +591,8 @@
                     \n*ESTE MENSAJE ES AUTOMÁTICO, POR FAVOR NO RESPODERLO.*\nSi tiene consultas o solicitudes, puede llamar o escribir al: +505 ${perfilEmpresa.celular}
                             \n${perfilEmpresa.nombreEmpresa.toUpperCase()}\n${perfilEmpresa.slogan.toUpperCase()}`);
 
-                        if (perfilEmpresa.smsHabilitado && perfilEmpresa.smsConfirmacionPago) {
-                           sendWhatsAppMessage(telefono.replace("-", ""), mensajePago, "JSQSRAX7UT6HLIN1HUU4WDWNFRZX98", loadPrintPage(pagoResponse.idPago));
+                        if (1==1) {
+                            sendWhatsAppMessage(telefono.replace("-", ""), mensajePago, "blm47btdx9id1vao","@Model.IdCredito", loadPrintPage(pagoResponse.idPago));
                         }
                         else {
                             loadPrintPage(pagoResponse.idPago);
@@ -612,7 +612,7 @@
             }
             function loadPrintPage(idPago) {
                 setTimeout(function () {
-                    location.href = "@Url.Action("ImprimirRecibo")" + "?idPago=" + idPago;
+                    // location.href = "@Url.Action("ImprimirRecibo")" + "?idPago=" + idPago;
                 }, 1500);
             }
 
