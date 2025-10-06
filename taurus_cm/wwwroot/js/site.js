@@ -60,20 +60,7 @@ function sendTextMessage(number, message, callback) {
 
     $.ajax(settings).done(callback);
 }
-function sendWhatsAppMessage(number, message, apiKey, callback) {
 
-    const referenceId = perfilEmpresa.nombreEmpresa;
-    
-    var settings = {
-        "async": true,
-        "crossDomain": true,
-        "url": `https://api.sacprosis1.com/api/Message?phoneNumber=${number}&body=${message}&referenceId=${referenceId}&apiKey=${apiKey}`,
-        "method": "POST",
-        "headers": {}
-    }
-
-    $.ajax(settings).always(callback);
-}
 function obtenerGeolocalizacion() {
     return new Promise((resolve, reject) => {
         if ("geolocation" in navigator) {
