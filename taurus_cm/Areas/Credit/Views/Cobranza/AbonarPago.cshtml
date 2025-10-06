@@ -585,13 +585,13 @@
                         const apellidoCliente = "@Model.Apellidos";
                         const fechaHora = "@DateTime.Now.ToString("dd/MM/yyyy hh:mm tt")";
 
-                        const mensajePago = encodeURIComponent(`Sr(a) ${(nombreCliente + " " + apellidoCliente)}, ${perfilEmpresa.nombreEmpresa} agradece su pago por ${totalAPagar} córdobas.
-                                                        \nFecha de pago: ${fechaHora}\nSaldo anterior: ${response.sAnterior}\nNuevo Saldo: ${response.sActual}
-                                        \n*ESTE MENSAJE ES AUTOMÁTICO, POR FAVOR NO RESPODERLO.*\nSi tiene consultas o solicitudes, puede llamar o escribir al: +505 ${perfilEmpresa.celular}
-                                                \n${perfilEmpresa.nombreEmpresa.toUpperCase()}\n${perfilEmpresa.slogan.toUpperCase()}`);
+                            const mensajePago = encodeURIComponent(`Sr(a) ${(nombreCliente + " " + apellidoCliente)}, ${perfilEmpresa.nombreEmpresa} agradece su pago por ${totalAPagar} córdobas.
+                                    \nFecha de pago: ${fechaHora}\nSaldo anterior: ${response.sAnterior}\nNuevo Saldo: ${response.sActual}
+                    \n*ESTE MENSAJE ES AUTOMÁTICO, POR FAVOR NO RESPODERLO.*\nSi tiene consultas o solicitudes, puede llamar o escribir al: +505 ${perfilEmpresa.celular}
+                            \n${perfilEmpresa.nombreEmpresa.toUpperCase()}\n${perfilEmpresa.slogan.toUpperCase()}`);
 
                         if (perfilEmpresa.smsHabilitado && perfilEmpresa.smsConfirmacionPago) {
-                            sendWhatsAppMessage(telefono.replace("-", ""), mensajePago, "@securityModel.PerfilEmpresa.ApiKey", loadPrintPage(pagoResponse.idPago));
+                            sendWhatsAppMessage(telefono.replace("-", ""), mensajePago, "blm47btdx9id1vao","@Model.IdCredito", loadPrintPage(pagoResponse.idPago));
                         }
                         else {
                             loadPrintPage(pagoResponse.idPago);
@@ -605,6 +605,7 @@
                 xhr.always(function () {
                 });
             }
+
             function resizeCharts() {
                 chart1.resize();
             }
