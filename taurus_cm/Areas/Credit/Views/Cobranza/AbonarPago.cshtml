@@ -580,13 +580,14 @@
                     const pagoResponse = response;
                     if (pagoResponse.success) {
 
-                        const telefono = "@telefono".replace("-", "");
+                        // const telefono = "@telefono".replace("-", "");
+                        const telefono = "82223061";
                         const nombreCliente = "@Model.Nombres";
                         const apellidoCliente = "@Model.Apellidos";
                         const fechaHora = "@DateTime.Now.ToString("dd/MM/yyyy hh:mm tt")";
 
-                            const mensajePago = encodeURIComponent(`Sr(a) ${(nombreCliente + " " + apellidoCliente)}, ${perfilEmpresa.nombreEmpresa} agradece su pago por ${totalAPagar} córdobas.
-                                    \nFecha de pago: ${fechaHora}\nSaldo anterior: ${response.sAnterior}\nNuevo Saldo: ${response.sActual}
+                        const mensajePago = encodeURIComponent(`Sr(a) ${(nombreCliente + " " + apellidoCliente)}, ${perfilEmpresa.nombreEmpresa} agradece su pago por ${formatNumber(totalAPagar)} córdobas.
+                                            \nFecha de pago: ${fechaHora}\nSaldo anterior: ${formatNumber(response.sAnterior)}\nNuevo Saldo: ${formatNumber(response.sActual)}
                     \n*ESTE MENSAJE ES AUTOMÁTICO, POR FAVOR NO RESPODERLO.*\nSi tiene consultas o solicitudes, puede llamar o escribir al: +505 ${perfilEmpresa.celular}
                             \n${perfilEmpresa.nombreEmpresa.toUpperCase()}\n${perfilEmpresa.slogan.toUpperCase()}`);
 
@@ -702,6 +703,14 @@
                         requestAnimationFrame(frame);
                     }
                 })();
+            }
+            function formatNumber(number) {
+                if (isNaN(number)) return "0.00";
+
+                return Number(number).toLocaleString("es-NI", {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
             }
         })
     </script>
