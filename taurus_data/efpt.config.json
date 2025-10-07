@@ -84,6 +84,18 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Catalogo].[reglas_clientes]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Catalogo].[reglas_clientes_sucursal]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Catalogo].[reglas_mora]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Catalogo].[SituacionCredito]",
          "ObjectType": 0
       },
@@ -265,6 +277,10 @@
       },
       {
          "Name": "[Colaborador].[GrupoSupervisores_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Comisiones].[comisionesMensualesV]",
          "ObjectType": 3
       },
       {

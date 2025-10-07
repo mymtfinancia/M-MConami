@@ -27,5 +27,10 @@ namespace taurus_data.Models.PerfilEmpresa
         public string tipocalcuota { get; set; } = string.Empty;
         public int frecrastreo { get; set; }
         public bool geolocal { get; set; }
+        public decimal RecuperacionGestor100Clientes { get; set; }
+        public decimal RecuperacionGestor130Clientes { get; set; }
+        public decimal RecuperacionSupervisor { get; set; }
+        public decimal MetaSucursal400Clientes { get; set; }
+        public decimal MetaSucursal700Clientes { get; set; }
     }
 }

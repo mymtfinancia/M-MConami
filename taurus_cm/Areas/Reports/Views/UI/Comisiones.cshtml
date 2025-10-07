@@ -1,0 +1,137 @@
+﻿@{
+    ViewData["Title"] = "Comisiones Mensuales";
+    List<Sucursal> sucursal = this.ViewBag.Sucursal;
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+}
+
+<style>
+    div.dataTables_wrapper {
+        width: 100%;
+        margin: 0 auto;
+    }
+
+</style>
+
+<div class="container-fluid flex-grow-1 container-p-y">
+
+    <div class="form-section-container">
+
+        <div class="card">
+            <div class="row card-header text-info">
+                <div class="col-md-2">
+                    <label class="form-label">Fecha</label>
+                    <input type="text" class="form-control fecha" readonly value="@DateTime.Now.ToString("MM/yyyy")" autocomplete="off">
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Sucursal</label>
+                    <select class="form-control sucursal">
+                        @{
+                            <option value="0">Todos</option>
+                            foreach (var item in sucursal)
+                            {
+                                <option value="@item.Id">@item.Nombre</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4 text-center">
+                    <br />
+                    <a href="javascript:void(0);" class="btn btn-success btn-refrescar mb-2 mb-md-0 w-100 w-md-auto">
+                        <i class="fa fa-cogs"></i> Generar informe
+                    </a>
+
+                    @if (securityModel.PermisoPorRecurso.DescargaReportes)
+                    {
+                        <a href="javascript:void(0);" data-url="@Url.Action("ComisionesExcel", "Excel")" class="btn btn-success descargar-excel w-100 w-md-auto" style="display:none;">
+                            <i class="fa fa-download"></i> Descargar Reporte
+                        </a>
+                    }
+
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="text-center h-100 p-3 loading" style="display:none;">
+                    <div class="spinner-border text-primary mt-2 mb-2" style="height: 2.5rem; width: 2.5rem" role="status">
+                        <span class="sr-only">Loading...</span>
+                    </div>
+                    <h5 class="text-primary mb-0">Cargando reporte...</h5>
+                </div>
+                <div class="table-section table-responsive">
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+}
+
+@section Scripts {
+    <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            $('.fecha').datepicker({
+                format: "mm/yyyy",
+                startView: "months",
+                minViewMode: "months",
+                autoclose: true
+            });
+            $('.btn-refrescar').click(function () {
+
+                const idSucursal = $('.sucursal').val();
+                const fecha = $('.fecha').val();
+
+                cargarDatos(idSucursal,fecha);
+                
+            });
+            $('.descargar-excel').click(function () {
+                const baseUrl = $(this).attr("data-url");
+                const idSucursal = $('.sucursal').val();
+                 const fecha = $('.fecha').val();
+
+                const url = `${baseUrl}?idSucursal=${idSucursal}&fecha=${fecha}`;
+                window.open(url, '_blank');
+                
+            });
+
+            const cargarDatos = (idSucursal,fecha) => {
+
+                $('.table-section').html("");
+                $('.loading').show();
+
+                const xhr = $.ajax({
+                    url: '@Url.Action("ComisionesFiltro")',
+                    type: "GET",
+                    data: {
+                        "idSucursal":idSucursal,
+                        "fecha":fecha
+                    }
+                });
+                xhr.done(function (response) {
+                    //response 
+                    $('.table-section').html(response);
+                    //mostrando boton de descarga excel
+                    $(".descargar-excel").show();
+                    //inicializando datatable
+                    $('.table-clientes').DataTable({
+                        pageLength: 25, // Número predeterminado de filas a mostrar
+                        lengthMenu: [25, 50, 100],
+                        language: {
+                            "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+                        }
+                    });
+                });
+                xhr.fail(function (data, textStatus) { });
+                xhr.always(function () { $('.loading').hide(); });
+            };
+        });
+    </script>
+
+}

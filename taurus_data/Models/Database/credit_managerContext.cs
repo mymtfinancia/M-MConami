@@ -38,6 +38,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<CobroDelDia> CobroDelDia { get; set; }
         public virtual DbSet<Cobros> Cobros { get; set; }
         public virtual DbSet<CobrosDelDiaV> CobrosDelDiaV { get; set; }
+        public virtual DbSet<ComisionesMensualesV> ComisionesMensualesV { get; set; }
         public virtual DbSet<ComiteMoraHistorico> ComiteMoraHistorico { get; set; }
         public virtual DbSet<ComiteMoraV> ComiteMoraV { get; set; }
         public virtual DbSet<ConsultaCrediticia> ConsultaCrediticia { get; set; }
@@ -112,6 +113,9 @@ namespace taurus_data.Models.Database
         public virtual DbSet<Puesto> Puesto { get; set; }
         public virtual DbSet<ReciboPagoV> ReciboPagoV { get; set; }
         public virtual DbSet<ReferenciasPersonales> ReferenciasPersonales { get; set; }
+        public virtual DbSet<ReglasClientes> ReglasClientes { get; set; }
+        public virtual DbSet<ReglasClientesSucursal> ReglasClientesSucursal { get; set; }
+        public virtual DbSet<ReglasMora> ReglasMora { get; set; }
         public virtual DbSet<RutaTrabajo> RutaTrabajo { get; set; }
         public virtual DbSet<SaldosPorPromotorV> SaldosPorPromotorV { get; set; }
         public virtual DbSet<SituacionCredito> SituacionCredito { get; set; }
@@ -1584,6 +1588,33 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.Tasa).HasColumnType("decimal(12, 4)");
             });
 
+            modelBuilder.Entity<ComisionesMensualesV>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("comisionesMensualesV", "Comisiones");
+
+                entity.Property(e => e.Comision).HasColumnType("decimal(14, 2)");
+
+                entity.Property(e => e.FechaGeneracion).HasColumnType("date");
+
+                entity.Property(e => e.Nombre)
+                    .HasMaxLength(511)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.PorMora).HasColumnType("decimal(5, 2)");
+
+                entity.Property(e => e.Puesto)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.RecuperacionMes).HasColumnType("decimal(14, 2)");
+
+                entity.Property(e => e.Sucursal)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+            });
+
             modelBuilder.Entity<ComiteMoraHistorico>(entity =>
             {
                 entity.HasKey(e => new { e.IdCredito, e.FechaRegistro })
@@ -2304,6 +2335,14 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.FrecuenciaDeRastreo).HasDefaultValueSql("((1))");
 
+                entity.Property(e => e.MetaSucursal400Clientes)
+                    .HasColumnType("decimal(10, 2)")
+                    .HasDefaultValueSql("((1000.00))");
+
+                entity.Property(e => e.MetaSucursal700Clientes)
+                    .HasColumnType("decimal(10, 2)")
+                    .HasDefaultValueSql("((1500.00))");
+
                 entity.Property(e => e.Nombre)
                     .HasMaxLength(255)
                     .IsUnicode(false);
@@ -2321,6 +2360,19 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.PorcentageReprestamos)
                     .HasColumnType("decimal(10, 2)")
                     .HasDefaultValueSql("((35))");
+
+                entity.Property(e => e.RecuperacionGestor100Clientes)
+                    .HasColumnType("decimal(10, 2)")
+                    .HasColumnName("RecuperacionGestor100Clientes ")
+                    .HasDefaultValueSql("((1.00))");
+
+                entity.Property(e => e.RecuperacionGestor130Clientes)
+                    .HasColumnType("decimal(10, 2)")
+                    .HasDefaultValueSql("((1.30))");
+
+                entity.Property(e => e.RecuperacionSupervisor)
+                    .HasColumnType("decimal(10, 2)")
+                    .HasDefaultValueSql("((0.50))");
 
                 entity.Property(e => e.SinRiesgo).HasDefaultValueSql("((0))");
 
@@ -4630,6 +4682,59 @@ namespace taurus_data.Models.Database
                     .HasForeignKey(d => d.IdSolicitudCredito)
                     .OnDelete(DeleteBehavior.ClientSetNull)
                     .HasConstraintName("FK_SolicitudCredito_ReferenciasPersonales");
+            });
+
+            modelBuilder.Entity<ReglasClientes>(entity =>
+            {
+                entity.ToTable("reglas_clientes", "Catalogo");
+
+                entity.Property(e => e.Id)
+                    .ValueGeneratedNever()
+                    .HasColumnName("id");
+
+                entity.Property(e => e.BonoCliente)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasColumnName("bono_cliente");
+
+                entity.Property(e => e.RangoClientesMax).HasColumnName("rango_clientes_max");
+
+                entity.Property(e => e.RangoClientesMin).HasColumnName("rango_clientes_min");
+            });
+
+            modelBuilder.Entity<ReglasClientesSucursal>(entity =>
+            {
+                entity.ToTable("reglas_clientes_sucursal", "Catalogo");
+
+                entity.Property(e => e.Id)
+                    .ValueGeneratedNever()
+                    .HasColumnName("id");
+
+                entity.Property(e => e.BonoCliente)
+                    .HasColumnType("decimal(12, 2)")
+                    .HasColumnName("bono_cliente");
+
+                entity.Property(e => e.RangoClientes).HasColumnName("rango_clientes");
+            });
+
+            modelBuilder.Entity<ReglasMora>(entity =>
+            {
+                entity.ToTable("reglas_mora", "Catalogo");
+
+                entity.Property(e => e.Id)
+                    .ValueGeneratedNever()
+                    .HasColumnName("id");
+
+                entity.Property(e => e.PorcentajeComision)
+                    .HasColumnType("decimal(5, 2)")
+                    .HasColumnName("porcentaje_comision");
+
+                entity.Property(e => e.RangoMax)
+                    .HasColumnType("decimal(5, 2)")
+                    .HasColumnName("rango_max");
+
+                entity.Property(e => e.RangoMin)
+                    .HasColumnType("decimal(5, 2)")
+                    .HasColumnName("rango_min");
             });
 
             modelBuilder.Entity<RutaTrabajo>(entity =>

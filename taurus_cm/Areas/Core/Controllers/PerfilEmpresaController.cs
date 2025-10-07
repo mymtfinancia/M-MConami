@@ -60,6 +60,11 @@ namespace taurus_cm.Areas.Core.Controllers
                 model.PorMetaMora = data.porcentageMetaMora;
                 model.PorMetaMoraVencida = data.porcentageMetaMoraVencida;
                 model.PorMetaMoraDia = data.porcentageMetaMoraDia;
+                model.RecuperacionGestor100Clientes = data.RecuperacionGestor100Clientes;
+                model.RecuperacionGestor130Clientes = data.RecuperacionGestor130Clientes;
+                model.RecuperacionSupervisor = data.RecuperacionSupervisor;
+                model.MetaSucursal400Clientes = data.MetaSucursal400Clientes;
+                model.MetaSucursal700Clientes = data.MetaSucursal700Clientes;
                 await _context.SaveChangesAsync();
                 await _context.DisposeAsync();
                 return Json(new { Success = true, Message = "OK" });
