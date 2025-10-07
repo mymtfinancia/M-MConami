@@ -19,6 +19,7 @@ namespace taurus_cm.Areas.Catalogo.Controllers
             _context = context;
             _logger = logger;
         }
+        [SecurityFilter("ReglasComisiones")]
         public IActionResult ReglasComisiones()
         {
             var institucion =  _context.DatosInstitucion.FirstOrDefault();
@@ -36,8 +37,6 @@ namespace taurus_cm.Areas.Catalogo.Controllers
 
             return View(vm);
         }
-
-        // ----------- EDITAR (para llenar el modal con datos existentes) -----------
 
         public async Task<IActionResult> EditMora(int id)
         {

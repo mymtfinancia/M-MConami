@@ -3,6 +3,7 @@
 
 @{
     ViewData["Title"] = "Comisiones";
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
 }
 <div class="card container-lg mt-2">
     <div class="card-header mb-3">
@@ -33,101 +34,117 @@
                         <strong>Reglas de Mora:</strong> <br>
                         La <em>escala de mora</em> aplica para <strong>Gestores, Supervisores y Gerentes de Sucursal</strong>. <br>
                         <small>
-                            • Gestores → @Model.RecuperacionGestor100Clientes % al llegar a 100 clientes corrientes y @Model.RecuperacionGestor130Clientes % al llegar a 130.<br>
-                            • Supervisores → @Model.RecuperacionSupervisor % de la recuperación total.<br>
-                            • Gerentes de Sucursal → Según escala y bonificación adicional por clientes vigentes.
+                            • Gestores → Obtienen el @Model.RecuperacionGestor100Clientes % de la recuperacion al llegar a 100 clientes corrientes y @Model.RecuperacionGestor130Clientes % al llegar a 130 clientes corrientes.<br>
+                            • Supervisores → Obtienen el @Model.RecuperacionSupervisor % de la recuperación total.<br>
+                            • Gerentes de Sucursal → Según bonificación por cantidad de clientes corrientes.
                         </small>
                     </div>
                 </div>
 
                 <div class="d-flex justify-content-center mb-2">
-                    <button class="btn btn-outline-primary btn-create"
-                            data-tipo="mora"
-                            data-url="@Url.Action("SaveMora", "Comisiones", new { area = "Catalogo" })">
-                        <i class="ion ion-md-add"></i>&nbsp; Agregar nuevo
-                    </button>
+                    @if (securityModel.PermisoPorRecurso.PuedeEditar)
+                    {
+                        <button class="btn btn-outline-primary btn-create"
+                                data-tipo="mora"
+                                data-url="@Url.Action("SaveMora", "Comisiones", new { area = "Catalogo" })">
+                            <i class="ion ion-md-add"></i>&nbsp; Agregar nuevo
+                        </button>
+                    }
                 </div>
-                <table class="table table-bordered">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Rango Min (%)</th>
-                            <th>Rango Max (%)</th>
-                            <th>% Comisión</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var item in Model.ReglasMora)
-                        {
+                <div class="card-datatable pt-3 pb-0" style="overflow-x:scroll">
+                    <table class="table table-bordered">
+                        <thead>
                             <tr>
-                                <td>@item.Id</td>
-                                <td>@item.RangoMin?.ToString("N")</td>
-                                <td>@item.RangoMax?.ToString("N")</td>
-                                <td>@item.PorcentajeComision?.ToString("N")</td>
-                                <td>
-                                    <button class="btn btn-primary btn-edit btn-sm"
-                                            data-id="@item.Id"
-                                            data-tipo="mora"
-                                            data-url-get="@Url.Action("EditMora", "Comisiones", new { area = "Catalogo" })"
-                                            data-url-post="@Url.Action("SaveMora", "Comisiones", new { area = "Catalogo" })">
-                                        Editar
-                                    </button>
-                                </td>
+                                <th>ID</th>
+                                <th>Rango Min (%)</th>
+                                <th>Rango Max (%)</th>
+                                <th>% Comisión</th>
+                                <th>Acciones</th>
                             </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.ReglasMora)
+                            {
+                                <tr>
+                                    <td>@item.Id</td>
+                                    <td>@item.RangoMin?.ToString("N")</td>
+                                    <td>@item.RangoMax?.ToString("N")</td>
+                                    <td>@item.PorcentajeComision?.ToString("N")</td>
+                                    <td>
+                                        @if (securityModel.PermisoPorRecurso.PuedeEditar)
+                                        {
 
+                                            <button class="btn btn-primary btn-edit btn-sm"
+                                                    data-id="@item.Id"
+                                                    data-tipo="mora"
+                                                    data-url-get="@Url.Action("EditMora", "Comisiones", new { area = "Catalogo" })"
+                                                    data-url-post="@Url.Action("SaveMora", "Comisiones", new { area = "Catalogo" })">
+                                                Editar
+                                            </button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
             <!-- Reglas Clientes -->
             <div id="clientes" class="tab-pane fade" role="tabpanel" aria-labelledby="clientes-tab">
                 <div class="alert alert-warning d-flex align-items-center" role="alert" style="font-size: 0.85rem;">
                     <i class="fas fa-exclamation-triangle fa-lg mr-2"></i>
                     <div>
-                        <strong>Indicador (Gestores):</strong> Según la <em>cantidad de clientes vigentes</em> a partir de <strong>120 clientes</strong>,
+                        <strong>Indicador (Gestores):</strong> Según la <em>cantidad de clientes corrientes</em> a partir de <strong>120 clientes</strong>,
                         se asigna un <em>bono fijo</em> en Córdobas (C$).
                     </div>
                 </div>
 
                 <div class="d-flex justify-content-center mb-2">
-                    <button class="btn btn-outline-primary btn-create"
-                            data-tipo="gestores"
-                            data-url="@Url.Action("SaveGestor", "Comisiones", new { area = "Catalogo" })">
-                        <i class="ion ion-md-add"></i>&nbsp; Agregar nuevo
-                    </button>
+                    @if (securityModel.PermisoPorRecurso.PuedeEditar)
+                    {
+                        <button class="btn btn-outline-primary btn-create"
+                                data-tipo="gestores"
+                                data-url="@Url.Action("SaveGestor", "Comisiones", new { area = "Catalogo" })">
+                            <i class="ion ion-md-add"></i>&nbsp; Agregar nuevo
+                        </button>
+                    }
                 </div>
-                <table class="table table-bordered">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Rango Clientes Min</th>
-                            <th>Rango Clientes Max</th>
-                            <th>Bono Cliente (C$)</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var item in Model.ReglasClientesGestores)
-                        {
+                <div class="card-datatable pt-3 pb-0" style="overflow-x:scroll">
+                    <table class="table table-bordered">
+                        <thead>
                             <tr>
-                                <td>@item.Id</td>
-                                <td>@item.RangoClientesMin?.ToString("N")</td>
-                                <td>@item.RangoClientesMax?.ToString("N")</td>
-                                <td>@item.BonoCliente?.ToString("N")</td>
-                                <td>
-                                    <button class="btn btn-primary btn-edit btn-sm"
-                                            data-id="@item.Id"
-                                            data-tipo="gestores"
-                                            data-url-get="@Url.Action("EditGestor", "Comisiones", new { area = "Catalogo" })"
-                                            data-url-post="@Url.Action("SaveGestor", "Comisiones", new { area = "Catalogo" })">
-                                        Editar
-                                    </button>
-                                </td>
+                                <th>ID</th>
+                                <th>Rango Clientes Min</th>
+                                <th>Rango Clientes Max</th>
+                                <th>Bono Cliente (C$)</th>
+                                <th>Acciones</th>
                             </tr>
-                        }
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.ReglasClientesGestores)
+                            {
+                                <tr>
+                                    <td>@item.Id</td>
+                                    <td>@item.RangoClientesMin?.ToString("N")</td>
+                                    <td>@item.RangoClientesMax?.ToString("N")</td>
+                                    <td>@item.BonoCliente?.ToString("N")</td>
+                                    <td>
+                                        @if (securityModel.PermisoPorRecurso.PuedeEditar)
+                                        {
+                                            <button class="btn btn-primary btn-edit btn-sm"
+                                                    data-id="@item.Id"
+                                                    data-tipo="gestores"
+                                                    data-url-get="@Url.Action("EditGestor", "Comisiones", new { area = "Catalogo" })"
+                                                    data-url-post="@Url.Action("SaveGestor", "Comisiones", new { area = "Catalogo" })">
+                                                Editar
+                                            </button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             <!-- Reglas Clientes Sucursal -->
@@ -137,48 +154,56 @@
                     <div>
                         <strong>Indicador (Gerentes de Sucursal):</strong> <br>
                         <small>
-                            • Se pagan <strong>C$ @Model.MetaSucursal400Clientes.ToString("N")</strong> por cada 100 clientes al llegar a <strong>400 vigentes</strong>. <br>
-                            • Se pagan <strong>C$ @Model.MetaSucursal700Clientes.ToString("N")</strong> por cada 100 clientes vigentes a partir de <strong>700</strong>.
+                            • Se pagan <strong>C$ @Model.MetaSucursal400Clientes.ToString("N")</strong> por cada 100 clientes corrientes al llegar a <strong>400 </strong>. <br>
+                            • Se pagan <strong>C$ @Model.MetaSucursal700Clientes.ToString("N")</strong> por cada 100 clientes corrientes a partir de <strong>700 </strong>.
                         </small>
                     </div>
                 </div>
 
                 <div class="d-flex justify-content-center mb-2">
-                    <button class="btn btn-outline-primary btn-create"
-                            data-tipo="sucursal"
-                            data-url="@Url.Action("SaveSucursal", "Comisiones", new { area = "Catalogo" })">
-                        <i class="ion ion-md-add"></i>&nbsp; Agregar nuevo
-                    </button>
+                    @if (securityModel.PermisoPorRecurso.PuedeEditar)
+                    {
+                        @* <button class="btn btn-outline-primary btn-create"
+                                data-tipo="sucursal"
+                                data-url="@Url.Action("SaveSucursal", "Comisiones", new { area = "Catalogo" })">
+                            <i class="ion ion-md-add"></i>&nbsp; Agregar nuevo
+                        </button> *@
+                    }
                 </div>
-                <table class="table table-bordered">
-                    <thead>
-                        <tr>
-                            <th>ID</th>
-                            <th>Número de Clientes</th>
-                            <th>Bono Cliente (C$)</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var item in Model.ReglasClientesSucursal)
-                        {
+                <div class="card-datatable pt-3 pb-0" style="overflow-x:scroll">
+                    <table class="table table-bordered text-nowrap" style="width:90%">
+                        <thead>
                             <tr>
-                                <td>@item.Id</td>
-                                <td>@item.RangoClientes?.ToString("N")</td>
-                                <td>@item.BonoCliente?.ToString("N")</td>
-                                <td>
-                                    <button class="btn btn-primary btn-edit btn-sm"
-                                            data-id="@item.Id"
-                                            data-tipo="sucursal"
-                                            data-url-get="@Url.Action("EditSucursal", "Comisiones", new { area = "Catalogo" })"
-                                            data-url-post="@Url.Action("SaveSucursal", "Comisiones", new { area = "Catalogo" })">
-                                        Editar
-                                    </button>
-                                </td>
+                                <th>ID</th>
+                                <th>Número de Clientes</th>
+                                <th>Bono Cliente (C$)</th>
+                                @* <th>Acciones</th> *@
                             </tr>
-                        }
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.ReglasClientesSucursal)
+                            {
+                                <tr>
+                                    <td>@item.Id</td>
+                                    <td>@item.RangoClientes?.ToString("N")</td>
+                                    <td>@item.BonoCliente?.ToString("N")</td>
+                                    @* <td>
+                                    @if (securityModel.PermisoPorRecurso.PuedeEditar)
+                                    {
+                                        <button class="btn btn-primary btn-edit btn-sm"
+                                                data-id="@item.Id"
+                                                data-tipo="sucursal"
+                                                data-url-get="@Url.Action("EditSucursal", "Comisiones", new { area = "Catalogo" })"
+                                                data-url-post="@Url.Action("SaveSucursal", "Comisiones", new { area = "Catalogo" })">
+                                            Editar
+                                        </button>
+                                    }
+                                </td> *@
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
         </div>
