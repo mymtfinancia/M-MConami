@@ -9,7 +9,7 @@ namespace taurus_data.Models.ViewModels
 {
     public class ComparativaSucursalViewModel
     {
-        public List<IndicadoresPorSucursalResult> DatosFecha1 { get; set; }
-        public List<IndicadoresPorSucursalResult> DatosFecha2 { get; set; }
+        public List<IndicadoresSucursal> DatosFecha1 { get; set; }
+        public List<IndicadoresSucursal> DatosFecha2 { get; set; }
     }
 }

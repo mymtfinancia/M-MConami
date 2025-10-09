@@ -1,4 +1,4 @@
-﻿@model List<IndicadoresPorSupervisorResult>
+﻿@model List<IndicadoresSupervisor>
 
 
 <div class="card-datatable pt-3 pb-0" style="overflow-x:scroll">
@@ -36,7 +36,7 @@
             @foreach (var item in Model.OrderBy(a => a.Sucursal))
             {
                 <tr>
-                    <td>@item.NombreSupervisor</td>
+                    <td>@item.Supervisor</td>
                     <td>@item.Sucursal</td>
                     <td>@item.ClientesTotales</td>
                     <td>@item.PrestamosTotales</td>

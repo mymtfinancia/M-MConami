@@ -33,6 +33,8 @@ namespace taurus_cm.Areas.Reports.Controllers
         {
             //generar metas actuales y guardar en la tabla
             await _context.Procedures.IndicadoresPromotorAsync();
+            await _context.Procedures.IndicadoresPorSucursalAsync();
+            await _context.Procedures.IndicadoresPorSupervisorAsync();
 
             //pasando de una cadena de caracteres a una lista de enteros
             List<int> listaGestores = new();
@@ -50,9 +52,9 @@ namespace taurus_cm.Areas.Reports.Controllers
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
             var data = await _context.IndicadoresColaborador.Where(d => d.FechaCreacion == fechaIndicador.Date && listaGestores.Contains(d.IdAnalista.Value)).ToListAsync();
 
-            var dataSucursal = await _context.Procedures.IndicadoresPorSucursalAsync(gestores, fechaIndicador.Date);
+            var dataSucursal = await _context.IndicadoresSucursal.Where(d => d.FechaCreacion.Value.Date == fechaIndicador.Date).ToListAsync();
 
-            var dataSupervisor = await _context.Procedures.IndicadoresPorSupervisorAsync(gestores, fechaIndicador.Date);
+            var dataSupervisor = await _context.IndicadoresSupervisor.Where(d => d.FechaCreacion.Value.Date == fechaIndicador.Date).ToListAsync(); ;
 
             List<IndicadoresGlobalesResult> dataGlobal = null;
             // TODO: restriccion manual
@@ -232,14 +234,19 @@ namespace taurus_cm.Areas.Reports.Controllers
             int[] dateColumns = new[] { 23};
             int[] dateColumnsHours = new[] { 24 };
 
-            int[] integerColumns2 = new[] { 3,4,7,10,13,16,17};
-            int[] porcentage2 = new[] { 9,12,15,18 };
-            int[] promedio = new[] { 19 };
-            int[] numberColumns2 = new[] { 5,6,8,11,14};
+            int[] integerColumns2 = new[] { 4,5,6,9,12,16,18,19};
+            int[] porcentage2 = new[] { 11,14,17,20};
+            int[] promedio = new[] { 21 };
+            int[] numberColumns2 = new[] { 7,8,10,13,15};
+            int[] dateColumns2 = new[] { 22 };
+            int[] dateColumnsHours2 = new[] { 23 };
 
-            int[] integerColumns3 = new[] { 2, 3, 6, 9, 12, 15, 16 };
-            int[] promedio2 = new[] { 18};
-            int[] numberColumns3 = new[] { 4, 5, 7, 10, 13 };
+            int[] integerColumns3 = new[] { 3, 4, 7,8, 10, 17 ,15,18};
+            int[] promedio2 = new[] { 20};
+            int[] porcentage3 = new[] { 11,13,16,19  };
+            int[] numberColumns3 = new[] { 5, 6, 9,12, 14 };
+            int[] dateColumns3 = new[] { 21 };
+            int[] dateColumnsHours3 = new[] { 22 };
 
             //Formato de columnas de tabla.
             if (table is not null)
@@ -260,6 +267,9 @@ namespace taurus_cm.Areas.Reports.Controllers
                 ExcelHelper.SetColumnsFormat(sheet2, table2, numberColumns2, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
                 ExcelHelper.SetColumnsFormat(sheet2, table2, porcentage2, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.None);
                 ExcelHelper.SetColumnsFormat(sheet2, table2, promedio, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Average);
+                ExcelHelper.SetColumnsFormat(sheet2, table2, dateColumns2, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+                ExcelHelper.SetColumnsFormat(sheet2, table2, dateColumnsHours2, ExcelHelper.HOURS_FORMAT, RowFunctions.None);
+
             }
             //Formato de columnas de tabla.
             if (table3 is not null)
@@ -267,7 +277,11 @@ namespace taurus_cm.Areas.Reports.Controllers
                 table3.ShowTotal = true;
                 ExcelHelper.SetColumnsFormat(sheet3, table3, integerColumns3, ExcelHelper.NUMBER_PRECISION_0_FORMAT, RowFunctions.Sum);
                 ExcelHelper.SetColumnsFormat(sheet3, table3, numberColumns3, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet3, table3, porcentage3, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.None);
                 ExcelHelper.SetColumnsFormat(sheet3, table3, promedio2, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Average);
+                ExcelHelper.SetColumnsFormat(sheet3, table3, dateColumns3, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+                ExcelHelper.SetColumnsFormat(sheet3, table3, dateColumnsHours3, ExcelHelper.HOURS_FORMAT, RowFunctions.None);
+
             }
             //Ajustando todas las columnas.
             range.AutoFitColumns();
@@ -1095,6 +1109,10 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> ComparativaMes(DateTime fechaInicio, DateTime fechaFin, string gestores, string filtroSucursal)
         {
+            await _context.Procedures.IndicadoresPromotorAsync();
+            await _context.Procedures.IndicadoresPorSucursalAsync();
+            await _context.Procedures.IndicadoresPorSupervisorAsync();
+
             List<int> listaGestores = new();
             if (!string.IsNullOrEmpty(gestores))
             {
@@ -1147,19 +1165,18 @@ namespace taurus_cm.Areas.Reports.Controllers
                 .Where(d => d.FechaCreacion.HasValue && listaFechas.Contains(d.FechaCreacion.Value.Date) && listaGestores.Contains(d.IdAnalista.Value))
                 .ToList();
 
-            var dataSucursalInicio = await _context.Procedures.IndicadoresPorSucursalAsync(gestores, fechaInicio.Date);
-            var dataSucursalFin = await _context.Procedures.IndicadoresPorSucursalAsync(gestores, fechaFin.Date);
+            var ResultadoFiltroSucursal = _context.IndicadoresSucursal
+                    .Where(d => d.FechaCreacion.HasValue && listaFechas.Contains(d.FechaCreacion.Value.Date)).ToList();
 
-            var dataSupervisorInicio = await _context.Procedures.IndicadoresPorSupervisorAsync(gestores, fechaInicio.Date);
-            var dataSupervisorFin = await _context.Procedures.IndicadoresPorSupervisorAsync(gestores, fechaFin.Date);
+            var ResultadoFiltroSupervisor = _context.IndicadoresSupervisor
+                    .Where(d => d.FechaCreacion.HasValue && listaFechas.Contains(d.FechaCreacion.Value.Date)).ToList();
+
 
             if (filtroSucursal != "0")
             {
                 ResultadoFiltro = ResultadoFiltro.Where(a => a.Sucursal.Equals(filtroSucursal)).ToList();
-                dataSucursalInicio = dataSucursalInicio.Where(a => a.Sucursal.Equals(filtroSucursal)).ToList();
-                dataSucursalFin = dataSucursalFin.Where(a => a.Sucursal.Equals(filtroSucursal)).ToList();
-                dataSupervisorInicio = dataSupervisorInicio.Where(a => a.Sucursal.Equals(filtroSucursal)).ToList();
-                dataSupervisorFin = dataSupervisorFin.Where(a => a.Sucursal.Equals(filtroSucursal)).ToList();
+                ResultadoFiltroSucursal = ResultadoFiltroSucursal.Where(a => a.Sucursal.Equals(filtroSucursal)).ToList();
+                ResultadoFiltroSupervisor = ResultadoFiltroSupervisor.Where(a => a.Sucursal.Equals(filtroSucursal)).ToList();
             }
 
             var analistas = ResultadoFiltro
@@ -1171,20 +1188,16 @@ namespace taurus_cm.Areas.Reports.Controllers
             int row = startRow;
 
             // Combinar resultados
-            var sucursales = dataSucursalInicio
+            var sucursales = ResultadoFiltroSucursal
                 .Select(x => x.Sucursal)
-                .Union(dataSucursalFin.Select(x => x.Sucursal))
                 .Distinct()
-                .OrderBy(x => x)
-                .ToList();
+                .OrderBy(x => x);
 
             // Combinar resultados supervisor
-            var supervisores = dataSupervisorInicio
-                .Select(x => x.NombreSupervisor)
-                .Union(dataSupervisorFin.Select(x => x.NombreSupervisor))
+            var supervisores = ResultadoFiltroSupervisor
+                .Select(x => x.Supervisor)
                 .Distinct()
-                .OrderBy(x => x)
-                .ToList();
+                .OrderBy(x => x);
 
             int rowSupervisor = 5;
 
@@ -1236,8 +1249,8 @@ namespace taurus_cm.Areas.Reports.Controllers
             }
             foreach (var supervisor in supervisores)
             {
-                var f1 = dataSupervisorInicio.FirstOrDefault(x => x.NombreSupervisor == supervisor);
-                var f2 = dataSupervisorFin.FirstOrDefault(x => x.NombreSupervisor == supervisor);
+                var f1 = ResultadoFiltroSupervisor.FirstOrDefault(x => x.Supervisor == supervisor);
+                var f2 = ResultadoFiltroSupervisor.FirstOrDefault(x => x.Supervisor == supervisor);
 
                 var indicadores = new (string Nombre, object? ValorF2, object? ValorF1, object? Diferencia)[]
                 {
@@ -1278,8 +1291,8 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             foreach (var sucursal in sucursales)
             {
-                var f1 = dataSucursalInicio.FirstOrDefault(x => x.Sucursal == sucursal);
-                var f2 = dataSucursalFin.FirstOrDefault(x => x.Sucursal == sucursal);
+                var f1 = ResultadoFiltroSucursal.FirstOrDefault(x => x.Sucursal == sucursal);
+                var f2 = ResultadoFiltroSucursal.FirstOrDefault(x => x.Sucursal == sucursal);
 
                 var indicadores = new (string Nombre, object? ValorF2, object? ValorF1, object? Diferencia)[]
                 {

@@ -80,6 +80,8 @@ namespace taurus_data.Models.Database
         public virtual DbSet<HistorialPagosNc> HistorialPagosNc { get; set; }
         public virtual DbSet<HistoricoConsultasCdr> HistoricoConsultasCdr { get; set; }
         public virtual DbSet<IndicadoresColaborador> IndicadoresColaborador { get; set; }
+        public virtual DbSet<IndicadoresSucursal> IndicadoresSucursal { get; set; }
+        public virtual DbSet<IndicadoresSupervisor> IndicadoresSupervisor { get; set; }
         public virtual DbSet<InfoArqueoDesembolsadorV> InfoArqueoDesembolsadorV { get; set; }
         public virtual DbSet<InfoArqueoPorCajaV> InfoArqueoPorCajaV { get; set; }
         public virtual DbSet<InfoArqueosPromotorV> InfoArqueosPromotorV { get; set; }
@@ -3530,6 +3532,84 @@ namespace taurus_data.Models.Database
                     .HasDefaultValueSql("((0))");
 
                 entity.Property(e => e.Sucursal)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+            });
+
+            modelBuilder.Entity<IndicadoresSucursal>(entity =>
+            {
+                entity.ToTable("IndicadoresSucursal", "Reporte");
+
+                entity.Property(e => e.CreditoPromedio).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.FechaCreacion)
+                    .HasColumnType("date")
+                    .HasDefaultValueSql("(getdate())");
+
+                entity.Property(e => e.FechaHoraCreacion)
+                    .HasColumnType("datetime")
+                    .HasDefaultValueSql("(getdate())");
+
+                entity.Property(e => e.MontoRecuperadoMes).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.MoraTotal).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.MoraVencida).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.MoraVigente).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.PorClienteAlDia).HasColumnType("decimal(8, 2)");
+
+                entity.Property(e => e.PorEnMora).HasColumnType("decimal(8, 2)");
+
+                entity.Property(e => e.PorMoraVencida).HasColumnType("decimal(8, 2)");
+
+                entity.Property(e => e.PorMoraVigente).HasColumnType("decimal(8, 2)");
+
+                entity.Property(e => e.SaldoCartera).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Sucursal)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+            });
+
+            modelBuilder.Entity<IndicadoresSupervisor>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToTable("IndicadoresSupervisor", "Reporte");
+
+                entity.Property(e => e.CreditoPromedio).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.FechaCreacion).HasColumnType("date");
+
+                entity.Property(e => e.FechaHoraCreacion).HasColumnType("datetime");
+
+                entity.Property(e => e.Id).ValueGeneratedOnAdd();
+
+                entity.Property(e => e.MontoRecuperadoMes).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.MoraTotal).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.MoraVencida).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.MoraVigente).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.PorClienteAlDia).HasColumnType("decimal(8, 2)");
+
+                entity.Property(e => e.PorEnMora).HasColumnType("decimal(8, 2)");
+
+                entity.Property(e => e.PorMoraVencida).HasColumnType("decimal(8, 2)");
+
+                entity.Property(e => e.PorMoraVigente).HasColumnType("decimal(8, 2)");
+
+                entity.Property(e => e.SaldoCartera).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Sucursal)
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Supervisor)
                     .HasMaxLength(100)
                     .IsUnicode(false);
             });

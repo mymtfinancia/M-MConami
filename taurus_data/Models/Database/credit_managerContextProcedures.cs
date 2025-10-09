@@ -42,8 +42,6 @@ namespace taurus_data.Models.Database
             modelBuilder.Entity<Hoja1Result>().HasNoKey().ToView(null);
             modelBuilder.Entity<Hoja2Result>().HasNoKey().ToView(null);
             modelBuilder.Entity<IndicadoresGlobalesResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<IndicadoresPorSucursalResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<IndicadoresPorSupervisorResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<InformeDelMesResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<ObtenerDatosParaAbonoPagoResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<ObtenerEstadisticasResult>().HasNoKey().ToView(null);
@@ -652,7 +650,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<List<IndicadoresPorSucursalResult>> IndicadoresPorSucursalAsync(string ListaId, DateTime? FechaIndicador, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<int> IndicadoresPorSucursalAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -663,29 +661,16 @@ namespace taurus_data.Models.Database
 
             var sqlParameters = new []
             {
-                new SqlParameter
-                {
-                    ParameterName = "ListaId",
-                    Size = 400,
-                    Value = ListaId ?? Convert.DBNull,
-                    SqlDbType = System.Data.SqlDbType.VarChar,
-                },
-                new SqlParameter
-                {
-                    ParameterName = "FechaIndicador",
-                    Value = FechaIndicador ?? Convert.DBNull,
-                    SqlDbType = System.Data.SqlDbType.Date,
-                },
                 parameterreturnValue,
             };
-            var _ = await _context.SqlQueryAsync<IndicadoresPorSucursalResult>("EXEC @returnValue = [Reporte].[IndicadoresPorSucursal] @ListaId = @ListaId, @FechaIndicador = @FechaIndicador", sqlParameters, cancellationToken);
+            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Reporte].[IndicadoresPorSucursal]", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
             return _;
         }
 
-        public virtual async Task<List<IndicadoresPorSupervisorResult>> IndicadoresPorSupervisorAsync(string ListaId, DateTime? FechaIndicador, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<int> IndicadoresPorSupervisorAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -696,22 +681,9 @@ namespace taurus_data.Models.Database
 
             var sqlParameters = new []
             {
-                new SqlParameter
-                {
-                    ParameterName = "ListaId",
-                    Size = 400,
-                    Value = ListaId ?? Convert.DBNull,
-                    SqlDbType = System.Data.SqlDbType.VarChar,
-                },
-                new SqlParameter
-                {
-                    ParameterName = "FechaIndicador",
-                    Value = FechaIndicador ?? Convert.DBNull,
-                    SqlDbType = System.Data.SqlDbType.Date,
-                },
                 parameterreturnValue,
             };
-            var _ = await _context.SqlQueryAsync<IndicadoresPorSupervisorResult>("EXEC @returnValue = [Reporte].[IndicadoresPorSupervisor] @ListaId = @ListaId, @FechaIndicador = @FechaIndicador", sqlParameters, cancellationToken);
+            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Reporte].[IndicadoresPorSupervisor]", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 

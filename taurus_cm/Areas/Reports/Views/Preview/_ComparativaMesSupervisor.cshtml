@@ -2,8 +2,8 @@
 @using taurus_data.Models.ViewModels
 @model ComparativaSupervisorViewModel
 @{
-    var idsAnalistas = Model.DatosFecha1.Select(x => x.NombreSupervisor)
-        .Union(Model.DatosFecha2.Select(x => x.NombreSupervisor))
+    var idsAnalistas = Model.DatosFecha1.Select(x => x.Supervisor)
+        .Union(Model.DatosFecha2.Select(x => x.Supervisor))
         .Distinct()
         .OrderBy(x => x);
 
@@ -44,12 +44,12 @@
         @foreach (var id in idsAnalistas)
         {
 
-            var f1 = Model.DatosFecha1.FirstOrDefault(x => x.NombreSupervisor == id);
-            var f2 = Model.DatosFecha2.FirstOrDefault(x => x.NombreSupervisor == id);
+            var f1 = Model.DatosFecha1.FirstOrDefault(x => x.Supervisor == id);
+            var f2 = Model.DatosFecha2.FirstOrDefault(x => x.Supervisor == id);
 
             <thead>
                 <tr>
-                    <th rowspan="2">Supervisor<br><span class="fw-italic-bold">@(f1.NombreSupervisor ?? "-") (@(f1.Sucursal ?? "-"))</span></th>
+                    <th rowspan="2">Supervisor<br><span class="fw-italic-bold">@(f1.Supervisor ?? "-") (@(f1.Sucursal ?? "-"))</span></th>
                     <th rowspan="2">Indicadores</th>
                     <th class="bg-title fechafin"></th>
                     <th class="bg-title fechainicio"></th>

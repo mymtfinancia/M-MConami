@@ -236,6 +236,14 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Reporte].[IndicadoresSucursal]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Reporte].[IndicadoresSupervisor]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Caja].[InfoArqueoPorCaja_V]",
          "ObjectType": 3
       },
