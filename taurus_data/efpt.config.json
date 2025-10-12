@@ -132,6 +132,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Colaborador].[SucursalesAsignadasGerenteRegional]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Core].[FileData]",
          "ObjectType": 0
       },

@@ -11,11 +11,17 @@ namespace taurus_cm.Helpers
         IQueryable<T> query,
         Usuarios usuarioLogeado,
         Func<IQueryable<T>, IQueryable<T>> accionSucursal,
+        Func<IQueryable<T>, IQueryable<T>>? accionGerenteRegional = null,
         Func<IQueryable<T>, IQueryable<T>>? accionPromotor = null
         )
         {
             if (!(usuarioLogeado.IdPuesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.IdPuesto == (int)EnumPuestos.SuperAdministrador))
             {
+                if (usuarioLogeado.IdPuesto == (int)EnumPuestos.GerenteRegional)
+                {
+                    if (accionGerenteRegional != null)
+                        return accionGerenteRegional(query);
+                }
                 if (usuarioLogeado.IdPuesto == (int)EnumPuestos.SupervisorDeCreditos 
                     || usuarioLogeado.IdPuesto == (int)EnumPuestos.Desembolsador 
                     || usuarioLogeado.IdPuesto == (int)EnumPuestos.GerenteOperativa
@@ -33,6 +39,7 @@ namespace taurus_cm.Helpers
             List<T> lista,
             Usuarios usuarioLogeado,
             Func<List<T>, List<T>> accionSucursal,
+            Func<List<T>, List<T>>? accionGerenteRegional = null,
             Func<List<T>, List<T>>? accionPromotor = null
         )
         {
@@ -41,6 +48,11 @@ namespace taurus_cm.Helpers
             // Aplicar restricciones según el puesto del usuario
             if (!(usuarioLogeado.IdPuesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.IdPuesto == (int)EnumPuestos.SuperAdministrador))
             {
+                if (usuarioLogeado.IdPuesto == (int)EnumPuestos.GerenteRegional)
+                {
+                    if (accionGerenteRegional != null)
+                        return accionGerenteRegional(lista);
+                }
                 if (usuarioLogeado.IdPuesto == (int)EnumPuestos.SupervisorDeCreditos
                     || usuarioLogeado.IdPuesto == (int)EnumPuestos.Desembolsador
                     || usuarioLogeado.IdPuesto == (int)EnumPuestos.GerenteOperativa

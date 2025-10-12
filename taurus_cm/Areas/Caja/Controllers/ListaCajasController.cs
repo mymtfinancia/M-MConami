@@ -13,6 +13,7 @@ using taurus_cm.Helpers;
 using taurus_cm.Utils;
 using taurus_data.Constants;
 using taurus_data.Extensions;
+using taurus_data.Interfaces;
 using taurus_data.Models.Database;
 using taurus_data.Models.Vendor;
 using Wangkanai.Extensions;
@@ -26,28 +27,44 @@ namespace taurus_cm.Areas.Caja.Controllers
         private readonly ILogger<ListaCajasController> _logger;
         private readonly credit_managerContext _context;
         private readonly UserManager<IdentityUser> _userManager;
-
+        private readonly IApplicationUser _applicationUser;
         public ListaCajasController(credit_managerContext context, UserManager<IdentityUser> userManager, ILogger<ListaCajasController> logger,
-            IHttpContextAccessor accessor, IConfiguration configuration)
+            IHttpContextAccessor accessor, IConfiguration configuration,IApplicationUser applicationUser)
             : base(accessor, configuration)
         {
             _logger = logger;
             _context = context;
             _userManager = userManager;
+            _applicationUser = applicationUser;
         }
         // GET: ListaCajasController
         public async Task<ActionResult> Index()
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
             IQueryable<ListaCajas> model = _context.ListaCajas;
 
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            switch (usuarioLogeado.Puesto)
             {
-                //Aplicar restriccion por sucursal.
-                model = model.Where(a => a.IdSucursal.Equals(usuarioLogeado.Sucursal));
+                case (int)EnumPuestos.SuperAdministrador:
+                case (int)EnumPuestos.GerenteGeneral:
+                    // Puede ver todas las sucursales (sin filtro)
+                    break;
+
+                case (int)EnumPuestos.GerenteRegional:
+
+                    model = model.Where(a => idsSucursales.Contains(a.IdSucursal));
+                    break;
+
+                default:
+                    model = model.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
+                    break;
             }
+
             var data = model.OrderByDescending(a => a.Id).ToList();
             var sucursales = await _context.Sucursal.ToListAsync();
             var datosColaboradores = await _context.DatosGeneralesColaborador.ToListAsync();

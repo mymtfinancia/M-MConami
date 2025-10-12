@@ -1,7 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using SinRiesgoServices;
 using System.Data;
+using System.Linq;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Helpers;
 using taurus_cm.Utils;
@@ -49,6 +51,8 @@ namespace taurus_cm.Areas.Credit.Controllers
 
             CarteraActivaCumpleanosV infoCliente = _context.CarteraActivaCumpleanosV.Where(c => c.IdCredito == cartera.IdCredito).FirstOrDefault();
 
+            var cajaAbierta = _context.Cajas.Where(c => c.IdSucursal == infoCliente.IdSucursal && c.IdEstado == 3).FirstOrDefault();
+
             if (arqueoDeHoy != null)
                 diaCerrado = true;
 
@@ -59,6 +63,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             await _context.DisposeAsync();
 
             this.ViewBag.IdGestion = idGestion;
+            this.ViewBag.cajaAbierta = cajaAbierta;
             this.ViewBag.PlanPago = planPago;
             this.ViewBag.Historico = pagos;
             this.ViewBag.DiaCerrado = diaCerrado;
@@ -122,6 +127,9 @@ namespace taurus_cm.Areas.Credit.Controllers
 
         public async Task<IActionResult> Cartera()
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             List<CobrosDelDiaV> cartera;
 
             DatosGeneralesColaborador usuarioLogeado = await _context.DatosGeneralesColaborador
@@ -141,6 +149,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                cartera,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList(),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal)).ToList(),
                data => data.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList());
 
             return View(cartera);
@@ -254,12 +263,16 @@ namespace taurus_cm.Areas.Credit.Controllers
 
         public async Task<IActionResult> AbonosDelDia()
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             List<UsuariosConCobrosDelDiaV> colaboradores = await _context.UsuariosConCobrosDelDiaV.ToListAsync();
 
             colaboradores = RestriccionesHelper.AplicarRestricciones_SP(
                 colaboradores,//consulta hacia la base de datos
                 _applicationUser.UsuarioLogeado,//Usuario logueado, utilizado para determinar su puesto y aplicar filtros
                 colaboradores => colaboradores.Where(c => c.Sucursal == _applicationUser.UsuarioLogeado.IdSucursal).ToList(),//filtro por sucursal
+                colaboradores => colaboradores.Where(c => idsSucursales.Contains(c.Sucursal)).ToList(),
                 colaboradores => colaboradores.Where(c => c.IdUsuario == _applicationUser.UsuarioLogeado.Id).ToList());//filtro por promotor
 
             var sucursales = await _context.Sucursal.ToListAsync();
@@ -269,6 +282,9 @@ namespace taurus_cm.Areas.Credit.Controllers
 
         public async Task<IActionResult> ObtenerAbonosDelDia(DataTableAjaxRequest dataTableRequest, int oficial, int sucursal,int abono)
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             var dataTable = dataTableRequest.GetProcessed();
             IQueryable<PagosPorUsuarioV> query = _context.PagosPorUsuarioV.Where(a => a.FechaDePago == DateTime.Now.Date);
 
@@ -276,6 +292,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                 query,//consulta hacia la base de datos
                 _applicationUser.UsuarioLogeado,//Usuario logueado, utilizado para determinar su puesto y aplicar filtros
                 pagos => pagos.Where(p => p.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal),//filtro por sucursal
+                pagos => pagos.Where(p => idsSucursales.Contains(p.IdSucursal.Value)),
                 pagos => pagos.Where(p => p.IdCreadoPor == _applicationUser.UsuarioLogeado.Id));//filtro por promotor
 
             if (sucursal != 0)
@@ -350,6 +367,9 @@ namespace taurus_cm.Areas.Credit.Controllers
 
         public async Task<IActionResult> RutaDeTrabajo()
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             DatosGeneralesColaborador usuarioLogeado = await _context.DatosGeneralesColaborador
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
@@ -377,6 +397,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                model,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.IdSucursalPromotor == usuarioLogeado.Sucursal).ToList(),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal.Value)).ToList(),
                data => data.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList());
 
             promotores = RestriccionesHelper.AplicarRestricciones_SP(
@@ -397,6 +418,9 @@ namespace taurus_cm.Areas.Credit.Controllers
 
         public async Task<IActionResult> RutaDeTrabajoFiltro(int idPromotor = 0, int idFiltroEstadoRuta = 0, string barrio = "", int idSucursal = 0)
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             DatosGeneralesColaborador usuarioLogeado = await _context.DatosGeneralesColaborador
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
@@ -415,6 +439,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                model,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.IdSucursalPromotor == usuarioLogeado.Sucursal).ToList(),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal.Value)).ToList(),
                data => data.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList());
 
             //Aplicar filtros, si es que hay alguno seleccionado en pantalla.

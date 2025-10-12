@@ -1,8 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using OfficeOpenXml.Table;
 using OfficeOpenXml;
+using OfficeOpenXml.Table;
+using System.Linq;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Helpers;
 using taurus_cm.Utils;
@@ -42,7 +43,8 @@ namespace taurus_cm.Areas.Cliente.Controllers
             if (usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador 
                 || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral 
                 ||  usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos
-                || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteOperativa)
+                || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteOperativa
+                || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteRegional)
             {
                 return RedirectToAction("Wellcome");
             }
@@ -53,7 +55,10 @@ namespace taurus_cm.Areas.Cliente.Controllers
         [SecurityFilter("AppHome")]
         [HttpGet]
         public async Task<IActionResult> Wellcome(int? idSucursal, int? idOficial)
-        {           
+        {
+            var sucursalesAsignadas = await _aplication.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             IQueryable<MetasGestorV> metas = _context.MetasGestorV.Where(m => m.FechaCreacion.Date == DateTime.Now.Date);
 
             var gestores = await _context.Procedures.ObtenerUsuariosAsync(_aplication.UsuarioLogeado.UserId);
@@ -61,7 +66,8 @@ namespace taurus_cm.Areas.Cliente.Controllers
             metas = RestriccionesHelper.AplicarRestricciones(
                 metas,
                 _aplication.UsuarioLogeado,
-                metas => metas.Where(m => m.IdSucursal == _aplication.UsuarioLogeado.IdSucursal));
+                metas => metas.Where(m => m.IdSucursal == _aplication.UsuarioLogeado.IdSucursal),
+                metas => metas.Where(m => idsSucursales.Contains(m.IdSucursal)));
 
             List<sp_MetasConsolidadoSucursalResult> resul = await _context.Procedures.sp_MetasConsolidadoSucursalAsync(null,null);
             List<SP_EstadisticasResult> data = await _context.Procedures.SP_EstadisticasAsync();
@@ -69,12 +75,14 @@ namespace taurus_cm.Areas.Cliente.Controllers
             resul = RestriccionesHelper.AplicarRestricciones_SP(
                 resul,
                 _aplication.UsuarioLogeado,
-                resul => resul.Where(r => r.IdSucursal == _aplication.UsuarioLogeado.IdSucursal).ToList());
+                resul => resul.Where(r => r.IdSucursal == _aplication.UsuarioLogeado.IdSucursal).ToList(),
+                resul => resul.Where(r => idsSucursales.Contains(r.IdSucursal)).ToList());
 
             data = RestriccionesHelper.AplicarRestricciones_SP(
                 data,
                 _aplication.UsuarioLogeado,
-                data => data.Where(d => d.IdSucursal == _aplication.UsuarioLogeado.IdSucursal).ToList());
+                data => data.Where(d => d.IdSucursal == _aplication.UsuarioLogeado.IdSucursal).ToList(),
+                data => data.Where(d=> idsSucursales.Contains(d.IdSucursal.Value)).ToList());
 
             List<MetasGestorV> MetasGestor = await metas.ToListAsync();
 
@@ -103,12 +111,16 @@ namespace taurus_cm.Areas.Cliente.Controllers
 
         public async Task<IActionResult> ExcelMetaSucursal(int idSucursal)
         {
+            var sucursalesAsignadas = await _aplication.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             List<sp_MetasConsolidadoSucursalResult> resul = await _context.Procedures.sp_MetasConsolidadoSucursalAsync(null, null);
 
             resul = RestriccionesHelper.AplicarRestricciones_SP(
                 resul,
                 _aplication.UsuarioLogeado,
-                resul => resul.Where(r => r.IdSucursal == _aplication.UsuarioLogeado.IdSucursal).ToList());
+                resul => resul.Where(r => r.IdSucursal == _aplication.UsuarioLogeado.IdSucursal).ToList(),
+                resul => resul.Where(r => idsSucursales.Contains(r.IdSucursal)).ToList());
 
             //filtrando data por sucursal
             if (idSucursal != 0)
@@ -175,12 +187,16 @@ namespace taurus_cm.Areas.Cliente.Controllers
 
         public async Task<IActionResult> ExcelMetasGestor(int idSucursal,int idOficial)
         {
+            var sucursalesAsignadas = await _aplication.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             IQueryable<MetasGestorV> metas = _context.MetasGestorV.Where(m => m.FechaCreacion.Date == DateTime.Now.Date);
 
             metas = RestriccionesHelper.AplicarRestricciones(
                 metas,
                 _aplication.UsuarioLogeado,
-                metas => metas.Where(m => m.IdSucursal == _aplication.UsuarioLogeado.IdSucursal));
+                metas => metas.Where(m => m.IdSucursal == _aplication.UsuarioLogeado.IdSucursal),
+                metas => metas.Where(m => idsSucursales.Contains(m.IdSucursal)));
 
             //filtrando data por sucursal
             if (idSucursal != 0)
@@ -228,7 +244,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 r.CobrosHechosMoraDia ,
                 r.TotalRecuperadoMoraDia ,
                 r.PorcentajeMetaMoraDia ,
-    }).ToList();
+            }).ToList();
 
 
             using var package = new ExcelPackage();
@@ -326,6 +342,9 @@ namespace taurus_cm.Areas.Cliente.Controllers
         [HttpGet]
         public async Task<IActionResult> Index()
         {
+            var sucursalesAsignadas = await _aplication.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
             IQueryable<InformacionClienteV> infoClienteResult = _context.InformacionClienteV;
@@ -336,6 +355,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
                infoClienteResult,
                _aplication.UsuarioLogeado,
                data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal)),
                data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             infoClienteResult = infoClienteResult.Take(25);
@@ -348,6 +368,9 @@ namespace taurus_cm.Areas.Cliente.Controllers
         [SecurityFilter(actionName: "Index")]
         public async Task<IActionResult> ListadoClientes(string search)
         {
+            var sucursalesAsignadas = await _aplication.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
             IQueryable<InformacionClienteV> infoClienteResult = _context.InformacionClienteV;
@@ -356,6 +379,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
               infoClienteResult,
               _aplication.UsuarioLogeado,
               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+              data => data.Where(a => idsSucursales.Contains(a.IdSucursal)),
               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             if (!string.IsNullOrEmpty(search))

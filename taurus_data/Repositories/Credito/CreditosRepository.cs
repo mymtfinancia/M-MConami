@@ -12,6 +12,7 @@ using System.Text;
 using System.Threading.Tasks;
 using taurus_data.Constants;
 using taurus_data.Extensions;
+using taurus_data.Interfaces;
 using taurus_data.Models.Credito;
 using taurus_data.Models.Database;
 using taurus_data.Models.Vendor;
@@ -24,22 +25,29 @@ namespace taurus_data.Repositories.Credito
     public class CreditosRepository : Repository<SolicitudCreditoV>, ICreditosRepository
     {
         private ILogger _logger;
-
-        public CreditosRepository(credit_managerContext _dbContext, IHttpContextAccessor accessor, ILogger logger) : base(_dbContext, accessor)
+        private IApplicationUser _applicationUser;
+        public CreditosRepository(credit_managerContext _dbContext, IHttpContextAccessor accessor, ILogger logger,IApplicationUser applicationUser) : base(_dbContext, accessor)
         {
             _logger = logger;
+            _applicationUser = applicationUser;
         }
 
         public static IQueryable<T> AplicarRestricciones<T>(
         IQueryable<T> query,
         DatosGeneralesColaborador usuarioLogeado,
         Func<IQueryable<T>, IQueryable<T>> accionSucursal,
+          Func<IQueryable<T>, IQueryable<T>>? accionGerenteRegional = null,
         Func<IQueryable<T>, IQueryable<T>>? accionPromotor = null
         )
         {
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.GerenteRegional)
+                {
+                    if (accionGerenteRegional != null)
+                        return accionGerenteRegional(query);
+                }
+                else if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos
                     || usuarioLogeado.Puesto == (int)EnumPuestos.Desembolsador
                     || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteOperativa
                     || usuarioLogeado.Puesto == (int)EnumPuestos.Cajero
@@ -54,6 +62,9 @@ namespace taurus_data.Repositories.Credito
         }
         public async Task<DataTableAjaxResult<SolicitudCreditoV>> ObtenerCreditosForDataTable(EstadoCredito estado, DataTableAjaxRequest dataTableRequest, int filtroSucursal = 0)
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             //Consulta completa.
             int state = (int)estado;
 
@@ -72,6 +83,7 @@ namespace taurus_data.Repositories.Credito
                query,
                colaborador,
                data => data.Where(a => a.IdSucursal == colaborador.Sucursal),
+                data => data.Where(a => idsSucursales.Contains(a.IdSucursal.Value)),
                data => data.Where(a => a.IdPromotor == colaborador.Id));
 
             //Devolviendo modelo para DataTable.
@@ -80,6 +92,9 @@ namespace taurus_data.Repositories.Credito
 
         public async Task<DataTableAjaxResult<SolicitudCreditoV>> ObtenerCreditosDevueltosForDataTable(DataTableAjaxRequest dataTableRequest, int filtroSucursal = 0)
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             DatosGeneralesColaborador colaborador = _dbContext.DatosGeneralesColaborador
                 .Where(a => a.UserId.ToLower().Equals(this._userId + "".ToLower())).FirstOrDefault();
 
@@ -96,6 +111,7 @@ namespace taurus_data.Repositories.Credito
                query,
                colaborador,
                data => data.Where(a => a.IdSucursal == colaborador.Sucursal),
+                data => data.Where(a => idsSucursales.Contains(a.IdSucursal.Value)),
                data => data.Where(a => a.IdPromotor == colaborador.Id));
 
             //Devolviendo modelo para DataTable.
@@ -104,6 +120,9 @@ namespace taurus_data.Repositories.Credito
 
         public async Task<DataTableAjaxResult<SolicitudCreditoV>> ObtenerCreditosForDataTable(DataTableAjaxRequest dataTableRequest, int filtroSucursal = 0)
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             DatosGeneralesColaborador colaborador = _dbContext.DatosGeneralesColaborador
                 .Where(a => a.UserId.ToLower().Equals(this._userId + "".ToLower())).FirstOrDefault();
 
@@ -118,6 +137,7 @@ namespace taurus_data.Repositories.Credito
                query,
                colaborador,
                data => data.Where(a => a.IdSucursal == colaborador.Sucursal),
+                data => data.Where(a => idsSucursales.Contains(a.IdSucursal.Value)),
                data => data.Where(a => a.IdPromotor == colaborador.Id));
 
             return await ObtenerCreditosForDataTableComun(query, dataTableRequest);
