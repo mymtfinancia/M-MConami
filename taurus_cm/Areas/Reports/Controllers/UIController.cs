@@ -1027,6 +1027,8 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             await _context.Procedures.IndicadoresPromotorAsync();
 
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+
             var fechaInicio = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
             var fechaFin = DateTime.Now.Date;
 
@@ -1039,7 +1041,19 @@ namespace taurus_cm.Areas.Reports.Controllers
             // 🔹 Filtrar gestores según puesto
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.GerenteOperativa)
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.GerenteRegional)
+                {
+                    var nombresSucursales = sucursalesAsignadas.Select(s => s.Nombre).ToList();
+
+                    todosLosGestores = _context.GrupoSupervisoresV
+                        .Where(g => nombresSucursales.Contains(g.Sucursal)).ToList();
+
+                    indicadoresMes = indicadoresMes
+                        .Where(d => nombresSucursales.Contains(d.Sucursal))
+                        .ToList();
+
+                }
+                else if (usuarioLogeado.Puesto == (int)EnumPuestos.GerenteOperativa)
                 {
                     todosLosGestores = todosLosGestores
                         .Where(c => c.Sucursal.Equals(_applicationUser.UsuarioLogeado.Sucursal))
