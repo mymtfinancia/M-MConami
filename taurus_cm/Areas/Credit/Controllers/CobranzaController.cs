@@ -404,6 +404,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                promotores,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList(),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal)).ToList(),
                data => data.Where(a => a.Id == usuarioLogeado.Id).ToList());
 
             await _context.DisposeAsync();

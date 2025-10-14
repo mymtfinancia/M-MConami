@@ -969,6 +969,7 @@ namespace taurus_cm.Areas.Reports.Controllers
         [HttpGet]
         public async Task<IActionResult> ClientesCuotasPendientes()
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
 
             List<ObtenerUsuariosConCarteraResult> colaboradores = await _context.Procedures.ObtenerUsuariosConCarteraAsync(this._userLoggedId);
 
@@ -976,6 +977,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                colaboradores,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal).ToList(),
+               data => data.Where(a => sucursalesAsignadas.Any(s => s.IdSucursal == a.IdSucursal)).ToList(),
                data => data.Where(a => a.Id == _applicationUser.UsuarioLogeado.Id).ToList());
             List<Sucursal> sucursal = _context.Sucursal.ToList();
 
@@ -999,7 +1001,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                     result,
                     _applicationUser.UsuarioLogeado,
                     result => result.Where(r => r.idSucursal == _applicationUser.UsuarioLogeado.IdSucursal).ToList(),
-                     result => result.Where(r => sucursalesAsignadas.Any(s=> s.IdSucursal == r.idSucursal)).ToList(),
+                    result => result.Where(r => sucursalesAsignadas.Any(s=> s.IdSucursal == r.idSucursal)).ToList(),
                     result => result.Where(r => r.idOficialCredito == _applicationUser.UsuarioLogeado.Id).ToList());
 
                 if (idSucursal != 0)

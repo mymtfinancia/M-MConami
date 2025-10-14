@@ -330,6 +330,15 @@ namespace taurus_cm.Areas.Usuario.Controllers
         {
             try
             {
+                // Verificar si ya existe una asignación activa con la misma sucursal y gerente
+                var existeAsignacion = await _context.SucursalesAsignadasGerenteRegional
+                    .AnyAsync(x => x.IdGerente == userId && x.IdSucursal == IdSucursal && x.Activo.Value);
+
+                if (existeAsignacion)
+                {
+                    return Json(new { success = false, message = "Esta sucursal ya está asignada a este colaborador." });
+                }
+
                 var nuevaAsignacion = new SucursalesAsignadasGerenteRegional()
                 {
                     IdGerente = userId,
@@ -342,17 +351,21 @@ namespace taurus_cm.Areas.Usuario.Controllers
                 };
 
                 _context.SucursalesAsignadasGerenteRegional.Add(nuevaAsignacion);
+
+                // Invalida cache del usuario logueado (si aplica a este contexto)
                 _applicationUser.InvalidarCacheSucursales(_applicationUser.UsuarioLogeado.UserId.Value);
+
                 await _context.SaveChangesAsync();
 
-                return Json(new { success = true, message = "Sucursal agregada correctamente" });
+                return Json(new { success = true, message = "Sucursal agregada correctamente." });
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al guardar la sucursal");
-                return Json(new { success = false });
+                return Json(new { success = false, message = "Error al guardar la sucursal." });
             }
         }
+
         [HttpPost]
         public async Task<IActionResult> CambiarEstadoSucursal(int IdAsignacion,bool activo)
         {
