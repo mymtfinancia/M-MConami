@@ -15,6 +15,7 @@ namespace taurus_data.Constants
         GerenteOperativa = 5,
         Desembolsador = 6,
         Promotor = 7,
-        Cajero = 8
+        Cajero = 8,
+        GerenteRegional = 9
     }
 }

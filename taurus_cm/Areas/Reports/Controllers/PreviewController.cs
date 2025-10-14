@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Linq;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Helpers;
 using taurus_cm.Utils;
@@ -50,6 +51,9 @@ namespace taurus_cm.Areas.Reports.Controllers
         [HttpPost]
         public async Task<IActionResult> Desembolsos(DateTime? start, DateTime? end, int? promotorId, string sucursal,int IdDesembolsador, [FromServices] IReportsRepository _reports)
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
               .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
             bool esAdmin = false;
@@ -65,6 +69,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                     data,
                     _applicationUser.UsuarioLogeado,
                     data => data.Where(d => d.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal).ToList(),
+                    data => data.Where(a => idsSucursales.Contains(a.IdSucursal.Value)).ToList(),
                     data => data.Where(d => d.IdOficial == _applicationUser.UsuarioLogeado.Id).ToList()
                     );
                 

@@ -1,5 +1,6 @@
 ﻿@using System.Web;
 @using taurus_cm;
+@using taurus_data.Constants
 @model DatosGeneralesColaboradorV
 
 @{
@@ -21,9 +22,9 @@
             <div class="row flex-grow-1">
                 <div class="col-md-auto col-12 text-center">
                     <div class="cui-dropzone">
-                        <form ref="dropzoneProfile" action="@Url.Action("UploadFile", "FileData", new { Area = "Core"})" class="dropzone needsclick h-100" id="dropzone-profile" :style="{'pointer-events': Colaborador.Id ? 'all' : 'none'}">
+                        <form ref="dropzoneProfile" action="@Url.Action("UploadFile", "FileData", new { Area = "Core" })" class="dropzone needsclick h-100" id="dropzone-profile" :style="{'pointer-events': Colaborador.Id ? 'all' : 'none'}">
                             <div v-if="Colaborador.Id" class="dz-message needsclick flex-column align-items-center justify-content-center flex-grow-1 p-0 m-0 h-100">
-                                <img v-if="Colaborador.ProfileImage" :src="'@Url.Action("GetFile", "FileData", new { Area = "Core"})/' + Colaborador.ProfileImage + '?width=100'" alt
+                                <img v-if="Colaborador.ProfileImage" :src="'@Url.Action("GetFile", "FileData", new { Area = "Core" })/' + Colaborador.ProfileImage + '?width=100'" alt
                                      class="d-block ui-w-100 rounded-circle" style="width: 100px; height: 100px">
                                 <i v-else class="ion ion-md-person d-block ui-w-100 rounded-circle mb-3" style="font-size: 80px"></i>
                                 <span>¿Quieres cambiarla?</span>
@@ -111,6 +112,13 @@
                             <a ref="btnTabGeneral" class="list-group-item list-group-item-action active" data-toggle="list" href="#account-general">General</a>
                             <a ref="btnTabPassword" class="list-group-item list-group-item-action" data-toggle="list" href="#account-change-password">Contraseña</a>
                             <a ref="btnTabPermisos" class="list-group-item list-group-item-action" data-toggle="list" href="#permissions-box">Permisos</a>
+                            @if(Model.Id > 0)
+                            {
+                                if(Model.Puesto == (int)EnumPuestos.GerenteRegional){
+
+                                    <a ref="btnTabAsignarSucursal" class="list-group-item list-group-item-action" data-toggle="list" href="#asignarSucursal">Asignar Sucursal</a>
+                                }
+                            }
                         </div>
                     </div>
                     <div class="col-md-9">
@@ -119,7 +127,7 @@
                                 <div class="card-body pb-3">
                                     <div class="form-group">
                                         <label class="form-label">Sucursal</label>
-                                        <tom-select-ajax v-once source-url="@Url.Action("Sucursales", "Catalog", new {area = "Core"})"
+                                        <tom-select-ajax v-once source-url="@Url.Action("Sucursales", "Catalog", new { area = "Core" })"
                                                          label-field="nombre" :search-field="['nombre']"
                                                          v-model="Colaborador.Sucursal" init-name="@Model.NombreSucursal"
                                                          placeholder="Selecciona una sucursal"
@@ -127,7 +135,7 @@
                                     </div>
                                     <div class="form-group">
                                         <label class="form-label">Puesto</label>
-                                        <tom-select-ajax v-once source-url="@Url.Action("Puestos", "Catalog", new {area = "Core"})"
+                                        <tom-select-ajax v-once source-url="@Url.Action("Puestos", "Catalog", new { area = "Core" })"
                                                          v-model="Colaborador.Puesto" init-name="@Model.NombrePuesto"
                                                          label-field="nombre" :search-field="['nombre']"
                                                          placeholder="Selecciona un puesto"
@@ -187,7 +195,7 @@
                                             </span>
                                         </label>
                                     </div>
-                                    
+
                                 </div>
                             </div>
                             <div class="tab-pane fade" id="account-change-password">
@@ -320,6 +328,85 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class="tab-pane fade show" id="asignarSucursal">
+                                <div class="card-body pb-3">
+
+                                    <!-- Sucursales Asignadas -->
+                                    <div class="card shadow-sm">
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                                <h6 class="mb-0">Sucursales Asignadas</h6>
+                                                <button class="btn btn-primary btn-sm" data-toggle="modal" data-target="#modalAsignar">
+                                                    <i class="bi bi-plus-lg"></i> Asignar Sucursal
+                                                </button>
+                                            </div>
+
+                                            @* <input type="text" class="form-control mb-3" placeholder="Buscar por nombre de sucursal..." id="buscador"> *@
+
+                                            <ul class="list-group" v-if="Sucursales?.length > 0">
+                                                <li v-for="sucursal in Sucursales" :key="sucursal.Id" class="list-group-item d-flex justify-content-between align-items-center">
+                                                    {{ sucursal.nombre }}
+                                                    <span class="badge rounded-pill" :class="sucursal.activo ? 'bg-success' : 'bg-secondary'">
+                                                        <i :class="sucursal.activo ? 'fas fa-check-circle me-1' :'fas fa-circle-xmark me-1'"></i>
+                                                        {{ sucursal.activo ? 'Activa' : 'Inactiva' }}
+                                                    </span>
+                                                    <div class="btn-group">
+                                                        <button class="btn btn-sm btn-outline-primary" v-on:click.prevent="toggleEstado(sucursal)" :disabled="!UI.EnableSave">
+                                                            {{ sucursal.activo ? 'Inhabilitar' : 'Activar' }}
+                                                        </button>
+                                                        <button class="btn btn-sm btn-outline-danger" v-on:click.prevent="eliminarSucursal(sucursal)" :disabled="!UI.EnableSave">
+                                                            Eliminar
+                                                        </button>
+                                                    </div>
+                                                </li>
+                                            </ul>
+
+                                            <!-- Mensaje si no hay sucursales -->
+                                            <div v-else class="text-center text-muted p-3">
+                                                No se encontraron sucursales
+                                            </div>
+
+
+                                        </div>
+                                    </div>
+
+                                    <!-- Modal Asignar Sucursal -->
+                                    <div class="modal fade" id="modalAsignar" tabindex="-1" role="dialog" aria-labelledby="modalAsignarLabel" aria-hidden="true">
+                                        <div class="modal-dialog" role="document">
+                                            <form>
+                                                <div class="modal-content">
+                                                    <div class="modal-header">
+                                                        <h5 class="modal-title" id="modalAsignarLabel">Asignar nueva sucursal</h5>
+                                                        <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
+                                                            <span aria-hidden="true">&times;</span>
+                                                        </button>
+                                                    </div>
+                                                    <div class="modal-body">
+                                                        <div class="form-group">
+                                                            <label class="form-label font-weight-bold">Seleccionar sucursal</label>
+                                                            <tom-select-ajax source-url="@Url.Action("Sucursales", "Catalog", new { area = "Core" })"
+                                                                             label-field="nombre"
+                                                                             :search-field="['nombre']"
+                                                                             v-model="NuevaSucursal.Id"
+                                                                             :init-name="Colaborador.NombreSucursal"
+                                                                             class="form-control"
+                                                                             placeholder="Seleccione una sucursal..."
+                                                                             required>
+                                                            </tom-select-ajax>
+                                                        </div>
+                                                    </div>
+                                                    <div class="modal-footer">
+                                                        <button type="button" class="btn btn-light" data-dismiss="modal">Cancelar</button>
+                                                        <button type="button" class="btn btn-primary" v-on:click.prevent="AgregarSucursal()" :disabled="!UI.EnableSave">Guardar</button>
+                                                    </div>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+
+
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -337,7 +424,7 @@
     </form>
 </div>
 
-@section Styles{
+@section Styles {
     <link rel="stylesheet" href="~/vendor/css/tom-select.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/dropzone/dropzone.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-duallistbox/bootstrap-duallistbox.css">
@@ -377,9 +464,9 @@
         }
 
     </style>
-                }
+}
 
-@section Scripts{
+@section Scripts {
     <script src="~/vendor/js/tom-select.complete.min.js"></script>
     <script src="~/assets/vendor/libs/dropzone/dropzone.js"></script>
     <script src="~/assets/vendor/libs/input-mask/jquery.inputmask.js"></script>
@@ -425,7 +512,11 @@
                         AplicaDispensaSi: @(Model.AplicaDispensa ? "true" : "false"),
                         AplicaDispensaNo: @(!Model.AplicaDispensa ? "true" : "false")
                     },
-                    Permisos: []
+                    Permisos: [],
+                    NuevaSucursal: {
+                    Id: null
+                    },
+                    Sucursales: @Html.Raw(Json.Serialize(ViewBag.SucursalesAsignadas))
                 }
             },
             methods: {
@@ -491,8 +582,109 @@
                         .catch(response => toastr.error("Error al crear el colaborador."))
                         .finally(() => vue.UI.EnableSave = true)
                 },
+                AgregarSucursal() {
+                    const vue = this;
+
+                    //Verificando formularios.
+                    if (!this.NuevaSucursal.Id) {
+                        toastr.warning("Debe seleccionar una sucursal.");
+                        return;
+                    }
+                    this.UI.EnableSave = false;
+
+                    const xhr = $.ajax({
+                        url: '@Url.Action("AgregarSucursal", "Colaborador")',
+                        type: "POST",
+                        data: {
+                            "userId": this.Colaborador.Id,
+                            "IdSucursal": this.NuevaSucursal.Id,
+                        }
+                    });
+                    xhr.done(function (json) {
+                        if (json.success) {
+                                toastr.success(json.message);
+                                setTimeout(function () {
+                                  location.reload()
+                                }, 1500);
+                        } else if (json.statusCode == 400) {
+                            toastr.warning(json.message);
+                        }
+                        else {
+                            toastr.warning(json.message);
+                        }
+                    });
+                    xhr.fail(function (data, textStatus) {
+                        toastr.error("Error al asignar la sucursal al colaborador.")
+                    });
+                    xhr.always(function () {
+                        vue.UI.EnableSave = true
+                    });
+                },
+                toggleEstado(sucursal) {
+                    const vue = this;
+
+                    this.UI.EnableSave = false;
+
+                    const xhr = $.ajax({
+                        url: '@Url.Action("CambiarEstadoSucursal", "Colaborador")',
+                        type: "POST",
+                        data: {
+                            "IdAsignacion": sucursal.id,
+                            "activo": !sucursal.activo
+                        }
+                    });
+                    xhr.done(function (json) {
+                        if (json.success) {
+                                toastr.success(json.message);
+                                setTimeout(function () {
+                                  location.reload()
+                                }, 1500);
+                        } else if (json.statusCode == 400) {
+                            toastr.warning(json.message);
+                        }
+                        else {
+                            toastr.warning("Por favor, revise la informacion del usuario.");
+                        }
+                    });
+                    xhr.fail(function (data, textStatus) {
+                        toastr.error("Error al asignar la sucursal al colaborador.")
+                    });
+                    xhr.always(function () {
+                        vue.UI.EnableSave = true
+                    });
+                },
+                eliminarSucursal(sucursal) {
+                    const vue = this;
+
+                    const xhr = $.ajax({
+                        url: '@Url.Action("EliminarSucursal", "Colaborador")',
+                        type: "POST",
+                        data: {
+                            "IdAsignacion": sucursal.id
+                        }
+                    });
+                    xhr.done(function (json) {
+                        if (json.success) {
+                                toastr.success(json.message);
+                                setTimeout(function () {
+                                  location.reload()
+                                }, 1500);
+                        } else if (json.statusCode == 400) {
+                            toastr.warning(json.message);
+                        }
+                        else {
+                            toastr.warning("Por favor, revise la informacion del usuario.");
+                        }
+                    });
+                    xhr.fail(function (data, textStatus) {
+                        toastr.error("Error al asignar la sucursal al colaborador.")
+                    });
+                    xhr.always(function () {
+                        vue.UI.EnableSave = true
+                    });
+                },
                 ModificarUsuario() {
-                    
+
                     const vue = this;
 
                     //Verificando formulario.
@@ -560,7 +752,7 @@
                     const vue = this;
                     this.UI.LoadingPermissions = true;
 
-                    fetch("@Url.Action("ObtenerPermisos", "ProcesosSistema", new {area="Core"})?userId=@Model.Id", {
+                    fetch("@Url.Action("ObtenerPermisos", "ProcesosSistema", new { area = "Core" })?userId=@Model.Id", {
                         headers: {
                             'Content-Type': 'application/json;charset=UTF-8'
                         }
@@ -628,7 +820,7 @@
                 }
             },
             mounted: function () {
-                
+
                 const vue = this;
                 console.log(vue.Colaborador);
 

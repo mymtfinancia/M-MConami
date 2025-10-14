@@ -15,6 +15,7 @@ using DocumentFormat.OpenXml.Spreadsheet;
 using taurus_cm.Utils;
 using taurus_cm.Areas.Core.Controllers;
 using Microsoft.EntityFrameworkCore;
+using taurus_data.Models.ModelDTO;
 
 namespace taurus_cm.Areas.Usuario.Controllers
 {
@@ -30,13 +31,14 @@ namespace taurus_cm.Areas.Usuario.Controllers
         private readonly ILogger<ColaboradorController> _logger;
         private readonly IEmailSender _emailSender;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IApplicationUser _applicationUser;
 
         public ColaboradorController(UserManager<IdentityUser> userManager,
             IUserStore<IdentityUser> userStore,
             SignInManager<IdentityUser> signInManager,
             ILogger<ColaboradorController> logger,
             IEmailSender emailSender,
-            IUnitOfWork unitOfWork, IHttpContextAccessor accessor, IConfiguration configuration, credit_managerContext context)
+            IUnitOfWork unitOfWork, IHttpContextAccessor accessor, IConfiguration configuration, credit_managerContext context, IApplicationUser applicationUser)
             : base(accessor, configuration)
         {
             _userManager = userManager;
@@ -47,6 +49,7 @@ namespace taurus_cm.Areas.Usuario.Controllers
             _emailSender = emailSender;
             _unitOfWork = unitOfWork;
             _context = context;
+            _applicationUser = applicationUser;
         }
 
         public async Task<IActionResult> Index()
@@ -65,6 +68,20 @@ namespace taurus_cm.Areas.Usuario.Controllers
             var model = await _unitOfWork.DatosGeneralesColaborador.ObtenerDeVista(Id);
             if (model == null)
                 return NotFound();
+
+            var sucursalesAsignadas = await (from sa in _context.SucursalesAsignadasGerenteRegional
+                                             join c in _context.Sucursal on sa.IdSucursal equals c.Id
+                                             where sa.IdGerente == Id
+                                             select new SucursalAsignadaDto
+                                             {
+                                                 Id = sa.Id,
+                                                 IdSucursal = c.Id,
+                                                 Nombre = c.Nombre,
+                                                 Activo = sa.Activo.Value
+                                             }).ToListAsync();
+
+            ViewBag.SucursalesAsignadas = sucursalesAsignadas;
+
             return View("Item", model);
         }
 
@@ -308,7 +325,99 @@ namespace taurus_cm.Areas.Usuario.Controllers
                 return Json(new { success = false });
             }
         }
+        [HttpPost]
+        public async Task<IActionResult> AgregarSucursal(int userId, int IdSucursal)
+        {
+            try
+            {
+                // Verificar si ya existe una asignación activa con la misma sucursal y gerente
+                var existeAsignacion = await _context.SucursalesAsignadasGerenteRegional
+                    .AnyAsync(x => x.IdGerente == userId && x.IdSucursal == IdSucursal && x.Activo.Value);
 
+                if (existeAsignacion)
+                {
+                    return Json(new { success = false, message = "Esta sucursal ya está asignada a este colaborador." });
+                }
+
+                var nuevaAsignacion = new SucursalesAsignadasGerenteRegional()
+                {
+                    IdGerente = userId,
+                    IdSucursal = IdSucursal,
+                    IdCreadoPor = this._userLoggedId,
+                    CreadoEn = DateTime.Now,
+                    ModificadoEn = DateTime.Now,
+                    IdModificadoPor = this._userLoggedId,
+                    Activo = true
+                };
+
+                _context.SucursalesAsignadasGerenteRegional.Add(nuevaAsignacion);
+
+                // Invalida cache del usuario logueado (si aplica a este contexto)
+                _applicationUser.InvalidarCacheSucursales(_applicationUser.UsuarioLogeado.UserId.Value);
+
+                await _context.SaveChangesAsync();
+
+                return Json(new { success = true, message = "Sucursal agregada correctamente." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al guardar la sucursal");
+                return Json(new { success = false, message = "Error al guardar la sucursal." });
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CambiarEstadoSucursal(int IdAsignacion,bool activo)
+        {
+            if (IdAsignacion <= 0)
+                return BadRequest(new { success = false, message = "Id inválido" });
+
+            try
+            {
+                var sucursalAsignada = await _context.SucursalesAsignadasGerenteRegional
+                                                     .FirstOrDefaultAsync(a => a.Id == IdAsignacion);
+
+                if (sucursalAsignada == null)
+                    return NotFound(new { success = false, message = "Asignación no encontrada" });
+
+                sucursalAsignada.Activo = activo;
+                _applicationUser.InvalidarCacheSucursales(_applicationUser.UsuarioLogeado.UserId.Value);
+                await _context.SaveChangesAsync();
+
+                return Json(new { success = true, message = "Se ha cambiado el estado correctamente" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al cambiar el estado de la sucursal");
+                return Json(new { success = false, message = "Error interno del servidor" });
+            }
+        }
+        [HttpPost]
+        public async Task<IActionResult> EliminarSucursal(int IdAsignacion)
+        {
+            if (IdAsignacion <= 0)
+                return BadRequest(new { success = false, message = "Id inválido" });
+
+            try
+            {
+                var sucursalAsignada = await _context.SucursalesAsignadasGerenteRegional
+                                                     .FirstOrDefaultAsync(a => a.Id == IdAsignacion);
+
+                if (sucursalAsignada == null)
+                    return NotFound(new { success = false, message = "Asignación no encontrada" });
+
+                 _context.SucursalesAsignadasGerenteRegional.Remove(sucursalAsignada);
+                _applicationUser.InvalidarCacheSucursales(_applicationUser.UsuarioLogeado.UserId.Value);
+                await _context.SaveChangesAsync();
+
+                return Json(new { success = true, message = "Se ha cambiado el estado correctamente" });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al cambiar el estado de la sucursal");
+                return Json(new { success = false, message = "Error interno del servidor" });
+            }
+        }
 
     }
 }

@@ -8,6 +8,7 @@
     List<PlanDePagoV> planPago = this.ViewBag.PlanPago;
     List<PagosV> pagos = this.ViewBag.Historico;
     bool diaCerrado = this.ViewBag.DiaCerrado;
+    var cajaAbierta = this.ViewBag.cajaAbierta;
     List<Excusas> excusas = this.ViewBag.Excusas;
     int Escumple = ViewBag.EsCumple;
     SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
@@ -256,7 +257,7 @@
                                     @{
                                         if (Model.Saldo > 0)
                                         {
-                                            if (securityModel.InfoCaja.IdCaja > 0)
+                                            if (cajaAbierta != null)
                                             {
                                                 <div class="text-center">
                                                     <h2><b>ALERTA:</b> Caja pendiente de aperturar</h2>

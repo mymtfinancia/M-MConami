@@ -34,6 +34,8 @@ namespace taurus_cm.Areas.Reports.Controllers
             //generar metas actuales y guardar en la tabla
             await _context.Procedures.IndicadoresPromotorAsync();
 
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+
             //pasando de una cadena de caracteres a una lista de enteros
             List<int> listaGestores = new();
             if (!string.IsNullOrEmpty(gestores))
@@ -58,7 +60,14 @@ namespace taurus_cm.Areas.Reports.Controllers
             // TODO: restriccion manual
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos
+                if(usuarioLogeado.Puesto  == (int)EnumPuestos.GerenteRegional){
+                    var nombresSucursales = sucursalesAsignadas.Select(s => s.Nombre).ToList();
+
+                    data = data.Where(a => nombresSucursales.Contains(a.Sucursal)).ToList();
+                    dataSucursal = dataSucursal.Where(a => nombresSucursales.Contains(a.Sucursal)).ToList();
+                    dataSupervisor = dataSupervisor.Where(a => nombresSucursales.Contains(a.Sucursal)).ToList();
+                }
+                else if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos
                     || usuarioLogeado.Puesto == (int)EnumPuestos.Desembolsador
                     || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteOperativa
                     || usuarioLogeado.Puesto == (int)EnumPuestos.Cajero)

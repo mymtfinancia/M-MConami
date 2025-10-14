@@ -122,6 +122,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<SolicitudCredito> SolicitudCredito { get; set; }
         public virtual DbSet<SolicitudCreditoV> SolicitudCreditoV { get; set; }
         public virtual DbSet<Sucursal> Sucursal { get; set; }
+        public virtual DbSet<SucursalesAsignadasGerenteRegional> SucursalesAsignadasGerenteRegional { get; set; }
         public virtual DbSet<TasaDeCambio> TasaDeCambio { get; set; }
         public virtual DbSet<TipoNegocio> TipoNegocio { get; set; }
         public virtual DbSet<TipoTransaccion> TipoTransaccion { get; set; }
@@ -5024,6 +5025,23 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.Nombre)
                     .HasMaxLength(50)
                     .IsUnicode(false);
+            });
+
+            modelBuilder.Entity<SucursalesAsignadasGerenteRegional>(entity =>
+            {
+                entity.ToTable("SucursalesAsignadasGerenteRegional", "Colaborador");
+
+                entity.Property(e => e.Activo)
+                    .IsRequired()
+                    .HasDefaultValueSql("((1))");
+
+                entity.Property(e => e.CreadoEn)
+                    .HasColumnType("datetime")
+                    .HasDefaultValueSql("(getdate())");
+
+                entity.Property(e => e.ModificadoEn)
+                    .HasColumnType("datetime")
+                    .HasDefaultValueSql("(getdate())");
             });
 
             modelBuilder.Entity<TasaDeCambio>(entity =>

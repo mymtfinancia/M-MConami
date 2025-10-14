@@ -50,7 +50,6 @@
                 <!-- Renderizado de la vista parcial de tabla -->
                 <div class="row mt-4">
                     <div class="col-12 card-table-section">
-                        @await Html.PartialAsync("_ReportePrimerasCuotas", Model)
                     </div>
                 </div>
             </div>
@@ -117,7 +116,7 @@
                 format: 'dd/mm/yyyy',
                 autoclose: true
             });
-            
+
             $('.descargar-excel').click(function () {
 
                 const baseUrl = $(this).attr("data-url");
