@@ -496,6 +496,7 @@ namespace taurus_cm.Areas.Reports.Controllers
         public async Task<IActionResult> RecuperacionPorEstado()
         {
             var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
 
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                  .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
@@ -506,7 +507,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                model,
                _applicationUser.UsuarioLogeado,
                data => model.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList(),
-               data => model.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList(),
+               data => model.Where(a => idsSucursales.Contains(a.IdSucursal)).ToList(),
                data => data.Where(a => a.IdOficialCred == usuarioLogeado.Id).ToList());
 
             var sucursales = await _context.Sucursal.ToListAsync();
@@ -523,12 +524,12 @@ namespace taurus_cm.Areas.Reports.Controllers
             List<RecuperacionPorEstadoResult> model = await _context.Procedures.RecuperacionPorEstadoAsync(fecInicio, fecFinal, idAnalista, idSucursal);
 
             var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
-
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
             model = RestriccionesHelper.AplicarRestricciones_SP(
                model,
                _applicationUser.UsuarioLogeado,
                data => model.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList(),
-               data => model.Where(a => sucursalesAsignadas.Any(s=> s.IdSucursal == a.IdSucursal)).ToList(),
+               data => model.Where(a => idsSucursales.Contains(a.IdSucursal)).ToList(),
                data => data.Where(a => a.IdOficialCred == usuarioLogeado.Id).ToList());
 
             await _context.DisposeAsync();
@@ -600,15 +601,18 @@ namespace taurus_cm.Areas.Reports.Controllers
             var result = await _context.SqlQueryAsync<InformeDelMesResult>("EXEC Reporte.InformeDelMes @Start, @End", sqlParameters);
 
             var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             // Separar cancelados (IdGrupo == 3)
             var creditosCancelados = result.Where(r => r.IdGrupo == 3).ToList();
 
             // TODO: restriccion manual
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
-                if(usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos)
+                if(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteRegional)
                 {
-                    result = result.Where(a => sucursalesAsignadas.Any(s => s.IdSucursal == a.IdSucursal)).ToList();
+                    result = result.Where(a => idsSucursales.Contains(a.IdSucursal)).ToList();
+                    creditosCancelados = creditosCancelados.Where(c => idsSucursales.Contains(c.IdSucursal)).ToList();
                 }
                 else if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos
                     || usuarioLogeado.Puesto == (int)EnumPuestos.Desembolsador
@@ -617,6 +621,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                     )
                 {
                     result = result.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
+                    creditosCancelados = creditosCancelados.Where(c => c.IdSucursal == usuarioLogeado.Sucursal).ToList();
                 }
                 else
                 {
@@ -791,12 +796,13 @@ namespace taurus_cm.Areas.Reports.Controllers
             List<ObtenerUsuariosConCarteraResult> colaboradores = await _context.Procedures.ObtenerUsuariosConCarteraAsync(this._userLoggedId);
 
             var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
 
             colaboradores = RestriccionesHelper.AplicarRestricciones_SP(
               colaboradores,
               _applicationUser.UsuarioLogeado,
               data => data.Where(a => a.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal).ToList(),
-              data => data.Where(a => sucursalesAsignadas.Any(s => s.IdSucursal == a.IdSucursal)).ToList(),
+              data => data.Where(a => idsSucursales.Contains(a.IdSucursal)).ToList(),
               data => data.Where(a => a.Id == _applicationUser.UsuarioLogeado.Id).ToList());
 
             var sucursales = await _context.Sucursal.ToListAsync();
@@ -818,13 +824,14 @@ namespace taurus_cm.Areas.Reports.Controllers
             await connection.DisposeAsync();
 
             var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
 
             // TODO: restriccion manual
             if (!(_applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.GerenteGeneral || _applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.SuperAdministrador))
             {
-                if(_applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.SupervisorDeCreditos)
+                if(_applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.GerenteRegional)
                 {
-                    results = results.Where(a => sucursalesAsignadas.Any(s=> s.IdSucursal == a.IdSucursal)).ToList();
+                    results = results.Where(a => idsSucursales.Contains(a.IdSucursal)).ToList();
                 }
                 else if (_applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.SupervisorDeCreditos
                     || _applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.Desembolsador
@@ -1471,8 +1478,75 @@ namespace taurus_cm.Areas.Reports.Controllers
             }
         }
         public async Task<IActionResult> ListadoReportes()
-        {  
-             return View();
+        {
+            List<PermisosUsuarioV> permisos = await _context.PermisosUsuarioV
+                .Where(p => p.GuidUserId == this._userLoggedId && p.IdGrupo == 8)
+                .OrderBy(a => a.NombreProceso)
+                .ToListAsync();
+
+            return View(permisos);
+        }
+
+        public IActionResult FiltrarPermisos(string filtro)
+        {
+            if (string.IsNullOrEmpty(filtro))
+                filtro = string.Empty;
+
+            // Filtrar los permisos según los parámetros recibidos
+            var permisos = _context.PermisosUsuarioV
+                .Where(p => p.GuidUserId == this._userLoggedId
+                            && p.IdGrupo == 8
+                            && p.NombreProceso.Contains(filtro))
+                .OrderBy(a => a.NombreProceso)
+                .ToList();
+
+            // Devolver la vista parcial con los permisos filtrados
+            return PartialView("../Preview/_Reporte", permisos);
+        }
+
+        public IActionResult AddFavorito(int idProceso)
+        {
+            try
+            {
+                DatosGeneralesColaborador col = _context.DatosGeneralesColaborador
+                    .FirstOrDefault(c => c.UserId.ToLower() == this._userLoggedId.ToString().ToLower());
+                PermisosUsuario permiso = _context.PermisosUsuario
+                    .FirstOrDefault(p => p.IdProcesoSistema == idProceso && p.IdUsuario == col.Id);
+
+                if (permiso != null)
+                {
+                    permiso.Favorito = true;
+                    _context.SaveChanges();
+                }
+
+                return Json(new { success = true, message = "Favorite added successfully." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in AddFavorito");
+                return Json(new { success = false, message = "An error occurred while adding the favorite." });
+            }
+        }
+        public IActionResult RemoveFavorito(int idProceso)
+        {
+            try
+            {
+                DatosGeneralesColaborador col = _context.DatosGeneralesColaborador
+                    .FirstOrDefault(c => c.UserId.ToLower() == this._userLoggedId.ToString().ToLower());
+                PermisosUsuario permiso = _context.PermisosUsuario
+                    .FirstOrDefault(p => p.IdProcesoSistema == idProceso && p.IdUsuario == col.Id);
+                if (permiso != null)
+                {
+                    permiso.Favorito = false;
+                    _context.SaveChanges();
+                }
+                return Json(new { success = true, message = "Favorite removed successfully." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in RemoveFavorito");
+                return Json(new { success = false, message = "An error occurred while removing the favorite." });
+            }
         }
         public async Task<IActionResult> Comisiones()
         {

@@ -107,6 +107,12 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> DescargaExcel( int idPromotor)
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+               .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
             using var package = new ExcelPackage();
             List<CobroDelDia> data = new List<CobroDelDia>();
 
@@ -123,7 +129,13 @@ namespace taurus_cm.Areas.Reports.Controllers
                     .OrderBy(a => a.Cliente)
                     .ToListAsync();
             }
-        
+
+            data = RestriccionesHelper.AplicarRestricciones_SP(
+              data,
+              _applicationUser.UsuarioLogeado,
+              data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList(),
+              data => data.Where(a => idsSucursales.Contains(a.IdSucursal.Value)).ToList(),
+              data => data.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList());
 
             //Nombre de la hoja excel
             using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("CobrosDelDia");

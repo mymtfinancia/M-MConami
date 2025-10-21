@@ -15,13 +15,14 @@ namespace taurus_cm.Areas.Credit.Controllers
         private readonly credit_managerContext _context;
         private readonly ILogger<HomeController> _logger;
         private readonly IUnitOfWork _unitOfWork;
-
+        private readonly IApplicationUser _applicationUser;
         public HomeController(ILogger<HomeController> logger, IUnitOfWork unitOfWork, credit_managerContext context,
-            IHttpContextAccessor accessor, IConfiguration configuration) : base(accessor, configuration)
+            IHttpContextAccessor accessor, IConfiguration configuration, IApplicationUser applicationUser) : base(accessor, configuration)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _context = context;
+            _applicationUser = applicationUser;
         }
 
         public IActionResult Index()
@@ -258,7 +259,15 @@ namespace taurus_cm.Areas.Credit.Controllers
         [SecurityFilter("")]
         public async Task<IActionResult> Activos()
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             var sucursales = await _context.Sucursal.ToListAsync();
+
+            if (_applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.GerenteRegional)
+            {
+                sucursales = sucursales.Where(s => idsSucursales.Contains(s.Id)).ToList();
+            }
             ViewBag.Sucursal = sucursales;
 
             await _context.DisposeAsync();
@@ -267,7 +276,15 @@ namespace taurus_cm.Areas.Credit.Controllers
         [SecurityFilter("")]
         public async Task<IActionResult> CreditosInactivos()
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             var sucursales = await _context.Sucursal.ToListAsync();
+
+            if (_applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.GerenteRegional)
+            {
+                sucursales = sucursales.Where(s => idsSucursales.Contains(s.Id)).ToList();
+            }
             ViewBag.Sucursal = sucursales;
 
             await _context.DisposeAsync();
@@ -276,7 +293,15 @@ namespace taurus_cm.Areas.Credit.Controllers
         [SecurityFilter("")]
         public async Task<IActionResult> CreditosSaneados()
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             var sucursales = await _context.Sucursal.ToListAsync();
+
+            if (_applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.GerenteRegional)
+            {
+                sucursales = sucursales.Where(s => idsSucursales.Contains(s.Id)).ToList();
+            }
             ViewBag.Sucursal = sucursales;
 
             await _context.DisposeAsync();

@@ -101,6 +101,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<PagosV> PagosV { get; set; }
         public virtual DbSet<Pais> Pais { get; set; }
         public virtual DbSet<PermisosUsuario> PermisosUsuario { get; set; }
+        public virtual DbSet<PermisosUsuarioV> PermisosUsuarioV { get; set; }
         public virtual DbSet<PlanDePago> PlanDePago { get; set; }
         public virtual DbSet<PlanDePagoV> PlanDePagoV { get; set; }
         public virtual DbSet<PlantillaSms> PlantillaSms { get; set; }
@@ -4308,6 +4309,56 @@ namespace taurus_data.Models.Database
                 entity.HasIndex(e => e.IdUsuario, "NonClusteredIndex-IdUsuario");
 
                 entity.Property(e => e.CreadoEn).HasColumnType("datetime");
+            });
+
+            modelBuilder.Entity<PermisosUsuarioV>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("PermisosUsuario_V", "Core");
+
+                entity.Property(e => e.Accion)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.ApellidoUsuario)
+                    .HasMaxLength(255)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Area)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Controlador)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Correo)
+                    .HasMaxLength(255)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Descripcion).HasMaxLength(300);
+
+                entity.Property(e => e.GrupoSistema)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.IconoGrupo)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.NombreProceso)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.NombreUsuario)
+                    .HasMaxLength(255)
+                    .IsUnicode(false);
             });
 
             modelBuilder.Entity<PlanDePago>(entity =>
