@@ -300,6 +300,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Core].[PermisosUsuario_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Core].[ProcesoSistema_v]",
          "ObjectType": 3
       },

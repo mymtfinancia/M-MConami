@@ -3,6 +3,7 @@
     ViewData["Title"] = "Bandeja aprobados";
     SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
     List<Sucursal> sucu = ViewBag.Sucursal;
+    var puesto = securityModel.PermisoPorRecurso.Puesto;
 }
 
 <style>
@@ -31,7 +32,7 @@
             <h3 class="card-header text-success">
                 <i class="fa fa-check"></i> Créditos aprobados
             </h3>
-            @if (securityModel.PermisoPorRecurso.Puesto == (int)EnumPuestos.GerenteGeneral || securityModel.PermisoPorRecurso.Puesto == (int)EnumPuestos.SuperAdministrador)
+            @if (puesto == (int)EnumPuestos.GerenteGeneral || puesto == (int)EnumPuestos.SuperAdministrador || puesto == (int)EnumPuestos.GerenteRegional)
             {
                 <div class="row col-md-12">
                     <div class="col-md-4 ">

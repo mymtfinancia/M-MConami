@@ -1,4 +1,5 @@
 ﻿@using taurus_cm.Utils
+@model List<PermisosUsuarioV>
 @{
     ViewBag.Title = "Reportes del Sistema Financiero";
     SecurityFilterModel globalSecurityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
@@ -12,27 +13,21 @@
 
             <!-- Buscador -->
             <div class="mb-4">
-                <input type="text" id="filterReport" class="form-control" placeholder="Buscar reportes...">
+                <div class="row">
+                    <div class="col-md-10">
+                        <input type="text" id="filterReport" class="form-control" placeholder="Buscar reportes...">
+                    </div>
+                    <div class="col-md-2 d-flex justify-content-end">
+                        <button class="btn btn-outline-success btn-buscar">
+                            <i class="fas fa-search"></i> Buscar
+                        </button>
+                    </div>
+                </div>
             </div>
 
             <!-- Grid de reportes -->
-            <div class="row">
-                @foreach(var menu in globalSecurityModel.ListaMenu.Where(g=> g.IdGrupo == 8).OrderBy(g => g.NombreProceso).ToList())
-                {
-                    <!-- Reportes -->
-                    <div class="col-md-4 mb-4 reporte">
-                        <div class="card shadow-sm h-100">
-                            <div class="card-body">
-                                <h5 class="card-title nombre-reporte text-center">@menu.NombreProceso</h5>
-                                <p class="card-text">@menu.Descripcion</p>
-                            </div>
-                            <div class="card-footer border-0">
-                                <a href="~/@menu.Area/@menu.Controlador/@menu.Accion?Id=0" class="btn btn-success w-100">Ver Reporte</a>
-                            </div>
-                        </div>
-                    </div>
-                    
-                }
+            <div class="Lista-reportes">
+                @await Html.PartialAsync("../Preview/_Reporte", @Model)
             </div>
         </div>
     </div>
@@ -40,22 +35,48 @@
 
 @section Scripts {
     <script>
-        $('#filterReport').on('input', function () {
-            const toSearch = $(this).val().trim().toLowerCase();
-
-            if (toSearch === '') {
-                $('.reporte').removeClass("d-none");
-                return;
-            }
-
-            $('.reporte').each(function () {
-                const name = $(this).find('.nombre-reporte').text().toLowerCase();
-                if (!name.includes(toSearch)) {
-                    $(this).addClass("d-none");
-                } else {
-                    $(this).removeClass("d-none");
-                }
+        $(document).ready(function () {
+            $('.btn-buscar').on('click', function () {
+                loadContent();
             });
-        });
+
+            $('.Lista-reportes').on('click', '.favorito-btn', function(){
+                const idProcesoSistema = $(this).attr('data-id');
+                const valorProceso = $(this).attr('data-valor');
+
+                const esFavorito = valorProceso === "True" || valorProceso === "true";
+
+                var Url = esFavorito ? '@Url.Action("RemoveFavorito", "UI", new { area = "Reports" })':
+                                        '@Url.Action("AddFavorito", "UI", new { area = "Reports" })'
+
+                $.ajax({
+                    url: Url,
+                    type: 'POST',
+                    data: { idProceso: idProcesoSistema },
+                    success: function (data) {
+                        loadContent();
+                    },
+                    error: function (xhr, status, error) {
+                        console.error('Error en la petición:', error);
+                    }
+                });
+               
+            });
+           
+            function loadContent(){
+                var filtro = $('#filterReport').val();
+                $.ajax({
+                    url: '@Url.Action("FiltrarPermisos", "UI", new { area = "Reports" })',
+                    type: 'GET',
+                    data: { filtro: filtro },
+                    success: function (data) {
+                        $('.Lista-reportes').html(data);
+                    },
+                    error: function (xhr, status, error) {
+                        console.error('Error en la petición:', error);
+                    }
+                });
+              }
+        })
     </script>
 }
