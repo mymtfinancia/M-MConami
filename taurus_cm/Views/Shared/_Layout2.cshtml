@@ -109,7 +109,7 @@
                 <div class="sidenav-divider mt-0"></div>
 
                 <!--*************************** MENU ***************************-->
-                <ul class="sidenav-inner py-1">
+                <ul class="sidenav-inner py-1" style="overflow-y:scroll; max-height:1210px;">
                     @{
                         string classItem = string.Empty;
                         foreach (var grupo in globalSecurityModel.ListaGrupoProcesos)
@@ -137,7 +137,7 @@
                                 }
                                 else
                                 {
-                                    <ul class="sidenav-menu">
+                                    <ul class="sidenav-menu" style="@(grupo.IdGrupo == 9 ? "overflow-y:scroll; max-height:210px;" : "")">
                                         @foreach (var proce in globalSecurityModel.ListaMenu.Where(a => a.IdGrupo == grupo.IdGrupo).ToList())
                                         {
                                             string menuClass = proce.IdMenu == globalSecurityModel.PermisoPorRecurso.IdProcesoSistema ? "active" : "";
