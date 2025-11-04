@@ -691,7 +691,7 @@ function crearObjetoNuevoCliente() {
     cliente.TiempoResidir = document.querySelector('#form-datos-generales .tiempo-residir').value;
     cliente.RequiereFiador = (document.querySelector('#form-datos-generales .requiere-fiador').value == "1" ? true : false);
     cliente.DireccionDomicilio = document.querySelector('#form-datos-generales .direccion-domiciliar').value.toUpperCase();
-    cliente.BarrioComarca = document.querySelector('#form-datos-generales .barrio-comarca').value;
+    cliente.BarrioComarca = document.querySelector('#form-datos-generales .barrio-comarca').value.toUpperCase();
     cliente.IdEstado = '1';
     cliente.IdMunicipio = document.querySelector('#form-datos-generales .municipio-cliente').value;
     cliente.IdPromotor = document.querySelector('.promotores').value;
@@ -738,7 +738,7 @@ function crearObjetoNuevoCliente() {
         credito.IdFormaPago = document.querySelector('.forma-pago').value;
         credito.CuotaCalculada = document.querySelector('.cuota-calculada').value;
         credito.NumeroCuotas = document.querySelector('.numero-cuotas').value;
-        credito.Observaciones = document.querySelector('.observaciones-credito').value;
+        credito.Observaciones = document.querySelector('.observaciones-credito').value.toUpperCase();
         credito.FecPrimeraCuotaSolicitada = '';
         credito.ComentarioAprobador = '';
         credito.FecPrimeraCuotaSolicitada = $('.fec-prim-cuota').val().ToServerStringDate();
@@ -768,7 +768,7 @@ function crearObjetoNuevoCliente() {
             IdTipoNegocio: document.querySelector('.tipo-negocio').value,
             Antiguedad: document.querySelector('.antiguedad-negocio').value,
             IdActividadEconomica: document.querySelector('.actividad-economica').value,
-            DireccionNegocio: document.querySelector('.direccion-negocio').value
+            DireccionNegocio: document.querySelector('.direccion-negocio').value.toUpperCase()
         });
 
         $('.tabla-cdr tbody tr').each(function () {
