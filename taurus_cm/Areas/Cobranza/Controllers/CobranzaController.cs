@@ -1,15 +1,17 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using DocumentFormat.OpenXml.Drawing.Charts;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
 using System.Drawing;
-using taurus_cm.Areas.Notificaciones.Controllers;
+using System.Globalization;
 using taurus_cm.Areas.Core.Controllers;
+using taurus_cm.Areas.Notificaciones.Controllers;
+using taurus_cm.Helpers;
 using taurus_cm.Utils;
 using taurus_data.Interfaces;
-using taurus_data.Models.Database;
 using taurus_data.Models.Cobranza;
-using Newtonsoft.Json;
-using Microsoft.Data.SqlClient;
-using System.Globalization;
+using taurus_data.Models.Database;
 
 namespace taurus_cm.Areas.Cobranza.Controllers
 {
@@ -20,17 +22,45 @@ namespace taurus_cm.Areas.Cobranza.Controllers
         private readonly ILogger<CobranzaController> _logger;
         private readonly IUnitOfWork _unitOfWork;
         private readonly credit_managerContext _context;
-        public CobranzaController(ILogger<CobranzaController> logger, IUnitOfWork unitOfWork, credit_managerContext context, IHttpContextAccessor accessor, IConfiguration configuration) : base(accessor, configuration)
+        private readonly IApplicationUser _applicationUser;
+        public CobranzaController(ILogger<CobranzaController> logger, IUnitOfWork unitOfWork, credit_managerContext context, IHttpContextAccessor accessor,
+            IConfiguration configuration, IApplicationUser applicationUser) : base(accessor, configuration)
         {
             _unitOfWork = unitOfWork;
             _context = context;
             _logger = logger;
+            _applicationUser = applicationUser;
         }
 
-        public IActionResult MoraVigente()
+        public async Task<IActionResult> MoraVigente()
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
 
-            return View("MoraVigente");
+            List<ObtenerUsuariosConCarteraResult> colaboradores = await _context.Procedures.ObtenerUsuariosConCarteraAsync(this._userLoggedId);
+
+            colaboradores = RestriccionesHelper.AplicarRestricciones_SP(
+              colaboradores,
+              _applicationUser.UsuarioLogeado,
+              data => data.Where(a => a.Sucursal == _applicationUser.UsuarioLogeado.Sucursal).ToList(),
+              data => data.Where(a => sucursalesAsignadas.Any(s => s.Nombre.Equals(a.Sucursal))).ToList(),
+              data => data.Where(a => a.Id == _applicationUser.UsuarioLogeado.Id).ToList());
+
+            var sucursales = await _context.Sucursal.ToListAsync();
+
+            IQueryable<DatosParaCobranza> query = _context.DatosParaCobranza;
+
+            List<DatosParaCobranza> cobranzaList = await query.OrderByDescending(a => a.MontoEnMora).Take(100).ToListAsync();
+            var total = cobranzaList.Count();
+            var model = new ClientesEnMoraViewModel
+            {
+                CarteraViewModel = cobranzaList,
+                TotalCount = total
+            };
+
+            ViewBag.Sucursal = sucursales;
+            ViewBag.Colaborador = colaboradores;
+
+            return View(model);
         }
         public IActionResult MoraVencida()
         {
@@ -42,13 +72,21 @@ namespace taurus_cm.Areas.Cobranza.Controllers
             ViewBag.Plantilla = plantilla.Plantilla;
             return View();
         }
-        public async Task<IActionResult> ClientesEnMora(int diasInicio = 0, int diasFinal = 0, string busqueda = "", int top = 50)
+        public async Task<IActionResult> ClientesEnMora(int sucursalId,int gestorId, int diasInicio = 0, int diasFinal = 0, string busqueda = "", int top = 50)
         {
             IQueryable<DatosParaCobranza> query = _context.DatosParaCobranza;
 
             if (diasInicio > 0 && diasFinal > 0)
             {
                 query = query.Where(c => c.DiasMora >= diasInicio && c.DiasMora <= diasFinal);
+            }
+            if(gestorId != 0)
+            {
+                query = query.Where(c => c.IdPromotor == gestorId);
+            }
+            if (sucursalId != 0)
+            {
+                query = query.Where(c => c.IdSucursal == sucursalId);
             }
             if (!string.IsNullOrEmpty(busqueda))
             {
