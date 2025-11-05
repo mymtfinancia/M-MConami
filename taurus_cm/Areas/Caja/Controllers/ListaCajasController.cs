@@ -208,7 +208,8 @@ namespace taurus_cm.Areas.Caja.Controllers
             }
             return Json(await transacciones.GetPaginatedForDataTable(dataTable,
             //Filtro que se aplicara si es necesario hacer una busqueda.
-                x => x.Descripcion.Contains(dataTable.Search)
+                x => x.Id.ToString().Contains(dataTable.Search)
+                    || x.Descripcion.Contains(dataTable.Search)
                     || x.TipodeTransaccion.Contains(dataTable.Search)
                     || x.Referencia.Contains(dataTable.Search),
                 filterSummary: x => x.IdMoneda == 2 ? x.MontoTransaccion : 0,

@@ -56,6 +56,11 @@ namespace taurus_cm.Areas.Credit.Controllers
             if (arqueoDeHoy != null)
                 diaCerrado = true;
 
+            if (arqueoDeHoy != null && cartera.IdPromotor != this._applicationUser.UsuarioLogeado.Id)
+            {
+                diaCerrado = false;
+            }
+
             List<PlanDePagoV> planPago = await _context.PlanDePagoV.Where(a => a.IdCredito == cartera.IdCredito).ToListAsync();
             List<PagosV> pagos = await _context.PagosV.Where(a => a.IdCredito == cartera.IdCredito).ToListAsync();
             string telefonoCliente = _context.InformacionClienteV.Where(a => a.Id == cartera.IdCliente).Select(s => s.Celular).FirstOrDefault();

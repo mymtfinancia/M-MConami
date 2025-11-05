@@ -17,11 +17,12 @@ namespace taurus_data.Models.Database
         public decimal Saldo { get; set; }
         public DateTime? FechaDelUltimoPago { get; set; }
         public decimal? MontoAPagar { get; set; }
+        public string Telefono { get; set; }
+        public string TelefonoCasa { get; set; }
         public string Municipio { get; set; }
         public string BarrioComarca { get; set; }
         public string DireccionDomicilio { get; set; }
         public string DireccionNegocio { get; set; }
-        public string Telefono { get; set; }
         public int? IdEstadoEnRuta { get; set; }
         public int EsCumpleHoy { get; set; }
     }
