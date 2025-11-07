@@ -44,5 +44,13 @@ namespace taurus_data.Models.Database
         public decimal? PorClienteAlDia { get; set; }
         [Column("CreditoPromedio", TypeName = "decimal(12,2)")]
         public decimal? CreditoPromedio { get; set; }
+        [Column("SaldoCapital", TypeName = "decimal(18,2)")]
+        public decimal? SaldoCapital { get; set; }
+        [Column("SaldoIntCorriente", TypeName = "decimal(18,2)")]
+        public decimal? SaldoIntCorriente { get; set; }
+        [Column("SaldoOtrosGastos", TypeName = "decimal(18,2)")]
+        public decimal? SaldoOtrosGastos { get; set; }
+        [Column("SaldoTotal", TypeName = "decimal(18,2)")]
+        public decimal? SaldoTotal { get; set; }
     }
 }
