@@ -111,3 +111,15 @@ function sendWhatsAppMessage(number, message, apiKey,referenciaId, callback) {
 
     $.ajax(settings).always(callback);
 }
+function sendSMSMessage(number, message, apiKey, referenciaId, numeroOrigen, callback) {
+
+    var settings = {
+        "async": true,
+        "crossDomain": true,
+        "url": `https://api.mymtfinancia.com/api/Message/QueueWhatsAppMessage?phoneNumber=${number}&body=${message}&referenceId=${referenciaId}&numeroOrigen=${numeroOrigen}`,
+        "method": "POST",
+        "headers": {}
+    }
+
+    $.ajax(settings).always(callback);
+}
