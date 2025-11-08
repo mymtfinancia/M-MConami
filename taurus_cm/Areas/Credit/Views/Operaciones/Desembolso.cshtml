@@ -369,9 +369,23 @@
                                     </div>
                                 </div>
                                 <hr />
-                        // <div>
-                        //     // <gallery :thumb-width="300" :files="Fotos.Garantias" class="mt-2"></gallery>
-                        // </div>
+                        <div>
+                            <div id="photoswipe-section" class="row mt-2" itemscope itemtype="http://schema.org/ImageGallery">
+                                @{
+                                    foreach (var file in files.Where(a => a.SectionId == 2))
+                                    {
+                                        <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject"
+                                                class="col-sm-3">
+                                            <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension })"
+                                               itemprop="contentUrl" data-size="1920x1280">
+                                                <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension, width = 260 })"
+                                                     itemprop="thumbnail" alt="@file.Description">
+                                            </a>
+                                        </figure>
+                                    }
+                                }
+                            </div>
+                        </div>
                     }
                 </div>
             </div>
@@ -553,6 +567,10 @@
 }
 
 @section Scripts {
+    <script src="~/assets/vendor/libs/photoswipe/photoswipe.js"></script>
+    <script src="~/assets/vendor/libs/blueimp-gallery/gallery.js"></script>
+    <script src="~/assets/vendor/libs/blueimp-gallery/gallery-fullscreen.js"></script>
+    <script src="~/assets/vendor/libs/blueimp-gallery/gallery-indicator.js"></script>
     <script src="~/assets/vendor/libs/dropzone/dropzone.js"></script>
     <script src="~/Areas/Credit/Home/historial.js?v=1.0.4"></script>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
@@ -568,6 +586,7 @@
             setup() {
 
                 $(document).ready(function () {
+                    initPhotoSwipeFromDOM('#photoswipe-section, #photoswipe-section-cedula, #photoswipe-section-negocio');
                     const localeDate = {
                         "format": "DD/MM/YYYY",
                         "separator": " - ",

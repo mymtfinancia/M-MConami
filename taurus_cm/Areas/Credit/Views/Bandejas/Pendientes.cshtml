@@ -11,32 +11,69 @@
         width: 100%;
         margin: 0 auto;
     }
+
+    .card-header .form-control {
+        min-width: 140px;
+        max-width: 220px;
+    }
+
+    .card-header .header-controls > * {
+        margin-left: .5rem;
+    }
+
+    @@media (max-width: 576px) {
+        .card-header
+
+    {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .card-header .header-controls {
+        margin-top: .5rem;
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .card-header .form-control {
+        max-width: 100%;
+        width: 48%;
+    }
+
+    }
 </style>
 
 <div id="app">
     <div class="container-fluid flex-grow-1 container-p-y">
         <div class="card">
-            <h3 class="card-header text-success">
-                <i class="far fa-flag"></i> Solicitudes pendientes
-            </h3>
-            @if (puesto == (int)EnumPuestos.GerenteGeneral || puesto == (int)EnumPuestos.SuperAdministrador || puesto == (int)EnumPuestos.GerenteRegional)
-            {
-                <div class="row col-md-12">
-                    <div class="col-md-4 ">
-                        <label class="form-label">Sucursal</label>
-                        <select class="form-control sucursales required-field"
-                                v-model.number="filtroSucursal" id="sucursal">
-                            <option value="0">Todas las Sucursales</option>
-                            @foreach (var item in sucu)
-                            {
-                                <option value="@item.Id">@item.Nombre</option>
-                            }
-                        </select>
+            <h3 class="card-header text-success d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center">
+                    <i class="far fa-flag mr-2"></i>
+                    <span>Solicitudes pendientes</span>
+                </div>
 
+                <div class="d-flex align-items-center header-controls">
+                    @if (puesto == (int)EnumPuestos.GerenteGeneral || puesto == (int)EnumPuestos.SuperAdministrador || puesto == (int)EnumPuestos.GerenteRegional)
+                    {
+                        <div class="d-flex align-items-center">
+                            <label class="mb-0 mr-2 fs-2">Sucursal</label>
+                            <select class="form-control sucursales required-field" v-model.number="filtroSucursal" id="sucursal">
+                                <option value="0">Todas las Sucursales</option>
+                                @foreach (var item in sucu)
+                                {
+                                    <option value="@item.Id">@item.Nombre</option>
+                                }
+                            </select>
+                        </div>
+                    }
+
+                    <div class="d-flex align-items-center">
+                        <label class="mb-0 ml-3 mr-2 text-success"><strong>Total:</strong></label>
+                        <input type="text" class="form-control text-end" v-model="totalSum" readonly />
                     </div>
                 </div>
-                <hr />
-            }
+            </h3>
+
             <div class="card-datatable">
                 <data-table source-url="@Url.Action("ObtenerPorEstado")/Pendiente" :columns="DataTable.Colums" :custom="DataTable.Params" :filtro-sucursal="filtroSucursal">
                     <table class="table table-striped table-bordered display nowrap" style="width:100%">
@@ -67,7 +104,7 @@
 
 @section Scripts {
     <script type="module">
-        import { App } from '/Areas/Credito/Bandeja/app.js?v=2';
+        import { App } from '/Areas/Credito/Bandeja/app.js?v=2.1';
 
         App.Run([
             { "data": "codCredito", render: RenderAccion },

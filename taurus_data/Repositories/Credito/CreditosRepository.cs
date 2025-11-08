@@ -153,7 +153,8 @@ namespace taurus_data.Repositories.Credito
                 x => x.Nombres.Contains(dataTable.Search)
                     || x.Apellidos.Contains(dataTable.Search)
                     || x.Cedula.Contains(dataTable.Search)
-                    || x.CodCredito.Contains(dataTable.Search));
+                    || x.CodCredito.Contains(dataTable.Search),
+                filterSummary : x => x.MontoSolicitado > 0 ? x.MontoSolicitado : 0);
         }
     }
 }

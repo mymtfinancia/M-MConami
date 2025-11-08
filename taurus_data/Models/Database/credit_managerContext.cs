@@ -1035,6 +1035,10 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.Tasa).HasColumnType("decimal(12, 4)");
 
+                entity.Property(e => e.TelefonoCasa)
+                    .HasMaxLength(16)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.TotalRecibidoHoy).HasColumnType("decimal(38, 2)");
             });
 
@@ -3875,6 +3879,10 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.Tasa).HasColumnType("decimal(12, 4)");
 
+                entity.Property(e => e.TelefonoCasa)
+                    .HasMaxLength(16)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.TotalRecibidoHoy).HasColumnType("decimal(38, 2)");
             });
 
@@ -4847,6 +4855,10 @@ namespace taurus_data.Models.Database
                     .IsUnicode(false);
 
                 entity.Property(e => e.Telefono)
+                    .HasMaxLength(16)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.TelefonoCasa)
                     .HasMaxLength(16)
                     .IsUnicode(false);
             });
