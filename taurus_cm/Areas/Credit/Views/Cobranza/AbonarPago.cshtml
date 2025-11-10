@@ -250,7 +250,7 @@
                                                 </label>
                                             </div>
                                         }
-                                    }                                    
+                                    }
                                 </div>
                                 <hr />
                                 <div>
@@ -476,242 +476,251 @@
 
 @section Styles { }
 
-@section Scripts {
+    @section Scripts {
 
-    <script src="~/assets/vendor/libs/chartjs/chartjs.js">
-    </script>
-    <script src="~/assets/vendor/libs/particulas/Particulas.js"></script>
+        <script src="~/assets/vendor/libs/chartjs/chartjs.js">
+        </script>
+        <script src="~/assets/vendor/libs/particulas/Particulas.js"></script>
 
-    <script>
-        $(document).ready(function () {
+        <script>
+            $(document).ready(function () {
 
-            if(@Escumple == 1){
-                const NombreCliente = "@Model.Nombres @Model.Apellidos";
-                mostrarCumple(NombreCliente);
-            }
+                const numeroOrigen = "@securityModel.TelefonoSucursal";
 
-            let geoLocationCredit = null;
-            const saldoCliente = parseFloat("@Model.Saldo");
-
-            $('.btn-pagar').click(function () {
-
-                let elem = $(this);
-                let totalAPagar = $('.total-pagar').val().replace(",", "");
-                let notaDeCredito = $('#notaDeCredito').is(':checked');
-
-                if (parseFloat(totalAPagar) > saldoCliente) {
-                    toastr.warning("El monto máximo a pagar no puede ser mayor al saldo del cliente");
-                    return;
-                }
-                if (totalAPagar == "" || parseFloat(totalAPagar) <= 0) {
-                    toastr.warning("El monto a pagar debe ser mayor a cero");
-                    return;
+                if(@Escumple == 1){
+                    const NombreCliente = "@Model.Nombres @Model.Apellidos";
+                    mostrarCumple(NombreCliente);
                 }
 
-                if (notaDeCredito) {
-                    Swal.fire({
-                        title: "Esta seguro que desea continuar?",
-                        text: "El abono se aplicará como nota de crédito",
-                        icon: "warning",
-                        showCancelButton: true,
-                        confirmButtonColor: "#3085d6",
-                        cancelButtonColor: "#d33",
-                        confirmButtonText: "Si, así es!"
-                    }).then((result) => {
-                        if (result.isConfirmed) {
-                            ejecutarAbono(elem, totalAPagar, notaDeCredito);
-                        }
-                    });
-                }
-                else {
-                    ejecutarAbono(elem, totalAPagar, notaDeCredito);
-                }
-            });
-            $('.plan-pago').click(function () {
-                $('.modal-plan-pago').modal('show');
-            });
+                let geoLocationCredit = null;
+                const saldoCliente = parseFloat("@Model.Saldo");
 
-            var perc = parseInt("@porcentajePagado");
-            var chart1 = new Chart(document.getElementById('statistics-chart-1').getContext("2d"), {
-                type: 'doughnut',
-                data: {
-                    datasets: [{
-                        data: [perc, 100 - perc],
-                        backgroundColor: ['#fff', 'rgba(255,255,255,0.3)'],
-                        hoverBackgroundColor: ['#fff', 'rgba(255,255,255,0.3)'],
-                        borderWidth: 0
-                    }]
-                },
-                options: {
-                    scales: {
-                        xAxes: [{
-                            display: false,
-                        }],
-                        yAxes: [{
-                            display: false
-                        }]
-                    },
-                    legend: {
-                        display: false
-                    },
-                    tooltips: {
-                        enabled: false
-                    },
-                    cutoutPercentage: 94,
-                    responsive: false,
-                    maintainAspectRatio: false
-                }
-            });
+                $('.btn-pagar').click(function () {
 
-            function ejecutarAbono(element, totalAPagar, notaDeCredito) {
+                    let elem = $(this);
+                    let totalAPagar = $('.total-pagar').val().replace(",", "");
+                    let notaDeCredito = $('#notaDeCredito').is(':checked');
 
-                $(element).hide();
-                const xhr = $.ajax({
-                    url: "@Url.Action("AccionAplicarPago")",
-                    type: "POST",
-                    data: {
-                        "idCredito": "@Model.IdCredito",
-                        "montoRecibido": totalAPagar,
-                        "idGestion": "@idGestion",
-                        "notaDeCredito": notaDeCredito
+                    if (parseFloat(totalAPagar) > saldoCliente) {
+                        toastr.warning("El monto máximo a pagar no puede ser mayor al saldo del cliente");
+                        return;
                     }
-                });
-                xhr.done(function (response) {
+                    if (totalAPagar == "" || parseFloat(totalAPagar) <= 0) {
+                        toastr.warning("El monto a pagar debe ser mayor a cero");
+                        return;
+                    }
 
-                    const pagoResponse = response;
-                    if (pagoResponse.success) {
-
-                        const telefono = "@telefono".replace("-", "");
-                        const nombreCliente = "@Model.Nombres";
-                        const apellidoCliente = "@Model.Apellidos";
-                        const fechaHora = "@DateTime.Now.ToString("dd/MM/yyyy hh:mm tt")";
-
-                        const mensajePago = encodeURIComponent(`Sr(a) ${(nombreCliente + " " + apellidoCliente)}, ${perfilEmpresa.nombreEmpresa} agradece su pago por ${formatNumber(totalAPagar)} córdobas.
-                                            \nFecha de pago: ${fechaHora}\nSaldo anterior: ${formatNumber(response.sAnterior)}\nNuevo Saldo: ${formatNumber(response.sActual)}
-                    \n*ESTE MENSAJE ES AUTOMÁTICO, POR FAVOR NO RESPODERLO.*\nSi tiene consultas o solicitudes, puede llamar o escribir al: +505 ${perfilEmpresa.celular}
-                            \n${perfilEmpresa.nombreEmpresa.toUpperCase()}\n${perfilEmpresa.slogan.toUpperCase()}`);
-
-                        if (perfilEmpresa.smsHabilitado && perfilEmpresa.smsConfirmacionPago) {
-                            sendWhatsAppMessage(telefono.replace("-", ""), mensajePago, "blm47btdx9id1vao","@Model.IdCredito", loadPrintPage(pagoResponse.idPago));
-                        }
-                        else {
-                            loadPrintPage(pagoResponse.idPago);
-                        }
+                    if (notaDeCredito) {
+                        Swal.fire({
+                            title: "Esta seguro que desea continuar?",
+                            text: "El abono se aplicará como nota de crédito",
+                            icon: "warning",
+                            showCancelButton: true,
+                            confirmButtonColor: "#3085d6",
+                            cancelButtonColor: "#d33",
+                            confirmButtonText: "Si, así es!"
+                        }).then((result) => {
+                            if (result.isConfirmed) {
+                                ejecutarAbono(elem, totalAPagar, notaDeCredito);
+                            }
+                        });
                     }
                     else {
-                        toastr.error("Se produjo un error al procesar el pago");
+                        ejecutarAbono(elem, totalAPagar, notaDeCredito);
                     }
                 });
-                xhr.fail(function (data, textStatus) { });
-                xhr.always(function () {
+                $('.plan-pago').click(function () {
+                    $('.modal-plan-pago').modal('show');
                 });
-            }
 
-            function resizeCharts() {
-                chart1.resize();
-            }
-            function loadPrintPage(idPago) {
-                setTimeout(function () {
-                    location.href = "@Url.Action("ImprimirRecibo")" + "?idPago=" + idPago;
-                }, 1500);
-            }
-
-            resizeCharts();
-
-            $("#btnGuardarExcusa").on("click", function () {
-                $("#btnGuardarExcusa").prop("disabled", true);
-
-                let idExcusa = $("#idExcusa").val();
-                let idCredito = "@Model.IdCredito";
-                const geoData = {
-                    Latitud: "",
-                    Longitud: "",
-                    IdProcesoSistema: "",
-                    IdReferencia: "",
-                    IdReferenciaEstado: ""
-                }
-
-                if (!idExcusa) {
-                    Swal.fire({ icon: "info", title: "Información", text: "Debes seleccionar la excusa" });
-                    return;
-                }
-
-                if (geoLocationCredit != undefined && geoLocationCredit != null) {
-                    geoData.Latitud = geoLocationCredit.latitude;
-                    geoData.Longitud = geoLocationCredit.longitude;
-                    geoData.IdProcesoSistema = null;
-                    geoData.IdReferencia = null;
-                    geoData.IdReferenciaEstado = null;
-                }
-
-                $.ajax({
-                    type: "POST",
-                    url: '@Url.Action("IngresarExcusa")',
+                var perc = parseInt("@porcentajePagado");
+                var chart1 = new Chart(document.getElementById('statistics-chart-1').getContext("2d"), {
+                    type: 'doughnut',
                     data: {
-                        "idExcusa": idExcusa,
-                        "idCredito": idCredito,
-                        "geoData": geoData
+                        datasets: [{
+                            data: [perc, 100 - perc],
+                            backgroundColor: ['#fff', 'rgba(255,255,255,0.3)'],
+                            hoverBackgroundColor: ['#fff', 'rgba(255,255,255,0.3)'],
+                            borderWidth: 0
+                        }]
                     },
-                    success: (response) => {
-                        if (response.success) {
-                            toastr.success("Se ha guardado correctamente la excusa");
-                            setTimeout(function () {
-                                location.reload();
-                            }, 1000);
-                        } else {
-                            toastr.error("Se produjo un error al guardar");
+                    options: {
+                        scales: {
+                            xAxes: [{
+                                display: false,
+                            }],
+                            yAxes: [{
+                                display: false
+                            }]
+                        },
+                        legend: {
+                            display: false
+                        },
+                        tooltips: {
+                            enabled: false
+                        },
+                        cutoutPercentage: 94,
+                        responsive: false,
+                        maintainAspectRatio: false
+                    }
+                });
+
+                function ejecutarAbono(element, totalAPagar, notaDeCredito) {
+
+                    $(element).hide();
+                    const xhr = $.ajax({
+                        url: "@Url.Action("AccionAplicarPago")",
+                        type: "POST",
+                        data: {
+                            "idCredito": "@Model.IdCredito",
+                            "montoRecibido": totalAPagar,
+                            "idGestion": "@idGestion",
+                            "notaDeCredito": notaDeCredito
                         }
-                    }
-                });
-
-            });
-
-            obtenerGeolocalizacion()
-                .then((coords) => {
-                    geoLocationCredit = coords;
-                })
-                .catch((error) => {
-                    //console.error("Error al obtener la geolocalización: " + error.message);
-                });
-
-            function mostrarCumple(nombreCliente) {
-                Swal.fire({
-                    title: '🎂 ' + nombreCliente,
-                        text: '🎉 Está de cumpleaños hoy, un buen momento para felicitarlo y mostrar tu aprecio como cliente. 🎉',
-                    imageWidth: 200,
-                    imageHeight: 200,
-                })
-                lanzarConfeti()
-            }
-            function lanzarConfeti() {
-                var duration = 2 * 1000;
-                var end = Date.now() + duration;
-                (function frame() {
-                    confetti({
-                        particleCount: 5,
-                        angle: 60,
-                        spread: 55,
-                        origin: { x: 0 }
                     });
-                    confetti({
-                        particleCount: 5,
-                        angle: 120,
-                        spread: 55,
-                        origin: { x: 1 }
-                    });
-                    if (Date.now() < end) {
-                        requestAnimationFrame(frame);
-                    }
-                })();
-            }
-            function formatNumber(number) {
-                if (isNaN(number)) return "0.00";
+                    xhr.done(function (response) {
 
-                return Number(number).toLocaleString("es-NI", {
-                    minimumFractionDigits: 2,
-                    maximumFractionDigits: 2
+                        const pagoResponse = response;
+                        if (pagoResponse.success) {
+
+                            const telefono = "@telefono".replace("-", "");
+                            const nombreCliente = "@Model.Nombres";
+                            const apellidoCliente = "@Model.Apellidos";
+                            const fechaHora = "@DateTime.Now.ToString("dd/MM/yyyy hh:mm tt")";
+
+                            const mensajePago = encodeURIComponent(
+                              `Sr(a) ${nombreCliente} ${apellidoCliente},\n\n` +
+                              `${perfilEmpresa.nombreEmpresa} agradece su pago por ${formatNumber(totalAPagar)} córdobas.\n\n` +
+                              `Fecha de pago: ${fechaHora}\n` +
+                              `Saldo anterior: ${formatNumber(response.sAnterior)}\n` +
+                              `Nuevo saldo: ${formatNumber(response.sActual)}\n\n` +
+                              `ESTE MENSAJE ES AUTOMÁTICO, POR FAVOR NO RESPONDERLO.\n\n` +
+                              `Si tiene consultas o solicitudes, puede llamar o escribir al +505 ${perfilEmpresa.celular}.\n\n` +
+                              `${perfilEmpresa.nombreEmpresa.toUpperCase()} - ${perfilEmpresa.slogan.toUpperCase()}`
+                            );
+
+
+                            if (perfilEmpresa.smsHabilitado && perfilEmpresa.smsConfirmacionPago) {
+                                   sendSMSMessage(telefono.replace("-", ""), mensajePago, "blm47btdx9id1vao","@Model.IdCredito",numeroOrigen, loadPrintPage(pagoResponse.idPago));
+                            }
+                            else {
+                                loadPrintPage(pagoResponse.idPago);
+                            }
+                        }
+                        else {
+                            toastr.error("Se produjo un error al procesar el pago");
+                        }
+                    });
+                    xhr.fail(function (data, textStatus) { });
+                    xhr.always(function () {
+                    });
+                }
+
+                function resizeCharts() {
+                    chart1.resize();
+                }
+                function loadPrintPage(idPago) {
+                    setTimeout(function () {
+                        location.href = "@Url.Action("ImprimirRecibo")" + "?idPago=" + idPago;
+                    }, 1500);
+                }
+
+                resizeCharts();
+
+                $("#btnGuardarExcusa").on("click", function () {
+                    $("#btnGuardarExcusa").prop("disabled", true);
+
+                    let idExcusa = $("#idExcusa").val();
+                    let idCredito = "@Model.IdCredito";
+                    const geoData = {
+                        Latitud: "",
+                        Longitud: "",
+                        IdProcesoSistema: "",
+                        IdReferencia: "",
+                        IdReferenciaEstado: ""
+                    }
+
+                    if (!idExcusa) {
+                        Swal.fire({ icon: "info", title: "Información", text: "Debes seleccionar la excusa" });
+                        return;
+                    }
+
+                    if (geoLocationCredit != undefined && geoLocationCredit != null) {
+                        geoData.Latitud = geoLocationCredit.latitude;
+                        geoData.Longitud = geoLocationCredit.longitude;
+                        geoData.IdProcesoSistema = null;
+                        geoData.IdReferencia = null;
+                        geoData.IdReferenciaEstado = null;
+                    }
+
+                    $.ajax({
+                        type: "POST",
+                        url: '@Url.Action("IngresarExcusa")',
+                        data: {
+                            "idExcusa": idExcusa,
+                            "idCredito": idCredito,
+                            "geoData": geoData
+                        },
+                        success: (response) => {
+                            if (response.success) {
+                                toastr.success("Se ha guardado correctamente la excusa");
+                                setTimeout(function () {
+                                    location.reload();
+                                }, 1000);
+                            } else {
+                                toastr.error("Se produjo un error al guardar");
+                            }
+                        }
+                    });
+
                 });
-            }
-        })
-    </script>
-}
+
+                obtenerGeolocalizacion()
+                    .then((coords) => {
+                        geoLocationCredit = coords;
+                    })
+                    .catch((error) => {
+                        //console.error("Error al obtener la geolocalización: " + error.message);
+                    });
+
+                function mostrarCumple(nombreCliente) {
+                    Swal.fire({
+                        title: '🎂 ' + nombreCliente,
+                            text: '🎉 Está de cumpleaños hoy, un buen momento para felicitarlo y mostrar tu aprecio como cliente. 🎉',
+                        imageWidth: 200,
+                        imageHeight: 200,
+                    })
+                    lanzarConfeti()
+                }
+                function lanzarConfeti() {
+                    var duration = 2 * 1000;
+                    var end = Date.now() + duration;
+                    (function frame() {
+                        confetti({
+                            particleCount: 5,
+                            angle: 60,
+                            spread: 55,
+                            origin: { x: 0 }
+                        });
+                        confetti({
+                            particleCount: 5,
+                            angle: 120,
+                            spread: 55,
+                            origin: { x: 1 }
+                        });
+                        if (Date.now() < end) {
+                            requestAnimationFrame(frame);
+                        }
+                    })();
+                }
+                function formatNumber(number) {
+                    if (isNaN(number)) return "0.00";
+
+                    return Number(number).toLocaleString("es-NI", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    });
+                }
+            })
+        </script>
+    }
