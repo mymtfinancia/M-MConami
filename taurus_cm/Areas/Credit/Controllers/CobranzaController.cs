@@ -45,20 +45,25 @@ namespace taurus_cm.Areas.Credit.Controllers
             if (cartera == null)
                 return NotFound();
 
-            Arqueos arqueoDeHoy = await _context.Arqueos
-                    .Where(a => a.CreadoEn.Date == DateTime.Now.Date && a.IdPromotor == cartera.IdPromotor)
-                    .FirstOrDefaultAsync();
+            Arqueos arqueoDueno = await _context.Arqueos
+            .Where(a => a.CreadoEn.Date == DateTime.Now.Date && a.IdPromotor == cartera.IdPromotor)
+            .FirstOrDefaultAsync();
+
+            Arqueos arqueoUsuarioActual = await _context.Arqueos
+                .Where(a => a.CreadoEn.Date == DateTime.Now.Date && a.IdPromotor == _applicationUser.UsuarioLogeado.Id)
+                .FirstOrDefaultAsync();
 
             CarteraActivaCumpleanosV infoCliente = _context.CarteraActivaCumpleanosV.Where(c => c.IdCredito == cartera.IdCredito).FirstOrDefault();
 
             var cajaAbierta = _context.Cajas.Where(c => c.IdSucursal == infoCliente.IdSucursal && c.IdEstado == 3).FirstOrDefault();
 
-            if (arqueoDeHoy != null)
-                diaCerrado = true;
-
-            if (arqueoDeHoy != null && cartera.IdPromotor != this._applicationUser.UsuarioLogeado.Id)
+            if (arqueoUsuarioActual != null)
             {
-                diaCerrado = false;
+                diaCerrado = true;
+            }
+            else if (arqueoDueno != null && cartera.IdPromotor == _applicationUser.UsuarioLogeado.Id)
+            {
+                diaCerrado = true;
             }
 
             List<PlanDePagoV> planPago = await _context.PlanDePagoV.Where(a => a.IdCredito == cartera.IdCredito).ToListAsync();
@@ -81,7 +86,7 @@ namespace taurus_cm.Areas.Credit.Controllers
         public async Task<IActionResult> IngresarExcusa(int idExcusa, int idCredito, GeoData geoData)
         {
             try
-            {                
+            {
                 var sqlParameters = new[]
                 {
                     new SqlParameter("IdCredito", SqlDbType.Int) { Value = idCredito },
@@ -380,7 +385,7 @@ namespace taurus_cm.Areas.Credit.Controllers
 
             bool estaEnLista = await _context.UsuariosConCobrosDelDiaV.AnyAsync(u => u.IdUsuario == usuarioLogeado.Id);
 
-            Arqueos temp = _context.Arqueos.Where(a => a.IdPromotor == usuarioLogeado.Id 
+            Arqueos temp = _context.Arqueos.Where(a => a.IdPromotor == usuarioLogeado.Id
             & a.CreadoEn.Date == DateTime.Now.Date).FirstOrDefault();
 
             int estadoArqueo = temp != null ? temp.IdEstado : 0;
