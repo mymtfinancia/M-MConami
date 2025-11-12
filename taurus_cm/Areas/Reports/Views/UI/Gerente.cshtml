@@ -20,6 +20,7 @@
         left: auto;
         transform: translateX(-23%);
     }
+
     .custom-checkbox {
         transform: scale(1.5); /* Ajusta el tamaño */
         margin-right: 5px; /* Opcional: Espaciado */
@@ -131,7 +132,7 @@
                         <input type="text" class="form-control fechaIndicador" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
                     </div>
                     <div class="col-12 col-md-5 text-md-end text-center mt-2 mt-md-0 acciones-container" style="display:flex; justify-content:end; align-items:center">
-                        
+
                         <a href="javascript:void(0);" class="btn btn-info btn-back form-control my-2">
                             <i class="fas fa-arrow-left mr-2"></i> Regresar
                         </a>
@@ -409,8 +410,53 @@
                     console.error("Error al cargar los datos filtrados: " + errorThrown);
                 },
                 complete: function () { }
-            });            
+            });
         })
+
+        $('body').on('click', '.saldo-detalle', function () {
+            console.log("le estas dando click ")
+                const promotor = $(this).data('promotor');
+                const capital = $(this).data('saldocapital');
+                const interes = $(this).data('saldointcorriente');
+                const otros = $(this).data('saldootrosgastos');
+                const total = $(this).data('saldototal');
+
+                // Construimos el contenido del modal
+                const contenido = `
+                    <h4>
+                        Distribución de saldos para <span class="text-info">${promotor}</span>
+                    </h4>
+                    <table class="table">
+                        <tbody>
+                            <tr>
+                                <td>Saldo capital</td>
+                                <td>${capital?.toLocaleString('es-NI') ?? '0.00'}</td>
+                            </tr>
+                            <tr>
+                                <td>Saldo de interés</td>
+                                <td>${interes?.toLocaleString('es-NI') ?? '0.00'}</td>
+                            </tr>
+                            <tr>
+                                <td>Saldo de otros gastos</td>
+                                <td>${otros?.toLocaleString('es-NI') ?? '0.00'}</td>
+                            </tr>
+                            <tr>
+                                <td><b>Saldo Total</b></td>
+                                <td><b>${total?.toLocaleString('es-NI') ?? '0.00'}</b></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div class="text-success">
+                        <b>NOTA:</b> Saldos al día actual (${new Date().toLocaleDateString('es-NI')})
+                    </div>
+                `;
+
+                // Inyectamos el HTML en el modal
+                $('.body-saldos').html(contenido);
+
+                // Mostramos el modal
+                $('#modalSaldos').modal('show');
+        });
 
         function generateColors(count) {
             const colors = [];
