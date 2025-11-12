@@ -589,16 +589,8 @@
                             const fechaHora = "@DateTime.Now.ToString("dd/MM/yyyy hh:mm tt")";
 
                             const mensajePago = encodeURIComponent(
-                              `Sr(a) ${nombreCliente} ${apellidoCliente},\n\n` +
-                              `${perfilEmpresa.nombreEmpresa} agradece su pago por ${formatNumber(totalAPagar)} córdobas.\n\n` +
-                              `Fecha de pago: ${fechaHora}\n` +
-                              `Saldo anterior: ${formatNumber(response.sAnterior)}\n` +
-                              `Nuevo saldo: ${formatNumber(response.sActual)}\n\n` +
-                              `ESTE MENSAJE ES AUTOMÁTICO, POR FAVOR NO RESPONDERLO.\n\n` +
-                              `Si tiene consultas o solicitudes, puede llamar o escribir al +505 ${perfilEmpresa.celular}.\n\n` +
-                              `${perfilEmpresa.nombreEmpresa.toUpperCase()} - ${perfilEmpresa.slogan.toUpperCase()}`
+                                `Sr(a) ${nombreCliente}, ${perfilEmpresa.nombreEmpresa} agradece por su pago de ${formatNumber(totalAPagar)}C$ ${fechaHora}. Ant:${formatNumber(response.sAnterior)}C$ Nuevo:${formatNumber(response.sActual)}C$. Info:${perfilEmpresa.celular} ¡Gracias!`
                             );
-
 
                             if (perfilEmpresa.smsHabilitado && perfilEmpresa.smsConfirmacionPago) {
                                    sendSMSMessage(telefono.replace("-", ""), mensajePago, "blm47btdx9id1vao","@Model.IdCredito",numeroOrigen, loadPrintPage(pagoResponse.idPago));
