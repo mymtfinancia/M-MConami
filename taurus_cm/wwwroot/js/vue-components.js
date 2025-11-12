@@ -1,4 +1,4 @@
-const { computed } = Vue;
+﻿const { computed } = Vue;
 
 export const TomSelectAjax = {
     template: `<select class="form-control" :value="modelValue" v-on:input="$emit('update:modelValue', $event.target.value)" ><slot></slot></select>`,
@@ -106,7 +106,7 @@ export const DataTable = {
         sourceUrl: String,
         columns: Array,
         custom: Object,
-        filtroSucursal:Number
+        filtroSucursal: Number
     },
     mounted: function () {
         const table = this.$el.firstElementChild;
@@ -116,13 +116,11 @@ export const DataTable = {
             ajax: {
                 url: this.sourceUrl,
                 type: 'POST',
+                dataType: 'json',
                 data: (d) => {
-                    console.log('Filtro Sucursal:', this.filtroSucursal)
                     d.filtroSucursal = this.filtroSucursal;
-                    
                 }
             },
-            //deferRender: true,
             columns: this.columns,
             language: {
                 search: "Buscar:",
@@ -138,15 +136,26 @@ export const DataTable = {
                     first: "Primero",
                     previous: "Anterior",
                     next: "Siguiente",
-                    last: "�ltimo"
+                    last: "Último"
                 }
             },
-            ... this.custom
+            ...this.custom
+        });
+
+        // Escuchar el evento cuando se recibe respuesta del servidor
+        $(table).on('xhr.dt', (e, settings, json, xhr) => {
+            if (json && json.totalSum !== undefined) {
+                this.totalSum = json.totalSum.toLocaleString('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+            }
         });
 
         dataTable.columns.adjust().draw();
     }
 };
+
 
 export const DropZone = {
     template: `<form :action="target" class="dropzone">

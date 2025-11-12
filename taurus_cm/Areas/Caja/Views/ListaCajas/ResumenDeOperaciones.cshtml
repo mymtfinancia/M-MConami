@@ -71,19 +71,19 @@
     <div class="card mt-4">
         <div class="card-body">
             <h4>Transacciones</h4>
-            <div class="row">
+            <div class="row text-nowrap">
                 <!-- Tabla Córdobas -->
-                <div class="col-md-6 pr-md-2">
+                <div class="col-md-12 pr-md-2">
                     <h5>Gastos <i class="fas fa-arrow-circle-down text-danger"></i></h5>
                     <div class="table-responsive">
                         <table id="tableNio" class="table table-sm table-bordered table-hover">
                             <thead class="thead-light">
                                 <tr>
-                                    <th>ID</th>
-                                    <th>Fecha</th>
-                                    <th>Tipo</th>
-                                    <th>Moneda</th>
-                                    <th>Monto</th>
+                                    <th class="col-1">ID</th>
+                                    <th class="col-2">Fecha</th>
+                                    <th class="col-1">Tipo</th>
+                                    <th class="col-2">Moneda</th>
+                                    <th class="col-2">Monto</th>
                                     <th>Concepto</th>
                                 </tr>
                             </thead>
@@ -108,19 +108,20 @@
                         </table>
                     </div>
                 </div>
-
+            </div>
+            <div class="row text-nowrap mt-3">
                 <!-- Tabla Dólares -->
-                <div class="col-md-6 pl-md-2">
+                <div class="col-md-12 pl-md-2">
                     <h5>Ingresos <i class="fas fa-arrow-circle-up text-success"></i></h5>
                     <div class="table-responsive">
                         <table id="tableUsd" class="table table-sm table-bordered table-hover">
                             <thead class="thead-light">
                                 <tr>
-                                    <th>ID</th>
-                                    <th>Fecha</th>
-                                    <th>Tipo</th>
-                                    <th>Moneda</th>
-                                    <th>Monto</th>
+                                    <th class="col-1">ID</th>
+                                    <th class="col-2">Fecha</th>
+                                    <th class="col-1">Tipo</th>
+                                    <th class="col-2">Moneda</th>
+                                    <th class="col-2">Monto</th>
                                     <th>Concepto</th>
                                 </tr>
                             </thead>

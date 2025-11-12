@@ -1,0 +1,29 @@
+﻿@model List<PermisosUsuarioV>
+
+<div class="row">
+    @foreach (var menu in @Model.OrderByDescending(c => c.Favorito.HasValue && c.Favorito.Value)
+        .ThenBy(c=> c.NombreProceso))
+    {
+        <!-- Reportes -->
+        <div class="col-md-4 mb-4 reporte">
+            <div class="card shadow-sm h-100 position-relative">
+
+                <!-- Botón de favorito -->
+                <button class="btn btn-link position-absolute top-0 end-0 m-2 p-0 favorito-btn" title="Marcar como favorito"
+                    data-id="@menu.IdProcesoSistema"
+                    data-valor="@menu.Favorito"
+                >
+                    <i class="@(menu.Favorito.HasValue && menu.Favorito.Value ? "fas" : "far") fa-star fa-lg text-warning"></i>
+                </button>
+
+                <div class="card-body">
+                    <h5 class="card-title nombre-reporte text-center">@menu.NombreProceso</h5>
+                    <p class="card-text">@menu.Descripcion</p>
+                </div>
+                <div class="card-footer border-0">
+                    <a href="~/@menu.Area/@menu.Controlador/@menu.Accion?Id=0" class="btn btn-success w-100">Ver Reporte</a>
+                </div>
+            </div>
+        </div>
+    } 
+</div>

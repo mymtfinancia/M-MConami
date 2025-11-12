@@ -15,5 +15,6 @@ namespace taurus_data.Models.Database
         public bool DescargaReportes { get; set; }
         public bool PuedeEditar { get; set; }
         public bool PuedeEliminar { get; set; }
+        public bool? Favorito { get; set; }
     }
 }

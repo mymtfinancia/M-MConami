@@ -40,6 +40,8 @@ namespace taurus_cm.Areas.Credit.Controllers
 
             SolicitudCreditoV credito = _context.SolicitudCreditoV.Where(a => a.IdSolicitudCredito == idSolicitud).FirstOrDefault();
 
+            var cajaAbierta = _context.Cajas.Where(c => c.IdSucursal == credito.IdSucursal && c.IdEstado == 3).FirstOrDefault();
+
             List<int> puestos = new List<int> { (int)EnumPuestos.Desembolsador, (int)EnumPuestos.SupervisorDeCreditos, (int)EnumPuestos.GerenteOperativa };
             List<DatosGeneralesColaborador> colaboradores = _context.DatosGeneralesColaborador
                 .Where(dc => dc.Estado == true && puestos.Contains(dc.Puesto) && dc.Sucursal == credito.IdSucursal).OrderBy(c=> c.Sucursal)
@@ -83,6 +85,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             this.ViewBag.IdDesembolsador = IdDesembolsador;
             this.ViewBag.estado = estado;
             this.ViewBag.idRegistro = idRegistro;
+            this.ViewBag.cajaAbierta = cajaAbierta;
 
             return View(credito);
         }

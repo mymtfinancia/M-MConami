@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Utils;
+using taurus_data.Constants;
 using taurus_data.Extensions;
 using taurus_data.Interfaces;
 using taurus_data.Models.Credito;
@@ -18,12 +19,14 @@ namespace taurus_cm.Areas.Credit.Controllers
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly credit_managerContext _context;
+        private readonly IApplicationUser _applicationUser;
 
         public BandejasController(IUnitOfWork unitOfWork, credit_managerContext context, 
-            IHttpContextAccessor accessor, IConfiguration configuration) : base(accessor, configuration)
+            IHttpContextAccessor accessor, IConfiguration configuration, IApplicationUser applicationUser) : base(accessor, configuration)
         {
             _context = context;
             _unitOfWork = unitOfWork;
+            _applicationUser = applicationUser;
         }
 
         public IActionResult Index()
@@ -46,7 +49,16 @@ namespace taurus_cm.Areas.Credit.Controllers
         //Bandejas de estados.
         public async Task<IActionResult> Pendientes()
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             var sucursales = await _context.Sucursal.ToListAsync();
+
+            if (_applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.GerenteRegional)
+            {
+                sucursales = sucursales.Where(s => idsSucursales.Contains(s.Id)).ToList();
+            }
+
             ViewBag.Sucursal = sucursales;
 
             await _context.DisposeAsync();
@@ -55,7 +67,15 @@ namespace taurus_cm.Areas.Credit.Controllers
         [SecurityFilter("")]
         public async Task<IActionResult> Aprobados()
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             var sucursales = await _context.Sucursal.ToListAsync();
+
+            if (_applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.GerenteRegional)
+            {
+                sucursales = sucursales.Where(s => idsSucursales.Contains(s.Id)).ToList();
+            }
             ViewBag.Sucursal = sucursales;
 
             await _context.DisposeAsync();
@@ -64,7 +84,15 @@ namespace taurus_cm.Areas.Credit.Controllers
         [SecurityFilter("")]
         public async Task<IActionResult> Rechazados()
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             var sucursales = await _context.Sucursal.ToListAsync();
+
+            if (_applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.GerenteRegional)
+            {
+                sucursales = sucursales.Where(s => idsSucursales.Contains(s.Id)).ToList();
+            }
             ViewBag.Sucursal = sucursales;
 
             await _context.DisposeAsync();
@@ -73,7 +101,15 @@ namespace taurus_cm.Areas.Credit.Controllers
         [SecurityFilter("")]
         public async Task<IActionResult> Devueltos()
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             var sucursales = await _context.Sucursal.ToListAsync();
+
+            if (_applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.GerenteRegional)
+            {
+                sucursales = sucursales.Where(s => idsSucursales.Contains(s.Id)).ToList();
+            }
             ViewBag.Sucursal = sucursales;
 
             await _context.DisposeAsync();

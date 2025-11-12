@@ -679,8 +679,8 @@ function crearObjetoNuevoCliente() {
     cedula = cedula.replaceAll('_', '');
 
     cliente.Id = document.querySelector('#form-datos-generales').attributes['data-id'].value;
-    cliente.Nombres = document.querySelector('#form-datos-generales .nombres').value;
-    cliente.Apellidos = document.querySelector('#form-datos-generales .apellidos').value;
+    cliente.Nombres = document.querySelector('#form-datos-generales .nombres').value.toUpperCase();
+    cliente.Apellidos = document.querySelector('#form-datos-generales .apellidos').value.toUpperCase();
     cliente.Cedula = cedula;
     cliente.IdEstadoCivil = document.querySelector('#form-datos-generales .estado-civil').value;
     cliente.TelefonoCasa = document.querySelector('#form-datos-generales .telefono').value;
@@ -690,8 +690,8 @@ function crearObjetoNuevoCliente() {
     cliente.IdTipoCasa = document.querySelector('#form-datos-generales .tipo-casa').value;
     cliente.TiempoResidir = document.querySelector('#form-datos-generales .tiempo-residir').value;
     cliente.RequiereFiador = (document.querySelector('#form-datos-generales .requiere-fiador').value == "1" ? true : false);
-    cliente.DireccionDomicilio = document.querySelector('#form-datos-generales .direccion-domiciliar').value;
-    cliente.BarrioComarca = document.querySelector('#form-datos-generales .barrio-comarca').value;
+    cliente.DireccionDomicilio = document.querySelector('#form-datos-generales .direccion-domiciliar').value.toUpperCase();
+    cliente.BarrioComarca = document.querySelector('#form-datos-generales .barrio-comarca').value.toUpperCase();
     cliente.IdEstado = '1';
     cliente.IdMunicipio = document.querySelector('#form-datos-generales .municipio-cliente').value;
     cliente.IdPromotor = document.querySelector('.promotores').value;
@@ -705,11 +705,11 @@ function crearObjetoNuevoCliente() {
     cliente.DatosConyugue.push({
         Id: document.querySelector('#form-datos-conyugue').attributes['data-id'].value,
         IdCliente: cliente.Id,
-        Nombres: document.querySelector('.nombres-conyugue').value,
-        Apellidos: document.querySelector('.apellidos-conyugue').value,
-        LugarTrabajo: document.querySelector('.lugar-trabajo-conyugue').value,
+        Nombres: document.querySelector('.nombres-conyugue').value.toUpperCase(),
+        Apellidos: document.querySelector('.apellidos-conyugue').value.toUpperCase(),
+        LugarTrabajo: document.querySelector('.lugar-trabajo-conyugue').value.toUpperCase(),
         IngresosMensuales: document.querySelector('.ingresos-conyugue').value,
-        Puesto: document.querySelector('.puesto-conyugue').value
+        Puesto: document.querySelector('.puesto-conyugue').value.toUpperCase()
     });
 
     /************************************
@@ -738,7 +738,7 @@ function crearObjetoNuevoCliente() {
         credito.IdFormaPago = document.querySelector('.forma-pago').value;
         credito.CuotaCalculada = document.querySelector('.cuota-calculada').value;
         credito.NumeroCuotas = document.querySelector('.numero-cuotas').value;
-        credito.Observaciones = document.querySelector('.observaciones-credito').value;
+        credito.Observaciones = document.querySelector('.observaciones-credito').value.toUpperCase();
         credito.FecPrimeraCuotaSolicitada = '';
         credito.ComentarioAprobador = '';
         credito.FecPrimeraCuotaSolicitada = $('.fec-prim-cuota').val().ToServerStringDate();
@@ -747,30 +747,28 @@ function crearObjetoNuevoCliente() {
         credito.IdEstado = "1";
         credito.CodCredito = "";
         credito.IdConsultaCdr = idCdrConsultada;
-        if (cedulaFiador != '') {
-            credito.DatosDelFiador.push({
-                Id: document.querySelector('#form-datos-fiador').attributes['data-id'].value,
-                IdSolicitudCredito: credito.Id,
-                Nombres: document.querySelector('.nombres-fiador').value,
-                Apellidos: document.querySelector('.apellidos-fiador').value,
-                Cedula: cedulaFiador,
-                LugarTrabajo: document.querySelector('.lugar-trabajo-fiador').value,
-                IngresosMensuales: document.querySelector('.ingresos-fiador').value,
-                Puesto: document.querySelector('.puesto-fiador').value,
-                DireccionDomiciliar: document.querySelector('.direccion-fiador').value,
-                IdEstadoCivil: document.querySelector('.estado-civil-fiador').value,
-                IdMunicipio: document.querySelector('.municipio-fiador').value,
-                IdDepartamento: document.querySelector('.departamento-fiador').value,
-                Celular: document.querySelector('.celular-fiador').value,
-            });
-        }
+        credito.DatosDelFiador.push({
+            Id: document.querySelector('#form-datos-fiador').attributes['data-id'].value,
+            IdSolicitudCredito: credito.Id,
+            Nombres: document.querySelector('.nombres-fiador').value.toUpperCase(),
+            Apellidos: document.querySelector('.apellidos-fiador').value.toUpperCase(),
+            Cedula: cedulaFiador,
+            LugarTrabajo: document.querySelector('.lugar-trabajo-fiador').value.toUpperCase(),
+            IngresosMensuales: document.querySelector('.ingresos-fiador').value,
+            Puesto: document.querySelector('.puesto-fiador').value.toUpperCase(),
+            DireccionDomiciliar: document.querySelector('.direccion-fiador').value.toUpperCase(),
+            IdEstadoCivil: document.querySelector('.estado-civil-fiador').value,
+            IdMunicipio: document.querySelector('.municipio-fiador').value,
+            IdDepartamento: document.querySelector('.departamento-fiador').value,
+            Celular: document.querySelector('.celular-fiador').value,
+        });
         credito.DatosDelNegocio.push({
             Id: document.querySelector('#form-datos-negocio').attributes['data-id'].value,
             IdSolicitudCredito: credito.Id,
             IdTipoNegocio: document.querySelector('.tipo-negocio').value,
             Antiguedad: document.querySelector('.antiguedad-negocio').value,
             IdActividadEconomica: document.querySelector('.actividad-economica').value,
-            DireccionNegocio: document.querySelector('.direccion-negocio').value
+            DireccionNegocio: document.querySelector('.direccion-negocio').value.toUpperCase()
         });
 
         $('.tabla-cdr tbody tr').each(function () {
@@ -792,8 +790,8 @@ function crearObjetoNuevoCliente() {
 
         $('.tabla-garantia tbody tr.new-row').each(function () {
 
-            let marca = $(this).find('.garantia-marca').val();
-            let descripcion = $(this).find('.garantia-descr').val();
+            let marca = $(this).find('.garantia-marca').val().toUpperCase();
+            let descripcion = $(this).find('.garantia-descr').val().toUpperCase();
 
             const modelo = $(this).find('.garantia-modelo').val();
             const serie = $(this).find('.garantia-serie').val();
@@ -821,10 +819,10 @@ function crearObjetoNuevoCliente() {
 
         $('.reference-form .card').each(function () {
             let referencia = {
-                Nombres: $(this).find('.nombres-referencia').val()?.trim(),
-                Apellidos: $(this).find('.apellidos-referencia').val()?.trim(),
+                Nombres: $(this).find('.nombres-referencia').val()?.trim().toUpperCase(),
+                Apellidos: $(this).find('.apellidos-referencia').val()?.trim().toUpperCase(),
                 Celular: $(this).find('.celular-referencia').val()?.trim(),
-                Direccion: $(this).find('.direccion-referencia').val()?.trim()
+                Direccion: $(this).find('.direccion-referencia').val()?.trim().toUpperCase()
             };
 
             if (referencia.Nombres || referencia.Apellidos || referencia.Celular || referencia.Direccion) {

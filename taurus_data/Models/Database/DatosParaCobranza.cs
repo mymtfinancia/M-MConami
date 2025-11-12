@@ -12,12 +12,15 @@ namespace taurus_data.Models.Database
         public int IdCliente { get; set; }
         public string CodigoCredito { get; set; }
         public string Nombre { get; set; }
+        public int? IdSucursal { get; set; }
+        public string Sucursal { get; set; }
         public decimal? MontoEnMora { get; set; }
         public decimal Saldo { get; set; }
         public int DiasMora { get; set; }
         public string Estado { get; set; }
         public int IdEstado { get; set; }
         public DateTime? FechaDelUltimoPago { get; set; }
+        public int IdPromotor { get; set; }
         public string Promotor { get; set; }
         public string Celular { get; set; }
         public string DireccionDomicilio { get; set; }

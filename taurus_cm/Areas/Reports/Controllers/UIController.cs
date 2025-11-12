@@ -59,6 +59,8 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             await _context.Procedures.IndicadoresPromotorAsync();
 
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+
             var indicadoresHoy = await _context.IndicadoresColaborador
                 .Where(d => d.FechaCreacion == DateTime.Now.Date)
                 .ToListAsync();
@@ -82,6 +84,18 @@ namespace taurus_cm.Areas.Reports.Controllers
                 indicadoresSinSupervisor = indicadoresHoy
                     .Where(d => d.IdAnalista.HasValue && gestoresSinSupervisor.Contains(d.IdAnalista.Value))
                     .ToList();
+            }
+            else if (usuarioLogeado.Puesto == (int)EnumPuestos.GerenteRegional)
+            {
+                var nombresSucursales = sucursalesAsignadas.Select(s => s.Nombre).ToList();
+
+                queryGestores = _context.GrupoSupervisoresV
+                    .Where(g => nombresSucursales.Contains(g.Sucursal));
+
+                indicadoresHoy = indicadoresHoy
+                    .Where(d => nombresSucursales.Contains(d.Sucursal))
+                    .ToList();
+
             }
             else if (usuarioLogeado.Puesto == (int)EnumPuestos.GerenteOperativa)
             {
@@ -136,11 +150,9 @@ namespace taurus_cm.Areas.Reports.Controllers
             ViewBag.IndicadoresSinSupervisor = indicadoresSinSupervisor;
 
             await _context.DisposeAsync();
-
+            
             return View(colaboradores);
         }
-
-
 
         [HttpPost]
         public async Task<IActionResult> IndicadoresPromotorFiltro([FromBody] FiltroAnalistasDTO filtro)
@@ -149,6 +161,8 @@ namespace taurus_cm.Areas.Reports.Controllers
             await _context.Procedures.IndicadoresPromotorAsync();
             await _context.Procedures.IndicadoresPorSupervisorAsync();
             await _context.Procedures.IndicadoresPorSucursalAsync();
+
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
 
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
@@ -168,17 +182,21 @@ namespace taurus_cm.Areas.Reports.Controllers
                data,
                _applicationUser.UsuarioLogeado,
                data => data.Where(d => d.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList(),
+               data => data.Where(d => sucursalesAsignadas.Any(s => s.Nombre == d.Sucursal)).ToList(),
                data => data.Where(d => d.Analista.Equals(usuarioLogeado.Nombres + " " + usuarioLogeado.Apellidos)).ToList());
 
             var resulSucurlsa = RestriccionesHelper.AplicarRestricciones_SP(
                dataSucursal,
                _applicationUser.UsuarioLogeado,
-               data => data.Where(d => d.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList());
+               data => data.Where(d => d.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList(),
+               data => data.Where(d => sucursalesAsignadas.Any(s => s.Nombre == d.Sucursal)).ToList());
 
             var resulSupervisor = RestriccionesHelper.AplicarRestricciones_SP(
                dataSupervisor,
                _applicationUser.UsuarioLogeado,
-               data => data.Where(d => d.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList());
+               data => data.Where(d => d.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList(),
+               data => data.Where(d => sucursalesAsignadas.Any(s => s.Nombre == d.Sucursal)).ToList()
+               );
 
             //aplicando filtro por sucursal 
             if (filtro.Sucursal != "0")
@@ -260,12 +278,15 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> RepClientes()
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+
             List<ObtenerUsuariosConCarteraResult> colaboradores = await _context.Procedures.ObtenerUsuariosConCarteraAsync(this._userLoggedId);
 
             colaboradores = RestriccionesHelper.AplicarRestricciones_SP(
               colaboradores,
               _applicationUser.UsuarioLogeado,
               data => data.Where(a => a.Sucursal == _applicationUser.UsuarioLogeado.Sucursal).ToList(),
+              data => data.Where(a => sucursalesAsignadas.Any(s => s.Nombre.Equals(a.Sucursal))).ToList(),
               data => data.Where(a => a.Id == _applicationUser.UsuarioLogeado.Id).ToList());
 
             var sucursales = await _context.Sucursal.ToListAsync();
@@ -276,6 +297,9 @@ namespace taurus_cm.Areas.Reports.Controllers
         public async Task<IActionResult> RepClientesTable(DataTableAjaxRequest dataTableRequest, string estadoCliente, int idOficialCredito,
             DateTime? initDate, DateTime? endDate,int idSucursal)
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             var dataTable = dataTableRequest.GetProcessed();
             IQueryable<Clientes> model = _context.Clientes;
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
@@ -304,6 +328,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                model,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal)),
                data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             var dataTableResult = await model.GetPaginatedForDataTable(dataTable,
@@ -326,18 +351,23 @@ namespace taurus_cm.Areas.Reports.Controllers
         [SecurityFilter("RepHistorialPagos")]
         public async Task<IActionResult> DetHistPagos(DateTime fecInicio, DateTime fecFinal, int sucursal, int IdOficial)
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
             IQueryable<HistorialPagosCompleto> model = _context.HistorialPagosCompleto;
             model = model.Where(a => a.Fecha.Date >= fecInicio.Date && a.Fecha.Date <= fecFinal.Date);
 
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             model = RestriccionesHelper.AplicarRestricciones(
                model,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.IdSucursal.Equals(usuarioLogeado.Sucursal)),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal.Value)),
                data => data.Where(a => a.IdPromotor.Equals(usuarioLogeado.Id)));
-
+            
             if (sucursal != 0)
             {
                 model = model.Where(a => a.IdSucursal == sucursal);
@@ -355,6 +385,8 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> DetHistPagosNC(DateTime fecInicio, DateTime fecFinal)
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
@@ -368,6 +400,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                model,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.IdSucursal.Equals(usuarioLogeado.Sucursal)).ToList(),
+               data => data.Where(a => sucursalesAsignadas.Any(s => s.IdSucursal == a.IdSucursal)).ToList(),
                data => data.Where(a => a.IdPromotor.Equals(usuarioLogeado.Id)).ToList());
 
             await _context.DisposeAsync();
@@ -437,6 +470,8 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> DetCreditosPorVencer(DateTime fecInicio, DateTime fecFinal,int sucursal)
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
@@ -449,6 +484,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                model,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.IdSucursal.Equals(usuarioLogeado.Sucursal)).ToList(),
+               data => data.Where(a => sucursalesAsignadas.Any(s => s.IdSucursal == a.IdSucursal)).ToList(),
                data => data.Where(a => a.IdPromotor.Equals(usuarioLogeado.Id)).ToList());
 
             if (sucursal != 0)
@@ -462,6 +498,9 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> RecuperacionPorEstado()
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                  .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
             List<ObtenerUsuariosResult> colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
@@ -471,6 +510,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                model,
                _applicationUser.UsuarioLogeado,
                data => model.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList(),
+               data => model.Where(a => idsSucursales.Contains(a.IdSucursal)).ToList(),
                data => data.Where(a => a.IdOficialCred == usuarioLogeado.Id).ToList());
 
             var sucursales = await _context.Sucursal.ToListAsync();
@@ -486,10 +526,13 @@ namespace taurus_cm.Areas.Reports.Controllers
                  .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
             List<RecuperacionPorEstadoResult> model = await _context.Procedures.RecuperacionPorEstadoAsync(fecInicio, fecFinal, idAnalista, idSucursal);
 
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
             model = RestriccionesHelper.AplicarRestricciones_SP(
                model,
                _applicationUser.UsuarioLogeado,
                data => model.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList(),
+               data => model.Where(a => idsSucursales.Contains(a.IdSucursal)).ToList(),
                data => data.Where(a => a.IdOficialCred == usuarioLogeado.Id).ToList());
 
             await _context.DisposeAsync();
@@ -507,6 +550,8 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> InformeDelMes()
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+
             int currentYear = DateTime.Now.Year;
             int currentMonth = DateTime.Now.Month;
             int lastDay = DateTime.DaysInMonth(currentYear, currentMonth);
@@ -537,6 +582,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                result,
                _applicationUser.UsuarioLogeado,
                data => result.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList(),
+               data => result.Where(a => sucursalesAsignadas.Any(s => s.IdSucursal == a.IdSucursal )).ToList(),
                data => result.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList());
 
             ViewBag.Sucursal = sucursales;
@@ -557,19 +603,28 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             var result = await _context.SqlQueryAsync<InformeDelMesResult>("EXEC Reporte.InformeDelMes @Start, @End", sqlParameters);
 
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             // Separar cancelados (IdGrupo == 3)
             var creditosCancelados = result.Where(r => r.IdGrupo == 3).ToList();
 
             // TODO: restriccion manual
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos
+                if(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteRegional)
+                {
+                    result = result.Where(a => idsSucursales.Contains(a.IdSucursal)).ToList();
+                    creditosCancelados = creditosCancelados.Where(c => idsSucursales.Contains(c.IdSucursal)).ToList();
+                }
+                else if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos
                     || usuarioLogeado.Puesto == (int)EnumPuestos.Desembolsador
                     || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteOperativa
                     || usuarioLogeado.Puesto == (int)EnumPuestos.Cajero
                     )
                 {
                     result = result.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList();
+                    creditosCancelados = creditosCancelados.Where(c => c.IdSucursal == usuarioLogeado.Sucursal).ToList();
                 }
                 else
                 {
@@ -742,10 +797,15 @@ namespace taurus_cm.Areas.Reports.Controllers
             //List<DatosGeneralesColaborador> gestores = new List<DatosGeneralesColaborador>();
             //gestores = await _context.DatosGeneralesColaborador.Where(a => a.Puesto == 1).ToListAsync();
             List<ObtenerUsuariosConCarteraResult> colaboradores = await _context.Procedures.ObtenerUsuariosConCarteraAsync(this._userLoggedId);
+
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             colaboradores = RestriccionesHelper.AplicarRestricciones_SP(
               colaboradores,
               _applicationUser.UsuarioLogeado,
               data => data.Where(a => a.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal).ToList(),
+              data => data.Where(a => idsSucursales.Contains(a.IdSucursal)).ToList(),
               data => data.Where(a => a.Id == _applicationUser.UsuarioLogeado.Id).ToList());
 
             var sucursales = await _context.Sucursal.ToListAsync();
@@ -766,10 +826,17 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             await connection.DisposeAsync();
 
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             // TODO: restriccion manual
             if (!(_applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.GerenteGeneral || _applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.SuperAdministrador))
             {
-                if (_applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.SupervisorDeCreditos
+                if(_applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.GerenteRegional)
+                {
+                    results = results.Where(a => idsSucursales.Contains(a.IdSucursal)).ToList();
+                }
+                else if (_applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.SupervisorDeCreditos
                     || _applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.Desembolsador
                     || _applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.GerenteOperativa
                     || _applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.Cajero)
@@ -912,6 +979,7 @@ namespace taurus_cm.Areas.Reports.Controllers
         [HttpGet]
         public async Task<IActionResult> ClientesCuotasPendientes()
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
 
             List<ObtenerUsuariosConCarteraResult> colaboradores = await _context.Procedures.ObtenerUsuariosConCarteraAsync(this._userLoggedId);
 
@@ -919,6 +987,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                colaboradores,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal).ToList(),
+               data => data.Where(a => sucursalesAsignadas.Any(s => s.IdSucursal == a.IdSucursal)).ToList(),
                data => data.Where(a => a.Id == _applicationUser.UsuarioLogeado.Id).ToList());
             List<Sucursal> sucursal = _context.Sucursal.ToList();
 
@@ -932,6 +1001,8 @@ namespace taurus_cm.Areas.Reports.Controllers
         {
             try
             {
+                var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+
                 //aplicando Refactorizacion 
 
                 var result = await _context.Procedures.sp_clientesCuotasMoraAsync(numInicio,numFinal);
@@ -940,6 +1011,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                     result,
                     _applicationUser.UsuarioLogeado,
                     result => result.Where(r => r.idSucursal == _applicationUser.UsuarioLogeado.IdSucursal).ToList(),
+                    result => result.Where(r => sucursalesAsignadas.Any(s=> s.IdSucursal == r.idSucursal)).ToList(),
                     result => result.Where(r => r.idOficialCredito == _applicationUser.UsuarioLogeado.Id).ToList());
 
                 if (idSucursal != 0)
@@ -967,6 +1039,8 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             await _context.Procedures.IndicadoresPromotorAsync();
 
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+
             var fechaInicio = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
             var fechaFin = DateTime.Now.Date;
 
@@ -979,7 +1053,19 @@ namespace taurus_cm.Areas.Reports.Controllers
             // 🔹 Filtrar gestores según puesto
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.GerenteOperativa)
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.GerenteRegional)
+                {
+                    var nombresSucursales = sucursalesAsignadas.Select(s => s.Nombre).ToList();
+
+                    todosLosGestores = _context.GrupoSupervisoresV
+                        .Where(g => nombresSucursales.Contains(g.Sucursal)).ToList();
+
+                    indicadoresMes = indicadoresMes
+                        .Where(d => nombresSucursales.Contains(d.Sucursal))
+                        .ToList();
+
+                }
+                else if (usuarioLogeado.Puesto == (int)EnumPuestos.GerenteOperativa)
                 {
                     todosLosGestores = todosLosGestores
                         .Where(c => c.Sucursal.Equals(_applicationUser.UsuarioLogeado.Sucursal))
@@ -1043,6 +1129,11 @@ namespace taurus_cm.Areas.Reports.Controllers
             await _context.Procedures.IndicadoresPorSucursalAsync();
             await _context.Procedures.IndicadoresPorSucursalAsync();
 
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+
+            // Convertimos a lista de IDs
+            var nombreSucursales = sucursalesAsignadas.Select(s => s.Nombre).ToList();
+
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
@@ -1070,7 +1161,15 @@ namespace taurus_cm.Areas.Reports.Controllers
             // TODO: restriccion manual
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
-                if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.GerenteRegional)
+                {
+                    ResultadoFiltro = ResultadoFiltro.Where(a => nombreSucursales.Contains(a.Sucursal)).ToList();
+                    dataSucursalInicio = dataSucursalInicio.Where(a => nombreSucursales.Contains(a.Sucursal)).ToList();
+                    dataSucursalFin = dataSucursalFin.Where(a => nombreSucursales.Contains(a.Sucursal)).ToList();
+                    dataSupervisorInicio = dataSupervisorInicio.Where(a => nombreSucursales.Contains(a.Sucursal)).ToList();
+                    dataSupervisorFin = dataSupervisorFin.Where(a => nombreSucursales.Contains(a.Sucursal)).ToList();
+                }
+                else if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos
                     || usuarioLogeado.Puesto == (int)EnumPuestos.Desembolsador
                     || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteOperativa
                     || usuarioLogeado.Puesto == (int)EnumPuestos.Cajero)
@@ -1185,6 +1284,10 @@ namespace taurus_cm.Areas.Reports.Controllers
         {
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+
+            // Convertimos a lista de IDs
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
 
             IQueryable<ComiteMoraV> model = _context.ComiteMoraV
                                 .Where(a => a.FechaRegistro.Date >= fecInicio.Date && a.FechaRegistro.Date <= fecFinal.Date);
@@ -1193,6 +1296,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                model,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.IdSucursal.Equals(usuarioLogeado.Sucursal)),
+               data => data.Where(r => idsSucursales.Contains(r.IdSucursal.Value)),
                data => data.Where(a => a.IdOficial.Equals(usuarioLogeado.Id)));
 
             if (sucursal != 0)
@@ -1273,6 +1377,11 @@ namespace taurus_cm.Areas.Reports.Controllers
             {
                 var dataTable = dataTableRequest.GetProcessed();
 
+                var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+
+                // Convertimos a lista de IDs
+                var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
                 IQueryable<CarteraActivaCumpleanosV> result = _context.CarteraActivaCumpleanosV
                  .Where(c => c.FechaNacimiento.HasValue &&
                      (
@@ -1291,6 +1400,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                     result,
                     _applicationUser.UsuarioLogeado,
                     result => result.Where(r => r.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal),
+                    result => result.Where(r => idsSucursales.Contains(r.IdSucursal.Value)),
                     result => result.Where(r => r.IdPromotor == _applicationUser.UsuarioLogeado.Id));
 
                 if (idSucursal != 0)
@@ -1328,11 +1438,17 @@ namespace taurus_cm.Areas.Reports.Controllers
                     .ThenBy(c => c.FechaNacimiento.Value.Month)
                     .ThenBy(c => c.FechaNacimiento.Value.Day);
 
+                var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+
+                // Convertimos a lista de IDs
+                var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
                 // Aplicar restricciones
                 result = RestriccionesHelper.AplicarRestricciones(
                     result,
                     _applicationUser.UsuarioLogeado,
                     r => r.Where(x => x.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal),
+                    r => result.Where(r => idsSucursales.Contains(r.IdSucursal.Value)),
                     r => r.Where(x => x.IdPromotor == _applicationUser.UsuarioLogeado.Id));
 
                 // Filtros opcionales
@@ -1360,8 +1476,75 @@ namespace taurus_cm.Areas.Reports.Controllers
             }
         }
         public async Task<IActionResult> ListadoReportes()
-        {  
-             return View();
+        {
+            List<PermisosUsuarioV> permisos = await _context.PermisosUsuarioV
+                .Where(p => p.GuidUserId == this._userLoggedId && p.IdGrupo == 8)
+                .OrderBy(a => a.NombreProceso)
+                .ToListAsync();
+
+            return View(permisos);
+        }
+
+        public IActionResult FiltrarPermisos(string filtro)
+        {
+            if (string.IsNullOrEmpty(filtro))
+                filtro = string.Empty;
+
+            // Filtrar los permisos según los parámetros recibidos
+            var permisos = _context.PermisosUsuarioV
+                .Where(p => p.GuidUserId == this._userLoggedId
+                            && p.IdGrupo == 8
+                            && p.NombreProceso.Contains(filtro))
+                .OrderBy(a => a.NombreProceso)
+                .ToList();
+
+            // Devolver la vista parcial con los permisos filtrados
+            return PartialView("../Preview/_Reporte", permisos);
+        }
+
+        public IActionResult AddFavorito(int idProceso)
+        {
+            try
+            {
+                DatosGeneralesColaborador col = _context.DatosGeneralesColaborador
+                    .FirstOrDefault(c => c.UserId.ToLower() == this._userLoggedId.ToString().ToLower());
+                PermisosUsuario permiso = _context.PermisosUsuario
+                    .FirstOrDefault(p => p.IdProcesoSistema == idProceso && p.IdUsuario == col.Id);
+
+                if (permiso != null)
+                {
+                    permiso.Favorito = true;
+                    _context.SaveChanges();
+                }
+
+                return Json(new { success = true, message = "Favorite added successfully." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in AddFavorito");
+                return Json(new { success = false, message = "An error occurred while adding the favorite." });
+            }
+        }
+        public IActionResult RemoveFavorito(int idProceso)
+        {
+            try
+            {
+                DatosGeneralesColaborador col = _context.DatosGeneralesColaborador
+                    .FirstOrDefault(c => c.UserId.ToLower() == this._userLoggedId.ToString().ToLower());
+                PermisosUsuario permiso = _context.PermisosUsuario
+                    .FirstOrDefault(p => p.IdProcesoSistema == idProceso && p.IdUsuario == col.Id);
+                if (permiso != null)
+                {
+                    permiso.Favorito = false;
+                    _context.SaveChanges();
+                }
+                return Json(new { success = true, message = "Favorite removed successfully." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error in RemoveFavorito");
+                return Json(new { success = false, message = "An error occurred while removing the favorite." });
+            }
         }
         public async Task<IActionResult> Comisiones()
         {
@@ -1375,6 +1558,9 @@ namespace taurus_cm.Areas.Reports.Controllers
         {
             try
             {
+                var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+                var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
                 var query = _context.ComisionesMensualesV
                     .Where(c => c.FechaGeneracion.Value.Year == fecha.Year
                              && c.FechaGeneracion.Value.Month == fecha.Month);
@@ -1384,6 +1570,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                     query,
                     _applicationUser.UsuarioLogeado,
                     r => r.Where(x => x.SucursalId == _applicationUser.UsuarioLogeado.IdSucursal),
+                    r => r.Where(x => idsSucursales.Contains( x.SucursalId.Value)),
                     r => r.Where(x => x.ColaboradorId == _applicationUser.UsuarioLogeado.Id));
 
                 if (idSucursal > 0)

@@ -36,6 +36,9 @@ namespace taurus_cm.Areas.Credit.Controllers
 
         public async Task<IActionResult> Index()
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             // Obtener el usuario logeado
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
@@ -48,6 +51,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                 notaCreditoList,
                 _applicationUser.UsuarioLogeado,
                 data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+                data => data.Where(a => idsSucursales.Contains( a.IdSucursal )),
                 data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             // Convertir a lista y cerrar el contexto
@@ -63,6 +67,11 @@ namespace taurus_cm.Areas.Credit.Controllers
         {
             var dataTable = dataTableRequest.GetProcessed();
 
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+
+            // Convertimos a lista de IDs
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
                .FirstOrDefaultAsync();
@@ -73,6 +82,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                notaCreditoList,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal)),
                data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             if (Sucursal != 0)
@@ -95,6 +105,10 @@ namespace taurus_cm.Areas.Credit.Controllers
         public async Task<IActionResult> DescargarNCConfirmadasExcel(int IdEstado, int Sucursal, DateTime FechaInicio, DateTime FechaFin)
         {
             using var package = new ExcelPackage();
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+
+            // Convertimos a lista de IDs
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
 
             var usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
@@ -106,6 +120,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                notaCreditoList,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal)),
                data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             if (Sucursal != 0)
@@ -149,6 +164,10 @@ namespace taurus_cm.Areas.Credit.Controllers
         }
         public async Task<IActionResult> BuscarCartera(string termino)
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+
+            // Convertimos a lista de IDs
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
                .FirstOrDefaultAsync();
@@ -167,6 +186,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                carteras,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList(),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal)).ToList(),
                data => data.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList());
 
             if (carteras.Count == 0)

@@ -13,6 +13,7 @@ using taurus_cm.Helpers;
 using taurus_cm.Utils;
 using taurus_data.Constants;
 using taurus_data.Extensions;
+using taurus_data.Interfaces;
 using taurus_data.Models.Database;
 using taurus_data.Models.Vendor;
 using Wangkanai.Extensions;
@@ -26,28 +27,44 @@ namespace taurus_cm.Areas.Caja.Controllers
         private readonly ILogger<ListaCajasController> _logger;
         private readonly credit_managerContext _context;
         private readonly UserManager<IdentityUser> _userManager;
-
+        private readonly IApplicationUser _applicationUser;
         public ListaCajasController(credit_managerContext context, UserManager<IdentityUser> userManager, ILogger<ListaCajasController> logger,
-            IHttpContextAccessor accessor, IConfiguration configuration)
+            IHttpContextAccessor accessor, IConfiguration configuration,IApplicationUser applicationUser)
             : base(accessor, configuration)
         {
             _logger = logger;
             _context = context;
             _userManager = userManager;
+            _applicationUser = applicationUser;
         }
         // GET: ListaCajasController
         public async Task<ActionResult> Index()
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
             IQueryable<ListaCajas> model = _context.ListaCajas;
 
-            if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            switch (usuarioLogeado.Puesto)
             {
-                //Aplicar restriccion por sucursal.
-                model = model.Where(a => a.IdSucursal.Equals(usuarioLogeado.Sucursal));
+                case (int)EnumPuestos.SuperAdministrador:
+                case (int)EnumPuestos.GerenteGeneral:
+                    // Puede ver todas las sucursales (sin filtro)
+                    break;
+
+                case (int)EnumPuestos.GerenteRegional:
+
+                    model = model.Where(a => idsSucursales.Contains(a.IdSucursal));
+                    break;
+
+                default:
+                    model = model.Where(a => a.IdSucursal == usuarioLogeado.Sucursal);
+                    break;
             }
+
             var data = model.OrderByDescending(a => a.Id).ToList();
             var sucursales = await _context.Sucursal.ToListAsync();
             var datosColaboradores = await _context.DatosGeneralesColaborador.ToListAsync();
@@ -191,7 +208,8 @@ namespace taurus_cm.Areas.Caja.Controllers
             }
             return Json(await transacciones.GetPaginatedForDataTable(dataTable,
             //Filtro que se aplicara si es necesario hacer una busqueda.
-                x => x.Descripcion.Contains(dataTable.Search)
+                x => x.Id.ToString().Contains(dataTable.Search)
+                    || x.Descripcion.Contains(dataTable.Search)
                     || x.TipodeTransaccion.Contains(dataTable.Search)
                     || x.Referencia.Contains(dataTable.Search),
                 filterSummary: x => x.IdMoneda == 2 ? x.MontoTransaccion : 0,
@@ -299,19 +317,86 @@ namespace taurus_cm.Areas.Caja.Controllers
             }
         }
 
+        [HttpPost]
+        public async Task<JsonResult> ReestrablerArqueo(int IdCaja)
+        {
+            try
+            {
+                DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+               .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+               .FirstOrDefaultAsync();
+
+                var AqueadoHoy = await _context.BilletajeArqueo.Where(b => b.IdCaja == IdCaja && b.CreadoEn.Date == DateTime.Now.Date).FirstOrDefaultAsync();
+                     
+                if(AqueadoHoy == null)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = "No se puede ejecutar esta acción ya que esta caja no cuenta con un arqueo del día."
+                    });
+                }
+
+                if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+                {
+
+                    var caja = await _context.Cajas.Where(c => c.Id == IdCaja && c.IdCajero == usuarioLogeado.Id).FirstOrDefaultAsync();
+
+                    if (caja == null)
+                    {
+                        return Json(new
+                        {
+                            success = false,
+                            message = "Usted no es el cajero a cargo de esta caja."
+                        });
+                    }
+
+                }
+
+                //await _context.Procedures.AbrirCajaAsync(IdCaja);
+                await _context.Database.ExecuteSqlRawAsync(
+                    "EXEC Caja.SP_EliminarArqueoCajaDia @IdCaja = {0}, @Fecha = {1}",
+                    IdCaja, DateTime.Now.Date
+                );
+
+                return Json(new
+                {
+                    success = true,
+                    message = "Caja reestablecida correctamente."
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al intentar reestablecer la caja");
+                return Json(new
+                {
+                    success = false,
+                    message = "Ocurrió un error al intentar reestablecer la caja. Inténtelo nuevamente.",
+                    error = ex.Message
+                });
+            }
+            finally
+            {
+                await _context.DisposeAsync();
+            }
+        }
         public async Task<ActionResult> TransaccionesManuales(int IdCaja)
         {
             try
             {
                 Cajas caja = new();
                 List<TipoTransaccion> tipoTransaccion = _context.TipoTransaccion.ToList();
+                TasaDeCambio tasa = _context.TasaDeCambio.OrderByDescending(a => a.Id).FirstOrDefault();
 
                 caja = await _context.Cajas.Where(x => x.Id == IdCaja).FirstOrDefaultAsync();
                 DatosGeneralesColaborador colaborador = _context.DatosGeneralesColaborador.Where(a => a.Id == caja.IdCajero).FirstOrDefault();
 
+                var balanceTotal = (caja.BalanceDolares * tasa.Valor.Value) + caja.Balance;
+
                 this.ViewBag.TipoTransaccion = tipoTransaccion;
                 this.ViewBag.Cajas = caja;
                 this.ViewBag.DatosGeneralesColaborador = colaborador;
+                this.ViewBag.BalanceTotal = balanceTotal;
 
                 await _context.DisposeAsync();
                 return View();

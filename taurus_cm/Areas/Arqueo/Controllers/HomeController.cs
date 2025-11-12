@@ -37,6 +37,9 @@ namespace taurus_cm.Areas.Arqueo.Controllers
 
         public async Task<IActionResult> Index()
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
@@ -48,12 +51,14 @@ namespace taurus_cm.Areas.Arqueo.Controllers
                 query,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.Idsucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => idsSucursales.Contains(a.Idsucursal)),
                data => data.Where(a => a.Id == usuarioLogeado.Id));
 
             info = RestriccionesHelper.AplicarRestricciones(
                info,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal)),
                data => data.Where(a => a.Id == usuarioLogeado.Id));
 
             List<InfoArqueosPromotorV> colaboradores = await query.ToListAsync();
@@ -367,7 +372,9 @@ namespace taurus_cm.Areas.Arqueo.Controllers
         [SecurityFilter("Historico")]
         public async Task<IActionResult> ArqueoFiltro(DateTime fecInicio, DateTime fecFinal, int idOficialCredito,int sucursal)
         {
-           
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
@@ -379,6 +386,7 @@ namespace taurus_cm.Areas.Arqueo.Controllers
               arqueosQuery,
               _applicationUser.UsuarioLogeado,
               data => data.Where(a => a.Idsucursal == usuarioLogeado.Sucursal),
+              data => data.Where(a => idsSucursales.Contains(a.Idsucursal)),
               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             if (sucursal != 0)
@@ -400,6 +408,8 @@ namespace taurus_cm.Areas.Arqueo.Controllers
         [SecurityFilter("Historico")]
         public async Task<IActionResult> ArqueoFiltroDesembolsador(DateTime fecInicio, DateTime fecFinal, int sucursal)
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
 
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
@@ -412,6 +422,7 @@ namespace taurus_cm.Areas.Arqueo.Controllers
                arqueosQuery,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal)),
                data => data.Where(a => a.Id == usuarioLogeado.Id));
 
             if (sucursal != 0)

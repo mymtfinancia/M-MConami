@@ -18,6 +18,7 @@ namespace taurus_data.Interfaces
         protected readonly credit_managerContext _dbContext;
         private readonly IHttpContextAccessor _accessor;
         private readonly ILogger<UnitOfWork> _logger;
+        private readonly IApplicationUser _applicationUser;
 
         private DatosGeneralesClienteRepository _datosGeneralesClienteRepository;
         private GestionarColaboradorRepository _gestionarColaboradorRepository;
@@ -27,11 +28,12 @@ namespace taurus_data.Interfaces
         private CatalogRepository _catalogRepository;
         private CreditosRepository _creditosRepository;
 
-        public UnitOfWork(credit_managerContext context, IHttpContextAccessor accessor, ILogger<UnitOfWork> logger)
+        public UnitOfWork(credit_managerContext context, IHttpContextAccessor accessor, ILogger<UnitOfWork> logger, IApplicationUser applicationUser)
         {
             this._dbContext = context;
             this._accessor = accessor;
             this._logger = logger;
+            this._applicationUser = applicationUser;
         }
         public IDatosGeneralesClienteRepository DatosGeneralesCliente => _datosGeneralesClienteRepository ??= new DatosGeneralesClienteRepository(_dbContext, _accessor, _logger);
         public IGestionarColaboradorRepository DatosGeneralesColaborador => _gestionarColaboradorRepository ??= new GestionarColaboradorRepository(_dbContext, _accessor, _logger);
@@ -39,7 +41,7 @@ namespace taurus_data.Interfaces
         public IFileDataRepository FileData => _FileDataRepository ??= new FileDataRepository(_dbContext, _accessor, _logger);
         public IGeoDataRepository GeoData => _GeoDataRepository ??= new GeoDataRepository(_dbContext, _accessor, _logger);
         public ICatalogRepository Catalogs => _catalogRepository ??= new CatalogRepository(_dbContext, _accessor, _logger);
-        public ICreditosRepository Creditos => _creditosRepository ??= new CreditosRepository(_dbContext, _accessor, _logger);
+        public ICreditosRepository Creditos => _creditosRepository ??= new CreditosRepository(_dbContext, _accessor, _logger,_applicationUser);
 
         public async Task<int> SaveChangesAsync()
         {

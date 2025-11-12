@@ -132,6 +132,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Colaborador].[SucursalesAsignadasGerenteRegional]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Core].[FileData]",
          "ObjectType": 0
       },
@@ -301,6 +305,10 @@
       },
       {
          "Name": "[Core].[GeoDataUltimaUbic_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Core].[PermisosUsuario_V]",
          "ObjectType": 3
       },
       {

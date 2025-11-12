@@ -91,7 +91,7 @@
             </div>
             <h5 class="text-primary mb-0">Cargando reporte...</h5>
         </div>
-        <div class="contenido-ruta-trabajo table-responsive">
+        <div class="contenido-ruta-trabajo text-nowrap table-responsive" style="overflow-x:auto; width:100%; min-height:200px">
             @await Html.PartialAsync("_ListaRutaTrabajo", Model)
         </div>
     </div>

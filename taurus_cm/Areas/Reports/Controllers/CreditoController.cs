@@ -78,6 +78,9 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> CobrosDelDia()
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
             List<ObtenerUsuariosConCarteraResult> oficial = await _context.Procedures.ObtenerUsuariosConCarteraAsync(this._userLoggedId);
@@ -86,6 +89,7 @@ namespace taurus_cm.Areas.Reports.Controllers
               oficial,
               _applicationUser.UsuarioLogeado,
               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList(),
+              data => data.Where(a => idsSucursales.Contains(a.IdSucursal)).ToList(),
               data => data.Where(a => a.Id == usuarioLogeado.Id).ToList());
 
             IQueryable<CobroDelDia> data = _context.CobroDelDia;//.OrderBy(a => a.Cliente).ToListAsync();
@@ -94,6 +98,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                data,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal.Value)),
                data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             ViewBag.oficiales = oficial;
@@ -102,6 +107,12 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> DescargaExcel( int idPromotor)
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+               .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
             using var package = new ExcelPackage();
             List<CobroDelDia> data = new List<CobroDelDia>();
 
@@ -118,7 +129,13 @@ namespace taurus_cm.Areas.Reports.Controllers
                     .OrderBy(a => a.Cliente)
                     .ToListAsync();
             }
-        
+
+            data = RestriccionesHelper.AplicarRestricciones_SP(
+              data,
+              _applicationUser.UsuarioLogeado,
+              data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList(),
+              data => data.Where(a => idsSucursales.Contains(a.IdSucursal.Value)).ToList(),
+              data => data.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList());
 
             //Nombre de la hoja excel
             using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("CobrosDelDia");
@@ -153,6 +170,9 @@ namespace taurus_cm.Areas.Reports.Controllers
         }
         public async Task<IActionResult> FiltroReporteCobrosDelDia(int idpromotor)
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                  .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
@@ -162,6 +182,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                data,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal.Value)),
                data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             List<CobroDelDia> filtered = data.ToList();
@@ -173,6 +194,8 @@ namespace taurus_cm.Areas.Reports.Controllers
         }
         public async Task<IActionResult> PrimerasCuotas()
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
 
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
@@ -190,6 +213,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                data,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal.Value)),
                data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             List<PrimerasCuotas> result = await data.ToListAsync();
@@ -202,6 +226,9 @@ namespace taurus_cm.Areas.Reports.Controllers
         }
         public async Task<IActionResult> FiltroReportePrimerasCuotas(DateTime start, DateTime end, int sucursal)
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
@@ -211,6 +238,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                data,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal.Value)),
                data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             data = data.Where(a => a.FechaPrimerCuota.Value.Date >= start.Date && a.FechaPrimerCuota.Value.Date <= end.Date);
@@ -226,7 +254,9 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> DescargaExcelPrimerasCuotas(DateTime start, DateTime end, int sucursal)
         {
-         
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
                 .FirstOrDefaultAsync();
@@ -239,6 +269,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                data,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal.Value)),
                data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             if (sucursal != 0)
@@ -279,6 +310,8 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> ClientesParaReprestamo()
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
 
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
@@ -290,6 +323,7 @@ namespace taurus_cm.Areas.Reports.Controllers
               promotores,
               _applicationUser.UsuarioLogeado,
               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList(),
+              data => data.Where(a => idsSucursales.Contains(a.IdSucursal)).ToList(),
               data => data.Where(a => a.Id == usuarioLogeado.Id).ToList());
 
             if (usuarioLogeado == null)
@@ -303,6 +337,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                data,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal.Value)),
                data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             List<ClientesReprestamo> result = await data.ToListAsync();
@@ -317,6 +352,9 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> FiltroClientesReprestamo(int sucursal, int promotor)
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
@@ -326,6 +364,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                data,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal.Value)),
                data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             if (sucursal != 0)
@@ -345,6 +384,8 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> DescargaExcelClientesRepres(int sucursal, int promotor)
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
 
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
@@ -356,6 +397,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                data,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal.Value)),
                data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             if (sucursal != 0)

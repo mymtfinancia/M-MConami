@@ -2,7 +2,7 @@
 {
     public class SecurityFilterModel
     {
-        public SecurityFilterModel() 
+        public SecurityFilterModel()
         {
             this.ListaMenu = new List<MenuSistema>();
             this.ListaGrupoProcesos = new List<GrupoProcesos>();
@@ -14,7 +14,7 @@
         public Guid UserLogedId { get; set; }
         public string UserLoged { get; set; } = string.Empty;
         public bool AplicaDispensa { get; set; }
-
+        public string TelefonoSucursal { get; set; } = string.Empty;
 
         /// <summary>
         /// Listado del menu al que tiene acceso el usuario logeado
@@ -46,7 +46,7 @@
         public string Controlador { get; set; } = string.Empty;
         public string Accion { get; set; } = string.Empty;
         public int IdEstado { get; set; } = 0;
-        public string  Descripcion { get; set; } = string.Empty;
+        public string Descripcion { get; set; } = string.Empty;
     }
 
     public class GrupoProcesos
@@ -59,7 +59,7 @@
     public class PermisoPorRecurso
     {
         public int IdUsuario { get; set; }
-        public int Puesto { get;set; }
+        public int Puesto { get; set; }
         public int IdGrupo { get; set; }
         public int IdProcesoSistema { get; set; }
         public string GrupoSistema { get; set; } = string.Empty;
@@ -70,7 +70,7 @@
         public bool TieneAcceso { get; set; }
         public bool DescargaReportes { get; set; }
         public bool PuedeEditar { get; set; }
-        public bool PuedeEliminar { get; set; }        
+        public bool PuedeEliminar { get; set; }
     }
 
     public class PerfilEmpresa
@@ -98,5 +98,5 @@
         public int IdSucursal { get; set; }
         public string Sucursal { get; set; } = string.Empty;
     }
-    
+
 }

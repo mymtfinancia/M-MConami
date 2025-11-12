@@ -66,6 +66,9 @@ namespace taurus_cm.Areas.Caja.Controllers
         }
         public async Task<IActionResult> RepTransaccionesEntreSucursalesTable(DataTableAjaxRequest dataTableRequest, DateTime? fecInicio, DateTime? fecFinal, int tipoTransa, int sucursal, string nombreSucursal)
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             var dataTable = dataTableRequest.GetProcessed();
             IQueryable<TransaccionV> model = _context.TransaccionV.Where(t => t.Estado == 0);
 
@@ -100,6 +103,7 @@ namespace taurus_cm.Areas.Caja.Controllers
               model,
               _applicationUser.UsuarioLogeado,
               data => data.Where(a => a.Sucursal == usuarioLogeado.Sucursal),
+              data => data.Where(a => idsSucursales.Contains(a.Sucursal)),
               data => data.Where(a => a.CreadoPorId == usuarioLogeado.Id));
 
             return Json(await model.GetPaginatedForDataTable(dataTable,
@@ -110,13 +114,17 @@ namespace taurus_cm.Areas.Caja.Controllers
         }
         public async Task<IActionResult> ObtenerTransaccionesInactivas(DataTableAjaxRequest dataTableRequest, DateTime? fecInicio, DateTime? fecFinal, int tipoTransa, int sucursal)
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             var dataTable = dataTableRequest.GetProcessed();
             IQueryable<TransaccionesAnuladasV> model = _context.TransaccionesAnuladasV.Where(a => a.FechaTransaccion.Date >= fecInicio.Value.Date && a.FechaTransaccion.Date <= fecFinal.Value.Date);
 
             model = RestriccionesHelper.AplicarRestricciones(
                 model,
                 _applicationUser.UsuarioLogeado,
-                model => model.Where(m => m.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal));
+                model => model.Where(m => m.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal),
+                model => model.Where(m => idsSucursales.Contains(m.IdSucursal)));
 
             if (sucursal != 0)
                 model = model.Where(a => a.IdSucursal == sucursal);
@@ -131,6 +139,9 @@ namespace taurus_cm.Areas.Caja.Controllers
 
         public async Task<IActionResult> ExcelHistorialTransaccionesActivas(int sucursalId, int tipoTransaccionId, DateTime? fecInicio, DateTime? fecFinal)
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             List<TransaccionV> cordoba;
             List<TransaccionV> dolares;
 
@@ -144,6 +155,7 @@ namespace taurus_cm.Areas.Caja.Controllers
                 query,
                 _applicationUser.UsuarioLogeado,
                 query => query.Where(q => q.Sucursal == _applicationUser.UsuarioLogeado.IdSucursal),
+                query => query.Where(q => idsSucursales.Contains(q.Sucursal)),
                 query => query.Where(q => q.IdColaborador == _applicationUser.UsuarioLogeado.Id));
 
             if (sucursalId != 0)
@@ -218,6 +230,9 @@ namespace taurus_cm.Areas.Caja.Controllers
         }
         public async Task<IActionResult> ExcelHistorialTransaccionesAnuladas(int sucursalId, int tipoTransaccionId, DateTime? fecInicio, DateTime? fecFinal)
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             List<TransaccionesAnuladasV> inactivas = new();
 
             using var package = new ExcelPackage();
@@ -229,7 +244,8 @@ namespace taurus_cm.Areas.Caja.Controllers
             query = RestriccionesHelper.AplicarRestricciones(
                 query,
                 _applicationUser.UsuarioLogeado,
-               query => query.Where(q => q.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal));
+               query => query.Where(q => q.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal),
+               query => query.Where(q => idsSucursales.Contains(q.IdSucursal)));
 
             if (sucursalId != 0)
                 query = query.Where(a => a.IdSucursal == sucursalId);

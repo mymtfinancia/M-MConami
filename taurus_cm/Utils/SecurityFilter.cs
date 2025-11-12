@@ -96,15 +96,18 @@ namespace taurus_cm.Utils
                                        EstadoDeFacturacion, MensajeSistema, ApiKey
                                 FROM Parametros.DatosInstitucion;
                                 --
-                                SELECT c.Id AS IdCaja, c.IdSucursal, s.Nombre AS Sucursal 
+                                SELECT c.Id AS IdCaja, c.IdSucursal, s.Nombre AS Sucursal
                                 FROM Caja.Cajas c
                                 INNER JOIN Colaborador.DatosGeneralesColaborador dgc ON dgc.Sucursal = c.IdSucursal
                                 INNER JOIN Catalogo.Sucursal s ON s.Id = c.IdSucursal
                                 WHERE dgc.UserId = @GuidUserId 
                                 AND c.IdEstado = 3;
                                 --
-                                SELECT AplicaDispensa
-                                FROM [Colaborador].[DatosGeneralesColaborador] WHERE UserId = @GuidUserId";
+                                
+                                SELECT c.AplicaDispensa ,s.Id, s.TelefonoSucursal
+                                FROM [Colaborador].[DatosGeneralesColaborador] c
+                                INNER JOIN Catalogo.Sucursal s on c.Sucursal = s.Id	
+                                WHERE UserId = @GuidUserId";
 
                         command.Parameters.AddWithValue("@GuidUserId", userId);
 
@@ -199,7 +202,8 @@ namespace taurus_cm.Utils
                             {
                                 if (reader.Read())
                                 {
-                                    model.AplicaDispensa= (bool)reader["AplicaDispensa"];
+                                    model.AplicaDispensa = (bool)reader["AplicaDispensa"];
+                                    model.TelefonoSucursal = reader["TelefonoSucursal"] + "";
                                 }
                             }
                         }

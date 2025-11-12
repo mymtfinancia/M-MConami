@@ -57,5 +57,6 @@ namespace taurus_data.Models.Database
         public Guid ModificadoPorId { get; set; }
         public bool? TocaPagoHoy { get; set; }
         public int EsCumpleHoy { get; set; }
+        public string TelefonoCasa { get; set; }
     }
 }

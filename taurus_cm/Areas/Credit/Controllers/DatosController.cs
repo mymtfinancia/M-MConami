@@ -31,6 +31,10 @@ namespace taurus_cm.Areas.Credit.Controllers
 
         public async Task<JsonResult> BuscarClientes(string query)
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+
+            // Convertimos a lista de IDs
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
             DatosGeneralesColaborador usuarioLogeado = await _context.DatosGeneralesColaborador
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
@@ -40,6 +44,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                clientes,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal)),
                data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             clientes = clientes.Where(x => (x.Nombres + " " + x.Apellidos).Contains(query) || x.Cedula == query);

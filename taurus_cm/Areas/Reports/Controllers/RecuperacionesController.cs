@@ -1,18 +1,19 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using OfficeOpenXml;
-using taurus_cm.Areas.Core.Controllers;
-using taurus_cm.Utils;
-using taurus_data.Models.Database;
-using OfficeOpenXml.Table;
-using taurus_cm.Helpers;
-using taurus_data.Constants;
+﻿using DocumentFormat.OpenXml.EMMA;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using taurus_data.Repositories.Reports;
-using DocumentFormat.OpenXml.EMMA;
-using taurus_cm.Models;
+using OfficeOpenXml;
+using OfficeOpenXml.Table;
+using System.Linq;
+using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Areas.Reports;
+using taurus_cm.Helpers;
+using taurus_cm.Models;
+using taurus_cm.Utils;
+using taurus_data.Constants;
 using taurus_data.Interfaces;
+using taurus_data.Models.Database;
+using taurus_data.Repositories.Reports;
 
 namespace taurus_cm.Areas.Reports.Controllers
 {
@@ -33,12 +34,16 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> ProyecciondeRecuperaciones()
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             //List<CarteraRecuperacionV> rec = await _context.CarteraRecuperacionV.OrderBy(a => a.NombreCompleto).ToListAsync();
             List<ObtenerUsuariosConCarteraResult> oficial = await _context.Procedures.ObtenerUsuariosConCarteraAsync(this._userLoggedId);
             oficial = RestriccionesHelper.AplicarRestricciones_SP(
                oficial,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal).ToList(),
+               data => data.Where(a => idsSucursales.Contains( a.IdSucursal )).ToList(),
                data => data.Where(a => a.Id == _applicationUser.UsuarioLogeado.Id).ToList());
 
             var sucursales = await _context.Sucursal.ToListAsync();
@@ -50,6 +55,9 @@ namespace taurus_cm.Areas.Reports.Controllers
         }
         public async Task<IActionResult> DescargaExcel(DateTime? fecInicio, DateTime? fecFinal, int idPromotor, int sucursal)
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
               .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
               .FirstOrDefaultAsync();
@@ -63,6 +71,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                query,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal.Value)),
                data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             // Aplicar filtros adicionales
@@ -113,6 +122,9 @@ namespace taurus_cm.Areas.Reports.Controllers
         // Filtro de Proyeccion de Recuperacion de Cartera de un rango de fecha
         public async Task<IActionResult> CarteraProyeccionFiltro(DateTime fecInicio, DateTime fecFinal, int OficialCredito,int sucursal)
         {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
                .FirstOrDefaultAsync();
@@ -125,6 +137,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                query,
                _applicationUser.UsuarioLogeado,
                data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal.Value)),
                data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             if (OficialCredito > 0)
