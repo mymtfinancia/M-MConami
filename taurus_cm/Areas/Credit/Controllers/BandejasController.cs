@@ -21,7 +21,7 @@ namespace taurus_cm.Areas.Credit.Controllers
         private readonly credit_managerContext _context;
         private readonly IApplicationUser _applicationUser;
 
-        public BandejasController(IUnitOfWork unitOfWork, credit_managerContext context, 
+        public BandejasController(IUnitOfWork unitOfWork, credit_managerContext context,
             IHttpContextAccessor accessor, IConfiguration configuration, IApplicationUser applicationUser) : base(accessor, configuration)
         {
             _context = context;
@@ -40,7 +40,11 @@ namespace taurus_cm.Areas.Credit.Controllers
         {
             return View();
         }
-
+        [SecurityFilter]
+        public IActionResult ReprestamoInactivo()
+        {
+            return View();
+        }
         public IActionResult Reestructuracion()
         {
             return View();
@@ -117,23 +121,23 @@ namespace taurus_cm.Areas.Credit.Controllers
         }
         public async Task<IActionResult> ObtenerCreditosDevueltos(DataTableAjaxRequest request, int filtroSucursal = 0)
         {
-            return Json(await _unitOfWork.Creditos.ObtenerCreditosDevueltosForDataTable(request,filtroSucursal));
+            return Json(await _unitOfWork.Creditos.ObtenerCreditosDevueltosForDataTable(request, filtroSucursal));
         }
         public async Task<IActionResult> ObtenerPorEstado(EstadoCredito id, DataTableAjaxRequest dataTable, int filtroSucursal = 0)
         {
-            return Json(await _unitOfWork.Creditos.ObtenerCreditosForDataTable(id, dataTable,filtroSucursal));
+            return Json(await _unitOfWork.Creditos.ObtenerCreditosForDataTable(id, dataTable, filtroSucursal));
         }
-        
+
 
         public async Task<IActionResult> ObtenerCreditos(DataTableAjaxRequest request, int filtroSucursal = 0)
         {
             request.IdEstado = 4; //Activo
-            return Json(await _unitOfWork.Creditos.ObtenerCreditosForDataTable(request,filtroSucursal));
+            return Json(await _unitOfWork.Creditos.ObtenerCreditosForDataTable(request, filtroSucursal));
         }
         public async Task<IActionResult> CreditosInactivos(DataTableAjaxRequest request, int filtroSucursal = 0)
         {
             request.IdEstado = 7; //Cancelado
-            return Json(await _unitOfWork.Creditos.ObtenerCreditosForDataTable(request,filtroSucursal));
+            return Json(await _unitOfWork.Creditos.ObtenerCreditosForDataTable(request, filtroSucursal));
         }
         public async Task<IActionResult> CreditosSaneados(DataTableAjaxRequest request, int filtroSucursal = 0)
         {

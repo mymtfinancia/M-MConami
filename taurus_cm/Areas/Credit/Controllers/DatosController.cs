@@ -17,7 +17,7 @@ namespace taurus_cm.Areas.Credit.Controllers
         private readonly credit_managerContext _context;
         private readonly IApplicationUser _applicationUser;
         public DatosController(IUnitOfWork unitOfWork, credit_managerContext context,
-            IHttpContextAccessor accessor, IConfiguration configuration,IApplicationUser applicationUser) : base(accessor, configuration)
+            IHttpContextAccessor accessor, IConfiguration configuration, IApplicationUser applicationUser) : base(accessor, configuration)
         {
             _unitOfWork = unitOfWork;
             _context = context;
@@ -52,7 +52,29 @@ namespace taurus_cm.Areas.Credit.Controllers
 
             return Json(data);
         }
+        public async Task<JsonResult> BuscarClientesInactivos(string query)
+        {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
 
+            // Convertimos a lista de IDs
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+            DatosGeneralesColaborador usuarioLogeado = await _context.DatosGeneralesColaborador
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            IQueryable<ClientesInactivos> clientes = _context.ClientesInactivos;
+
+            clientes = RestriccionesHelper.AplicarRestricciones(
+               clientes,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal)),
+               data => data.Where(a => _applicationUser.UsuarioLogeado.IdPuesto == (int)EnumPuestos.Promotor ? a.IdSucursal == usuarioLogeado.Sucursal : a.IdPromotor == usuarioLogeado.Id));
+
+            clientes = clientes.Where(x => (x.Nombres + " " + x.Apellidos).Contains(query) || x.Cedula == query);
+            var data = await clientes.ToListAsync();
+
+            return Json(data);
+        }
         public async Task<JsonResult> BuscarReestruc(string query)
         {
             List<Cartera> cartera = await _context.Cartera
@@ -70,7 +92,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                     .Where(x => x.CodigoCredito.ToUpper().Contains(term.ToUpper()))
                     .ToListAsync();
                 data = data.Where(x => x.Saldo > 0).ToList();
-                data = data.Where(x=> x.IdEstado != 5).ToList();
+                data = data.Where(x => x.IdEstado != 5).ToList();
 
                 return Ok(data);
             }

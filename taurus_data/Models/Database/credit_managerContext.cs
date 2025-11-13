@@ -34,6 +34,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<CarteraV> CarteraV { get; set; }
         public virtual DbSet<Clientes> Clientes { get; set; }
         public virtual DbSet<Clientes2V> Clientes2V { get; set; }
+        public virtual DbSet<ClientesInactivos> ClientesInactivos { get; set; }
         public virtual DbSet<ClientesReprestamo> ClientesReprestamo { get; set; }
         public virtual DbSet<CobroDelDia> CobroDelDia { get; set; }
         public virtual DbSet<Cobros> Cobros { get; set; }
@@ -1372,6 +1373,57 @@ namespace taurus_data.Models.Database
                     .IsUnicode(false);
 
                 entity.Property(e => e.SaldoTotalActual).HasColumnType("decimal(38, 2)");
+            });
+
+            modelBuilder.Entity<ClientesInactivos>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("ClientesInactivos", "Reporte");
+
+                entity.Property(e => e.Apellidos)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.BarrioComarca)
+                    .HasMaxLength(300)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Cedula)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Celular)
+                    .HasMaxLength(16)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Departamento)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.DireccionDomicilio)
+                    .IsRequired()
+                    .HasMaxLength(500)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.FechaDeIngreso).HasColumnType("date");
+
+                entity.Property(e => e.Municipio)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Nombres)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Promotor)
+                    .HasMaxLength(511)
+                    .IsUnicode(false);
             });
 
             modelBuilder.Entity<ClientesReprestamo>(entity =>
@@ -5091,6 +5143,10 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.Nombre)
                     .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.TelefonoSucursal)
+                    .HasMaxLength(255)
                     .IsUnicode(false);
             });
 

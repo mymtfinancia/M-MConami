@@ -392,6 +392,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Reporte].[ClientesInactivos]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Reporte].[ClientesReprestamo]",
          "ObjectType": 3
       },
