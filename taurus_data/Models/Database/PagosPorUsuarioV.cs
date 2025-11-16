@@ -14,6 +14,7 @@ namespace taurus_data.Models.Database
         public int IdCartera { get; set; }
         public string CodigoCredito { get; set; }
         public string Cliente { get; set; }
+        public string NombreMensaje { get; set; }
         public int IdPromotor { get; set; }
         public Guid? PromotorUserId { get; set; }
         public string Promotor { get; set; }
@@ -38,5 +39,6 @@ namespace taurus_data.Models.Database
         public int IdCreadoPor { get; set; }
         public string CreadoPor { get; set; }
         public DateTime FechaDePago { get; set; }
+        public string Celular { get; set; }
     }
 }

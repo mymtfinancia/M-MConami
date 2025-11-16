@@ -165,14 +165,38 @@
 
                 xhr.done(function (response) {
                     if (response.success) {
+
                         toastr.success("Pago eliminado correctamente");
-                        location.reload();
+
+                        // const celular = $(".more-info").data("celular");
+                        const celular = "82223061"
+                        const nombreCliente = $(".more-info").data("nombremensaje");
+                        let idPago = $(".more-info").data("id");
+                        const numeroOrigen = "82223061";
+
+                        // MENSAJE FORMAL + DATOS
+                        const mensajeAnulacion = encodeURIComponent(
+                            `Sr(a) ${nombreCliente}, su pago de ${monto}C$ ha sido anulado. Ant:${sAnterior}C$ Nuevo:${sNuevo}C$. Info:${perfilEmpresa.celular}.`
+                        );
+
+                        if (perfilEmpresa.smsHabilitado && perfilEmpresa.smsConfirmacionPago) {
+                            sendSMSMessage(
+                                celular.replace("-", ""),
+                                mensajeAnulacion,
+                                "blm47btdx9id1vao",
+                                idPago,
+                                numeroOrigen
+                            );
+                        }
+
+                        setTimeout(() => location.reload(), 1000);
                     }
                     else {
                         toastr.error("Se produjo un error al eliminar la cuota");
                         $('.eliminar-cuota').show();
                     }
                 });
+
                 xhr.fail(function (data, textStatus) { });
                 xhr.always(function () { });
             });
@@ -213,6 +237,8 @@
                                     ? `<span>${data}</span>`
                                     : `<a class='more-info'
                                             data-id='${row.id}'
+                                            data-celular='${row.celular}'
+                                            data-nombremensaje='${row.nombreMensaje}'
                                             data-hora='${new Date(row.creadoEn).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', hour12: true })}'
                                             data-monto='${row.montoRecibido}'
                                             data-promotor='${row.promotor}'
