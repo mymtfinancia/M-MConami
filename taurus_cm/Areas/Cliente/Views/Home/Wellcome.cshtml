@@ -283,26 +283,43 @@
                         </div>
                     </div>
                     <div class="tab-pane fade" id="tab-4" style="overflow:scroll;">
-                        <div class="row d-flex justify-content-between align-center">
-                            <div class="col-md-4  mb-3">
+                        <div class="row d-flex justify-content-between align-items-center">
+                            <!-- Filtro oficial -->
+                            <div class="col-md-4 mb-3">
                                 <label class="form-label">Filtro por Oficial De Crédito</label>
                                 <select id="gestor" class="form-control">
                                     <option value="0">Todos los oficiales</option>
                                     @foreach (var gestor in gestores)
                                     {
                                         <option value="@gestor.Id" @(ViewBag.IdOficialSeleccionado == gestor.Id ? "selected" : "")>
-                                            @gestor.Nombre  @gestor.Apellido
+                                            @gestor.Nombre @gestor.Apellido
                                         </option>
                                     }
                                 </select>
                             </div>
-                            <div class="col-md-3 mt-2">
-                                <a class="btn form-control btn-success my-2 pull-right" id="metasGestor" href="javascript:void(0);" data-url="@Url.Action("ExcelMetasGestor")">
-                                    <i class="far fa-file-excel text-big mr-1"></i>
-                                    Descargar Metas
-                                </a>
+
+                            <!-- Botón dropdown -->
+                            <div class="col-md-3 mt-2 d-flex">
+                                <div class="btn-group w-100">
+                                    <button type="button" class="btn btn-success dropdown-toggle w-100" data-toggle="dropdown" aria-expanded="false">
+                                        <i class="far fa-file-excel me-1"></i> Acciones
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow-sm w-100">
+                                        <li>
+                                            <a class="dropdown-item" href="javascript:void(0);" id="metasGestor" data-url="@Url.Action("ExcelMetasGestor")">
+                                                <i class="far fa-file-excel me-1"></i> Descargar Metas
+                                            </a>
+                                        </li>
+                                        <li>
+                                            <a class="dropdown-item" href="javascript:void(0);" id="metasGestorAvances" data-url="@Url.Action("ExcelMetasGestorAvances")">
+                                                <i class="far fa-file-excel me-1"></i> Descargar Avances
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
                             </div>
                         </div>
+
                         <div style="min-width:740px;">
                             <table class="table table-reportes">
                                 <thead>
@@ -493,7 +510,7 @@
 
                 window.open(`${baseUrl}?idSucursal=${idSucursal}`);
             })
-            $("#metasGestor").click(function () {
+            $("#metasGestor , #metasGestorAvances").click(function () {
                 const baseUrl = $(this).attr("data-url");
                 const idOficial = $("#gestor").val();
                 const idSucursal = $("#sucursal").val();

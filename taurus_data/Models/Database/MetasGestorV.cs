@@ -39,5 +39,6 @@ namespace taurus_data.Models.Database
         public int? CobrosHechosMoraDia { get; set; }
         public decimal? TotalRecuperadoMoraDia { get; set; }
         public decimal? PorcentajeMetaMoraDia { get; set; }
+        public DateTime? HoraUltimoPago { get; set; }
     }
 }

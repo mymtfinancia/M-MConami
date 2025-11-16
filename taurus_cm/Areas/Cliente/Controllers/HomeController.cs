@@ -213,38 +213,138 @@ namespace taurus_cm.Areas.Cliente.Controllers
 
             var data = MetasGestor.Select(r => new
             {
-                r.Id,
-                IdOficial = r.Idpromotor,         
-                Oficial = r.Promotor,             
-                r.IdSucursal,
-                r.Sucursal,
-                r.CobrosArealizar,               
-                CobrosRealizados = r.CobrosHechos,                   
-                TotalARecuperarDia = r.TotalRecuperarDia,             
-                r.TotalRecuperadoDia,           
-                PorcentajeMetaDiario = r.PorcentajeMetaDia,          
-                CobrosMoraRealizados = r.CobrosHechosMora,           
-                TotalARecuperarMora = r.TotalRecuperarMora,          
-                r.TotalRecuperadoMora,         
-                r.PorcentajeMetaMora,           
-                CobrosMoraVencidaRealizados = r.CobrosHechosMoraVencida, 
-                TotalARecuperarMoraVencida = r.TotalRecuperarMoraVencida,  
-                r.TotalRecuperadoMoraVencida, 
-                r.PorcentajeMetaVencido,        
-                RecuperacionOtrosConceptos = r.RecuperacionOtros,        
-                TotalRecuperado = r.TotalRec,                           
-                PorcentajeMetaMoraCorriente = r.PorMetaMora,            
-                PorcentajeMetaMoraVencida = r.PorMetaMoraVencida,         
-                r.MoraCorriente,
-                r.CantidadCreditosCorriente,
-                r.MoraVencida,
-                r.CantidadCreditosVencida,
-                r.CobrosArealizarMoraDia,
-                r.TotalRecuperarMoraDia ,
-                r.CobrosHechosMoraDia ,
-                r.TotalRecuperadoMoraDia ,
-                r.PorcentajeMetaMoraDia ,
-            }).ToList();
+                
+                NombreGestor = r.Promotor,
+                Sucursal = r.Sucursal,
+
+                //tienen que ir estos encabezados: Cobro del día
+                CtesCobroDia = r.CobrosArealizar,
+                MontoCobroDia = r.TotalRecuperarDia,
+
+                // Del día en mora
+                CtesDiaMora = r.CobrosArealizarMoraDia,
+                MontoDiaMora = r.TotalRecuperarMoraDia,
+
+                // Meta del día
+                CtesMetaDia = r.CobrosArealizar + r.CobrosArealizarMoraDia,
+                MontoMetaDia = r.TotalRecuperarDia + r.TotalRecuperarMoraDia,
+
+                // Mora corriente
+                CtesMoraCorriente = r.CantidadCreditosCorriente,
+                MontoMoraCorriente = r.MoraCorriente,
+
+                // Mora vencida
+                CtesMoraVencida = r.CantidadCreditosVencida,
+                MontoMoraVencida = r.MoraVencida,
+
+                // Meta Total
+                CtesMetaTotal = r.CobrosArealizar + r.CobrosArealizarMoraDia,
+                MontoMetaTotal = r.TotalRecuperarDia + r.TotalRecuperarMoraDia + r.MoraCorriente + r.MoraVencida,
+            }).ToList().OrderBy(c=> c.Sucursal).ThenBy(c=> c.NombreGestor);
+
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Metas");
+
+            sheet.Cells["A2"].Value = "Reporte de metas Gestor";
+
+            //Cargando tabla.
+            var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            //Columnas.
+            int[] integerColumns = new[] { 3,4,5,6,7,8,9,10,11,12,13,14};
+
+            //Formato de columnas de tabla.
+            if (table is not null)
+            {
+                table.ShowTotal = true;
+                ExcelHelper.SetColumnsFormat(sheet, table, integerColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+
+            }
+
+            //Ajustando todas las columnas.
+            range.AutoFitColumns();
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Metas por gestor {DateTime.Now:dd/MM/yyyy}.xlsx");
+        }
+        public async Task<IActionResult> ExcelMetasGestorAvances(int idSucursal, int idOficial)
+        {
+            var sucursalesAsignadas = await _aplication.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
+            IQueryable<MetasGestorV> metas = _context.MetasGestorV.Where(m => m.FechaCreacion.Date == DateTime.Now.Date);
+
+            metas = RestriccionesHelper.AplicarRestricciones(
+                metas,
+                _aplication.UsuarioLogeado,
+                metas => metas.Where(m => m.IdSucursal == _aplication.UsuarioLogeado.IdSucursal),
+                metas => metas.Where(m => idsSucursales.Contains(m.IdSucursal)));
+
+            //filtrando data por sucursal
+            if (idSucursal != 0)
+            {
+                metas = metas.Where(s => s.IdSucursal == idSucursal);
+            }
+
+            if (idOficial != 0)
+            {
+                metas = metas.Where(s => s.Idpromotor == idOficial);
+            }
+
+            List<MetasGestorV> MetasGestor = await metas.ToListAsync();
+
+            var data = MetasGestor.Select(r => new
+            {
+                NombreGestor = r.Promotor,
+                Sucursal = r.Sucursal,
+
+                // Cobro del día
+                CtesCobroDia = r.CobrosArealizar,
+                MontoCobroDia = r.TotalRecuperarDia,
+                AvanceCtesCobroDia = r.CobrosHechos,
+                AvanceMontoCobroDia = r.TotalRecuperadoDia,
+
+                // Del día en Mora
+                CtesDiaMora = r.CobrosArealizarMoraDia,
+                MontoDiaMora = r.TotalRecuperarMoraDia,
+                AvanceCtesDiaMora = r.CobrosHechosMoraDia,
+                AvanceMontoDiaMora = r.TotalRecuperadoMoraDia,
+
+                // Meta del día
+                CtesMetaDia = r.CobrosArealizar + r.CobrosArealizarMoraDia,
+                MontoMetaDia = r.TotalRecuperarDia + r.TotalRecuperarMoraDia,
+                AvanceCtesMetaDia = r.CobrosHechos + r.CobrosHechosMoraDia,
+                AvanceMontoMetaDia = r.TotalRecuperadoMoraDia + r.TotalRecuperadoDia,
+
+                CumplMetaDia = (r.TotalRecuperadoDia + r.TotalRecuperadoMoraDia) > 0 ?
+                   (decimal)(r.TotalRecuperadoDia + r.TotalRecuperadoMoraDia) / (r.TotalRecuperarDia + r.TotalRecuperarMoraDia) * 100 : 0,
+
+                // Mora Corriente 
+                CtesMoraCorriente = r.CantidadCreditosCorriente,
+                MontoMoraCorriente = r.TotalRecuperarMora,
+                AvanceCtesMoraCorriente = r.CobrosHechosMora,
+                AvanceMontoMoraCorriente = r.TotalRecuperadoMora,
+                CumplMoraCorriente = r.PorcentajeMetaMora, 
+
+                // Mora Vencida 
+                CtesMoraVencida = r.CantidadCreditosVencida,
+                MontoMoraVencida = r.TotalRecuperarMoraVencida,
+                AvanceCtesMoraVencida = r.CobrosHechosMoraVencida, 
+                AvanceMontoMoraVencida = r.TotalRecuperadoMoraVencida,
+                CumplMoraVencida = r.PorcentajeMetaVencido,
+
+                // Meta Total
+                CtesMetaTotal = r.CobrosArealizar + r.CobrosArealizarMoraDia,
+                MontoMetaTotal = r.TotalRecuperarDia + r.TotalRecuperarMoraDia + r.TotalRecuperarMora + r.TotalRecuperarMoraVencida,
+                AvanceCtesMetaTotal = r.CobrosHechos + r.CobrosHechosMoraDia + r.CobrosHechosMora + r.CobrosHechosMoraVencida,
+                AvanceMontoMetaTotal = r.TotalRecuperadoDia + r.TotalRecuperadoMoraDia + r.TotalRecuperadoMora + r.TotalRecuperadoMoraVencida,
+
+                CumplMetaTotal = (r.TotalRecuperarDia + r.TotalRecuperarMoraDia + r.TotalRecuperarMora + r.TotalRecuperarMoraVencida) > 0 ?
+                     (decimal)(r.TotalRecuperadoDia + r.TotalRecuperadoMoraDia + r.TotalRecuperadoMora + r.TotalRecuperadoMoraVencida) /
+                     (r.TotalRecuperarDia + r.TotalRecuperarMoraDia + r.TotalRecuperarMora + r.TotalRecuperarMoraVencida) * 100 : 0,
+
+                // Hora último pago
+                UltimoPago = r.HoraUltimoPago
+            }).OrderBy(c => c.Sucursal).ThenBy(c => c.NombreGestor).ToList();
 
 
             using var package = new ExcelPackage();
@@ -257,13 +357,19 @@ namespace taurus_cm.Areas.Cliente.Controllers
             var table = sheet.Tables.FirstOrDefault();
 
             //Columnas.
-            int[] integerColumns = new[] { 2, 4, 6, 7, 8, 9, 11, 12, 13, 15, 16, 17, 19, 20, 23, 24, 25, 26, 27,28, 29 ,30};
+            int[] integerColumns = new[] { 3, 5,7,9,11,13,16,18,21,23,26,28};
+            int[] decimalColumns = new[] { 4,6,8,10,12,14,17,19,22,24,27,29};
+            int[] porColumns = new[] {15,20,25,30};
+            int[] fechaColumns = new[] { 31 };
 
             //Formato de columnas de tabla.
             if (table is not null)
             {
                 table.ShowTotal = true;
-                ExcelHelper.SetColumnsFormat(sheet, table, integerColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, integerColumns, ExcelHelper.NUMBER_PRECISION_0_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, decimalColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, porColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.None);
+                ExcelHelper.SetColumnsFormat(sheet, table, fechaColumns, ExcelHelper.HOURS_FORMAT, RowFunctions.None);
 
             }
 

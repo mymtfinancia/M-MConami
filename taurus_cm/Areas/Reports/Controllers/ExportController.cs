@@ -205,6 +205,9 @@ namespace taurus_cm.Areas.Reports.Controllers
                 document.Replace("{frecuencia}", this.Frecuencia(informacion.FormaPago), false, true);
                 document.Replace("{montocuota}", informacion.CuotaCalculada?.ToString("N"), false, true);
                 document.Replace("{direccion}", (informacion.DireccionDomicilio) + "", false, true);
+                document.Replace("{tasa}", (informacion.TasaMensual) + "", false, true);
+                document.Replace("{codigocredito}", (informacion.CodigoCredito) + "", false, true);
+
 
                 DateTime fecha = informacion.FechaDesembolso.Value;
 
@@ -215,6 +218,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                 document.Replace("{dia}", dia, false, true);
                 document.Replace("{mes}", this.ObtenerNombreMes(mes), false, true);
                 document.Replace("{año}", ano, false, true);
+                document.Replace("{fechavencimiento}", informacion.FechaCancelacion?.ToString("dd/MM/yyyy"), false, true);
 
                 DateTime fechaCreacion = DateTime.Now;
 
@@ -223,7 +227,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                 string anoCreacion = fechaCreacion.Year.ToString();
 
                 document.Replace("{diaCreacion}", diaCreacion, false, true);
-                document.Replace("{mesCreacion}", this.ObtenerNombreMes(mes), false, true);
+                document.Replace("{mesCreacion}", this.ObtenerNombreMes(mesCreacion), false, true);
                 document.Replace("{añoCreacion}", anoCreacion, false, true);
             }
         }

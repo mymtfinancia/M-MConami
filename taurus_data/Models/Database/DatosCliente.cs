@@ -22,13 +22,16 @@ namespace taurus_data.Models.Database
         public string Profesion { get; set; }
         public int IdEstadoCivil { get; set; }
         public string EstadoCivilDescripcion { get; set; }
+        public string CodigoCredito { get; set; }
         public decimal? MontoTotalDelCredito { get; set; }
         public decimal? PlazoMeses { get; set; }
+        public decimal? TasaMensual { get; set; }
         public decimal? CuotaCalculada { get; set; }
         public int? NumeroCuotas { get; set; }
         public string FormaDePago { get; set; }
         public DateTime? FechaDesembolso { get; set; }
         public string FormaPago { get; set; }
         public bool RequiereFiador { get; set; }
+        public DateTime? FechaCancelacion { get; set; }
     }
 }

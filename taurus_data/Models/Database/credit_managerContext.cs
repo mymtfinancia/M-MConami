@@ -2004,6 +2004,10 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(201)
                     .IsUnicode(false);
 
+                entity.Property(e => e.CodigoCredito)
+                    .HasMaxLength(20)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.CuotaCalculada).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.DireccionDomicilio)
@@ -2018,6 +2022,8 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.EstadoCivilDescripcion)
                     .HasMaxLength(22)
                     .IsUnicode(false);
+
+                entity.Property(e => e.FechaCancelacion).HasColumnType("datetime");
 
                 entity.Property(e => e.FechaDesembolso).HasColumnType("datetime");
 
@@ -2044,6 +2050,8 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.Profesion)
                     .HasMaxLength(50)
                     .IsUnicode(false);
+
+                entity.Property(e => e.TasaMensual).HasColumnType("decimal(12, 4)");
             });
 
             modelBuilder.Entity<DatosConyugue>(entity =>
@@ -3993,6 +4001,8 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.FechaCreacion).HasColumnType("datetime");
 
+                entity.Property(e => e.HoraUltimoPago).HasColumnType("datetime");
+
                 entity.Property(e => e.MoraCorriente).HasColumnType("decimal(18, 2)");
 
                 entity.Property(e => e.MoraVencida).HasColumnType("decimal(18, 2)");
@@ -4243,6 +4253,10 @@ namespace taurus_data.Models.Database
 
                 entity.ToView("PagosPorUsuario_V", "Credito");
 
+                entity.Property(e => e.Celular)
+                    .HasMaxLength(16)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.Cliente)
                     .IsRequired()
                     .HasMaxLength(201)
@@ -4279,6 +4293,11 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.MontoMora).HasColumnType("decimal(12, 2)");
 
                 entity.Property(e => e.MontoRecibido).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.NombreMensaje)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
 
                 entity.Property(e => e.Promotor)
                     .IsRequired()
