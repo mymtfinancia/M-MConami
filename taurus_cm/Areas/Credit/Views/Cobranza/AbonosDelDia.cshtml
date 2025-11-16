@@ -168,15 +168,13 @@
 
                         toastr.success("Pago eliminado correctamente");
 
-                        // const celular = $(".more-info").data("celular");
-                        const celular = "82223061"
+                        const celular = $(".more-info").data("celular");
                         const nombreCliente = $(".more-info").data("nombremensaje");
-                        let idPago = $(".more-info").data("id");
-                        const numeroOrigen = "82223061";
+                        const idPago = $(".more-info").data("id");
+                        const numeroOrigen = "@securityModel.TelefonoSucursal";
 
-                        // MENSAJE FORMAL + DATOS
                         const mensajeAnulacion = encodeURIComponent(
-                            `Sr(a) ${nombreCliente}, su pago de ${monto}C$ ha sido anulado. Ant:${sAnterior}C$ Nuevo:${sNuevo}C$. Info:${perfilEmpresa.celular}.`
+                            `Sr(a) ${nombreCliente}, ${perfilEmpresa.nombreEmpresa} ha anulado su pago por ajustes administrativos. Para más información al ${perfilEmpresa.celular}.`
                         );
 
                         if (perfilEmpresa.smsHabilitado && perfilEmpresa.smsConfirmacionPago) {
