@@ -231,15 +231,15 @@ namespace taurus_cm.Areas.Cliente.Controllers
 
                 // Mora corriente
                 CtesMoraCorriente = r.CantidadCreditosCorriente,
-                MontoMoraCorriente = r.MoraCorriente,
+                MontoMoraCorriente = r.TotalRecuperarMora,
 
                 // Mora vencida
                 CtesMoraVencida = r.CantidadCreditosVencida,
-                MontoMoraVencida = r.MoraVencida,
+                MontoMoraVencida = r.TotalRecuperarMoraVencida,
 
                 // Meta Total
                 CtesMetaTotal = r.CobrosArealizar + r.CobrosArealizarMoraDia,
-                MontoMetaTotal = r.TotalRecuperarDia + r.TotalRecuperarMoraDia + r.MoraCorriente + r.MoraVencida,
+                MontoMetaTotal = r.TotalRecuperarDia + r.TotalRecuperarMoraDia + r.TotalRecuperarMora + r.TotalRecuperarMoraVencida,
             }).ToList().OrderBy(c=> c.Sucursal).ThenBy(c=> c.NombreGestor);
 
             using var package = new ExcelPackage();
