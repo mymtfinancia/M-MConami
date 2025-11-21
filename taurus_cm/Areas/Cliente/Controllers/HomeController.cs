@@ -238,7 +238,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 MontoMoraVencida = r.TotalRecuperarMoraVencida,
 
                 // Meta Total
-                CtesMetaTotal = r.CobrosArealizar + r.CobrosArealizarMoraDia,
+                CtesMetaTotal = r.CobrosArealizar + r.CobrosArealizarMoraDia + r.CantidadCreditosCorriente + r.CantidadCreditosVencida,
                 MontoMetaTotal = r.TotalRecuperarDia + r.TotalRecuperarMoraDia + r.TotalRecuperarMora + r.TotalRecuperarMoraVencida,
             }).ToList().OrderBy(c=> c.Sucursal).ThenBy(c=> c.NombreGestor);
 

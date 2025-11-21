@@ -277,7 +277,8 @@ namespace taurus_cm.Areas.Caja.Controllers
                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
                .FirstOrDefaultAsync();
 
-                if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+                if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador
+                    || usuarioLogeado.Puesto == (int)EnumPuestos.GerenteRegional))
                 {
 
                     var caja = await _context.Cajas.Where(c => c.Id == IdCaja && c.IdCajero == usuarioLogeado.Id).FirstOrDefaultAsync();

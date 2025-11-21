@@ -168,9 +168,11 @@
 
                         toastr.success("Pago eliminado correctamente");
 
-                        const celular = $(".more-info").data("celular");
-                        const nombreCliente = $(".more-info").data("nombremensaje");
-                        const idPago = $(".more-info").data("id");
+                        const item = $('.modal-content').data("item");
+
+                        const celular = item.data("celular");
+                        const nombreCliente = item.data("nombremensaje");
+                        const idCredito = item.data("idcredito");
                         const numeroOrigen = "@securityModel.TelefonoSucursal";
 
                         const mensajeAnulacion = encodeURIComponent(
@@ -182,7 +184,7 @@
                                 celular.replace("-", ""),
                                 mensajeAnulacion,
                                 "blm47btdx9id1vao",
-                                idPago,
+                                idCredito,
                                 numeroOrigen
                             );
                         }
@@ -235,6 +237,7 @@
                                     ? `<span>${data}</span>`
                                     : `<a class='more-info'
                                             data-id='${row.id}'
+                                            data-idcredito='${row.idCredito}'
                                             data-celular='${row.celular}'
                                             data-nombremensaje='${row.nombreMensaje}'
                                             data-hora='${new Date(row.creadoEn).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', hour12: true })}'
@@ -307,6 +310,9 @@
             });
             // Evento para abrir el modal al hacer clic en el código del crédito
             $(document).on('click', '.more-info', function () {
+
+                $('.modal-content').data("item", $(this));
+
                 let idPago = $(this).data("id");
                 let clientName = $(this).data("name");
                 let promotor = $(this).data("promotor");
