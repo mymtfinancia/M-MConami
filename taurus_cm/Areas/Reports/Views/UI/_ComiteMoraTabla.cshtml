@@ -2,29 +2,53 @@
 
 @{
     taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+
+    // Lista ordenada y filtros
+    var allOrdered = Model.OrderBy(a => a.Sucursal).ThenBy(a => a.Estado).ThenBy(a => a.NombreCliente).ToList();
+    var withComments = allOrdered.Where(a => !string.IsNullOrWhiteSpace(a.Comentario) || !string.IsNullOrWhiteSpace(a.Arreglo)).ToList();
+    var withoutComments = allOrdered.Where(a => string.IsNullOrWhiteSpace(a.Comentario) && string.IsNullOrWhiteSpace(a.Arreglo)).ToList();
 }
 
-<div class="tab-content">
-    <div class="card-body">
-        <div class="row">
-            <div class="col-md-12">
-                <p class="text-black">Num de Clientes : <span class="text-primary fw-bold">@Model.Count()</span></p>
-            </div>
-        </div>
+<ul class="nav nav-tabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <a class="nav-link active" id="tab-sin" data-toggle="tab" href="#pane-sin" role="tab" aria-controls="pane-sin" >
+            Sin comentario / Arreglo (@withoutComments.Count)
+        </a>
+    </li>
+    <li class="nav-item" role="presentation">
+        <a class="nav-link" id="tab-con" data-toggle="tab" href="#pane-con" role="tab" aria-controls="pane-con" >
+            Con comentario / Arreglo (@withComments.Count)
+        </a>
+    </li>
+    <li class="nav-item" role="presentation">
+        <a class="nav-link" id="tab-todos" data-toggle="tab" href="#pane-todos" role="tab" aria-controls="pane-todos" >
+            Todos (@allOrdered.Count)
+        </a>
+    </li>
+</ul>
 
-        @if (!Model.Any())
-        {
-            <div class="alert alert-info text-center" role="alert">
-                No hay registros para mostrar. Aún no se ha iniciado el comité de mora o no hay clientes en mora para la fecha seleccionada.
+<div class="tab-content mt-3">
+    <div class="tab-pane fade" id="pane-todos" role="tabpanel" aria-labelledby="tab-todos">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <p class="text-black">Num de Clientes : <span class="text-primary fw-bold">@allOrdered.Count()</span></p>
+                </div>
             </div>
-        }
-        else
-        {
-            <div class="table-responsive">
-                <div>
-                    <table class="table table-clientes display nowrap" style="width:100%">
+
+            @if (!allOrdered.Any())
+            {
+                <div class="alert alert-info text-center" role="alert">
+                    No hay registros para mostrar. Aún no se ha iniciado el comité de mora o no hay clientes en mora para la fecha seleccionada.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-clientes display text-nowrap" style="width:100%">
                         <thead>
                             <tr>
+                                <th>Opc.</th>
                                 <th>Cliente</th>
                                 <th>Sucursal</th>
                                 <th>Vence</th>
@@ -38,67 +62,250 @@
                                 <th>Días M</th>
                                 <th>Abono</th>
                                 <th>Pend.</th>
-                                <th>Opc.</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @{
-                                foreach (var item in Model.OrderBy(a => a.Sucursal).ThenBy(a => a.Estado).ThenBy(a => a.NombreCliente))
+                            @foreach (var item in allOrdered)
+                            {
+                                string estadoTexto = item.Estado switch
                                 {
-                                    string estadoTexto = item.Estado switch
-                                    {
-                                        "Al Dia" => "<span class='badge bg-success text-white'>Al Día</span>",
-                                        "En Mora" => "<span class='badge bg-warning text-dark'>En Mora</span>",
-                                        "Vencido" => "<span class='badge bg-danger text-white'>Vencido</span>",
-                                        _ => $"<span class='badge bg-secondary text-white'>{item.Estado}</span>"
-                                    };
-                                    <tr>
-                                        <td>@item.NombreCliente</td>
-                                        <td>@item.Sucursal</td>
-                                        <td>@item.Vence?.ToString("dd/MM/yyyy")</td>
-                                        <td>@item.Telf</td>
-                                        <td>@Html.Raw(estadoTexto)</td>
-                                        <td>@item.UltPago?.ToString("dd/MM/yyyy")</td>
-                                        <td>@item.SaldoCredito?.ToString("N")</td>
-                                        <td>@item.Cuota?.ToString("N")</td>
-                                        <td>@item.SaldoEnMora?.ToString("N")</td>
-                                        <td>@item.CuotaEnMora</td>
-                                        <td>@item.DiasEnMora</td>
-                                        <td>@item.AbonoParcial?.ToString("N")</td>
-                                        <td>@item.PendienteDeCuota?.ToString("N")</td>
-                                        <td>
-                                            <div class="btn-group btn-group-sm" role="group">
-                                                <a href="javascript:void(0);" class="btn btn-outline-primary btn-ver" data-id="@item.IdCredito" data-fecha="@item.FechaRegistro" data-nombre="@item.NombreCliente" title="Ver">
-                                                    <i class="fa fa-eye"></i>
-                                                </a>
+                                    "Al Dia" => "<span class='badge bg-success text-white'>Al Día</span>",
+                                    "En Mora" => "<span class='badge bg-warning text-dark'>En Mora</span>",
+                                    "Vencido" => "<span class='badge bg-danger text-white'>Vencido</span>",
+                                    _ => $"<span class='badge bg-secondary text-white'>{item.Estado}</span>"
+                                };
+                                <tr>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a href="javascript:void(0);" class="btn btn-outline-primary btn-ver" data-id="@item.IdCredito" data-fecha="@item.FechaRegistro" data-nombre="@item.NombreCliente" title="Ver">
+                                                <i class="fa fa-eye"></i>
+                                            </a>
 
-                                                @if (item.FechaRegistro == DateTime.Now.Date || securityModel.PermisoPorRecurso.Puesto == 4)
+                                            @if (item.FechaRegistro == DateTime.Now.Date || securityModel.PermisoPorRecurso.Puesto == 4)
+                                            {
+                                                if (string.IsNullOrWhiteSpace(item.Comentario) && string.IsNullOrWhiteSpace(item.Arreglo))
                                                 {
-                                                    if (string.IsNullOrWhiteSpace(item.Comentario) && string.IsNullOrWhiteSpace(item.Arreglo))
+                                                    <a href="javascript:void(0);" class="btn btn-outline-success btn-escribir" data-id="@item.IdCredito" data-fecha="@item.FechaRegistro" data-nombre="@item.NombreCliente" title="Escribir">
+                                                        <i class="fa fa-pen"></i>
+                                                    </a>
+                                                }
+                                                else
+                                                {
+                                                    if (securityModel.PermisoPorRecurso.PuedeEditar)
                                                     {
-                                                        <a href="javascript:void(0);" class="btn btn-outline-success btn-escribir" data-id="@item.IdCredito" data-fecha="@item.FechaRegistro" data-nombre="@item.NombreCliente" title="Escribir">
-                                                            <i class="fa fa-pen"></i>
+                                                        <a href="javascript:void(0);" class="btn btn-outline-warning btn-editar" data-id="@item.IdCredito" data-fecha="@item.FechaRegistro" data-nombre="@item.NombreCliente" title="Editar">
+                                                            <i class="fa fa-edit"></i>
                                                         </a>
                                                     }
-                                                    else
-                                                    {
-                                                        if (securityModel.PermisoPorRecurso.PuedeEditar)
-                                                        {
-                                                            <a href="javascript:void(0);" class="btn btn-outline-warning btn-editar" data-id="@item.IdCredito" data-fecha="@item.FechaRegistro" data-nombre="@item.NombreCliente" title="Editar">
-                                                                <i class="fa fa-edit"></i>
-                                                            </a>
-                                                        }
-                                                    }
                                                 }
-                                            </div>
-                                        </td>
-                                    </tr>
-                                }
+                                            }
+                                        </div>
+                                    </td>
+                                    <td>@item.NombreCliente</td>
+                                    <td>@item.Sucursal</td>
+                                    <td>@item.Vence?.ToString("dd/MM/yyyy")</td>
+                                    <td>@item.Telf</td>
+                                    <td>@Html.Raw(estadoTexto)</td>
+                                    <td>@item.UltPago?.ToString("dd/MM/yyyy")</td>
+                                    <td>@item.SaldoCredito?.ToString("N")</td>
+                                    <td>@item.Cuota?.ToString("N")</td>
+                                    <td>@item.SaldoEnMora?.ToString("N")</td>
+                                    <td>@item.CuotaEnMora</td>
+                                    <td>@item.DiasEnMora</td>
+                                    <td>@item.AbonoParcial?.ToString("N")</td>
+                                    <td>@item.PendienteDeCuota?.ToString("N")</td>
+                                </tr>
                             }
                         </tbody>
                     </table>
                 </div>
+            }
+        </div>
+    </div>
+
+    <div class="tab-pane fade" id="pane-con" role="tabpanel" aria-labelledby="tab-con">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <p class="text-black">Num de Clientes con comentario/arreglo : <span class="text-primary fw-bold">@withComments.Count()</span></p>
+                </div>
             </div>
-        }
+
+            @if (!withComments.Any())
+            {
+                <div class="alert alert-info text-center" role="alert">No hay registros con comentario o arreglo.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-clientes display text-nowrap" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>Opc.</th>
+                                <th>Cliente</th>
+                                <th>Sucursal</th>
+                                <th>Vence</th>
+                                <th>Tel</th>
+                                <th>Estado</th>
+                                <th>Últ. Pago</th>
+                                <th>Saldo</th>
+                                <th>Cuota</th>
+                                <th>Saldo M</th>
+                                <th>#CuotaM</th>
+                                <th>Días M</th>
+                                <th>Abono</th>
+                                <th>Pend.</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in withComments)
+                            {
+                                string estadoTexto = item.Estado switch
+                                {
+                                    "Al Dia" => "<span class='badge bg-success text-white'>Al Día</span>",
+                                    "En Mora" => "<span class='badge bg-warning text-dark'>En Mora</span>",
+                                    "Vencido" => "<span class='badge bg-danger text-white'>Vencido</span>",
+                                    _ => $"<span class='badge bg-secondary text-white'>{item.Estado}</span>"
+                                };
+                                <tr>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a href="javascript:void(0);" class="btn btn-outline-primary btn-ver" data-id="@item.IdCredito" data-fecha="@item.FechaRegistro" data-nombre="@item.NombreCliente" title="Ver">
+                                                <i class="fa fa-eye"></i>
+                                            </a>
+
+                                            @if (item.FechaRegistro == DateTime.Now.Date || securityModel.PermisoPorRecurso.Puesto == 4)
+                                            {
+                                                if (string.IsNullOrWhiteSpace(item.Comentario) && string.IsNullOrWhiteSpace(item.Arreglo))
+                                                {
+                                                    <a href="javascript:void(0);" class="btn btn-outline-success btn-escribir" data-id="@item.IdCredito" data-fecha="@item.FechaRegistro" data-nombre="@item.NombreCliente" title="Escribir">
+                                                        <i class="fa fa-pen"></i>
+                                                    </a>
+                                                }
+                                                else
+                                                {
+                                                    if (securityModel.PermisoPorRecurso.PuedeEditar)
+                                                    {
+                                                        <a href="javascript:void(0);" class="btn btn-outline-warning btn-editar" data-id="@item.IdCredito" data-fecha="@item.FechaRegistro" data-nombre="@item.NombreCliente" title="Editar">
+                                                            <i class="fa fa-edit"></i>
+                                                        </a>
+                                                    }
+                                                }
+                                            }
+                                        </div>
+                                    </td>
+                                    <td>@item.NombreCliente</td>
+                                    <td>@item.Sucursal</td>
+                                    <td>@item.Vence?.ToString("dd/MM/yyyy")</td>
+                                    <td>@item.Telf</td>
+                                    <td>@Html.Raw(estadoTexto)</td>
+                                    <td>@item.UltPago?.ToString("dd/MM/yyyy")</td>
+                                    <td>@item.SaldoCredito?.ToString("N")</td>
+                                    <td>@item.Cuota?.ToString("N")</td>
+                                    <td>@item.SaldoEnMora?.ToString("N")</td>
+                                    <td>@item.CuotaEnMora</td>
+                                    <td>@item.DiasEnMora</td>
+                                    <td>@item.AbonoParcial?.ToString("N")</td>
+                                    <td>@item.PendienteDeCuota?.ToString("N")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="tab-pane fade show active" id="pane-sin" role="tabpanel" aria-labelledby="tab-sin">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-12">
+                    <p class="text-black">Num de Clientes sin comentario/arreglo : <span class="text-primary fw-bold">@withoutComments.Count()</span></p>
+                </div>
+            </div>
+
+            @if (!withoutComments.Any())
+            {
+                <div class="alert alert-info text-center" role="alert">No hay registros sin comentario ni arreglo.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-clientes display text-nowrap" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>Opc.</th>
+                                <th>Cliente</th>
+                                <th>Sucursal</th>
+                                <th>Vence</th>
+                                <th>Tel</th>
+                                <th>Estado</th>
+                                <th>Últ. Pago</th>
+                                <th>Saldo</th>
+                                <th>Cuota</th>
+                                <th>Saldo M</th>
+                                <th>#CuotaM</th>
+                                <th>Días M</th>
+                                <th>Abono</th>
+                                <th>Pend.</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in withoutComments)
+                            {
+                                string estadoTexto = item.Estado switch
+                                {
+                                    "Al Dia" => "<span class='badge bg-success text-white'>Al Día</span>",
+                                    "En Mora" => "<span class='badge bg-warning text-dark'>En Mora</span>",
+                                    "Vencido" => "<span class='badge bg-danger text-white'>Vencido</span>",
+                                    _ => $"<span class='badge bg-secondary text-white'>{item.Estado}</span>"
+                                };
+                                <tr>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group">
+                                            <a href="javascript:void(0);" class="btn btn-outline-primary btn-ver" data-id="@item.IdCredito" data-fecha="@item.FechaRegistro" data-nombre="@item.NombreCliente" title="Ver">
+                                                <i class="fa fa-eye"></i>
+                                            </a>
+
+                                            @if (item.FechaRegistro == DateTime.Now.Date || securityModel.PermisoPorRecurso.Puesto == 4)
+                                            {
+                                                if (string.IsNullOrWhiteSpace(item.Comentario) && string.IsNullOrWhiteSpace(item.Arreglo))
+                                                {
+                                                    <a href="javascript:void(0);" class="btn btn-outline-success btn-escribir" data-id="@item.IdCredito" data-fecha="@item.FechaRegistro" data-nombre="@item.NombreCliente" title="Escribir">
+                                                        <i class="fa fa-pen"></i>
+                                                    </a>
+                                                }
+                                                else
+                                                {
+                                                    if (securityModel.PermisoPorRecurso.PuedeEditar)
+                                                    {
+                                                        <a href="javascript:void(0);" class="btn btn-outline-warning btn-editar" data-id="@item.IdCredito" data-fecha="@item.FechaRegistro" data-nombre="@item.NombreCliente" title="Editar">
+                                                            <i class="fa fa-edit"></i>
+                                                        </a>
+                                                    }
+                                                }
+                                            }
+                                        </div>
+                                    </td>
+                                    <td>@item.NombreCliente</td>
+                                    <td>@item.Sucursal</td>
+                                    <td>@item.Vence?.ToString("dd/MM/yyyy")</td>
+                                    <td>@item.Telf</td>
+                                    <td>@Html.Raw(estadoTexto)</td>
+                                    <td>@item.UltPago?.ToString("dd/MM/yyyy")</td>
+                                    <td>@item.SaldoCredito?.ToString("N")</td>
+                                    <td>@item.Cuota?.ToString("N")</td>
+                                    <td>@item.SaldoEnMora?.ToString("N")</td>
+                                    <td>@item.CuotaEnMora</td>
+                                    <td>@item.DiasEnMora</td>
+                                    <td>@item.AbonoParcial?.ToString("N")</td>
+                                    <td>@item.PendienteDeCuota?.ToString("N")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
     </div>
 </div>

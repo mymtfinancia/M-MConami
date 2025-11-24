@@ -73,6 +73,10 @@
                     <label for="modalComentario" class="form-label">Comentario</label>
                     <textarea class="form-control" id="modalComentario" rows="3"></textarea>
                 </div>
+                <div class="form-group mt-2">
+                    <label>Arreglo del día anterior</label>
+                    <textarea id="modalArregloAnterior" class="form-control" rows="3" readonly></textarea>
+                </div>
                 <div class="mb-3">
                     <label for="modalArreglo" class="form-label">Arreglo</label>
                     <textarea class="form-control" id="modalArreglo" rows="3"></textarea>
@@ -164,19 +168,20 @@
             });
 
             $(document).on('click', '.btn-ver', function () {
+
                 const id = $(this).data('id');
                 const nombre = $(this).data('nombre');
                 const fecha = $(this).data('fecha');
 
-                // Llamada Ajax para obtener comentario y arreglo
                 $.ajax({
-                    url: '@Url.Action("ObtenerComentarioArreglo")', // Asegúrate de que este método esté en el controlador correcto
+                    url: '@Url.Action("ObtenerComentarioArreglo")',
                     method: 'GET',
-                    data: { 
+                    data: {
                         idCredito: id,
-                        FechaRegistro : fecha
+                        FechaRegistro: fecha
                     },
                     success: function (data) {
+
                         $('#modalComiteLabel').text(`Ver Cliente: ${nombre}`);
 
                         $('#modalComentario')
@@ -186,6 +191,12 @@
                         $('#modalArreglo')
                             .val(data.arreglo || 'El cliente no cuenta con arreglo de pago')
                             .prop('readonly', true);
+
+                        if (data.arregloAnterior && data.arregloAnterior.trim() !== "") {
+                            $('#modalArregloAnterior').val(data.arregloAnterior).parent().show();
+                        } else {
+                            $('#modalArregloAnterior').val("").parent().hide();
+                        }
 
                         $('#btnGuardarModal').addClass('d-none');
                         $('#modalComite').modal('show');
@@ -209,7 +220,29 @@
                     .data('accion', 'crear')
                     .data('id', id)
                     .data('fecha', fecha);
-                $('#modalComite').modal('show');
+
+                $.ajax({
+                    url: '@Url.Action("ObtenerComentarioArreglo")',
+                    method: 'GET',
+                    data: {
+                        idCredito: id,
+                        FechaRegistro: fecha
+                    },
+                    success: function (data) {
+
+                        if (data.arregloAnterior && data.arregloAnterior.trim() !== "") {
+                            $('#modalArregloAnterior').val(data.arregloAnterior).parent().show();
+                        } else {
+                            $('#modalArregloAnterior').val("").parent().hide();
+                        }
+
+                        $('#modalComite').modal('show');
+                    },
+                    error: function () {
+                        alert('No se pudo obtener la información del crédito.');
+                    }
+                });
+
             });
 
              $(document).on('click', '.btn-editar', function () {

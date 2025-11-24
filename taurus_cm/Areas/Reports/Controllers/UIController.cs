@@ -1319,20 +1319,28 @@ namespace taurus_cm.Areas.Reports.Controllers
         }
         public async Task<IActionResult> ObtenerComentarioArreglo(int idCredito, DateTime FechaRegistro)
         {
-            var registro = await _context.ComiteMoraHistorico
+            // Registro del día actual
+            var registroActual = await _context.ComiteMoraHistorico
                 .FirstOrDefaultAsync(c => c.IdCredito == idCredito && c.FechaRegistro.Date == FechaRegistro.Date);
 
-            if (registro == null)
-            {
+            // Registro del día anterior
+            var fechaAnterior = FechaRegistro.AddDays(-1).Date;
+
+            var registroAnterior = await _context.ComiteMoraHistorico
+                .FirstOrDefaultAsync(c => c.IdCredito == idCredito && c.FechaRegistro.Date == fechaAnterior);
+
+            // Si no existe el registro actual
+            if (registroActual == null)
                 return NotFound();
-            }
 
             return Json(new
             {
-                comentario = registro.Comentario ?? "",
-                arreglo = registro.Arreglo ?? ""
+                comentario = registroActual.Comentario ?? "",
+                arreglo = registroActual.Arreglo ?? "",
+                arregloAnterior = registroAnterior?.Arreglo ?? "" 
             });
         }
+
         [HttpPost]
         public async Task<IActionResult> ActualizarComentario(int IdCredito, string Comentario, string Arreglo, DateTime FechaRegistro)
         {
