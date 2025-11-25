@@ -1155,6 +1155,8 @@ namespace taurus_cm.Areas.Reports.Controllers
             var dataGlobalInicio = await _context.Procedures.IndicadoresGlobalesAsync(analistasCsv,filtro.FechaInicio.Date);
             var dataGlobalFin = await _context.Procedures.IndicadoresGlobalesAsync(analistasCsv,filtro.FechaFin.Date);
 
+            var indicadoresVencidos  = await _context.Procedures.ComparativoIndicadoresVencidosAsync(analistasCsv, filtro.FechaFin.Date, filtro.FechaInicio.Date);
+
             // TODO: restriccion manual
             if (!(usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
             {
@@ -1165,6 +1167,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                     dataSucursalFin = dataSucursalFin.Where(a => nombreSucursales.Contains(a.Sucursal)).ToList();
                     dataSupervisorInicio = dataSupervisorInicio.Where(a => nombreSucursales.Contains(a.Sucursal)).ToList();
                     dataSupervisorFin = dataSupervisorFin.Where(a => nombreSucursales.Contains(a.Sucursal)).ToList();
+                    indicadoresVencidos = indicadoresVencidos.Where(a => nombreSucursales.Contains(a.Sucursal)).ToList();
                 }
                 else if (usuarioLogeado.Puesto == (int)EnumPuestos.SupervisorDeCreditos
                     || usuarioLogeado.Puesto == (int)EnumPuestos.Desembolsador
@@ -1177,6 +1180,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                     dataSucursalFin = dataSucursalFin.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
                     dataSupervisorInicio = dataSupervisorInicio.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
                     dataSupervisorFin = dataSupervisorFin.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
+                    indicadoresVencidos = indicadoresVencidos.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
                 }
                 else
                 {
@@ -1184,6 +1188,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                     ResultadoFiltro = ResultadoFiltro.Where(a => a.Analista.Equals(usuarioLogeado.Nombres + " " + usuarioLogeado.Apellidos)).ToList();
                     dataSucursalInicio = dataSucursalInicio.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
                     dataSucursalFin = dataSucursalFin.Where(a => a.Sucursal.Equals(usuarioLogeado.NombreSucursal)).ToList();
+                    indicadoresVencidos = indicadoresVencidos.Where(a => a.IdAnalista == this._applicationUser.UsuarioLogeado.Id).ToList();
                 }
             }
             //aplicando filtro por sucursal 
@@ -1194,6 +1199,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                 dataSucursalFin = dataSucursalFin.Where(a => a.Sucursal.Equals(filtro.Sucursal)).ToList();
                 dataSupervisorInicio = dataSupervisorInicio.Where(a => a.Sucursal.Equals(filtro.Sucursal)).ToList();
                 dataSupervisorFin = dataSupervisorFin.Where(a => a.Sucursal.Equals(filtro.Sucursal)).ToList();
+                indicadoresVencidos = indicadoresVencidos.Where(a => a.Sucursal.Equals(filtro.Sucursal)).ToList();
             }
 
             ComparativaIndicadoresViewModel data = new()
@@ -1226,7 +1232,8 @@ namespace taurus_cm.Areas.Reports.Controllers
                 vista1 = RenderRazorViewToString("_ComparativaMes", data),
                 vista2 = RenderRazorViewToString("../Preview/_ComparativaMesSucursal", data2),
                 vista3 = RenderRazorViewToString("../Preview/_ComparativaMesSupervisor", data3),
-                vista4 = RenderRazorViewToString("../Preview/_ComparativaMesGlobal", data4)
+                vista4 = RenderRazorViewToString("../Preview/_ComparativaMesGlobal", data4),
+                vista5 = RenderRazorViewToString("../Preview/_ComparativoVencidos", indicadoresVencidos)
             };
 
             return Json(result);

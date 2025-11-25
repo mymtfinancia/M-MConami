@@ -1,0 +1,94 @@
+﻿@model List<ComparativoIndicadoresVencidosResult>
+
+<style>
+    .table th, .table td {
+        vertical-align: middle;
+        text-align: center;
+    }
+
+    .bg-lightgreen {
+        background-color: #e6f4ea;
+    }
+
+    .text-green {
+        color: green;
+    }
+
+    .text-red {
+        color: red;
+    }
+
+    .fw-italic-bold {
+        font-style: italic;
+        font-weight: bold;
+    }
+
+    .bg-title {
+        background-color: #003366;
+        color: white;
+    }
+
+    .sucursal-title {
+        background-color: #d9edf7;
+        font-weight: bold;
+        font-size: 1.1rem;
+        padding: 10px;
+        margin-top: 20px;
+        color: #31708f;
+        border-radius: 5px;
+    }
+</style>
+
+<div class="container p-4" style="overflow-x:auto">
+
+    @foreach (var grupoSucursal in Model
+        .OrderBy(x => x.Sucursal)
+        .GroupBy(x => x.Sucursal))
+    {
+        <div class="sucursal-title">
+            Sucursal: @grupoSucursal.Key
+        </div>
+
+        <table class="table table-bordered table-sm text-center align-middle">
+            <thead class="bg-title">
+                <tr>
+                    <th>Oficial de Crédito</th>
+                    <th class="fechafin"></th>
+                    <th>CV</th>
+                    <th class="fechainicio"></th>
+                    <th>CV</th>
+                    <th>Var. Ctes</th>
+                    <th>Aumento del Mes</th>
+                    <th>Recuperado</th>
+                    <th>Variación</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var x in grupoSucursal.OrderBy(y => y.Analista))
+                {
+                    <tr>
+                        <td class="fw-italic-bold">@x.Analista</td>
+
+                        <td>@x.MontoVencido_Inicio.ToString("N2")</td>
+                        <td>@x.ClientesVencidos_Inicio</td>
+
+                        <td>@x.MontoVencido_Fin.ToString("N2")</td>
+                        <td>@x.ClientesVencidos_Fin</td>
+
+                        <td class="@(x.Diff_ClientesVencidos <= 0 ? "text-green" : "text-red")">@x.Diff_ClientesVencidos</td>
+
+                        <td class="@(( x.MontoRecuperadoVencido_Fin + x.Diff_MontoVencido) <= 0 ? "text-green" : "text-red")">
+                            @((x.MontoRecuperadoVencido_Fin + x.Diff_MontoVencido)?.ToString("N2"))
+                        </td>
+                        <td class="text-green">@x.MontoRecuperadoVencido_Fin?.ToString("N2")</td>
+
+                        <td class="@(x.Diff_MontoVencido <= 0 ? "text-green" : "text-red")">
+                            @x.Diff_MontoVencido?.ToString("N2")
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>
