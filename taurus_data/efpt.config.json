@@ -608,6 +608,14 @@
          "ObjectType": 1
       },
       {
+         "Name": "[Reporte].[ComparativoIndicadoresVencidos]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Reporte].[ComparativoIndicadoresVencidosSucursal]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Reporte].[IndicadoresGlobales]",
          "ObjectType": 1
       },

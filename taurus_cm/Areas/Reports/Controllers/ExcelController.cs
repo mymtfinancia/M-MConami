@@ -1171,7 +1171,9 @@ namespace taurus_cm.Areas.Reports.Controllers
             using ExcelWorksheet hoja = package.Workbook.Worksheets.Add("Gestores");
             using ExcelWorksheet hoja2 = package.Workbook.Worksheets.Add("Supervisor");
             using ExcelWorksheet hoja3 = package.Workbook.Worksheets.Add("Sucursal");
-           
+            using ExcelWorksheet hoja5 = package.Workbook.Worksheets.Add("Vencidos");
+            using ExcelWorksheet hoja6 = package.Workbook.Worksheets.Add("VencidosSucursal");
+
             //titulo 
             hoja.Cells["C1"].Value = "Reporte Comparativo";
             hoja.Cells["C2"].Value = $"{fechaFin:dd/MM/yyyy} - {fechaInicio:dd/MM/yyyy}";
@@ -1203,6 +1205,14 @@ namespace taurus_cm.Areas.Reports.Controllers
             hoja3.Cells["F4"].Value = $"{fechaInicio:dd/MM/yyyy}";
             hoja3.Cells["G4"].Value = "Diferencia";
 
+            hoja5.Cells["C1"].Value = "Comparativo Mora Vencida por Gestor";
+            hoja5.Cells["C2"].Value = $"{fechaFin:dd/MM/yyyy} - {fechaInicio:dd/MM/yyyy}";
+
+            hoja6.Cells["C1"].Value = "Comparativo Mora Vencida por Sucursal";
+            hoja6.Cells["C2"].Value = $"{fechaFin:dd/MM/yyyy} - {fechaInicio:dd/MM/yyyy}";
+            hoja6.Cells["C1"].Style.Font.Size = 14;
+            hoja6.Cells["C1"].Style.Font.Bold = true;
+
             List<DateTime> listaFechas = new() { fechaInicio.Date, fechaFin.Date };
 
             // Unificamos resultados
@@ -1216,6 +1226,9 @@ namespace taurus_cm.Areas.Reports.Controllers
             var dataSupervisorInicio = await _context.Procedures.IndicadoresPorSupervisorAsync(gestores, fechaInicio.Date);
             var dataSupervisorFin = await _context.Procedures.IndicadoresPorSupervisorAsync(gestores, fechaFin.Date);
 
+            var indicadoresVencidos = await _context.Procedures.ComparativoIndicadoresVencidosAsync(gestores, fechaFin.Date, fechaInicio.Date);
+            var indicadoresVencidosSucursal = await _context.Procedures.ComparativoIndicadoresVencidosSucursalAsync(gestores, fechaFin.Date, fechaInicio.Date);
+
             if (filtroSucursal != "0")
             {
                 ResultadoFiltro = ResultadoFiltro.Where(a => a.Sucursal.Equals(filtroSucursal)).ToList();
@@ -1223,6 +1236,8 @@ namespace taurus_cm.Areas.Reports.Controllers
                 dataSucursalFin = dataSucursalFin.Where(a => a.Sucursal.Equals(filtroSucursal)).ToList();
                 dataSupervisorInicio = dataSupervisorInicio.Where(a => a.Sucursal.Equals(filtroSucursal)).ToList();
                 dataSupervisorFin = dataSupervisorFin.Where(a => a.Sucursal.Equals(filtroSucursal)).ToList();
+                indicadoresVencidos = indicadoresVencidos.Where(a => a.Sucursal.Equals(filtroSucursal)).ToList();
+                indicadoresVencidosSucursal = indicadoresVencidosSucursal.Where(a => a.Sucursal.Equals(filtroSucursal)).ToList();
             }
 
             var analistas = ResultadoFiltro
@@ -1252,6 +1267,10 @@ namespace taurus_cm.Areas.Reports.Controllers
             int rowSupervisor = 5;
 
             int rowSucursal = 5;
+            
+            int rowV = 9;
+
+            int rowVI = 9;
 
             foreach (var id in analistas)
             {
@@ -1296,6 +1315,149 @@ namespace taurus_cm.Areas.Reports.Controllers
                 }
 
                 row++; // Fila en blanco después de cada analista
+            }
+            var vencidosPorSucursal = indicadoresVencidos
+                .GroupBy(x => x.Sucursal)
+                .OrderBy(g => g.Key);
+
+            foreach (var sucursalGroup in vencidosPorSucursal)
+            {
+                // Título por sucursal (fusionado visual)
+                hoja5.Cells[rowV, 3].Value = $"Sucursal: {sucursalGroup.Key}";
+                hoja5.Cells[rowV, 3].Style.Font.Bold = true;
+                hoja5.Cells[rowV, 3].Style.Font.Size = 12;
+                hoja5.Cells[rowV, 3, rowV, 11].Style.Fill.PatternType = ExcelFillStyle.Solid;
+                hoja5.Cells[rowV, 3, rowV, 11].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(217, 237, 247)); // similar a .sucursal-title
+                hoja5.Cells[rowV, 3, rowV, 11].Style.Font.Color.SetColor(System.Drawing.Color.FromArgb(49, 112, 143));
+                rowV++;
+
+                // Encabezado para la tabla de esta sucursal (col 3..11)
+                int headerRowIndex = rowV;
+                hoja5.Cells[rowV, 3].Value = "Oficial de Crédito";
+                hoja5.Cells[rowV, 4].Value = $"{fechaFin:dd/MM/yyyy}";
+                hoja5.Cells[rowV, 5].Value = "CV";
+                hoja5.Cells[rowV, 6].Value = $"{fechaInicio:dd/MM/yyyy}"; 
+                hoja5.Cells[rowV, 7].Value = "CV";
+                hoja5.Cells[rowV, 8].Value = "Var. Ctes";
+                hoja5.Cells[rowV, 9].Value = "Aumento del Mes";
+                hoja5.Cells[rowV, 10].Value = "Recuperado";
+                hoja5.Cells[rowV, 11].Value = "Variación";
+
+                // Estilo de encabezado
+                using (var headerRange = hoja5.Cells[rowV, 3, rowV, 11])
+                {
+                    headerRange.Style.Font.Bold = true;
+                    headerRange.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    headerRange.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(0, 51, 102));
+                    headerRange.Style.Font.Color.SetColor(System.Drawing.Color.White);
+                    headerRange.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    headerRange.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                }
+
+                rowV++;
+
+                int firstDataRow = rowV;
+                foreach (var x in sucursalGroup.OrderBy(x => x.Analista))
+                {
+
+                    hoja5.Cells[rowV, 3].Value = x.Analista;
+                    hoja5.Cells[rowV, 4].Value = x.MontoVencido_Inicio;
+                    hoja5.Cells[rowV, 4].Style.Numberformat.Format = "#,##0.00";
+
+                    hoja5.Cells[rowV, 5].Value = x.ClientesVencidos_Inicio;
+
+                    hoja5.Cells[rowV, 6].Value = x.MontoVencido_Fin;
+                    hoja5.Cells[rowV, 6].Style.Numberformat.Format = "#,##0.00";
+
+                    hoja5.Cells[rowV, 7].Value = x.ClientesVencidos_Fin;
+
+                    hoja5.Cells[rowV, 8].Value = x.Diff_ClientesVencidos;
+                    hoja5.Cells[rowV, 8].Style.Font.Color.SetColor(x.Diff_ClientesVencidos <= 0 ? System.Drawing.Color.Green : System.Drawing.Color.Red);
+
+                    hoja5.Cells[rowV, 9].Value = x.MontoRecuperadoVencido_Fin + x.Diff_MontoVencido;
+                    hoja5.Cells[rowV, 9].Style.Numberformat.Format = "#,##0.00";
+                    hoja5.Cells[rowV, 9].Style.Font.Color.SetColor((x.MontoRecuperadoVencido_Fin + x.Diff_MontoVencido) <= 0 ? System.Drawing.Color.Green : System.Drawing.Color.Red);
+
+                    hoja5.Cells[rowV, 10].Value = x.MontoRecuperadoVencido_Fin;
+                    hoja5.Cells[rowV, 10].Style.Numberformat.Format = "#,##0.00";
+                    hoja5.Cells[rowV, 10].Style.Font.Color.SetColor(System.Drawing.Color.Green);
+
+                    hoja5.Cells[rowV, 11].Value = x.Diff_MontoVencido;
+                    hoja5.Cells[rowV, 11].Style.Numberformat.Format = "#,##0.00";
+                    hoja5.Cells[rowV, 11].Style.Font.Color.SetColor(x.Diff_MontoVencido <= 0 ? System.Drawing.Color.Green : System.Drawing.Color.Red);
+
+                    rowV++;
+                }
+                rowV++; // separación entre sucursales
+            }
+            var gruposSucursales = indicadoresVencidosSucursal
+             .GroupBy(x => x.Sucursal)
+             .OrderBy(g => g.Key);
+
+            foreach (var sucursalGroup in gruposSucursales)
+            {
+                // ======= ENCABEZADOS =======
+                hoja6.Cells[rowVI, 3].Value = "Sucursal";
+                hoja6.Cells[rowVI, 4].Value = $"{fechaFin:dd/MM/yyyy}";
+                hoja6.Cells[rowVI, 5].Value = "CV1";
+                hoja6.Cells[rowVI, 6].Value = $"{fechaInicio:dd/MM/yyyy}";
+                hoja6.Cells[rowVI, 7].Value = "CV2";
+                hoja6.Cells[rowVI, 8].Value = "Var. Ctes";
+                hoja6.Cells[rowVI, 9].Value = "Aumento del Mes";
+                hoja6.Cells[rowVI, 10].Value = "Recuperado";
+                hoja6.Cells[rowVI, 11].Value = "Variación";
+
+                using (var headerRange = hoja6.Cells[rowVI, 3, rowVI, 11])
+                {
+                    headerRange.Style.Font.Bold = true;
+                    headerRange.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    headerRange.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(0, 51, 102));
+                    headerRange.Style.Font.Color.SetColor(System.Drawing.Color.White);
+                    headerRange.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                    headerRange.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+                }
+
+                rowVI++;
+
+                foreach (var x in sucursalGroup.OrderBy(x => x.Sucursal))
+                {
+                    hoja6.Cells[rowVI, 3].Value = x.Sucursal;
+
+                    hoja6.Cells[rowVI, 4].Value = x.MontoVencido_Inicio;
+                    hoja6.Cells[rowVI, 4].Style.Numberformat.Format = "#,##0.00";
+
+                    hoja6.Cells[rowVI, 5].Value = x.ClientesVencidos_Inicio;
+
+                    hoja6.Cells[rowVI, 6].Value = x.MontoVencido_Fin;
+                    hoja6.Cells[rowVI, 6].Style.Numberformat.Format = "#,##0.00";
+
+                    hoja6.Cells[rowVI, 7].Value = x.ClientesVencidos_Fin;
+
+                    hoja6.Cells[rowVI, 8].Value = x.Diff_ClientesVencidos;
+                    hoja6.Cells[rowVI, 8].Style.Font.Color.SetColor(
+                        x.Diff_ClientesVencidos <= 0 ? System.Drawing.Color.Green : System.Drawing.Color.Red
+                    );
+
+                    hoja6.Cells[rowVI, 9].Value = x.MontoRecuperadoVencido + x.Diff_MontoVencido;
+                    hoja6.Cells[rowVI, 9].Style.Numberformat.Format = "#,##0.00";
+                    hoja6.Cells[rowVI, 9].Style.Font.Color.SetColor(
+                        (x.MontoRecuperadoVencido + x.Diff_MontoVencido) <= 0 ? System.Drawing.Color.Green : System.Drawing.Color.Red
+                    );
+
+                    hoja6.Cells[rowVI, 10].Value = x.MontoRecuperadoVencido;
+                    hoja6.Cells[rowVI, 10].Style.Numberformat.Format = "#,##0.00";
+                    hoja6.Cells[rowVI, 10].Style.Font.Color.SetColor(System.Drawing.Color.Green);
+
+                    hoja6.Cells[rowVI, 11].Value = x.Diff_MontoVencido;
+                    hoja6.Cells[rowVI, 11].Style.Numberformat.Format = "#,##0.00";
+                    hoja6.Cells[rowVI, 11].Style.Font.Color.SetColor(
+                        x.Diff_MontoVencido <= 0 ? System.Drawing.Color.Green : System.Drawing.Color.Red
+                    );
+
+                    rowVI++;
+                }
+
+                rowVI++; 
             }
             foreach (var supervisor in supervisores)
             {
@@ -1452,9 +1614,19 @@ namespace taurus_cm.Areas.Reports.Controllers
             var tabla3 = hoja3.Tables.Add(rangoTabla3, "Sucursales");
             tabla3.ShowHeader = true;
 
+            var rangoTabla5 = hoja5.Cells[9, 3, rowV - 1, 11];
+            var tabla5 = hoja5.Tables.Add(rangoTabla5, "Vencidos");
+            tabla5.ShowHeader = true;
+
+            var rangoTabla6 = hoja6.Cells[9, 3, rowVI - 1, 11];
+            var tabla6 = hoja6.Tables.Add(rangoTabla6, "VencidosSucursal");
+            tabla6.ShowHeader = true;
+
             hoja.Cells[4, 3, row - 1, 7].AutoFitColumns();
             hoja2.Cells[4, 3, row - 1, 7].AutoFitColumns();
             hoja3.Cells[4, 3, row - 1, 7].AutoFitColumns();
+            hoja5.Cells[9, 3, rowV - 1, 11].AutoFitColumns();
+            hoja6.Cells[9, 3, rowVI - 1, 11].AutoFitColumns();
 
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Comparativa_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx");
         }

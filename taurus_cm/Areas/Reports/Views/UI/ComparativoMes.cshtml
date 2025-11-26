@@ -150,6 +150,9 @@
                             <a class="nav-link active" data-toggle="tab" href="#navs-top-home">Oficial</a>
                         </li>
                         <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#navs-top-vencidos">Vencidos</a>
+                        </li>
+                        <li class="nav-item">
                             <a class="nav-link" data-toggle="tab" href="#navs-top-supervisor">Supervisor</a>
                         </li>
                         <li class="nav-item">
@@ -170,6 +173,12 @@
                             <h5 class="text-primary mb-0">Cargando reporte...</h5>
                         </div>
                         <div class="tab-pane fade show active" id="navs-top-home">
+                            <div class="card-body">
+                                <hr />
+                            </div>
+
+                        </div>
+                        <div class="tab-pane fade" id="navs-top-vencidos">
                             <div class="card-body">
                                 <hr />
                             </div>
@@ -336,6 +345,7 @@
                         $("#navs-top-sucursal .card-body").html(data.vista2);
                         $("#navs-top-supervisor .card-body").html(data.vista3);
                         $("#navs-top-global .card-body").html(data.vista4);
+                        $("#navs-top-vencidos .card-body").html(data.vista5);
                     },
                     error: function (xhr, textStatus, errorThrown) {
                         console.error("Error al cargar los datos filtrados: " + errorThrown);
