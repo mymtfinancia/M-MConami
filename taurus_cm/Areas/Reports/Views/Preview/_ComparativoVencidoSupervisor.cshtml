@@ -1,0 +1,116 @@
+﻿@model List<ComparativoIndicadoresVencidosSupervisorResult>
+
+<style>
+    .table th, .table td {
+        vertical-align: middle;
+        text-align: center;
+    }
+
+    .bg-title {
+        background-color: #003366;
+        color: white;
+    }
+
+    .text-green {
+        color: green;
+    }
+
+    .text-red {
+        color: red;
+    }
+</style>
+
+<div class="container p-4" style="overflow-x:auto">
+
+    <table class="table table-bordered table-sm text-center align-middle">
+        <thead class="bg-title">
+            <tr>
+                <th>Supervisor</th>
+                <th class="fechafin"></th>
+                <th>CV</th>
+                <th class="fechainicio"></th>
+                <th>CV</th>
+                <th>Var. Ctes</th>
+                <th>Aumento del Mes</th>
+                <th>Recuperado</th>
+                <th>Variación</th>
+            </tr>
+        </thead>
+
+        <tbody>
+
+            @foreach (var supervisorGroup in Model
+                        .GroupBy(x => x.NombreSupervisor)
+                        .OrderBy(g => g.Key))
+            {
+                var totalMontoInicio = supervisorGroup.Sum(x => x.MontoVencido_Inicio);
+                var totalClientesInicio = supervisorGroup.Sum(x => x.ClientesVencidos_Inicio);
+                var totalMontoFin = supervisorGroup.Sum(x => x.MontoVencido_Fin);
+                var totalClientesFin = supervisorGroup.Sum(x => x.ClientesVencidos_Fin);
+                var totalDiffClientes = supervisorGroup.Sum(x => x.Diff_ClientesVencidos);
+                var totalMontoRecuperado = supervisorGroup.Sum(x => x.MontoRecuperadoVencido_Fin ?? 0m);
+                var totalVariacion = supervisorGroup.Sum(x => x.Diff_MontoVencido ?? 0m);
+
+                var totalAumentoMes = supervisorGroup.Sum(x =>
+                (x.MontoRecuperadoVencido_Fin ?? 0m) + (x.Diff_MontoVencido ?? 0m)
+                );
+
+                <tr>
+                    <td class="fw-bold">@supervisorGroup.Key</td>
+
+                    <td>@totalMontoInicio.ToString("N2")</td>
+                    <td>@totalClientesInicio</td>
+
+                    <td>@totalMontoFin.ToString("N2")</td>
+                    <td>@totalClientesFin</td>
+
+                    <td class="@(totalDiffClientes <= 0 ? "text-green" : "text-red")">
+                        @totalDiffClientes
+                    </td>
+
+                    <td class="@(totalAumentoMes <= 0 ? "text-green" : "text-red")">
+                        @totalAumentoMes.ToString("N2")
+                    </td>
+
+                    <td class="text-green">@totalMontoRecuperado.ToString("N2")</td>
+
+                    <td class="@(totalVariacion <= 0 ? "text-green" : "text-red")">
+                        @totalVariacion.ToString("N2")
+                    </td>
+                </tr>
+            }
+
+            @* Totales Generales *@
+            @{
+                var tgMontoInicio = Model.Sum(x => x.MontoVencido_Inicio);
+                var tgClientesInicio = Model.Sum(x => x.ClientesVencidos_Inicio);
+                var tgMontoFin = Model.Sum(x => x.MontoVencido_Fin);
+                var tgClientesFin = Model.Sum(x => x.ClientesVencidos_Fin);
+                var tgDiffClientes = Model.Sum(x => x.Diff_ClientesVencidos);
+                var tgAumentoMes = Model.Sum(x => (x.MontoRecuperadoVencido_Fin ?? 0m) + (x.Diff_MontoVencido ?? 0m));
+                var tgMontoRecuperado = Model.Sum(x => x.MontoRecuperadoVencido_Fin ?? 0m);
+                var tgVariacion = Model.Sum(x => x.Diff_MontoVencido ?? 0m);
+            }
+
+            <tr class="table-secondary fw-bold">
+                <td>TOTALES GENERALES</td>
+
+                <td>@tgMontoInicio.ToString("N2")</td>
+                <td>@tgClientesInicio</td>
+
+                <td>@tgMontoFin.ToString("N2")</td>
+                <td>@tgClientesFin</td>
+
+                <td class="@(tgDiffClientes <= 0 ? "text-green" : "text-red")">@tgDiffClientes</td>
+
+                <td class="@(tgAumentoMes <= 0 ? "text-green" : "text-red")">@tgAumentoMes.ToString("N2")</td>
+
+                <td class="text-green">@tgMontoRecuperado.ToString("N2")</td>
+
+                <td class="@(tgVariacion <= 0 ? "text-green" : "text-red")">@tgVariacion.ToString("N2")</td>
+            </tr>
+
+        </tbody>
+    </table>
+
+</div>

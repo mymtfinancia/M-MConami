@@ -1,0 +1,99 @@
+﻿@model List<ComparativoIndicadoresVencidosSucursalResult>
+
+<style>
+    .table th, .table td {
+        vertical-align: middle;
+        text-align: center;
+    }
+
+    .bg-title {
+        background-color: #003366;
+        color: white;
+    }
+
+    .text-green {
+        color: green;
+    }
+
+    .text-red {
+        color: red;
+    }
+</style>
+
+<div class="container p-4" style="overflow-x:auto">
+
+    <table class="table table-bordered table-sm text-center align-middle">
+        <thead class="bg-title">
+            <tr>
+                <th>Sucursal</th>
+                <th class="fechafin"></th>
+                <th>CV</th>
+                <th class="fechainicio"></th>
+                <th>CV</th>
+                <th>Var. Ctes</th>
+                <th>Aumento del Mes</th>
+                <th>Recuperado</th>
+                <th>Variación</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var sucursalGroup in Model.GroupBy(x => x.Sucursal).OrderBy(x => x.Key))
+            {
+                <tr>
+                    <td class="fw-bold">@sucursalGroup.Key</td>
+
+                    <td>@sucursalGroup.Sum(x => x.MontoVencido_Inicio)?.ToString("N2")</td>
+                    <td>@sucursalGroup.Sum(x => x.ClientesVencidos_Inicio)</td>
+
+                    <td>@sucursalGroup.Sum(x => x.MontoVencido_Fin)?.ToString("N2")</td>
+                    <td>@sucursalGroup.Sum(x => x.ClientesVencidos_Fin)</td>
+
+                    @{
+                        var diffClientes = sucursalGroup.Sum(x => x.Diff_ClientesVencidos);
+                        var aumentoMes = sucursalGroup.Sum(x => (x.MontoRecuperadoVencido + x.Diff_MontoVencido) ?? 0);
+                        var montoRecuperado = sucursalGroup.Sum(x => x.MontoRecuperadoVencido ?? 0);
+                        var variacion = sucursalGroup.Sum(x => x.Diff_MontoVencido ?? 0);
+                    }
+
+                    <td class="@(diffClientes <= 0 ? "text-green" : "text-red")">@diffClientes</td>
+
+                    <td class="@(aumentoMes <= 0 ? "text-green" : "text-red")">@aumentoMes.ToString("N2")</td>
+
+                    <td class="text-green">@montoRecuperado.ToString("N2")</td>
+
+                    <td class="@(variacion <= 0 ? "text-green" : "text-red")">@variacion.ToString("N2")</td>
+                </tr>
+            }
+            @{
+                var totalMontoInicio = Model.Sum(x => x.MontoVencido_Inicio ?? 0m);
+                var totalClientesInicio = Model.Sum(x => x.ClientesVencidos_Inicio);
+                var totalMontoFin = Model.Sum(x => x.MontoVencido_Fin ?? 0m);
+                var totalClientesFin = Model.Sum(x => x.ClientesVencidos_Fin);
+                var totalDiffClientes = Model.Sum(x => x.Diff_ClientesVencidos);
+                var totalAumentoMes = Model.Sum(x => (x.MontoRecuperadoVencido ?? 0m) + (x.Diff_MontoVencido ?? 0m));
+                var totalMontoRecuperado = Model.Sum(x => x.MontoRecuperadoVencido ?? 0m);
+                var totalVariacion = Model.Sum(x => x.Diff_MontoVencido ?? 0m);
+            }
+
+            <tr class="table-secondary fw-bold">
+                <td>TOTALES GENERALES</td>
+
+                <td>@totalMontoInicio.ToString("N2")</td>
+                <td>@totalClientesInicio</td>
+
+                <td>@totalMontoFin.ToString("N2")</td>
+                <td>@totalClientesFin</td>
+
+                <td class="@(totalDiffClientes <= 0 ? "text-green" : "text-red")">@totalDiffClientes</td>
+
+                <td class="@(totalAumentoMes <= 0 ? "text-green" : "text-red")">@totalAumentoMes.ToString("N2")</td>
+
+                <td class="text-green">@totalMontoRecuperado.ToString("N2")</td>
+
+                <td class="@(totalVariacion <= 0 ? "text-green" : "text-red")">@totalVariacion.ToString("N2")</td>
+            </tr>
+        </tbody>
+    </table>
+
+</div>

@@ -1173,6 +1173,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             using ExcelWorksheet hoja3 = package.Workbook.Worksheets.Add("Sucursal");
             using ExcelWorksheet hoja5 = package.Workbook.Worksheets.Add("Vencidos");
             using ExcelWorksheet hoja6 = package.Workbook.Worksheets.Add("VencidosSucursal");
+            using ExcelWorksheet hoja7 = package.Workbook.Worksheets.Add("VencidosSupervisor");
 
             //titulo 
             hoja.Cells["C1"].Value = "Reporte Comparativo";
@@ -1213,6 +1214,11 @@ namespace taurus_cm.Areas.Reports.Controllers
             hoja6.Cells["C1"].Style.Font.Size = 14;
             hoja6.Cells["C1"].Style.Font.Bold = true;
 
+            hoja7.Cells["C1"].Value = "Comparativo Mora Vencida por Supervisor";
+            hoja7.Cells["C2"].Value = $"{fechaFin:dd/MM/yyyy} - {fechaInicio:dd/MM/yyyy}";
+            hoja7.Cells["C1"].Style.Font.Size = 14;
+            hoja7.Cells["C1"].Style.Font.Bold = true;
+
             List<DateTime> listaFechas = new() { fechaInicio.Date, fechaFin.Date };
 
             // Unificamos resultados
@@ -1227,6 +1233,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             var dataSupervisorFin = await _context.Procedures.IndicadoresPorSupervisorAsync(gestores, fechaFin.Date);
 
             var indicadoresVencidos = await _context.Procedures.ComparativoIndicadoresVencidosAsync(gestores, fechaFin.Date, fechaInicio.Date);
+            var indicadoresVencidosSupervisor = await _context.Procedures.ComparativoIndicadoresVencidosSupervisorAsync(gestores, fechaFin.Date, fechaInicio.Date);
             var indicadoresVencidosSucursal = await _context.Procedures.ComparativoIndicadoresVencidosSucursalAsync(gestores, fechaFin.Date, fechaInicio.Date);
 
             if (filtroSucursal != "0")
@@ -1237,6 +1244,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                 dataSupervisorInicio = dataSupervisorInicio.Where(a => a.Sucursal.Equals(filtroSucursal)).ToList();
                 dataSupervisorFin = dataSupervisorFin.Where(a => a.Sucursal.Equals(filtroSucursal)).ToList();
                 indicadoresVencidos = indicadoresVencidos.Where(a => a.Sucursal.Equals(filtroSucursal)).ToList();
+                indicadoresVencidosSupervisor = indicadoresVencidosSupervisor.Where(a => a.Sucursal.Equals(filtroSucursal)).ToList();
                 indicadoresVencidosSucursal = indicadoresVencidosSucursal.Where(a => a.Sucursal.Equals(filtroSucursal)).ToList();
             }
 
@@ -1271,6 +1279,8 @@ namespace taurus_cm.Areas.Reports.Controllers
             int rowV = 9;
 
             int rowVI = 9;
+
+            int rowVII = 10;
 
             foreach (var id in analistas)
             {
@@ -1390,36 +1400,45 @@ namespace taurus_cm.Areas.Reports.Controllers
                 }
                 rowV++; // separación entre sucursales
             }
+            // AGRUPAR POR SUCURSAL
             var gruposSucursales = indicadoresVencidosSucursal
-             .GroupBy(x => x.Sucursal)
-             .OrderBy(g => g.Key);
+                .GroupBy(x => x.Sucursal)
+                .OrderBy(g => g.Key);
+
+            // ===== ENCABEZADOS =====
+            hoja6.Cells[rowVI, 3].Value = "Sucursal";
+            hoja6.Cells[rowVI, 4].Value = $"{fechaInicio:dd/MM/yyyy}";
+            hoja6.Cells[rowVI, 5].Value = "CV1";
+            hoja6.Cells[rowVI, 6].Value = $"{fechaFin:dd/MM/yyyy}";
+            hoja6.Cells[rowVI, 7].Value = "CV2";
+            hoja6.Cells[rowVI, 8].Value = "Var. Ctes";
+            hoja6.Cells[rowVI, 9].Value = "Aumento del Mes";
+            hoja6.Cells[rowVI, 10].Value = "Recuperado";
+            hoja6.Cells[rowVI, 11].Value = "Variación";
+
+            using (var headerRange = hoja6.Cells[rowVI, 3, rowVI, 11])
+            {
+                headerRange.Style.Font.Bold = true;
+                headerRange.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                headerRange.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(0, 51, 102));
+                headerRange.Style.Font.Color.SetColor(System.Drawing.Color.White);
+                headerRange.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+            }
+
+            rowVI++;
+
+            decimal totalMontoIni = 0;
+            int totalCV1 = 0;
+            decimal totalMontoFin = 0;
+            int totalCV2 = 0;
+            int totalVarCtes = 0;
+            decimal totalAumentoMes = 0;
+            decimal totalRecuperado = 0;
+            decimal totalVariacion = 0;
 
             foreach (var sucursalGroup in gruposSucursales)
             {
-                // ======= ENCABEZADOS =======
-                hoja6.Cells[rowVI, 3].Value = "Sucursal";
-                hoja6.Cells[rowVI, 4].Value = $"{fechaFin:dd/MM/yyyy}";
-                hoja6.Cells[rowVI, 5].Value = "CV1";
-                hoja6.Cells[rowVI, 6].Value = $"{fechaInicio:dd/MM/yyyy}";
-                hoja6.Cells[rowVI, 7].Value = "CV2";
-                hoja6.Cells[rowVI, 8].Value = "Var. Ctes";
-                hoja6.Cells[rowVI, 9].Value = "Aumento del Mes";
-                hoja6.Cells[rowVI, 10].Value = "Recuperado";
-                hoja6.Cells[rowVI, 11].Value = "Variación";
-
-                using (var headerRange = hoja6.Cells[rowVI, 3, rowVI, 11])
-                {
-                    headerRange.Style.Font.Bold = true;
-                    headerRange.Style.Fill.PatternType = ExcelFillStyle.Solid;
-                    headerRange.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(0, 51, 102));
-                    headerRange.Style.Font.Color.SetColor(System.Drawing.Color.White);
-                    headerRange.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-                    headerRange.Style.VerticalAlignment = ExcelVerticalAlignment.Center;
-                }
-
-                rowVI++;
-
-                foreach (var x in sucursalGroup.OrderBy(x => x.Sucursal))
+                foreach (var x in sucursalGroup)
                 {
                     hoja6.Cells[rowVI, 3].Value = x.Sucursal;
 
@@ -1434,30 +1453,159 @@ namespace taurus_cm.Areas.Reports.Controllers
                     hoja6.Cells[rowVI, 7].Value = x.ClientesVencidos_Fin;
 
                     hoja6.Cells[rowVI, 8].Value = x.Diff_ClientesVencidos;
-                    hoja6.Cells[rowVI, 8].Style.Font.Color.SetColor(
-                        x.Diff_ClientesVencidos <= 0 ? System.Drawing.Color.Green : System.Drawing.Color.Red
-                    );
 
-                    hoja6.Cells[rowVI, 9].Value = x.MontoRecuperadoVencido + x.Diff_MontoVencido;
+                    decimal aumentoMes = x.MontoRecuperadoVencido.Value + x.Diff_MontoVencido.Value;
+                    hoja6.Cells[rowVI, 9].Value = aumentoMes;
                     hoja6.Cells[rowVI, 9].Style.Numberformat.Format = "#,##0.00";
-                    hoja6.Cells[rowVI, 9].Style.Font.Color.SetColor(
-                        (x.MontoRecuperadoVencido + x.Diff_MontoVencido) <= 0 ? System.Drawing.Color.Green : System.Drawing.Color.Red
-                    );
 
                     hoja6.Cells[rowVI, 10].Value = x.MontoRecuperadoVencido;
                     hoja6.Cells[rowVI, 10].Style.Numberformat.Format = "#,##0.00";
-                    hoja6.Cells[rowVI, 10].Style.Font.Color.SetColor(System.Drawing.Color.Green);
 
                     hoja6.Cells[rowVI, 11].Value = x.Diff_MontoVencido;
                     hoja6.Cells[rowVI, 11].Style.Numberformat.Format = "#,##0.00";
-                    hoja6.Cells[rowVI, 11].Style.Font.Color.SetColor(
-                        x.Diff_MontoVencido <= 0 ? System.Drawing.Color.Green : System.Drawing.Color.Red
-                    );
+
+                    totalMontoIni += x.MontoVencido_Inicio.Value;
+                    totalCV1 += x.ClientesVencidos_Inicio.Value;
+                    totalMontoFin += x.MontoVencido_Fin.Value;
+                    totalCV2 += x.ClientesVencidos_Fin.Value;
+                    totalVarCtes += x.Diff_ClientesVencidos.Value;
+                    totalAumentoMes += aumentoMes;
+                    totalRecuperado += x.MontoRecuperadoVencido.Value;
+                    totalVariacion += x.Diff_MontoVencido.Value;
 
                     rowVI++;
                 }
+            }
 
-                rowVI++; 
+            hoja6.Cells[rowVI, 3].Value = "TOTAL GENERAL";
+            hoja6.Cells[rowVI, 3].Style.Font.Bold = true;
+
+            hoja6.Cells[rowVI, 4].Value = totalMontoIni;
+            hoja6.Cells[rowVI, 5].Value = totalCV1;
+            hoja6.Cells[rowVI, 6].Value = totalMontoFin;
+            hoja6.Cells[rowVI, 7].Value = totalCV2;
+            hoja6.Cells[rowVI, 8].Value = totalVarCtes;
+            hoja6.Cells[rowVI, 9].Value = totalAumentoMes;
+            hoja6.Cells[rowVI, 10].Value = totalRecuperado;
+            hoja6.Cells[rowVI, 11].Value = totalVariacion;
+
+            hoja6.Cells[rowVI, 4].Style.Numberformat.Format = "#,##0.00";
+            hoja6.Cells[rowVI, 6].Style.Numberformat.Format = "#,##0.00";
+            hoja6.Cells[rowVI, 9].Style.Numberformat.Format = "#,##0.00";
+            hoja6.Cells[rowVI, 10].Style.Numberformat.Format = "#,##0.00";
+            hoja6.Cells[rowVI, 11].Style.Numberformat.Format = "#,##0.00";
+
+            using (var totalRange = hoja6.Cells[rowVI, 3, rowVI, 11])
+            {
+                totalRange.Style.Font.Bold = true;
+                totalRange.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                totalRange.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(200, 200, 200));
+            }
+
+            // ===== Agrupar por supervisor =====
+            var VencidosPorSupervisores = indicadoresVencidosSupervisor
+                .OrderBy(a => a.NombreSupervisor)
+                .ThenBy(a => a.Sucursal);
+
+            // ===== ENCABEZADOS =====
+            hoja7.Cells[rowVII, 3].Value = "Supervisor";
+            hoja7.Cells[rowVII, 4].Value = "Sucursal";
+            hoja7.Cells[rowVII, 5].Value = $"{fechaInicio:dd/MM/yyyy}";
+            hoja7.Cells[rowVII, 6].Value = "CV1";
+            hoja7.Cells[rowVII, 7].Value = $"{fechaFin:dd/MM/yyyy}";
+            hoja7.Cells[rowVII, 8].Value = "CV2";
+            hoja7.Cells[rowVII, 9].Value = "Var. Ctes";
+            hoja7.Cells[rowVII, 10].Value = "Aumento del Mes";
+            hoja7.Cells[rowVII, 11].Value = "Recuperado";
+            hoja7.Cells[rowVII, 12].Value = "Variación";
+
+            using (var headerRange = hoja7.Cells[rowVII, 3, rowVII, 12])
+            {
+                headerRange.Style.Font.Bold = true;
+                headerRange.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                headerRange.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(0, 51, 102));
+                headerRange.Style.Font.Color.SetColor(System.Drawing.Color.White);
+                headerRange.Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+            }
+
+            rowVII++;
+
+            // ===== Totales acumulados =====
+            decimal totalMontoVencidoInicio = 0;
+            decimal totalMontoVencidoFin = 0;
+            decimal totalAumentoDelMes = 0;
+            decimal totalMontoRecuperado = 0;
+            decimal totalVariacionMonto = 0;
+
+            int totalClientesVencidosInicio = 0;
+            int totalClientesVencidosFin = 0;
+            int totalVariacionClientes = 0;
+
+            // ===== Rellenar datos por supervisor =====
+            foreach (var x in VencidosPorSupervisores)
+            {
+                hoja7.Cells[rowVII, 3].Value = x.NombreSupervisor;
+                hoja7.Cells[rowVII, 4].Value = x.Sucursal;
+
+                hoja7.Cells[rowVII, 5].Value = x.MontoVencido_Inicio;
+                hoja7.Cells[rowVII, 5].Style.Numberformat.Format = "#,##0.00";
+
+                hoja7.Cells[rowVII, 6].Value = x.ClientesVencidos_Inicio;
+
+                hoja7.Cells[rowVII, 7].Value = x.MontoVencido_Fin;
+                hoja7.Cells[rowVII, 7].Style.Numberformat.Format = "#,##0.00";
+
+                hoja7.Cells[rowVII, 8].Value = x.ClientesVencidos_Fin;
+
+                hoja7.Cells[rowVII, 9].Value = x.Diff_ClientesVencidos;
+
+                decimal aumentoMes = x.MontoRecuperadoVencido_Fin.GetValueOrDefault() + x.Diff_MontoVencido.GetValueOrDefault();
+                hoja7.Cells[rowVII, 10].Value = aumentoMes;
+                hoja7.Cells[rowVII, 10].Style.Numberformat.Format = "#,##0.00";
+
+                hoja7.Cells[rowVII, 11].Value = x.MontoRecuperadoVencido_Fin;
+                hoja7.Cells[rowVII, 11].Style.Numberformat.Format = "#,##0.00";
+
+                hoja7.Cells[rowVII, 12].Value = x.Diff_MontoVencido;
+                hoja7.Cells[rowVII, 12].Style.Numberformat.Format = "#,##0.00";
+
+                // ===== Acumular totales =====
+                totalMontoVencidoInicio += x.MontoVencido_Inicio;
+                totalClientesVencidosInicio += x.ClientesVencidos_Inicio;
+                totalMontoVencidoFin += x.MontoVencido_Fin;
+                totalClientesVencidosFin += x.ClientesVencidos_Fin;
+                totalVariacionClientes += x.Diff_ClientesVencidos.GetValueOrDefault();
+                totalAumentoDelMes += aumentoMes;
+                totalMontoRecuperado += x.MontoRecuperadoVencido_Fin.GetValueOrDefault();
+                totalVariacionMonto += x.Diff_MontoVencido.GetValueOrDefault();
+
+                rowVII++;
+            }
+
+            // ===== Fila de TOTALES =====
+            hoja7.Cells[rowVII, 3].Value = "TOTALES";
+            hoja7.Cells[rowVII, 3].Style.Font.Bold = true;
+
+            hoja7.Cells[rowVII, 5].Value = totalMontoVencidoInicio;
+            hoja7.Cells[rowVII, 6].Value = totalClientesVencidosInicio;
+            hoja7.Cells[rowVII, 7].Value = totalMontoVencidoFin;
+            hoja7.Cells[rowVII, 8].Value = totalClientesVencidosFin;
+            hoja7.Cells[rowVII, 9].Value = totalVariacionClientes;
+            hoja7.Cells[rowVII, 10].Value = totalAumentoDelMes;
+            hoja7.Cells[rowVII, 11].Value = totalMontoRecuperado;
+            hoja7.Cells[rowVII, 12].Value = totalVariacionMonto;
+
+            // Formato numérico de totales
+            for (int col = 5; col <= 12; col++)
+            {
+                hoja7.Cells[rowVII, col].Style.Numberformat.Format = "#,##0.00";
+            }
+
+            using (var totalRange2 = hoja7.Cells[rowVII, 3, rowVII, 12])
+            {
+                totalRange2.Style.Font.Bold = true;
+                totalRange2.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                totalRange2.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(200, 200, 200));
             }
             foreach (var supervisor in supervisores)
             {
@@ -1622,11 +1770,16 @@ namespace taurus_cm.Areas.Reports.Controllers
             var tabla6 = hoja6.Tables.Add(rangoTabla6, "VencidosSucursal");
             tabla6.ShowHeader = true;
 
+            var rangoTabla7 = hoja7.Cells[10, 3, rowVII - 1, 12];
+            var tabla7 = hoja7.Tables.Add(rangoTabla7, "VencidosSupervisor");
+            tabla7.ShowHeader = true;
+
             hoja.Cells[4, 3, row - 1, 7].AutoFitColumns();
             hoja2.Cells[4, 3, row - 1, 7].AutoFitColumns();
             hoja3.Cells[4, 3, row - 1, 7].AutoFitColumns();
             hoja5.Cells[9, 3, rowV - 1, 11].AutoFitColumns();
             hoja6.Cells[9, 3, rowVI - 1, 11].AutoFitColumns();
+            hoja7.Cells[10, 3, rowVII - 1, 11].AutoFitColumns();
 
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Comparativa_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx");
         }

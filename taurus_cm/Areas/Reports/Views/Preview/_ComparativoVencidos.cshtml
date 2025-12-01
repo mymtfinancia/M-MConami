@@ -88,6 +88,24 @@
                         </td>
                     </tr>
                 }
+                <tr class="table-secondary fw-bold">
+                    <td>TOTALES</td>
+
+                    <td>@grupoSucursal.Sum(x => x.MontoVencido_Inicio).ToString("N2")</td>
+                    <td>@grupoSucursal.Sum(x => x.ClientesVencidos_Inicio)</td>
+
+                    <td>@grupoSucursal.Sum(x => x.MontoVencido_Fin).ToString("N2")</td>
+                    <td>@grupoSucursal.Sum(x => x.ClientesVencidos_Fin)</td>
+
+                    <td>@grupoSucursal.Sum(x => x.Diff_ClientesVencidos)</td>
+
+                    <td>@grupoSucursal.Sum(x => (x.MontoRecuperadoVencido_Fin + x.Diff_MontoVencido) ?? 0).ToString("N2")</td>
+
+                    <td>@grupoSucursal.Sum(x => x.MontoRecuperadoVencido_Fin ?? 0).ToString("N2")</td>
+
+                    <td>@grupoSucursal.Sum(x => x.Diff_MontoVencido ?? 0).ToString("N2")</td>
+                </tr>
+
             </tbody>
         </table>
     }

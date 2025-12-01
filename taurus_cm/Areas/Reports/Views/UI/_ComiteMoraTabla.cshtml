@@ -1,4 +1,5 @@
-﻿@model List<ComiteMoraV>
+﻿@using taurus_data.Constants
+@model List<ComiteMoraV>
 
 @{
     taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
@@ -8,6 +9,12 @@
     var withComments = allOrdered.Where(a => !string.IsNullOrWhiteSpace(a.Comentario) || !string.IsNullOrWhiteSpace(a.Arreglo)).ToList();
     var withoutComments = allOrdered.Where(a => string.IsNullOrWhiteSpace(a.Comentario) && string.IsNullOrWhiteSpace(a.Arreglo)).ToList();
 }
+
+<style>
+    .table-clientes {
+        font-size: 0.80rem;
+    }
+</style>
 
 <ul class="nav nav-tabs" role="tablist">
     <li class="nav-item" role="presentation">
@@ -81,8 +88,12 @@
                                                 <i class="fa fa-eye"></i>
                                             </a>
 
-                                            @if (item.FechaRegistro == DateTime.Now.Date || securityModel.PermisoPorRecurso.Puesto == 4)
+                                            @if (item.FechaRegistro.Date == DateTime.Today || new int[] { (int)EnumPuestos.GerenteGeneral,
+                                                                        (int)EnumPuestos.SuperAdministrador,
+                                                                        (int)EnumPuestos.GerenteRegional }
+                                                                                .Contains(securityModel.PermisoPorRecurso.Puesto))
                                             {
+                                                                    
                                                 if (string.IsNullOrWhiteSpace(item.Comentario) && string.IsNullOrWhiteSpace(item.Arreglo))
                                                 {
                                                     <a href="javascript:void(0);" class="btn btn-outline-success btn-escribir" data-id="@item.IdCredito" data-fecha="@item.FechaRegistro" data-nombre="@item.NombreCliente" title="Escribir">

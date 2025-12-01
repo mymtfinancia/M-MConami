@@ -150,9 +150,6 @@
                             <a class="nav-link active" data-toggle="tab" href="#navs-top-home">Oficial</a>
                         </li>
                         <li class="nav-item">
-                            <a class="nav-link" data-toggle="tab" href="#navs-top-vencidos">Vencidos</a>
-                        </li>
-                        <li class="nav-item">
                             <a class="nav-link" data-toggle="tab" href="#navs-top-supervisor">Supervisor</a>
                         </li>
                         <li class="nav-item">
@@ -164,6 +161,15 @@
                                 <a class="nav-link" data-toggle="tab" href="#navs-top-global">Global</a>
                             </li>
                         }
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#navs-top-vencidos">Vencidos</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#navs-top-vencidosSupervisor">Vencidos supervisor</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#navs-top-vencidosSucursal">VencidosSucursal</a>
+                        </li>
                     </ul>
                     <div class="tab-content">
                         <div class="text-center h-100 p-3 loading" style="display:none;">
@@ -179,6 +185,18 @@
 
                         </div>
                         <div class="tab-pane fade" id="navs-top-vencidos">
+                            <div class="card-body">
+                                <hr />
+                            </div>
+
+                        </div>
+                        <div class="tab-pane fade" id="navs-top-vencidosSupervisor">
+                            <div class="card-body">
+                                <hr />
+                            </div>
+
+                        </div>
+                        <div class="tab-pane fade" id="navs-top-vencidosSucursal">
                             <div class="card-body">
                                 <hr />
                             </div>
@@ -346,6 +364,8 @@
                         $("#navs-top-supervisor .card-body").html(data.vista3);
                         $("#navs-top-global .card-body").html(data.vista4);
                         $("#navs-top-vencidos .card-body").html(data.vista5);
+                        $("#navs-top-vencidosSucursal .card-body").html(data.vista6);
+                         $("#navs-top-vencidosSupervisor .card-body").html(data.vista7);
                     },
                     error: function (xhr, textStatus, errorThrown) {
                         console.error("Error al cargar los datos filtrados: " + errorThrown);

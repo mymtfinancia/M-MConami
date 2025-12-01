@@ -39,6 +39,7 @@ namespace taurus_data.Models.Database
             modelBuilder.Entity<CambiarPromotorResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<ComparativoIndicadoresVencidosResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<ComparativoIndicadoresVencidosSucursalResult>().HasNoKey().ToView(null);
+            modelBuilder.Entity<ComparativoIndicadoresVencidosSupervisorResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<GenerarPlanDePagoResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<GenerarPlanDePagosCalculadoraResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<Hoja1Result>().HasNoKey().ToView(null);
@@ -352,6 +353,45 @@ namespace taurus_data.Models.Database
                 parameterreturnValue,
             };
             var _ = await _context.SqlQueryAsync<ComparativoIndicadoresVencidosSucursalResult>("EXEC @returnValue = [Reporte].[ComparativoIndicadoresVencidosSucursal] @ListaId = @ListaId, @FechaInicio = @FechaInicio, @FechaFin = @FechaFin", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
+        public virtual async Task<List<ComparativoIndicadoresVencidosSupervisorResult>> ComparativoIndicadoresVencidosSupervisorAsync(string ListaId, DateTime? FechaInicio, DateTime? FechaFin, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "ListaId",
+                    Size = 400,
+                    Value = ListaId ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.VarChar,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "FechaInicio",
+                    Value = FechaInicio ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "FechaFin",
+                    Value = FechaFin ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.SqlQueryAsync<ComparativoIndicadoresVencidosSupervisorResult>("EXEC @returnValue = [Reporte].[ComparativoIndicadoresVencidosSupervisor] @ListaId = @ListaId, @FechaInicio = @FechaInicio, @FechaFin = @FechaFin", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
