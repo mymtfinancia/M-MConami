@@ -51,6 +51,13 @@ namespace taurus_cm.Areas.Reports.Controllers
                 IdSolicitud = id
             }));
         }
+        public IActionResult EstadoDeCuentaComite(int id)
+        {
+            return View("Template", new ReportRecord("Credito/EstadoDeCuentaComite", new
+            {
+                IdSolicitud = id
+            }));
+        }
 
         public IActionResult PlanDePago(int id)
         {
