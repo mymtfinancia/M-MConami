@@ -7,8 +7,9 @@ namespace taurus_data.Models.Database
 {
     public partial class CreditosEnCarteraView
     {
-        public int? Id { get; set; }
+        public int? SucursalId { get; set; }
         public string Sucursal { get; set; }
+        public int IdPromotor { get; set; }
         public string Promotor { get; set; }
         public int IdCliente { get; set; }
         public string CodigoCredito { get; set; }

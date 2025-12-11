@@ -41,7 +41,7 @@
                     <div class="col-md-8" style="text-align:end">
                         <br />
                         <a href="javascript:void(0);" class="btn btn-success btn-refrescar">Refrescar</a>
-                        <a href="javascript:void(0);" data-url="@Url.Action("RepCreditosPorVencer", "Excel")" class="btn btn-info descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
+                        <a href="javascript:void(0);" data-url="@Url.Action("DesgloseCartera", "Excel")" class="btn btn-info descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
                     </div>
                 </div>
                 <div class="row mt-4">
@@ -85,7 +85,7 @@
         $(document).ready(function () {
             $('#colaboradores').select2({
                 placeholder: "**Todos los oficiales de crédito**",
-                minimumResultsForSearch: 0, // activa buscador siempre
+                minimumResultsForSearch: 0,
                 dropdownAutoWidth: true,
                 width: '100%',
                 dropdownCssClass: "select2-limit-height"
@@ -104,7 +104,7 @@
                 const sucursal = $("#sucursal").val();
                 const gestor = $("#colaboradores").val();
 
-                window.open(`${baseUrl}?sucursal=${sucursal}`);
+                window.open(`${baseUrl}?idSucursal=${sucursal}&idGestor=${gestor}`);
 
             });
 

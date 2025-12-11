@@ -2035,6 +2035,105 @@ namespace taurus_cm.Areas.Reports.Controllers
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Comisiones_del_mes {DateTime.Now}.xlsx");
 
         }
+        public async Task<IActionResult> DesgloseCartera(int? idSucursal, int? idGestor)
+        {
+
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            var sucursal  = await _context.Sucursal
+                .Where(s => s.Id == idSucursal).FirstOrDefaultAsync();
+            var gestor = await _context.DatosGeneralesColaboradorV
+                .Where(s => s.Id == idGestor).FirstOrDefaultAsync();
+
+            var query = _context.CreditosEnCarteraView.AsQueryable();
+
+            if (idSucursal != 0)
+                query = query.Where(c => c.SucursalId == idSucursal);
+
+            if (idGestor != 0)
+                query = query.Where(c => c.IdPromotor == idGestor);
+
+            var Cartera = await query.ToListAsync();
+
+            int? sucursalParam = idSucursal == 0 ? null : idSucursal;
+            int? gestorParam = idGestor == 0 ? null : idGestor;
+
+            var desgloseCartera = await _context.Procedures
+                .ConsolidadoCredito_SPAsync(sucursalParam, gestorParam);
+
+
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet1 = package.Workbook.Worksheets.Add("DesgloseCartera");
+            using ExcelWorksheet sheet2 = package.Workbook.Worksheets.Add("Cartera");
+
+            var sheets = new List<ExcelWorksheet>
+            {
+                sheet1,
+                sheet2
+            };
+            foreach (var sheet in sheets)
+            {
+                sheet.Cells["A2"].Value = "Desglose de cartera";
+                sheet.Cells["A2:D2"].Merge = true;
+                sheet.Cells["A2"].Style.Font.Bold = true;
+                sheet.Cells["A2"].Style.Font.Size = 14;
+                sheet.Cells["A2"].Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
+
+                sheet.Cells["A3"].Value = "Fecha:";
+                sheet.Cells["B3"].Value = $"{DateTime.Now:dd/MM/yyyy}";
+                sheet.Cells["A3"].Style.Font.Bold = true;
+
+                sheet.Cells["A4"].Value = "Sucursal:";
+                sheet.Cells["B4"].Value = sucursal?.Nombre ?? "Global";
+                sheet.Cells["A4"].Style.Font.Bold = true;
+
+                sheet.Cells["C4"].Value = "Gestor:";
+                sheet.Cells["D4"].Value = gestor != null
+                    ? $"{gestor.Nombres} {gestor.Apellidos}"
+                    : "Global";
+                sheet.Cells["C4"].Style.Font.Bold = true;
+
+                sheet.Cells["A:D"].AutoFitColumns();
+            }
+
+
+            //Cargando tabla.
+            var range1 = sheet1.Cells["A6"].LoadFromCollection(desgloseCartera, true, TableStyles.Light20);
+            var table1 = sheet1.Tables.FirstOrDefault();
+
+            //Formato de columnas de tabla.
+            if (table1 is not null)
+            {
+                //Columnas para sumatoria
+                int[] numberColumns = new[] { 1,2,3,4,5,6,7,8,9,10,11,12 };
+                table1.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet1, table1, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+            }
+            // Cargando tabla.
+            var range2 = sheet2.Cells["A6"].LoadFromCollection(Cartera, true, TableStyles.Light20);
+            var table2 = sheet2.Tables.FirstOrDefault();
+
+            //Formato de columnas de tabla.
+            if (table2 is not null)
+            {
+                //Columnas para sumatoria
+                int[] numberColumns2 = new[] {9,10,11,12,13,14,15,16,17,18,19,20  };
+                int[] dateColumns = new[] { 21,22 };
+                table2.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet2, table2, numberColumns2, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet2, table2, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+
+            //Ajustando todas las columnas.
+            range2.AutoFitColumns();
+            range1.AutoFitColumns();
+
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Desglose_Cartera {DateTime.Now}.xlsx");
+
+        }
     }
 
 
