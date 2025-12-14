@@ -1,0 +1,135 @@
+﻿@{
+    ViewData["Title"] = "Desglose de cartera";
+    List<Sucursal> sucu = ViewBag.Sucursal;
+    List<ObtenerUsuariosConCarteraResult> gestores = ViewBag.Colaboradores;
+}
+
+<div class="container-fluid flex-grow-1 container-p-y">
+
+    <div class="form-section-container">
+
+        <div class="card">
+            <h4 class="card-header text-info">
+                Desglose de cartera
+            </h4>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-2 ">
+                        <label class="form-label">Sucursal</label>
+                        <select class="form-control sucursales required-field" id="sucursal">
+                            <option value=0>Todas las Sucursales</option>
+                            @foreach (var item in sucu)
+                            {
+                                <option value=@item.Id>
+                                    @item.Nombre
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Oficial Credito</label>
+                        <select class="form-control promotor" id="colaboradores">
+                            @{
+                                <option value="0">Todos</option>
+                                foreach (var item in gestores)
+                                {
+                                    <option value="@item.Id">@(item.Nombre + " " + item.Apellido)</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-8" style="text-align:end">
+                        <br />
+                        <a href="javascript:void(0);" class="btn btn-success btn-refrescar">Refrescar</a>
+                        <a href="javascript:void(0);" data-url="@Url.Action("DesgloseCartera", "Excel")" class="btn btn-info descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
+                    </div>
+                </div>
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <div class="text-center h-100 p-3 loading" style="display:none;">
+                            <div class="spinner-border text-primary mt-2 mb-2" style="height: 2.5rem; width: 2.5rem" role="status">
+                                <span class="sr-only">Loading...</span>
+                            </div>
+                            <h5 class="text-primary mb-0">Cargando reporte...</h5>
+                        </div>
+                        <div class="table-content">
+                            <div class="alert alert-info text-center py-2">
+                                <h5 class="mb-0">Por favor seleccione al menos uno de los filtros disponibles.</h5>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
+}
+
+@section Scripts {
+
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+    <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            $('#colaboradores').select2({
+                placeholder: "**Todos los oficiales de crédito**",
+                minimumResultsForSearch: 0,
+                dropdownAutoWidth: true,
+                width: '100%',
+                dropdownCssClass: "select2-limit-height"
+            });
+            $('.btn-refrescar').click(function () {
+                const sucursal = $("#sucursal").val();
+                const gestor = $("#colaboradores").val();
+
+                cargarDatos(sucursal,gestor);
+                
+            });
+
+            $('.descargar-excel').click(function () {
+
+                const baseUrl = $(this).attr("data-url");
+                const sucursal = $("#sucursal").val();
+                const gestor = $("#colaboradores").val();
+
+                window.open(`${baseUrl}?idSucursal=${sucursal}&idGestor=${gestor}`);
+
+            });
+
+            const cargarDatos = (sucursal,gestor) => {
+
+                $('.table-content').html("");
+                $('.loading').show();
+
+                const xhr = $.ajax({
+                    url: '@Url.Action("DesgloseCarteraFiltro")',
+                    type: "POST",
+                    data: {
+                        "idSucursal":sucursal,
+                        "idGestor":gestor
+                    }
+                });
+                xhr.done(function (response) {
+                    $('.table-content').html(response);
+                });
+                xhr.fail(function (data, textStatus) { });
+                xhr.always(function () { $('.loading').hide(); });
+
+            };
+
+        });
+    </script>
+
+}

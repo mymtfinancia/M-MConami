@@ -1619,5 +1619,46 @@ namespace taurus_cm.Areas.Reports.Controllers
             }
         }
 
+        public async Task<IActionResult> DesgloseCartera()
+        {
+            //aplicando filtro a los parametros de sucursal y colaboradores
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+
+            var sucursales = await _context.Sucursal.ToListAsync();
+            List<ObtenerUsuariosConCarteraResult> colaboradores = await _context.Procedures.ObtenerUsuariosConCarteraAsync(this._userLoggedId);
+
+            colaboradores = RestriccionesHelper.AplicarRestricciones_SP(
+              colaboradores,
+              _applicationUser.UsuarioLogeado,
+              data => data.Where(a => a.Sucursal == _applicationUser.UsuarioLogeado.Sucursal).ToList(),
+              data => data.Where(a => sucursalesAsignadas.Any(s => s.Nombre.Equals(a.Sucursal))).ToList(),
+              data => data.Where(a => a.Id == _applicationUser.UsuarioLogeado.Id).ToList());
+
+            sucursales = RestriccionesHelper.AplicarRestricciones_SP(
+              sucursales,
+              _applicationUser.UsuarioLogeado,
+              data => data.Where(a => a.Nombre == _applicationUser.UsuarioLogeado.Sucursal).ToList(),
+              data => data.Where(a => sucursalesAsignadas.Any(s => s.Nombre.Equals(a.Nombre))).ToList(),
+              data => data.Where(a => a.Id == _applicationUser.UsuarioLogeado.Id).ToList());
+
+            ViewBag.Sucursal = sucursales;
+            ViewBag.Colaboradores = colaboradores;
+            return View();
+        }
+        public async Task<IActionResult> DesgloseCarteraFiltro(int? idSucursal,int? idGestor)
+        {
+
+            if (idGestor == 0)
+            {
+                idGestor = null;
+            }
+            if(idSucursal == 0)
+            {
+                idSucursal = null;
+            }
+            var desgloseCartera = await _context.Procedures.ConsolidadoCredito_SPAsync(idSucursal,idGestor);
+
+            return PartialView("../Preview/_DesgloseCartera", desgloseCartera);
+        }
     }
 }

@@ -40,6 +40,7 @@ namespace taurus_data.Models.Database
             modelBuilder.Entity<ComparativoIndicadoresVencidosResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<ComparativoIndicadoresVencidosSucursalResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<ComparativoIndicadoresVencidosSupervisorResult>().HasNoKey().ToView(null);
+            modelBuilder.Entity<ConsolidadoCredito_SPResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<GenerarPlanDePagoResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<GenerarPlanDePagosCalculadoraResult>().HasNoKey().ToView(null);
             modelBuilder.Entity<Hoja1Result>().HasNoKey().ToView(null);
@@ -392,6 +393,38 @@ namespace taurus_data.Models.Database
                 parameterreturnValue,
             };
             var _ = await _context.SqlQueryAsync<ComparativoIndicadoresVencidosSupervisorResult>("EXEC @returnValue = [Reporte].[ComparativoIndicadoresVencidosSupervisor] @ListaId = @ListaId, @FechaInicio = @FechaInicio, @FechaFin = @FechaFin", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
+        public virtual async Task<List<ConsolidadoCredito_SPResult>> ConsolidadoCredito_SPAsync(int? IdSucursal, int? IdPromotor, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "IdSucursal",
+                    Value = IdSucursal ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "IdPromotor",
+                    Value = IdPromotor ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.SqlQueryAsync<ConsolidadoCredito_SPResult>("EXEC @returnValue = [Reporte].[ConsolidadoCredito_SP] @IdSucursal = @IdSucursal, @IdPromotor = @IdPromotor", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 

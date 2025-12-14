@@ -1,0 +1,88 @@
+﻿@model List<ConsolidadoCredito_SPResult>
+
+<div class="card shadow-lg border-0 mb-4">
+    <div class="card-header bg-gradient-primary text-white d-flex align-items-center">
+        <i class="fas fa-coins fa-lg me-2"></i>
+        <h5 class="mb-0 flex-grow-1 text-dark">Desglose de cartera</h5>
+    </div>
+    <div class="card-body bg-light">
+        @foreach (var Model in Model)
+        {
+            <div class="row mb-4">
+                <div class="col-md-6 mb-2">
+                    <div class="p-2 bg-white rounded shadow-sm d-flex justify-content-between align-items-center">
+                        <span><i class="fas fa-money-bill-wave text-success me-1"></i> <strong>Capital Prestado:</strong></span>
+                        <span>@Model.CapitalPrestado?.ToString("N2")</span>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-2">
+                    <div class="p-2 bg-white rounded shadow-sm d-flex justify-content-between align-items-center">
+                        <span><strong>Interés Mora:</strong></span>
+                        <span>@Model.InteresMora?.ToString("N2")</span>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-2">
+                    <div class="p-2 bg-white rounded shadow-sm d-flex justify-content-between align-items-center">
+                        <span><i class="fas fa-percentage text-info me-1"></i> <strong>Interés:</strong></span>
+                        <span>@Model.Interes?.ToString("N2")</span>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-2">
+                    <div class="p-2 bg-white rounded shadow-sm d-flex justify-content-between align-items-center">
+                        <span><strong>Saldo Otros Gtos:</strong></span>
+                        <span>@Model.SaldoOtrosGts?.ToString("N2")</span>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-2">
+                    <div class="p-2 bg-white rounded shadow-sm d-flex justify-content-between align-items-center">
+                        <span><i class="fas fa-shield-alt text-warning me-1"></i> <strong>Seguro:</strong></span>
+                        <span>@Model.Seguro?.ToString("N2")</span>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-2">
+                    <div class="p-2 bg-white rounded shadow-sm d-flex justify-content-between align-items-center">
+                        <span><strong>Saldo Seguro:</strong></span>
+                        <span>@Model.SaldoSeguro?.ToString("N2")</span>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-2">
+                    <div class="p-2 bg-white rounded shadow-sm d-flex justify-content-between align-items-center">
+                        <span><i class="fas fa-receipt text-secondary me-1"></i> <strong>Otros Gastos:</strong></span>
+                        <span>@Model.OtrosGastos?.ToString("N2")</span>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-2">
+                    <div class="p-2 bg-white rounded shadow-sm d-flex justify-content-between align-items-center">
+                        <span><strong>Saldo Interés:</strong></span>
+                        <span>@Model.SaldoInteres?.ToString("N2")</span>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-2">
+                    <div class="p-2 bg-white rounded shadow-sm d-flex justify-content-between align-items-center">
+                        <span><i class="fas fa-calculator text-primary me-1"></i> <strong>Crédito Total:</strong></span>
+                        <span>@Model.CreditoTotal?.ToString("N2")</span>
+                    </div>
+                </div>
+
+                <div class="col-md-6 mb-2">
+                    <div class="p-2 bg-white rounded shadow-sm d-flex justify-content-between align-items-center">
+                        <span><strong>Saldo Capital:</strong></span>
+                        <span>@Model.SaldoDeCapital?.ToString("N2")</span>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-2">
+                    <div class="p-2 bg-white rounded shadow-sm d-flex justify-content-between align-items-center">
+                        <span><strong>Tasa Int.:</strong></span>
+                        <span>@Model.TasaInteres?.ToString("N2") %</span>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-2">
+                    <div class="p-2 bg-white rounded shadow-sm d-flex justify-content-between align-items-center">
+                        <span><strong>Saldo Crédito:</strong></span>
+                        <span>@Model.SaldoCredito?.ToString("N2")</span>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

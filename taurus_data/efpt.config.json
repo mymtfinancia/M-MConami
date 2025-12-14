@@ -408,6 +408,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Reporte].[CreditosEnCarteraView]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Reporte].[CreditosPorCliente_V]",
          "ObjectType": 3
       },
@@ -613,6 +617,14 @@
       },
       {
          "Name": "[Reporte].[ComparativoIndicadoresVencidosSucursal]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Reporte].[ComparativoIndicadoresVencidosSupervisor]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Reporte].[ConsolidadoCredito_SP]",
          "ObjectType": 1
       },
       {

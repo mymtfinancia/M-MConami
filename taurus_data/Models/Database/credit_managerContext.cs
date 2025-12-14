@@ -43,6 +43,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<ComiteMoraHistorico> ComiteMoraHistorico { get; set; }
         public virtual DbSet<ComiteMoraV> ComiteMoraV { get; set; }
         public virtual DbSet<ConsultaCrediticia> ConsultaCrediticia { get; set; }
+        public virtual DbSet<CreditosEnCarteraView> CreditosEnCarteraView { get; set; }
         public virtual DbSet<CreditosPorClienteV> CreditosPorClienteV { get; set; }
         public virtual DbSet<CreditosProximosVencer> CreditosProximosVencer { get; set; }
         public virtual DbSet<DatosCliente> DatosCliente { get; set; }
@@ -1849,6 +1850,65 @@ namespace taurus_data.Models.Database
                     .HasForeignKey(d => d.IdCredito)
                     .OnDelete(DeleteBehavior.ClientSetNull)
                     .HasConstraintName("FK_ConsultaCrediticia_SolicitudCredito");
+            });
+
+            modelBuilder.Entity<CreditosEnCarteraView>(entity =>
+            {
+                entity.HasNoKey();
+
+                entity.ToView("CreditosEnCarteraView", "Reporte");
+
+                entity.Property(e => e.Capital).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Cedula)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.Cliente)
+                    .IsRequired()
+                    .HasMaxLength(201)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.CodigoCredito)
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.CreditoTotal).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.FechaDesembolso).HasColumnType("datetime");
+
+                entity.Property(e => e.FechaVenc).HasColumnType("datetime");
+
+                entity.Property(e => e.Interes).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.OtrosGastos).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Promotor)
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.SaldoCredito).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.SaldoDeCapital).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.SaldoInt).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.SaldoOtrosGtos).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.SaldoSeg).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Seguro).HasColumnType("decimal(12, 2)");
+
+                entity.Property(e => e.Sucursal)
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
+                entity.Property(e => e.TasaInt)
+                    .HasColumnType("decimal(12, 4)")
+                    .HasColumnName("Tasa Int.");
             });
 
             modelBuilder.Entity<CreditosPorClienteV>(entity =>

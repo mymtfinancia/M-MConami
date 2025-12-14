@@ -273,12 +273,18 @@
     <script src="~/assets/js/demo.js"></script>
 
     <!-- Archivo JS global, contiene extensiones y metodos utilitarios -->
-    <script src="~/js/site.js?v=3.3"></script>
+    <script src="~/js/site.js?v=3.4"></script>
     <script>
 
         const globalSecurityModel = @Html.Raw(Json.Serialize(@globalSecurityModel.PermisoPorRecurso));
         const perfilEmpresa = @Html.Raw(Json.Serialize(@globalSecurityModel.PerfilEmpresa));
         const userLoged = @Html.Raw(Json.Serialize(@globalSecurityModel.UserLoged));
+         
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('/sw.js', { scope: '/' })
+            .then(reg => console.log('SW registrado con scope:', reg.scope))
+            .catch(err => alert('SW register failed:' + err));
+        }
 
         let basePath = "@this.Context.Request.PathBase";
         basePath = (basePath == "" ? "/" : (basePath + "/"));

@@ -1832,63 +1832,121 @@ namespace taurus_cm.Areas.Reports.Controllers
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Retencion - Gestores {DateTime.Now}.xlsx");
         }
 
-        public async Task<IActionResult> ComiteDeMora(DateTime fecInicio, DateTime fecFinal, int sucursal, int IdOficial)
+        public async Task<IActionResult> ComiteDeMora(DateTime fecInicio,DateTime fecFinal,int sucursal,int IdOficial)
         {
             var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
             var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
 
-            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
-                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+            DatosGeneralesColaboradorV usuarioLogeado =
+                await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower()
+                .Equals(_userLoggedId.ToString().ToLower()))
+                .FirstOrDefaultAsync();
 
             IQueryable<ComiteMoraV> data = _context.ComiteMoraV
-                .Where(a => a.FechaRegistro.Date >= fecInicio.Date && a.FechaRegistro.Date <= fecFinal.Date)
-                .OrderBy(a => a.Sucursal).ThenBy(a => a.Estado).ThenBy(a => a.NombreCliente);
+                .Where(a =>
+                    a.FechaRegistro.Date >= fecInicio.Date &&
+                    a.FechaRegistro.Date <= fecFinal.Date)
+                .OrderBy(a => a.Sucursal)
+                .ThenBy(a => a.Estado)
+                .ThenBy(a => a.NombreCliente);
 
             data = RestriccionesHelper.AplicarRestricciones(
-               data,
-               _applicationUser.UsuarioLogeado,
-               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
-               data => data.Where(a => idsSucursales.Contains(a.IdSucursal.Value)),
-               data => data.Where(a => a.IdOficial == usuarioLogeado.Id));
+                data,
+                _applicationUser.UsuarioLogeado,
+                d => d.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+                d => d.Where(a => idsSucursales.Contains(a.IdSucursal.Value)),
+                d => d.Where(a => a.IdOficial == usuarioLogeado.Id));
 
             if (sucursal != 0)
-            {
                 data = data.Where(a => a.IdSucursal == sucursal);
-            }
+
             if (IdOficial != 0)
-            {
                 data = data.Where(a => a.IdOficial == IdOficial);
-            }
+
+            var allOrdered = data
+                .OrderBy(a => a.Sucursal)
+                .ThenBy(a => a.Estado)
+                .ThenBy(a => a.OficialCredito)
+                .ThenBy(a => a.NombreCliente)
+                .ToList();
+
+            // ================================
+            // RESUMEN POR SUCURSAL
+            // ================================
+            var resumenSucursal = allOrdered
+                .GroupBy(x => new { x.IdSucursal, x.Sucursal })
+                .Select(g => new
+                {
+                    Sucursal = g.Key.Sucursal,
+                    CantCtes = g.Count(),
+                    Realizados = g.Count(x =>
+                        !string.IsNullOrWhiteSpace(x.Comentario) ||
+                        !string.IsNullOrWhiteSpace(x.Arreglo)),
+                    SinComite = g.Count(x =>
+                        string.IsNullOrWhiteSpace(x.Comentario) &&
+                        string.IsNullOrWhiteSpace(x.Arreglo))
+                })
+                .Select(x => new
+                {
+                    x.Sucursal,
+                    x.CantCtes,
+                    x.Realizados,
+                    x.SinComite,
+                    Cumplimiento = x.CantCtes == 0
+                        ? 0
+                        : Math.Round((decimal)x.Realizados / x.CantCtes, 4)
+                })
+                .OrderBy(x => x.Sucursal)
+                .ToList();
 
             using var package = new ExcelPackage();
-            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("ComiteMora");
 
-            sheet.Cells["A2"].Value = "COMITE DE MORA";
-            sheet.Cells["C1"].Value = "Rango seleccionado";
+            // ======================================================
+            // HOJA 1 - DETALLE
+            // ======================================================
+            var sheet = package.Workbook.Worksheets.Add("Detalle Comité");
+
+            sheet.Cells["A2"].Value = "COMITÉ DE MORA";
+            sheet.Cells["A2"].Style.Font.Bold = true;
+            sheet.Cells["A2"].Style.Font.Size = 14;
+
+            sheet.Cells["C1"].Value = "Rango seleccionado:";
             sheet.Cells["C2"].Value = $"{fecInicio:dd/MM/yyyy} - {fecFinal:dd/MM/yyyy}";
 
-            //Cargando tabla.
-            var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
+            var range = sheet.Cells["A4"]
+                .LoadFromCollection(allOrdered, true, TableStyles.Light20);
+
             var table = sheet.Tables.FirstOrDefault();
-            //Columnas para sumatoria
-            int[] intColumns = new[] { 13 };
-            int[] numberColumns = new[] { 12,13,14,17,18 };
-            int[] dateColumns = new[] { 2,8,11};
-                
-            //Formato de columnas de tabla.
-            if (table is not null)
+
+            int[] intColumns = { 13 };
+            int[] numberColumns = { 12, 13, 14, 17, 18 };
+            int[] dateColumns = { 2, 8, 11 };
+
+            if (table != null)
             {
                 table.ShowTotal = true;
 
-                ExcelHelper.SetColumnsFormat(sheet, table, intColumns, ExcelHelper.NUMBER_PRECISION_0_FORMAT, RowFunctions.Sum);
-                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
-                ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+                ExcelHelper.SetColumnsFormat(
+                    sheet, table, intColumns,
+                    ExcelHelper.NUMBER_PRECISION_0_FORMAT,
+                    RowFunctions.Sum);
+
+                ExcelHelper.SetColumnsFormat(
+                    sheet, table, numberColumns,
+                    ExcelHelper.NUMBER_PRECISION_2_FORMAT,
+                    RowFunctions.Sum);
+
+                ExcelHelper.SetColumnsFormat(
+                    sheet, table, dateColumns,
+                    ExcelHelper.SHORTDATE_FORMAT,
+                    RowFunctions.None);
             }
 
             int columnaEstado = 10;
             int filaInicial = 5;
 
-            foreach (var i in Enumerable.Range(filaInicial, data.Count()))
+            for (int i = filaInicial; i < filaInicial + allOrdered.Count; i++)
             {
                 var celda = sheet.Cells[i, columnaEstado];
                 var valor = celda.Text?.Trim();
@@ -1913,11 +1971,74 @@ namespace taurus_cm.Areas.Reports.Controllers
                 }
             }
 
-            //Ajustando todas las columnas.
             range.AutoFitColumns();
-            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Comite_Mora {DateTime.Now}.xlsx");
 
+            // ======================================================
+            // HOJA 2 - RESUMEN POR SUCURSAL
+            // ======================================================
+            var resumenSheet =
+                package.Workbook.Worksheets.Add("Resumen por Sucursal");
+
+            resumenSheet.Cells["A1"].Value = "Comité de Mora por Sucursal";
+            resumenSheet.Cells["A1:E1"].Merge = true;
+            resumenSheet.Cells["A1"].Style.Font.Bold = true;
+            resumenSheet.Cells["A1"].Style.Font.Size = 14;
+
+            resumenSheet.Cells["A2"].Value = "Rango:";
+            resumenSheet.Cells["B2"].Value =
+                $"{fecInicio:dd/MM/yyyy} - {fecFinal:dd/MM/yyyy}";
+
+            var resumenRange = resumenSheet.Cells["A4"]
+                .LoadFromCollection(resumenSucursal, true, TableStyles.Light15);
+
+            var resumenTable = resumenSheet.Tables.FirstOrDefault();
+
+            if (resumenTable != null)
+            {
+                resumenTable.ShowTotal = true;
+                resumenTable.Columns[1].TotalsRowFunction = RowFunctions.Sum;
+                resumenTable.Columns[2].TotalsRowFunction = RowFunctions.Sum;
+                resumenTable.Columns[3].TotalsRowFunction = RowFunctions.Sum;
+            }
+
+            int filaResumenInicio = 5;
+            int filaResumenFin =
+                filaResumenInicio + resumenSucursal.Count - 1;
+
+            for (int i = filaResumenInicio; i <= filaResumenFin; i++)
+            {
+                var celda = resumenSheet.Cells[i, 5];
+                celda.Style.Numberformat.Format = "0.00%";
+
+                decimal valor = Convert.ToDecimal(celda.Value);
+
+                if (valor == 0)
+                    celda.Style.Font.Color.SetColor(System.Drawing.Color.Red);
+                else if (valor < 0.5m)
+                    celda.Style.Font.Color.SetColor(System.Drawing.Color.DarkOrange);
+                else
+                    celda.Style.Font.Color.SetColor(System.Drawing.Color.DarkGreen);
+            }
+            var totalClientes = resumenSucursal.Sum(x => x.CantCtes);
+            var totalRealizados = resumenSucursal.Sum(x => x.Realizados);
+
+            var cumplimientoReal =
+                totalClientes == 0 ? 0 :
+                (decimal)totalRealizados / totalClientes;
+
+            // escribir en la celda de totales
+            resumenSheet.Cells[filaResumenFin + 1, 5].Value = cumplimientoReal;
+            resumenSheet.Cells[filaResumenFin + 1, 5]
+                .Style.Numberformat.Format = "0.00%";
+
+            resumenRange.AutoFitColumns();
+
+            return File(
+                new MemoryStream(package.GetAsByteArray()),
+                MimeType.EXCEL,
+                $"Reporte_Comite_Mora_{DateTime.Now:yyyyMMddHHmmss}.xlsx");
         }
+
 
         public async Task<IActionResult> ClientesCumpleGanadores(List<string>CodigoCreditos)
         {
@@ -2033,6 +2154,105 @@ namespace taurus_cm.Areas.Reports.Controllers
             range.AutoFitColumns();
             range2.AutoFitColumns();
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Comisiones_del_mes {DateTime.Now}.xlsx");
+
+        }
+        public async Task<IActionResult> DesgloseCartera(int? idSucursal, int? idGestor)
+        {
+
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            var sucursal  = await _context.Sucursal
+                .Where(s => s.Id == idSucursal).FirstOrDefaultAsync();
+            var gestor = await _context.DatosGeneralesColaboradorV
+                .Where(s => s.Id == idGestor).FirstOrDefaultAsync();
+
+            var query = _context.CreditosEnCarteraView.AsQueryable();
+
+            if (idSucursal != 0)
+                query = query.Where(c => c.SucursalId == idSucursal);
+
+            if (idGestor != 0)
+                query = query.Where(c => c.IdPromotor == idGestor);
+
+            var Cartera = await query.ToListAsync();
+
+            int? sucursalParam = idSucursal == 0 ? null : idSucursal;
+            int? gestorParam = idGestor == 0 ? null : idGestor;
+
+            var desgloseCartera = await _context.Procedures
+                .ConsolidadoCredito_SPAsync(sucursalParam, gestorParam);
+
+
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet1 = package.Workbook.Worksheets.Add("DesgloseCartera");
+            using ExcelWorksheet sheet2 = package.Workbook.Worksheets.Add("Cartera");
+
+            var sheets = new List<ExcelWorksheet>
+            {
+                sheet1,
+                sheet2
+            };
+            foreach (var sheet in sheets)
+            {
+                sheet.Cells["A2"].Value = "Desglose de cartera";
+                sheet.Cells["A2:D2"].Merge = true;
+                sheet.Cells["A2"].Style.Font.Bold = true;
+                sheet.Cells["A2"].Style.Font.Size = 14;
+                sheet.Cells["A2"].Style.HorizontalAlignment = OfficeOpenXml.Style.ExcelHorizontalAlignment.Center;
+
+                sheet.Cells["A3"].Value = "Fecha:";
+                sheet.Cells["B3"].Value = $"{DateTime.Now:dd/MM/yyyy}";
+                sheet.Cells["A3"].Style.Font.Bold = true;
+
+                sheet.Cells["A4"].Value = "Sucursal:";
+                sheet.Cells["B4"].Value = sucursal?.Nombre ?? "Global";
+                sheet.Cells["A4"].Style.Font.Bold = true;
+
+                sheet.Cells["C4"].Value = "Gestor:";
+                sheet.Cells["D4"].Value = gestor != null
+                    ? $"{gestor.Nombres} {gestor.Apellidos}"
+                    : "Global";
+                sheet.Cells["C4"].Style.Font.Bold = true;
+
+                sheet.Cells["A:D"].AutoFitColumns();
+            }
+
+
+            //Cargando tabla.
+            var range1 = sheet1.Cells["A6"].LoadFromCollection(desgloseCartera, true, TableStyles.Light20);
+            var table1 = sheet1.Tables.FirstOrDefault();
+
+            //Formato de columnas de tabla.
+            if (table1 is not null)
+            {
+                //Columnas para sumatoria
+                int[] numberColumns = new[] { 1,2,3,4,5,6,7,8,9,10,11,12 };
+                table1.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet1, table1, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+            }
+            // Cargando tabla.
+            var range2 = sheet2.Cells["A6"].LoadFromCollection(Cartera, true, TableStyles.Light20);
+            var table2 = sheet2.Tables.FirstOrDefault();
+
+            //Formato de columnas de tabla.
+            if (table2 is not null)
+            {
+                //Columnas para sumatoria
+                int[] numberColumns2 = new[] {9,10,11,12,13,14,15,16,17,18,19,20  };
+                int[] dateColumns = new[] { 21,22 };
+                table2.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet2, table2, numberColumns2, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet2, table2, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+
+            //Ajustando todas las columnas.
+            range2.AutoFitColumns();
+            range1.AutoFitColumns();
+
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Desglose_Cartera {DateTime.Now}.xlsx");
 
         }
     }
