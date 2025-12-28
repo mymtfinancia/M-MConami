@@ -464,7 +464,7 @@
                 const modelo = {
                     Id: "@Model.Id",
                     IdPromotor: "@Model.IdPromotor",
-                    NombrePromotor: "@Model.NombrePromotor",
+                    NombrePromotor: @Html.Raw(Json.Serialize(Model.NombrePromotor)),
                     TasaCambio: tasaCambio,
                     TotalAbonos: $('.total-abonos').val(),
                     TotalDepositos: $('.input-depositos').val(),
