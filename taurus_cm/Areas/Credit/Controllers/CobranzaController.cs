@@ -55,7 +55,7 @@ namespace taurus_cm.Areas.Credit.Controllers
 
             CarteraActivaCumpleanosV infoCliente = _context.CarteraActivaCumpleanosV.Where(c => c.IdCredito == cartera.IdCredito).FirstOrDefault();
 
-            var cajaAbierta = _context.Cajas.Where(c => c.IdSucursal == infoCliente.IdSucursal && c.IdEstado == 3).FirstOrDefault();
+            var cajaAbierta = _context.Cajas.Where(c => c.IdSucursal == infoCliente.IdSucursal && c.IdEstado == 3 && c.IdTipoCaja == 1).FirstOrDefault();
 
             if (arqueoUsuarioActual != null)
             {
@@ -418,7 +418,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                data => data.Where(a => a.Id == usuarioLogeado.Id).ToList());
 
             await _context.DisposeAsync();
-            this.ViewBag.IdPuesto = usuarioLogeado.Puesto;
+            //this.ViewBag.IdPuesto = usuarioLogeado.Puesto;
             this.ViewBag.Promotores = promotores;
             this.ViewBag.IdGestor = usuarioLogeado.Id;
             this.ViewBag.Sucursal = sucursales;

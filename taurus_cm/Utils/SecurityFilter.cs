@@ -100,7 +100,7 @@ namespace taurus_cm.Utils
                                 FROM Caja.Cajas c
                                 INNER JOIN Colaborador.DatosGeneralesColaborador dgc ON dgc.Sucursal = c.IdSucursal
                                 INNER JOIN Catalogo.Sucursal s ON s.Id = c.IdSucursal
-                                WHERE dgc.UserId = @GuidUserId 
+                                WHERE dgc.UserId = @GuidUserId and c.IdTipoCaja = 1
                                 AND c.IdEstado = 3;
                                 --
                                 

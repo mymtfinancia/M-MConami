@@ -25,5 +25,7 @@ namespace taurus_data.Models.Database
         public decimal? Balance { get; set; }
         public string NombreCajero { get; set; }
         public string ApellidoCajero { get; set; }
+        public int IdTipoCaja { get; set; }
+        public string TipoCaja { get; set; }
     }
 }

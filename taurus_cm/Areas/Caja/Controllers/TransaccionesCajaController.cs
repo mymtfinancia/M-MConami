@@ -46,8 +46,8 @@ namespace taurus_cm.Areas.Caja.Controllers
         public IActionResult TransaccionesEntreSucursales()
         {
 
-            List<Sucursal> Sucursales = _context.Sucursal.ToList();
-            this.ViewBag.Sucursal = Sucursales;
+            List<ListaCajas> Cajas = _context.ListaCajas.Where(c => c.IdEstado == 1).ToList();
+            this.ViewBag.ListaCajas = Cajas;
 
             return View();
 
@@ -288,7 +288,7 @@ namespace taurus_cm.Areas.Caja.Controllers
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Transacciones_{DateTime.Now:yyyyMMdd_HHmmss}.xlsx");
 
         }
-        public async Task<IActionResult> GuardarTransaccion(int SucuralOrigenId, int SucursalDestinoId, decimal Monto, int Moneda, string Descripcion, string Referencia, DateTime FechaTransaccion)
+        public async Task<IActionResult> GuardarTransaccion(int CajaOrigenId, int CajaDestinoId, decimal Monto, int Moneda, string Descripcion, string Referencia, DateTime FechaTransaccion)
         {
             FechaTransaccion = DateTime.Now;
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
@@ -297,7 +297,7 @@ namespace taurus_cm.Areas.Caja.Controllers
             try
             {
                 var cajaOrigen = await _context.Cajas
-                    .Where(c => c.IdSucursal == SucuralOrigenId)
+                    .Where(c => c.Id == CajaOrigenId)
                     .FirstOrDefaultAsync();
 
                 if (cajaOrigen == null)
@@ -312,7 +312,7 @@ namespace taurus_cm.Areas.Caja.Controllers
 
                 // Validar caja de destino
                 var cajaDestino = await _context.Cajas
-                    .Where(c => c.IdSucursal == SucursalDestinoId)
+                    .Where(c => c.Id == CajaDestinoId)
                     .FirstOrDefaultAsync();
 
                 if (cajaDestino == null || cajaDestino.IdEstado != 1)
@@ -365,14 +365,14 @@ namespace taurus_cm.Areas.Caja.Controllers
                     },
                     new Microsoft.Data.SqlClient.SqlParameter
                     {
-                        ParameterName = "IdSucursalOrigen",
-                        Value = SucuralOrigenId,
+                        ParameterName = "@IdOrigenCaja",
+                        Value = CajaOrigenId,
                         SqlDbType = System.Data.SqlDbType.Int
                     },
                     new Microsoft.Data.SqlClient.SqlParameter
                     {
-                        ParameterName = "IdSucursalDestino",
-                        Value = SucursalDestinoId,
+                        ParameterName = "@IdDestinoCaja",
+                        Value = CajaDestinoId,
                         SqlDbType = System.Data.SqlDbType.Int
                     },
                     new Microsoft.Data.SqlClient.SqlParameter
@@ -382,7 +382,7 @@ namespace taurus_cm.Areas.Caja.Controllers
                         SqlDbType = System.Data.SqlDbType.UniqueIdentifier
                     }
                 };
-                var result = await _context.Database.ExecuteSqlRawAsync("EXEC [Caja].[CrearTransaccionEntreSucursales] @MontoTransaccion,@IdMoneda,@Descripcion,@Referencia,@FechaTransaccion,@IdSucursalOrigen,@IdSucursalDestino,@UsuarioId", sqlParameters);
+                var result = await _context.Database.ExecuteSqlRawAsync("EXEC [Caja].[CrearTransaccionEntreSucursales] @MontoTransaccion,@IdMoneda,@Descripcion,@Referencia,@FechaTransaccion,@IdOrigenCaja,@IdDestinoCaja,@UsuarioId", sqlParameters);
                 return Json(new { success = true });
             }
             catch (Exception ex)
@@ -391,10 +391,10 @@ namespace taurus_cm.Areas.Caja.Controllers
                 return Json(new { success = false, message = "Ocurrio un error al guardar los datos" });
             }
         }
-        public async Task<IActionResult> ObtenerInformacionCaja(int SucursalId)
+        public async Task<IActionResult> ObtenerInformacionCaja(int IdCaja)
         {
             Cajas cajas = new();
-            cajas = await _context.Cajas.Where(x => x.IdSucursal == SucursalId).FirstOrDefaultAsync();
+            cajas = await _context.Cajas.Where(x => x.Id == IdCaja).FirstOrDefaultAsync();
             return Json(new
             {
                 success = true,

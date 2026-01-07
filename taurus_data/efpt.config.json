@@ -28,6 +28,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Caja].[TipoCaja]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Caja].[TransaccionesCaja]",
          "ObjectType": 0
       },

@@ -2,7 +2,7 @@
 @{
 
     ViewData["Title"] = "Transacciones entre sucursales";
-    List<Sucursal> Sucursales = ViewBag.Sucursal; 
+    List<ListaCajas> Cajas = ViewBag.ListaCajas; 
     //List<Cajas> caja = ViewBag.Caja;
 
 }
@@ -27,12 +27,12 @@
             <div class="row">
               <div class="col-md-4">
                <label class="form-label required-field text-sm-center"> Caja-Sucursal Origen</label>
-               <select class="form-control Sucursal-Origen required-field">
+               <select class="form-control Caja-Origen required-field">
                    <option value="0">--</option>
                    @{
-                       foreach (var item in Sucursales)
+                    foreach (var item in Cajas)
                        {
-                           <option value="@item.Id">@(item.Nombre)</option>
+                            <option value="@item.Id">@(item.NombreCajero + " " + item.ApellidoCajero)</option>
                        }
                    }
                </select>
@@ -47,12 +47,12 @@
               <div class="col-md-4">
           
                <label class="form-label required-field text-sm-center">Caja-Sucursal Destino</label>
-               <select class="form-control Sucursal-Destino required-field">
+               <select class="form-control Caja-Destino required-field">
                    <option value="0">--</option>
                    @{
-                       foreach (var item in Sucursales)
+                       foreach (var item in Cajas)
                        {
-                           <option value="@item.Id">@(item.Nombre)</option>
+                           <option value="@item.Id">@(item.NombreCajero + " " + item.ApellidoCajero)</option>
                        }
                    }
                </select>
@@ -304,11 +304,11 @@
               }
           });
           function ActualizarSucursales() {
-            const origenValue = $('.Sucursal-Origen').val();
-            const destinoValue = $('.Sucursal-Destino').val();
+            const origenValue = $('.Caja-Origen').val();
+            const destinoValue = $('.Caja-Destino').val();
 
             // Actualizar opciones del selector "Sucursal Origen"
-            $('.Sucursal-Origen option').each(function () {
+            $('.Caja-Origen option').each(function () {
                 const optionValue = $(this).val();
                 if (optionValue === destinoValue && optionValue !== "0") {
                     $(this).prop('disabled', true);
@@ -318,7 +318,7 @@
             });
 
             // Actualizar opciones del selector "Sucursal Destino"
-            $('.Sucursal-Destino option').each(function () {
+            $('.Caja-Destino option').each(function () {
                 const optionValue = $(this).val();
                 if (optionValue === origenValue && optionValue !== "0") {
                     $(this).prop('disabled', true);
@@ -329,7 +329,7 @@
           }
 
           // Escuchar cambios en ambos selects
-            $('.Sucursal-Origen, .Sucursal-Destino').on('change', ActualizarSucursales);
+            $('.Caja-Origen, .Caja-Destino').on('change', ActualizarSucursales);
 
           // Inicializar validaciones al cargar la página
            ActualizarSucursales();
@@ -340,23 +340,23 @@
              let descripcion = $('.Descripcion').val();
              let referencia = $('.Referencia').val();
              let fechadetransaccion = $("#date-transaccion").val();
-             let SucuralOrigenId = $('.Sucursal-Origen').val();
-             let SucursalDestinoId = $('.Sucursal-Destino').val();
+             let CajaOrigenId = $('.Caja-Origen').val();
+             let CajaDestinoId = $('.Caja-Destino').val();
 
-             if (monto == '' || descripcion == ''  || referencia== '' ||  SucuralOrigenId == '' ||  SucursalDestinoId == '') {
-             $('.Monto,.Descripcion,.Referencia, .Sucursal-Origen').css({ 'border': '2px solid red' });
+             if (monto == '' || descripcion == ''  || referencia== '' ||  CajaOrigenId == '' ||  CajaDestinoId == '') {
+             $('.Monto,.Descripcion,.Referencia, .Caja-Origen').css({ 'border': '2px solid red' });
              toastr.warning("Ingrese todos los datos para guardar la transacción");
              return;
              } else {
-               $('.Monto,.Descripcion,.Referencia,.Sucursal-Origen').css({ 'border': '2px solid #f0f0f0' });
+               $('.Monto,.Descripcion,.Referencia,.Caja-Origen').css({ 'border': '2px solid #f0f0f0' });
              }
              //Realizar la petición AJAX
              $.ajax({
                  url: '/Caja/TransaccionesCaja/GuardarTransaccion', // Ruta al método en el controlador
                  type: 'POST',
                  data: {
-                     SucuralOrigenId:SucuralOrigenId,
-                     SucursalDestinoId: SucursalDestinoId,
+                     CajaOrigenId:CajaOrigenId,
+                     CajaDestinoId: CajaDestinoId,
                      Monto: monto,
                      Moneda: tipodemoneda,
                      Descripcion: descripcion,
@@ -385,10 +385,10 @@
            $('.Moneda').val("");;
            $('.Descripcion').val("");
            $('.Referencia').val("");
-           $('.Sucursal-Origen').val("");
-           $('.Sucursal-Destino').val("");
+           $('.Caja-Origen').val("");
+           $('.Caja-Destino').val("");
            $('.DetallesSucursal-O').removeClass('DetallesSucursal-O').hide();
-           $('.DetallesSucursal-D').removeClass()('.DetallesSucursal-O').hide();
+           $('.DetallesSucursal-D').removeClass('.DetallesSucursal-O').hide();
           // Limpia el contenido del input seleccionado
        }
            // Captura el evento click del botón
@@ -404,9 +404,9 @@
                 maximumFractionDigits: 2
             }).format(number);
         }
-        function Seccioninfocajas(sucursalid, esorigen, datos) {
+          function Seccioninfocajas(IdCaja, esorigen, datos) {
             // Mostrar secciones según los valores de los selectores
-              if (sucursalid !== '0' && esorigen) {
+            if (IdCaja !== '0' && esorigen) {
                 console.info(datos);
                 $('.monto-inicial-cordobas').text(` ${formatNumberWithCommas(datos.montoInicial)}`);
                 $('.monto-inicial-dolares').text(` ${formatNumberWithCommas(datos.montoTotalDolares)}`);
@@ -418,7 +418,7 @@
                 $('.monto-origen-balanceD').text(`${formatNumberWithCommas(datos.balanceDolares)}`);
                 $('.DetallesSucursal-O').removeClass().addClass('.DetallesSucursal-O'); // Mostrar contenedor para origen
               }
-              if (sucursalid !== '0' && !esorigen) {
+            if (IdCaja !== '0' && !esorigen) {
                 $('.monto-inicialD-cordobas').text(`${formatNumberWithCommas(datos.montoInicial)}`);
                 $('.monto-inicialD-dolares').text(`${formatNumberWithCommas(datos.montoTotalDolares)}`);
                 $('.monto-ingreso-destino').text(`${formatNumberWithCommas(datos.totalIngresos)}`);
@@ -430,28 +430,28 @@
                 $('.DetallesSucursal-D').removeClass().addClass('.DetallesSucursal-D');  // Mostrar contenedor para destino
               }
         }
-        function ObtenerInformacionCaja(sucursalid, origen){
+        function ObtenerInformacionCaja(IdCaja, origen){
               $.ajax({
                    url: '/Caja/TransaccionesCaja/ObtenerInformacionCaja', // Ruta al método en el controlador
                    type: 'POST',
                    data: {
-                         SucursalId: sucursalid
+                             IdCaja: IdCaja
                    },
                    success: function (response) {
-                         Seccioninfocajas(sucursalid, origen, response.data);                     
-                   },
+                           Seccioninfocajas(IdCaja, origen, response.data);
+                     },
                    error: function (xhr, status, error) {
                    }
                });
         }
         // Escuchar cambios en los selectores
-            $('.Sucursal-Origen').on('change', ()=> {
-                  let sucursalid = $('.Sucursal-Origen').val();
-                  ObtenerInformacionCaja(sucursalid, true);                 
-            });
-            $('.Sucursal-Destino').on('change', ()=> {
-                let sucursalid = $('.Sucursal-Destino').val();
-                ObtenerInformacionCaja(sucursalid, false);
+            $('.Caja-Origen').on('change', ()=> {
+                    let CajaOrigenId = $('.Caja-Origen').val();
+                    ObtenerInformacionCaja(CajaOrigenId, true);
+              });
+            $('.Caja-Destino').on('change', ()=> {
+                  let CajaDestinoId = $('.Caja-Destino').val();
+                  ObtenerInformacionCaja(CajaDestinoId, false);
             });
       });
       

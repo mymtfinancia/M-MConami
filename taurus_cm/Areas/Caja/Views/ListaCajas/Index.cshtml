@@ -1,7 +1,9 @@
-﻿@model List<ListaCajas>
+﻿@using taurus_data.Constants
+@model List<ListaCajas>
 @{
     ViewData["Title"] = "Cajas";
-    List<ListaCajas> abiertas = Model.Where(c => c.IdEstado == 1 || c.IdEstado == 3).ToList();
+    List<ListaCajas> abiertas = Model.Where(c => (c.IdEstado == 1 || c.IdEstado == 3 ) && c.IdTipoCaja == 1).ToList();
+    List<ListaCajas> abiertasAdmin = Model.Where(c => (c.IdEstado == 1 || c.IdEstado == 3) && c.IdTipoCaja == 2).ToList();
     List<ListaCajas> cerradas = Model.Where(c => c.IdEstado == 2).ToList();
     List<Sucursal> sucu = ViewBag.Sucursal;
     List<DatosGeneralesColaborador> datosColaboradores = ViewBag.DatosGeneralesColaborador;
@@ -15,6 +17,12 @@
             <li class="nav-item">
                 <a class="nav-link active" data-toggle="tab" href="#tab-cajas-abiertas">Cajas</a>
             </li>
+            @if (securityModel.PermisoPorRecurso.Puesto == (int)EnumPuestos.SuperAdministrador)
+            { 
+                <li class="nav-item">
+                    <a class="nav-link" data-toggle="tab" href="#tab-cajas-abiertas-admin">Cajas Admin</a>
+                </li>
+            }
             <li class="nav-item">
                 <a class="nav-link" data-toggle="tab" href="#tab-cajas-cerradas">Cajas Inactivas</a>
             </li>
@@ -23,7 +31,7 @@
             <!-- Tab para cajas abiertas -->
             <div class="tab-pane fade show active" id="tab-cajas-abiertas">
                 <div class="card mt-3">
-                    <div class="card-header bg-success text-white d-flex alig-item-center justify-content-between">
+                    <div class="card-header bg-success text-white d-flex alig-item-center justify-content-between text-nowrap">
                         <h5>Caja</h5>
                         <div class="mb-3 " style="text-align: end" ;>
                             @if (securityModel.PermisoPorRecurso.PuedeEditar)
@@ -47,6 +55,7 @@
                                         <th>Hora</th>
                                         <th>Cajero</th>
                                         <th>Sucursal</th>
+                                        <th>Tipo de Caja</th>
                                         <th>Balance Cordobas</th>
                                         <th>Balance Dolares</th>
                                         <th>Estado Actual</th>
@@ -79,6 +88,11 @@
                                                 <td>@item.FechaApertura?.ToString("T")</td>
                                                 <td>@($"{item.NombreCajero} {item.ApellidoCajero}".Trim())</td>
                                                 <td>@item.NombreSucursal</td>
+                                                <td>
+                                                    <span class="badge
+                                                    @(item.IdTipoCaja == 1 ? "bg-success" :item.IdTipoCaja == 2 ? "bg-primary" : "bg-secondary")">
+                                                       @(item.IdTipoCaja != 0  ? item.TipoCaja : "Otro")
+                                                    </span>
                                                 <td>@(item.Balance.HasValue ? ("C$ " + item.Balance.Value.ToString("N")) : "C$ 0.00")</td>
                                                 <td>@(item.BalanceDolares.HasValue ? ("$ " + item.BalanceDolares.Value.ToString("N")) : "$ 0.00")</td>
                                                 <td>
@@ -137,7 +151,118 @@
                     </div>
                 </div>
             </div>
+            <div class="tab-pane fade" id="tab-cajas-abiertas-admin">
+                <div class="card mt-3">
+                    <div class="card-header bg-success text-white d-flex alig-item-center justify-content-between text-nowrap">
+                        <h5>Caja Admin</h5>
+                        
+                    </div>
+                    <div class="card-body" style="min-height:250px;">
+                        <div style="overflow-x:auto; width:100%; min-height:200px">
+                            <table id="cajaTable" class="display table table-striped table-hover table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Fecha Apertura</th>
+                                        <th>Hora</th>
+                                        <th>Cajero</th>
+                                        <th>Sucursal</th>
+                                        <th>Tipo de Caja</th>
+                                        <th>Balance Cordobas</th>
+                                        <th>Balance Dolares</th>
+                                        <th>Estado Actual</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (abiertas.Count == 0)
+                                    {
+                                        <tr>
+                                            <td colspan="9" class="text-center">No hay registros disponibles.</td>
+                                        </tr>
+                                    }
+                                    else
+                                    {
+                                        @foreach (var item in abiertasAdmin)
+                                        {
+                                            <tr>
+                                                <td class="text-center">
+                                                    @if (item.IdEstado == 3)
+                                                    {
+                                                        @item.Id
+                                                    }
+                                                    else
+                                                    {
+                                                        <a href="@Url.Action("Caja", new { id = item.Id })" class="btn text-primary">@item.Id</a>
+                                                    }
+                                                </td>
+                                                <td>@item.FechaApertura?.ToString("dd/MM/yyyy")</td>
+                                                <td>@item.FechaApertura?.ToString("T")</td>
+                                                <td>@($"{item.NombreCajero} {item.ApellidoCajero}".Trim())</td>
+                                                <td>@item.NombreSucursal</td>
+                                                <td>
+                                                    <span class="badge
+                                                            @(item.IdTipoCaja == 1 ? "bg-success" : item.IdTipoCaja == 2 ? "bg-primary" : "bg-secondary")">
+                                                        @(item.IdTipoCaja != 0 ? item.TipoCaja : "Otro")
+                                                    </span>
+                                                <td>@(item.Balance.HasValue ? ("C$ " + item.Balance.Value.ToString("N")) : "C$ 0.00")</td>
+                                                <td>@(item.BalanceDolares.HasValue ? ("$ " + item.BalanceDolares.Value.ToString("N")) : "$ 0.00")</td>
+                                                <td>
+                                                    <span class="badge text-dark" style="background-color: @(item.IdEstado == 1 ? "#A8E6CF" : "#AFB2B7");">
+                                                        @item.EstadoDescripcion
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <div class="btn-group dropend">
+                                                        <button type="button" class="btn btn-outline-success btn-sm dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                            <i class="fa fa-cogs mr-1"></i> Acciones
+                                                        </button>
+                                                        <div class="dropdown-menu dropdown-menu-right shadow-sm" style="max-height: 220px; overflow-y: auto;">
+                                                            @if (item.IdEstado == 1)
+                                                            {
+                                                                <a class="dropdown-item btn-movimiento text-success" href="@Url.Action("TransaccionesManuales", new { IdCaja = item.Id })" data-id="@item.Id">
+                                                                    <i class="fa fa-plus-circle mr-2"></i> Crear Movimiento
+                                                                </a>
+                                                            }
+                                                            else
+                                                            {
+                                                                <a class="dropdown-item btn-iniciar text-primary" href="javascript:void(0);" data-id="@item.Id">
+                                                                    <i class="fa fa-play mr-2"></i> Iniciar Caja
+                                                                </a>
+                                                            }
 
+                                                            @if (securityModel.PermisoPorRecurso.PuedeEditar)
+                                                            {
+                                                                <div class="dropdown-divider"></div>
+                                                                <a class="dropdown-item btn-inactivar text-danger" href="javascript:void(0);" data-id="@item.Id">
+                                                                    <i class="fa fa-ban mr-2"></i> Inactivar Caja
+                                                                </a>
+                                                                //estado de caja cerrado
+                                                                if (item.IdEstado == 3)
+                                                                {
+                                                                    <a class="dropdown-item btn-eliminar-Arqueo text-danger" href="javascript:void(0);" data-id="@item.Id">
+                                                                        <i class="fa fa-trash mr-2"></i> Restablecer Arqueo
+                                                                    </a>
+                                                                }
+                                                            }
+
+                                                            <div class="dropdown-divider"></div>
+                                                            <a class="dropdown-item btn-historial text-success" href="@Url.Action("HistorialCaja", new { IdCaja = item.Id })" data-id="@item.Id">
+                                                                <i class="fa fa-history mr-2"></i> Historial Cierres
+                                                            </a>
+                                                        </div>
+                                                    </div>
+
+                                                </td>
+                                            </tr>
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <!-- Tab para cajas cerradas -->
             <div class="tab-pane fade" id="tab-cajas-cerradas">
                 <div class="card mt-3">
@@ -153,6 +278,7 @@
                                         <th>Fecha Cierre</th>
                                         <th>Cajero</th>
                                         <th>Sucursal</th>
+                                        <th>Tipo de Caja</th>
                                         <th>Balance</th>
                                         <th>Acciones</th>
                                     </tr>
@@ -173,6 +299,12 @@
                                                 <td>@caja.FechaCreacion.ToString("dd/MM/yyyy")</td>
                                                 <td>@($"{caja.NombreCajero} {caja.ApellidoCajero}".Trim())</td>
                                                 <td>@caja.NombreSucursal</td>
+                                                <td>
+                                                    <span class="badge
+                                                    @(caja.IdTipoCaja == 1 ? "bg-success" :caja.IdTipoCaja == 2 ? "bg-primary" : "bg-secondary")">
+                                                       @(caja.IdTipoCaja == 1 ? "Cobro" : caja.IdTipoCaja == 2 ? "Banco" :"Otro")
+                                                    </span>
+                                                </td>
                                                 <td>C$ @caja.Balance?.ToString("N")</td>
                                                 <td>
                                                     <a class="btn btn-info btn-sm" href="#">Detalles</a>
@@ -197,13 +329,14 @@
                 </div>
                 <div class="card-body">
                     <div style="overflow-x:auto; width:100%;">
-                        <table id="cajaCerradaTable" class="display table table-striped table-hover table-bordered">
+                        <table id="cajaCerradaTable" class="display table table-striped table-hover table-bordered text-norawp">
                             <thead>
                                 <tr>
                                     <th>ID</th>
                                     <th>Fecha Cierre</th>
                                     <th>Cajero</th>
                                     <th>Sucursal</th>
+                                    <th>Tipo de Caja</th>
                                     <th>Balance</th>
                                     <th>Acciones</th>
                                 </tr>
@@ -224,6 +357,12 @@
                                             <td>@caja.FechaCreacion.ToString("dd/MM/yyyy")</td>
                                             <td>@($"{caja.NombreCajero} {caja.ApellidoCajero}".Trim())</td>
                                             <td>@caja.NombreSucursal</td>
+                                            <td>
+                                                <span class="badge
+                                                @(caja.IdTipoCaja == 1 ? "bg-success" :caja.IdTipoCaja == 2 ? "bg-primary" : "bg-secondary")">
+                                                   @(caja.IdTipoCaja == 1 ? "Cobro" : caja.IdTipoCaja == 2 ? "Banco" :"Otro")
+                                                </span>
+                                            </td>
                                             <td>C$ @caja.Balance?.ToString("N")</td>
                                             <td>
                                                 <div class="btn-group dropend">
@@ -277,10 +416,17 @@
                             }
                         </select>
                     </div>
+                    <div class="form-group" id="tipoCajaGroup" style="display:none;">
+                        <label for="IdTipoCaja">Tipo de Caja</label>
+                        <select id="IdTipoCaja" name="IdTipoCaja" class="form-control form-control-lg">
+                            <option value="1">Cobro</option>
+                            <option value="2">Banco</option>
+                        </select>
+                    </div>
                     <div class="form-group">
-                        <label for="IdCajero">Cajero</label>
+                        <label for="IdCajero">Colaborador</label>
                         <select id="IdCajero" name="IdCajero" class="form-control form-control-lg">
-                            <option value="0">Seleccionar Cajero</option>
+                            <option value="0">Seleccionar Colaborador</option>
                         </select>
                     </div>
                     <div class="form-group">
@@ -306,6 +452,39 @@
 @section Scripts {
     <script>
         $(document).ready(function () {
+
+            var puestoUsuario = parseInt("@securityModel.PermisoPorRecurso.Puesto");
+            if (puestoUsuario === 4) { // 4 = SuperAdministrador
+                $('#tipoCajaGroup').show();
+            } else {
+                $('#tipoCajaGroup').hide();
+                $('#IdTipoCaja').val(1); // Cobro
+            }
+
+            // Al cambiar el tipo de caja, cargar el select de colaboradores
+            $('#IdTipoCaja, #IdSucursal').change(function () {
+                var idTipoCaja = $('#IdTipoCaja').val();
+                var idSucursal = $('#IdSucursal').val();
+                var cajeroSelect = $('#IdCajero');
+                cajeroSelect.html('<option value="0">Seleccionar Colaborador</option>');
+                if (idSucursal && idSucursal !== "0") {
+                    var url = idTipoCaja == 1
+                        ? '@Url.Action("ObtenerCajerosPorSucursal")'
+                        : '@Url.Action("ObtenerAdminsPorSucursal")';
+                    $.ajax({
+                        url: url,
+                        type: 'GET',
+                        data: { idSucursal: idSucursal },
+                        success: function (data) {
+                            console.log("estos son los colaboradores:", data);
+                            $.each(data, function (index, colab) {
+                                cajeroSelect.append('<option value="' + colab.id + '">' + colab.nombres + ' ' + colab.apellidos + '</option>');
+                            });
+                        }
+                    });
+                }
+            });
+
             function resetModal() {
                 // Restablecer el formulario
                 $('#CajaId').val('');
@@ -320,6 +499,7 @@
             $('#submitCrearCaja').click(function () {
                 var sucursal = $('#IdSucursal').val();
                 var cajero = $('#IdCajero').val();
+                var idTipoCaja = $('#IdTipoCaja').val();
 
                 // Validar que los campos
                 var error = validarCampos(sucursal, cajero);
@@ -334,6 +514,7 @@
                     data: {
                         IdSucursal: sucursal,
                         IdCajero: cajero,
+                        IdTipoCaja: idTipoCaja
                     },
                     success: function (response) {
                         if (response.success) {
@@ -388,29 +569,6 @@
                 })
                 
             })
-
-            $('#IdSucursal').change(function () {
-                var idSucursal = $(this).val();
-                var cajeroSelect = $('#IdCajero');
-
-                cajeroSelect.html('<option value="0">Seleccionar Cajero</option>');
-
-                if (idSucursal && idSucursal !== "0") {
-                    $.ajax({
-                        url: '@Url.Action("ObtenerCajerosPorSucursal")',
-                        type: 'GET',
-                        data: { idSucursal: idSucursal },
-                        success: function (data) {
-                            $.each(data, function (index, cajero) {
-                                cajeroSelect.append('<option value="' + cajero.id + '">' + cajero.nombres + ' ' + cajero.apellidos + '</option>');
-                            });
-                        },
-                        error: function (xhr, status, error) {
-                            console.error('Error al obtener los cajeros:', error);
-                        }
-                    });
-                }
-            });
 
             $('.btn-iniciar').click(function () {
 

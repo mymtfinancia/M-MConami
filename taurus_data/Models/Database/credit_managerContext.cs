@@ -127,6 +127,7 @@ namespace taurus_data.Models.Database
         public virtual DbSet<Sucursal> Sucursal { get; set; }
         public virtual DbSet<SucursalesAsignadasGerenteRegional> SucursalesAsignadasGerenteRegional { get; set; }
         public virtual DbSet<TasaDeCambio> TasaDeCambio { get; set; }
+        public virtual DbSet<TipoCaja> TipoCaja { get; set; }
         public virtual DbSet<TipoNegocio> TipoNegocio { get; set; }
         public virtual DbSet<TipoTransaccion> TipoTransaccion { get; set; }
         public virtual DbSet<TransaccionV> TransaccionV { get; set; }
@@ -702,6 +703,8 @@ namespace taurus_data.Models.Database
 
                 entity.Property(e => e.FechaCreacion).HasColumnType("datetime");
 
+                entity.Property(e => e.IdTipoCaja).HasDefaultValueSql("((1))");
+
                 entity.Property(e => e.MontoInicial).HasColumnType("decimal(10, 2)");
 
                 entity.Property(e => e.MontoTotalDolares).HasColumnType("decimal(10, 2)");
@@ -739,6 +742,12 @@ namespace taurus_data.Models.Database
                     .HasForeignKey(d => d.IdSucursal)
                     .OnDelete(DeleteBehavior.ClientSetNull)
                     .HasConstraintName("FK_Cajas_Sucursal");
+
+                entity.HasOne(d => d.IdTipoCajaNavigation)
+                    .WithMany(p => p.Cajas)
+                    .HasForeignKey(d => d.IdTipoCaja)
+                    .OnDelete(DeleteBehavior.ClientSetNull)
+                    .HasConstraintName("FK_Cajas_TipoCaja");
             });
 
             modelBuilder.Entity<Cartera>(entity =>
@@ -3881,6 +3890,11 @@ namespace taurus_data.Models.Database
                     .HasMaxLength(50)
                     .IsUnicode(false);
 
+                entity.Property(e => e.TipoCaja)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
+
                 entity.Property(e => e.TotalEgresos).HasColumnType("decimal(10, 2)");
 
                 entity.Property(e => e.TotalEgresosDolares).HasColumnType("decimal(12, 2)");
@@ -5261,6 +5275,16 @@ namespace taurus_data.Models.Database
                 entity.Property(e => e.FechaAdicionado).HasColumnType("date");
 
                 entity.Property(e => e.Valor).HasColumnType("decimal(8, 4)");
+            });
+
+            modelBuilder.Entity<TipoCaja>(entity =>
+            {
+                entity.ToTable("TipoCaja", "Caja");
+
+                entity.Property(e => e.Nombre)
+                    .IsRequired()
+                    .HasMaxLength(50)
+                    .IsUnicode(false);
             });
 
             modelBuilder.Entity<TipoNegocio>(entity =>

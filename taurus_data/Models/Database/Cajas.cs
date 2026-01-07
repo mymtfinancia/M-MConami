@@ -28,10 +28,12 @@ namespace taurus_data.Models.Database
         public decimal? TotalEgresosDolares { get; set; }
         public decimal? BalanceDolares { get; set; }
         public DateTime? FechaApertura { get; set; }
+        public int IdTipoCaja { get; set; }
 
         public virtual DatosGeneralesColaborador IdCajeroNavigation { get; set; }
         public virtual EstadoCaja IdEstadoNavigation { get; set; }
         public virtual Sucursal IdSucursalNavigation { get; set; }
+        public virtual TipoCaja IdTipoCajaNavigation { get; set; }
         public virtual ICollection<BilletajeArqueo> BilletajeArqueo { get; set; }
         public virtual ICollection<HistorialCierresCaja> HistorialCierresCaja { get; set; }
         public virtual ICollection<TransaccionesCaja> TransaccionesCaja { get; set; }
