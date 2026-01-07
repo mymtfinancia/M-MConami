@@ -38,6 +38,7 @@ namespace taurus_cm.Areas.Caja.Controllers
             _applicationUser = applicationUser;
         }
         // GET: ListaCajasController
+        [SecurityFilter("Index")]
         public async Task<ActionResult> Index()
         {
             var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
@@ -50,9 +51,12 @@ namespace taurus_cm.Areas.Caja.Controllers
 
             switch (usuarioLogeado.Puesto)
             {
+                //puede ver todos los tipos de caja 
                 case (int)EnumPuestos.SuperAdministrador:
+                    break;
+                    // tipo de caja de cobros
                 case (int)EnumPuestos.GerenteGeneral:
-                    // Puede ver todas las sucursales (sin filtro)
+                    model = model.Where(a => a.IdTipoCaja == 1);
                     break;
 
                 case (int)EnumPuestos.GerenteRegional:
@@ -76,50 +80,59 @@ namespace taurus_cm.Areas.Caja.Controllers
             return View(data);
         }
         [HttpPost]
-        public async Task<ActionResult> RegistrarCaja(int IdSucursal, int IdCajero)
+        public async Task<ActionResult> RegistrarCaja(int IdSucursal, int IdCajero, int IdTipoCaja)
         {
             try
             {
-                var CajeroMismaSucursal = _context.DatosGeneralesColaborador
+                var colaborador = _context.DatosGeneralesColaborador
                    .FirstOrDefault(d => d.Sucursal == IdSucursal && d.Id == IdCajero);
 
-                if (CajeroMismaSucursal == null)
+                if (colaborador == null)
                 {
-                    return Json(new
-                    {
-                        Success = false,
-                        Message = "El cajero no pertenece a esta sucursal. Seleccione un cajero válido."
-                    });
+                    return Json(new { Success = false, Message = "Colaborador no válido." });
                 }
 
-                var cajaExistente = _context.Cajas
-                    .Where(c => c.IdSucursal == IdSucursal)
-                    .OrderByDescending(c => c.FechaCreacion)
-                    .FirstOrDefault();
-
-                if (cajaExistente != null && cajaExistente.IdEstado != 2)
+                if (IdTipoCaja == 1)
                 {
-                    return Json(new
+                    var cajaExistente = _context.Cajas
+                                .Where(c => c.IdSucursal == IdSucursal && IdTipoCaja == 1)
+                                .OrderByDescending(c => c.FechaCreacion)
+                                .FirstOrDefault();
+
+                    if (cajaExistente != null && cajaExistente.IdEstado != 2)
                     {
-                        Success = false,
-                        Message = "La sucursal ya tiene una caja activa. La caja anterior debe estar Inactiva para crear una nueva."
-                    });
+                        return Json(new
+                        {
+                            Success = false,
+                            Message = "La sucursal ya tiene una caja activa. La caja anterior debe estar Inactiva para crear una nueva."
+                        });
+                    }
+
+                    //identificar si el cajero ya cuenta con una caja asignada
+                    var cajaCajero = _context.Cajas
+                           .Where(c => c.IdCajero == IdCajero && c.IdSucursal == IdSucursal && IdTipoCaja == 1)
+                           .OrderByDescending(c => c.FechaCreacion)
+                           .FirstOrDefault();
+
+                    if (cajaCajero != null && cajaCajero.IdEstado != 2)
+                    {
+                        return Json(new
+                        {
+                            Success = false,
+                            Message = "Este cajero ya tiene una caja activa en esta sucursal. La caja anterior debe estar Inactiva para crear una nueva."
+                        });
+                    }
+
                 }
 
-                var cajaCajero = _context.Cajas
-                    .Where(c => c.IdCajero == IdCajero && c.IdSucursal == IdSucursal)
-                    .OrderByDescending(c => c.FechaCreacion)
-                    .FirstOrDefault();
+                // Validar tipo de caja según el rol
+                var usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                    .FirstOrDefaultAsync(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()));
 
-                if (cajaCajero != null && cajaCajero.IdEstado != 2)
+                if (usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral && IdTipoCaja != 1)
                 {
-                    return Json(new
-                    {
-                        Success = false,
-                        Message = "Este cajero ya tiene una caja activa en esta sucursal. La caja anterior debe estar Inactiva para crear una nueva."
-                    });
+                    return Json(new { Success = false, Message = "Solo puede crear cajas de tipo Cobro." });
                 }
-
 
                 var nuevaCaja = new Cajas
                 {
@@ -127,6 +140,7 @@ namespace taurus_cm.Areas.Caja.Controllers
                     IdSucursal = IdSucursal,
                     IdEstado = 1,
                     IdCajero = IdCajero,
+                    IdTipoCaja = IdTipoCaja,
                     MontoInicial = 0,
                     MontoTotalDolares = 0,
                     TotalEgresosDolares = 0,
@@ -134,30 +148,32 @@ namespace taurus_cm.Areas.Caja.Controllers
                     TotalIngresos = 0,
                     TotalEgresos = 0,
                     Balance = 0,
-                    BalanceDolares = 0
+                    BalanceDolares = 0,
+                    FechaApertura = DateTime.Now
                 };
 
                 _context.Cajas.Add(nuevaCaja);
                 await _context.SaveChangesAsync();
-                await _context.DisposeAsync();
 
-                // Retornar respuesta en caso de éxito
-                return Json(new
-                {
-                    Success = true,
-                    Message = "Caja creada exitosamente."
-                });
+                return Json(new { Success = true, Message = "Caja creada exitosamente." });
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error al crear la Caja. Excepción: {ExceptionMessage}, StackTrace: {StackTrace}", ex.Message, ex.StackTrace);
-                return Json(new
-                {
-                    Success = false,
-                    Message = ex.Message,
-                    StackTrace = ex.StackTrace
-                });
+                _logger.LogError(ex, "Error al crear la Caja.");
+                return Json(new { Success = false, Message = ex.Message });
             }
+        }
+
+        [HttpGet]
+        public async Task<JsonResult> ObtenerAdminsPorSucursal(int idSucursal)
+        {
+            var admins = _context.DatosGeneralesColaborador
+                .Where(c => c.Sucursal == idSucursal &&
+                    (c.Puesto == (int)EnumPuestos.SuperAdministrador))
+                .Select(c => new { c.Id, c.Nombres, c.Apellidos })
+                .ToList();
+
+            return Json(admins);
         }
         [HttpGet]
         public async Task<JsonResult> ObtenerCajerosPorSucursal(int idSucursal)
@@ -557,17 +573,21 @@ namespace taurus_cm.Areas.Caja.Controllers
                 return NotFound("No existe tasa de cambio configurada.");
             }
 
-            // revisar si hay desembolsos pendientes en la sucursal de esta caja
-            var hayDesembolsosPendientes = await _context.Desembolso
-                .AnyAsync(d => d.FechaCreacion.Value.Date == DateTime.Now.Date &&
-                               d.EntregadoEnCaja == false &&
-                               d.IdSucursal == caja.IdSucursal);
 
-            if (hayDesembolsosPendientes)
+            if (caja.IdTipoCaja == 1)
             {
-                TempData["Error"] = "No se puede realizar el arqueo. Existen desembolsos pendientes por entregar en caja.";
-                return RedirectToAction("Caja", new { id = IdCaja });
+                // revisar si hay desembolsos pendientes en la sucursal de esta caja
+                var hayDesembolsosPendientes = await _context.Desembolso
+                    .AnyAsync(d => d.FechaCreacion.Value.Date == DateTime.Now.Date &&
+                                   d.EntregadoEnCaja == false &&
+                                   d.IdSucursal == caja.IdSucursal);
 
+                if (hayDesembolsosPendientes)
+                {
+                    TempData["Error"] = "No se puede realizar el arqueo. Existen desembolsos pendientes por entregar en caja.";
+                    return RedirectToAction("Caja", new { id = IdCaja });
+
+                }
             }
 
             // Busca si ya existe un arqueo de billetaje para la caja en la fecha actual
