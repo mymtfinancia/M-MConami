@@ -3,19 +3,27 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class MensajesEnviados
 {
-    public partial class MensajesEnviados
-    {
-        public int Id { get; set; }
-        public string CodigoCredito { get; set; }
-        public string Celular { get; set; }
-        public string MensajeEnviado { get; set; }
-        public DateTime? FechaEnviado { get; set; }
-        public DateTime CreadoEn { get; set; }
-        public Guid IdCreadoPor { get; set; }
-        public DateTime? ModificadoEn { get; set; }
-        public Guid? IdModificadoPor { get; set; }
-        public int IdCredito { get; set; }
-    }
+    public int Id { get; set; }
+
+    public string CodigoCredito { get; set; }
+
+    public string Celular { get; set; }
+
+    public string MensajeEnviado { get; set; }
+
+    public DateTime? FechaEnviado { get; set; }
+
+    public DateTime CreadoEn { get; set; }
+
+    public Guid IdCreadoPor { get; set; }
+
+    public DateTime? ModificadoEn { get; set; }
+
+    public Guid? IdModificadoPor { get; set; }
+
+    public int IdCredito { get; set; }
 }

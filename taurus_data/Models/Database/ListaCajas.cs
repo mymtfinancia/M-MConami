@@ -3,29 +3,47 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class ListaCajas
 {
-    public partial class ListaCajas
-    {
-        public int Id { get; set; }
-        public DateTime? FechaApertura { get; set; }
-        public DateTime FechaCreacion { get; set; }
-        public int IdSucursal { get; set; }
-        public string NombreSucursal { get; set; }
-        public int IdEstado { get; set; }
-        public string EstadoDescripcion { get; set; }
-        public int IdCajero { get; set; }
-        public decimal MontoTotalDolares { get; set; }
-        public decimal? TotalIngresosDolares { get; set; }
-        public decimal? TotalEgresosDolares { get; set; }
-        public decimal? BalanceDolares { get; set; }
-        public decimal MontoInicial { get; set; }
-        public decimal? TotalIngresos { get; set; }
-        public decimal? TotalEgresos { get; set; }
-        public decimal? Balance { get; set; }
-        public string NombreCajero { get; set; }
-        public string ApellidoCajero { get; set; }
-        public int IdTipoCaja { get; set; }
-        public string TipoCaja { get; set; }
-    }
+    public int Id { get; set; }
+
+    public DateTime? FechaApertura { get; set; }
+
+    public DateTime FechaCreacion { get; set; }
+
+    public int IdSucursal { get; set; }
+
+    public string NombreSucursal { get; set; }
+
+    public int IdEstado { get; set; }
+
+    public string EstadoDescripcion { get; set; }
+
+    public int IdCajero { get; set; }
+
+    public decimal MontoTotalDolares { get; set; }
+
+    public decimal? TotalIngresosDolares { get; set; }
+
+    public decimal? TotalEgresosDolares { get; set; }
+
+    public decimal? BalanceDolares { get; set; }
+
+    public decimal MontoInicial { get; set; }
+
+    public decimal? TotalIngresos { get; set; }
+
+    public decimal? TotalEgresos { get; set; }
+
+    public decimal? Balance { get; set; }
+
+    public string NombreCajero { get; set; }
+
+    public string ApellidoCajero { get; set; }
+
+    public int IdTipoCaja { get; set; }
+
+    public string TipoCaja { get; set; }
 }

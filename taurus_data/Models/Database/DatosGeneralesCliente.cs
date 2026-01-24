@@ -3,52 +3,76 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+/// <summary>
+/// Tabla principal para el almacenamiento de la informacion general de los clientes.
+/// </summary>
+public partial class DatosGeneralesCliente
 {
-    /// <summary>
-    /// Tabla principal para el almacenamiento de la informacion general de los clientes.
-    /// </summary>
-    public partial class DatosGeneralesCliente
-    {
-        public DatosGeneralesCliente()
-        {
-            DatosConyugue = new HashSet<DatosConyugue>();
-            SolicitudCredito = new HashSet<SolicitudCredito>();
-        }
+    public int Id { get; set; }
 
-        public int Id { get; set; }
-        public Guid GuidId { get; set; }
-        public string Nombres { get; set; }
-        public string Apellidos { get; set; }
-        public string Cedula { get; set; }
-        public int IdEstadoCivil { get; set; }
-        public string TelefonoCasa { get; set; }
-        public string Celular { get; set; }
-        public int? IdCompaniaCelular { get; set; }
-        public int? IdProfesionOficio { get; set; }
-        public int? IdTipoCasa { get; set; }
-        public string TiempoResidir { get; set; }
-        public bool RequiereFiador { get; set; }
-        public string DireccionDomicilio { get; set; }
-        public int? IdMunicipio { get; set; }
-        public int IdPromotor { get; set; }
-        public int IdSucursal { get; set; }
-        public int IdEstado { get; set; }
-        public Guid IdCreadoPor { get; set; }
-        public DateTime CreadoEn { get; set; }
-        public Guid IdModificadoPor { get; set; }
-        public DateTime ModificadoEn { get; set; }
-        public string BarrioComarca { get; set; }
-        public int? IdNacionalidad { get; set; }
-        public int? IdDepartamento { get; set; }
-        public string ExperienciaCredito { get; set; }
-        public int? IdGenero { get; set; }
-        public int? NumeroDependientes { get; set; }
-        public int? IdAnterior { get; set; }
-        public string DireccionNegocio { get; set; }
-        public int? IdPromotorOriginal { get; set; }
+    public Guid GuidId { get; set; }
 
-        public virtual ICollection<DatosConyugue> DatosConyugue { get; set; }
-        public virtual ICollection<SolicitudCredito> SolicitudCredito { get; set; }
-    }
+    public string Nombres { get; set; }
+
+    public string Apellidos { get; set; }
+
+    public string Cedula { get; set; }
+
+    public int IdEstadoCivil { get; set; }
+
+    public string TelefonoCasa { get; set; }
+
+    public string Celular { get; set; }
+
+    public int? IdCompaniaCelular { get; set; }
+
+    public int? IdProfesionOficio { get; set; }
+
+    public int? IdTipoCasa { get; set; }
+
+    public string TiempoResidir { get; set; }
+
+    public bool RequiereFiador { get; set; }
+
+    public string DireccionDomicilio { get; set; }
+
+    public int? IdMunicipio { get; set; }
+
+    public int IdPromotor { get; set; }
+
+    public int IdSucursal { get; set; }
+
+    public int IdEstado { get; set; }
+
+    public Guid IdCreadoPor { get; set; }
+
+    public DateTime CreadoEn { get; set; }
+
+    public Guid IdModificadoPor { get; set; }
+
+    public DateTime ModificadoEn { get; set; }
+
+    public string BarrioComarca { get; set; }
+
+    public int? IdNacionalidad { get; set; }
+
+    public int? IdDepartamento { get; set; }
+
+    public string ExperienciaCredito { get; set; }
+
+    public int? IdGenero { get; set; }
+
+    public int? NumeroDependientes { get; set; }
+
+    public int? IdAnterior { get; set; }
+
+    public string DireccionNegocio { get; set; }
+
+    public int? IdPromotorOriginal { get; set; }
+
+    public virtual ICollection<DatosConyugue> DatosConyugue { get; set; } = new List<DatosConyugue>();
+
+    public virtual ICollection<SolicitudCredito> SolicitudCredito { get; set; } = new List<SolicitudCredito>();
 }

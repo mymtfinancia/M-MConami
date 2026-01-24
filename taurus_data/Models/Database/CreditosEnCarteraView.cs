@@ -3,31 +3,51 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class CreditosEnCarteraView
 {
-    public partial class CreditosEnCarteraView
-    {
-        public int? SucursalId { get; set; }
-        public string Sucursal { get; set; }
-        public int IdPromotor { get; set; }
-        public string Promotor { get; set; }
-        public int IdCliente { get; set; }
-        public string CodigoCredito { get; set; }
-        public string Cliente { get; set; }
-        public string Cedula { get; set; }
-        public decimal? Capital { get; set; }
-        public decimal? Interes { get; set; }
-        public decimal Seguro { get; set; }
-        public decimal? OtrosGastos { get; set; }
-        public decimal CreditoTotal { get; set; }
-        public decimal TasaInt { get; set; }
-        public int InteresMora { get; set; }
-        public decimal? SaldoOtrosGtos { get; set; }
-        public decimal SaldoSeg { get; set; }
-        public decimal? SaldoInt { get; set; }
-        public decimal? SaldoDeCapital { get; set; }
-        public decimal SaldoCredito { get; set; }
-        public DateTime FechaDesembolso { get; set; }
-        public DateTime? FechaVenc { get; set; }
-    }
+    public int? SucursalId { get; set; }
+
+    public string Sucursal { get; set; }
+
+    public int IdPromotor { get; set; }
+
+    public string Promotor { get; set; }
+
+    public int IdCliente { get; set; }
+
+    public string CodigoCredito { get; set; }
+
+    public string Cliente { get; set; }
+
+    public string Cedula { get; set; }
+
+    public decimal? Capital { get; set; }
+
+    public decimal? Interes { get; set; }
+
+    public decimal Seguro { get; set; }
+
+    public decimal? OtrosGastos { get; set; }
+
+    public decimal CreditoTotal { get; set; }
+
+    public decimal TasaInt { get; set; }
+
+    public int InteresMora { get; set; }
+
+    public decimal? SaldoOtrosGtos { get; set; }
+
+    public decimal SaldoSeg { get; set; }
+
+    public decimal? SaldoInt { get; set; }
+
+    public decimal? SaldoDeCapital { get; set; }
+
+    public decimal SaldoCredito { get; set; }
+
+    public DateTime FechaDesembolso { get; set; }
+
+    public DateTime? FechaVenc { get; set; }
 }

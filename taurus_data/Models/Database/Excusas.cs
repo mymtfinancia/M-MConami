@@ -3,17 +3,23 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class Excusas
 {
-    public partial class Excusas
-    {
-        public int Id { get; set; }
-        public string Nombre { get; set; }
-        public string Descripcion { get; set; }
-        public bool? Activo { get; set; }
-        public DateTime? CreadoEn { get; set; }
-        public Guid? IdCreadoPor { get; set; }
-        public DateTime? ModificadoEn { get; set; }
-        public Guid? IdModificadoPor { get; set; }
-    }
+    public int Id { get; set; }
+
+    public string Nombre { get; set; }
+
+    public string Descripcion { get; set; }
+
+    public bool? Activo { get; set; }
+
+    public DateTime? CreadoEn { get; set; }
+
+    public Guid? IdCreadoPor { get; set; }
+
+    public DateTime? ModificadoEn { get; set; }
+
+    public Guid? IdModificadoPor { get; set; }
 }

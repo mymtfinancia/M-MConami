@@ -3,31 +3,51 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class HistAnulacionPagoV
 {
-    public partial class HistAnulacionPagoV
-    {
-        public int Id { get; set; }
-        public int IdGestion { get; set; }
-        public string CodigoCredito { get; set; }
-        public decimal? CuotaProyectada { get; set; }
-        public decimal MontoRecibido { get; set; }
-        public decimal SaldoActual { get; set; }
-        public decimal? MontoFavor { get; set; }
-        public decimal? MontoMora { get; set; }
-        public decimal? DistPrincipal { get; set; }
-        public decimal? DistInteres { get; set; }
-        public decimal? DistSeguro { get; set; }
-        public DateTime CreadoEn { get; set; }
-        public Guid IdCreadoPor { get; set; }
-        public decimal? SaldoAnterior { get; set; }
-        public bool NotaCredito { get; set; }
-        public int DiasAtraso { get; set; }
-        public int? IdEstadoEnRuta { get; set; }
-        public Guid IdAnuladoPor { get; set; }
-        public DateTime FechaAnulacion { get; set; }
-        public string RazonAnulacion { get; set; }
-        public string NombreCliente { get; set; }
-        public string NombreUsuario { get; set; }
-    }
+    public int Id { get; set; }
+
+    public int IdGestion { get; set; }
+
+    public string CodigoCredito { get; set; }
+
+    public decimal? CuotaProyectada { get; set; }
+
+    public decimal MontoRecibido { get; set; }
+
+    public decimal SaldoActual { get; set; }
+
+    public decimal? MontoFavor { get; set; }
+
+    public decimal? MontoMora { get; set; }
+
+    public decimal? DistPrincipal { get; set; }
+
+    public decimal? DistInteres { get; set; }
+
+    public decimal? DistSeguro { get; set; }
+
+    public DateTime CreadoEn { get; set; }
+
+    public Guid IdCreadoPor { get; set; }
+
+    public decimal? SaldoAnterior { get; set; }
+
+    public bool NotaCredito { get; set; }
+
+    public int DiasAtraso { get; set; }
+
+    public int? IdEstadoEnRuta { get; set; }
+
+    public Guid IdAnuladoPor { get; set; }
+
+    public DateTime FechaAnulacion { get; set; }
+
+    public string RazonAnulacion { get; set; }
+
+    public string NombreCliente { get; set; }
+
+    public string NombreUsuario { get; set; }
 }

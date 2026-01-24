@@ -3,29 +3,45 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
-{
-    public partial class HistorialCierresCaja
-    {
-        public int Id { get; set; }
-        public int IdCaja { get; set; }
-        public DateTime? FechaCierre { get; set; }
-        public decimal? TotalIngresos { get; set; }
-        public decimal? TotalEgresos { get; set; }
-        public decimal? Balance { get; set; }
-        public int CreadoPorId { get; set; }
-        public DateTime CreadoEn { get; set; }
-        public decimal MontoTotalDolares { get; set; }
-        public decimal TotalIngresosDolares { get; set; }
-        public decimal TotalEgresosDolares { get; set; }
-        public decimal BalanceDolares { get; set; }
-        public int IdBilletajeArqueo { get; set; }
-        public DateTime? FechaApertura { get; set; }
-        public decimal? MontoInicialCordobas { get; set; }
-        public decimal? MontoInicialDolares { get; set; }
+namespace taurus_data.Models.Database;
 
-        public virtual DatosGeneralesColaborador CreadoPor { get; set; }
-        public virtual BilletajeArqueo IdBilletajeArqueoNavigation { get; set; }
-        public virtual Cajas IdCajaNavigation { get; set; }
-    }
+public partial class HistorialCierresCaja
+{
+    public int Id { get; set; }
+
+    public int IdCaja { get; set; }
+
+    public DateTime? FechaCierre { get; set; }
+
+    public decimal? TotalIngresos { get; set; }
+
+    public decimal? TotalEgresos { get; set; }
+
+    public decimal? Balance { get; set; }
+
+    public int CreadoPorId { get; set; }
+
+    public DateTime CreadoEn { get; set; }
+
+    public decimal MontoTotalDolares { get; set; }
+
+    public decimal TotalIngresosDolares { get; set; }
+
+    public decimal TotalEgresosDolares { get; set; }
+
+    public decimal BalanceDolares { get; set; }
+
+    public int IdBilletajeArqueo { get; set; }
+
+    public DateTime? FechaApertura { get; set; }
+
+    public decimal? MontoInicialCordobas { get; set; }
+
+    public decimal? MontoInicialDolares { get; set; }
+
+    public virtual DatosGeneralesColaborador CreadoPor { get; set; }
+
+    public virtual BilletajeArqueo IdBilletajeArqueoNavigation { get; set; }
+
+    public virtual Cajas IdCajaNavigation { get; set; }
 }

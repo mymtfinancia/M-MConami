@@ -3,26 +3,41 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class NotaCreditoV
 {
-    public partial class NotaCreditoV
-    {
-        public int Id { get; set; }
-        public string NombreCliente { get; set; }
-        public string Cedula { get; set; }
-        public int IdPromotor { get; set; }
-        public string Promotor { get; set; }
-        public int IdSucursal { get; set; }
-        public string Sucursal { get; set; }
-        public int IdCredito { get; set; }
-        public string Concepto { get; set; }
-        public DateTime FechaNotaCredito { get; set; }
-        public decimal MontoTotal { get; set; }
-        public DateTime CreadoEn { get; set; }
-        public Guid IdCreadoPor { get; set; }
-        public string CreadoPor { get; set; }
-        public string TipoNota { get; set; }
-        public int IdEstado { get; set; }
-        public string Estado { get; set; }
-    }
+    public int Id { get; set; }
+
+    public string NombreCliente { get; set; }
+
+    public string Cedula { get; set; }
+
+    public int IdPromotor { get; set; }
+
+    public string Promotor { get; set; }
+
+    public int IdSucursal { get; set; }
+
+    public string Sucursal { get; set; }
+
+    public int IdCredito { get; set; }
+
+    public string Concepto { get; set; }
+
+    public DateTime FechaNotaCredito { get; set; }
+
+    public decimal MontoTotal { get; set; }
+
+    public DateTime CreadoEn { get; set; }
+
+    public Guid IdCreadoPor { get; set; }
+
+    public string CreadoPor { get; set; }
+
+    public string TipoNota { get; set; }
+
+    public int IdEstado { get; set; }
+
+    public string Estado { get; set; }
 }

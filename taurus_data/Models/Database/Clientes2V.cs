@@ -3,19 +3,27 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class Clientes2V
 {
-    public partial class Clientes2V
-    {
-        public string Nombres { get; set; }
-        public string Apellidos { get; set; }
-        public string Cedula { get; set; }
-        public string Promotor { get; set; }
-        public string Celular { get; set; }
-        public string DireccionDomicilio { get; set; }
-        public string Municipio { get; set; }
-        public int? CiclosDeCredito { get; set; }
-        public decimal? SaldoTotalActual { get; set; }
-        public string Estado { get; set; }
-    }
+    public string Nombres { get; set; }
+
+    public string Apellidos { get; set; }
+
+    public string Cedula { get; set; }
+
+    public string Promotor { get; set; }
+
+    public string Celular { get; set; }
+
+    public string DireccionDomicilio { get; set; }
+
+    public string Municipio { get; set; }
+
+    public int? CiclosDeCredito { get; set; }
+
+    public decimal? SaldoTotalActual { get; set; }
+
+    public string Estado { get; set; }
 }

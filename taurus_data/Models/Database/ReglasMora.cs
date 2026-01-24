@@ -3,13 +3,15 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class ReglasMora
 {
-    public partial class ReglasMora
-    {
-        public int Id { get; set; }
-        public decimal? RangoMin { get; set; }
-        public decimal? RangoMax { get; set; }
-        public decimal? PorcentajeComision { get; set; }
-    }
+    public int Id { get; set; }
+
+    public decimal? RangoMin { get; set; }
+
+    public decimal? RangoMax { get; set; }
+
+    public decimal? PorcentajeComision { get; set; }
 }

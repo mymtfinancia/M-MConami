@@ -3,27 +3,43 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class ClientesReprestamo
 {
-    public partial class ClientesReprestamo
-    {
-        public int IdPromotor { get; set; }
-        public string Promotor { get; set; }
-        public int? IdSucursal { get; set; }
-        public string Sucursal { get; set; }
-        public int IdCliente { get; set; }
-        public int IdCredito { get; set; }
-        public string Nombres { get; set; }
-        public string Apellidos { get; set; }
-        public string CodigoCredito { get; set; }
-        public decimal MontoDesembolsado { get; set; }
-        public decimal Plazo { get; set; }
-        public decimal MontoCuota { get; set; }
-        public decimal Saldo { get; set; }
-        public decimal? PorcentajePendiente { get; set; }
-        public string Situacion { get; set; }
-        public DateTime? FechaDesembolso { get; set; }
-        public DateTime? FechaCancelacion { get; set; }
-        public int? DiasVencido { get; set; }
-    }
+    public int IdPromotor { get; set; }
+
+    public string Promotor { get; set; }
+
+    public int? IdSucursal { get; set; }
+
+    public string Sucursal { get; set; }
+
+    public int IdCliente { get; set; }
+
+    public int IdCredito { get; set; }
+
+    public string Nombres { get; set; }
+
+    public string Apellidos { get; set; }
+
+    public string CodigoCredito { get; set; }
+
+    public decimal MontoDesembolsado { get; set; }
+
+    public decimal Plazo { get; set; }
+
+    public decimal MontoCuota { get; set; }
+
+    public decimal Saldo { get; set; }
+
+    public decimal? PorcentajePendiente { get; set; }
+
+    public string Situacion { get; set; }
+
+    public DateTime? FechaDesembolso { get; set; }
+
+    public DateTime? FechaCancelacion { get; set; }
+
+    public int? DiasVencido { get; set; }
 }

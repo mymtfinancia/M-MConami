@@ -3,12 +3,13 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class ProductoGarantia
 {
-    public partial class ProductoGarantia
-    {
-        public int Id { get; set; }
-        public string Nombre { get; set; }
-        public int IdEstado { get; set; }
-    }
+    public int Id { get; set; }
+
+    public string Nombre { get; set; }
+
+    public int IdEstado { get; set; }
 }

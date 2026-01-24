@@ -3,27 +3,43 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class DatosParaCobranza
 {
-    public partial class DatosParaCobranza
-    {
-        public int Id { get; set; }
-        public int IdCredito { get; set; }
-        public int IdCliente { get; set; }
-        public string CodigoCredito { get; set; }
-        public string Nombre { get; set; }
-        public int? IdSucursal { get; set; }
-        public string Sucursal { get; set; }
-        public decimal? MontoEnMora { get; set; }
-        public decimal Saldo { get; set; }
-        public int DiasMora { get; set; }
-        public string Estado { get; set; }
-        public int IdEstado { get; set; }
-        public DateTime? FechaDelUltimoPago { get; set; }
-        public int IdPromotor { get; set; }
-        public string Promotor { get; set; }
-        public string Celular { get; set; }
-        public string DireccionDomicilio { get; set; }
-        public int MensajesDeHoy { get; set; }
-    }
+    public int Id { get; set; }
+
+    public int IdCredito { get; set; }
+
+    public int IdCliente { get; set; }
+
+    public string CodigoCredito { get; set; }
+
+    public string Nombre { get; set; }
+
+    public int? IdSucursal { get; set; }
+
+    public string Sucursal { get; set; }
+
+    public decimal? MontoEnMora { get; set; }
+
+    public decimal Saldo { get; set; }
+
+    public int DiasMora { get; set; }
+
+    public string Estado { get; set; }
+
+    public int IdEstado { get; set; }
+
+    public DateTime? FechaDelUltimoPago { get; set; }
+
+    public int IdPromotor { get; set; }
+
+    public string Promotor { get; set; }
+
+    public string Celular { get; set; }
+
+    public string DireccionDomicilio { get; set; }
+
+    public int MensajesDeHoy { get; set; }
 }

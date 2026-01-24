@@ -3,35 +3,59 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class CreditosPorClienteV
 {
-    public partial class CreditosPorClienteV
-    {
-        public string CodigoDeCredito { get; set; }
-        public string Nombres { get; set; }
-        public string Apellidos { get; set; }
-        public string Cedula { get; set; }
-        public int IdPromotor { get; set; }
-        public string Promotor { get; set; }
-        public int IdSucursal { get; set; }
-        public string Sucursal { get; set; }
-        public string Departamento { get; set; }
-        public string Municipio { get; set; }
-        public decimal Capital { get; set; }
-        public decimal MontoDeInteres { get; set; }
-        public decimal CreditoTotal { get; set; }
-        public decimal Plazo { get; set; }
-        public decimal Tasa { get; set; }
-        public string FormaDePago { get; set; }
-        public decimal Cuota { get; set; }
-        public decimal Saldo { get; set; }
-        public decimal? SaldoCapital { get; set; }
-        public decimal? SaldoIntCorriente { get; set; }
-        public decimal? SaldoOtrosGastos { get; set; }
-        public DateTime? FechaDeDesembolso { get; set; }
-        public DateTime? FechaDeVencimiento { get; set; }
-        public DateTime? FechaDeCancelacion { get; set; }
-        public int IdEstado { get; set; }
-        public string Estado { get; set; }
-    }
+    public string CodigoDeCredito { get; set; }
+
+    public string Nombres { get; set; }
+
+    public string Apellidos { get; set; }
+
+    public string Cedula { get; set; }
+
+    public int IdPromotor { get; set; }
+
+    public string Promotor { get; set; }
+
+    public int IdSucursal { get; set; }
+
+    public string Sucursal { get; set; }
+
+    public string Departamento { get; set; }
+
+    public string Municipio { get; set; }
+
+    public decimal Capital { get; set; }
+
+    public decimal MontoDeInteres { get; set; }
+
+    public decimal CreditoTotal { get; set; }
+
+    public decimal Plazo { get; set; }
+
+    public decimal Tasa { get; set; }
+
+    public string FormaDePago { get; set; }
+
+    public decimal Cuota { get; set; }
+
+    public decimal Saldo { get; set; }
+
+    public decimal? SaldoCapital { get; set; }
+
+    public decimal? SaldoIntCorriente { get; set; }
+
+    public decimal? SaldoOtrosGastos { get; set; }
+
+    public DateTime? FechaDeDesembolso { get; set; }
+
+    public DateTime? FechaDeVencimiento { get; set; }
+
+    public DateTime? FechaDeCancelacion { get; set; }
+
+    public int IdEstado { get; set; }
+
+    public string Estado { get; set; }
 }

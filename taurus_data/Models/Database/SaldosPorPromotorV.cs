@@ -3,15 +3,19 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class SaldosPorPromotorV
 {
-    public partial class SaldosPorPromotorV
-    {
-        public int IdPromotor { get; set; }
-        public string Promotor { get; set; }
-        public decimal? SaldoCapital { get; set; }
-        public decimal? SaldoIntCorriente { get; set; }
-        public decimal? SaldoOtrosGastos { get; set; }
-        public decimal? SaldoTotal { get; set; }
-    }
+    public int IdPromotor { get; set; }
+
+    public string Promotor { get; set; }
+
+    public decimal? SaldoCapital { get; set; }
+
+    public decimal? SaldoIntCorriente { get; set; }
+
+    public decimal? SaldoOtrosGastos { get; set; }
+
+    public decimal? SaldoTotal { get; set; }
 }

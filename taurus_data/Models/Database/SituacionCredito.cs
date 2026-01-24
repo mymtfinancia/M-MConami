@@ -3,11 +3,11 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class SituacionCredito
 {
-    public partial class SituacionCredito
-    {
-        public int Id { get; set; }
-        public string Nombre { get; set; }
-    }
+    public int Id { get; set; }
+
+    public string Nombre { get; set; }
 }

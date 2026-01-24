@@ -3,27 +3,43 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class RutaTrabajo
 {
-    public partial class RutaTrabajo
-    {
-        public int IdPromotor { get; set; }
-        public string Promotor { get; set; }
-        public int? IdSucursal { get; set; }
-        public string Sucursal { get; set; }
-        public string Cliente { get; set; }
-        public DateTime? FechaVencimiento { get; set; }
-        public string Estado { get; set; }
-        public decimal Saldo { get; set; }
-        public DateTime? FechaDelUltimoPago { get; set; }
-        public decimal? MontoAPagar { get; set; }
-        public string Telefono { get; set; }
-        public string TelefonoCasa { get; set; }
-        public string Municipio { get; set; }
-        public string BarrioComarca { get; set; }
-        public string DireccionDomicilio { get; set; }
-        public string DireccionNegocio { get; set; }
-        public int? IdEstadoEnRuta { get; set; }
-        public int EsCumpleHoy { get; set; }
-    }
+    public int IdPromotor { get; set; }
+
+    public string Promotor { get; set; }
+
+    public int? IdSucursal { get; set; }
+
+    public string Sucursal { get; set; }
+
+    public string Cliente { get; set; }
+
+    public DateTime? FechaVencimiento { get; set; }
+
+    public string Estado { get; set; }
+
+    public decimal Saldo { get; set; }
+
+    public DateTime? FechaDelUltimoPago { get; set; }
+
+    public decimal? MontoAPagar { get; set; }
+
+    public string Telefono { get; set; }
+
+    public string TelefonoCasa { get; set; }
+
+    public string Municipio { get; set; }
+
+    public string BarrioComarca { get; set; }
+
+    public string DireccionDomicilio { get; set; }
+
+    public string DireccionNegocio { get; set; }
+
+    public int? IdEstadoEnRuta { get; set; }
+
+    public int EsCumpleHoy { get; set; }
 }

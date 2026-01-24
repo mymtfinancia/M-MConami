@@ -5,9 +5,15 @@
     <title>Telerik HTML5 Report Viewer Templates</title>
 
     <!--Telerik served resources. For more information see: http://docs.telerik.com/reporting/html5-report-viewer-styling-and-appearance -->
-    <link href="{service}resources/font/fonticons-17.0.23.315.css/" rel="stylesheet" />
-    <link href="{service}resources/styles/telerikReportViewer-17.0.23.315.css/" rel="stylesheet" />
+    <link href="{service}resources/font/fonticons-17.0.23.118.css/" rel="stylesheet" />
+    <link href="{service}resources/styles/telerikReportViewer-17.0.23.118.css/" rel="stylesheet" />
 
+    <script type="text/javascript">
+        //IE9 fix
+        if (document.documentMode && document.documentMode < 10) {
+            $(".trv-content")[0].style.top = $(".trv-nav").height() + "px";
+        }
+    </script>
 </head>
 <body>
     <template id="trv-parameter">
@@ -120,7 +126,7 @@
                         <li aria-label="ariaLabelMenuNextPage"><a data-command="telerik_ReportViewer_goToNextPage" title="menuNextPageTitle" href="#"><i class="k-icon k-i-seek-e"></i></a></li>
                         <li aria-label="ariaLabelMenuLastPage"><a data-command="telerik_ReportViewer_goToLastPage" title="menuLastPageTitle" href="#"><i class="k-icon k-i-arrow-double-60-right"></i></a></li>
 
-                        <li class="trv-menu-toggleable" aria-label="ariaLabelMenuPrintPreview"><a data-command="telerik_ReportViewer_togglePrintPreview" title="menuPrintPreviewTitle" href="#"><i class="k-icon k-i-file"></i></a></li>
+                        <li aria-label="ariaLabelMenuPrintPreview"><a data-command="telerik_ReportViewer_togglePrintPreview" title="menuPrintPreviewTitle" href="#"><i class="k-icon k-i-file"></i></a></li>
 
                         <li aria-label="ariaLabelMenuExport" id="trv-main-menu-export-command">
                             <a title="menuExportTitle" href="#" data-command="telerik_ReportViewer_export">
@@ -130,15 +136,15 @@
                         </li>
 
                         <li aria-label="ariaLabelMenuPrint"><a data-command="telerik_ReportViewer_print" title="menuPrintTitle" href="#"><i class="k-icon k-i-print"></i></a></li>
-                        <li class="trv-menu-toggleable" aria-label="ariaLabelMenuSendMail"><a data-command="telerik_ReportViewer_toggleSendEmailDialog" title="menuSendMailTitle" href="#"><i class="k-icon k-i-email"></i></a></li>
+                        <li aria-label="ariaLabelMenuSendMail"><a data-command="telerik_ReportViewer_toggleSendEmailDialog" title="menuSendMailTitle" href="#"><i class="k-icon k-i-email"></i></a></li>
 
-                        <li class="trv-menu-toggleable" aria-label="ariaLabelMenuDocumentMap"><a data-command="telerik_ReportViewer_toggleDocumentMap" title="menuDocumentMapTitle" href="#"><i class="k-icon k-i-dictionary-add"></i></a></li>
-                        <li class="trv-menu-toggleable" aria-label="ariaLabelMenuParametersArea"><a data-command="telerik_ReportViewer_toggleParametersArea" title="menuParametersAreaTitle" href="#"><i class="k-icon k-i-filter"></i></a></li>
+                        <li aria-label="ariaLabelMenuDocumentMap"><a data-command="telerik_ReportViewer_toggleDocumentMap" title="menuDocumentMapTitle" href="#"><i class="k-icon k-i-dictionary-add"></i></a></li>
+                        <li aria-label="ariaLabelMenuParametersArea"><a data-command="telerik_ReportViewer_toggleParametersArea" title="menuParametersAreaTitle" href="#"><i class="k-icon k-i-filter"></i></a></li>
 
                         <li aria-label="ariaLabelMenuZoomIn"><a title="menuZoomInTitle" href="#" data-command="telerik_ReportViewer_zoomIn"><i class="k-icon k-i-zoom-in"></i></a></li>
                         <li aria-label="ariaLabelMenuZoomOut"><a title="menuZoomOutTitle" href="#" data-command="telerik_ReportViewer_zoomOut"><i class="k-icon k-i-zoom-out"></i></a></li>
-                        <li class="trv-menu-toggleable" aria-label="ariaLabelMenuPageState"><a title="menuPageStateTitle" href="#" data-command="telerik_ReportViewer_toggleZoomMode"><i class="k-icon k-i-toggle-full-screen-mode"></i></a></li>
-                        <li class="trv-menu-toggleable" aria-label="ariaLabelMenuSearch"><a title="menuSearchTitle" href="#" data-command="telerik_ReportViewer_toggleSearchDialog"><i class="k-icon k-i-search"></i></a></li>
+                        <li aria-label="ariaLabelMenuPageState"><a title="menuPageStateTitle" href="#" data-command="telerik_ReportViewer_toggleZoomMode"><i class="k-icon k-i-toggle-full-screen-mode"></i></a></li>
+                        <li aria-label="ariaLabelMenuSearch"><a title="menuSearchTitle" href="#" data-command="telerik_ReportViewer_toggleSearchDialog"><i class="k-icon k-i-search"></i></a></li>
                     </ul>
                     <ul tabindex="2" aria-label="ariaLabelCompactMenu" class="trv-menu-small" data-role="telerik_ReportViewer_MainMenu">
                         <li aria-label="ariaLabelMenuSideMenu"><a data-command="telerik_ReportViewer_toggleSideMenu" title="menuSideMenuTitle" href="#"><i class="k-icon k-i-reorder"></i></a></li>
@@ -151,8 +157,8 @@
                         </li>
                         <li aria-label="ariaLabelMenuNextPage"><a data-command="telerik_ReportViewer_goToNextPage" title="menuNextPageTitle" href="#"><i class="k-icon k-i-seek-e"></i></a></li>
 
-                        <li class="trv-menu-toggleable" aria-label="ariaLabelMenuDocumentMap"><a data-command="telerik_ReportViewer_toggleDocumentMap" title="menuDocumentMapTitle" href="#"><i class="k-icon k-i-dictionary-add"></i></a></li>
-                        <li class="trv-menu-toggleable" aria-label="ariaLabelMenuParametersArea"><a data-command="telerik_ReportViewer_toggleParametersArea" title="menuParametersAreaTitle" href="#"><i class="k-icon k-i-filter"></i></a></li>
+                        <li aria-label="ariaLabelMenuDocumentMap"><a data-command="telerik_ReportViewer_toggleDocumentMap" title="menuDocumentMapTitle" href="#"><i class="k-icon k-i-dictionary-add"></i></a></li>
+                        <li aria-label="ariaLabelMenuParametersArea"><a data-command="telerik_ReportViewer_toggleParametersArea" title="menuParametersAreaTitle" href="#"><i class="k-icon k-i-filter"></i></a></li>
                     </ul>
                 </div>
 
@@ -327,4 +333,4 @@
 
 </body>
 </html>
-<!-- DO NOT MODIFY OR DELETE THIS LINE! UPGRADE WIZARD CHECKSUM 6DCB23A0213500C0713861BB8A6FC4C9 -->
+<!-- DO NOT MODIFY OR DELETE THIS LINE! UPGRADE WIZARD CHECKSUM 46E4F3235382E428FA22C5A74C173449 -->

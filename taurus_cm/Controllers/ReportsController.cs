@@ -19,6 +19,10 @@ namespace taurus_cm.Controllers
             //CultureInfo culture = new("es-ES"); // Utilizar la cultura española para el formato de fecha
             //culture.DateTimeFormat.ShortDatePattern = "dd/MM/yyyy";
             //Thread.CurrentThread.CurrentCulture = culture;
+
+            Telerik.Reporting.Processing.Data.DbProviderFactories.RegisterFactory("Microsoft.Data.SqlClient",
+            Microsoft.Data.SqlClient.SqlClientFactory.Instance);
+
             if (accessor.HttpContext != null)
             {
                 accessor.HttpContext.Request.Headers.Add("ConnString", configuration.GetConnectionString("DefaultConnection"));

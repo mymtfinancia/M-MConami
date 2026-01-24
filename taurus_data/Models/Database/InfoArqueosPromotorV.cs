@@ -3,20 +3,29 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class InfoArqueosPromotorV
 {
-    public partial class InfoArqueosPromotorV
-    {
-        public int Id { get; set; }
-        public string UserId { get; set; }
-        public string Nombres { get; set; }
-        public string Apellidos { get; set; }
-        public decimal? TotalArquear { get; set; }
-        public string Correo { get; set; }
-        public string Cedula { get; set; }
-        public int Idsucursal { get; set; }
-        public string Sucursal { get; set; }
-        public DateTime? UltimoArqueo { get; set; }
-        public bool? ArqueadoHoy { get; set; }
-    }
+    public int Id { get; set; }
+
+    public string UserId { get; set; }
+
+    public string Nombres { get; set; }
+
+    public string Apellidos { get; set; }
+
+    public decimal? TotalArquear { get; set; }
+
+    public string Correo { get; set; }
+
+    public string Cedula { get; set; }
+
+    public int Idsucursal { get; set; }
+
+    public string Sucursal { get; set; }
+
+    public DateTime? UltimoArqueo { get; set; }
+
+    public bool? ArqueadoHoy { get; set; }
 }

@@ -3,21 +3,31 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class GeoDataPorCliente
 {
-    public partial class GeoDataPorCliente
-    {
-        public int IdCliente { get; set; }
-        public string Cedula { get; set; }
-        public string Nombres { get; set; }
-        public string Apellidos { get; set; }
-        public int IdPromotor { get; set; }
-        public string Promotor { get; set; }
-        public string DireccionDomicilio { get; set; }
-        public string DireccionNegocio { get; set; }
-        public string Latitud { get; set; }
-        public string Longitud { get; set; }
-        public DateTime? FechaDeAlta { get; set; }
-        public decimal SaldoTotalCliente { get; set; }
-    }
+    public int IdCliente { get; set; }
+
+    public string Cedula { get; set; }
+
+    public string Nombres { get; set; }
+
+    public string Apellidos { get; set; }
+
+    public int IdPromotor { get; set; }
+
+    public string Promotor { get; set; }
+
+    public string DireccionDomicilio { get; set; }
+
+    public string DireccionNegocio { get; set; }
+
+    public string Latitud { get; set; }
+
+    public string Longitud { get; set; }
+
+    public DateTime? FechaDeAlta { get; set; }
+
+    public decimal SaldoTotalCliente { get; set; }
 }

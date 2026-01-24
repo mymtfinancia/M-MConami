@@ -3,58 +3,85 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class SolicitudCredito
 {
-    public partial class SolicitudCredito
-    {
-        public SolicitudCredito()
-        {
-            ConsultaCrediticia = new HashSet<ConsultaCrediticia>();
-            DatosDelFiador = new HashSet<DatosDelFiador>();
-            DatosDelNegocio = new HashSet<DatosDelNegocio>();
-            Garantias = new HashSet<Garantias>();
-            ReferenciasPersonales = new HashSet<ReferenciasPersonales>();
-        }
+    public int Id { get; set; }
 
-        public int Id { get; set; }
-        public Guid GuidId { get; set; }
-        public int IdCliente { get; set; }
-        public int IdPromotor { get; set; }
-        public string CodCredito { get; set; }
-        public DateTime? FechaSolicitud { get; set; }
-        public decimal? MontoSolicitado { get; set; }
-        public decimal? PlazoMeses { get; set; }
-        public decimal? TasaMensual { get; set; }
-        public decimal? MontoDeSeguro { get; set; }
-        public int? IdFormaPago { get; set; }
-        public decimal? CuotaCalculada { get; set; }
-        public string Observaciones { get; set; }
-        public int? NumeroCuotas { get; set; }
-        public DateTime? FecPrimeraCuotaSolicitada { get; set; }
-        public DateTime? FecDesembolsoSolicitada { get; set; }
-        public string ComentarioAprobador { get; set; }
-        public string ComentarioFinal { get; set; }
-        public int IdEstado { get; set; }
-        public Guid IdCreadoPor { get; set; }
-        public DateTime ModificadoEn { get; set; }
-        public DateTime CreadoEn { get; set; }
-        public Guid IdModificadoPor { get; set; }
-        public int? IdSucursal { get; set; }
-        public bool? Devuelta { get; set; }
-        public int? IdAnterior { get; set; }
-        public string CodigoAnterior { get; set; }
-        public string NegocioAnterior { get; set; }
-        public string TipoCredito { get; set; }
-        public int DiasCredito { get; set; }
-        public int? IdPromotorOriginal { get; set; }
-        public int? IdConsultaCdr { get; set; }
-        public bool? Editado { get; set; }
+    public Guid GuidId { get; set; }
 
-        public virtual DatosGeneralesCliente IdClienteNavigation { get; set; }
-        public virtual ICollection<ConsultaCrediticia> ConsultaCrediticia { get; set; }
-        public virtual ICollection<DatosDelFiador> DatosDelFiador { get; set; }
-        public virtual ICollection<DatosDelNegocio> DatosDelNegocio { get; set; }
-        public virtual ICollection<Garantias> Garantias { get; set; }
-        public virtual ICollection<ReferenciasPersonales> ReferenciasPersonales { get; set; }
-    }
+    public int IdCliente { get; set; }
+
+    public int IdPromotor { get; set; }
+
+    public string CodCredito { get; set; }
+
+    public DateTime? FechaSolicitud { get; set; }
+
+    public decimal? MontoSolicitado { get; set; }
+
+    public decimal? PlazoMeses { get; set; }
+
+    public decimal? TasaMensual { get; set; }
+
+    public decimal? MontoDeSeguro { get; set; }
+
+    public int? IdFormaPago { get; set; }
+
+    public decimal? CuotaCalculada { get; set; }
+
+    public string Observaciones { get; set; }
+
+    public int? NumeroCuotas { get; set; }
+
+    public DateTime? FecPrimeraCuotaSolicitada { get; set; }
+
+    public DateTime? FecDesembolsoSolicitada { get; set; }
+
+    public string ComentarioAprobador { get; set; }
+
+    public string ComentarioFinal { get; set; }
+
+    public int IdEstado { get; set; }
+
+    public Guid IdCreadoPor { get; set; }
+
+    public DateTime ModificadoEn { get; set; }
+
+    public DateTime CreadoEn { get; set; }
+
+    public Guid IdModificadoPor { get; set; }
+
+    public int? IdSucursal { get; set; }
+
+    public bool? Devuelta { get; set; }
+
+    public int? IdAnterior { get; set; }
+
+    public string CodigoAnterior { get; set; }
+
+    public string NegocioAnterior { get; set; }
+
+    public string TipoCredito { get; set; }
+
+    public int DiasCredito { get; set; }
+
+    public int? IdPromotorOriginal { get; set; }
+
+    public int? IdConsultaCdr { get; set; }
+
+    public bool? Editado { get; set; }
+
+    public virtual ICollection<ConsultaCrediticia> ConsultaCrediticia { get; set; } = new List<ConsultaCrediticia>();
+
+    public virtual ICollection<DatosDelFiador> DatosDelFiador { get; set; } = new List<DatosDelFiador>();
+
+    public virtual ICollection<DatosDelNegocio> DatosDelNegocio { get; set; } = new List<DatosDelNegocio>();
+
+    public virtual ICollection<Garantias> Garantias { get; set; } = new List<Garantias>();
+
+    public virtual DatosGeneralesCliente IdClienteNavigation { get; set; }
+
+    public virtual ICollection<ReferenciasPersonales> ReferenciasPersonales { get; set; } = new List<ReferenciasPersonales>();
 }

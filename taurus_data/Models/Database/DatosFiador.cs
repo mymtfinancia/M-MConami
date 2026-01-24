@@ -3,23 +3,35 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class DatosFiador
 {
-    public partial class DatosFiador
-    {
-        public int IdCredito { get; set; }
-        public string Fiador { get; set; }
-        public string PuestoFiador { get; set; }
-        public string CedulaFiador { get; set; }
-        public decimal? IngresosMensualesFiador { get; set; }
-        public string LugarTrabajoFiador { get; set; }
-        public string DireccionDomiciliarFiador { get; set; }
-        public int IdEstadoCivil { get; set; }
-        public string EstadoCivilFiador { get; set; }
-        public int IdMunicipio { get; set; }
-        public string NombreMunicipio { get; set; }
-        public int IdDepartamento { get; set; }
-        public string NombreDepartamento { get; set; }
-        public string CelularFiador { get; set; }
-    }
+    public int IdCredito { get; set; }
+
+    public string Fiador { get; set; }
+
+    public string PuestoFiador { get; set; }
+
+    public string CedulaFiador { get; set; }
+
+    public decimal? IngresosMensualesFiador { get; set; }
+
+    public string LugarTrabajoFiador { get; set; }
+
+    public string DireccionDomiciliarFiador { get; set; }
+
+    public int IdEstadoCivil { get; set; }
+
+    public string EstadoCivilFiador { get; set; }
+
+    public int IdMunicipio { get; set; }
+
+    public string NombreMunicipio { get; set; }
+
+    public int IdDepartamento { get; set; }
+
+    public string NombreDepartamento { get; set; }
+
+    public string CelularFiador { get; set; }
 }

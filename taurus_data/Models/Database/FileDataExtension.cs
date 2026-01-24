@@ -3,14 +3,15 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
-{
-    public partial class FileDataExtension
-    {
-        public int FileDataExtensionId { get; set; }
-        public int FileDataId { get; set; }
-        public byte[] FileDataContent { get; set; }
+namespace taurus_data.Models.Database;
 
-        public virtual FileData FileData { get; set; }
-    }
+public partial class FileDataExtension
+{
+    public int FileDataExtensionId { get; set; }
+
+    public int FileDataId { get; set; }
+
+    public byte[] FileDataContent { get; set; }
+
+    public virtual FileData FileData { get; set; }
 }

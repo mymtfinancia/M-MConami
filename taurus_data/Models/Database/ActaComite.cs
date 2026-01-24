@@ -3,28 +3,45 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class ActaComite
 {
-    public partial class ActaComite
-    {
-        public int Num { get; set; }
-        public long? NumCiclo { get; set; }
-        public string Cliente { get; set; }
-        public int IdOficial { get; set; }
-        public string OficialCredito { get; set; }
-        public DateTime? FechaAprobacion { get; set; }
-        public decimal MontoCapital { get; set; }
-        public decimal MontoNotaCredito { get; set; }
-        public decimal? MontoEntregar { get; set; }
-        public decimal Plazo { get; set; }
-        public decimal MontoCuota { get; set; }
-        public decimal MontoTotalDelCredito { get; set; }
-        public string TipoDesembolso { get; set; }
-        public int IdSucursal { get; set; }
-        public string Sucursal { get; set; }
-        public int? IdPromotor { get; set; }
-        public string Promotor { get; set; }
-        public int? IdDesembolsador { get; set; }
-        public string Desembolsador { get; set; }
-    }
+    public int Num { get; set; }
+
+    public long? NumCiclo { get; set; }
+
+    public string Cliente { get; set; }
+
+    public int IdOficial { get; set; }
+
+    public string OficialCredito { get; set; }
+
+    public DateTime? FechaAprobacion { get; set; }
+
+    public decimal MontoCapital { get; set; }
+
+    public decimal MontoNotaCredito { get; set; }
+
+    public decimal? MontoEntregar { get; set; }
+
+    public decimal Plazo { get; set; }
+
+    public decimal MontoCuota { get; set; }
+
+    public decimal MontoTotalDelCredito { get; set; }
+
+    public string TipoDesembolso { get; set; }
+
+    public int IdSucursal { get; set; }
+
+    public string Sucursal { get; set; }
+
+    public int? IdPromotor { get; set; }
+
+    public string Promotor { get; set; }
+
+    public int? IdDesembolsador { get; set; }
+
+    public string Desembolsador { get; set; }
 }

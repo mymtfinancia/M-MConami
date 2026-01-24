@@ -3,24 +3,35 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
-{
-    public partial class Garantias
-    {
-        public int Id { get; set; }
-        public int IdCredito { get; set; }
-        public string Descripcion { get; set; }
-        public string Modelo { get; set; }
-        public string Serie { get; set; }
-        public string Color { get; set; }
-        public decimal ValorCliente { get; set; }
-        public decimal ValorInstitucion { get; set; }
-        public DateTime CreadoEn { get; set; }
-        public string Producto { get; set; }
-        public string Marca { get; set; }
-        public int? IdProducto { get; set; }
-        public int? IdMarca { get; set; }
+namespace taurus_data.Models.Database;
 
-        public virtual SolicitudCredito IdCreditoNavigation { get; set; }
-    }
+public partial class Garantias
+{
+    public int Id { get; set; }
+
+    public int IdCredito { get; set; }
+
+    public string Descripcion { get; set; }
+
+    public string Modelo { get; set; }
+
+    public string Serie { get; set; }
+
+    public string Color { get; set; }
+
+    public decimal ValorCliente { get; set; }
+
+    public decimal ValorInstitucion { get; set; }
+
+    public DateTime CreadoEn { get; set; }
+
+    public string Producto { get; set; }
+
+    public string Marca { get; set; }
+
+    public int? IdProducto { get; set; }
+
+    public int? IdMarca { get; set; }
+
+    public virtual SolicitudCredito IdCreditoNavigation { get; set; }
 }

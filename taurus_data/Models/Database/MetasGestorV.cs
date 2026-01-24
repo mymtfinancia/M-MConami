@@ -3,42 +3,73 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class MetasGestorV
 {
-    public partial class MetasGestorV
-    {
-        public int Id { get; set; }
-        public int Idpromotor { get; set; }
-        public string Promotor { get; set; }
-        public int IdSucursal { get; set; }
-        public string Sucursal { get; set; }
-        public int CobrosArealizar { get; set; }
-        public int CobrosHechos { get; set; }
-        public decimal TotalRecuperarDia { get; set; }
-        public decimal TotalRecuperadoDia { get; set; }
-        public decimal? PorcentajeMetaDia { get; set; }
-        public int CobrosHechosMora { get; set; }
-        public decimal TotalRecuperarMora { get; set; }
-        public decimal TotalRecuperadoMora { get; set; }
-        public decimal? PorcentajeMetaMora { get; set; }
-        public int CobrosHechosMoraVencida { get; set; }
-        public decimal TotalRecuperarMoraVencida { get; set; }
-        public decimal TotalRecuperadoMoraVencida { get; set; }
-        public decimal? PorcentajeMetaVencido { get; set; }
-        public decimal RecuperacionOtros { get; set; }
-        public decimal TotalRec { get; set; }
-        public int PorMetaMora { get; set; }
-        public int PorMetaMoraVencida { get; set; }
-        public DateTime FechaCreacion { get; set; }
-        public decimal MoraCorriente { get; set; }
-        public int CantidadCreditosCorriente { get; set; }
-        public decimal MoraVencida { get; set; }
-        public int CantidadCreditosVencida { get; set; }
-        public int? CobrosArealizarMoraDia { get; set; }
-        public decimal? TotalRecuperarMoraDia { get; set; }
-        public int? CobrosHechosMoraDia { get; set; }
-        public decimal? TotalRecuperadoMoraDia { get; set; }
-        public decimal? PorcentajeMetaMoraDia { get; set; }
-        public DateTime? HoraUltimoPago { get; set; }
-    }
+    public int Id { get; set; }
+
+    public int Idpromotor { get; set; }
+
+    public string Promotor { get; set; }
+
+    public int IdSucursal { get; set; }
+
+    public string Sucursal { get; set; }
+
+    public int CobrosArealizar { get; set; }
+
+    public int CobrosHechos { get; set; }
+
+    public decimal TotalRecuperarDia { get; set; }
+
+    public decimal TotalRecuperadoDia { get; set; }
+
+    public decimal? PorcentajeMetaDia { get; set; }
+
+    public int CobrosHechosMora { get; set; }
+
+    public decimal TotalRecuperarMora { get; set; }
+
+    public decimal TotalRecuperadoMora { get; set; }
+
+    public decimal? PorcentajeMetaMora { get; set; }
+
+    public int CobrosHechosMoraVencida { get; set; }
+
+    public decimal TotalRecuperarMoraVencida { get; set; }
+
+    public decimal TotalRecuperadoMoraVencida { get; set; }
+
+    public decimal? PorcentajeMetaVencido { get; set; }
+
+    public decimal RecuperacionOtros { get; set; }
+
+    public decimal TotalRec { get; set; }
+
+    public int PorMetaMora { get; set; }
+
+    public int PorMetaMoraVencida { get; set; }
+
+    public DateTime FechaCreacion { get; set; }
+
+    public decimal MoraCorriente { get; set; }
+
+    public int CantidadCreditosCorriente { get; set; }
+
+    public decimal MoraVencida { get; set; }
+
+    public int CantidadCreditosVencida { get; set; }
+
+    public int? CobrosArealizarMoraDia { get; set; }
+
+    public decimal? TotalRecuperarMoraDia { get; set; }
+
+    public int? CobrosHechosMoraDia { get; set; }
+
+    public decimal? TotalRecuperadoMoraDia { get; set; }
+
+    public decimal? PorcentajeMetaMoraDia { get; set; }
+
+    public DateTime? HoraUltimoPago { get; set; }
 }

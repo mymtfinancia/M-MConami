@@ -3,18 +3,25 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class Usuarios
 {
-    public partial class Usuarios
-    {
-        public int Id { get; set; }
-        public Guid? UserId { get; set; }
-        public string Nombre { get; set; }
-        public string Correo { get; set; }
-        public int IdSucursal { get; set; }
-        public string Sucursal { get; set; }
-        public int IdPuesto { get; set; }
-        public string Puesto { get; set; }
-        public bool? IdEstado { get; set; }
-    }
+    public int Id { get; set; }
+
+    public Guid? UserId { get; set; }
+
+    public string Nombre { get; set; }
+
+    public string Correo { get; set; }
+
+    public int IdSucursal { get; set; }
+
+    public string Sucursal { get; set; }
+
+    public int IdPuesto { get; set; }
+
+    public string Puesto { get; set; }
+
+    public bool? IdEstado { get; set; }
 }

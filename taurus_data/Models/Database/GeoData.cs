@@ -3,24 +3,31 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+/// <summary>
+/// Tabla donde se guardan todos los datos referentes a las geolocalizaciones.
+/// </summary>
+public partial class GeoData
 {
+    public int Id { get; set; }
+
+    public string Latitud { get; set; }
+
+    public string Longitud { get; set; }
+
+    public int IdProcesoSistema { get; set; }
+
     /// <summary>
-    /// Tabla donde se guardan todos los datos referentes a las geolocalizaciones.
+    /// La llave primaria del registro dueño del dato geolocalizado.
     /// </summary>
-    public partial class GeoData
-    {
-        public int Id { get; set; }
-        public string Latitud { get; set; }
-        public string Longitud { get; set; }
-        public int IdProcesoSistema { get; set; }
-        /// <summary>
-        /// La llave primaria del registro dueño del dato geolocalizado.
-        /// </summary>
-        public int IdReferencia { get; set; }
-        public int? IdReferenciaEstado { get; set; }
-        public DateTime CreadoEn { get; set; }
-        public Guid IdCreadoPor { get; set; }
-        public string Recurso { get; set; }
-    }
+    public int IdReferencia { get; set; }
+
+    public int? IdReferenciaEstado { get; set; }
+
+    public DateTime CreadoEn { get; set; }
+
+    public Guid IdCreadoPor { get; set; }
+
+    public string Recurso { get; set; }
 }

@@ -3,24 +3,37 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class HistorialCreditos
 {
-    public partial class HistorialCreditos
-    {
-        public long? NumCiclo { get; set; }
-        public int IdCredito { get; set; }
-        public string CodigoCredito { get; set; }
-        public string Cliente { get; set; }
-        public decimal Capital { get; set; }
-        public DateTime FechaDesembolso { get; set; }
-        public string EstadoActualCredito { get; set; }
-        public DateTime? FechaCancelacion { get; set; }
-        public int TotalAtraso { get; set; }
-        public decimal Plazo { get; set; }
-        public decimal Tasa { get; set; }
-        public string FormaDePago { get; set; }
-        public decimal InteresDelCredito { get; set; }
-        public decimal MontoTotalDelCredito { get; set; }
-        public int IdCliente { get; set; }
-    }
+    public long? NumCiclo { get; set; }
+
+    public int IdCredito { get; set; }
+
+    public string CodigoCredito { get; set; }
+
+    public string Cliente { get; set; }
+
+    public decimal Capital { get; set; }
+
+    public DateTime FechaDesembolso { get; set; }
+
+    public string EstadoActualCredito { get; set; }
+
+    public DateTime? FechaCancelacion { get; set; }
+
+    public int TotalAtraso { get; set; }
+
+    public decimal Plazo { get; set; }
+
+    public decimal Tasa { get; set; }
+
+    public string FormaDePago { get; set; }
+
+    public decimal InteresDelCredito { get; set; }
+
+    public decimal MontoTotalDelCredito { get; set; }
+
+    public int IdCliente { get; set; }
 }

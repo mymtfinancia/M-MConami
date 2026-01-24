@@ -3,40 +3,71 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class DatosInstitucion
 {
-    public partial class DatosInstitucion
-    {
-        public int Id { get; set; }
-        public string Nombre { get; set; }
-        public string Acronimo { get; set; }
-        public string Eslogan { get; set; }
-        public byte[] Logo { get; set; }
-        public string Celular { get; set; }
-        public bool? SinRiesgo { get; set; }
-        public string TipoEntidad { get; set; }
-        public string NumeroCorrelativo { get; set; }
-        public string NumeroEntidad { get; set; }
-        public bool SmsHabilitado { get; set; }
-        public bool SmsNuevaSolicitud { get; set; }
-        public bool SmsConfirmacionPago { get; set; }
-        public string CelSmsNuevaSol { get; set; }
-        public string TipoCalculoCuoa { get; set; }
-        public bool ImprimirCopiaRecibo { get; set; }
-        public int FrecuenciaDeRastreo { get; set; }
-        public bool Geolocalizacion { get; set; }
-        public decimal PorcentageReprestamos { get; set; }
-        public int? DiaDePago { get; set; }
-        public int? EstadoDeFacturacion { get; set; }
-        public string MensajeSistema { get; set; }
-        public int PorMetaMora { get; set; }
-        public int PorMetaMoraVencida { get; set; }
-        public int PorMetaMoraDia { get; set; }
-        public string ApiKey { get; set; }
-        public decimal RecuperacionGestor100Clientes { get; set; }
-        public decimal RecuperacionGestor130Clientes { get; set; }
-        public decimal RecuperacionSupervisor { get; set; }
-        public decimal MetaSucursal400Clientes { get; set; }
-        public decimal MetaSucursal700Clientes { get; set; }
-    }
+    public int Id { get; set; }
+
+    public string Nombre { get; set; }
+
+    public string Acronimo { get; set; }
+
+    public string Eslogan { get; set; }
+
+    public byte[] Logo { get; set; }
+
+    public string Celular { get; set; }
+
+    public bool? SinRiesgo { get; set; }
+
+    public string TipoEntidad { get; set; }
+
+    public string NumeroCorrelativo { get; set; }
+
+    public string NumeroEntidad { get; set; }
+
+    public bool SmsHabilitado { get; set; }
+
+    public bool SmsNuevaSolicitud { get; set; }
+
+    public bool SmsConfirmacionPago { get; set; }
+
+    public string CelSmsNuevaSol { get; set; }
+
+    public string TipoCalculoCuoa { get; set; }
+
+    public bool ImprimirCopiaRecibo { get; set; }
+
+    public int FrecuenciaDeRastreo { get; set; }
+
+    public bool Geolocalizacion { get; set; }
+
+    public decimal PorcentageReprestamos { get; set; }
+
+    public int? DiaDePago { get; set; }
+
+    public int? EstadoDeFacturacion { get; set; }
+
+    public string MensajeSistema { get; set; }
+
+    public int PorMetaMora { get; set; }
+
+    public int PorMetaMoraVencida { get; set; }
+
+    public int PorMetaMoraDia { get; set; }
+
+    public string ApiKey { get; set; }
+
+    public decimal RecuperacionGestor100Clientes { get; set; }
+
+    public decimal RecuperacionGestor130Clientes { get; set; }
+
+    public decimal RecuperacionSupervisor { get; set; }
+
+    public decimal MetaSucursal400Clientes { get; set; }
+
+    public decimal MetaSucursal700Clientes { get; set; }
+
+    public string TelefonoSucursal { get; set; }
 }

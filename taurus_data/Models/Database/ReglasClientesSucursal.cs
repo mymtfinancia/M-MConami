@@ -3,12 +3,13 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class ReglasClientesSucursal
 {
-    public partial class ReglasClientesSucursal
-    {
-        public int Id { get; set; }
-        public int? RangoClientes { get; set; }
-        public decimal? BonoCliente { get; set; }
-    }
+    public int Id { get; set; }
+
+    public int? RangoClientes { get; set; }
+
+    public decimal? BonoCliente { get; set; }
 }

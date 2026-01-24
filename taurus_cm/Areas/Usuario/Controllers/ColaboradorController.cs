@@ -77,7 +77,7 @@ namespace taurus_cm.Areas.Usuario.Controllers
                                                  Id = sa.Id,
                                                  IdSucursal = c.Id,
                                                  Nombre = c.Nombre,
-                                                 Activo = sa.Activo.Value
+                                                 Activo = sa.Activo
                                              }).ToListAsync();
 
             ViewBag.SucursalesAsignadas = sucursalesAsignadas;
@@ -332,7 +332,7 @@ namespace taurus_cm.Areas.Usuario.Controllers
             {
                 // Verificar si ya existe una asignación activa con la misma sucursal y gerente
                 var existeAsignacion = await _context.SucursalesAsignadasGerenteRegional
-                    .AnyAsync(x => x.IdGerente == userId && x.IdSucursal == IdSucursal && x.Activo.Value);
+                    .AnyAsync(x => x.IdGerente == userId && x.IdSucursal == IdSucursal && x.Activo);
 
                 if (existeAsignacion)
                 {

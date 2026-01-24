@@ -3,29 +3,47 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class DatosGeneralesColaboradorV
 {
-    public partial class DatosGeneralesColaboradorV
-    {
-        public int Id { get; set; }
-        public string UserId { get; set; }
-        public string Nombres { get; set; }
-        public string Apellidos { get; set; }
-        public string Correo { get; set; }
-        public string Cedula { get; set; }
-        public int Sucursal { get; set; }
-        public int Puesto { get; set; }
-        public bool? Estado { get; set; }
-        public int IdEstado { get; set; }
-        public bool? AccesoDomingo { get; set; }
-        public string NombrePuesto { get; set; }
-        public string NombreSucursal { get; set; }
-        public int? ProfileImageId { get; set; }
-        public string ProfileImageName { get; set; }
-        public bool GestionaCreditos { get; set; }
-        public string NombreEnRecibo { get; set; }
-        public string Celular { get; set; }
-        public bool AplicaDispensa { get; set; }
-        public int? Idsupervisor { get; set; }
-    }
+    public int Id { get; set; }
+
+    public string UserId { get; set; }
+
+    public string Nombres { get; set; }
+
+    public string Apellidos { get; set; }
+
+    public string Correo { get; set; }
+
+    public string Cedula { get; set; }
+
+    public int Sucursal { get; set; }
+
+    public int Puesto { get; set; }
+
+    public bool? Estado { get; set; }
+
+    public int IdEstado { get; set; }
+
+    public bool? AccesoDomingo { get; set; }
+
+    public string NombrePuesto { get; set; }
+
+    public string NombreSucursal { get; set; }
+
+    public int? ProfileImageId { get; set; }
+
+    public string ProfileImageName { get; set; }
+
+    public bool GestionaCreditos { get; set; }
+
+    public string NombreEnRecibo { get; set; }
+
+    public string Celular { get; set; }
+
+    public bool AplicaDispensa { get; set; }
+
+    public int? Idsupervisor { get; set; }
 }

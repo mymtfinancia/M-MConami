@@ -3,38 +3,47 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class FileData
 {
-    public partial class FileData
-    {
-        public FileData()
-        {
-            FileDataExtension = new HashSet<FileDataExtension>();
-        }
+    public int FileDataId { get; set; }
 
-        public int FileDataId { get; set; }
-        public int SystemProcessId { get; set; }
-        /// <summary>
-        /// La llave primaria del registro al que pertenece el archivo cargado.
-        /// </summary>
-        public int BelongsToId { get; set; }
-        public Guid? BelongsToGuidId { get; set; }
-        /// <summary>
-        /// Alguos archivos son especificos de cierta seccion del registro dueño del archivo. Por ejemplo: La creacion de nuevo cliente necesita seccionar fotos de cedula y fotos de garantias.
-        /// </summary>
-        public int? SectionId { get; set; }
-        public string FileName { get; set; }
-        public string Extension { get; set; }
-        public string MimeType { get; set; }
-        public string Description { get; set; }
-        public int FileSize { get; set; }
-        public DateTime CreatedOn { get; set; }
-        public Guid CreatedByUserId { get; set; }
-        public DateTime ModifiedOn { get; set; }
-        public Guid ModifiedByUserId { get; set; }
-        public short StatusId { get; set; }
-        public bool? Respaldada { get; set; }
+    public int SystemProcessId { get; set; }
 
-        public virtual ICollection<FileDataExtension> FileDataExtension { get; set; }
-    }
+    /// <summary>
+    /// La llave primaria del registro al que pertenece el archivo cargado.
+    /// </summary>
+    public int BelongsToId { get; set; }
+
+    public Guid? BelongsToGuidId { get; set; }
+
+    /// <summary>
+    /// Alguos archivos son especificos de cierta seccion del registro dueño del archivo. Por ejemplo: La creacion de nuevo cliente necesita seccionar fotos de cedula y fotos de garantias.
+    /// </summary>
+    public int? SectionId { get; set; }
+
+    public string FileName { get; set; }
+
+    public string Extension { get; set; }
+
+    public string MimeType { get; set; }
+
+    public string Description { get; set; }
+
+    public int FileSize { get; set; }
+
+    public DateTime CreatedOn { get; set; }
+
+    public Guid CreatedByUserId { get; set; }
+
+    public DateTime ModifiedOn { get; set; }
+
+    public Guid ModifiedByUserId { get; set; }
+
+    public short StatusId { get; set; }
+
+    public bool? Respaldada { get; set; }
+
+    public virtual ICollection<FileDataExtension> FileDataExtension { get; set; } = new List<FileDataExtension>();
 }

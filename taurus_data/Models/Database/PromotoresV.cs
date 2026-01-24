@@ -3,11 +3,11 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class PromotoresV
 {
-    public partial class PromotoresV
-    {
-        public int IdPromotor { get; set; }
-        public string Promotor { get; set; }
-    }
+    public int IdPromotor { get; set; }
+
+    public string Promotor { get; set; }
 }

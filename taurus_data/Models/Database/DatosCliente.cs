@@ -3,35 +3,59 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class DatosCliente
 {
-    public partial class DatosCliente
-    {
-        public int IdSolicitudCredito { get; set; }
-        public string Cliente { get; set; }
-        public string Celular { get; set; }
-        public string Cedula { get; set; }
-        public string DireccionDomicilio { get; set; }
-        public string DireccionNegocio { get; set; }
-        public int? IdDepartamento { get; set; }
-        public string NombreDepartamento { get; set; }
-        public int? IdMunicipio { get; set; }
-        public string NombreMunicipio { get; set; }
-        public string BarrioComarca { get; set; }
-        public int? IdProfesionOficio { get; set; }
-        public string Profesion { get; set; }
-        public int IdEstadoCivil { get; set; }
-        public string EstadoCivilDescripcion { get; set; }
-        public string CodigoCredito { get; set; }
-        public decimal? MontoTotalDelCredito { get; set; }
-        public decimal? PlazoMeses { get; set; }
-        public decimal? TasaMensual { get; set; }
-        public decimal? CuotaCalculada { get; set; }
-        public int? NumeroCuotas { get; set; }
-        public string FormaDePago { get; set; }
-        public DateTime? FechaDesembolso { get; set; }
-        public string FormaPago { get; set; }
-        public bool RequiereFiador { get; set; }
-        public DateTime? FechaCancelacion { get; set; }
-    }
+    public int IdSolicitudCredito { get; set; }
+
+    public string Cliente { get; set; }
+
+    public string Celular { get; set; }
+
+    public string Cedula { get; set; }
+
+    public string DireccionDomicilio { get; set; }
+
+    public string DireccionNegocio { get; set; }
+
+    public int? IdDepartamento { get; set; }
+
+    public string NombreDepartamento { get; set; }
+
+    public int? IdMunicipio { get; set; }
+
+    public string NombreMunicipio { get; set; }
+
+    public string BarrioComarca { get; set; }
+
+    public int? IdProfesionOficio { get; set; }
+
+    public string Profesion { get; set; }
+
+    public int IdEstadoCivil { get; set; }
+
+    public string EstadoCivilDescripcion { get; set; }
+
+    public string CodigoCredito { get; set; }
+
+    public decimal? MontoTotalDelCredito { get; set; }
+
+    public decimal? PlazoMeses { get; set; }
+
+    public decimal? TasaMensual { get; set; }
+
+    public decimal? CuotaCalculada { get; set; }
+
+    public int? NumeroCuotas { get; set; }
+
+    public string FormaDePago { get; set; }
+
+    public DateTime? FechaDesembolso { get; set; }
+
+    public string FormaPago { get; set; }
+
+    public bool RequiereFiador { get; set; }
+
+    public DateTime? FechaCancelacion { get; set; }
 }

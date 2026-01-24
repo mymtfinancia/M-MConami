@@ -3,19 +3,27 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class Cobros
 {
-    public partial class Cobros
-    {
-        public int Id { get; set; }
-        public int IdCredito { get; set; }
-        public int NumeroCuota { get; set; }
-        public DateTime FechaDeCobro { get; set; }
-        public DateTime? FechaEfectiva { get; set; }
-        public int IdPromotor { get; set; }
-        public int IdEstado { get; set; }
-        public Guid IdCreadoPor { get; set; }
-        public DateTime CreadoEn { get; set; }
-        public int? IdAbonoAnterior { get; set; }
-    }
+    public int Id { get; set; }
+
+    public int IdCredito { get; set; }
+
+    public int NumeroCuota { get; set; }
+
+    public DateTime FechaDeCobro { get; set; }
+
+    public DateTime? FechaEfectiva { get; set; }
+
+    public int IdPromotor { get; set; }
+
+    public int IdEstado { get; set; }
+
+    public Guid IdCreadoPor { get; set; }
+
+    public DateTime CreadoEn { get; set; }
+
+    public int? IdAbonoAnterior { get; set; }
 }

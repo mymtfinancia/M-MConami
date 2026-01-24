@@ -3,28 +3,43 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
-{
-    public partial class TransaccionesCaja
-    {
-        public int Id { get; set; }
-        public int IdCaja { get; set; }
-        public decimal MontoTransaccion { get; set; }
-        public DateTime FechaTransaccion { get; set; }
-        public string Descripcion { get; set; }
-        public string Referencia { get; set; }
-        public int CreadoPorId { get; set; }
-        public DateTime CreadoEn { get; set; }
-        public int TipoTransaccionId { get; set; }
-        public int MovimientoId { get; set; }
-        public int IdMoneda { get; set; }
-        public int? Estado { get; set; }
-        public int? IdReferencia { get; set; }
+namespace taurus_data.Models.Database;
 
-        public virtual DatosGeneralesColaborador CreadoPor { get; set; }
-        public virtual Cajas IdCajaNavigation { get; set; }
-        public virtual Moneda IdMonedaNavigation { get; set; }
-        public virtual Movimiento Movimiento { get; set; }
-        public virtual TipoTransaccion TipoTransaccion { get; set; }
-    }
+public partial class TransaccionesCaja
+{
+    public int Id { get; set; }
+
+    public int IdCaja { get; set; }
+
+    public decimal MontoTransaccion { get; set; }
+
+    public DateTime FechaTransaccion { get; set; }
+
+    public string Descripcion { get; set; }
+
+    public string Referencia { get; set; }
+
+    public int CreadoPorId { get; set; }
+
+    public DateTime CreadoEn { get; set; }
+
+    public int TipoTransaccionId { get; set; }
+
+    public int MovimientoId { get; set; }
+
+    public int IdMoneda { get; set; }
+
+    public int? Estado { get; set; }
+
+    public int? IdReferencia { get; set; }
+
+    public virtual DatosGeneralesColaborador CreadoPor { get; set; }
+
+    public virtual Cajas IdCajaNavigation { get; set; }
+
+    public virtual Moneda IdMonedaNavigation { get; set; }
+
+    public virtual Movimiento Movimiento { get; set; }
+
+    public virtual TipoTransaccion TipoTransaccion { get; set; }
 }

@@ -3,22 +3,19 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class Sucursal
 {
-    public partial class Sucursal
-    {
-        public Sucursal()
-        {
-            Cajas = new HashSet<Cajas>();
-            DatosGeneralesColaborador = new HashSet<DatosGeneralesColaborador>();
-        }
+    public int Id { get; set; }
 
-        public int Id { get; set; }
-        public string Nombre { get; set; }
-        public string Descripcion { get; set; }
-        public string TelefonoSucursal { get; set; }
+    public string Nombre { get; set; }
 
-        public virtual ICollection<Cajas> Cajas { get; set; }
-        public virtual ICollection<DatosGeneralesColaborador> DatosGeneralesColaborador { get; set; }
-    }
+    public string Descripcion { get; set; }
+
+    public string TelefonoSucursal { get; set; }
+
+    public virtual ICollection<Cajas> Cajas { get; set; } = new List<Cajas>();
+
+    public virtual ICollection<DatosGeneralesColaborador> DatosGeneralesColaborador { get; set; } = new List<DatosGeneralesColaborador>();
 }

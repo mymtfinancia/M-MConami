@@ -3,24 +3,37 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class ProcesoSistemaV
 {
-    public partial class ProcesoSistemaV
-    {
-        public int Id { get; set; }
-        public int IdGrupo { get; set; }
-        public string GrupoSistema { get; set; }
-        public string IconoGrupo { get; set; }
-        public string NombreProceso { get; set; }
-        public string Area { get; set; }
-        public string Controlador { get; set; }
-        public string Accion { get; set; }
-        public Guid IdCreadoPor { get; set; }
-        public DateTime CreadoEn { get; set; }
-        public Guid IdModificadoPor { get; set; }
-        public DateTime ModificadoEn { get; set; }
-        public int IdEstado { get; set; }
-        public int OrdenMenu { get; set; }
-        public string Descripcion { get; set; }
-    }
+    public int Id { get; set; }
+
+    public int IdGrupo { get; set; }
+
+    public string GrupoSistema { get; set; }
+
+    public string IconoGrupo { get; set; }
+
+    public string NombreProceso { get; set; }
+
+    public string Area { get; set; }
+
+    public string Controlador { get; set; }
+
+    public string Accion { get; set; }
+
+    public Guid IdCreadoPor { get; set; }
+
+    public DateTime CreadoEn { get; set; }
+
+    public Guid IdModificadoPor { get; set; }
+
+    public DateTime ModificadoEn { get; set; }
+
+    public int IdEstado { get; set; }
+
+    public int OrdenMenu { get; set; }
+
+    public string Descripcion { get; set; }
 }

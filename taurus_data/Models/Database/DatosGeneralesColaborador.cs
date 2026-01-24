@@ -3,38 +3,49 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class DatosGeneralesColaborador
 {
-    public partial class DatosGeneralesColaborador
-    {
-        public DatosGeneralesColaborador()
-        {
-            Cajas = new HashSet<Cajas>();
-            HistorialCierresCaja = new HashSet<HistorialCierresCaja>();
-            TransaccionesCaja = new HashSet<TransaccionesCaja>();
-        }
+    public int Id { get; set; }
 
-        public int Id { get; set; }
-        public string UserId { get; set; }
-        public string Nombres { get; set; }
-        public string Apellidos { get; set; }
-        public string Correo { get; set; }
-        public string Cedula { get; set; }
-        public int Sucursal { get; set; }
-        public int Puesto { get; set; }
-        public bool? Estado { get; set; }
-        public int IdEstado { get; set; }
-        public bool? AccesoDomingo { get; set; }
-        public bool GestionaCreditos { get; set; }
-        public string NombreEnRecibo { get; set; }
-        public string Celular { get; set; }
-        public bool AplicaDispensa { get; set; }
-        public int? Idsupervisor { get; set; }
+    public string UserId { get; set; }
 
-        public virtual Puesto PuestoNavigation { get; set; }
-        public virtual Sucursal SucursalNavigation { get; set; }
-        public virtual ICollection<Cajas> Cajas { get; set; }
-        public virtual ICollection<HistorialCierresCaja> HistorialCierresCaja { get; set; }
-        public virtual ICollection<TransaccionesCaja> TransaccionesCaja { get; set; }
-    }
+    public string Nombres { get; set; }
+
+    public string Apellidos { get; set; }
+
+    public string Correo { get; set; }
+
+    public string Cedula { get; set; }
+
+    public int Sucursal { get; set; }
+
+    public int Puesto { get; set; }
+
+    public bool? Estado { get; set; }
+
+    public int IdEstado { get; set; }
+
+    public bool? AccesoDomingo { get; set; }
+
+    public bool GestionaCreditos { get; set; }
+
+    public string NombreEnRecibo { get; set; }
+
+    public string Celular { get; set; }
+
+    public bool AplicaDispensa { get; set; }
+
+    public int? Idsupervisor { get; set; }
+
+    public virtual ICollection<Cajas> Cajas { get; set; } = new List<Cajas>();
+
+    public virtual ICollection<HistorialCierresCaja> HistorialCierresCaja { get; set; } = new List<HistorialCierresCaja>();
+
+    public virtual Puesto PuestoNavigation { get; set; }
+
+    public virtual Sucursal SucursalNavigation { get; set; }
+
+    public virtual ICollection<TransaccionesCaja> TransaccionesCaja { get; set; } = new List<TransaccionesCaja>();
 }

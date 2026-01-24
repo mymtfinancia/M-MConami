@@ -3,14 +3,17 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class InfoArqueoDesembolsadorV
 {
-    public partial class InfoArqueoDesembolsadorV
-    {
-        public int Id { get; set; }
-        public string NombreColaborador { get; set; }
-        public int IdSucursal { get; set; }
-        public string Sucursal { get; set; }
-        public bool? ArqueadoHoy { get; set; }
-    }
+    public int Id { get; set; }
+
+    public string NombreColaborador { get; set; }
+
+    public int IdSucursal { get; set; }
+
+    public string Sucursal { get; set; }
+
+    public bool? ArqueadoHoy { get; set; }
 }

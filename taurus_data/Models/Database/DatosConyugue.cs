@@ -3,25 +3,34 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
-{
-    /// <summary>
-    /// Tabla contenedora de la informacion del conyugue relacionada con un cliente.
-    /// </summary>
-    public partial class DatosConyugue
-    {
-        public int Id { get; set; }
-        public int IdCliente { get; set; }
-        public string Nombres { get; set; }
-        public string Apellidos { get; set; }
-        public string LugarTrabajo { get; set; }
-        public decimal? IngresosMensuales { get; set; }
-        public string Puesto { get; set; }
-        public Guid IdCreadoPor { get; set; }
-        public DateTime CreadoEn { get; set; }
-        public Guid IdModificadoPor { get; set; }
-        public DateTime ModificadoEn { get; set; }
+namespace taurus_data.Models.Database;
 
-        public virtual DatosGeneralesCliente IdClienteNavigation { get; set; }
-    }
+/// <summary>
+/// Tabla contenedora de la informacion del conyugue relacionada con un cliente.
+/// </summary>
+public partial class DatosConyugue
+{
+    public int Id { get; set; }
+
+    public int IdCliente { get; set; }
+
+    public string Nombres { get; set; }
+
+    public string Apellidos { get; set; }
+
+    public string LugarTrabajo { get; set; }
+
+    public decimal? IngresosMensuales { get; set; }
+
+    public string Puesto { get; set; }
+
+    public Guid IdCreadoPor { get; set; }
+
+    public DateTime CreadoEn { get; set; }
+
+    public Guid IdModificadoPor { get; set; }
+
+    public DateTime ModificadoEn { get; set; }
+
+    public virtual DatosGeneralesCliente IdClienteNavigation { get; set; }
 }

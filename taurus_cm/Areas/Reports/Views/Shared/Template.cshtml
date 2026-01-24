@@ -2,25 +2,30 @@
 
 <div id="reportViewer" style="width:100%; height:100%"></div>
 
-@section Styles{
+@section Styles {
     <link href="~/Areas/Reports/kendo.common.min.css" rel="stylesheet" />
     <link href="~/Areas/Reports/kendo.fiori.min.css" rel="stylesheet" />
 }
 
-@section Scripts{
-    <script src="/Areas/Reports/localization.es.js"></script>
-    <script src="/api/reports/resources/js/telerikReportViewer"></script>
+@section Scripts {
+    <script src="~/Areas/Reports/localization.es.js"></script>
+    <script src="~/api/reports/resources/js/telerikReportViewer"></script>
 
     <script type="text/javascript">
         $(document).ready(function () {
             $("#reportViewer")
                 .telerik_ReportViewer({
                     serviceUrl: "/api/reports",
-                    templateUrl: "/areas/reports/16/BasicTemplate.html",
-                    reportSource: {
-                        report: "@(Model.FileName).trdp",
-                        parameters: @Json.Serialize(Model.Parameters)
-                    },
+                    templateUrl: "/areas/reports/17/BasicTemplate.html",
+                    @if (!string.IsNullOrWhiteSpace(Model.FileName))
+                    {
+                            var rs = $@"reportSource: {{
+                                        report: '{Model.FileName}.trdp',
+                                        parameters: {Json.Serialize(Model.Parameters)}
+                                        }}";
+                            @Html.Raw(rs)
+                    }
+    ,
                     scaleMode: telerikReportViewer.ScaleModes.FIT_PAGE_WIDTH,
                     scale: 1.0,
                     pageMode: telerikReportViewer.PageModes.CONTINUOUS_SCROLL,

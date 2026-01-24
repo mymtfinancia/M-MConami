@@ -3,24 +3,37 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class CobroDelDia
 {
-    public partial class CobroDelDia
-    {
-        public int? IdSucursal { get; set; }
-        public string Sucursal { get; set; }
-        public int IdPromotor { get; set; }
-        public string Promotor { get; set; }
-        public string CodigoCredito { get; set; }
-        public string Cliente { get; set; }
-        public string DireccionDomicilio { get; set; }
-        public int? IdCompaniaCelular { get; set; }
-        public string Celular { get; set; }
-        public string TelefonoCasa { get; set; }
-        public decimal Cuota { get; set; }
-        public decimal? MontoEnMora { get; set; }
-        public decimal? SaldoFavor { get; set; }
-        public decimal Saldo { get; set; }
-        public string FormaPago { get; set; }
-    }
+    public int? IdSucursal { get; set; }
+
+    public string Sucursal { get; set; }
+
+    public int IdPromotor { get; set; }
+
+    public string Promotor { get; set; }
+
+    public string CodigoCredito { get; set; }
+
+    public string Cliente { get; set; }
+
+    public string DireccionDomicilio { get; set; }
+
+    public int? IdCompaniaCelular { get; set; }
+
+    public string Celular { get; set; }
+
+    public string TelefonoCasa { get; set; }
+
+    public decimal Cuota { get; set; }
+
+    public decimal? MontoEnMora { get; set; }
+
+    public decimal? SaldoFavor { get; set; }
+
+    public decimal Saldo { get; set; }
+
+    public string FormaPago { get; set; }
 }

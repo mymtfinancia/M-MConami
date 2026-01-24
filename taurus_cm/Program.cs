@@ -8,6 +8,7 @@ using SixLabors.ImageSharp.Web.DependencyInjection;
 using SixLabors.ImageSharp.Web.Processors;
 using SixLabors.ImageSharp.Web.Providers;
 using System.IO.Compression;
+using System.Text.Json.Serialization;
 using taurus_cm.Data;
 using taurus_cm.Utils.Injections;
 using taurus_cm.Utils.Services;
@@ -34,12 +35,22 @@ builder.Services.AddDefaultIdentity<IdentityUser>()
 builder.Services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.FromSeconds(5));
 
 builder.Services.AddDetection();
+
+Newtonsoft.Json.JsonConvert.DefaultSettings = () =>
+    new Newtonsoft.Json.JsonSerializerSettings
+    {
+        ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Ignore,
+        PreserveReferencesHandling = Newtonsoft.Json.PreserveReferencesHandling.Objects
+    };
+
 builder.Services.AddControllersWithViews()
     .AddRazorRuntimeCompilation()
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
         options.JsonSerializerOptions.PropertyNamingPolicy = null;
+        options.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.Preserve;
+        options.JsonSerializerOptions.MaxDepth = 128;
     });
 builder.Services.AddRazorPages().AddNewtonsoftJson();
 builder.Services.AddHttpClient();

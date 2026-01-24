@@ -3,22 +3,33 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class AsignacPermisoUsuarioV
 {
-    public partial class AsignacPermisoUsuarioV
-    {
-        public int IdUsuario { get; set; }
-        public string Correo { get; set; }
-        public string Nombres { get; set; }
-        public string Apellidos { get; set; }
-        public int IdGrupo { get; set; }
-        public string IconoGrupo { get; set; }
-        public string GrupoSistema { get; set; }
-        public int IdProcesoSistema { get; set; }
-        public string NombreProceso { get; set; }
-        public bool? TienePermiso { get; set; }
-        public bool? DescargaReportes { get; set; }
-        public bool? PuedeEditar { get; set; }
-        public bool? PuedeEliminar { get; set; }
-    }
+    public int IdUsuario { get; set; }
+
+    public string Correo { get; set; }
+
+    public string Nombres { get; set; }
+
+    public string Apellidos { get; set; }
+
+    public int IdGrupo { get; set; }
+
+    public string IconoGrupo { get; set; }
+
+    public string GrupoSistema { get; set; }
+
+    public int IdProcesoSistema { get; set; }
+
+    public string NombreProceso { get; set; }
+
+    public bool? TienePermiso { get; set; }
+
+    public bool? DescargaReportes { get; set; }
+
+    public bool? PuedeEditar { get; set; }
+
+    public bool? PuedeEliminar { get; set; }
 }

@@ -3,18 +3,13 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class TipoCaja
 {
-    public partial class TipoCaja
-    {
-        public TipoCaja()
-        {
-            Cajas = new HashSet<Cajas>();
-        }
+    public int Id { get; set; }
 
-        public int Id { get; set; }
-        public string Nombre { get; set; }
+    public string Nombre { get; set; }
 
-        public virtual ICollection<Cajas> Cajas { get; set; }
-    }
+    public virtual ICollection<Cajas> Cajas { get; set; } = new List<Cajas>();
 }

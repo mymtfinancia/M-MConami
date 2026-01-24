@@ -3,15 +3,19 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class PlantillaSms
 {
-    public partial class PlantillaSms
-    {
-        public Guid Id { get; set; }
-        public string Plantilla { get; set; }
-        public Guid? IdCreadoPor { get; set; }
-        public DateTime? CreadoEn { get; set; }
-        public Guid? IdModificadoPor { get; set; }
-        public DateTime? ModificadoEn { get; set; }
-    }
+    public Guid Id { get; set; }
+
+    public string Plantilla { get; set; }
+
+    public Guid? IdCreadoPor { get; set; }
+
+    public DateTime? CreadoEn { get; set; }
+
+    public Guid? IdModificadoPor { get; set; }
+
+    public DateTime? ModificadoEn { get; set; }
 }

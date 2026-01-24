@@ -3,21 +3,17 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class Movimiento
 {
-    public partial class Movimiento
-    {
-        public Movimiento()
-        {
-            TipoTransaccion = new HashSet<TipoTransaccion>();
-            TransaccionesCaja = new HashSet<TransaccionesCaja>();
-        }
+    public int Id { get; set; }
 
-        public int Id { get; set; }
-        public string Nombre { get; set; }
-        public string Descripcion { get; set; }
+    public string Nombre { get; set; }
 
-        public virtual ICollection<TipoTransaccion> TipoTransaccion { get; set; }
-        public virtual ICollection<TransaccionesCaja> TransaccionesCaja { get; set; }
-    }
+    public string Descripcion { get; set; }
+
+    public virtual ICollection<TipoTransaccion> TipoTransaccion { get; set; } = new List<TipoTransaccion>();
+
+    public virtual ICollection<TransaccionesCaja> TransaccionesCaja { get; set; } = new List<TransaccionesCaja>();
 }

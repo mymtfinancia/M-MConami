@@ -3,48 +3,85 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class InformacionClienteV
 {
-    public partial class InformacionClienteV
-    {
-        public int Id { get; set; }
-        public Guid GuidId { get; set; }
-        public string Nombres { get; set; }
-        public string Apellidos { get; set; }
-        public string Cedula { get; set; }
-        public int IdEstadoCivil { get; set; }
-        public string EstadoCivil { get; set; }
-        public string Conyugue { get; set; }
-        public string TelefonoCasa { get; set; }
-        public string Celular { get; set; }
-        public int? IdCompaniaCelular { get; set; }
-        public string CompaniaCelular { get; set; }
-        public int? IdProfesionOficio { get; set; }
-        public string Profesion { get; set; }
-        public int? IdTipoCasa { get; set; }
-        public string TipoCasa { get; set; }
-        public string TiempoResidir { get; set; }
-        public int? IdMunicipio { get; set; }
-        public string Municipio { get; set; }
-        public int? IdDepartamento { get; set; }
-        public string Departamento { get; set; }
-        public int? IdNacionalidad { get; set; }
-        public int? IdGenero { get; set; }
-        public string BarrioComarca { get; set; }
-        public int IdPromotor { get; set; }
-        public string Promotor { get; set; }
-        public int IdSucursal { get; set; }
-        public string Sucursal { get; set; }
-        public bool RequiereFiador { get; set; }
-        public string DireccionDomicilio { get; set; }
-        public string ActividadEconomica { get; set; }
-        public string TipoNegocio { get; set; }
-        public string DireccionNegocio { get; set; }
-        public int CantidadDeCreditos { get; set; }
-        public int IdEstado { get; set; }
-        public Guid IdCreadoPor { get; set; }
-        public DateTime CreadoEn { get; set; }
-        public Guid IdModificadoPor { get; set; }
-        public DateTime ModificadoEn { get; set; }
-    }
+    public int Id { get; set; }
+
+    public Guid GuidId { get; set; }
+
+    public string Nombres { get; set; }
+
+    public string Apellidos { get; set; }
+
+    public string Cedula { get; set; }
+
+    public int IdEstadoCivil { get; set; }
+
+    public string EstadoCivil { get; set; }
+
+    public string Conyugue { get; set; }
+
+    public string TelefonoCasa { get; set; }
+
+    public string Celular { get; set; }
+
+    public int? IdCompaniaCelular { get; set; }
+
+    public string CompaniaCelular { get; set; }
+
+    public int? IdProfesionOficio { get; set; }
+
+    public string Profesion { get; set; }
+
+    public int? IdTipoCasa { get; set; }
+
+    public string TipoCasa { get; set; }
+
+    public string TiempoResidir { get; set; }
+
+    public int? IdMunicipio { get; set; }
+
+    public string Municipio { get; set; }
+
+    public int? IdDepartamento { get; set; }
+
+    public string Departamento { get; set; }
+
+    public int? IdNacionalidad { get; set; }
+
+    public int? IdGenero { get; set; }
+
+    public string BarrioComarca { get; set; }
+
+    public int IdPromotor { get; set; }
+
+    public string Promotor { get; set; }
+
+    public int IdSucursal { get; set; }
+
+    public string Sucursal { get; set; }
+
+    public bool RequiereFiador { get; set; }
+
+    public string DireccionDomicilio { get; set; }
+
+    public string ActividadEconomica { get; set; }
+
+    public string TipoNegocio { get; set; }
+
+    public string DireccionNegocio { get; set; }
+
+    public int CantidadDeCreditos { get; set; }
+
+    public int IdEstado { get; set; }
+
+    public Guid IdCreadoPor { get; set; }
+
+    public DateTime CreadoEn { get; set; }
+
+    public Guid IdModificadoPor { get; set; }
+
+    public DateTime ModificadoEn { get; set; }
 }

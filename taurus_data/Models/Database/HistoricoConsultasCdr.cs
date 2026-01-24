@@ -3,15 +3,19 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class HistoricoConsultasCdr
 {
-    public partial class HistoricoConsultasCdr
-    {
-        public int Id { get; set; }
-        public int IdCentralConsultada { get; set; }
-        public string CedulaConsultada { get; set; }
-        public string Respuesta { get; set; }
-        public DateTime FechaConsulta { get; set; }
-        public Guid IdConsultaHechaPor { get; set; }
-    }
+    public int Id { get; set; }
+
+    public int IdCentralConsultada { get; set; }
+
+    public string CedulaConsultada { get; set; }
+
+    public string Respuesta { get; set; }
+
+    public DateTime FechaConsulta { get; set; }
+
+    public Guid IdConsultaHechaPor { get; set; }
 }

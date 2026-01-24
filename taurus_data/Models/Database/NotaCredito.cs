@@ -3,19 +3,27 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class NotaCredito
 {
-    public partial class NotaCredito
-    {
-        public int Id { get; set; }
-        public int IdReferencia { get; set; }
-        public string Concepto { get; set; }
-        public DateTime Fecha { get; set; }
-        public decimal MontoTotal { get; set; }
-        public DateTime CreadoEn { get; set; }
-        public Guid IdCreadoPor { get; set; }
-        public string ReferenciaNombre { get; set; }
-        public string TipoNota { get; set; }
-        public int IdEstado { get; set; }
-    }
+    public int Id { get; set; }
+
+    public int IdReferencia { get; set; }
+
+    public string Concepto { get; set; }
+
+    public DateTime Fecha { get; set; }
+
+    public decimal MontoTotal { get; set; }
+
+    public DateTime CreadoEn { get; set; }
+
+    public Guid IdCreadoPor { get; set; }
+
+    public string ReferenciaNombre { get; set; }
+
+    public string TipoNota { get; set; }
+
+    public int IdEstado { get; set; }
 }

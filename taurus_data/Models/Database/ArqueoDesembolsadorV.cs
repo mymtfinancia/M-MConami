@@ -3,48 +3,85 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class ArqueoDesembolsadorV
 {
-    public partial class ArqueoDesembolsadorV
-    {
-        public int Id { get; set; }
-        public int IdColaborador { get; set; }
-        public string NombreColaborador { get; set; }
-        public int? Cordobas1000 { get; set; }
-        public int? Cordobas500 { get; set; }
-        public int? Cordobas200 { get; set; }
-        public int? Cordobas100 { get; set; }
-        public int? Cordobas50 { get; set; }
-        public int? Cordobas20 { get; set; }
-        public int? Cordobas10 { get; set; }
-        public int? Cordobas5 { get; set; }
-        public int? Cordobas1 { get; set; }
-        public int? Cordobas05 { get; set; }
-        public int? Cordobas001 { get; set; }
-        public decimal? MontoCordobas1000 { get; set; }
-        public decimal? MontoCordobas500 { get; set; }
-        public decimal? MontoCordobas200 { get; set; }
-        public decimal? MontoCordobas100 { get; set; }
-        public decimal? MontoCordobas50 { get; set; }
-        public decimal? MontoCordobas20 { get; set; }
-        public decimal? MontoCordobas10 { get; set; }
-        public decimal? MontoCordobas5 { get; set; }
-        public decimal? MontoCordobas1 { get; set; }
-        public decimal? MontoCordobas05 { get; set; }
-        public decimal? MontoCordobas001 { get; set; }
-        public decimal TotalCordobas { get; set; }
-        public decimal TotalArquear { get; set; }
-        public decimal TotalDelArqueo { get; set; }
-        public decimal Diferencia { get; set; }
-        public Guid IdCreadoPor { get; set; }
-        public DateTime CreadoEn { get; set; }
-        public int IdSucursal { get; set; }
-        public int? IdEstado { get; set; }
-        public int? TotalDesembolso { get; set; }
-        public int? TotalDevoluciones { get; set; }
-        public decimal? TotalDepositos { get; set; }
-        public decimal? TotalEntregar { get; set; }
-        public string CreadoPor { get; set; }
-        public string NombreSucursal { get; set; }
-    }
+    public int Id { get; set; }
+
+    public int IdColaborador { get; set; }
+
+    public string NombreColaborador { get; set; }
+
+    public int? Cordobas1000 { get; set; }
+
+    public int? Cordobas500 { get; set; }
+
+    public int? Cordobas200 { get; set; }
+
+    public int? Cordobas100 { get; set; }
+
+    public int? Cordobas50 { get; set; }
+
+    public int? Cordobas20 { get; set; }
+
+    public int? Cordobas10 { get; set; }
+
+    public int? Cordobas5 { get; set; }
+
+    public int? Cordobas1 { get; set; }
+
+    public int? Cordobas05 { get; set; }
+
+    public int? Cordobas001 { get; set; }
+
+    public decimal? MontoCordobas1000 { get; set; }
+
+    public decimal? MontoCordobas500 { get; set; }
+
+    public decimal? MontoCordobas200 { get; set; }
+
+    public decimal? MontoCordobas100 { get; set; }
+
+    public decimal? MontoCordobas50 { get; set; }
+
+    public decimal? MontoCordobas20 { get; set; }
+
+    public decimal? MontoCordobas10 { get; set; }
+
+    public decimal? MontoCordobas5 { get; set; }
+
+    public decimal? MontoCordobas1 { get; set; }
+
+    public decimal? MontoCordobas05 { get; set; }
+
+    public decimal? MontoCordobas001 { get; set; }
+
+    public decimal TotalCordobas { get; set; }
+
+    public decimal TotalArquear { get; set; }
+
+    public decimal TotalDelArqueo { get; set; }
+
+    public decimal Diferencia { get; set; }
+
+    public Guid IdCreadoPor { get; set; }
+
+    public DateTime CreadoEn { get; set; }
+
+    public int IdSucursal { get; set; }
+
+    public int? IdEstado { get; set; }
+
+    public int? TotalDesembolso { get; set; }
+
+    public int? TotalDevoluciones { get; set; }
+
+    public decimal? TotalDepositos { get; set; }
+
+    public decimal? TotalEntregar { get; set; }
+
+    public string CreadoPor { get; set; }
+
+    public string NombreSucursal { get; set; }
 }

@@ -3,26 +3,39 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
-{
-    public partial class ConsultaCrediticia
-    {
-        public int Id { get; set; }
-        public int IdCredito { get; set; }
-        public string Entidad { get; set; }
-        public string Departamento { get; set; }
-        public string TipoDeCredito { get; set; }
-        public DateTime? FechaDesembolso { get; set; }
-        public decimal? MontoAprobado { get; set; }
-        public int? PlazoEnMeses { get; set; }
-        public string FormaDePago { get; set; }
-        public decimal? SaldoActual { get; set; }
-        public string EstadoDelCredito { get; set; }
-        public string TipoDeObligacion { get; set; }
-        public decimal? MontoVencido { get; set; }
-        public int? DiasMora { get; set; }
-        public DateTime CreadoEn { get; set; }
+namespace taurus_data.Models.Database;
 
-        public virtual SolicitudCredito IdCreditoNavigation { get; set; }
-    }
+public partial class ConsultaCrediticia
+{
+    public int Id { get; set; }
+
+    public int IdCredito { get; set; }
+
+    public string Entidad { get; set; }
+
+    public string Departamento { get; set; }
+
+    public string TipoDeCredito { get; set; }
+
+    public DateTime? FechaDesembolso { get; set; }
+
+    public decimal? MontoAprobado { get; set; }
+
+    public int? PlazoEnMeses { get; set; }
+
+    public string FormaDePago { get; set; }
+
+    public decimal? SaldoActual { get; set; }
+
+    public string EstadoDelCredito { get; set; }
+
+    public string TipoDeObligacion { get; set; }
+
+    public decimal? MontoVencido { get; set; }
+
+    public int? DiasMora { get; set; }
+
+    public DateTime CreadoEn { get; set; }
+
+    public virtual SolicitudCredito IdCreditoNavigation { get; set; }
 }

@@ -3,15 +3,19 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class GrupoSupervisoresV
 {
-    public partial class GrupoSupervisoresV
-    {
-        public int IdGestor { get; set; }
-        public string NombreGestor { get; set; }
-        public int IdSucursal { get; set; }
-        public string Sucursal { get; set; }
-        public int IdSupervisor { get; set; }
-        public string NombreSupervisor { get; set; }
-    }
+    public int IdGestor { get; set; }
+
+    public string NombreGestor { get; set; }
+
+    public int IdSucursal { get; set; }
+
+    public string Sucursal { get; set; }
+
+    public int IdSupervisor { get; set; }
+
+    public string NombreSupervisor { get; set; }
 }

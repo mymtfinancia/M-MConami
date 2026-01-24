@@ -3,58 +3,105 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class EstadoCuentaCartera
 {
-    public partial class EstadoCuentaCartera
-    {
-        public int Id { get; set; }
-        public int IdCredito { get; set; }
-        public int IdCliente { get; set; }
-        public string CodigoCredito { get; set; }
-        public string TipoCredito { get; set; }
-        public string Nombres { get; set; }
-        public string Apellidos { get; set; }
-        public string Cedula { get; set; }
-        public string BarrioComarca { get; set; }
-        public string DireccionDomicilio { get; set; }
-        public string DireccionNegocio { get; set; }
-        public int? IdDepartamento { get; set; }
-        public string Departamento { get; set; }
-        public int? IdMunicipio { get; set; }
-        public string Municipio { get; set; }
-        public int? IdTipoNegocio { get; set; }
-        public string TipoNegocio { get; set; }
-        public decimal MontoTotalDelCredito { get; set; }
-        public decimal MontoDesembolsado { get; set; }
-        public decimal InteresDelCredito { get; set; }
-        public decimal Plazo { get; set; }
-        public decimal Tasa { get; set; }
-        public decimal Seguro { get; set; }
-        public string FormaDePago { get; set; }
-        public string DiaPago { get; set; }
-        public int NumeroDeCuotas { get; set; }
-        public decimal MontoCuota { get; set; }
-        public decimal Saldo { get; set; }
-        public DateTime FechaDesembolso { get; set; }
-        public DateTime FechaCancelacion { get; set; }
-        public DateTime? FechaDelUltimoPago { get; set; }
-        public DateTime? FechaPrimerCuota { get; set; }
-        public int CuotasEnMora { get; set; }
-        public decimal? MontoEnMora { get; set; }
-        public decimal? SaldoFavor { get; set; }
-        public int IdPromotor { get; set; }
-        public string Promotor { get; set; }
-        public int IdEstado { get; set; }
-        public string Estado { get; set; }
-        public int IdSituacion { get; set; }
-        public string Situacion { get; set; }
-        public int DiasMora { get; set; }
-        public decimal PorcentajePagado { get; set; }
-        public Guid? DesembolsadoPor { get; set; }
-        public DateTime? CanceladoEn { get; set; }
-        public int? IdFiador { get; set; }
-        public string NombreFiador { get; set; }
-        public string CedulaFiador { get; set; }
-        public int? IdGestion { get; set; }
-    }
+    public int Id { get; set; }
+
+    public int IdCredito { get; set; }
+
+    public int IdCliente { get; set; }
+
+    public string CodigoCredito { get; set; }
+
+    public string TipoCredito { get; set; }
+
+    public string Nombres { get; set; }
+
+    public string Apellidos { get; set; }
+
+    public string Cedula { get; set; }
+
+    public string BarrioComarca { get; set; }
+
+    public string DireccionDomicilio { get; set; }
+
+    public string DireccionNegocio { get; set; }
+
+    public int? IdDepartamento { get; set; }
+
+    public string Departamento { get; set; }
+
+    public int? IdMunicipio { get; set; }
+
+    public string Municipio { get; set; }
+
+    public int? IdTipoNegocio { get; set; }
+
+    public string TipoNegocio { get; set; }
+
+    public decimal MontoTotalDelCredito { get; set; }
+
+    public decimal MontoDesembolsado { get; set; }
+
+    public decimal InteresDelCredito { get; set; }
+
+    public decimal Plazo { get; set; }
+
+    public decimal Tasa { get; set; }
+
+    public decimal Seguro { get; set; }
+
+    public string FormaDePago { get; set; }
+
+    public string DiaPago { get; set; }
+
+    public int NumeroDeCuotas { get; set; }
+
+    public decimal MontoCuota { get; set; }
+
+    public decimal Saldo { get; set; }
+
+    public DateTime FechaDesembolso { get; set; }
+
+    public DateTime FechaCancelacion { get; set; }
+
+    public DateTime? FechaDelUltimoPago { get; set; }
+
+    public DateTime? FechaPrimerCuota { get; set; }
+
+    public int CuotasEnMora { get; set; }
+
+    public decimal? MontoEnMora { get; set; }
+
+    public decimal? SaldoFavor { get; set; }
+
+    public int IdPromotor { get; set; }
+
+    public string Promotor { get; set; }
+
+    public int IdEstado { get; set; }
+
+    public string Estado { get; set; }
+
+    public int IdSituacion { get; set; }
+
+    public string Situacion { get; set; }
+
+    public int DiasMora { get; set; }
+
+    public decimal PorcentajePagado { get; set; }
+
+    public Guid? DesembolsadoPor { get; set; }
+
+    public DateTime? CanceladoEn { get; set; }
+
+    public int? IdFiador { get; set; }
+
+    public string NombreFiador { get; set; }
+
+    public string CedulaFiador { get; set; }
+
+    public int? IdGestion { get; set; }
 }

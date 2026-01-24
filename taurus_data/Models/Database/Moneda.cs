@@ -3,22 +3,21 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class Moneda
 {
-    public partial class Moneda
-    {
-        public Moneda()
-        {
-            TransaccionesCaja = new HashSet<TransaccionesCaja>();
-        }
+    public int IdMoneda { get; set; }
 
-        public int IdMoneda { get; set; }
-        public string CodigoMoneda { get; set; }
-        public string Nombre { get; set; }
-        public string Simbolo { get; set; }
-        public decimal? TasaDeCambio { get; set; }
-        public DateTime FechaActualizacion { get; set; }
+    public string CodigoMoneda { get; set; }
 
-        public virtual ICollection<TransaccionesCaja> TransaccionesCaja { get; set; }
-    }
+    public string Nombre { get; set; }
+
+    public string Simbolo { get; set; }
+
+    public decimal? TasaDeCambio { get; set; }
+
+    public DateTime FechaActualizacion { get; set; }
+
+    public virtual ICollection<TransaccionesCaja> TransaccionesCaja { get; set; } = new List<TransaccionesCaja>();
 }

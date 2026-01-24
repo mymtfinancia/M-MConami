@@ -3,34 +3,57 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class CarteraActivaCumpleanosV
 {
-    public partial class CarteraActivaCumpleanosV
-    {
-        public int IdCredito { get; set; }
-        public string CodigoCredito { get; set; }
-        public long? Ciclo { get; set; }
-        public string Nombres { get; set; }
-        public string Celular { get; set; }
-        public int? IdSucursal { get; set; }
-        public string Sucursal { get; set; }
-        public int IdPromotor { get; set; }
-        public string Promotor { get; set; }
-        public string Cedula { get; set; }
-        public int EsCumpleHoy { get; set; }
-        public DateTime? FechaNacimiento { get; set; }
-        public decimal MontoTotalDelCredito { get; set; }
-        public decimal Saldo { get; set; }
-        public decimal MontoCuota { get; set; }
-        public decimal Plazo { get; set; }
-        public decimal Tasa { get; set; }
-        public string Estado { get; set; }
-        public int NumeroDeCuotas { get; set; }
-        public string FormaDePago { get; set; }
-        public decimal PorcentajePagado { get; set; }
-        public DateTime? FechaSolicitud { get; set; }
-        public DateTime? FechaDelUltimoPago { get; set; }
-        public DateTime FechaDesembolso { get; set; }
-        public DateTime FechaCancelacion { get; set; }
-    }
+    public int IdCredito { get; set; }
+
+    public string CodigoCredito { get; set; }
+
+    public long? Ciclo { get; set; }
+
+    public string Nombres { get; set; }
+
+    public string Celular { get; set; }
+
+    public int? IdSucursal { get; set; }
+
+    public string Sucursal { get; set; }
+
+    public int IdPromotor { get; set; }
+
+    public string Promotor { get; set; }
+
+    public string Cedula { get; set; }
+
+    public int EsCumpleHoy { get; set; }
+
+    public DateTime? FechaNacimiento { get; set; }
+
+    public decimal MontoTotalDelCredito { get; set; }
+
+    public decimal Saldo { get; set; }
+
+    public decimal MontoCuota { get; set; }
+
+    public decimal Plazo { get; set; }
+
+    public decimal Tasa { get; set; }
+
+    public string Estado { get; set; }
+
+    public int NumeroDeCuotas { get; set; }
+
+    public string FormaDePago { get; set; }
+
+    public decimal PorcentajePagado { get; set; }
+
+    public DateTime? FechaSolicitud { get; set; }
+
+    public DateTime? FechaDelUltimoPago { get; set; }
+
+    public DateTime FechaDesembolso { get; set; }
+
+    public DateTime FechaCancelacion { get; set; }
 }

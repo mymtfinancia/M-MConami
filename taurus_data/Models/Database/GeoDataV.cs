@@ -3,20 +3,29 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class GeoDataV
 {
-    public partial class GeoDataV
-    {
-        public int Id { get; set; }
-        public string Latitud { get; set; }
-        public string Longitud { get; set; }
-        public int IdProcesoSistema { get; set; }
-        public string NombreProceso { get; set; }
-        public string Recurso { get; set; }
-        public int IdColaborador { get; set; }
-        public string Promotor { get; set; }
-        public DateTime CreadoEn { get; set; }
-        public Guid IdCreadoPor { get; set; }
-        public int Puesto { get; set; }
-    }
+    public int Id { get; set; }
+
+    public string Latitud { get; set; }
+
+    public string Longitud { get; set; }
+
+    public int IdProcesoSistema { get; set; }
+
+    public string NombreProceso { get; set; }
+
+    public string Recurso { get; set; }
+
+    public int IdColaborador { get; set; }
+
+    public string Promotor { get; set; }
+
+    public DateTime CreadoEn { get; set; }
+
+    public Guid IdCreadoPor { get; set; }
+
+    public int Puesto { get; set; }
 }

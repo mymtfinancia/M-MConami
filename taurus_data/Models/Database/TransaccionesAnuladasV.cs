@@ -3,21 +3,31 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class TransaccionesAnuladasV
 {
-    public partial class TransaccionesAnuladasV
-    {
-        public int IdBitacora { get; set; }
-        public int IdTransaccion { get; set; }
-        public int TipoTransaccionId { get; set; }
-        public string TipoTransaccion { get; set; }
-        public string NombreColaborador { get; set; }
-        public int IdSucursal { get; set; }
-        public string Sucursal { get; set; }
-        public decimal MontoTransaccion { get; set; }
-        public DateTime? FechaAnulacion { get; set; }
-        public string Moneda { get; set; }
-        public DateTime FechaTransaccion { get; set; }
-        public string HoraTransaccion { get; set; }
-    }
+    public int IdBitacora { get; set; }
+
+    public int IdTransaccion { get; set; }
+
+    public int TipoTransaccionId { get; set; }
+
+    public string TipoTransaccion { get; set; }
+
+    public string NombreColaborador { get; set; }
+
+    public int IdSucursal { get; set; }
+
+    public string Sucursal { get; set; }
+
+    public decimal MontoTransaccion { get; set; }
+
+    public DateTime? FechaAnulacion { get; set; }
+
+    public string Moneda { get; set; }
+
+    public DateTime FechaTransaccion { get; set; }
+
+    public string HoraTransaccion { get; set; }
 }

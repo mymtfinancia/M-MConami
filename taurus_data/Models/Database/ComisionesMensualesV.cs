@@ -3,24 +3,37 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class ComisionesMensualesV
 {
-    public partial class ComisionesMensualesV
-    {
-        public int Id { get; set; }
-        public int? ColaboradorId { get; set; }
-        public string Nombre { get; set; }
-        public int? PuestoId { get; set; }
-        public string Puesto { get; set; }
-        public int? SucursalId { get; set; }
-        public string Sucursal { get; set; }
-        public DateTime? FechaGeneracion { get; set; }
-        public int? ClientesTotales { get; set; }
-        public int? ClientesVencidos { get; set; }
-        public int? ClientesCorrientes { get; set; }
-        public decimal? RecuperacionMes { get; set; }
-        public decimal? PorMora { get; set; }
-        public decimal? Comision { get; set; }
-        public int Tipo { get; set; }
-    }
+    public int Id { get; set; }
+
+    public int? ColaboradorId { get; set; }
+
+    public string Nombre { get; set; }
+
+    public int? PuestoId { get; set; }
+
+    public string Puesto { get; set; }
+
+    public int? SucursalId { get; set; }
+
+    public string Sucursal { get; set; }
+
+    public DateTime? FechaGeneracion { get; set; }
+
+    public int? ClientesTotales { get; set; }
+
+    public int? ClientesVencidos { get; set; }
+
+    public int? ClientesCorrientes { get; set; }
+
+    public decimal? RecuperacionMes { get; set; }
+
+    public decimal? PorMora { get; set; }
+
+    public decimal? Comision { get; set; }
+
+    public int Tipo { get; set; }
 }

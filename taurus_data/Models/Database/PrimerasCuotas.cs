@@ -3,25 +3,39 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class PrimerasCuotas
 {
-    public partial class PrimerasCuotas
-    {
-        public int IdCredito { get; set; }
-        public int? IdSucursal { get; set; }
-        public string TipoCredito { get; set; }
-        public string Sucursal { get; set; }
-        public string Nombres { get; set; }
-        public string Apellidos { get; set; }
-        public int IdPromotor { get; set; }
-        public string Promotor { get; set; }
-        public string CodigoCredito { get; set; }
-        public int? NumCreditos { get; set; }
-        public DateTime FechaDesembolso { get; set; }
-        public DateTime? FechaPrimerCuota { get; set; }
-        public decimal Cuota { get; set; }
-        public string FormaDePago { get; set; }
-        public string EstadoCredito { get; set; }
-        public string PrimeraPagada { get; set; }
-    }
+    public int IdCredito { get; set; }
+
+    public int? IdSucursal { get; set; }
+
+    public string TipoCredito { get; set; }
+
+    public string Sucursal { get; set; }
+
+    public string Nombres { get; set; }
+
+    public string Apellidos { get; set; }
+
+    public int IdPromotor { get; set; }
+
+    public string Promotor { get; set; }
+
+    public string CodigoCredito { get; set; }
+
+    public int? NumCreditos { get; set; }
+
+    public DateTime FechaDesembolso { get; set; }
+
+    public DateTime? FechaPrimerCuota { get; set; }
+
+    public decimal Cuota { get; set; }
+
+    public string FormaDePago { get; set; }
+
+    public string EstadoCredito { get; set; }
+
+    public string PrimeraPagada { get; set; }
 }

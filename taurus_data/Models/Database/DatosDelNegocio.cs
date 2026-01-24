@@ -3,22 +3,31 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
-{
-    public partial class DatosDelNegocio
-    {
-        public int Id { get; set; }
-        public int IdSolicitudCredito { get; set; }
-        public int IdCliente { get; set; }
-        public int? IdTipoNegocio { get; set; }
-        public string Antiguedad { get; set; }
-        public int? IdActividadEconomica { get; set; }
-        public string DireccionNegocio { get; set; }
-        public Guid IdCreadoPor { get; set; }
-        public DateTime CreadoEn { get; set; }
-        public Guid IdModificadoPor { get; set; }
-        public DateTime ModificadoEn { get; set; }
+namespace taurus_data.Models.Database;
 
-        public virtual SolicitudCredito IdSolicitudCreditoNavigation { get; set; }
-    }
+public partial class DatosDelNegocio
+{
+    public int Id { get; set; }
+
+    public int IdSolicitudCredito { get; set; }
+
+    public int IdCliente { get; set; }
+
+    public int? IdTipoNegocio { get; set; }
+
+    public string Antiguedad { get; set; }
+
+    public int? IdActividadEconomica { get; set; }
+
+    public string DireccionNegocio { get; set; }
+
+    public Guid IdCreadoPor { get; set; }
+
+    public DateTime CreadoEn { get; set; }
+
+    public Guid IdModificadoPor { get; set; }
+
+    public DateTime ModificadoEn { get; set; }
+
+    public virtual SolicitudCredito IdSolicitudCreditoNavigation { get; set; }
 }

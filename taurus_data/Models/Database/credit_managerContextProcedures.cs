@@ -32,39 +32,6 @@ namespace taurus_data.Models.Database
         {
             return Procedures;
         }
-
-        protected void OnModelCreatingGeneratedProcedures(ModelBuilder modelBuilder)
-        {
-            modelBuilder.Entity<ActualizarNotaCreditoResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<CambiarPromotorResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<ComparativoIndicadoresVencidosResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<ComparativoIndicadoresVencidosSucursalResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<ComparativoIndicadoresVencidosSupervisorResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<ConsolidadoCredito_SPResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<GenerarPlanDePagoResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<GenerarPlanDePagosCalculadoraResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<Hoja1Result>().HasNoKey().ToView(null);
-            modelBuilder.Entity<Hoja2Result>().HasNoKey().ToView(null);
-            modelBuilder.Entity<IndicadoresGlobalesResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<IndicadoresPorSucursalResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<IndicadoresPorSupervisorResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<InformeDelMesResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<ObtenerDatosParaAbonoPagoResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<ObtenerEstadisticasResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<ObtenerUsuariosResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<ObtenerUsuariosConCarteraResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<RecuperacionPorEstadoResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<ReporteMoraResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<RetencionResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<SP_ActualizarCreditoResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<SP_CalcularCuotaResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<sp_clientesCuotasMoraResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<SP_EstadisticasResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<sp_MetasConsolidadoSucursalResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<sp_obtenerImagenResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<sp_TransaccionesPorCajaResult>().HasNoKey().ToView(null);
-            modelBuilder.Entity<SP_UltimaUbicUsuarioResult>().HasNoKey().ToView(null);
-        }
     }
 
     public partial class credit_managerContextProcedures : Icredit_managerContextProcedures
@@ -76,7 +43,7 @@ namespace taurus_data.Models.Database
             _context = context;
         }
 
-        public virtual async Task<int> AbrirCajaAsync(int? IdCaja, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<int> AbrirCajaAsync(int? idCaja, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -90,7 +57,7 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "IdCaja",
-                    Value = IdCaja ?? Convert.DBNull,
+                    Value = idCaja ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 parameterreturnValue,
@@ -102,7 +69,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<int> ActualizarCarteraAsync(int? IdCredito, DateTime? FechaDeCierre, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<ActualizarCarteraResult>> ActualizarCarteraAsync(int? idCredito, DateTime? fechaDeCierre, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -116,25 +83,25 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "IdCredito",
-                    Value = IdCredito ?? Convert.DBNull,
+                    Value = idCredito ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
                 {
                     ParameterName = "FechaDeCierre",
-                    Value = FechaDeCierre ?? Convert.DBNull,
+                    Value = fechaDeCierre ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Date,
                 },
                 parameterreturnValue,
             };
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Credito].[ActualizarCartera] @IdCredito = @IdCredito, @FechaDeCierre = @FechaDeCierre", sqlParameters, cancellationToken);
+            var _ = await _context.SqlQueryAsync<ActualizarCarteraResult>("EXEC @returnValue = [Credito].[ActualizarCartera] @IdCredito = @IdCredito, @FechaDeCierre = @FechaDeCierre", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
             return _;
         }
 
-        public virtual async Task<List<ActualizarNotaCreditoResult>> ActualizarNotaCreditoAsync(int? IdCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<ActualizarNotaCreditoResult>> ActualizarNotaCreditoAsync(int? idCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -148,7 +115,7 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "IdCredito",
-                    Value = IdCredito ?? Convert.DBNull,
+                    Value = idCredito ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 parameterreturnValue,
@@ -160,7 +127,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<int> BitacoraEliminarNCPendienteAsync(int? IdNotaCredito, Guid? UserId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<int> BitacoraEliminarNCPendienteAsync(int? idNotaCredito, Guid? userId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -174,13 +141,13 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "IdNotaCredito",
-                    Value = IdNotaCredito ?? Convert.DBNull,
+                    Value = idNotaCredito ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
                 {
                     ParameterName = "UserId",
-                    Value = UserId ?? Convert.DBNull,
+                    Value = userId ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.UniqueIdentifier,
                 },
                 parameterreturnValue,
@@ -192,7 +159,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<int> CambiarPagosNCAsync(int? IdPago, Guid? UserId, bool? NotaCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<int> CambiarPagosNCAsync(int? idPago, Guid? userId, bool? notaCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -206,19 +173,19 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "IdPago",
-                    Value = IdPago ?? Convert.DBNull,
+                    Value = idPago ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
                 {
                     ParameterName = "UserId",
-                    Value = UserId ?? Convert.DBNull,
+                    Value = userId ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.UniqueIdentifier,
                 },
                 new SqlParameter
                 {
                     ParameterName = "NotaCredito",
-                    Value = NotaCredito ?? Convert.DBNull,
+                    Value = notaCredito ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Bit,
                 },
                 parameterreturnValue,
@@ -230,7 +197,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<List<CambiarPromotorResult>> CambiarPromotorAsync(int? IdCliente, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<CambiarPromotorResult>> CambiarPromotorAsync(int? idCliente, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -244,7 +211,7 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "IdCliente",
-                    Value = IdCliente ?? Convert.DBNull,
+                    Value = idCliente ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 parameterreturnValue,
@@ -256,7 +223,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<int> ComiteMoraAsync(int? IdGestor, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<ComiteMoraResult>> ComiteMoraAsync(int? idGestor, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -270,19 +237,19 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "IdGestor",
-                    Value = IdGestor ?? Convert.DBNull,
+                    Value = idGestor ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 parameterreturnValue,
             };
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Reporte].[ComiteMora] @IdGestor = @IdGestor", sqlParameters, cancellationToken);
+            var _ = await _context.SqlQueryAsync<ComiteMoraResult>("EXEC @returnValue = [Reporte].[ComiteMora] @IdGestor = @IdGestor", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
             return _;
         }
 
-        public virtual async Task<List<ComparativoIndicadoresVencidosResult>> ComparativoIndicadoresVencidosAsync(string ListaId, DateTime? FechaInicio, DateTime? FechaFin, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<ComparativoIndicadoresVencidosResult>> ComparativoIndicadoresVencidosAsync(string listaId, DateTime? fechaInicio, DateTime? fechaFin, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -297,19 +264,19 @@ namespace taurus_data.Models.Database
                 {
                     ParameterName = "ListaId",
                     Size = 400,
-                    Value = ListaId ?? Convert.DBNull,
+                    Value = listaId ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.VarChar,
                 },
                 new SqlParameter
                 {
                     ParameterName = "FechaInicio",
-                    Value = FechaInicio ?? Convert.DBNull,
+                    Value = fechaInicio ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Date,
                 },
                 new SqlParameter
                 {
                     ParameterName = "FechaFin",
-                    Value = FechaFin ?? Convert.DBNull,
+                    Value = fechaFin ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Date,
                 },
                 parameterreturnValue,
@@ -321,7 +288,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<List<ComparativoIndicadoresVencidosSucursalResult>> ComparativoIndicadoresVencidosSucursalAsync(string ListaId, DateTime? FechaInicio, DateTime? FechaFin, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<ComparativoIndicadoresVencidosSucursalResult>> ComparativoIndicadoresVencidosSucursalAsync(string listaId, DateTime? fechaInicio, DateTime? fechaFin, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -336,19 +303,19 @@ namespace taurus_data.Models.Database
                 {
                     ParameterName = "ListaId",
                     Size = 400,
-                    Value = ListaId ?? Convert.DBNull,
+                    Value = listaId ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.VarChar,
                 },
                 new SqlParameter
                 {
                     ParameterName = "FechaInicio",
-                    Value = FechaInicio ?? Convert.DBNull,
+                    Value = fechaInicio ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Date,
                 },
                 new SqlParameter
                 {
                     ParameterName = "FechaFin",
-                    Value = FechaFin ?? Convert.DBNull,
+                    Value = fechaFin ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Date,
                 },
                 parameterreturnValue,
@@ -360,7 +327,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<List<ComparativoIndicadoresVencidosSupervisorResult>> ComparativoIndicadoresVencidosSupervisorAsync(string ListaId, DateTime? FechaInicio, DateTime? FechaFin, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<ComparativoIndicadoresVencidosSupervisorResult>> ComparativoIndicadoresVencidosSupervisorAsync(string listaId, DateTime? fechaInicio, DateTime? fechaFin, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -375,19 +342,19 @@ namespace taurus_data.Models.Database
                 {
                     ParameterName = "ListaId",
                     Size = 400,
-                    Value = ListaId ?? Convert.DBNull,
+                    Value = listaId ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.VarChar,
                 },
                 new SqlParameter
                 {
                     ParameterName = "FechaInicio",
-                    Value = FechaInicio ?? Convert.DBNull,
+                    Value = fechaInicio ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Date,
                 },
                 new SqlParameter
                 {
                     ParameterName = "FechaFin",
-                    Value = FechaFin ?? Convert.DBNull,
+                    Value = fechaFin ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Date,
                 },
                 parameterreturnValue,
@@ -399,7 +366,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<List<ConsolidadoCredito_SPResult>> ConsolidadoCredito_SPAsync(int? IdSucursal, int? IdPromotor, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<ConsolidadoCredito_SPResult>> ConsolidadoCredito_SPAsync(int? idSucursal, int? idPromotor, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -413,13 +380,13 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "IdSucursal",
-                    Value = IdSucursal ?? Convert.DBNull,
+                    Value = idSucursal ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
                 {
                     ParameterName = "IdPromotor",
-                    Value = IdPromotor ?? Convert.DBNull,
+                    Value = idPromotor ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 parameterreturnValue,
@@ -431,7 +398,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<int> CrearCajaAsync(int? IdSucursal, decimal? MontoInicial, int? IdCajero, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<int> CrearCajaAsync(int? idSucursal, decimal? montoInicial, int? idCajero, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -445,7 +412,7 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "IdSucursal",
-                    Value = IdSucursal ?? Convert.DBNull,
+                    Value = idSucursal ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
@@ -453,13 +420,13 @@ namespace taurus_data.Models.Database
                     ParameterName = "MontoInicial",
                     Precision = 10,
                     Scale = 2,
-                    Value = MontoInicial ?? Convert.DBNull,
+                    Value = montoInicial ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Decimal,
                 },
                 new SqlParameter
                 {
                     ParameterName = "IdCajero",
-                    Value = IdCajero ?? Convert.DBNull,
+                    Value = idCajero ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 parameterreturnValue,
@@ -471,7 +438,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<int> CrearTransaccionAsync(int? IdCaja, decimal? MontoTransaccion, int? MovimientoId, int? IdMoneda, string Descripcion, string Referencia, DateTime? FechaTransaccion, int? TipoTransaccionId, Guid? UsuarioId, int? IdRerencia, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<int> CrearTransaccionAsync(int? idCaja, decimal? montoTransaccion, int? movimientoId, int? idMoneda, string descripcion, string referencia, DateTime? fechaTransaccion, int? tipoTransaccionId, Guid? usuarioId, int? idRerencia, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -485,7 +452,7 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "IdCaja",
-                    Value = IdCaja ?? Convert.DBNull,
+                    Value = idCaja ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
@@ -493,57 +460,57 @@ namespace taurus_data.Models.Database
                     ParameterName = "MontoTransaccion",
                     Precision = 12,
                     Scale = 2,
-                    Value = MontoTransaccion ?? Convert.DBNull,
+                    Value = montoTransaccion ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Decimal,
                 },
                 new SqlParameter
                 {
                     ParameterName = "MovimientoId",
-                    Value = MovimientoId ?? Convert.DBNull,
+                    Value = movimientoId ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
                 {
                     ParameterName = "IdMoneda",
-                    Value = IdMoneda ?? Convert.DBNull,
+                    Value = idMoneda ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
                 {
                     ParameterName = "Descripcion",
                     Size = 100,
-                    Value = Descripcion ?? Convert.DBNull,
+                    Value = descripcion ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.VarChar,
                 },
                 new SqlParameter
                 {
                     ParameterName = "Referencia",
                     Size = 50,
-                    Value = Referencia ?? Convert.DBNull,
+                    Value = referencia ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.VarChar,
                 },
                 new SqlParameter
                 {
                     ParameterName = "FechaTransaccion",
-                    Value = FechaTransaccion ?? Convert.DBNull,
+                    Value = fechaTransaccion ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.DateTime,
                 },
                 new SqlParameter
                 {
                     ParameterName = "TipoTransaccionId",
-                    Value = TipoTransaccionId ?? Convert.DBNull,
+                    Value = tipoTransaccionId ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
                 {
                     ParameterName = "UsuarioId",
-                    Value = UsuarioId ?? Convert.DBNull,
+                    Value = usuarioId ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.UniqueIdentifier,
                 },
                 new SqlParameter
                 {
                     ParameterName = "IdRerencia",
-                    Value = IdRerencia ?? Convert.DBNull,
+                    Value = idRerencia ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 parameterreturnValue,
@@ -555,7 +522,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<int> EliminarAbonoAsync(int? IdPago, Guid? UserId, string RazonAnulacion, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<EliminarAbonoResult>> EliminarAbonoAsync(int? idPago, Guid? userId, string razonAnulacion, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -569,32 +536,32 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "IdPago",
-                    Value = IdPago ?? Convert.DBNull,
+                    Value = idPago ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
                 {
                     ParameterName = "UserId",
-                    Value = UserId ?? Convert.DBNull,
+                    Value = userId ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.UniqueIdentifier,
                 },
                 new SqlParameter
                 {
                     ParameterName = "RazonAnulacion",
                     Size = 300,
-                    Value = RazonAnulacion ?? Convert.DBNull,
+                    Value = razonAnulacion ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.VarChar,
                 },
                 parameterreturnValue,
             };
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Credito].[EliminarAbono] @IdPago = @IdPago, @UserId = @UserId, @RazonAnulacion = @RazonAnulacion", sqlParameters, cancellationToken);
+            var _ = await _context.SqlQueryAsync<EliminarAbonoResult>("EXEC @returnValue = [Credito].[EliminarAbono] @IdPago = @IdPago, @UserId = @UserId, @RazonAnulacion = @RazonAnulacion", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
             return _;
         }
 
-        public virtual async Task<int> EliminarNotaConfirmadaAsync(int? IdNotaCredito, Guid? UserId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<EliminarNotaConfirmadaResult>> EliminarNotaConfirmadaAsync(int? idNotaCredito, Guid? userId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -608,25 +575,25 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "IdNotaCredito",
-                    Value = IdNotaCredito ?? Convert.DBNull,
+                    Value = idNotaCredito ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
                 {
                     ParameterName = "UserId",
-                    Value = UserId ?? Convert.DBNull,
+                    Value = userId ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.UniqueIdentifier,
                 },
                 parameterreturnValue,
             };
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Credito].[EliminarNotaConfirmada] @IdNotaCredito = @IdNotaCredito, @UserId = @UserId", sqlParameters, cancellationToken);
+            var _ = await _context.SqlQueryAsync<EliminarNotaConfirmadaResult>("EXEC @returnValue = [Credito].[EliminarNotaConfirmada] @IdNotaCredito = @IdNotaCredito, @UserId = @UserId", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
             return _;
         }
 
-        public virtual async Task<List<GenerarPlanDePagoResult>> GenerarPlanDePagoAsync(int? IdCredito, Guid? UserId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<GenerarPlanDePagoResult>> GenerarPlanDePagoAsync(int? idCredito, Guid? userId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -640,13 +607,13 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "IdCredito",
-                    Value = IdCredito ?? Convert.DBNull,
+                    Value = idCredito ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
                 {
                     ParameterName = "UserId",
-                    Value = UserId ?? Convert.DBNull,
+                    Value = userId ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.UniqueIdentifier,
                 },
                 parameterreturnValue,
@@ -658,7 +625,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<List<GenerarPlanDePagosCalculadoraResult>> GenerarPlanDePagosCalculadoraAsync(int? Modalidad, decimal? Capital, decimal? InteresMensual, decimal? PlazoMeses, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<GenerarPlanDePagosCalculadoraResult>> GenerarPlanDePagosCalculadoraAsync(int? modalidad, decimal? capital, decimal? interesMensual, decimal? plazoMeses, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -672,7 +639,7 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "Modalidad",
-                    Value = Modalidad ?? Convert.DBNull,
+                    Value = modalidad ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
@@ -680,7 +647,7 @@ namespace taurus_data.Models.Database
                     ParameterName = "Capital",
                     Precision = 12,
                     Scale = 2,
-                    Value = Capital ?? Convert.DBNull,
+                    Value = capital ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Decimal,
                 },
                 new SqlParameter
@@ -688,7 +655,7 @@ namespace taurus_data.Models.Database
                     ParameterName = "InteresMensual",
                     Precision = 12,
                     Scale = 4,
-                    Value = InteresMensual ?? Convert.DBNull,
+                    Value = interesMensual ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Decimal,
                 },
                 new SqlParameter
@@ -696,7 +663,7 @@ namespace taurus_data.Models.Database
                     ParameterName = "PlazoMeses",
                     Precision = 6,
                     Scale = 2,
-                    Value = PlazoMeses ?? Convert.DBNull,
+                    Value = plazoMeses ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Decimal,
                 },
                 parameterreturnValue,
@@ -772,7 +739,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<List<IndicadoresGlobalesResult>> IndicadoresGlobalesAsync(string ListaId, DateTime? FechaIndicador, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<IndicadoresGlobalesResult>> IndicadoresGlobalesAsync(string listaId, DateTime? fechaIndicador, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -787,13 +754,13 @@ namespace taurus_data.Models.Database
                 {
                     ParameterName = "ListaId",
                     Size = 500,
-                    Value = ListaId ?? Convert.DBNull,
+                    Value = listaId ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.VarChar,
                 },
                 new SqlParameter
                 {
                     ParameterName = "FechaIndicador",
-                    Value = FechaIndicador ?? Convert.DBNull,
+                    Value = fechaIndicador ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Date,
                 },
                 parameterreturnValue,
@@ -805,7 +772,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<List<IndicadoresPorSucursalResult>> IndicadoresPorSucursalAsync(string ListaId, DateTime? FechaIndicador, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<IndicadoresPorSucursalResult>> IndicadoresPorSucursalAsync(string listaId, DateTime? fechaIndicador, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -820,13 +787,13 @@ namespace taurus_data.Models.Database
                 {
                     ParameterName = "ListaId",
                     Size = 400,
-                    Value = ListaId ?? Convert.DBNull,
+                    Value = listaId ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.VarChar,
                 },
                 new SqlParameter
                 {
                     ParameterName = "FechaIndicador",
-                    Value = FechaIndicador ?? Convert.DBNull,
+                    Value = fechaIndicador ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Date,
                 },
                 parameterreturnValue,
@@ -838,7 +805,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<List<IndicadoresPorSupervisorResult>> IndicadoresPorSupervisorAsync(string ListaId, DateTime? FechaIndicador, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<IndicadoresPorSupervisorResult>> IndicadoresPorSupervisorAsync(string listaId, DateTime? fechaIndicador, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -853,13 +820,13 @@ namespace taurus_data.Models.Database
                 {
                     ParameterName = "ListaId",
                     Size = 400,
-                    Value = ListaId ?? Convert.DBNull,
+                    Value = listaId ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.VarChar,
                 },
                 new SqlParameter
                 {
                     ParameterName = "FechaIndicador",
-                    Value = FechaIndicador ?? Convert.DBNull,
+                    Value = fechaIndicador ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Date,
                 },
                 parameterreturnValue,
@@ -871,7 +838,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<int> IndicadoresPromotorAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<IndicadoresPromotorResult>> IndicadoresPromotorAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -884,14 +851,14 @@ namespace taurus_data.Models.Database
             {
                 parameterreturnValue,
             };
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Reporte].[IndicadoresPromotor]", sqlParameters, cancellationToken);
+            var _ = await _context.SqlQueryAsync<IndicadoresPromotorResult>("EXEC @returnValue = [Reporte].[IndicadoresPromotor]", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
             return _;
         }
 
-        public virtual async Task<List<InformeDelMesResult>> InformeDelMesAsync(DateTime? Start, DateTime? End, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<InformeDelMesResult>> InformeDelMesAsync(DateTime? start, DateTime? end, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -905,13 +872,13 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "Start",
-                    Value = Start ?? Convert.DBNull,
+                    Value = start ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Date,
                 },
                 new SqlParameter
                 {
                     ParameterName = "End",
-                    Value = End ?? Convert.DBNull,
+                    Value = end ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Date,
                 },
                 parameterreturnValue,
@@ -949,7 +916,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<List<ObtenerEstadisticasResult>> ObtenerEstadisticasAsync(Guid? UserId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<ObtenerEstadisticasResult>> ObtenerEstadisticasAsync(Guid? userId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -963,7 +930,7 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "UserId",
-                    Value = UserId ?? Convert.DBNull,
+                    Value = userId ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.UniqueIdentifier,
                 },
                 parameterreturnValue,
@@ -975,7 +942,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<List<ObtenerUsuariosResult>> ObtenerUsuariosAsync(Guid? UserId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<ObtenerUsuariosResult>> ObtenerUsuariosAsync(Guid? userId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -989,7 +956,7 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "UserId",
-                    Value = UserId ?? Convert.DBNull,
+                    Value = userId ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.UniqueIdentifier,
                 },
                 parameterreturnValue,
@@ -1001,7 +968,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<List<ObtenerUsuariosConCarteraResult>> ObtenerUsuariosConCarteraAsync(Guid? UserId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<ObtenerUsuariosConCarteraResult>> ObtenerUsuariosConCarteraAsync(Guid? userId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -1015,7 +982,7 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "UserId",
-                    Value = UserId ?? Convert.DBNull,
+                    Value = userId ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.UniqueIdentifier,
                 },
                 parameterreturnValue,
@@ -1027,7 +994,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<int> PagoCeroPorPromotorAsync(int? IdPromotor, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<PagoCeroPorPromotorResult>> PagoCeroPorPromotorAsync(int? idPromotor, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -1041,19 +1008,19 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "IdPromotor",
-                    Value = IdPromotor ?? Convert.DBNull,
+                    Value = idPromotor ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 parameterreturnValue,
             };
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Credito].[PagoCeroPorPromotor] @IdPromotor = @IdPromotor", sqlParameters, cancellationToken);
+            var _ = await _context.SqlQueryAsync<PagoCeroPorPromotorResult>("EXEC @returnValue = [Credito].[PagoCeroPorPromotor] @IdPromotor = @IdPromotor", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
             return _;
         }
 
-        public virtual async Task<int> RealizarAbonoAsync(int? IdCredito, decimal? MontoRecibido, Guid? UserId, int? IdGestion, bool? NotaCredito, int? IdExcusa, string Latitud, string Longitud, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<RealizarAbonoResult>> RealizarAbonoAsync(int? idCredito, decimal? montoRecibido, Guid? userId, int? idGestion, bool? notaCredito, int? idExcusa, string latitud, string longitud, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -1067,7 +1034,7 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "IdCredito",
-                    Value = IdCredito ?? Convert.DBNull,
+                    Value = idCredito ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
@@ -1075,57 +1042,57 @@ namespace taurus_data.Models.Database
                     ParameterName = "MontoRecibido",
                     Precision = 12,
                     Scale = 2,
-                    Value = MontoRecibido ?? Convert.DBNull,
+                    Value = montoRecibido ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Decimal,
                 },
                 new SqlParameter
                 {
                     ParameterName = "UserId",
-                    Value = UserId ?? Convert.DBNull,
+                    Value = userId ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.UniqueIdentifier,
                 },
                 new SqlParameter
                 {
                     ParameterName = "IdGestion",
-                    Value = IdGestion ?? Convert.DBNull,
+                    Value = idGestion ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
                 {
                     ParameterName = "NotaCredito",
-                    Value = NotaCredito ?? Convert.DBNull,
+                    Value = notaCredito ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Bit,
                 },
                 new SqlParameter
                 {
                     ParameterName = "IdExcusa",
-                    Value = IdExcusa ?? Convert.DBNull,
+                    Value = idExcusa ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
                 {
                     ParameterName = "Latitud",
                     Size = 510,
-                    Value = Latitud ?? Convert.DBNull,
+                    Value = latitud ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.NVarChar,
                 },
                 new SqlParameter
                 {
                     ParameterName = "Longitud",
                     Size = 510,
-                    Value = Longitud ?? Convert.DBNull,
+                    Value = longitud ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.NVarChar,
                 },
                 parameterreturnValue,
             };
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Credito].[RealizarAbono] @IdCredito = @IdCredito, @MontoRecibido = @MontoRecibido, @UserId = @UserId, @IdGestion = @IdGestion, @NotaCredito = @NotaCredito, @IdExcusa = @IdExcusa, @Latitud = @Latitud, @Longitud = @Longitud", sqlParameters, cancellationToken);
+            var _ = await _context.SqlQueryAsync<RealizarAbonoResult>("EXEC @returnValue = [Credito].[RealizarAbono] @IdCredito = @IdCredito, @MontoRecibido = @MontoRecibido, @UserId = @UserId, @IdGestion = @IdGestion, @NotaCredito = @NotaCredito, @IdExcusa = @IdExcusa, @Latitud = @Latitud, @Longitud = @Longitud", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
             return _;
         }
 
-        public virtual async Task<List<RecuperacionPorEstadoResult>> RecuperacionPorEstadoAsync(DateTime? FechaInicio, DateTime? FechaFin, int? IdOficialCred, int? IdSucursal, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<RecuperacionPorEstadoResult>> RecuperacionPorEstadoAsync(DateTime? fechaInicio, DateTime? fechaFin, int? idOficialCred, int? idSucursal, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -1139,25 +1106,25 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "FechaInicio",
-                    Value = FechaInicio ?? Convert.DBNull,
+                    Value = fechaInicio ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Date,
                 },
                 new SqlParameter
                 {
                     ParameterName = "FechaFin",
-                    Value = FechaFin ?? Convert.DBNull,
+                    Value = fechaFin ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Date,
                 },
                 new SqlParameter
                 {
                     ParameterName = "IdOficialCred",
-                    Value = IdOficialCred ?? Convert.DBNull,
+                    Value = idOficialCred ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
                 {
                     ParameterName = "IdSucursal",
-                    Value = IdSucursal ?? Convert.DBNull,
+                    Value = idSucursal ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 parameterreturnValue,
@@ -1169,7 +1136,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<List<ReporteMoraResult>> ReporteMoraAsync(string ListaId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<ReporteMoraResult>> ReporteMoraAsync(string listaId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -1184,7 +1151,7 @@ namespace taurus_data.Models.Database
                 {
                     ParameterName = "ListaId",
                     Size = 300,
-                    Value = ListaId ?? Convert.DBNull,
+                    Value = listaId ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.VarChar,
                 },
                 parameterreturnValue,
@@ -1196,7 +1163,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<List<RetencionResult>> RetencionAsync(DateTime? fechaIncio, DateTime? FechaFin, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<RetencionResult>> RetencionAsync(DateTime? fechaIncio, DateTime? fechaFin, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -1216,7 +1183,7 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "FechaFin",
-                    Value = FechaFin ?? Convert.DBNull,
+                    Value = fechaFin ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Date,
                 },
                 parameterreturnValue,
@@ -1228,7 +1195,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<int> SincronizarDesembolsosDelDiaAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<SincronizarDesembolsosDelDiaResult>> SincronizarDesembolsosDelDiaAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -1241,14 +1208,14 @@ namespace taurus_data.Models.Database
             {
                 parameterreturnValue,
             };
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Credito].[SincronizarDesembolsosDelDia]", sqlParameters, cancellationToken);
+            var _ = await _context.SqlQueryAsync<SincronizarDesembolsosDelDiaResult>("EXEC @returnValue = [Credito].[SincronizarDesembolsosDelDia]", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
             return _;
         }
 
-        public virtual async Task<List<SP_ActualizarCreditoResult>> SP_ActualizarCreditoAsync(int? IdCredito, Guid? IdUsuario, DateTime? FechaDesemSolicitada, DateTime? FechaPrimerCuotaSolicitada, decimal? OtrosGastos, int? DiasDeCredito, decimal? NuevoPlazo, int? NuevaModalidad, decimal? NuevaCuota, decimal? TasaMensual, decimal? MontoSolicitado, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<SP_ActualizarCreditoResult>> SP_ActualizarCreditoAsync(int? idCredito, Guid? idUsuario, DateTime? fechaDesemSolicitada, DateTime? fechaPrimerCuotaSolicitada, decimal? otrosGastos, int? diasDeCredito, decimal? nuevoPlazo, int? nuevaModalidad, decimal? nuevaCuota, decimal? tasaMensual, decimal? montoSolicitado, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -1262,25 +1229,25 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "IdCredito",
-                    Value = IdCredito ?? Convert.DBNull,
+                    Value = idCredito ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
                 {
                     ParameterName = "IdUsuario",
-                    Value = IdUsuario ?? Convert.DBNull,
+                    Value = idUsuario ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.UniqueIdentifier,
                 },
                 new SqlParameter
                 {
                     ParameterName = "FechaDesemSolicitada",
-                    Value = FechaDesemSolicitada ?? Convert.DBNull,
+                    Value = fechaDesemSolicitada ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Date,
                 },
                 new SqlParameter
                 {
                     ParameterName = "FechaPrimerCuotaSolicitada",
-                    Value = FechaPrimerCuotaSolicitada ?? Convert.DBNull,
+                    Value = fechaPrimerCuotaSolicitada ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Date,
                 },
                 new SqlParameter
@@ -1288,13 +1255,13 @@ namespace taurus_data.Models.Database
                     ParameterName = "OtrosGastos",
                     Precision = 12,
                     Scale = 2,
-                    Value = OtrosGastos ?? Convert.DBNull,
+                    Value = otrosGastos ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Decimal,
                 },
                 new SqlParameter
                 {
                     ParameterName = "DiasDeCredito",
-                    Value = DiasDeCredito ?? Convert.DBNull,
+                    Value = diasDeCredito ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
@@ -1302,13 +1269,13 @@ namespace taurus_data.Models.Database
                     ParameterName = "NuevoPlazo",
                     Precision = 12,
                     Scale = 2,
-                    Value = NuevoPlazo ?? Convert.DBNull,
+                    Value = nuevoPlazo ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Decimal,
                 },
                 new SqlParameter
                 {
                     ParameterName = "NuevaModalidad",
-                    Value = NuevaModalidad ?? Convert.DBNull,
+                    Value = nuevaModalidad ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
@@ -1316,7 +1283,7 @@ namespace taurus_data.Models.Database
                     ParameterName = "NuevaCuota",
                     Precision = 12,
                     Scale = 2,
-                    Value = NuevaCuota ?? Convert.DBNull,
+                    Value = nuevaCuota ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Decimal,
                 },
                 new SqlParameter
@@ -1324,7 +1291,7 @@ namespace taurus_data.Models.Database
                     ParameterName = "TasaMensual",
                     Precision = 12,
                     Scale = 4,
-                    Value = TasaMensual ?? Convert.DBNull,
+                    Value = tasaMensual ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Decimal,
                 },
                 new SqlParameter
@@ -1332,7 +1299,7 @@ namespace taurus_data.Models.Database
                     ParameterName = "MontoSolicitado",
                     Precision = 12,
                     Scale = 2,
-                    Value = MontoSolicitado ?? Convert.DBNull,
+                    Value = montoSolicitado ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Decimal,
                 },
                 parameterreturnValue,
@@ -1344,7 +1311,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<int> sp_actualizarTransaccionAsync(int? IdTransaccion, int? IdMovimiento, int? IdMoneda, string Descripcion, string Referencia, decimal? MontoTransaccion, Guid? UserId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<int> sp_actualizarTransaccionAsync(int? idTransaccion, int? idMovimiento, int? idMoneda, string descripcion, string referencia, decimal? montoTransaccion, Guid? userId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -1358,33 +1325,33 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "IdTransaccion",
-                    Value = IdTransaccion ?? Convert.DBNull,
+                    Value = idTransaccion ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
                 {
                     ParameterName = "IdMovimiento",
-                    Value = IdMovimiento ?? Convert.DBNull,
+                    Value = idMovimiento ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
                 {
                     ParameterName = "IdMoneda",
-                    Value = IdMoneda ?? Convert.DBNull,
+                    Value = idMoneda ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
                 {
                     ParameterName = "Descripcion",
                     Size = 100,
-                    Value = Descripcion ?? Convert.DBNull,
+                    Value = descripcion ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.VarChar,
                 },
                 new SqlParameter
                 {
                     ParameterName = "Referencia",
                     Size = 100,
-                    Value = Referencia ?? Convert.DBNull,
+                    Value = referencia ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.VarChar,
                 },
                 new SqlParameter
@@ -1392,13 +1359,13 @@ namespace taurus_data.Models.Database
                     ParameterName = "MontoTransaccion",
                     Precision = 12,
                     Scale = 2,
-                    Value = MontoTransaccion ?? Convert.DBNull,
+                    Value = montoTransaccion ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Decimal,
                 },
                 new SqlParameter
                 {
                     ParameterName = "UserId",
-                    Value = UserId ?? Convert.DBNull,
+                    Value = userId ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.UniqueIdentifier,
                 },
                 parameterreturnValue,
@@ -1410,7 +1377,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<int> sp_anularTransaccionAsync(int? IdTransaccion, Guid? UserId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<int> sp_anularTransaccionAsync(int? idTransaccion, Guid? userId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -1424,13 +1391,13 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "IdTransaccion",
-                    Value = IdTransaccion ?? Convert.DBNull,
+                    Value = idTransaccion ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
                 {
                     ParameterName = "UserId",
-                    Value = UserId ?? Convert.DBNull,
+                    Value = userId ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.UniqueIdentifier,
                 },
                 parameterreturnValue,
@@ -1442,7 +1409,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<int> sp_anularTransaccioncajacajaAsync(int? IdTransaccion, Guid? UsuarioId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<int> sp_anularTransaccioncajacajaAsync(int? idTransaccion, Guid? usuarioId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -1456,13 +1423,13 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "IdTransaccion",
-                    Value = IdTransaccion ?? Convert.DBNull,
+                    Value = idTransaccion ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
                 {
                     ParameterName = "UsuarioId",
-                    Value = UsuarioId ?? Convert.DBNull,
+                    Value = usuarioId ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.UniqueIdentifier,
                 },
                 parameterreturnValue,
@@ -1474,7 +1441,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<List<SP_CalcularCuotaResult>> SP_CalcularCuotaAsync(int? Modalidad, decimal? Capital, decimal? Seguro, decimal? InteresMensual, decimal? PlazoMeses, decimal? CuotaDigitada, int? DiasDeCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<SP_CalcularCuotaResult>> SP_CalcularCuotaAsync(int? modalidad, decimal? capital, decimal? seguro, decimal? interesMensual, decimal? plazoMeses, decimal? cuotaDigitada, int? diasDeCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -1488,7 +1455,7 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "Modalidad",
-                    Value = Modalidad ?? Convert.DBNull,
+                    Value = modalidad ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
@@ -1496,7 +1463,7 @@ namespace taurus_data.Models.Database
                     ParameterName = "Capital",
                     Precision = 12,
                     Scale = 2,
-                    Value = Capital ?? Convert.DBNull,
+                    Value = capital ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Decimal,
                 },
                 new SqlParameter
@@ -1504,7 +1471,7 @@ namespace taurus_data.Models.Database
                     ParameterName = "Seguro",
                     Precision = 12,
                     Scale = 2,
-                    Value = Seguro ?? Convert.DBNull,
+                    Value = seguro ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Decimal,
                 },
                 new SqlParameter
@@ -1512,7 +1479,7 @@ namespace taurus_data.Models.Database
                     ParameterName = "InteresMensual",
                     Precision = 12,
                     Scale = 4,
-                    Value = InteresMensual ?? Convert.DBNull,
+                    Value = interesMensual ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Decimal,
                 },
                 new SqlParameter
@@ -1520,7 +1487,7 @@ namespace taurus_data.Models.Database
                     ParameterName = "PlazoMeses",
                     Precision = 6,
                     Scale = 2,
-                    Value = PlazoMeses ?? Convert.DBNull,
+                    Value = plazoMeses ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Decimal,
                 },
                 new SqlParameter
@@ -1528,13 +1495,13 @@ namespace taurus_data.Models.Database
                     ParameterName = "CuotaDigitada",
                     Precision = 12,
                     Scale = 2,
-                    Value = CuotaDigitada ?? Convert.DBNull,
+                    Value = cuotaDigitada ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Decimal,
                 },
                 new SqlParameter
                 {
                     ParameterName = "DiasDeCredito",
-                    Value = DiasDeCredito ?? Convert.DBNull,
+                    Value = diasDeCredito ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 parameterreturnValue,
@@ -1546,7 +1513,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<List<sp_clientesCuotasMoraResult>> sp_clientesCuotasMoraAsync(int? NumInicio, int? NumFinal, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<sp_clientesCuotasMoraResult>> sp_clientesCuotasMoraAsync(int? numInicio, int? numFinal, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -1560,13 +1527,13 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "NumInicio",
-                    Value = NumInicio ?? Convert.DBNull,
+                    Value = numInicio ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
                 {
                     ParameterName = "NumFinal",
-                    Value = NumFinal ?? Convert.DBNull,
+                    Value = numFinal ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 parameterreturnValue,
@@ -1578,7 +1545,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<int> SP_CrearTransaccionConversionAsync(int? IdCaja, decimal? MontoTransaccion, int? IdMoneda, Guid? UsuarioId, decimal? TasaCambio, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<int> SP_CrearTransaccionConversionAsync(int? idCaja, decimal? montoTransaccion, int? idMoneda, Guid? usuarioId, decimal? tasaCambio, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -1592,7 +1559,7 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "IdCaja",
-                    Value = IdCaja ?? Convert.DBNull,
+                    Value = idCaja ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
@@ -1600,19 +1567,19 @@ namespace taurus_data.Models.Database
                     ParameterName = "MontoTransaccion",
                     Precision = 12,
                     Scale = 2,
-                    Value = MontoTransaccion ?? Convert.DBNull,
+                    Value = montoTransaccion ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Decimal,
                 },
                 new SqlParameter
                 {
                     ParameterName = "IdMoneda",
-                    Value = IdMoneda ?? Convert.DBNull,
+                    Value = idMoneda ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 new SqlParameter
                 {
                     ParameterName = "UsuarioId",
-                    Value = UsuarioId ?? Convert.DBNull,
+                    Value = usuarioId ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.UniqueIdentifier,
                 },
                 new SqlParameter
@@ -1620,7 +1587,7 @@ namespace taurus_data.Models.Database
                     ParameterName = "TasaCambio",
                     Precision = 12,
                     Scale = 4,
-                    Value = TasaCambio ?? Convert.DBNull,
+                    Value = tasaCambio ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Decimal,
                 },
                 parameterreturnValue,
@@ -1652,7 +1619,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<int> SP_InsertarMensajesEnviadosAsync(string Mensajes, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<int> SP_InsertarMensajesEnviadosAsync(string mensajes, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -1667,7 +1634,7 @@ namespace taurus_data.Models.Database
                 {
                     ParameterName = "Mensajes",
                     Size = -1,
-                    Value = Mensajes ?? Convert.DBNull,
+                    Value = mensajes ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.NVarChar,
                 },
                 parameterreturnValue,
@@ -1679,7 +1646,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<List<sp_MetasConsolidadoSucursalResult>> sp_MetasConsolidadoSucursalAsync(DateTime? FechaInicio, DateTime? FechaFin, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<sp_MetasConsolidadoSucursalResult>> sp_MetasConsolidadoSucursalAsync(DateTime? fechaInicio, DateTime? fechaFin, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -1693,13 +1660,13 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "FechaInicio",
-                    Value = FechaInicio ?? Convert.DBNull,
+                    Value = fechaInicio ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Date,
                 },
                 new SqlParameter
                 {
                     ParameterName = "FechaFin",
-                    Value = FechaFin ?? Convert.DBNull,
+                    Value = fechaFin ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Date,
                 },
                 parameterreturnValue,
@@ -1711,7 +1678,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<List<sp_obtenerImagenResult>> sp_obtenerImagenAsync(int? IdCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<sp_obtenerImagenResult>> sp_obtenerImagenAsync(int? idCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -1725,7 +1692,7 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "IdCredito",
-                    Value = IdCredito ?? Convert.DBNull,
+                    Value = idCredito ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 parameterreturnValue,
@@ -1737,7 +1704,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<List<sp_TransaccionesPorCajaResult>> sp_TransaccionesPorCajaAsync(int? IdCaja, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<sp_TransaccionesPorCajaResult>> sp_TransaccionesPorCajaAsync(int? idCaja, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -1751,7 +1718,7 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "IdCaja",
-                    Value = IdCaja ?? Convert.DBNull,
+                    Value = idCaja ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Int,
                 },
                 parameterreturnValue,
@@ -1763,7 +1730,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<List<SP_UltimaUbicUsuarioResult>> SP_UltimaUbicUsuarioAsync(DateTime? Fecha, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<SP_UltimaUbicUsuarioResult>> SP_UltimaUbicUsuarioAsync(DateTime? fecha, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -1777,7 +1744,7 @@ namespace taurus_data.Models.Database
                 new SqlParameter
                 {
                     ParameterName = "Fecha",
-                    Value = Fecha ?? Convert.DBNull,
+                    Value = fecha ?? Convert.DBNull,
                     SqlDbType = System.Data.SqlDbType.Date,
                 },
                 parameterreturnValue,

@@ -3,69 +3,127 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class ArqueosV
 {
-    public partial class ArqueosV
-    {
-        public int Id { get; set; }
-        public int IdPromotor { get; set; }
-        public string NombrePromotor { get; set; }
-        public int IdArqueadoPor { get; set; }
-        public string ArqueadoPor { get; set; }
-        public int Idsucursal { get; set; }
-        public string Sucursal { get; set; }
-        public decimal? TasaCambio { get; set; }
-        public decimal TotalAbonos { get; set; }
-        public decimal TotalDepositos { get; set; }
-        public decimal TotalAutoFondeo { get; set; }
-        public int? Cordobas1000 { get; set; }
-        public int? Cordobas500 { get; set; }
-        public int? Cordobas200 { get; set; }
-        public int? Cordobas100 { get; set; }
-        public int? Cordobas50 { get; set; }
-        public int? Cordobas20 { get; set; }
-        public int? Cordobas10 { get; set; }
-        public int? Cordobas5 { get; set; }
-        public int? Cordobas1 { get; set; }
-        public int? Cordobas05 { get; set; }
-        public int? Cordobas001 { get; set; }
-        public decimal? MontoCordobas1000 { get; set; }
-        public decimal? MontoCordobas500 { get; set; }
-        public decimal? MontoCordobas200 { get; set; }
-        public decimal? MontoCordobas100 { get; set; }
-        public decimal? MontoCordobas50 { get; set; }
-        public decimal? MontoCordobas20 { get; set; }
-        public decimal? MontoCordobas10 { get; set; }
-        public decimal? MontoCordobas5 { get; set; }
-        public decimal? MontoCordobas1 { get; set; }
-        public decimal? MontoCordobas05 { get; set; }
-        public decimal? MontoCordobas001 { get; set; }
-        public decimal TotalCordobas { get; set; }
-        public int? Dolares100 { get; set; }
-        public int? Dolares50 { get; set; }
-        public int? Dolares20 { get; set; }
-        public int? Dolares10 { get; set; }
-        public int? Dolares5 { get; set; }
-        public int? Dolares1 { get; set; }
-        public decimal? MontoDolares100 { get; set; }
-        public decimal? MontoDolares50 { get; set; }
-        public decimal? MontoDolares20 { get; set; }
-        public decimal? MontoDolares10 { get; set; }
-        public decimal? MontoDolares5 { get; set; }
-        public decimal? MontoDolares1 { get; set; }
-        public decimal TotalDolares { get; set; }
-        public decimal? CambioDolares100 { get; set; }
-        public decimal? CambioDolares50 { get; set; }
-        public decimal? CambioDolares20 { get; set; }
-        public decimal? CambioDolares10 { get; set; }
-        public decimal? CambioDolares5 { get; set; }
-        public decimal? CambioDolares1 { get; set; }
-        public decimal TotalCambioDolares { get; set; }
-        public decimal TotalArquear { get; set; }
-        public decimal TotalDelArqueo { get; set; }
-        public decimal Diferencia { get; set; }
-        public Guid IdCreadoPor { get; set; }
-        public DateTime CreadoEn { get; set; }
-        public int IdEstado { get; set; }
-    }
+    public int Id { get; set; }
+
+    public int IdPromotor { get; set; }
+
+    public string NombrePromotor { get; set; }
+
+    public int IdArqueadoPor { get; set; }
+
+    public string ArqueadoPor { get; set; }
+
+    public int Idsucursal { get; set; }
+
+    public string Sucursal { get; set; }
+
+    public decimal? TasaCambio { get; set; }
+
+    public decimal TotalAbonos { get; set; }
+
+    public decimal TotalDepositos { get; set; }
+
+    public decimal TotalAutoFondeo { get; set; }
+
+    public int? Cordobas1000 { get; set; }
+
+    public int? Cordobas500 { get; set; }
+
+    public int? Cordobas200 { get; set; }
+
+    public int? Cordobas100 { get; set; }
+
+    public int? Cordobas50 { get; set; }
+
+    public int? Cordobas20 { get; set; }
+
+    public int? Cordobas10 { get; set; }
+
+    public int? Cordobas5 { get; set; }
+
+    public int? Cordobas1 { get; set; }
+
+    public int? Cordobas05 { get; set; }
+
+    public int? Cordobas001 { get; set; }
+
+    public decimal? MontoCordobas1000 { get; set; }
+
+    public decimal? MontoCordobas500 { get; set; }
+
+    public decimal? MontoCordobas200 { get; set; }
+
+    public decimal? MontoCordobas100 { get; set; }
+
+    public decimal? MontoCordobas50 { get; set; }
+
+    public decimal? MontoCordobas20 { get; set; }
+
+    public decimal? MontoCordobas10 { get; set; }
+
+    public decimal? MontoCordobas5 { get; set; }
+
+    public decimal? MontoCordobas1 { get; set; }
+
+    public decimal? MontoCordobas05 { get; set; }
+
+    public decimal? MontoCordobas001 { get; set; }
+
+    public decimal TotalCordobas { get; set; }
+
+    public int? Dolares100 { get; set; }
+
+    public int? Dolares50 { get; set; }
+
+    public int? Dolares20 { get; set; }
+
+    public int? Dolares10 { get; set; }
+
+    public int? Dolares5 { get; set; }
+
+    public int? Dolares1 { get; set; }
+
+    public decimal? MontoDolares100 { get; set; }
+
+    public decimal? MontoDolares50 { get; set; }
+
+    public decimal? MontoDolares20 { get; set; }
+
+    public decimal? MontoDolares10 { get; set; }
+
+    public decimal? MontoDolares5 { get; set; }
+
+    public decimal? MontoDolares1 { get; set; }
+
+    public decimal TotalDolares { get; set; }
+
+    public decimal? CambioDolares100 { get; set; }
+
+    public decimal? CambioDolares50 { get; set; }
+
+    public decimal? CambioDolares20 { get; set; }
+
+    public decimal? CambioDolares10 { get; set; }
+
+    public decimal? CambioDolares5 { get; set; }
+
+    public decimal? CambioDolares1 { get; set; }
+
+    public decimal TotalCambioDolares { get; set; }
+
+    public decimal TotalArquear { get; set; }
+
+    public decimal TotalDelArqueo { get; set; }
+
+    public decimal Diferencia { get; set; }
+
+    public Guid IdCreadoPor { get; set; }
+
+    public DateTime CreadoEn { get; set; }
+
+    public int IdEstado { get; set; }
 }

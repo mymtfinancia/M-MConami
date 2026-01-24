@@ -3,37 +3,63 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class AbonosDelDiaV
 {
-    public partial class AbonosDelDiaV
-    {
-        public int Id { get; set; }
-        public int IdGestion { get; set; }
-        public bool NotaCredito { get; set; }
-        public int IdCredito { get; set; }
-        public int IdCartera { get; set; }
-        public string CodigoCredito { get; set; }
-        public string Cliente { get; set; }
-        public int IdPromotor { get; set; }
-        public Guid? PromotorUserId { get; set; }
-        public string Promotor { get; set; }
-        public int? IdSucursal { get; set; }
-        public string Sucursal { get; set; }
-        public decimal MontoRecibido { get; set; }
-        public decimal SaldoActual { get; set; }
-        public decimal? MontoFavor { get; set; }
-        public decimal? MontoMora { get; set; }
-        public DateTime CreadoEn { get; set; }
-        public Guid IdCreadoPor { get; set; }
-        public int? IdHistoricoCartera { get; set; }
-        public bool? Anulado { get; set; }
-        public Guid? IdAnuladoPor { get; set; }
-        public string RazonAnulacion { get; set; }
-        public DateTime? FechaAnulacion { get; set; }
-        public decimal DeudaActual { get; set; }
-        public int IdExcusa { get; set; }
-        public string Excusa { get; set; }
-        public int? IdEstadoEnRuta { get; set; }
-        public string EstadoActualCredito { get; set; }
-    }
+    public int Id { get; set; }
+
+    public int IdGestion { get; set; }
+
+    public bool NotaCredito { get; set; }
+
+    public int IdCredito { get; set; }
+
+    public int IdCartera { get; set; }
+
+    public string CodigoCredito { get; set; }
+
+    public string Cliente { get; set; }
+
+    public int IdPromotor { get; set; }
+
+    public Guid? PromotorUserId { get; set; }
+
+    public string Promotor { get; set; }
+
+    public int? IdSucursal { get; set; }
+
+    public string Sucursal { get; set; }
+
+    public decimal MontoRecibido { get; set; }
+
+    public decimal SaldoActual { get; set; }
+
+    public decimal? MontoFavor { get; set; }
+
+    public decimal? MontoMora { get; set; }
+
+    public DateTime CreadoEn { get; set; }
+
+    public Guid IdCreadoPor { get; set; }
+
+    public int? IdHistoricoCartera { get; set; }
+
+    public bool? Anulado { get; set; }
+
+    public Guid? IdAnuladoPor { get; set; }
+
+    public string RazonAnulacion { get; set; }
+
+    public DateTime? FechaAnulacion { get; set; }
+
+    public decimal DeudaActual { get; set; }
+
+    public int IdExcusa { get; set; }
+
+    public string Excusa { get; set; }
+
+    public int? IdEstadoEnRuta { get; set; }
+
+    public string EstadoActualCredito { get; set; }
 }

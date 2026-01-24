@@ -3,13 +3,15 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class FeriadosV
 {
-    public partial class FeriadosV
-    {
-        public int IdSucursal { get; set; }
-        public string Sucursal { get; set; }
-        public DateTime FechaFeriado { get; set; }
-        public string Comentario { get; set; }
-    }
+    public int IdSucursal { get; set; }
+
+    public string Sucursal { get; set; }
+
+    public DateTime FechaFeriado { get; set; }
+
+    public string Comentario { get; set; }
 }

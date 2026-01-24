@@ -3,34 +3,57 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class Desembolsos
 {
-    public partial class Desembolsos
-    {
-        public string CodigoCredito { get; set; }
-        public string Nombres { get; set; }
-        public string Apellidos { get; set; }
-        public string DireccionDomicilio { get; set; }
-        public string TipoCredito { get; set; }
-        public int? IdSucursal { get; set; }
-        public string Sucursal { get; set; }
-        public int IdOficial { get; set; }
-        public string OficialCredito { get; set; }
-        public decimal Capital { get; set; }
-        public decimal MontoNc { get; set; }
-        public decimal? MontoEntregar { get; set; }
-        public decimal OtrosGastos { get; set; }
-        public decimal InteresDelCredito { get; set; }
-        public decimal Plazo { get; set; }
-        public decimal MontoCuota { get; set; }
-        public int NumeroDeCuotas { get; set; }
-        public DateTime FechaDesembolso { get; set; }
-        public DateTime FechaCancelacion { get; set; }
-        public string NombresDesembolsador { get; set; }
-        public string ApellidosDesembolsador { get; set; }
-        public string NombresElaborador { get; set; }
-        public string ApellidosElaborador { get; set; }
-        public int? IdPromotor { get; set; }
-        public string Promotor { get; set; }
-    }
+    public string CodigoCredito { get; set; }
+
+    public string Nombres { get; set; }
+
+    public string Apellidos { get; set; }
+
+    public string DireccionDomicilio { get; set; }
+
+    public string TipoCredito { get; set; }
+
+    public int? IdSucursal { get; set; }
+
+    public string Sucursal { get; set; }
+
+    public int IdOficial { get; set; }
+
+    public string OficialCredito { get; set; }
+
+    public decimal Capital { get; set; }
+
+    public decimal MontoNc { get; set; }
+
+    public decimal? MontoEntregar { get; set; }
+
+    public decimal OtrosGastos { get; set; }
+
+    public decimal InteresDelCredito { get; set; }
+
+    public decimal Plazo { get; set; }
+
+    public decimal MontoCuota { get; set; }
+
+    public int NumeroDeCuotas { get; set; }
+
+    public DateTime FechaDesembolso { get; set; }
+
+    public DateTime FechaCancelacion { get; set; }
+
+    public string NombresDesembolsador { get; set; }
+
+    public string ApellidosDesembolsador { get; set; }
+
+    public string NombresElaborador { get; set; }
+
+    public string ApellidosElaborador { get; set; }
+
+    public int? IdPromotor { get; set; }
+
+    public string Promotor { get; set; }
 }

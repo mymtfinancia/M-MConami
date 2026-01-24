@@ -9,5 +9,6 @@ namespace taurus_data.Models.Database
 {
     public partial class TipoNegocio : IDbCatalogItem
     {
+        bool? IDbCatalogItem.Estado { get => Estado; set => throw new NotImplementedException(); }
     }
 }

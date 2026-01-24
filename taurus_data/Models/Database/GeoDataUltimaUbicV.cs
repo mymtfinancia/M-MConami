@@ -3,17 +3,23 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class GeoDataUltimaUbicV
 {
-    public partial class GeoDataUltimaUbicV
-    {
-        public long? Id { get; set; }
-        public string Latitud { get; set; }
-        public string Longitud { get; set; }
-        public DateTime FecUltimoRegistro { get; set; }
-        public int IdColaborador { get; set; }
-        public Guid IdUsuario { get; set; }
-        public string Usuario { get; set; }
-        public string Recurso { get; set; }
-    }
+    public long? Id { get; set; }
+
+    public string Latitud { get; set; }
+
+    public string Longitud { get; set; }
+
+    public DateTime FecUltimoRegistro { get; set; }
+
+    public int IdColaborador { get; set; }
+
+    public Guid IdUsuario { get; set; }
+
+    public string Usuario { get; set; }
+
+    public string Recurso { get; set; }
 }

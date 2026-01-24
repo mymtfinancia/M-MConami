@@ -3,29 +3,45 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
-{
-    public partial class DatosDelFiador
-    {
-        public int Id { get; set; }
-        public int IdSolicitudCredito { get; set; }
-        public int IdCliente { get; set; }
-        public string Nombres { get; set; }
-        public string Apellidos { get; set; }
-        public string Cedula { get; set; }
-        public string LugarTrabajo { get; set; }
-        public decimal? IngresosMensuales { get; set; }
-        public string Puesto { get; set; }
-        public string DireccionDomiciliar { get; set; }
-        public Guid IdCreadoPor { get; set; }
-        public DateTime CreadoEn { get; set; }
-        public Guid IdModificadoPor { get; set; }
-        public DateTime ModificadoEn { get; set; }
-        public int? IdEstadoCivil { get; set; }
-        public int? IdMunicipio { get; set; }
-        public int? IdDepartamento { get; set; }
-        public string Celular { get; set; }
+namespace taurus_data.Models.Database;
 
-        public virtual SolicitudCredito IdSolicitudCreditoNavigation { get; set; }
-    }
+public partial class DatosDelFiador
+{
+    public int Id { get; set; }
+
+    public int IdSolicitudCredito { get; set; }
+
+    public int IdCliente { get; set; }
+
+    public string Nombres { get; set; }
+
+    public string Apellidos { get; set; }
+
+    public string Cedula { get; set; }
+
+    public string LugarTrabajo { get; set; }
+
+    public decimal? IngresosMensuales { get; set; }
+
+    public string Puesto { get; set; }
+
+    public string DireccionDomiciliar { get; set; }
+
+    public Guid IdCreadoPor { get; set; }
+
+    public DateTime CreadoEn { get; set; }
+
+    public Guid IdModificadoPor { get; set; }
+
+    public DateTime ModificadoEn { get; set; }
+
+    public int? IdEstadoCivil { get; set; }
+
+    public int? IdMunicipio { get; set; }
+
+    public int? IdDepartamento { get; set; }
+
+    public string Celular { get; set; }
+
+    public virtual SolicitudCredito IdSolicitudCreditoNavigation { get; set; }
 }

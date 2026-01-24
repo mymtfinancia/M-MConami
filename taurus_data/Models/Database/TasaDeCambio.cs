@@ -3,13 +3,15 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class TasaDeCambio
 {
-    public partial class TasaDeCambio
-    {
-        public int Id { get; set; }
-        public DateTime FechaAdicionado { get; set; }
-        public decimal? Valor { get; set; }
-        public Guid CreadoPorId { get; set; }
-    }
+    public int Id { get; set; }
+
+    public DateTime FechaAdicionado { get; set; }
+
+    public decimal? Valor { get; set; }
+
+    public Guid CreadoPorId { get; set; }
 }

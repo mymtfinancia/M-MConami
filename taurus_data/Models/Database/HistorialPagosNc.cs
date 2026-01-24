@@ -3,36 +3,61 @@
 using System;
 using System.Collections.Generic;
 
-namespace taurus_data.Models.Database
+namespace taurus_data.Models.Database;
+
+public partial class HistorialPagosNc
 {
-    public partial class HistorialPagosNc
-    {
-        public int Id { get; set; }
-        public int IdCredito { get; set; }
-        public long? NumReciboDia { get; set; }
-        public string CodigoCredito { get; set; }
-        public string Cliente { get; set; }
-        public int IdPromotor { get; set; }
-        public string Promotor { get; set; }
-        public string Estado { get; set; }
-        public string Situacion { get; set; }
-        public DateTime Fecha { get; set; }
-        public DateTime FechaDePago { get; set; }
-        public DateTime Hora { get; set; }
-        public int? IdSucursal { get; set; }
-        public string Sucursal { get; set; }
-        public decimal MontoRecibido { get; set; }
-        public decimal? SaldoAnterior { get; set; }
-        public decimal NuevoSaldoAlPagar { get; set; }
-        public decimal SaldoActual { get; set; }
-        public decimal? DistPrincipal { get; set; }
-        public decimal? DistInteres { get; set; }
-        public decimal? DistSeguro { get; set; }
-        public int DiasMora { get; set; }
-        public decimal? MontoEnMora { get; set; }
-        public DateTime FechaVencimiento { get; set; }
-        public string CobradoPor { get; set; }
-        public string Latitud { get; set; }
-        public string Longitud { get; set; }
-    }
+    public int Id { get; set; }
+
+    public int IdCredito { get; set; }
+
+    public long? NumReciboDia { get; set; }
+
+    public string CodigoCredito { get; set; }
+
+    public string Cliente { get; set; }
+
+    public int IdPromotor { get; set; }
+
+    public string Promotor { get; set; }
+
+    public string Estado { get; set; }
+
+    public string Situacion { get; set; }
+
+    public DateTime Fecha { get; set; }
+
+    public DateTime FechaDePago { get; set; }
+
+    public DateTime Hora { get; set; }
+
+    public int? IdSucursal { get; set; }
+
+    public string Sucursal { get; set; }
+
+    public decimal MontoRecibido { get; set; }
+
+    public decimal? SaldoAnterior { get; set; }
+
+    public decimal NuevoSaldoAlPagar { get; set; }
+
+    public decimal SaldoActual { get; set; }
+
+    public decimal? DistPrincipal { get; set; }
+
+    public decimal? DistInteres { get; set; }
+
+    public decimal? DistSeguro { get; set; }
+
+    public int DiasMora { get; set; }
+
+    public decimal? MontoEnMora { get; set; }
+
+    public DateTime FechaVencimiento { get; set; }
+
+    public string CobradoPor { get; set; }
+
+    public string Latitud { get; set; }
+
+    public string Longitud { get; set; }
 }
