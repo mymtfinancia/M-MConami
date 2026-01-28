@@ -1,0 +1,112 @@
+﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Data.SqlClient;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Threading.Tasks;
+using taurus_cm.Areas.Core.Controllers;
+using taurus_cm.Models.RecursosHumanos.DTO;
+using taurus_cm.Utils;
+using taurus_data.Constants;
+using taurus_data.Models.Database;
+
+namespace taurus_cm.Areas.RecursosHumanos.Controllers
+{
+    [SecurityFilter(actionName: "")]
+    [Area("RecursosHumanos")]
+    public class MainController : BaseController
+    {
+        private readonly credit_managerContext _context;
+        private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly ILogger<MainController> _logger;
+        public MainController(credit_managerContext context,IConfiguration configuration, IHttpContextAccessor httpContextAccessor, ILogger<MainController> logger) : base(httpContextAccessor, configuration)
+        {
+            _context = context;
+            _httpContextAccessor = httpContextAccessor;
+            _logger = logger;
+        }
+        public async Task<IActionResult> Index()
+        {
+            var empleados = await _context.Empleados.ToListAsync();
+            return View(empleados);
+        }
+        public async Task<IActionResult> NuevoEmpleado()
+        {
+            await CargarListasDesplegables();
+
+            var empleado = new Empleados();
+            return View(empleado);
+        }
+        [HttpGet]
+        public async Task<IActionResult> GetMunicipios(int departamentoId)
+        {
+            var municipios = await _context.Municipios.Where(x => x.IdDepartamento == departamentoId).ToListAsync();
+
+            return Json(municipios.Select(m => new { m.Id, m.Nombre }));
+        }
+        private async Task CargarListasDesplegables(string? usuarioSeleccionadoId = null)
+        {
+            ViewBag.DepartamentosGeo = await _context.Departamentos.ToListAsync();
+            ViewBag.Cargos = await _context.Cargos.ToListAsync();
+            ViewBag.Nacionalidades = await _context.Nacionalidad.ToListAsync();
+            ViewBag.Profesiones = await _context.Profesiones.ToListAsync();
+            ViewBag.EstadosCiviles = await _context.EstadosCiviles.ToListAsync();
+            ViewBag.Monedas = await _context.Monedas.ToListAsync();
+            ViewBag.CiclosSalariales = await _context.CiclosSalariales.ToListAsync();
+            ViewBag.TiposContratos = await _context.TipoContrato.ToListAsync();
+            ViewBag.MetodosPago = await _context.MetodosPago.ToListAsync();
+            ViewBag.DiasLaborales = await _context.DiasLaborales.ToListAsync();
+            ViewBag.RangoHoras = await _context.RangoHoras.ToListAsync();
+            ViewBag.TiposJornada = await _context.TiposJornada.ToListAsync();
+            ViewBag.MetodosPago = await _context.MetodosPago.ToListAsync();
+            ViewBag.DepartamentosInternos = await _context.Departamentos1.ToListAsync();
+
+            var puestosGerenciales = new List<int>
+            {
+                (int)EnumPuestos.GerenteRegional,
+                (int)EnumPuestos.GerenteOperativa,
+                (int)EnumPuestos.SupervisorDeCreditos
+            };
+
+            var empleados = await _context.DatosGeneralesColaboradorV.Where(d => puestosGerenciales.Contains(d.Puesto)).ToListAsync();
+            ViewBag.Jefes = empleados
+                .Select(e => new JefeItem
+                {
+                    Id = e.Id,
+                    NombreCompleto = $"{e.Nombres} {e.Apellidos}"
+                })
+                .ToList();
+
+            ViewBag.Municipios = new List<Municipios>();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> CrearEmpleado([FromBody] EmpleadoSPDto empleadoSPDto)
+        {
+            try
+            {
+                var options = new JsonSerializerOptions
+                {
+                    ReferenceHandler = ReferenceHandler.IgnoreCycles,
+                    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+                    WriteIndented = false,
+                    Converters = { new JsonStringEnumConverter() }
+                };
+
+                string json = JsonSerializer.Serialize(empleadoSPDto,options);
+
+                var jsonParam = new SqlParameter("@Json", json);
+                var userIdParam = new SqlParameter("@UserId", this._userLoggedId);
+
+                await _context.Database.ExecuteSqlRawAsync("[RH].[GuardarEmpleado_SP] @Json, @UserId", jsonParam,userIdParam);
+
+                return Json(new {success = true , message = "Accion ejecutada correctamente."});
+
+            }catch(Exception ex)
+            {
+                _logger.LogError("Error al crear el empleado: " + ex.Message);
+                return Json(new { success = false, message = "Error al crear el empleado: " + ex.Message });
+            }
+        }
+    }
+}

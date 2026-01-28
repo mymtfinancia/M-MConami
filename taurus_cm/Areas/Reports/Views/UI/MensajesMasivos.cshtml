@@ -1,0 +1,192 @@
+﻿@using taurus_data.Models.Database
+@{
+    ViewData["Title"] = "Envío masivo de mensajes";
+    List<Sucursal> sucu = ViewBag.Sucursal;
+}
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="card">
+        <h4 class="card-header text-info">Envío masivo de mensajes</h4>
+
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Sucursal</label>
+                    <select class="form-control" id="sms-sucursal">
+                        <option value="0">-- Seleccione --</option>
+                        @foreach (var item in sucu)
+                        {
+                            <option value="@item.Id">@item.Nombre</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Gestor (opcional)</label>
+                    <select class="form-control" id="sms-gestor" disabled>
+                        <option value="0">Todos</option>
+                    </select>
+                </div>
+                <div class="col-md-4 mt-4">
+                    <button class="btn btn-success" id="sms-enviar">Enviar</button>
+                </div>
+
+                <div class="col-12 mt-2">
+                    <label class="form-label">Mensaje</label>
+                    <textarea class="form-control" id="sms-mensaje" rows="4" maxlength="160"></textarea>
+                    <div class="mt-2">
+                        <ul class="mb-0">
+                            <li>Codificación: <strong id="sms-encoding">GSM_7BIT</strong></li>
+                            <li>Longitud: <strong id="sms-length">0</strong></li>
+                            <li>Mensajes: <strong id="sms-parts">1</strong></li>
+                            <li>Por mensaje: <strong id="sms-perpart">160</strong></li>
+                            <li>Restante: <strong id="sms-remaining">160</strong></li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+
+            <hr />
+
+            <div class="alert alert-info d-none" id="sms-status"></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function(){
+
+            //valor maximo de mensaje
+            const MAX_LEN = 160;
+
+            const $suc = $("#sms-sucursal");
+            const $ges = $("#sms-gestor");
+            const $msg = $("#sms-mensaje");
+            const $status = $("#sms-status");
+
+            function setStatus(text, isError) {
+                $status.removeClass("d-none alert-info alert-danger alert-success");
+                $status.addClass(isError ? "alert-danger" : "alert-success");
+                $status.text(text);
+            }
+
+            // GSM-7 “seguro” básico: elimina acentos/diacríticos y caracteres fuera de ASCII imprimible + saltos.
+            // (Esto evita que cambie la codificación a UCS-2 por ñ/acentos/emoji).
+            function sanitizeGsm7(input) {
+                if (!input) return "";
+
+                // Normaliza y elimina diacríticos (á -> a, é -> e, etc.)
+                let s = input.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+                // Opcional: convertir ñ -> n (porque ñ no es GSM_7BIT “seguro” en muchos gateways)
+                s = s.replace(/ñ/gi, "n");
+
+                // Quitar caracteres no ASCII imprimibles (mantener espacio a ~)
+                // También eliminamos saltos de línea para evitar problemas con gateways.
+                s = s.replace(/[^\x20-\x7E]/g, "");
+
+                // Limitar longitud
+                if (s.length > MAX_LEN) s = s.substring(0, MAX_LEN);
+
+                return s;
+            }
+
+            function updateCounters() {
+                const len = ($msg.val() || "").length;
+                $("#sms-encoding").text("GSM_7BIT");
+                $("#sms-length").text(len);
+                $("#sms-parts").text(1);
+                $("#sms-perpart").text(MAX_LEN);
+                $("#sms-remaining").text(Math.max(0, MAX_LEN - len));
+            }
+
+            $msg.on("input", function () {
+                const sanitized = sanitizeGsm7($msg.val());
+                if ($msg.val() !== sanitized) {
+                    // Mantener cursor lo mejor posible
+                    const pos = this.selectionStart;
+                    $msg.val(sanitized);
+                    this.selectionStart = this.selectionEnd = Math.min(pos, sanitized.length);
+                }
+                updateCounters();
+            });
+
+            // Bloquear pegado con caracteres fuera de set
+            $msg.on("paste", function () {
+                setTimeout(() => {
+                    const sanitized = sanitizeGsm7($msg.val());
+                    $msg.val(sanitized);
+                    updateCounters();
+                }, 0);
+            });
+
+            async function cargarGestores(idSucursal) {
+                $ges.prop("disabled", true);
+                $ges.html(`<option value="0">Todos</option>`);
+
+                if (!idSucursal || idSucursal === "0") return;
+
+                const url = "@Url.Action("GestoresConCreditosPorSucursal")" + `?idSucursal=${idSucursal}`;
+                const data = await $.getJSON(url);
+
+                for (const g of data) {
+                    $ges.append(`<option value="${g.id}">${g.nombre}</option>`);
+                }
+
+                $ges.prop("disabled", false);
+            }
+
+            $suc.on("change", function () {
+                cargarGestores(this.value);
+            });
+
+            $("#sms-enviar").on("click", async function () {
+                const idSucursal = parseInt($suc.val() || "0");
+                const idGestor = parseInt($ges.val() || "0");
+                const mensaje = sanitizeGsm7($msg.val());
+
+                if (!idSucursal) {
+                    setStatus("Debe seleccionar una sucursal.", true);
+                    return;
+                }
+                if (!mensaje || !mensaje.trim()) {
+                    setStatus("Debe escribir un mensaje.", true);
+                    return;
+                }
+
+                // Refrescar textarea por si había algo “no permitido”
+                $msg.val(mensaje);
+                updateCounters();
+
+                try {
+                    const payload = {
+                        IdSucursal: idSucursal,
+                        IdGestor: idGestor > 0 ? idGestor : null,
+                        Mensaje: mensaje
+                    };
+
+                    const resp = await $.ajax({
+                        url: "@Url.Action("EnviarMensajesMasivos")",
+                        method: "POST",
+                        contentType: "application/json; charset=utf-8",
+                        data: JSON.stringify(payload)
+                    });
+
+                    if (resp && resp.success) {
+                        setStatus(`${resp.message}. Clientes: ${resp.totalClientes}. Con celular: ${resp.totalConCelular}. Encolados: ${resp.totalEncolados}.`, false);
+                    } else {
+                        setStatus(resp?.message || "Error enviando mensajes.", true);
+                    }
+                } catch (e) {
+                    setStatus("Error enviando mensajes.", true);
+                }
+            });
+
+            // init
+            updateCounters();
+
+        });
+    </script>
+}

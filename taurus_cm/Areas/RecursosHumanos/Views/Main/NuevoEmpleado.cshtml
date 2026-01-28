@@ -1,0 +1,1326 @@
+﻿@model Empleados
+
+@{
+    ViewBag.Title = Model.Id == 0 ? "Nuevo Empleado" : "Editar Empleado";
+}
+
+<div class="container-fluid mt-2">
+
+    <div class="row justify-content-center p-2">
+        <div class="col-lg-12">
+            <form class="needs-validation">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Id" value="@Model.Id" />
+                <input type="hidden" name="CodigoEmpleado" value="@Model.CodigoEmpleado" />
+                <input type="hidden" name="EstadoId" value="@Model.EstadoId" />
+
+                <div class="card shadow-sm">
+                    <div class="card-body">
+
+                        @*                         @if (TempData["Success"] != null)
+                        {
+                            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                                <i class="fas fa-check-circle mr-2"></i>@TempData["Success"]
+                                <button type="button" class="close" data-dismiss="alert"
+                                        aria-label="Close"></button>
+                            </div>
+                        }
+
+                        @if (!ViewData.ModelState.IsValid)
+                        {
+                            <div class="alert alert-danger alert-dismissible fade show p-3 mb-4" role="alert">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-exclamation-triangle mr-3"></i>
+                                    <div>
+                                        <h6 class="alert-heading mb-1">Atención:</h6>
+                                        @Html.ValidationSummary(false, "", new { @class = "mb-0" })
+                                    </div>
+                                    <button type="button" class="close" data-dismiss="alert"></button>
+                                </div>
+                            </div>
+                        } *@
+
+                        <div class="row g-3 mb-4">
+                            <!-- INFORMACIÓN PERSONAL -->
+                            <div class="col-12">
+                                <h5 class="text-primary border-bottom pb-2 mb-3">
+                                    <i class="fas fa-user-circle mr-2"></i>Información Personal - @ViewBag.Title
+                                </h5>
+                            </div>
+
+                            <div class="row col-md-12 mt-2">
+                                <div class="col-md-6">
+                                    <label for="Nombres" class="form-label fw-medium">
+                                        <span class="text-danger">*</span> Nombre(s)
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                        <input type="text" id="Nombres" name="Nombres" value="@Model.Nombres"
+                                               class="form-control text-uppercase" placeholder="Ej. MARÍA FERNANDA"
+                                               maxlength="100"
+                                               required oninput="this.value = this.value.toUpperCase()" />
+                                    </div>
+                                    @Html.ValidationMessage("Nombres", new { @class = "text-danger mt-1" })
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label for="Apellidos" class="form-label fw-medium">
+                                        <span class="text-danger">*</span> Apellidos
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-user"></i></span>
+                                        <input type="text" id="Apellidos" name="Apellidos" value="@Model.Apellidos"
+                                               class="form-control text-uppercase" placeholder="Ej. RAMÍREZ ORTEGA"
+                                               maxlength="100"
+                                               required oninput="this.value = this.value.toUpperCase()" />
+                                    </div>
+                                    @Html.ValidationMessage("Apellidos", new { @class = "text-danger mt-1" })
+                                </div>
+                            </div>
+                            <div class="row col-md-12 mt-2">
+                                <div class="col-md-3">
+                                    <label for="Cedula" class="form-label fw-medium">
+                                        <span class="text-danger">*</span> Cédula
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-id-card"></i></span>
+                                        <input type="text" id="Cedula" name="Cedula" value="@Model.Cedula"
+                                               class="form-control text-uppercase" placeholder="000-000000-0000X"
+                                               maxlength="16" required
+                                               oninput="this.value = this.value.toUpperCase()" />
+                                        <div class="invalid-feedback">
+                                            Formato inválido o letra incorrecta.
+                                        </div>
+                                    </div>
+                                    @Html.ValidationMessage("Cedula", new { @class = "text-danger mt-1" })
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label for="INSS" class="form-label fw-medium">No. INSS</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-shield-alt"></i></span>
+                                        <input type="text" id="INSS" name="INSS" value="@Model.Inss" maxlength="20"
+                                               class="form-control text-uppercase"
+                                               oninput="this.value = this.value.toUpperCase()" />
+                                    </div>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label for="Sexo" class="form-label fw-medium">
+                                        <span class="text-danger">*</span> Sexo
+                                    </label>
+                                    <select id="Sexo" name="Sexo" class="form-control" required>
+                                        <option value="">-- Seleccione --</option>
+                                        <option value="1" @(Model.Sexo == 1 ? "selected" : "")>Masculino</option>
+                                        <option value="2" @(Model.Sexo == 2 ? "selected" : "")>Femenino</option>
+                                    </select>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label for="FechaNacimiento" class="form-label fw-medium">
+                                        <span class="text-danger">*</span> Fecha Nacimiento
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-calendar"></i></span>
+                                        <input type="text" id="FechaNacimiento" name="FechaNacimiento"
+                                               value="@Model.FechaNacimiento.ToString("yyyy-MM-dd")"
+                                               class="form-control datepicker bg-white"
+                                               required />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row col-md-12 mt-2">
+                                <div class="col-md-3">
+                                    <label for="EstadoCivilId" class="form-label fw-medium">
+                                        <span class="text-danger">*</span> Estado Civil
+                                    </label>
+                                    <select id="EstadoCivilId" name="EstadoCivilId" class="form-control" required>
+                                        <option value="">-- Seleccione --</option>
+                                        @if (ViewBag.EstadosCiviles != null)
+                                        {
+                                            foreach (var item in ViewBag.EstadosCiviles)
+                                            {
+                                                <option value="@item.Id">@item.Nombre</option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label for="NacionalidadId" class="form-label fw-medium">
+                                        <span class="text-danger">*</span> Nacionalidad
+                                    </label>
+                                    <select id="NacionalidadId" name="NacionalidadId" class="form-control" required>
+                                        <option value="">-- Seleccione --</option>
+                                        @if (ViewBag.Nacionalidades != null)
+                                        {
+                                            foreach (var item in ViewBag.Nacionalidades)
+                                            {
+                                                <option value="@item.Id">@item.Gentilicio</option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label for="ProfesionOficioId" class="form-label fw-medium">Profesión / Oficio</label>
+                                    <select id="ProfesionOficioId" name="ProfesionOficioId" class="form-control select2">
+                                        <option value="">-- Seleccione --</option>
+                                        @if (ViewBag.Profesiones != null)
+                                        {
+                                            foreach (var item in ViewBag.Profesiones)
+                                            {
+                                                <option value="@item.Id">@item.Nombre</option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+
+                                <div class="col-md-3">
+                                    <label for="TipoSangre" class="form-label fw-medium">Tipo Sangre</label>
+                                    <select id="TipoSangre" name="TipoSangre" class="form-control">
+                                        <option value="">-- Seleccione --</option>
+                                        <option value="O+">O+</option>
+                                        <option value="O-">O-</option>
+                                        <option value="A+">A+</option>
+                                        <option value="A-">A-</option>
+                                        <option value="B+">B+</option>
+                                        <option value="B-">B-</option>
+                                        <option value="AB+">AB+</option>
+                                        <option value="AB-">AB-</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="row col-md-12 mt-2">
+                                <div class="col-md-2">
+                                    <label for="Peso" class="form-label fw-medium">Peso (lb)</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-balance-scale"></i></span>
+                                        <input type="number" step="0.01" id="Peso" name="Peso" value="@Model.Peso"
+                                               class="form-control" />
+                                    </div>
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="Altura" class="form-label fw-medium">Altura (m)</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-ruler"></i></span>
+                                        <input type="number" step="0.01" id="Altura" name="Altura" value="@Model.Altura"
+                                               class="form-control" />
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="Telefono" class="form-label fw-medium">
+                                        <span class="text-danger">*</span>
+                                        Teléfono
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                                        <input type="text" id="Telefono" name="Telefono" value="@Model.Telefono"
+                                               class="form-control telefono" maxlength="20" required
+                                               oninput="this.value = this.value.replace(/[^0-9-]/g, '')" />
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <label for="Correo" class="form-label fw-medium">Correo Personal</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                                        <input type="email" id="Correo" name="Correo" value="@Model.Correo"
+                                               class="form-control text-uppercase" maxlength="100"
+                                               oninput="this.value = this.value.toUpperCase()" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-12 mt-4">
+                                <h6 class="text-muted border-bottom pb-2">Dirección de Residencia</h6>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="ddlDepartamentos" class="form-label fw-medium">
+                                    <span class="text-danger">*</span> Depto. Residencia
+                                </label>
+                                <select id="ddlDepartamentos" name="DepartamentoResidenciaId" class="form-control"
+                                        required>
+                                    <option value="">-- Seleccione --</option>
+                                    @if (ViewBag.DepartamentosGeo != null)
+                                    {
+                                        foreach (var item in ViewBag.DepartamentosGeo)
+                                        {
+                                            <option value="@item.Id">@item.Nombre</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label for="ddlMunicipios" class="form-label fw-medium">
+                                    <span class="text-danger">*</span> Municipio
+                                </label>
+                                <select id="ddlMunicipios" name="MunicipioResidenciaId" class="form-control" disabled
+                                        required>
+                                    <option value="">-- Primero seleccione Depto --</option>
+                                </select>
+                                <input type="hidden" id="hiddenMunicipioId" value="@Model.MunicipioResidenciaId" />
+                            </div>
+                            <div class="col-md-6">
+                                <label for="Direccion" class="form-label fw-medium">
+                                    <span class="text-danger">*</span>
+                                    Dirección Domiciliar Exacta
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-home"></i></span>
+                                    <input type="text" id="Direccion" name="Direccion" value="@Model.Direccion"
+                                           class="form-control text-uppercase" maxlength="200" required
+                                           oninput="this.value = this.value.toUpperCase()" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-5">
+                            <h5 class="text-primary border-bottom pb-2 mb-3">
+                                <i class="fas fa-folder mr-2"></i>Información Adicional
+                            </h5>
+
+                            <ul class="nav nav-tabs nav-tabs-custom mb-4" id="employeeTabs" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active" id="laboral-tab" data-toggle="tab"
+                                            data-target="#laboral" type="button" role="tab">
+                                        <i class="fas fa-briefcase mr-2"></i>Laboral
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="planilla-tab" data-toggle="tab"
+                                            data-target="#planilla" type="button" role="tab">
+                                        <i class="fas fa-money-bill-wave mr-2"></i>Nómina
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="estudios-tab" data-toggle="tab"
+                                            data-target="#estudios" type="button" role="tab">
+                                        <i class="fas fa-graduation-cap mr-2"></i>Estudios
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="familia-tab" data-toggle="tab"
+                                            data-target="#familia" type="button" role="tab">
+                                        <i class="fas fa-users mr-2"></i>Familia
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="experiencia-tab" data-toggle="tab"
+                                            data-target="#experiencia" type="button" role="tab">
+                                        <i class="fas fa-building mr-2"></i>Experiencia
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="referencias-tab" data-toggle="tab"
+                                            data-target="#referencias" type="button" role="tab">
+                                        <i class="far fa-address-book mr-2"></i>Referencias
+                                    </button>
+                                </li>
+                            </ul>
+
+                            <div class="tab-content" id="employeeTabsContent">
+
+                                <div class="tab-pane fade show active" id="laboral" role="tabpanel">
+                                    <div class="row col-md-12">
+                                        <div class="col-md-3">
+                                            <label for="FechaIngreso" class="form-label fw-medium">
+                                                <span class="text-danger">*</span> Fecha Ingreso
+                                            </label>
+                                            <div class="input-group">
+                                                <span class="input-group-text">
+                                                    <i class="far fa-calendar-plus"></i>
+                                                </span><input type="text"
+                                                              id="FechaIngreso"
+                                                              name="FechaIngreso"
+                                                              value="value="@DateTime.Now.ToString("yyyy-MM-dd")"
+                                                              class="form-control datepicker bg-white"
+                                                              required />
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="FechaContratacion" class="form-label fw-medium">
+                                                <span class="text-danger">*</span> Fecha Contratación
+                                            </label>
+                                            <div class="input-group">
+                                                <span class="input-group-text">
+                                                    <i class="far fa-calendar-check"></i>
+                                                </span><input type="text"
+                                                              id="FechaContratacion"
+                                                              name="FechaContratacion"
+                                                              value="@DateTime.Now.ToString("yyyy-MM-dd")"
+                                                              class="form-control datepicker bg-white"
+                                                              required />
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="DepartamentoId" class="form-label fw-medium">
+                                                <span class="text-danger">*</span> Departamento (Interno)
+                                            </label>
+                                            <select id="DepartamentoId" name="DepartamentoId" class="form-control"
+                                                    required>
+                                                <option value="">-- Seleccione --</option>
+                                                @if (ViewBag.DepartamentosInternos != null)
+                                                {
+                                                    foreach (var item in ViewBag.DepartamentosInternos)
+                                                    {
+                                                        <option value="@item.Id">@item.Nombre</option>
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="CargoId" class="form-label fw-medium">
+                                                <span class="text-danger">*</span>
+                                                Cargo / Puesto
+                                            </label>
+                                            <select id="CargoId" name="CargoId" class="form-control" required>
+                                                <option value="">-- Seleccione --</option>
+                                                @if (ViewBag.Cargos != null)
+                                                {
+                                                    foreach (var item in ViewBag.Cargos)
+                                                    {
+                                                        <option value="@item.Id">@item.Nombre</option>
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="row col-md-12 mt-2">
+                                        <div class="col-md-3">
+                                            <label for="TipoContratoId" class="form-label fw-medium">
+                                                <span class="text-danger">*</span> Tipo Contrato
+                                            </label>
+                                            <select id="TipoContratoId" name="TipoContratoId" class="form-control"
+                                                    required>
+                                                <option value="">-- Seleccione --</option>
+                                                @if (ViewBag.TiposContratos != null)
+                                                {
+                                                    foreach (var item in ViewBag.TiposContratos)
+                                                    {
+                                                        <option value="@item.Id">@item.Nombre</option>
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="DiasLaboralesId" class="form-label fw-medium">
+                                                <span class="text-danger">*</span> Días Laborales
+                                            </label>
+                                            <select id="DiasLaboralesId" name="DiasLaboralesId" class="form-control"
+                                                    required>
+                                                <option value="">-- Seleccione --</option>
+                                                @if (ViewBag.DiasLaborales != null)
+                                                {
+                                                    foreach (var item in ViewBag.DiasLaborales)
+                                                    {
+                                                        <option value="@item.Id">@item.Descripcion</option>
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="RangoHorasId" class="form-label fw-medium">
+                                                <span class="text-danger">*</span> Horas
+                                            </label>
+                                            <div class="input-group">
+                                                <span class="input-group-text">
+                                                    <i class="far fa-clock"></i>
+                                                </span><select id="RangoHorasId"
+                                                               name="RangoHorasId"
+                                                               class="form-control"
+                                                               required>
+                                                    <option value="">-- Seleccione Horas --</option>
+                                                    @if (ViewBag.RangoHoras != null)
+                                                    {
+                                                        foreach (var item in ViewBag.RangoHoras)
+                                                        {
+                                                            <option value="@item.Id">@item.Descripcion</option>
+                                                        }
+                                                    }
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="TipoJornadaId" class="form-label fw-medium">
+                                                <span class="text-danger">*</span> Jornada
+                                            </label>
+                                            <select id="TipoJornadaId" name="TipoJornadaId" class="form-control"
+                                                    required>
+                                                <option value="">-- Seleccione Jornada --</option>
+                                                @if (ViewBag.TiposJornada != null)
+                                                {
+                                                    foreach (var item in ViewBag.TiposJornada)
+                                                    {
+                                                        <option value="@item.Id">@item.Nombre</option>
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="row col-md-12 mt-2">
+                                        <div class="col-md-3">
+                                            <label for="JefeInmediatoId" class="form-label fw-medium">
+                                                Jefe
+                                                Inmediato
+                                            </label>
+                                            <select id="JefeInmediatoId" name="JefeInmediatoId"
+                                                    class="form-control select2">
+                                                <option value="">-- Ninguno / Es Jefe --</option>
+                                                @if (ViewBag.Jefes != null)
+                                                {
+                                                    foreach (var item in ViewBag.Jefes)
+                                                    {
+                                                        <option value="@item.Id">@item.NombreCompleto</option>
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="FechaFinalizacion" class="form-label fw-medium">
+                                                Fecha Salida
+                                                (Opcional)
+                                            </label>
+                                            <div class="input-group">
+                                                <span class="input-group-text">
+                                                    <i class="far fa-calendar-times"></i>
+                                                </span><input type="text"
+                                                              id="FechaFinalizacion"
+                                                              name="FechaFinalizacion"
+                                                              value="@(Model.FechaFinalizacion.HasValue? Model.FechaFinalizacion.Value.ToString("yyyy-MM-dd") : "")"
+                                                              class="form-control datepicker bg-white" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="tab-pane fade" id="planilla" role="tabpanel">
+                                    <div class="row g-3">
+                                        <div class="col-md-3">
+                                            <label for="MonedaId" class="form-label fw-medium">
+                                                <span class="text-danger">*</span> Moneda
+                                            </label>
+                                            <select id="MonedaId" name="MonedaId" class="form-control"
+                                                    required>
+                                                @if (ViewBag.Monedas != null)
+                                                {
+                                                    foreach (var item in ViewBag.Monedas)
+                                                    {
+                                                        <option value="@item.Id">@item.Nombre</option>
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="SalarioBase" class="form-label fw-medium">
+                                                <span class="text-danger">*</span> Salario Base
+                                            </label>
+                                            <div class="input-group">
+                                                <span class="input-group-text"><i class="fas fa-dollar-sign"></i></span>
+                                                <input type="text"
+                                                       id="SalarioBaseDisplay"
+                                                       class="form-control"
+                                                       placeholder="0.00"
+                                                       required />
+                                                <input type="hidden"
+                                                       id="SalarioBase"
+                                                       name="SalarioBase"
+                                                       value="@Model.SalarioBase.ToString("F2", System.Globalization.CultureInfo.InvariantCulture)" />
+                                            </div>
+                                            @Html.ValidationMessage("SalarioBase", new { @class = "text-danger mt-1" })
+                                        </div>
+
+                                        <div class="col-md-3">
+                                            <label for="CicloSalarialId" class="form-label fw-medium">
+                                                <span class="text-danger">*</span> Frecuencia Pago
+                                            </label>
+                                            <select id="CicloSalarialId" name="CicloSalarialId" class="form-control"
+                                                    required>
+                                                <option value="">-- Seleccione --</option>
+                                                @if (ViewBag.CiclosSalariales != null)
+                                                {
+                                                    foreach (var item in ViewBag.CiclosSalariales)
+                                                    {
+                                                        <option value="@item.Id">@item.Nombre</option>
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+
+                                        <div class="col-12 my-3">
+                                            <h6 class="text-muted border-bottom pb-2">
+                                                Configuración
+                                                de Deducciones
+                                            </h6>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <div class="form-check form-switch form-switch-lg">
+                                                <input class="form-check-input" type="checkbox" id="AfectoINSS"
+                                                       name="AfectoINSS" value="true"
+                                                       @(Model.AfectoInss == true ? "checked" : "") /><input type="hidden"
+                                                                                                             name="AfectoINSS"
+                                                                                                             value="false" /><label class="form-check-label fw-medium" for="AfectoINSS">
+                                                    Afecto
+                                                    INSS
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <div class="form-check form-switch form-switch-lg">
+                                                <input class="form-check-input" type="checkbox" id="AfectoIR"
+                                                       name="AfectoIR" value="true"
+                                                       @(Model.AfectoIr == true ? "checked" : "") /><input type="hidden"
+                                                                                                           name="AfectoIR"
+                                                                                                           value="false" /><label class="form-check-label fw-medium" for="AfectoIR">Afecto IR</label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label for="MetodoPagoId" class="form-label fw-medium">Método Pago</label>
+                                            <select id="MetodoPagoId" name="MetodoPagoId" class="form-control">
+                                                <option value="">-- Seleccione --</option>
+                                                @if (ViewBag.MetodosPago != null)
+                                                {
+                                                    foreach (var item in ViewBag.MetodosPago)
+                                                    {
+                                                        <option value="@item.MetodoPagoId">@item.Nombre</option>
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="col-md-5" id="container-banco" style="display:none;">
+                                            <div class="row g-3">
+                                                <div class="col-md-5">
+                                                    <label for="Banco"
+                                                           class="form-label fw-medium">
+                                                        <span class="text-danger">*</span> Banco
+                                                    </label>
+                                                    <select id="Banco"
+                                                            name="Banco"
+                                                            class="form-control">
+                                                        <option value="">N/A</option>
+                                                        <option value="BAC">
+                                                            BAC
+                                                        </option>
+                                                        <option value="BANPRO">
+                                                            BANPRO
+                                                        </option>
+                                                        <option value="LAFISE">
+                                                            LAFISE
+                                                        </option>
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-7">
+                                                    <label for="NumeroCuenta"
+                                                           class="form-label fw-medium">
+                                                        <span class="text-danger">*</span> No. Cuenta
+                                                    </label>
+                                                    <div class="input-group">
+                                                        <span class="input-group-text">
+                                                            <i class="fas fa-credit-card"></i>
+                                                        </span><input type="text"
+                                                                      id="NumeroCuenta"
+                                                                      name="NumeroCuenta"
+                                                                      value="@Model.NumeroCuenta"
+                                                                      class="form-control"
+                                                                      maxlength="50" />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="tab-pane fade" id="estudios" role="tabpanel">
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <h6 class="mb-0 text-muted">
+                                                Historial de Estudios
+                                            </h6>
+                                            <button type="button" class="btn btn-primary btn-sm"
+                                                    onclick="agregarEstudio()">
+                                                <i class="fas fa-plus mr-1"></i> Agregar
+                                                Estudio
+                                            </button>
+                                        </div>
+                                        <div id="contenedor-estudios">
+                                            @for (var i = 0; i < Model.Estudios.Count; i++)
+                                            {
+                                                var estudio = Model.Estudios.ElementAt(i);
+                                                <div class="card border mb-2 item-row bg-light">
+                                                    <div class="card-body p-3">
+                                                        <div class="row g-2 align-items-center">
+                                                            <input type="hidden"
+                                                                   name="Estudios[@i].Id"
+                                                                   value="@estudio.Id" />
+                                                            <div class="col-md-1 text-end">
+                                                                <button type="button"
+                                                                        class="btn btn-outline-danger btn-sm"
+                                                                        onclick="removerFila(this)">
+                                                                    <i class="fas fa-trash"></i>
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="tab-pane fade" id="familia" role="tabpanel">
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <h6 class="mb-0 text-muted">
+                                                Familiares Directos
+                                            </h6>
+                                            <button type="button" class="btn btn-primary btn-sm"
+                                                    onclick="agregarFamiliar()">
+                                                <i class="fas fa-plus mr-1"></i> Agregar
+                                                Familiar
+                                            </button>
+                                        </div>
+                                        <div id="contenedor-familia">
+                                            @for (var i = 0; i < Model.Familiares.Count; i++)
+                                            {
+                                                var familiar = Model.Familiares.ElementAt(i);
+                                                <div class="card border mb-2 item-row bg-light">
+                                                    <div class="card-body p-3">
+                                                        <div class="row g-2 align-items-center">
+                                                            <div class="col-md-2 text-end">
+                                                                <button type="button"
+                                                                        class="btn btn-outline-danger btn-sm"
+                                                                        onclick="removerFila(this)">
+                                                                    <i class="fas fa-trash"></i>
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="tab-pane fade" id="experiencia" role="tabpanel">
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <h6 class="mb-0 text-muted">
+                                                Experiencia Laboral
+                                            </h6>
+                                            <button type="button" class="btn btn-primary btn-sm"
+                                                    onclick="agregarExperiencia()">
+                                                <i class="fas fa-plus mr-1"></i>
+                                                Agregar Experiencia
+                                            </button>
+                                        </div>
+                                        <div id="contenedor-experiencia">
+                                            @for (var i = 0; i < Model.ExperienciaLaboral.Count; i++)
+                                            {
+                                                var experiencia = Model.ExperienciaLaboral.ElementAt(i);
+                                                <div class="card border mb-2 item-row bg-light">
+                                                    <div class="card-body p-3">
+                                                        <div class="row g-2 align-items-center">
+                                                            <div class="col-md-1 text-end">
+                                                                <button type="button"
+                                                                        class="btn btn-outline-danger btn-sm"
+                                                                        onclick="removerFila(this)">
+                                                                    <i class="fas fa-trash"></i>
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="tab-pane fade" id="referencias" role="tabpanel">
+                                    <div class="mb-3">
+                                        <div class="d-flex justify-content-between align-items-center mb-3">
+                                            <h6 class="mb-0 text-muted">
+                                                Referencias Personales
+                                            </h6>
+                                            <button type="button" class="btn btn-primary btn-sm"
+                                                    onclick="agregarReferencia()">
+                                                <i class="fas fa-plus mr-1"></i>
+                                                Agregar Referencia
+                                            </button>
+                                        </div>
+                                        <div id="contenedor-referencias">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+                        <div class="card-footer bg-white border-top mt-2">
+                            <div class="d-flex gap-3 justify-content-end">
+                                <button type="submit" class="btn btn-primary px-4 btn-crear">
+                                    <i class="fas fa-save mr-1"></i>Guardar
+                                </button>
+                                <a href="@Url.Action("Index", "Main", new { area = "RH" })"
+                                   class="btn btn-outline-secondary px-4">
+                                    <i class="fas fa-times mr-1"></i>Cancelar
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+@section Styles {
+    <link href="~/assets/vendor/libs/flatpickr/flatpickr.css" rel="stylesheet" />
+    <link href="~/assets/vendor/libs/select2/select2.css" rel="stylesheet" />
+    <link href="~/assets/vendor/libs/sweetalert2/sweetalert2.css" rel="stylesheet" />
+
+    <style>
+        .select2-container .select2-selection--single {
+            height: 38px !important;
+            padding: 5px;
+        }
+
+        .text-uppercase {
+            text-transform: uppercase;
+        }
+
+        .font-weight-bold {
+            font-weight: 600;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script src="~/assets/vendor/libs/flatpickr/flatpickr.js"></script>
+    <script src="~/assets/vendor/libs/input-mask/jquery.inputmask.js"></script>
+    @* @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    } *@
+
+    <script>
+        $(document).ready(function () {
+            $(".telefono, .celular").inputmask({ "mask": "9999-9999" });
+            $('.select2').select2({
+                width: '100%',
+                placeholder: "Seleccione un usuario existente para autocompletar la información",
+                allowClear: true
+            });
+
+            const $salarioDisplay = $('#SalarioBaseDisplay');
+            const $salarioHidden = $('#SalarioBase');
+
+            function formatCurrency(value) {
+                if (value === '' || value === null || value === undefined) return '';
+                let num = parseFloat(value);
+                if (isNaN(num)) return '';
+
+                return new Intl.NumberFormat('en-US', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                }).format(num);
+            }
+
+            let valorInicial = $salarioHidden.val();
+            $salarioDisplay.val(formatCurrency(valorInicial));
+
+            $salarioDisplay.on('input', function() {
+                let inputVal = $(this).val();
+
+                // Eliminar todo lo que no sea número o punto
+                let cleanVal = inputVal.replace(/[^0-9.]/g, '');
+
+                // Asegurar que solo haya un punto decimal
+                const parts = cleanVal.split('.');
+                if (parts.length > 2) {
+                    cleanVal = parts[0] + '.' + parts.slice(1).join('');
+                }
+
+                $salarioHidden.val(cleanVal);
+            });
+
+            $salarioDisplay.on('blur', function() {
+                let rawValue = $salarioHidden.val();
+                if (rawValue && !isNaN(parseFloat(rawValue))) {
+                    $(this).val(formatCurrency(rawValue));
+                } else {
+                    $(this).val('');
+                }
+            });
+
+            $salarioDisplay.on('focus', function() {
+                let rawValue = $salarioHidden.val();
+                if(rawValue) {
+                    $(this).val(rawValue);
+                }
+                $(this).select();
+            });
+
+            initFlatpickr(document);
+
+            $('#UsuarioVinculadoId').change(function () {
+                debugger;
+                var userId = $(this).val();
+                if (userId) {
+                    Swal.fire({
+                        title: 'Cargando datos...',
+                        allowOutsideClick: false,
+                        didOpen: () => Swal.showLoading()
+                    });
+
+                    $.ajax({
+                        url: '@Url.Action("GetDatosUsuario", "Main", new { Area = "RH" })',
+                        type: 'GET',
+                        data: {usuarioId: userId},
+                        success: function (data) {
+                            Swal.close();
+                            if (data) {
+                                if (data.Nombres) $('#Nombres').val(data.Nombres.toUpperCase());
+                                if (data.Apellidos) $('#Apellidos').val(data.Apellidos.toUpperCase());
+                                if (data.Cedula) $('#Cedula').val(data.Cedula.toUpperCase());
+                                if (data.Email) $('#Correo').val(data.Email.toUpperCase());
+                                if (data.Telefono) $('#Telefono').val(data.Telefono);
+                                $('#Nombres, #Apellidos, #Cedula, #Correo, #Telefono').addClass('bg-light');
+                                setTimeout(() => $('#Nombres, #Apellidos, #Cedula, #Correo, #Telefono').removeClass('bg-light'), 1000);
+                            }
+                        },
+                        error: function () {
+                            Swal.fire('Error', 'No se pudieron cargar los datos del usuario.', 'error');
+                        }
+                    });
+                }
+            });
+
+            var deptoId = $('#ddlDepartamentos').val();
+            var muniId = $('#hiddenMunicipioId').val();
+            if (deptoId) {
+                cargarMunicipios(deptoId, muniId);
+            }
+            toggleDatosBancarios();
+            $('#ddlDepartamentos').change(function () {
+                cargarMunicipios($(this).val(), null);
+            });
+            $('#MetodoPagoId').change(function () {
+                toggleDatosBancarios();
+            });
+            $('#Telefono').on('input', function () {
+                var input = this;
+                var oldValue = input.value;
+                var start = input.selectionStart;
+
+                var digits = oldValue.replace(/[^0-9]/g, '');
+
+                if (digits.length > 8) digits = digits.substring(0, 8);
+
+                var formatted = digits;
+                if (digits.length > 4) {
+                    formatted = digits.substring(0, 4) + '-' + digits.substring(4);
+                }
+
+                var digitsBeforeCaret = oldValue.slice(0, start).replace(/[^0-9]/g, '').length;
+                var newPos = digitsBeforeCaret;
+                if (digitsBeforeCaret > 4) newPos += 1;
+
+                input.value = formatted;
+                try {
+                    input.setSelectionRange(newPos, newPos);
+                } catch (e) {
+                }
+            });
+
+            $('#Cedula').on('input blur', function (e) {
+                let input = this;
+                let value = $(this).val().replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+                let formatted = '';
+
+                if (value.length > 0) formatted += value.substring(0, 3);
+                if (value.length >= 4) formatted += '-' + value.substring(3, 9);
+                if (value.length >= 10) formatted += '-' + value.substring(9, 13);
+                if (value.length >= 14) formatted += value.substring(13, 14);
+
+                $(this).val(formatted);
+            });
+            @if (!ViewData.ModelState.IsValid)
+            {
+                var errorList = ViewData.ModelState.Values
+                                                .SelectMany(v => v.Errors)
+                                                .Select(e => e.ErrorMessage)
+                                                .ToList();
+                var errorMessages = string.Join("<br/>", errorList);
+
+                <text>
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Error de validación',
+                        html: '@Html.Raw(errorMessages)',
+                        confirmButtonText: 'Entendido'
+                    });
+                </text>
+            }
+
+            $('.btn-crear').on('click', function (event) {
+                reindexar();
+
+                // Validaciones
+                const errores = validarEmpleadoForm();
+                if (errores.length > 0) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Faltan campos requeridos',
+                        html: '<ul class="text-start">' + errores.map(e => `<li>${e}</li>`).join('') + '</ul>',
+                        confirmButtonText: 'Entendido'
+                    });
+                    return false;
+                }
+
+                // Loading
+                Swal.fire({
+                    title: 'Guardando...',
+                    text: 'Por favor espere.',
+                    allowOutsideClick: false,
+                    didOpen: () => Swal.showLoading()
+                });
+
+                // Generar JSON a enviar
+                const jsonData = construirEmpleadoJson();
+
+                console.log("esta es la informacion del json",jsonData);
+                $.ajax({
+                    url: '@Url.Action("CrearEmpleado")',
+                    method: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    data: JSON.stringify(jsonData),
+                    dataType: 'json',
+                    success: function (resp) {
+                        Swal.close();
+                        let mensaje = (resp && resp.mensaje) ? resp.mensaje : 'Empleado guardado correctamente';
+                        Swal.fire({
+                            icon: 'success',
+                            title: '¡Éxito!',
+                            text: mensaje
+                        }).then(() => {
+                            // Redireccionar, recargar etc. según tu lógica:
+                            window.location.href = resp.redirectUrl || '@Url.Action("Index", "Main", new { area = "RH" })';
+                        });
+                    },
+                    error: function (xhr) {
+                        Swal.close();
+                        let msg = xhr.responseJSON && xhr.responseJSON.error
+                            ? xhr.responseJSON.error
+                            : (xhr.responseText || 'Ocurrió un error al guardar');
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            html: msg
+                        });
+                    }
+                });
+
+                return false; // Evita submit normal
+            });
+
+            function validarEmpleadoForm() {
+                let errores = [];
+
+                // Requeridos raíz
+                if (!$('#Nombres').val()?.trim()) errores.push('El campo <b>Nombre(s)</b> es obligatorio.');
+                if (!$('#Apellidos').val()?.trim()) errores.push('El campo <b>Apellidos</b> es obligatorio.');
+                if (!$('#Cedula').val()?.trim()) errores.push('El campo <b>Cédula</b> es obligatorio.');
+                if (!$('#Sexo').val()) errores.push('El campo <b>Sexo</b> es obligatorio.');
+                if (!$('#FechaNacimiento').val()) errores.push('El campo <b>Fecha Nacimiento</b> es obligatorio.');
+                if (!$('#EstadoCivilId').val()) errores.push('El campo <b>Estado Civil</b> es obligatorio.');
+                if (!$('#NacionalidadId').val()) errores.push('El campo <b>Nacionalidad</b> es obligatorio.');
+                if (!$('#Telefono').val()?.trim()) errores.push('El campo <b>Teléfono</b> es obligatorio.');
+                if (!$('#Direccion').val()?.trim()) errores.push('El campo <b>Dirección</b> es obligatorio.');
+                if (!$('#ddlDepartamentos').val()) errores.push('El campo <b>Departamento Residencia</b> es obligatorio.');
+                if (!$('#ddlMunicipios').val()) errores.push('El campo <b>Municipio</b> es obligatorio.');
+
+                // Laboral
+                if (!$('#FechaIngreso').val()) errores.push('El campo <b>Fecha Ingreso</b> es obligatorio.');
+                if (!$('#FechaContratacion').val()) errores.push('El campo <b>Fecha Contratación</b> es obligatorio.');
+                if (!$('#DepartamentoId').val()) errores.push('El campo <b>Departamento (Interno)</b> es obligatorio.');
+                if (!$('#CargoId').val()) errores.push('El campo <b>Cargo/Puesto</b> es obligatorio.');
+                if (!$('#TipoContratoId').val()) errores.push('El campo <b>Tipo Contrato</b> es obligatorio.');
+                if (!$('#DiasLaboralesId').val()) errores.push('El campo <b>Días Laborales</b> es obligatorio.');
+                if (!$('#RangoHorasId').val()) errores.push('El campo <b>Horas</b> es obligatorio.');
+                if (!$('#TipoJornadaId').val()) errores.push('El campo <b>Jornada</b> es obligatorio.');
+                if (!$('#MonedaId').val()) errores.push('El campo <b>Moneda</b> es obligatorio.');
+                if (!$('#SalarioBase').val()?.trim() || parseFloat($('#SalarioBase').val()) <= 0)
+                    errores.push('El campo <b>Salario Base</b> es obligatorio y debe ser mayor a 0.');
+                if (!$('#CicloSalarialId').val()) errores.push('El campo <b>Frecuencia Pago</b> es obligatorio.');
+
+                // Bancarios si aplica (transferencia, según el texto del select)
+                const metodoPago = $('#MetodoPagoId option:selected').text().toLowerCase();
+                if (metodoPago.includes("transferencia")) {
+                    if (!$('#Banco').val()) errores.push('Debe seleccionar un <b>Banco</b>.');
+                    if (!$('#NumeroCuenta').val()?.trim()) errores.push('Debe indicar el <b>No. Cuenta</b>.');
+                }
+
+                return errores;
+            }
+
+            function construirEmpleadoJson() {
+                // Recolectar datos base
+                let data = {
+                    Id: parseInt($('input[name="Id"]').val()) || null,
+                    CodigoEmpleado: $('input[name="CodigoEmpleado"]').val() || null,
+                    Nombres: $('#Nombres').val()?.trim().toUpperCase(),
+                    Apellidos: $('#Apellidos').val()?.trim().toUpperCase(),
+                    Cedula: $('#Cedula').val()?.trim().toUpperCase(),
+                    INSS: $('#INSS').val()?.trim(),
+                    Sexo: parseInt($('#Sexo').val()) || null,
+                    FechaNacimiento: $('#FechaNacimiento').val() || null,
+                    EstadoCivilId: parseInt($('#EstadoCivilId').val()) || null,
+                    Telefono: $('#Telefono').val()?.trim(),
+                    Correo: $('#Correo').val()?.trim().toUpperCase(),
+                    Direccion: $('#Direccion').val()?.trim().toUpperCase(),
+                    ProfesionOficioId: parseInt($('#ProfesionOficioId').val()) || null,
+                    NacionalidadId: parseInt($('#NacionalidadId').val()) || null,
+                    DepartamentoResidenciaId: parseInt($('#ddlDepartamentos').val()) || null,
+                    MunicipioResidenciaId: parseInt($('#ddlMunicipios').val()) || null,
+                    TipoSangre: $('#TipoSangre').val() || null,
+                    Peso: parseFloat($('#Peso').val()) || null,
+                    Altura: parseFloat($('#Altura').val()) || null,
+                    FechaIngreso: $('#FechaIngreso').val(),
+                    FechaContratacion: $('#FechaContratacion').val(),
+                    FechaFinalizacion: $('#FechaFinalizacion').val() || null,
+                    DepartamentoId: parseInt($('#DepartamentoId').val()) || null,
+                    CargoId: parseInt($('#CargoId').val()) || null,
+                    JefeInmediatoId: parseInt($('#JefeInmediatoId').val()) || null,
+                    TipoContratoId: parseInt($('#TipoContratoId').val()) || null,
+                    SalarioBase: parseFloat($('#SalarioBase').val()) || null,
+                    MonedaId: parseInt($('#MonedaId').val()) || null,
+                    CicloSalarialId: parseInt($('#CicloSalarialId').val()) || null,
+                    AfectoINSS: $('#AfectoINSS').is(':checked'),
+                    AfectoIR: $('#AfectoIR').is(':checked'),
+                    MetodoPagoId: parseInt($('#MetodoPagoId').val()) || null,
+                    Banco: $('#Banco').val() || null,
+                    NumeroCuenta: $('#NumeroCuenta').val()?.trim() || null,
+                    DiasLaboralesId: parseInt($('#DiasLaboralesId').val()) || null,
+                    RangoHorasId: parseInt($('#RangoHorasId').val()) || null,
+                    TipoJornadaId: parseInt($('#TipoJornadaId').val()) || null,
+                    UsuarioVinculadoId: $('#UsuarioVinculadoId').val() || null,
+
+                    Estudios: [],
+                    Familiares: [],
+                    ExperienciaLaboral: [],
+                    ReferenciasPersonales: []
+                };
+
+                // Estudios
+                $('#contenedor-estudios .item-row').each(function () {
+                    data.Estudios.push({
+                        NombreTitulo: $(this).find('input[name$=".NombreTitulo"]').val()?.trim().toUpperCase() || null,
+                        CentroEstudio: $(this).find('input[name$=".CentroEstudio"]').val()?.trim().toUpperCase() || null,
+                        FechaInicio: $(this).find('input[name$=".FechaInicio"]').val() || null,
+                        FechaFinal: $(this).find('input[name$=".FechaFinal"]').val() || null,
+                        TieneTitulo: $(this).find('select[name$=".TieneTitulo"]').val() === "true"
+                    });
+                });
+                // Familiares
+                $('#contenedor-familia .item-row').each(function () {
+                    data.Familiares.push({
+                        NombreCompleto: $(this).find('input[name$=".NombreCompleto"]').val()?.trim().toUpperCase() || null,
+                        Parentesco: $(this).find('input[name$=".Parentesco"]').val()?.trim().toUpperCase() || null,
+                        Telefono: $(this).find('input[name$=".Telefono"]').val()?.trim() || null
+                    });
+                });
+                // Experiencia Laboral
+                $('#contenedor-experiencia .item-row').each(function () {
+                    data.ExperienciaLaboral.push({
+                        Empresa: $(this).find('input[name$=".Empresa"]').val()?.trim().toUpperCase() || null,
+                        Puesto: $(this).find('input[name$=".Puesto"]').val()?.trim().toUpperCase() || null,
+                        FechaInicio: $(this).find('input[name$=".FechaInicio"]').val() || null,
+                        FechaFin: $(this).find('input[name$=".FechaFin"]').val() || null,
+                        MotivoSalida: $(this).find('input[name$=".MotivoSalida"]').val()?.trim().toUpperCase() || null
+                    });
+                });
+                // Referencias Personales
+                $('#contenedor-referencias .item-row').each(function () {
+                    data.ReferenciasPersonales.push({
+                        NombreCompleto: $(this).find('input[name$=".NombreCompleto"]').val()?.trim().toUpperCase() || null,
+                        Telefono: $(this).find('input[name$=".Telefono"]').val()?.trim() || null,
+                        Relacion: $(this).find('input[name$=".Relacion"]').val()?.trim().toUpperCase() || null
+                    });
+                });
+
+                return data;
+            }
+        });
+            function initFlatpickr(context) {
+                flatpickr($(context).find(".datepicker:not(.flatpickr-input)"), {
+                    locale: "es",
+                    dateFormat: "Y-m-d",
+                    altInput: true,
+                    altFormat: "d/m/Y",
+                    allowInput: true
+                });
+            }
+
+            function toggleDatosBancarios() {
+                var selectedText = $("#MetodoPagoId option:selected").text().toLowerCase();
+                var $container = $("#container-banco");
+                var $inputs = $container.find("select, input");
+
+                if (selectedText.includes("transferencia")) {
+                    $container.fadeIn();
+                    $inputs.prop("required", true);
+                } else if (selectedText.includes("efectivo")) {
+                    $container.fadeOut();
+                    $inputs.prop("required", false).val("");
+                } else {
+                    $container.fadeIn();
+                    $inputs.prop("required", false);
+                }
+            }
+
+            function cargarMunicipios(departamentoId, municipioSeleccionadoId) {
+                var $ddl = $('#ddlMunicipios');
+                if (!departamentoId) {
+                    $ddl.empty().append('<option value="">-- Primero seleccione Depto --</option>');
+                    $ddl.prop('disabled', true);
+                    return;
+                }
+
+                $ddl.empty().append('<option value="">Cargando...</option>');
+                $ddl.prop('disabled', true);
+
+                $.ajax({
+                    url: '@Url.Action("GetMunicipios", "Main", new { Area = "RecursosHumanos" })',
+                    type: 'GET',
+                    data: {departamentoId: departamentoId},
+                    success: function (data) {
+                        $ddl.empty();
+                        $ddl.append('<option value="">-- Seleccione --</option>');
+                        $.each(data, function (i, item) {
+                            var selected = (municipioSeleccionadoId && item.Id == municipioSeleccionadoId) ? 'selected' : '';
+                            $ddl.append('<option value="' + item.id + '" ' + selected + '>' + item.nombre + '</option>');
+                        });
+                        $ddl.prop('disabled', false);
+                    },
+                    error: function () {
+                        $ddl.empty().append('<option value="">Error al cargar</option>');
+                    }
+                });
+            }
+
+            function prepararEnvio(form) {
+                reindexar();
+                var btn = $(form).find('button[type="submit"]');
+                btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Guardando...');
+            }
+
+            // ==========================================
+            // TABLAS DINÁMICAS (Actualizadas)
+            // ==========================================
+
+            function agregarEstudio() {
+                var index = $('#contenedor-estudios .item-row').length;
+                var html = `
+                    <div class="card border mb-2 item-row bg-light animate__animated animate__fadeIn">
+                        <div class="card-body p-3">
+                            <div class="row g-2 align-items-center">
+                                <input type="hidden" name="Estudios[${index}].Id" value="0" />
+                                <div class="col-md-2">
+                                    <label class="text-muted d-block font-weight-bold" >Centro de Estudio <span class="text-danger">*</span></label>
+                                    <input type="text" name="Estudios[${index}].CentroEstudio" class="form-control form-control-sm text-uppercase" maxlength="100" required oninput="this.value = this.value.toUpperCase()"/>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="text-muted d-block font-weight-bold" >Nombre Título <span class="text-danger">*</span></label>
+                                    <input type="text" name="Estudios[${index}].NombreTitulo" class="form-control form-control-sm text-uppercase" maxlength="100" required oninput="this.value = this.value.toUpperCase()"/>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="text-muted d-block">F. Inicio</label>
+                                    <input type="text" name="Estudios[${index}].FechaInicio" class="form-control form-control-sm datepicker bg-white" />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="text-muted d-block">F. Final</label>
+                                    <input type="text" name="Estudios[${index}].FechaFinal" class="form-control form-control-sm datepicker bg-white" />
+                                </div>
+                                <div class="col-md-2 text-center">
+                                    <label class="text-muted d-block">¿Título?</label>
+                                    <select name="Estudios[${index}].TieneTitulo" class="form-control form-control-sm">
+                                        <option value="false">NO</option>
+                                        <option value="true">SI</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-1 text-end">
+                                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="removerFila(this)">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+                var $newRow = $(html);
+                $('#contenedor-estudios').append($newRow);
+                initFlatpickr($newRow);
+            }
+
+            function agregarFamiliar() {
+                var index = $('#contenedor-familia .item-row').length;
+                var html = `<div class="card border mb-2 item-row bg-light animate__animated animate__fadeIn"><div class="card-body p-3"><div class="row g-2 align-items-center"><input type="hidden" name="Familiares[${index}].Id" value="0" /><div class="col-md-4"><label class="text-muted font-weight-bold" >Nombre Completo <span class="text-danger">*</span></label><input type="text" name="Familiares[${index}].NombreCompleto" class="form-control form-control-sm text-uppercase" maxlength="150" required oninput="this.value = this.value.toUpperCase()"/></div><div class="col-md-3"><label class="text-muted font-weight-bold" >Parentesco <span class="text-danger">*</span></label><input type="text" name="Familiares[${index}].Parentesco" class="form-control form-control-sm text-uppercase" maxlength="50" required oninput="this.value = this.value.toUpperCase()"/></div><div class="col-md-3"><label class="text-muted">Teléfono</label><input type="text" name="Familiares[${index}].Telefono" class="form-control form-control-sm" maxlength="20" oninput="this.value = this.value.replace(/[^0-9-]/g, '')"/></div><div class="col-md-2 text-end"><button type="button" class="btn btn-outline-danger btn-sm" onclick="removerFila(this)"><i class="fas fa-trash"></i></button></div></div></div></div>`;
+                $('#contenedor-familia').append(html);
+            }
+
+            function agregarExperiencia() {
+                var index = $('#contenedor-experiencia .item-row').length;
+                var html = `<div class="card border mb-2 item-row bg-light animate__animated animate__fadeIn"><div class="card-body p-3"><div class="row g-2 align-items-center"><input type="hidden" name="ExperienciaLaboral[${index}].Id" value="0" /><div class="col-md-3"><label class="text-muted font-weight-bold" >Empresa <span class="text-danger">*</span></label><input type="text" name="ExperienciaLaboral[${index}].Empresa" class="form-control form-control-sm text-uppercase" maxlength="100" required oninput="this.value = this.value.toUpperCase()"/></div><div class="col-md-2"><label class="text-muted font-weight-bold" >Puesto <span class="text-danger">*</span></label><input type="text" name="ExperienciaLaboral[${index}].Puesto" class="form-control form-control-sm text-uppercase" maxlength="100" required oninput="this.value = this.value.toUpperCase()"/></div><div class="col-md-2"><label class="text-muted">F. Inicio <span class="text-danger">*</span></label><input type="text" name="ExperienciaLaboral[${index}].FechaInicio" class="form-control form-control-sm datepicker bg-white" required /></div><div class="col-md-2"><label class="text-muted">F. Fin</label><input type="text" name="ExperienciaLaboral[${index}].FechaFin" class="form-control form-control-sm datepicker bg-white" /></div><div class="col-md-2"><label class="text-muted font-weight-bold" >Motivo Salida</label><input type="text" name="ExperienciaLaboral[${index}].MotivoSalida" class="form-control form-control-sm text-uppercase" maxlength="255" oninput="this.value = this.value.toUpperCase()"/></div><div class="col-md-1 text-end"><button type="button" class="btn btn-outline-danger btn-sm" onclick="removerFila(this)"><i class="fas fa-trash"></i></button></div></div></div></div>`;
+                var $newRow = $(html);
+                $('#contenedor-experiencia').append($newRow);
+                initFlatpickr($newRow);
+            }
+
+            function agregarReferencia() {
+                var index = $('#contenedor-referencias .item-row').length;
+                var html = `<div class="card border mb-2 item-row bg-light animate__animated animate__fadeIn"><div class="card-body p-3"><div class="row g-2 align-items-center"><input type="hidden" name="ReferenciasPersonales[${index}].Id" value="0" /><div class="col-md-4"><label class="text-muted font-weight-bold" >Nombre Completo <span class="text-danger">*</span></label><input type="text" name="ReferenciasPersonales[${index}].NombreCompleto" class="form-control form-control-sm text-uppercase" maxlength="150" required oninput="this.value = this.value.toUpperCase()"/></div><div class="col-md-3"><label class="text-muted"><span class="text-danger">*</span> Teléfono</label><input type="text" name="ReferenciasPersonales[${index}].Telefono" class="form-control form-control-sm" maxlength="20" required oninput="this.value = this.value.replace(/[^0-9-]/g, '')"/></div><div class="col-md-3"><label class="text-muted font-weight-bold" >Relación</label><input type="text" name="ReferenciasPersonales[${index}].Relacion" class="form-control form-control-sm text-uppercase" maxlength="50" oninput="this.value = this.value.toUpperCase()"/></div><div class="col-md-2 text-end"><button type="button" class="btn btn-outline-danger btn-sm" onclick="removerFila(this)"><i class="fas fa-trash"></i></button></div></div></div></div>`;
+                $('#contenedor-referencias').append(html);
+            }
+
+            function removerFila(btn) {
+                Swal.fire({
+                    title: '¿Está seguro?',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Sí, eliminar',
+                    cancelButtonText: 'Cancelar'
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $(btn).closest('.item-row').remove();
+                    }
+                })
+            }
+
+            function reindexar() {
+                const containers = [
+                    {id: '#contenedor-estudios', prefix: 'Estudios'},
+                    {id: '#contenedor-familia', prefix: 'Familiares'},
+                    {id: '#contenedor-experiencia', prefix: 'ExperienciaLaboral'},
+                    {id: '#contenedor-referencias', prefix: 'ReferenciasPersonales'}
+                ];
+                containers.forEach(function (c) {
+                    $(c.id + ' .item-row').each(function (index) {
+                        $(this).find('input, select').each(function () {
+                            if (this.name) {
+                                this.name = this.name.replace(/\[\d+\]/, '[' + index + ']');
+                            }
+                        });
+                    });
+                });
+            }
+            function inicializarSelect2(selector, opcionesExtras = {}) {
+                    const opcionesPorDefecto = {
+                        dropdownCssClass: 'select2-limit-height',
+                        width: '100%',
+                        minimumResultsForSearch: Infinity
+                    };
+                    //mesclando opciones extras
+                    const opcionesFinales = Object.assign({}, opcionesPorDefecto, opcionesExtras);
+
+                    //inicializacion de instancia de select2
+                    return $(selector).select2(opcionesFinales);
+            }
+        
+    </script>
+}

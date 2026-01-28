@@ -1,33 +1,34 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using taurus_cm.Areas.Core.Controllers;
-using taurus_cm.Helpers;
-using taurus_cm.Utils;
-using taurus_data.Models.Database;
-using OfficeOpenXml;
-using OfficeOpenXml.Table;
+﻿using Dapper;
+using DocumentFormat.OpenXml.InkML;
+using DocumentFormat.OpenXml.Math;
 using DocumentFormat.OpenXml.Spreadsheet;
 using DocumentFormat.OpenXml.Wordprocessing;
-using SinRiesgoServices;
-using Microsoft.Data.SqlClient;
-using taurus_data.Models.Reporte;
-using Dapper;
-using DocumentFormat.OpenXml.Math;
-using System.Data;
-using Telerik.Reporting;
-using System.Globalization;
-using DocumentFormat.OpenXml.InkML;
-using taurus_data.Constants;
-using taurus_data.Extensions;
-using taurus_data.Models.Vendor;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Razor;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.ViewEngines;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
-using Microsoft.AspNetCore.Mvc.Razor;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using OfficeOpenXml;
+using OfficeOpenXml.Table;
+using SinRiesgoServices;
+using System.Data;
+using System.Globalization;
+using System.Text.Json;
+using taurus_cm.Areas.Core.Controllers;
+using taurus_cm.Helpers;
+using taurus_cm.Utils;
+using taurus_data.Constants;
+using taurus_data.Extensions;
 using taurus_data.Interfaces;
+using taurus_data.Models.Database;
 using taurus_data.Models.ModelDTO;
+using taurus_data.Models.Reporte;
+using taurus_data.Models.Vendor;
 using taurus_data.Models.ViewModels;
+using Telerik.Reporting;
 
 namespace taurus_cm.Areas.Reports.Controllers
 {
@@ -1659,6 +1660,165 @@ namespace taurus_cm.Areas.Reports.Controllers
             var desgloseCartera = await _context.Procedures.ConsolidadoCredito_SPAsync(idSucursal,idGestor);
 
             return PartialView("../Preview/_DesgloseCartera", desgloseCartera);
+        }
+        public sealed class WhatsAppMassiveRequest
+        {
+            public string PhoneNumber { get; set; } = string.Empty;
+            public string Body { get; set; } = string.Empty;
+            public string ReferenceId { get; set; } = string.Empty;
+            public string NumeroOrigen { get; set; } = string.Empty;
+        }
+
+        public sealed class EnvioMasivoRequest
+        {
+            public int IdSucursal { get; set; }
+            public int? IdGestor { get; set; }
+            public string Mensaje { get; set; } = string.Empty;
+        }
+
+        public sealed class EnvioMasivoResult
+        {
+            public bool Success { get; set; }
+            public string Message { get; set; } = string.Empty;
+            public int TotalClientes { get; set; }
+            public int TotalConCelular { get; set; }
+            public int TotalEncolados { get; set; }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> MensajesMasivos()
+        {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+
+            var sucursales = await _context.Sucursal.ToListAsync();
+            sucursales = RestriccionesHelper.AplicarRestricciones_SP(
+              sucursales,
+              _applicationUser.UsuarioLogeado,
+              data => data.Where(a => a.Nombre == _applicationUser.UsuarioLogeado.Sucursal).ToList(),
+              data => data.Where(a => sucursalesAsignadas.Any(s => s.Nombre.Equals(a.Nombre))).ToList(),
+              data => data.Where(a => a.Id == _applicationUser.UsuarioLogeado.Id).ToList());
+
+            // Gestores inicial vacío (hasta que seleccionen sucursal)
+            ViewBag.Sucursal = sucursales;
+            ViewBag.Gestores = new List<ObtenerUsuariosConCarteraResult>();
+            return View();
+        }
+
+        [HttpGet]
+        public async Task<JsonResult> GestoresConCreditosPorSucursal(int idSucursal)
+        {
+            // Usa el SP existente que ya trae "usuarios con cartera"
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
+            var gestores = await _context.Procedures.ObtenerUsuariosConCarteraAsync(this._userLoggedId);
+
+            // Aplicar restricciones del usuario logeado (misma idea que otros reportes)
+            gestores = RestriccionesHelper.AplicarRestricciones_SP(
+                gestores,
+                _applicationUser.UsuarioLogeado,
+                data => data.Where(a => a.IdSucursal == _applicationUser.UsuarioLogeado.IdSucursal).ToList(),
+                data => data.Where(a => idsSucursales.Contains(a.IdSucursal)).ToList(),
+                data => data.Where(a => a.Id == _applicationUser.UsuarioLogeado.Id).ToList());
+
+            // Filtrar por sucursal seleccionada
+            gestores = gestores.Where(g => g.IdSucursal == idSucursal).ToList();
+
+            var result = gestores
+                .OrderBy(g => g.Nombre)
+                .ThenBy(g => g.Apellido)
+                .Select(g => new { id = g.Id, nombre = $"{g.Nombre} {g.Apellido}" })
+                .ToList();
+
+            return Json(result);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EnviarMensajesMasivos([FromBody] EnvioMasivoRequest request, [FromServices] IHttpClientFactory httpClientFactory)
+        {
+            if (request is null)
+                return BadRequest(new { success = false, message = "Solicitud inválida." });
+
+            if (request.IdSucursal <= 0)
+                return BadRequest(new { success = false, message = "Debe seleccionar una sucursal." });
+
+            if (string.IsNullOrWhiteSpace(request.Mensaje))
+                return BadRequest(new { success = false, message = "Debe escribir un mensaje." });
+
+            // Obtener teléfono origen desde Sucursal
+            var sucursal = await _context.Sucursal.FirstOrDefaultAsync(s => s.Id == request.IdSucursal);
+            if (sucursal is null)
+                return BadRequest(new { success = false, message = "Sucursal no encontrada." });
+
+            var telefonoOrigen = (sucursal.TelefonoSucursal ?? string.Empty).Trim();
+            if (string.IsNullOrWhiteSpace(telefonoOrigen))
+                return BadRequest(new { success = false, message = "La sucursal no tiene TelefonoSucursal configurado." });
+
+            // 1) Obtener clientes filtrando por sucursal y opcionalmente por gestor
+            IQueryable<DatosGeneralesCliente> query = _context.DatosGeneralesCliente;
+
+            query = query.Where(c => c.IdSucursal == request.IdSucursal);
+
+            if (request.IdGestor.HasValue && request.IdGestor.Value > 0)
+                query = query.Where(c => c.IdPromotor == request.IdGestor.Value);
+
+            var clientes = await query
+                .Select(c => new
+                {
+                    c.Id,
+                    c.Celular
+                })
+                .ToListAsync();
+
+            var conCelular = clientes
+                .Where(c => !string.IsNullOrWhiteSpace(c.Celular))
+                .Select(c => new
+                {
+                    c.Id,
+                    Celular = c.Celular!.Trim()
+                })
+                .ToList();
+
+            // 2) Payload masivo (NumeroOrigen = TelefonoSucursal)
+            var messages = conCelular.Select(c => new WhatsAppMassiveRequest
+            {
+                PhoneNumber = c.Celular,
+                Body = request.Mensaje,
+                ReferenceId = c.Id.ToString(),
+                NumeroOrigen = telefonoOrigen
+            }).ToList();
+
+            if (messages.Count == 0)
+            {
+                return Ok(new EnvioMasivoResult
+                {
+                    Success = false,
+                    Message = "No hay clientes con celular válido para enviar.",
+                    TotalClientes = clientes.Count,
+                    TotalConCelular = 0,
+                    TotalEncolados = 0
+                });
+            }
+
+            var http = httpClientFactory.CreateClient();
+            var url = "https://api.mymtfinancia.com/api/Message/QueueWhatsAppMessagesMassive";
+
+            using var resp = await http.PostAsJsonAsync(url, messages, new JsonSerializerOptions
+            {
+                PropertyNamingPolicy = null
+            });
+
+            var ok = resp.IsSuccessStatusCode;
+            var body = await resp.Content.ReadAsStringAsync();
+
+            return Ok(new EnvioMasivoResult
+            {
+                Success = ok,
+                Message = ok ? $"OK - {messages.Count} mensajes encolados" : body,
+                TotalClientes = clientes.Count,
+                TotalConCelular = conCelular.Count,
+                TotalEncolados = ok ? messages.Count : 0
+            });
         }
     }
 }

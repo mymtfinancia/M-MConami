@@ -210,8 +210,9 @@
                 window.open(`${baseUrl}?IdPromotor=${IdPromotor}&IdEstado=${IdEstado}&idSucursal=${sucursal}`);
             })
 
-            $('.verReferencias').click(function () {
+            $(document).on('click', '.verReferencias', function () {
                 const IdCredito = $(this).attr("data-id");
+                console.log("click en el btn referencias",IdCredito)
 
                 ObtenerReferencia(IdCredito);
             });

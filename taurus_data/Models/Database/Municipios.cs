@@ -14,4 +14,6 @@ public partial class Municipios
     public string Nombre { get; set; }
 
     public int IdEstado { get; set; }
+
+    public virtual ICollection<Empleados> Empleados { get; set; } = new List<Empleados>();
 }

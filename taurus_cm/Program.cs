@@ -44,7 +44,6 @@ Newtonsoft.Json.JsonConvert.DefaultSettings = () =>
     };
 
 builder.Services.AddControllersWithViews()
-    .AddRazorRuntimeCompilation()
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.PropertyNameCaseInsensitive = true;

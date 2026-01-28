@@ -47,6 +47,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Catalogo].[EstadosCiviles]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Catalogo].[Excusas]",
          "ObjectType": 0
       },
@@ -59,6 +63,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Catalogo].[MetodosPago]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Catalogo].[Moneda]",
          "ObjectType": 0
       },
@@ -68,6 +76,10 @@
       },
       {
          "Name": "[Catalogo].[Municipios]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Catalogo].[Nacionalidad]",
          "ObjectType": 0
       },
       {
@@ -84,6 +96,10 @@
       },
       {
          "Name": "[Catalogo].[Profesiones]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Catalogo].[ProfesionOficio]",
          "ObjectType": 0
       },
       {
@@ -115,6 +131,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Catalogo].[TipoContrato]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Catalogo].[TipoNegocio]",
          "ObjectType": 0
       },
@@ -140,6 +160,10 @@
       },
       {
          "Name": "[Colaborador].[SucursalesAsignadasGerenteRegional]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Contabilidad].[Monedas]",
          "ObjectType": 0
       },
       {
@@ -244,6 +268,110 @@
       },
       {
          "Name": "[Reporte].[IndicadoresColaborador]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[BitacoraCambios]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[Bonificaciones]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[Cargos]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[CiclosSalariales]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[Contratos]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[Deducciones]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[Departamentos]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[DiasLaborales]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[Empleados]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[Estudios]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[ExperienciaLaboral]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[Familiares]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[HorasExtras]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[INSS_Movimientos]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[IR_Movimientos]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[Liquidaciones]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[NominaDetalle]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[NominaEmpleados]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[NominaPeriodos]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[Permisos]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[RangoHoras]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[ReferenciasPersonales]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[TiposJornada]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[Vacaciones]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[VacacionesDetalle]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[VacacionesSaldo]",
          "ObjectType": 0
       },
       {
