@@ -113,6 +113,8 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<Empleados> Empleados { get; set; }
 
+    public virtual DbSet<EmpleadosV> EmpleadosV { get; set; }
+
     public virtual DbSet<EntregaEfectivo> EntregaEfectivo { get; set; }
 
     public virtual DbSet<EstadoCaja> EstadoCaja { get; set; }
@@ -2582,6 +2584,94 @@ public partial class credit_managerContext : DbContext
             entity.HasOne(d => d.TipoJornada).WithMany(p => p.Empleados)
                 .HasForeignKey(d => d.TipoJornadaId)
                 .HasConstraintName("FK_Empleados_TiposJornada");
+        });
+
+        modelBuilder.Entity<EmpleadosV>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("Empleados_V", "RH");
+
+            entity.Property(e => e.AfectoInss).HasColumnName("AfectoINSS");
+            entity.Property(e => e.AfectoIr).HasColumnName("AfectoIR");
+            entity.Property(e => e.Altura).HasColumnType("decimal(10, 2)");
+            entity.Property(e => e.Apellidos)
+                .IsRequired()
+                .HasMaxLength(100);
+            entity.Property(e => e.Banco).HasMaxLength(50);
+            entity.Property(e => e.Cargo)
+                .IsRequired()
+                .HasMaxLength(100);
+            entity.Property(e => e.Cedula)
+                .IsRequired()
+                .HasMaxLength(20);
+            entity.Property(e => e.CicloSalarial)
+                .IsRequired()
+                .HasMaxLength(50);
+            entity.Property(e => e.CodigoEmpleado)
+                .IsRequired()
+                .HasMaxLength(20);
+            entity.Property(e => e.Correo).HasMaxLength(100);
+            entity.Property(e => e.Departamento)
+                .IsRequired()
+                .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.DepartamentoTrabajo)
+                .IsRequired()
+                .HasMaxLength(100);
+            entity.Property(e => e.DiasLaborales)
+                .IsRequired()
+                .HasMaxLength(100);
+            entity.Property(e => e.Direccion).IsRequired();
+            entity.Property(e => e.EstadoCivil)
+                .IsRequired()
+                .HasMaxLength(50);
+            entity.Property(e => e.FechaContratacion).HasColumnType("date");
+            entity.Property(e => e.FechaFinalizacion).HasColumnType("date");
+            entity.Property(e => e.FechaIngreso).HasColumnType("date");
+            entity.Property(e => e.FechaNacimiento).HasColumnType("date");
+            entity.Property(e => e.HorarioLaboral).HasMaxLength(100);
+            entity.Property(e => e.Inss)
+                .HasMaxLength(20)
+                .HasColumnName("INSS");
+            entity.Property(e => e.MetodoPado)
+                .IsRequired()
+                .HasMaxLength(200);
+            entity.Property(e => e.Moneda)
+                .IsRequired()
+                .HasMaxLength(50);
+            entity.Property(e => e.Municipios)
+                .IsRequired()
+                .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.Nacionalidad)
+                .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.NombreCompleto)
+                .IsRequired()
+                .HasMaxLength(201);
+            entity.Property(e => e.Nombres)
+                .IsRequired()
+                .HasMaxLength(100);
+            entity.Property(e => e.NumeroCuenta).HasMaxLength(50);
+            entity.Property(e => e.Peso).HasColumnType("decimal(10, 2)");
+            entity.Property(e => e.Profecion)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.RangoHoras)
+                .IsRequired()
+                .HasMaxLength(100);
+            entity.Property(e => e.SalarioBase).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.Telefono)
+                .IsRequired()
+                .HasMaxLength(20);
+            entity.Property(e => e.TipoContrato)
+                .IsRequired()
+                .HasMaxLength(100);
+            entity.Property(e => e.TipoJornada)
+                .IsRequired()
+                .HasMaxLength(50);
+            entity.Property(e => e.TipoSangre).HasMaxLength(5);
         });
 
         modelBuilder.Entity<EntregaEfectivo>(entity =>

@@ -615,6 +615,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[RH].[Empleados_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Caja].[AbrirCaja]",
          "ObjectType": 1
       },

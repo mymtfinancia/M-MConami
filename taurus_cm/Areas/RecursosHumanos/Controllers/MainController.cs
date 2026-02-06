@@ -1,6 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using DocumentFormat.OpenXml.Spreadsheet;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
-using System.Data.SqlClient;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
@@ -19,17 +20,20 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         private readonly credit_managerContext _context;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly ILogger<MainController> _logger;
-        public MainController(credit_managerContext context,IConfiguration configuration, IHttpContextAccessor httpContextAccessor, ILogger<MainController> logger) : base(httpContextAccessor, configuration)
+
+        public MainController(credit_managerContext context, IConfiguration configuration, IHttpContextAccessor httpContextAccessor, ILogger<MainController> logger) : base(httpContextAccessor, configuration)
         {
             _context = context;
             _httpContextAccessor = httpContextAccessor;
             _logger = logger;
         }
+
         public async Task<IActionResult> Index()
         {
             var empleados = await _context.Empleados.ToListAsync();
             return View(empleados);
         }
+
         public async Task<IActionResult> NuevoEmpleado()
         {
             await CargarListasDesplegables();
@@ -38,18 +42,42 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             return View(empleado);
         }
         [HttpGet]
+        public async Task<IActionResult> Editar(int id)
+        {
+            await CargarListasDesplegables();
+
+            var empleado = await _context.Empleados
+                .Include(e => e.Estudios)
+                .Include(e => e.Familiares)
+                .Include(e => e.ExperienciaLaboral)
+                .Include(e => e.ReferenciasPersonales1)
+                .FirstOrDefaultAsync(e => e.Id == id);
+
+            if (empleado == null)
+                return NotFound();
+
+            // Asegurar listas no null para la vista (por los @for)
+            empleado.Estudios ??= new List<Estudios>();
+            empleado.Familiares ??= new List<Familiares>();
+            empleado.ExperienciaLaboral ??= new List<ExperienciaLaboral>();
+            empleado.ReferenciasPersonales1 ??= new List<ReferenciasPersonales1>();
+
+            return View("NuevoEmpleado", empleado);
+        }
+        [HttpGet]
         public async Task<IActionResult> GetMunicipios(int departamentoId)
         {
             var municipios = await _context.Municipios.Where(x => x.IdDepartamento == departamentoId).ToListAsync();
 
             return Json(municipios.Select(m => new { m.Id, m.Nombre }));
         }
+
         private async Task CargarListasDesplegables(string? usuarioSeleccionadoId = null)
         {
             ViewBag.DepartamentosGeo = await _context.Departamentos.ToListAsync();
             ViewBag.Cargos = await _context.Cargos.ToListAsync();
             ViewBag.Nacionalidades = await _context.Nacionalidad.ToListAsync();
-            ViewBag.Profesiones = await _context.Profesiones.ToListAsync();
+            ViewBag.Profesiones = await _context.ProfesionOficio.ToListAsync();
             ViewBag.EstadosCiviles = await _context.EstadosCiviles.ToListAsync();
             ViewBag.Monedas = await _context.Monedas.ToListAsync();
             ViewBag.CiclosSalariales = await _context.CiclosSalariales.ToListAsync();
@@ -58,7 +86,6 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             ViewBag.DiasLaborales = await _context.DiasLaborales.ToListAsync();
             ViewBag.RangoHoras = await _context.RangoHoras.ToListAsync();
             ViewBag.TiposJornada = await _context.TiposJornada.ToListAsync();
-            ViewBag.MetodosPago = await _context.MetodosPago.ToListAsync();
             ViewBag.DepartamentosInternos = await _context.Departamentos1.ToListAsync();
 
             var puestosGerenciales = new List<int>
@@ -93,19 +120,84 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                     Converters = { new JsonStringEnumConverter() }
                 };
 
-                string json = JsonSerializer.Serialize(empleadoSPDto,options);
+                string json = JsonSerializer.Serialize(empleadoSPDto, options);
 
                 var jsonParam = new SqlParameter("@Json", json);
                 var userIdParam = new SqlParameter("@UserId", this._userLoggedId);
 
-                await _context.Database.ExecuteSqlRawAsync("[RH].[GuardarEmpleado_SP] @Json, @UserId", jsonParam,userIdParam);
+                await _context.Database.ExecuteSqlRawAsync("[RH].[GuardarEmpleado_SP] @Json, @UserId", jsonParam, userIdParam);
 
-                return Json(new {success = true , message = "Accion ejecutada correctamente."});
-
-            }catch(Exception ex)
+                return Json(new { success = true, message = "Accion ejecutada correctamente." });
+            }
+            catch (Exception ex)
             {
                 _logger.LogError("Error al crear el empleado: " + ex.Message);
                 return Json(new { success = false, message = "Error al crear el empleado: " + ex.Message });
+            }
+        }
+        [HttpPost]
+        public async Task<IActionResult> ActivarEmpleado(int id)
+        {
+            var empleado = await _context.Empleados.FindAsync(id);
+
+            if (empleado == null) throw new KeyNotFoundException($"No se encontró el empleado con ID {id}");
+
+            //empleado activo
+            empleado.EstadoId = 2;
+
+            empleado.ModificadoPorId = this._userLoggedId;
+            empleado.ModificadoEn = DateTime.Now;
+
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction("Index");
+        }
+        [HttpPost]
+        public async Task<IActionResult> DesactivarEmpleado(int id)
+        {
+            var empleado = await _context.Empleados.FindAsync(id);
+
+            if (empleado == null) throw new KeyNotFoundException($"No se encontró el empleado con ID {id}");
+
+            //empleado desactivado
+            empleado.EstadoId = 3;
+
+            empleado.ModificadoPorId = this._userLoggedId;
+            empleado.ModificadoEn = DateTime.Now;
+
+            await _context.SaveChangesAsync();
+
+            return RedirectToAction("Index");
+        }
+        public async Task<IActionResult> Detalles(int id)
+        {
+            try
+            {
+                var empleado = await _context.EmpleadosV.Where(EmpleadosV => EmpleadosV.Id == id).FirstOrDefaultAsync();
+                if (empleado == null)
+                {
+                    return NotFound();
+                }
+                var Estudios = await _context.Estudios.Where(e => e.EmpleadoId == id).ToListAsync();
+                var Familiares = await _context.Familiares.Where(f => f.EmpleadoId == id).ToListAsync();
+                var ExperienciaLaborals = await _context.ExperienciaLaboral.Where(el => el.EmpleadoId == id).ToListAsync();
+                var ReferenciasPersonales1s = await _context.ReferenciasPersonales1.Where(rp => rp.EmpleadoId == id).ToListAsync();
+
+                var expedienteEmpleado = new Models.RecursosHumanos.ViewModel.ExpedienteEmpleado
+                {
+                    empleado = empleado,
+                    estudios = Estudios,
+                    experienciaLaborals = ExperienciaLaborals,
+                    familiares = Familiares,
+                    referenciasPersonales1s = ReferenciasPersonales1s
+                };
+
+                return View(expedienteEmpleado);
+
+            }
+            catch (Exception ex)
+            {
+                return RedirectToAction(nameof(Index));
             }
         }
     }

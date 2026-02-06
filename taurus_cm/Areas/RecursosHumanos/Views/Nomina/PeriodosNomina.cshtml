@@ -1,0 +1,265 @@
+﻿@using taurus_cm.Models.RecursosHumanos.ViewModel
+@model List<NominaViewModels.PeriodoNominaViewModel>
+@{
+    ViewBag.Title = "Listado de nómina por periodos";
+}
+
+@section styles
+{
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+}
+
+
+<div class="container-fluid mt-2">
+    <div class="row justify-content-center p-2">
+        <div class="col-lg-12">
+
+            <!-- ALERTA DE ÉXITO (TEMP DATA) -->
+            @if (TempData["MensajeExito"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3" role="alert">
+                    <div class="d-flex align-items-center">
+                        <i class="ti ti-circle-check fs-4 me-2"></i>
+                        <strong>¡Éxito!</strong>&nbsp; @TempData["MensajeExito"]
+                    </div>
+                    <button type="button" class="btn-close" data-dismiss="alert" aria-label="Close"></button>
+                </div>
+            }
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white border-0 py-3">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 w-100">
+                        <div class="min-w-0">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="rounded-circle d-inline-flex align-items-center justify-content-center"
+                                     style="width:40px;height:40px;background:rgba(13,110,253,.1);">
+                                    <i class="fas fa-money-check-alt text-primary"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <h4 class="mb-0 text-primary text-truncate">@ViewBag.Title</h4>
+                                    <div class="page-subtitle text-truncate">Gestión y control de nóminas procesadas</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 align-items-center">
+                            <span class="kpi-pill">
+                                <i class="fas fa-layer-group me-1"></i>
+                                <span id="lblTotal"></span>
+                            </span>
+
+                            <a href="@Url.Action("CrearPeriodoNomina", "Nomina", new { area = "RecursosHumanos" })"
+                               class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Nuevo período
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-0">
+
+                    <div class="border-top border-bottom bg-light bg-opacity-50 px-4 py-3">
+                        <div class="row g-3 align-items-end">
+                            <div class="col-md-5 col-lg-4">
+                                <label class="form-label text-uppercase text-muted-2" style="font-size: 0.75rem;">Buscar</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-white border-end-0">
+                                        <i class="fas fa-search text-muted"></i>
+                                    </span>
+                                    <input type="text" id="inputSearch" class="form-control border-start-0 ps-0"
+                                           placeholder="Ej. Enero 2026...">
+                                    <button class="btn btn-outline-secondary" type="button" id="btnClearSearch" title="Limpiar">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="col-md-3 col-lg-2">
+                                <label class="form-label text-uppercase text-muted-2" style="font-size: 0.75rem;">Año fiscal</label>
+                                <select class="form-control" id="filtroAnio">
+                                    <option value="">Todos</option>
+                                    <option value="2026" selected>2026</option>
+                                    <option value="2025">2025</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-3 col-lg-2">
+                                <label class="form-label text-uppercase text-muted-2" style="font-size: 0.75rem;">Estado</label>
+                                <select class="form-control" id="filtroEstado">
+                                    <option value="">Todos</option>
+                                    <option value="Abierta">Abierta</option>
+                                    <option value="Cerrada">Cerrada</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-3 col-lg-4 text-md-end">
+                                <button class="btn btn-light btn-icon-soft" type="button" id="btnReset">
+                                    <i class="fas fa-undo me-2"></i>Restablecer filtros
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive p-2">
+                        <table id="tblPeriodos" class="table table-hover align-middle mb-0 table-nowrap w-100">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th style="width:90px;">#</th>
+                                    <th>Período</th>
+                                    <th>Rango de fechas</th>
+                                    <th class="text-end">Ingresos</th>
+                                    <th class="text-end">Deducciones</th>
+                                    <th class="text-end">Total neto</th>
+                                    <th class="text-center">Estado</th>
+                                    <th class="text-end pe-4" style="width:110px;">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @if (Model != null && Model.Any())
+                                {
+                                    foreach (var item in Model)
+                                    {
+                                        <tr>
+                                            <td class="text-muted">#@item.Id</td>
+
+                                            <td>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center"
+                                                         style="width:34px;height:34px;background:rgba(0,0,0,.05);">
+                                                        <i class="fas fa-calendar-alt text-muted"></i>
+                                                    </div>
+                                                    <div class="min-w-0">
+                                                        <div class="fw-semibold text-dark text-truncate">@item.NombrePeriodo</div>
+                                                        <div class="small text-muted text-truncate">@item.TipoNomina</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <div class="d-flex flex-column">
+                                                    <span class="fw-medium">@item.RangoFechas</span>
+                                                    <span class="small text-muted">Año: @item.FechaInicio.Year</span>
+                                                </div>
+                                            </td>
+
+                                            <td class="text-end text-secondary">
+                                                C$ @item.TotalIngresos.ToString("N2")
+                                            </td>
+
+                                            <td class="text-end text-danger">
+                                                - C$ @item.TotalDeducciones.ToString("N2")
+                                            </td>
+
+                                            <td class="text-end">
+                                                <span class="fw-semibold text-dark">C$ @item.TotalNeto.ToString("N2")</span>
+                                            </td>
+
+                                            <td class="text-center">
+                                                <span class="badge @item.EstadoClaseCss border rounded-pill px-3"
+                                                      data-search="@item.EstadoNombre">
+                                                    @if (item.EstadoNombre == "Abierta")
+                                                    {
+                                                        <i class="fas fa-pen me-1"></i>
+                                                    }
+                                                    else
+                                                    {
+                                                        <i class="fas fa-lock me-1"></i>
+                                                    }
+                                                    @item.EstadoNombre
+                                                </span>
+                                            </td>
+
+                                            <td class="text-end pe-4">
+                                                <div class="dropdown">
+                                                    <button class="btn btn-icon btn-sm btn-icon-soft btn-icon-soft btn-icon-soft btn-icon-soft btn-icon-soft btn-icon-soft btn-icon-soft btn-light"
+                                                            type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Opciones">
+                                                        <i class="fas fa-ellipsis-v"></i>
+                                                    </button>
+
+                                                    <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                                        <li><h6 class="dropdown-header">Opciones</h6></li>
+
+                                                        @if (item.EstadoNombre == "Abierta")
+                                                        {
+                                                            <li>
+                                                                <a class="dropdown-item"
+                                                                   href="@Url.Action("CrearNomina", new { id = item.Id })">
+                                                                    <i class="fas fa-edit me-2 text-primary"></i>Gestionar
+                                                                </a>
+                                                            </li>
+                                                            <li>
+                                                                <a class="dropdown-item" href="#">
+                                                                    <i class="fas fa-save me-2 text-success"></i>Guardar nómina
+                                                                </a>
+                                                            </li>
+                                                            <li>
+                                                                <a class="dropdown-item" href="#">
+                                                                    <i class="fas fa-times-circle me-2 text-danger"></i>Rechazar
+                                                                </a>
+                                                            </li>
+                                                            <li><hr class="dropdown-divider"></li>
+
+                                                            <li>
+                                                                <a class="dropdown-item text-danger"
+                                                                   href="@Url.Action("ConfirmarCierreNomina", "Nomina", new { area = "RecursosHumanos", id = item.Id })">
+                                                                    <i class="fas fa-lock me-2"></i>Cerrar período
+                                                                </a>
+                                                            </li>
+                                                        }
+                                                        else
+                                                        {
+                                                            <li>
+                                                                <a class="dropdown-item" href="#">
+                                                                    <i class="fas fa-eye me-2"></i>Ver detalle
+                                                                </a>
+                                                            </li>
+                                                        }
+                                                    </ul>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Cargar el JS de DataTables -->
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+
+    <script type="module">
+
+        $(document).ready(function () {
+            var table = $('#tblPeriodos').DataTable({
+                "pageLength": 10,
+                "ordering": false,
+                "columnDefs": [
+                    {"orderable": false, "targets": [6]}
+                ]
+            });
+            $('#inputSearch').on('keyup', function () {
+                table.search(this.value).draw();
+            });
+            $('#filtroAnio').on('change', function () {
+                table.column(1).search(this.value).draw();
+            });
+            $('#filtroEstado').on('change', function () {
+                table.column(5).search(this.value).draw();
+            });
+            if ($('#filtroAnio').val()) {
+                table.column(1).search($('#filtroAnio').val()).draw();
+            }
+        });
+    </script>
+}

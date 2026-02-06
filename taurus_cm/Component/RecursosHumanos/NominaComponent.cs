@@ -1,0 +1,281 @@
+﻿using Microsoft.AspNetCore.Mvc.Rendering;
+using System;
+using System.Globalization;
+using System.Security.Claims;
+using taurus_cm.DataAccess.RecursosHumanos;
+using taurus_cm.Models.RecursosHumanos.ViewModel;
+using taurus_data.Models.Database;
+
+namespace taurus_cm.Component.RecursosHumanos
+{
+    public class NominaComponent
+    {
+        private const int ESTADO_ABIERTA = 1;
+        private const int ESTADO_CERRADA = 2;
+        private readonly IHttpContextAccessor _httpContextAccessor;
+        private readonly NominaDataAccess _nominaData;
+
+        public NominaComponent(credit_managerContext context, IHttpContextAccessor httpContextAccessor)
+        {
+            _nominaData = new NominaDataAccess(context, httpContextAccessor);
+            _httpContextAccessor = httpContextAccessor;
+        }
+
+        public List<NominaViewModels.PeriodoNominaViewModel> ObtenerListadoPeriodos()
+        {
+            var periodos = _nominaData.ObtenerPeriodosConTotales();
+            var cultura = new CultureInfo("es-NI");
+
+            return periodos.Select(x =>
+            {
+                var tipoCalculado = "Nómina Especial";
+                if (x.FechaInicio != DateOnly.MinValue && x.FechaFin != DateOnly.MinValue)
+                {
+                    var dias = x.FechaFin.DayNumber - x.FechaInicio.DayNumber + 1;
+                    if (dias >= 28) tipoCalculado = "Nómina Mensual";
+                    else if (dias >= 13 && dias <= 16) tipoCalculado = "Nómina Quincenal";
+                    else if (dias == 7) tipoCalculado = "Nómina Semanal";
+                }
+
+                x.NombrePeriodo = x.FechaInicio != DateOnly.MinValue
+                    ? x.FechaInicio.ToString("MMMM yyyy", cultura).ToUpper()
+                    : "SIN FECHA";
+
+                x.TipoNomina = tipoCalculado;
+
+                x.RangoFechas = x.FechaInicio != DateOnly.MinValue && x.FechaFin != DateOnly.MinValue
+                    ? $"{x.FechaInicio:dd MMM} - {x.FechaFin:dd MMM}"
+                    : "-";
+
+                x.EstadoNombre = x.EstadoId == ESTADO_ABIERTA ? "Abierta" : "Cerrada";
+
+                return x;
+            }).ToList();
+        }
+
+        public NominaViewModels.GestionNominaViewModel ObtenerGestionNomina(int periodoId)
+        {
+            var periodo = _nominaData.ObtenerPeriodoPorId(periodoId);
+            if (periodo == null) throw new Exception("Periodo no encontrado");
+
+            var cultura = new CultureInfo("es-NI");
+
+            var detalles = _nominaData.ObtenerDetallesNomina(periodoId);
+            var fiscales = _nominaData.ObtenerTotalesFiscales(periodoId);
+
+            var modelo = new NominaViewModels.GestionNominaViewModel
+            {
+                PeriodoId = periodo.Id,
+                NombrePeriodo = periodo.FechaInicio.HasValue
+                    ? periodo.FechaInicio.Value.ToString("MMMM yyyy", cultura).ToUpper()
+                    : "SIN FECHA",
+                RangoFechas = periodo.FechaInicio.HasValue && periodo.FechaFin.HasValue
+                    ? $"{periodo.FechaInicio.Value:dd/MM/yyyy} - {periodo.FechaFin.Value:dd/MM/yyyy}"
+                    : "-",
+                FechaPago = periodo.FechaFin.HasValue ? DateOnly.FromDateTime(periodo.FechaFin.Value) : DateOnly.MinValue,
+                EstadoId = periodo.EstadoId ?? 0,
+                EstadoNombre = periodo.EstadoId == ESTADO_ABIERTA ? "Abierta" : "Procesada",
+                Detalles = detalles,
+                TotalIngresosGeneral = detalles.Sum(x => x.Ingresos),
+                TotalDeduccionesGeneral = detalles.Sum(x => x.Deducciones),
+                TotalINSSLaboral = fiscales.InssLab,
+                TotalINSSPatronal = fiscales.InssPat,
+                TotalIR = fiscales.Ir
+            };
+
+            return modelo;
+        }
+
+        public string ObtenerTextoUltimoPeriodo()
+        {
+            var ultimo = _nominaData.ObtenerUltimoPeriodo();
+            if (ultimo != null && ultimo.FechaFin.HasValue && ultimo.FechaInicio.HasValue)
+            {
+                var cultura = new CultureInfo("es-NI");
+                var mesAnio = ultimo.FechaFin.Value.ToString("MMMM yyyy", cultura).ToUpper();
+                var diaInicio = ultimo.FechaInicio.Value.Day;
+                var diaFin = ultimo.FechaFin.Value.Day;
+
+                if (diaFin == 15) return $"PRIMERA QUINCENA {mesAnio}";
+                if (diaFin >= 28 && diaInicio >= 16) return $"SEGUNDA QUINCENA {mesAnio}";
+
+                return $"MES DE {mesAnio}";
+            }
+
+            return "NINGUNO";
+        }
+
+        public DateTime? ObtenerFechaFinUltimoPeriodo()
+        {
+            return _nominaData.ObtenerUltimoPeriodo()?.FechaFin;
+        }
+
+        public List<SelectListItem> ObtenerSelectorCiclos()
+        {
+            var ciclos = _nominaData.ObtenerCiclosActivos();
+            return ciclos.Select(c => new SelectListItem { Value = c.Id.ToString(), Text = c.Nombre }).ToList();
+        }
+
+        public void CrearNuevoPeriodo(NominaViewModels.CrearPeriodoViewModel modelo)
+        {
+            if (modelo.FechaFin < modelo.FechaInicio)
+                throw new Exception("La fecha fin no puede ser menor a la fecha inicio.");
+
+            if (_nominaData.ExisteNominaAbierta(ESTADO_ABIERTA))
+                throw new Exception("Ya existe un periodo de nómina ABIERTO. Debes cerrarlo antes de crear uno nuevo.");
+
+            if (_nominaData.ExistePeriodoEnFechas(modelo.FechaInicio, modelo.FechaFin))
+                throw new Exception("Las fechas seleccionadas se solapan con un periodo existente.");
+
+            var userId = _httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                         ?? _httpContextAccessor.HttpContext?.User?.FindFirst("sub")?.Value;
+
+            if (string.IsNullOrEmpty(userId))
+                throw new UnauthorizedAccessException("No se pudo identificar al usuario actual.");
+
+            _nominaData.CrearPeriodoNomina(modelo.FechaInicio, modelo.FechaFin, modelo.CicloId, userId);
+        }
+
+        public async Task GenerarNominaAsync(int periodoId)
+        {
+            var periodo = _nominaData.ObtenerPeriodoPorId(periodoId);
+            if (periodo == null) throw new Exception("Periodo no encontrado");
+
+            if (periodo.EstadoId != ESTADO_ABIERTA)
+                throw new Exception("Solo se puede generar nómina para periodos abiertos.");
+
+            var userIdString = _httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                               ?? _httpContextAccessor.HttpContext?.User?.FindFirst("sub")?.Value;
+
+            if (string.IsNullOrEmpty(userIdString) || !Guid.TryParse(userIdString, out var usuarioGuid))
+                throw new UnauthorizedAccessException("No se pudo identificar al usuario actual.");
+
+            var error = await _nominaData.CalcularNominaPeriodoAsync(periodoId, usuarioGuid);
+
+            if (!string.IsNullOrEmpty(error)) throw new Exception(error);
+        }
+
+        public async Task CerrarNominaAsync(int periodoId)
+        {
+            var periodo = _nominaData.ObtenerPeriodoPorId(periodoId);
+            if (periodo == null) throw new Exception("Periodo no encontrado");
+
+            if (periodo.EstadoId == ESTADO_CERRADA)
+                throw new Exception("Esta nómina ya se encuentra cerrada.");
+
+            var userIdString = _httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value
+                               ?? _httpContextAccessor.HttpContext?.User?.FindFirst("sub")?.Value;
+
+            if (string.IsNullOrEmpty(userIdString) || !Guid.TryParse(userIdString, out var usuarioGuid))
+                throw new UnauthorizedAccessException("No se pudo identificar al usuario actual.");
+
+            await _nominaData.CerrarPeriodoNominaAsync(periodoId, usuarioGuid);
+        }
+
+        public async Task<NominaViewModels.VerDetalleNominaViewModel> ObtenerDetalleEmpleadoAsync(int nominaEmpleadoId)
+        {
+            var datos = await _nominaData.ObtenerNominaEmpleadoCompleta(nominaEmpleadoId);
+
+            if (datos == null) throw new Exception("Registro de nómina no encontrado.");
+
+            var nomina = datos.Value.Nomina;
+            var periodo = datos.Value.Periodo;
+
+            var vm = new NominaViewModels.VerDetalleNominaViewModel
+            {
+                NominaEmpleadoId = nomina.Id,
+                PeriodoId = nomina.NominaPeriodoId,
+                NombreEmpleado = $"{nomina.Empleado.Nombres} {nomina.Empleado.Apellidos}",
+                CodigoEmpleado = nomina.Empleado.CodigoEmpleado,
+                Cargo = nomina.Empleado.Cargo?.Nombre ?? "N/D",
+                Iniciales = ObtenerIniciales($"{nomina.Empleado.Nombres} {nomina.Empleado.Apellidos}"),
+                NombrePeriodo = periodo?.FechaInicio?.ToString("MMMM yyyy", new CultureInfo("es-NI")).ToUpper() ?? "",
+                FechaPago = periodo?.FechaFin?.ToString("dd/MM/yyyy") ?? "",
+                TotalIngresos = nomina.TotalIngresos ?? 0,
+                TotalDeducciones = nomina.TotalDeducciones ?? 0
+            };
+
+            var fInicio = periodo.FechaInicio.HasValue ? DateOnly.FromDateTime(periodo.FechaInicio.Value) : DateOnly.MinValue;
+            var fFin = periodo.FechaFin.HasValue ? DateOnly.FromDateTime(periodo.FechaFin.Value) : DateOnly.MinValue;
+
+            var extras = await _nominaData.ObtenerHorasExtrasPorPeriodo(nomina.EmpleadoId, fInicio, fFin);
+            var bonos = await _nominaData.ObtenerBonificacionesPorPeriodo(nomina.EmpleadoId, fInicio, fFin);
+
+            foreach (var he in extras)
+                vm.ListaIngresos.Add(new NominaViewModels.ConceptoNominaViewModel
+                {
+                    Nombre = "Horas Extras",
+                    Detalle = $"{he.Horas} hrs",
+                    Monto = 0
+                });
+
+            foreach (var b in bonos)
+                vm.ListaIngresos.Add(new NominaViewModels.ConceptoNominaViewModel
+                {
+                    Nombre = b.Concepto ?? "Bonificación",
+                    Monto = b.Monto ?? 0
+                });
+
+            var otrosIngresosConocidos = vm.ListaIngresos.Sum(x => x.Monto);
+            var salarioBaseCalculado = vm.TotalIngresos - otrosIngresosConocidos;
+
+            if (salarioBaseCalculado > 0)
+                vm.ListaIngresos.Insert(0, new NominaViewModels.ConceptoNominaViewModel
+                {
+                    Nombre = "Salario Base / Ordinario",
+                    Monto = salarioBaseCalculado
+                });
+
+            var inss = await _nominaData.ObtenerINSSMovimiento(nomina.Id);
+            if (inss != null)
+            {
+                vm.ListaDeducciones.Add(new NominaViewModels.ConceptoNominaViewModel
+                {
+                    Nombre = "INSS Laboral",
+                    Detalle = "7%",
+                    Monto = inss.AporteEmpleado ?? 0
+                });
+
+                vm.AportesPatronales.Add(new NominaViewModels.ConceptoNominaViewModel
+                {
+                    Nombre = "INSS Patronal",
+                    Detalle = "22.5%",
+                    Monto = inss.AportePatronal ?? 0
+                });
+                if (inss.BaseCalculo.HasValue)
+                    vm.AportesPatronales.Add(new NominaViewModels.ConceptoNominaViewModel
+                    {
+                        Nombre = "INATEC",
+                        Detalle = "2%",
+                        Monto = inss.BaseCalculo.Value * 0.02m
+                    });
+            }
+
+            var ir = await _nominaData.ObtenerIRMovimiento(nomina.Id);
+            if (ir != null && ir.MontoRetenido > 0)
+                vm.ListaDeducciones.Add(new NominaViewModels.ConceptoNominaViewModel
+                {
+                    Nombre = "Impuesto sobre la Renta (IR)",
+                    Monto = ir.MontoRetenido ?? 0
+                });
+
+            var deduccionesVarias = await _nominaData.ObtenerDeduccionesPorPeriodo(nomina.EmpleadoId, fInicio, fFin);
+            foreach (var d in deduccionesVarias)
+                vm.ListaDeducciones.Add(new NominaViewModels.ConceptoNominaViewModel
+                {
+                    Nombre = d.Concepto ?? "Deducción Varias",
+                    Monto = d.Monto ?? 0
+                });
+
+            return vm;
+        }
+
+        private string ObtenerIniciales(string nombre)
+        {
+            if (string.IsNullOrWhiteSpace(nombre)) return "EM";
+            var parts = nombre.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length >= 2) return $"{parts[0][0]}{parts[1][0]}".ToUpper();
+            return parts[0].Substring(0, Math.Min(2, parts[0].Length)).ToUpper();
+        }
+    }
+}

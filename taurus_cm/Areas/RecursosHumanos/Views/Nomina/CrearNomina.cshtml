@@ -1,0 +1,350 @@
+﻿@using taurus_cm.Models.RecursosHumanos.ViewModel
+@model NominaViewModels.GestionNominaViewModel
+@{
+    ViewBag.Title = "Gestión de Nómina";
+}
+
+@section styles {
+    <link href="~/plugins/sweetalert2/sweetalert2.min.css" rel="stylesheet" />
+
+    <style>
+        .page-subtitle {
+            color: rgba(0,0,0,.6);
+        }
+
+        .kpi-pill {
+            background: rgba(13,110,253,.08);
+            border: 1px solid rgba(13,110,253,.15);
+            color: #0d6efd;
+            padding: .35rem .6rem;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: .85rem;
+            white-space: nowrap;
+        }
+
+            .kpi-pill.kpi-success {
+                background: rgba(25,135,84,.10);
+                border-color: rgba(25,135,84,.18);
+                color: #198754;
+            }
+
+            .kpi-pill.kpi-danger {
+                background: rgba(220,53,69,.10);
+                border-color: rgba(220,53,69,.18);
+                color: #dc3545;
+            }
+
+        .text-muted-2 {
+            color: rgba(0,0,0,.55);
+        }
+
+        .soft-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(13,110,253,.10);
+        }
+
+        .table thead th {
+            white-space: nowrap;
+        }
+
+        .btn-icon-soft {
+            background: #f8f9fa;
+            border: 1px solid rgba(0,0,0,.08);
+        }
+
+        .avatar-initials {
+            width: 36px;
+            height: 36px;
+            border-radius: 999px;
+            background: rgba(13,110,253,.12);
+            border: 1px solid rgba(13,110,253,.18);
+            color: #0d6efd;
+            font-weight: 700;
+            letter-spacing: .5px;
+        }
+
+        .table tfoot td {
+            white-space: nowrap;
+        }
+    </style>
+}
+
+<div class="container-fluid mt-2">
+    <div class="row justify-content-center p-2">
+        <div class="col-lg-12">
+
+            <div class="card shadow-sm border-0">
+
+                <div class="card-header bg-white border-0 py-3">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 w-100">
+                        <div class="min-w-0">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="rounded-circle d-inline-flex align-items-center justify-content-center soft-icon">
+                                    <i class="fas fa-receipt text-primary"></i>
+                                </div>
+
+                                <div class="min-w-0">
+                                    <h4 class="mb-0 text-primary text-truncate">@ViewBag.Title</h4>
+                                    <div class="page-subtitle text-truncate">Procesamiento y revisión de pagos</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 align-items-end">
+                            <a href="@Url.Action("PeriodosNomina")" class="btn btn-outline-secondary">
+                                <i class="fas fa-arrow-left me-2"></i>Volver al listado
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-0">
+
+                    <!-- BARRA DE INFORMACIÓN -->
+                    <div class="px-4 py-3 border-top border-bottom bg-light bg-opacity-50">
+                        <div class="row g-3 align-items-center">
+                            <div class="col-lg-7">
+                                <div class="d-flex flex-column flex-md-row gap-2 gap-md-4 align-items-md-center">
+                                    <span class="kpi-pill">
+                                        <i class="fas fa-calendar-alt me-2"></i>@Model.NombrePeriodo
+                                    </span>
+
+                                    <span class="kpi-pill">
+                                        <i class="fas fa-calendar-check me-2"></i>@Model.FechaPago.ToString("dd/MM/yyyy")
+                                    </span>
+
+                                    <span class="kpi-pill @(Model.EstadoNombre == "Abierta" ? "kpi-success" : "kpi-danger")">
+                                        @if (Model.EstadoNombre == "Abierta")
+                                        {
+                                            <i class="fas fa-unlock me-2"></i>
+                                        }
+                                        else
+                                        {
+                                            <i class="fas fa-lock me-2"></i>
+                                        }
+                                        @Model.EstadoNombre.ToUpper()
+                                    </span>
+                                </div>
+                            </div>
+
+                            <!-- ACCIONES -->
+                            <div class="col-lg-5 text-lg-end">
+                                <div class="btn-group shadow-sm" role="group" aria-label="Acciones nómina">
+                                    @if (Model.EstadoNombre == "Abierta")
+                                    {
+                                        <form id="frmGenerarNomina" action="@Url.Action("GenerarNomina")" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@Model.PeriodoId" />
+                                            <button type="button" id="btnGenerar" class="btn btn-white text-primary border">
+                                                <i class="fas fa-calculator me-2"></i>Generar nómina
+                                            </button>
+                                        </form>
+
+                                        <a href="@Url.Action("ConfirmarCierreNomina", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })"
+                                           class="btn btn-white text-success border">
+                                            <i class="fas fa-lock me-2"></i>Cerrar nómina
+                                        </a>
+                                    }
+
+                                    <button type="button" class="btn btn-white text-secondary border">
+                                        <i class="fas fa-chart-bar me-2"></i>Reportes
+                                    </button>
+
+                                    <button type="button" class="btn btn-white text-info border">
+                                        <i class="fas fa-envelope me-2"></i>Enviar colillas
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        @if (Model.Detalles != null && Model.Detalles.Any())
+                        {
+                            <div class="mt-3 d-flex flex-wrap gap-2">
+                                <span class="kpi-pill">
+                                    <i class="fas fa-users me-2"></i>@Model.Detalles.Count empleados
+                                </span>
+                                <span class="kpi-pill">
+                                    <i class="fas fa-arrow-up me-2"></i>Ingresos: C$ @Model.TotalIngresosGeneral.ToString("N2")
+                                </span>
+                                <span class="kpi-pill kpi-danger">
+                                    <i class="fas fa-arrow-down me-2"></i>Deducciones: C$ @Model.TotalDeduccionesGeneral.ToString("N2")
+                                </span>
+                                <span class="kpi-pill kpi-success">
+                                    <i class="fas fa-wallet me-2"></i>Neto: C$ @Model.TotalNetoGeneral.ToString("N2")
+                                </span>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- TABLA DETALLE -->
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 table-nowrap">
+                            <thead class="bg-white">
+                                <tr>
+                                    <th class="ps-4 text-uppercase text-muted-2" style="width: 50px;">#</th>
+                                    <th class="text-uppercase text-muted-2">Empleado</th>
+                                    <th class="text-uppercase text-muted-2">Cargo</th>
+                                    <th class="text-end text-uppercase text-muted-2">Ingresos</th>
+                                    <th class="text-end text-uppercase text-muted-2">Deducciones</th>
+                                    <th class="text-end text-uppercase text-muted-2 pe-4">Neto a pagar</th>
+                                    <th class="text-center text-uppercase text-muted-2" style="width:90px;">Acciones</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @if (Model.Detalles != null && Model.Detalles.Any())
+                                {
+                                    var index = 1;
+                                    foreach (var item in Model.Detalles)
+                                    {
+                                        <tr>
+                                            <td class="ps-4 text-muted">@index</td>
+
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <div class="d-inline-flex align-items-center justify-content-center avatar-initials me-3">
+                                                        @item.Iniciales
+                                                    </div>
+
+                                                    <div class="min-w-0">
+                                                        <a href="@Url.Action("DetNominaEmpleado", new { id = item.NominaEmpleadoId })"
+                                                           class="link-primary fw-semibold text-truncate d-inline-block" style="max-width: 420px;">
+                                                            @item.NombreCompleto
+                                                        </a>
+                                                        <div class="small text-muted">ID: @item.CodigoEmpleado</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+
+                                            <td>
+                                                <span class="badge bg-primary text-white">
+                                                    <i class="fas fa-briefcase me-1"></i>@item.Cargo
+                                                </span>
+                                            </td>
+
+                                            <td class="text-end text-secondary">
+                                                C$ @item.Ingresos.ToString("N2")
+                                            </td>
+
+                                            <td class="text-end text-danger opacity-75">
+                                                C$ @item.Deducciones.ToString("N2")
+                                            </td>
+
+                                            <td class="text-end pe-4">
+                                                <span class="fw-semibold">C$ @item.Neto.ToString("N2")</span>
+                                            </td>
+
+                                            <td class="text-center">
+                                                <a href="@Url.Action("DetNominaEmpleado", new { id = item.NominaEmpleadoId })"
+                                                   class="btn btn-sm btn-icon-soft" title="Ver detalle">
+                                                    <i class="fas fa-eye"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        index++;
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="7" class="text-center py-5 text-muted">
+                                            <i class="fas fa-info-circle me-2"></i>
+                                            No hay empleados en esta nómina. Pulsa <strong>Generar nómina</strong> para calcular.
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+
+                            @if (Model.Detalles != null && Model.Detalles.Any())
+                            {
+                                <tfoot class="border-top bg-light bg-opacity-50">
+                                    <tr>
+                                        <td colspan="3" class="text-end text-uppercase py-3 pe-4 text-muted-2">
+                                            Totales generales
+                                        </td>
+                                        <td class="text-end py-3 text-secondary">
+                                            C$ @Model.TotalIngresosGeneral.ToString("N2")
+                                        </td>
+                                        <td class="text-end py-3 text-danger">
+                                            C$ @Model.TotalDeduccionesGeneral.ToString("N2")
+                                        </td>
+                                        <td class="text-end py-3 text-success fs-6 pe-4">
+                                            <i class="fas fa-wallet me-2"></i>
+                                            C$ @Model.TotalNetoGeneral.ToString("N2")
+                                        </td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            }
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="~/plugins/sweetalert2/sweetalert2.min.js"></script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // 1. Manejo de Mensajes desde el Backend (TempData)
+            @if (TempData["MensajeExito"] != null)
+            {
+                    <text>
+                        Swal.fire({
+                            icon: 'success',
+                            title: '¡Operación Exitosa!',
+                            text: '@TempData["MensajeExito"]',
+                        });
+                    </text>
+            }
+
+            @if (TempData["Error"] != null)
+            {
+                    <text>
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: '@TempData["Error"]'
+                        });
+                    </text>
+            }
+
+            // 2. Lógica para el botón "Generar Nómina"
+            const btnGenerar = document.getElementById('btnGenerar');
+            const frmGenerar = document.getElementById('frmGenerarNomina');
+
+            if (btnGenerar) {
+                btnGenerar.addEventListener('click', function (e) {
+                    e.preventDefault();
+
+                    Swal.fire({
+                        title: '¿Generar cálculo de nómina?',
+                        text: "Se calcularán los ingresos y deducciones para todos los empleados activos según el ciclo configurado. Este proceso puede tardar unos segundos.",
+                        icon: 'question',
+                        showCancelButton: true,
+                        confirmButtonText: 'Sí, generar',
+                        cancelButtonText: 'Cancelar'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            Swal.fire({
+                                title: 'Procesando...',
+                                text: 'Calculando nómina, por favor espere.',
+                                allowOutsideClick: false,
+                                didOpen: () => {
+                                    Swal.showLoading();
+                                }
+                            });
+                            frmGenerar.submit();
+                        }
+                    });
+                });
+            }
+        });
+    </script>
+}

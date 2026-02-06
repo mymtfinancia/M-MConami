@@ -21,7 +21,7 @@
                         <div class="d-flex flex-wrap gap-2 align-items-end">
                             <a href="@Url.Action("NuevoEmpleado", "Main", new { area = "RecursosHumanos" })"
                                class="btn btn-primary">
-                                <i class="ti ti-plus me-1"></i> Nuevo empleado
+                                <i class="fas fa-plus me-1"></i> Nuevo empleado
                             </a>
                         </div>
                     </div>
@@ -54,13 +54,13 @@
                                             <td>
                                                 <div class="d-flex flex-column">
                                                     <a class="link-primary"
-                                                       href="@Url.Action("Editar", "Main", new { area = "RH", id = item.Id })">
+                                                       href="@Url.Action("Editar", "Main", new { area = "RecursosHumanos", id = item.Id })">
                                                         <span class="fw-bold">@item.Nombres @item.Apellidos</span>
                                                     </a>
                                                     @if (!string.IsNullOrEmpty(item.Correo))
                                                     {
                                                         <small class="text-muted">
-                                                            <i class="ti ti-mail me-1"></i>@item.Correo
+                                                            <i class="fas fa-envelope me-1"></i>@item.Correo
                                                         </small>
                                                     }
                                                 </div>
@@ -70,15 +70,15 @@
                                             <td>prueba</td>
                                             <td>@item.FechaIngreso.ToString("dd/MM/yyyy")</td>
                                             <td class="text-center">
-                                                @if (item.EstadoId == 1) // Creado
+                                                @if (item.EstadoId == 1)
                                                 {
                                                     <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">Creado</span>
                                                 }
-                                                else if (item.EstadoId == 2) // Activo
+                                                else if (item.EstadoId == 2)
                                                 {
                                                     <span class="badge bg-success-subtle text-success border border-success-subtle">Activo</span>
                                                 }
-                                                else // Inactivo
+                                                else
                                                 {
                                                     <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Inactivo</span>
                                                 }
@@ -91,7 +91,7 @@
                                                                 data-bs-toggle="tooltip"
                                                                 title="@(item.EstadoId == 3 ? "Reactivar Empleado" : "Activar Empleado")"
                                                                 onclick="confirmarActivacion(@item.Id, '@item.Nombres')">
-                                                            <i class="ti ti-check fs-5"></i>
+                                                            <i class="fas fa-check fs-5"></i>
                                                         </button>
                                                     }
 
@@ -100,19 +100,19 @@
                                                         <button type="button" class="btn btn-sm btn-light text-danger"
                                                                 data-bs-toggle="tooltip" title="Desactivar Empleado"
                                                                 onclick="confirmarDesactivacion(@item.Id, '@item.Nombres')">
-                                                            <i class="ti ti-ban fs-5"></i>
+                                                            <i class="fas fa-ban fs-5"></i>
                                                         </button>
                                                     }
 
-                                                    <a href="@Url.Action("Editar", "Main", new { area = "RH", id = item.Id })"
+                                                    <a href="@Url.Action("Editar", "Main", new { area = "RecursosHumanos", id = item.Id })"
                                                        class="btn btn-sm btn-light text-primary"
                                                        data-bs-toggle="tooltip" title="Editar Expediente">
-                                                        <i class="ti ti-pencil fs-5"></i>
+                                                        <i class="fas fa-pencil-alt fs-5"></i>
                                                     </a>
-                                                    <a href="@Url.Action("Detalles", "Main", new { area = "RH", id = item.Id })"
+                                                    <a href="@Url.Action("Detalles", "Main", new { area = "RecursosHumanos", id = item.Id })"
                                                        class="btn btn-sm btn-light text-primary"
                                                        data-bs-toggle="tooltip" title="Ver expediente">
-                                                        <i class="ti ti-eye fs-5"></i>
+                                                        <i class="fas fa-eye fs-5"></i>
                                                     </a>
                                                 </div>
                                             </td>
@@ -125,7 +125,7 @@
                                         <td colspan="8" class="text-center py-5">
                                             <div class="d-flex flex-column align-items-center justify-content-center">
                                                 <div class="bg-light rounded-circle p-3 mb-3">
-                                                    <i class="ti ti-users-off fs-1 text-muted"></i>
+                                                    <i class="fas fa-users-slash fs-1 text-muted"></i>
                                                 </div>
                                                 <h6 class="text-muted fw-bold">No se encontraron empleados registrados</h6>
                                                 <p class="text-muted small mb-0">Comience registrando un nuevo colaborador.</p>
@@ -143,7 +143,7 @@
 </div>
 
 <!-- Modal Activación -->
-<form id="formActivar" method="post" action="@Url.Action("ActivarEmpleado", "Main", new { Area = "RH" })">
+<form id="formActivar" method="post" action="@Url.Action("ActivarEmpleado", "Main", new { Area = "RecursosHumanos" })">
     @Html.AntiForgeryToken()
     <input type="hidden" name="id" id="activarId" />
 </form>
@@ -151,7 +151,7 @@
 <!-- Modal Desactivación -->
 <div class="modal fade" id="modalDesactivar" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
-        <form method="post" action="@Url.Action("DesactivarEmpleado", "Main", new { Area = "RH" })"
+        <form method="post" action="@Url.Action("DesactivarEmpleado", "Main", new { Area = "RecursosHumanos" })"
               class="modal-content">
             @Html.AntiForgeryToken()
             <input type="hidden" name="id" id="desactivarId" />
@@ -174,6 +174,26 @@
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
     <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
     <script>
+        window.confirmarActivacion = function (id, nombre) {
+            Swal.fire({
+                title: '¿Activar Empleado?',
+                text: `El empleado ${nombre} pasará a estado ACTIVO y será visible en nómina.`,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Sí, activar',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $('#activarId').val(id);
+                    $('#formActivar').submit();
+                }
+            });
+        };
 
+        window.confirmarDesactivacion = function (id, nombre) {
+            $('#desactivarId').val(id);
+            $('#nombreDesactivar').text(nombre);
+            new bootstrap.Modal(document.getElementById('modalDesactivar')).show();
+        };
     </script>
 }
