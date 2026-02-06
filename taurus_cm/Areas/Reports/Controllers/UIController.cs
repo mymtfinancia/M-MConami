@@ -1660,5 +1660,61 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             return PartialView("../Preview/_DesgloseCartera", desgloseCartera);
         }
+
+        public async Task<IActionResult> RepClientesVencidos()
+        {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+
+            List<ObtenerUsuariosConCarteraResult> colaboradores = await _context.Procedures.ObtenerUsuariosConCarteraAsync(this._userLoggedId);
+
+            colaboradores = RestriccionesHelper.AplicarRestricciones_SP(
+              colaboradores,
+              _applicationUser.UsuarioLogeado,
+              data => data.Where(a => a.Sucursal == _applicationUser.UsuarioLogeado.Sucursal).ToList(),
+              data => data.Where(a => sucursalesAsignadas.Any(s => s.Nombre.Equals(a.Sucursal))).ToList(),
+              data => data.Where(a => a.Id == _applicationUser.UsuarioLogeado.Id).ToList());
+
+            var sucursales = await _context.Sucursal.ToListAsync();
+
+            ViewBag.Sucursal = sucursales;
+            return View(colaboradores);
+        }
+
+        public async Task<IActionResult> RepClientesVencidosTable(DataTableAjaxRequest dataTableRequest, int idOficialCredito, int idSucursal)
+        {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
+            var dataTable = dataTableRequest.GetProcessed();
+            IQueryable<Clientes> model = _context.Clientes.Where(c => c.IdEstadoEnCartera == (int)EnumEstadoCredito.Vencido)
+                .OrderBy(c => c.Sucursal).ThenBy(c => c.Cliente).ThenBy(c => c.FechaVencimiento);
+
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            //Filtros personalizados
+            if (idSucursal != 0)
+            {
+                model = model.Where(a => a.IdSucursal == idSucursal);
+            }
+            if (idOficialCredito > 0)
+            {
+                model = model.Where(a => a.IdPromotor == idOficialCredito);
+            }
+
+            model = RestriccionesHelper.AplicarRestricciones(
+               model,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal)),
+               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
+
+            var dataTableResult = await model.GetPaginatedForDataTable(dataTable,
+                (x => x.Cliente.Contains(dataTable.Search) || x.Cedula.Contains(dataTable.Search)),
+                x => x.SaldoCliente);
+
+            await _context.DisposeAsync();
+            return Json(dataTableResult);
+        }
     }
 }

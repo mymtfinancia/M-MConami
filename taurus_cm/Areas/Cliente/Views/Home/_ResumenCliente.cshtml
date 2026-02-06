@@ -140,7 +140,13 @@
                                                     foreach (var item in creditos)
                                                     {
                                                             <tr>
-                                                                <td><span>@item.CodigoCredito</span></td>
+                                                                <td>
+                                                            
+                                                                    <a href="@Url.Action("EstadoDeCuentaComite", "Credito", new { area = "Reports", Id = item.IdCredito })"
+                                                                       title="Descargar reporte">
+                                                                        @item.CodigoCredito
+                                                                    </a>
+                                                                </td>
                                                                 <td>@item.Estado</td>
                                                                 <td>@item.FechaDesembolso.ToString("dd/MM/yyyy")</td>
                                                                 <td>@item.CanceladoEn?.ToString("dd/MM/yyyy")</td>

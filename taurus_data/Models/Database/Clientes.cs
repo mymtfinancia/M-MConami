@@ -62,4 +62,6 @@ public partial class Clientes
     public string EstadoCancelacion { get; set; }
 
     public int DiasDeVencimiento { get; set; }
+
+    public int IdEstadoEnCartera { get; set; }
 }

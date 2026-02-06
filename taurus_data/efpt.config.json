@@ -471,6 +471,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Reporte].[PrimerPago_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Reporte].[ReciboPago_V]",
          "ObjectType": 3
       },

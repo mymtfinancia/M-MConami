@@ -191,6 +191,8 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<PlantillaSms> PlantillaSms { get; set; }
 
+    public virtual DbSet<PrimerPagoV> PrimerPagoV { get; set; }
+
     public virtual DbSet<PrimerasCuotas> PrimerasCuotas { get; set; }
 
     public virtual DbSet<ProcesoSistema> ProcesoSistema { get; set; }
@@ -3766,6 +3768,35 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.CreadoEn).HasColumnType("datetime");
             entity.Property(e => e.ModificadoEn).HasColumnType("datetime");
             entity.Property(e => e.Plantilla).IsUnicode(false);
+        });
+
+        modelBuilder.Entity<PrimerPagoV>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("PrimerPago_V", "Reporte");
+
+            entity.Property(e => e.Cliente)
+                .HasMaxLength(201)
+                .IsUnicode(false);
+            entity.Property(e => e.Estado)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.FechaVenc).HasColumnType("datetime");
+            entity.Property(e => e.GestorDeCobro)
+                .HasMaxLength(511)
+                .IsUnicode(false);
+            entity.Property(e => e.Hora).HasMaxLength(4000);
+            entity.Property(e => e.MontoEnMora).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.Pago).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.SaldoActual).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.Sucursal)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.TipoPago)
+                .HasMaxLength(8)
+                .IsUnicode(false)
+                .HasColumnName("Tipo_Pago");
         });
 
         modelBuilder.Entity<PrimerasCuotas>(entity =>
