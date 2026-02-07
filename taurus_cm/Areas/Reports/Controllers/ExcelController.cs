@@ -667,14 +667,16 @@ namespace taurus_cm.Areas.Reports.Controllers
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Historial_Pagos_NotaDeCredito {DateTime.Now}.xlsx");
 
         }
-        public async Task<IActionResult> RepClientes(DateTime? fecInicio, DateTime? fecFinal, string estado, int idOficialCredito,int idSucursal)
+        public async Task<IActionResult> RepClientes(DateTime? fecInicio, DateTime? fecFinal, string estado, int idOficialCredito,int idSucursal, int? estadoCartera = null)
         {
             var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
             var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
 
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
-            var model = _context.Clientes.Select(a => new
+            var model = _context.Clientes
+            .Where(c => estadoCartera == null || c.IdEstadoEnCartera == estadoCartera)
+            .Select(a => new
             {
                 a.IdCliente,
                 a.Cliente,

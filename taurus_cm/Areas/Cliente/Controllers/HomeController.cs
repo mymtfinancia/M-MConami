@@ -61,6 +61,8 @@ namespace taurus_cm.Areas.Cliente.Controllers
 
             IQueryable<MetasGestorV> metas = _context.MetasGestorV.Where(m => m.FechaCreacion.Date == DateTime.Now.Date);
 
+            IQueryable<PrimerPagoV> primerosPagos = _context.PrimerPagoV;
+
             var gestores = await _context.Procedures.ObtenerUsuariosAsync(_aplication.UsuarioLogeado.UserId);
 
             metas = RestriccionesHelper.AplicarRestricciones(
@@ -84,14 +86,21 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 data => data.Where(d => d.IdSucursal == _aplication.UsuarioLogeado.IdSucursal).ToList(),
                 data => data.Where(d=> idsSucursales.Contains(d.IdSucursal.Value)).ToList());
 
-            List<MetasGestorV> MetasGestor = await metas.ToListAsync();
+            primerosPagos = RestriccionesHelper.AplicarRestricciones(
+                primerosPagos,
+                _aplication.UsuarioLogeado,
+                primerosPagos => primerosPagos.Where(m => m.IdSucursal == _aplication.UsuarioLogeado.IdSucursal),
+                primerosPagos => primerosPagos.Where(m => idsSucursales.Contains(m.IdSucursal)));
 
+            List<MetasGestorV> MetasGestor = await metas.ToListAsync();
+            List<PrimerPagoV> primerPagoVs = await primerosPagos.ToListAsync();
 
             if (idSucursal.HasValue && idSucursal != 0)
             {
                 resul = resul.Where(s => s.IdSucursal == idSucursal).ToList();
                 MetasGestor = MetasGestor.Where(a => a.IdSucursal == idSucursal).ToList();
                 data = data.Where(d => d.IdSucursal == idSucursal).ToList();
+                primerPagoVs = primerPagoVs.Where(p => p.IdSucursal == idSucursal).ToList();
             }
 
             if (idOficial.HasValue && idOficial != 0)
@@ -105,6 +114,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
             ViewBag.IdOficialSeleccionado = idOficial ?? 0;
             ViewBag.Sucursal = sucursales;
             ViewBag.sp_MetasConsolidadoSucursalResult = resul;
+            ViewBag.PrimerosPagos = primerPagoVs;
             await _context.DisposeAsync();
             return View(MetasGestor);
         }
@@ -376,6 +386,61 @@ namespace taurus_cm.Areas.Cliente.Controllers
             //Ajustando todas las columnas.
             range.AutoFitColumns();
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Metas por gestor {DateTime.Now:dd/MM/yyyy}.xlsx");
+        }
+
+        public async Task<IActionResult> ExcelPrimerosPagos(int idSucursal, int idOficial)
+        {
+            var sucursalesAsignadas = await _aplication.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
+            IQueryable<PrimerPagoV> primerPagoVs = _context.PrimerPagoV;
+
+            primerPagoVs = RestriccionesHelper.AplicarRestricciones(
+                primerPagoVs,
+                _aplication.UsuarioLogeado,
+                primerPagoVs => primerPagoVs.Where(m => m.IdSucursal == _aplication.UsuarioLogeado.IdSucursal),
+                primerPagoVs => primerPagoVs.Where(m => idsSucursales.Contains(m.IdSucursal)));
+
+            //filtrando data por sucursal
+            if (idSucursal != 0)
+            {
+                primerPagoVs = primerPagoVs.Where(s => s.IdSucursal == idSucursal);
+            }
+
+            if (idOficial != 0)
+            {
+                primerPagoVs = primerPagoVs.Where(s => s.IdGestor == idOficial);
+            }
+
+            List<PrimerPagoV> primerPagoV = await primerPagoVs.OrderBy(d => d.Sucursal).ThenBy(d => d.GestorDeCobro).ToListAsync();
+
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Primeros Pagos");
+
+            sheet.Cells["A2"].Value = "Reporte de Primeros Pagos";
+
+            //Cargando tabla.
+            var range = sheet.Cells["A4"].LoadFromCollection(primerPagoV, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            //Columnas.
+            int[] decimalColumns = new[] {7,10,12};
+            int[] porColumns = new[] {11 };
+            int[] fechaColumns = new[] { 13 };
+
+            //Formato de columnas de tabla.
+            if (table is not null)
+            {
+                table.ShowTotal = true;
+                ExcelHelper.SetColumnsFormat(sheet, table, decimalColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, porColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Average);
+                ExcelHelper.SetColumnsFormat(sheet, table, fechaColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+
+            }
+
+            //Ajustando todas las columnas.
+            range.AutoFitColumns();
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Primeros pagos del dia {DateTime.Now:dd/MM/yyyy}.xlsx");
         }
         [HttpGet]
         public async Task<IActionResult> ObtenerMetaMoraGestor(int IdPromotor)

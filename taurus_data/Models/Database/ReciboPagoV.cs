@@ -54,4 +54,6 @@ public partial class ReciboPagoV
     public string EstadoActualCred { get; set; }
 
     public int CuotasPagadas { get; set; }
+
+    public Guid IdCreadoPor { get; set; }
 }
