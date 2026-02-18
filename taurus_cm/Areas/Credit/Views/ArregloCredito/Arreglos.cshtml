@@ -1,0 +1,518 @@
+﻿@using taurus_data.Models.Credito.ArreglosCredito.VM
+@model ArregloCobroFormVm
+
+@{
+    var esEdicion = Model.IdArreglo > 0;
+    ViewData["Title"] = esEdicion ? "Editar arreglo" : "Crear arreglo";
+    // CSV en ISO para precargar y para enviar al backend
+    var fechasPagoCsv = (Model.FechasPago != null && Model.FechasPago.Count > 0)
+        ? string.Join(",", Model.FechasPago.Select(f => f.ToString("yyyy-MM-dd")))
+        : "";
+}
+
+<div class="container-fluid mt-3">
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-10">
+                    <h4 class="mb-1">@ViewData["Title"]</h4>
+                    <small class="text-muted">Registre o edite el compromiso de pago del cliente</small>
+                </div>
+                <div class="col-md-2 text-right">
+                    <span class="badge badge-secondary">@((esEdicion) ? "Edición" : "Nuevo")</span>
+                </div>
+            </div>
+
+            <div class="row mt-3">
+                <div class="col-md-4">
+                    <div class="card bg-light">
+                        <div class="card-body py-2">
+                            <h6 class="font-weight-bold mb-1">Cliente</h6>
+                            <div class="text-truncate">@Model.ClienteNombre</div>
+                            <small class="text-muted">@Model.ClienteCedula</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card bg-light">
+                        <div class="card-body py-2">
+                            <h6 class="font-weight-bold mb-1">Sucursal</h6>
+                            <div>@Model.Sucursal</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card bg-light">
+                        <div class="card-body py-2">
+                            <h6 class="font-weight-bold mb-1">Saldo / Vencimiento</h6>
+                            <div class="d-flex align-items-center">
+                                <div class="mr-3">
+                                    <strong class="h6 mb-0">@((Model.SaldoCliente.HasValue) ? Model.SaldoCliente.Value.ToString("N2") : "-")</strong>
+                                </div>
+                                <div class="text-muted small">Vence: @(!string.IsNullOrEmpty(Model.FechaVencimientoTexto) ? Model.FechaVencimientoTexto : "-")</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div>
+                @* Hiddens (una sola vez, IMPORTANTE) *@
+                <input type="hidden" class="IdArreglo" value="@Model.IdArreglo" />
+                <input type="hidden" class="IdCliente" value="@Model.IdCliente" />
+                <input type="hidden" class="IdCredito" value="@Model.IdCredito" />
+                <input type="hidden" class="SaldoActual" value="@Model.SaldoCliente" />
+                <input type="hidden" class="CodigoCredito" value="@Model.CodigoCredito" />
+
+                @* Fuente de verdad de las fechas seleccionadas *@
+                <input type="hidden" id="FechasPagoCsv" value="@fechasPagoCsv" />
+
+                <div class="form-row">
+                    <div class="form-group col-md-4">
+                        <label class="col-form-label font-weight-bold">Tel. actualizado</label>
+                        <input class="form-control telefono" value="@Model.Telefono" />
+                        <small class="text-danger">@Html.ValidationMessageFor(m => m.Telefono)</small>
+                    </div>
+
+                    <div class="form-group col-md-4">
+                        <label class="col-form-label font-weight-bold">Fecha último pago</label>
+                        <input class="form-control FechaUltimoPago" value="@Model.FechaUltimoPago?.ToString("yyyy-MM-dd")" readonly />
+                        <small class="text-muted">Automático</small>
+                    </div>
+
+                    <div class="form-group col-md-4">
+                        <label class="col-form-label font-weight-bold">Días en atraso</label>
+                        <input asp-for="DiasEnAtraso" class="form-control diasAtraso" value="@Model.DiasEnAtraso" type="number" min="0" readonly />
+                        <small class="text-muted">Automático</small>
+                    </div>
+                </div>
+
+                <hr />
+
+                <div class="form-row">
+                    <div class="form-group col-md-4">
+                        <label class="col-form-label font-weight-bold">Fecha del arreglo</label>
+                        <input class="form-control fechaArreglo" type="date" value="@Model.FechaArreglo.ToString("yyyy-MM-dd")" readonly />
+                        <small class="text-danger">@Html.ValidationMessageFor(m => m.FechaArreglo)</small>
+                    </div>
+
+                    <div class="form-group col-md-4">
+                        <label class="col-form-label font-weight-bold">Monto atraso</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text">C$</span>
+                            </div>
+                            <input class="form-control MontoAtraso" value="@Model.MontoAtraso?.ToString("N")" type="text" readonly />
+                        </div>
+                        <small class="text-muted">Automático</small>
+                    </div>
+
+                    <div class="form-group col-md-4">
+                        <label class="col-form-label font-weight-bold"># Ctas pendientes</label>
+                        <input class="form-control CuotasPendientes" value="@Model.CuotasPendientes" type="number" min="0" readonly />
+                        <small class="text-muted">Automático</small>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group col-md-4">
+                        <label class="col-form-label font-weight-bold">Monto arreglo</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text">C$</span>
+                            </div>
+                            <input class="form-control montoArreglo" type="number" value="@Model.MontoArreglo" step="0.01" min="0" />
+                        </div>
+                        <small class="text-danger">@Html.ValidationMessageFor(m => m.MontoArreglo)</small>
+                    </div>
+
+                    <div class="form-group col-md-4">
+                        <label class="col-form-label font-weight-bold">Modalidad</label>
+                        <select asp-for="IdModalidad" class="form-control" id="IdModalidad">
+                            <option value="1" @(Model.IdModalidad == 1 ? "Selected" : "")>Día (L..S)</option>
+                            <option value="2" @(Model.IdModalidad == 2 ? "Selected" : "")>Fecha(s)</option>
+                        </select>
+                        <small class="text-danger">@Html.ValidationMessageFor(m => m.IdModalidad)</small>
+                    </div>
+                </div>
+
+                <div id="modalidad-dia" class="mb-3">
+                    <label class="font-weight-bold d-block">Día(s) de arreglo</label>
+                    <div>
+                        @{
+                            var dias = new (byte val, string text)[] { (1, "L"), (2, "M"), (3, "X"), (4, "J"), (5, "V"), (6, "S") };
+                        }
+
+                        @foreach (var d in dias)
+                        {
+                            var checkedAttr = Model.DiasSemana.Contains(d.val);
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" name="DiasSemana" value="@d.val" @(checkedAttr ? "checked" : "") />
+                                <label class="form-check-label">@d.text</label>
+                            </div>
+                        }
+                    </div>
+                    <small class="text-danger">@Html.ValidationMessageFor(m => m.DiasSemana)</small>
+                </div>
+
+                <div id="modalidad-fecha" class="mb-3">
+                    <label class="font-weight-bold d-block">Fecha(s) de pago</label>
+
+                    <div class="form-row align-items-end">
+                        <div class="form-group col-md-3">
+                            <input type="date" class="form-control" id="FechaPagoInput" />
+                        </div>
+                        <div class="form-group col-md-2">
+                            <button type="button" class="btn btn-outline-primary btn-block" id="btnAddFecha">Agregar</button>
+                        </div>
+                    </div>
+
+                    <ul id="listaFechas" class="list-group"></ul>
+
+                    <small class="text-danger">@Html.ValidationMessageFor(m => m.FechasPago)</small>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-form-label font-weight-bold">Motivo del atraso</label>
+                    <textarea asp-for="MotivoAtraso" class="form-control motivoAtraso" rows="4">@Model.MotivoAtraso</textarea>
+                    <small class="text-danger">@Html.ValidationMessageFor(m => m.MotivoAtraso)</small>
+                </div>
+
+                <div class="form-group d-flex align-items-center">
+                    <button class="btn btn-primary btn-GuardarArreglo">Guardar</button>
+                    <button class="btn btn-secondary ml-2" onclick="history.back()">Volver</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css" />
+}
+
+@section Scripts {
+    <script src="~/assets/vendor/libs/input-mask/jquery.inputmask.js"></script>
+    <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            const Url = "@Url.Action("SaveJson", "ArregloCredito", new { area = "Credit" })";
+            const UrlInactivate = "@Url.Action("Inactivate", "ArregloCredito", new { area = "Credit" })";
+
+            $(".telefono").inputmask({ "mask": "9999-9999" });
+
+            // -------------------------
+            // Modalidad + Fechas
+            // -------------------------
+            function toNull(value) {
+                if (value === null || value === undefined) return null;
+                const v = String(value).trim();
+                return v === "" ? null : v;
+            }
+
+            function toIntOrNull(value) {
+                const v = toNull(value);
+                if (v === null) return null;
+                const n = parseInt(v, 10);
+                return Number.isNaN(n) ? null : n;
+            }
+
+            function toDecimalOrNull(value) {
+                const v = toNull(value);
+                if (v === null) return null;
+                const n = parseFloat(String(v).replace(",", ""));
+                return Number.isNaN(n) ? null : n;
+            }
+
+            function hasValue(value) {
+                return value !== null && value !== undefined && String(value).trim() !== "";
+            }
+
+            function normalizarFechaIso(dateIso) {
+                const v = toNull(dateIso);
+                if (!v) return null;
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return null;
+                return v;
+            }
+
+            function getFechasPagoIso() {
+                const csv = toNull($("#FechasPagoCsv").val());
+                if (!csv) return [];
+                return csv.split(",").map(s => s.trim()).filter(Boolean);
+            }
+
+            function setFechasPagoIso(list) {
+                const ordenadas = [...new Set(list)].sort();
+                $("#FechasPagoCsv").val(ordenadas.join(","));
+                renderListaFechas(ordenadas);
+            }
+
+            function renderListaFechas(list) {
+                const $ul = $("#listaFechas");
+                $ul.empty();
+
+                if (!list || list.length === 0) return;
+
+                for (const iso of list) {
+                    const p = iso.split("-");
+                    const pretty = (p.length === 3) ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+
+                    $ul.append(`
+                        <li class="list-group-item d-flex justify-content-between align-items-center" data-fecha="${iso}">
+                            <span>${pretty}</span>
+                            <button type="button" class="btn btn-sm btn-outline-danger btnRemoveFecha">Quitar</button>
+                        </li>
+                    `);
+                }
+            }
+
+            function getDiasSeleccionados() {
+                const dias = [];
+                $('input[name="DiasSemana"]:checked').each(function () {
+                    const n = parseInt($(this).val(), 10);
+                    if (!Number.isNaN(n)) dias.push(n);
+                });
+                return dias;
+            }
+
+            function getFechasPago() {
+                const csv = $("#FechasPagoCsv").val();
+                if (!csv) return [];
+                return csv.split(",").map(s => s.trim()).filter(Boolean);
+            }
+
+            function toggleModalidad() {
+                const idModalidad = toIntOrNull($("#IdModalidad").val());
+
+                if (idModalidad === 1) {
+                    $("#modalidad-dia").show();
+                    $("#modalidad-fecha").hide();
+
+                    // Si cambias a modalidad 1, sí limpiamos fechas
+                    $("#FechasPagoCsv").val("");
+                    $("#listaFechas").empty();
+                    $("#FechaPagoInput").val("");
+                } else if (idModalidad === 2) {
+                    $("#modalidad-dia").hide();
+                    $("#modalidad-fecha").show();
+
+                    // Si cambias a modalidad 2, NO limpiar; solo renderizar lo que exista
+                    $('input[name="DiasSemana"]').prop("checked", false);
+
+                    const existentes = getFechasPagoIso();
+                    setFechasPagoIso(existentes); // esto renderiza la lista y normaliza el hidden
+                } else {
+                    $("#modalidad-dia").hide();
+                    $("#modalidad-fecha").hide();
+                }
+            }
+
+            // Init: al cargar la vista (Create o Edit)
+            (function initFechasOnLoad() {
+                // Renderiza lo que venga del servidor (en Edit) o lo que ya seleccionaste antes de guardar (si recargas)
+                const existentes = getFechasPagoIso();
+
+                console.log("Fechas existentes al cargar:", existentes);
+                if (existentes.length > 0) {
+                    setFechasPagoIso(existentes);
+                } else {
+                    $("#listaFechas").empty();
+                }
+            })();
+
+            // Init: toggle de modalidad (después del init de fechas)
+            toggleModalidad();
+
+            $("#IdModalidad").on("change", function () {
+                toggleModalidad();
+            });
+
+            $(document).on("click", "#btnAddFecha", function () {
+                const idModalidad = toIntOrNull($("#IdModalidad").val());
+                if (idModalidad !== 2) {
+                    Swal.fire({ title: "Modalidad", text: "Selecciona 'Fecha(s)' para agregar fechas.", icon: "info" });
+                    return;
+                }
+
+                const fecha = normalizarFechaIso($("#FechaPagoInput").val());
+                if (!fecha) {
+                    Swal.fire({ title: "Fecha requerida", text: "Selecciona una fecha válida.", icon: "warning" });
+                    return;
+                }
+
+                const actuales = getFechasPagoIso();
+                if (actuales.includes(fecha)) {
+                    Swal.fire({ title: "Duplicada", text: "Esa fecha ya fue agregada.", icon: "info" });
+                    return;
+                }
+
+                actuales.push(fecha);
+                setFechasPagoIso(actuales);
+                $("#FechaPagoInput").val("");
+            });
+
+            $(document).on("click", ".btnRemoveFecha", function () {
+                const iso = $(this).closest("li").data("fecha");
+                const actuales = getFechasPagoIso().filter(x => x !== iso);
+                setFechasPagoIso(actuales);
+            });
+
+            // -------------------------
+            // Guardar
+            // -------------------------
+            $(document).on("click", ".btn-GuardarArreglo", function (e) {
+                e.preventDefault();
+
+                const idModalidad = toIntOrNull($("#IdModalidad").val());
+
+                const data = {
+                    IdArreglo: toIntOrNull($(".IdArreglo").val()),
+                    IdCliente: toIntOrNull($(".IdCliente").val()),
+                    Telefono: toNull($(".telefono").val()),
+                    IdCredito: toIntOrNull($(".IdCredito").val()),
+                    CodigoCredito: toNull($(".CodigoCredito").val()),
+                    MontoAtraso: toDecimalOrNull($(".MontoAtraso").val()),
+                    CuotasPendientes: toIntOrNull($(".CuotasPendientes").val()),
+                    DiasEnAtraso: toIntOrNull($(".diasAtraso").val()),
+                    FechaUltimoPago: toNull($(".FechaUltimoPago").val()),
+                    FechaArreglo: toNull($(".fechaArreglo").val()),
+                    MontoArreglo: toDecimalOrNull($(".montoArreglo").val()),
+                    MotivoAtraso: toNull($(".motivoAtraso").val()),
+                    SaldoActual: toDecimalOrNull($(".SaldoActual").val()),
+                    IdModalidad: idModalidad,
+                    DiasSemana: getDiasSeleccionados(),
+                    FechasPago: getFechasPago()
+                };
+
+                const valid = validarArreglo(data);
+                if (!valid.ok) {
+                    Swal.fire({ title: valid.title, text: valid.message, icon: "warning" });
+                    return;
+                }
+
+                Swal.fire({
+                    title: "¿Guardar arreglo?",
+                    text: "Se registrará el arreglo del cliente.",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Sí, guardar",
+                    cancelButtonText: "Cancelar"
+                }).then((result) => {
+                    if (!result.isConfirmed) return;
+
+                    $.ajax({
+                        url: Url,
+                        type: "POST",
+                        contentType: "application/json",
+                        data: JSON.stringify(data),
+                        success: function (resp) {
+                            if (resp && resp.success) {
+                                Swal.fire({
+                                    title: "Guardado",
+                                    text: resp.message || "Arreglo guardado correctamente.",
+                                    icon: "success"
+                                }).then(() => {
+                                    if (resp.idArreglo) {
+                                        window.location.href = `/Credit/ArregloCredito/Edit?idArreglo=${resp.idArreglo}`;
+                                    } else {
+                                        location.reload();
+                                    }
+                                });
+                            } else {
+                                Swal.fire({ title: "Error", text: resp?.message || "No se pudo guardar el arreglo.", icon: "error" });
+                            }
+                        },
+                        error: function (xhr) {
+                            Swal.fire({ title: "Error", text: getAjaxError(xhr), icon: "error" });
+                        }
+                    });
+                });
+            });
+
+            $(document).on("click", ".btn-inactivar", function (e) {
+                e.preventDefault();
+
+                const $btn = $(this);
+                const idArreglo = toIntOrNull($(".IdArreglo").val());
+
+                if (!idArreglo) {
+                    Swal.fire({ title: "Error", text: "No se pudo identificar el arreglo.", icon: "error" });
+                    return;
+                }
+
+                Swal.fire({
+                    title: "¿Inactivar arreglo?",
+                    text: "El arreglo quedará inactivo y no podrá usarse para nuevas gestiones.",
+                    icon: "warning",
+                    showCancelButton: true,
+                    confirmButtonText: "Sí, inactivar",
+                    cancelButtonText: "Cancelar",
+                    confirmButtonColor: "#d33"
+                }).then((result) => {
+                    if (!result.isConfirmed) return;
+
+                    $btn.prop("disabled", true);
+
+                    $.ajax({
+                        url: UrlInactivate,
+                        type: "POST",
+                        data: { idArreglo: idArreglo },
+                        success: function (resp) {
+                            if (resp && resp.success) {
+                                Swal.fire({
+                                    title: "Inactivado",
+                                    text: resp.message || "El arreglo fue inactivado correctamente.",
+                                    icon: "success"
+                                }).then(() => {
+                                    window.location.href = `/Credit/ArregloCredito/Index`;
+                                });
+                            } else {
+                                Swal.fire({
+                                    title: "Error",
+                                    text: resp?.message || "No se pudo inactivar el arreglo.",
+                                    icon: "error"
+                                });
+                            }
+                        },
+                        error: function (xhr) {
+                            Swal.fire({ title: "Error", text: getAjaxError(xhr), icon: "error" });
+                        },
+                        complete: function () {
+                            $btn.prop("disabled", false);
+                        }
+                    });
+                });
+            });
+
+            function validarArreglo(data) {
+                if (!data.IdCliente) return { ok: false, title: "Cliente requerido", message: "No se pudo identificar el cliente." };
+                if (!hasValue(data.Telefono)) return { ok: false, title: "Teléfono requerido", message: "Debe indicar el celular actualizado." };
+                if (!hasValue(data.FechaArreglo)) return { ok: false, title: "Fecha requerida", message: "Debe indicar la fecha del arreglo." };
+                if (data.MontoArreglo === null || data.MontoArreglo <= 0) return { ok: false, title: "Monto requerido", message: "Debe indicar un monto de arreglo válido." };
+                if (data.IdModalidad !== 1 && data.IdModalidad !== 2) return { ok: false, title: "Modalidad requerida", message: "Debe seleccionar una modalidad." };
+
+                if (data.IdModalidad === 1 && (!data.DiasSemana || data.DiasSemana.length === 0))
+                    return { ok: false, title: "Días requeridos", message: "Seleccione al menos un día (L..S)." };
+
+                if (data.IdModalidad === 2 && (!data.FechasPago || data.FechasPago.length === 0))
+                    return { ok: false, title: "Fechas requeridas", message: "Agregue al menos una fecha de pago." };
+
+                return { ok: true };
+            }
+
+            function getAjaxError(xhr) {
+                if (xhr && xhr.responseJSON && xhr.responseJSON.message) return xhr.responseJSON.message;
+                if (xhr && xhr.responseText) return xhr.responseText;
+                return "Ocurrió un problema al guardar.";
+            }
+        });
+    </script>
+}

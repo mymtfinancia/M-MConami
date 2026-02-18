@@ -2257,7 +2257,82 @@ namespace taurus_cm.Areas.Reports.Controllers
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Desglose_Cartera {DateTime.Now}.xlsx");
 
         }
+
+        public async Task<IActionResult> DescargaExcelArreglosDias(DateTime start, int sucursal, int idgestor,int idsupervisor)
+        {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+              .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            var data = await _context.Procedures.SP_ArreglosCobro_FechaPagoAsync(start.Date);
+
+            data = RestriccionesHelper.AplicarRestricciones_SP(
+               data,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList(),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal)).ToList(),
+               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList());
+
+            data = data.OrderBy(c => c.Cliente).ToList();
+
+            if (sucursal != 0)
+            {
+                data = data.Where(a => a.IdSucursal == sucursal).ToList();
+            }
+            if (idsupervisor != 0)
+            {
+                //obtener infomacion de supervisor los gestores
+                var listaGestores = _context.GrupoSupervisoresV.Where(c => c.IdSupervisor == idsupervisor).ToList().Select(c => c.IdGestor);
+                data = data.Where(a => listaGestores.Contains(a.IdPromotor)).ToList();
+            }
+            if (idgestor != 0)
+            {
+                data = data.Where(a => a.IdPromotor == idgestor).ToList();
+            }
+
+            var result = data.Select(c => new {
+                c.CodigoCredito,
+                c.Cliente,
+                c.TipoCredito,
+                c.Estado,
+                c.Sucursal,
+                c.Promotor,
+
+                c.FechaCancelacion,
+                c.Saldo,
+                c.FechaDelUltimoPago,
+                c.DiasMora,
+
+                c.MontoArreglo,
+                c.Telefono
+
+            }).ToList();
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Datos");
+
+            sheet.Cells["C1"].Value = (ViewData[this.SecurityKey] as SecurityFilterModel).PerfilEmpresa.NombreEmpresa;
+            sheet.Cells["C2"].Value = $"REPORTE ARREGLOS DEL DIA  {DateTime.Now:dd/MM/yyyy hh:mm tt}";
+
+            //Cargando tabla.
+            var range = sheet.Cells["A4"].LoadFromCollection(result, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            if (table is not null)
+            {
+                //Columnas para sumatoria
+                int[] numberColumns = new[] { 8,11};
+                int[] dateColumns = new[] { 7, 9 };
+                table.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+
+            //Ajustando todas las columnas.
+            range.AutoFitColumns();
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Arreglos_dia {DateTime.Now}.xlsx");
+        }
     }
-
-
 }

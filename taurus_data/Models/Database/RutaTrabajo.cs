@@ -42,4 +42,6 @@ public partial class RutaTrabajo
     public int? IdEstadoEnRuta { get; set; }
 
     public int EsCumpleHoy { get; set; }
+
+    public bool? ArregloPagoDia { get; set; }
 }

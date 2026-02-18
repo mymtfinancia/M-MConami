@@ -70,6 +70,12 @@ namespace taurus_cm.Areas.Credit.Controllers
             List<PagosV> pagos = await _context.PagosV.Where(a => a.IdCredito == cartera.IdCredito).ToListAsync();
             string telefonoCliente = _context.InformacionClienteV.Where(a => a.Id == cartera.IdCliente).Select(s => s.Celular).FirstOrDefault();
             var excusas = await _context.Excusas.Where(a => a.Activo == true).ToListAsync();
+
+            //obtener arreglos del dia y del cliente actual 
+            List<SP_ArreglosCobro_FechaPagoResult> arreglos = await _context.Procedures.SP_ArreglosCobro_FechaPagoAsync(DateTime.Now.Date);
+
+            SP_ArreglosCobro_FechaPagoResult arreglo = arreglos.Where(c => c.idCredito == cartera.IdCredito).FirstOrDefault();
+
             await _context.DisposeAsync();
 
             this.ViewBag.IdGestion = idGestion;
@@ -80,6 +86,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             this.ViewBag.Telefono = telefonoCliente;
             this.ViewBag.Excusas = excusas;
             this.ViewBag.EsCumple = infoCliente?.EsCumpleHoy;
+            this.ViewBag.Arreglo = arreglo;
 
             return View(cartera);
         }
