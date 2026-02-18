@@ -5,7 +5,7 @@
    "FilterSchemas": false,
    "IncludeConnectionString": false,
    "IrregularWords": null,
-   "MinimumProductVersion": "2.6.1301",
+   "MinimumProductVersion": "2.6.1378",
    "ModelNamespace": null,
    "OutputContextPath": null,
    "OutputPath": "Models\/Database",
@@ -175,6 +175,18 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Credito].[ArregloCobro]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Credito].[ArregloModalidadDia]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Credito].[ArregloModalidadFecha]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Credito].[Cartera]",
          "ObjectType": 0
       },
@@ -328,6 +340,10 @@
       },
       {
          "Name": "[Credito].[Arqueos_v]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Credito].[ArreglosPago_V]",
          "ObjectType": 3
       },
       {
@@ -607,6 +623,10 @@
          "ObjectType": 1
       },
       {
+         "Name": "[Credito].[SP_ArreglosCobro_FechaPago]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Credito].[SP_CalcularCuota]",
          "ObjectType": 1
       },
@@ -705,5 +725,6 @@
    "UseSchemaNamespaces": false,
    "UseSpatial": false,
    "UseT4": false,
-   "UseT4Split": false
+   "UseT4Split": false,
+   "UseTypedTvpParameters": true
 }

@@ -5,6 +5,17 @@
     // int idPuestoUsuario = this.ViewBag.IdPuesto;
 }
 
+<style>
+    /* Resaltado llamativo para clientes con arreglo de pago del día */
+    .cliente-arreglo-pago {
+        color: #b02a37; /* rojo oscuro (llamativo) */
+        font-weight: 700;
+        background: #fff3cd; /* amarillo suave */
+        padding: 2px 6px;
+        border-radius: 6px;
+    }
+</style>
+
 <div class="card-body" style="min-width:1200px;">
     <div class="row">
         <div class="col-lg-12">
@@ -27,20 +38,36 @@
                         int commonData = 1;
                         foreach (var item in Model)
                         {
+                            var esArregloPagoDia = item.ArregloPagoDia == true;
                             decimal cuotaDelDia = item.TocaPagoHoy.Value ? item.MontoCuota : 0;
                             sumCuotaDelDia = (sumCuotaDelDia + cuotaDelDia);
 
                             <tr class="@(item.TotalRecibidoHoy > 0 ? "cel-selected" : "")">
                                 <td>
                                     @{
+                                        var nombreCliente = (item.Nombres + " " + item.Apellidos);
+                                        var claseCliente = esArregloPagoDia ? "cliente-arreglo-pago" : "";
+                                        var tituloArreglo = esArregloPagoDia ? "Arreglo de pago del día" : "";
+
                                         if (item.TotalRecibidoHoy > 0)
                                         {
                                             <span>
                                                 <i data-common="@commonData" style="font-size:22px; cursor:pointer;" class="fa fa-plus text-success more-info"></i>
                                                 &nbsp;&nbsp;&nbsp;
-                                                <a class="ver-pago" data-monto="@item.TotalRecibidoHoy.ToString("N")" data-cliente="@(item.Nombres + " " + item.Apellidos)"
-                                                   style="text-decoration:underline;" href="javascript:void(0);">
-                                                    @(item.Nombres + " " + item.Apellidos)
+
+                                                @* Icono solo si ArregloPagoDia == true *@
+                                                @if (esArregloPagoDia)
+                                                {
+                                                    <i class="fas fa-hand-holding-usd mr-1" style="color:#b02a37;" title="@tituloArreglo"></i>
+                                                }
+
+                                                <a class="ver-pago @claseCliente"
+                                                   title="@tituloArreglo"
+                                                   data-monto="@item.TotalRecibidoHoy.ToString("N")"
+                                                   data-cliente="@nombreCliente"
+                                                   style="text-decoration:underline;"
+                                                   href="javascript:void(0);">
+                                                    @nombreCliente
                                                 </a>
                                             </span>
                                         }
@@ -50,7 +77,15 @@
                                                 <i data-common="@commonData"
                                                    style="font-size:22px; cursor:pointer;"
                                                    class="@(item.EsCumpleHoy == 1 ? "fas fa-birthday-cake text-primary" : "fas fa-plus text-success") more-info"></i>
-                                                &nbsp;&nbsp;&nbsp;@(item.Nombres + " " + item.Apellidos)
+
+                                                &nbsp;&nbsp;&nbsp;
+
+                                                @if (esArregloPagoDia)
+                                                {
+                                                    <i class="fas fa-hand-holding-usd mr-1" style="color:#b02a37;" title="@tituloArreglo"></i>
+                                                }
+
+                                                <span class="@claseCliente" title="@tituloArreglo">@nombreCliente</span>
                                             </span>
                                         }
                                     }

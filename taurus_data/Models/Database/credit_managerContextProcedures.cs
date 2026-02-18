@@ -1441,6 +1441,32 @@ namespace taurus_data.Models.Database
             return _;
         }
 
+        public virtual async Task<List<SP_ArreglosCobro_FechaPagoResult>> SP_ArreglosCobro_FechaPagoAsync(DateTime? fechaPago, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "FechaPago",
+                    Value = fechaPago ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.SqlQueryAsync<SP_ArreglosCobro_FechaPagoResult>("EXEC @returnValue = [Credito].[SP_ArreglosCobro_FechaPago] @FechaPago = @FechaPago", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
         public virtual async Task<List<SP_CalcularCuotaResult>> SP_CalcularCuotaAsync(int? modalidad, decimal? capital, decimal? seguro, decimal? interesMensual, decimal? plazoMeses, decimal? cuotaDigitada, int? diasDeCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter

@@ -1,0 +1,77 @@
+﻿@model List<SP_ArreglosCobro_FechaPagoResult>
+
+<div class="card-datatable pt-3 pb-0" style="overflow-x:auto">
+    <table id="primeras-cuotas-table" class="table display text-nowrap">
+        <thead>
+            <tr>
+
+                <th>Código</th>
+                <th>Cliente</th>
+                <th>Tipo Credit</th>
+                <th>Estado</th>
+                <th>Sucursal</th>
+                <th>Oficial</th>
+
+                <th>Fecha Venc</th>
+                <th>MontoActual</th>
+                <th>FechaUltPago</th>
+                <th>Días Atraso</th>
+
+                <th>MontoArreglo</th>
+                <th>telefono</th>
+
+
+            </tr>
+        </thead>
+        <tbody>
+            @{
+                foreach (var item in Model)
+                {
+                    <tr>
+                        <td><a href="@Url.Action("EstadoDeCuenta", "Home", new { area = "Credit", idCredito = item.idCredito })"> @item.CodigoCredito</a></td>
+                        <td><a href="@Url.Action("Detalle","Arreglos", new {area = "Credit", idCliente = item.IdCliente })"> @item.Cliente </a> </td>
+                        <td>@item.TipoCredito</td>
+                        <td>@item.Estado</td>
+                        <td>@item.Sucursal</td>
+                        <td>@item.Promotor</td>
+
+                        <td>@item.FechaCancelacion.ToString("dd/M/yyyy")</td>
+                        <td>@item.Saldo.ToString("N")</td>
+                        <td>@item.FechaDelUltimoPago?.ToString("dd/M/yyyy")</td>
+                        <td>@item.DiasMora</td>
+
+                        <td>@item.MontoArreglo</td>
+                        <td>@item.Telefono</td>
+
+                    </tr>
+                }
+            }
+        </tbody>
+        <tfoot>
+            <tr>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+
+                <td></td>
+                <td><b>@Model.Sum(a => a.Saldo).ToString("N")</b></td>
+                <td></td>
+                <td></td>
+
+                <td></td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
+
+<script>
+
+    $('#primeras-cuotas-table').DataTable({
+        pageLength: 10
+    });
+
+</script>

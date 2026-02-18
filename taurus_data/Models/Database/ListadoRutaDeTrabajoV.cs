@@ -108,4 +108,6 @@ public partial class ListadoRutaDeTrabajoV
     public int EsCumpleHoy { get; set; }
 
     public string TelefonoCasa { get; set; }
+
+    public bool? ArregloPagoDia { get; set; }
 }
