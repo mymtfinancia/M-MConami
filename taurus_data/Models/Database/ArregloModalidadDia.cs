@@ -13,5 +13,7 @@ public partial class ArregloModalidadDia
 
     public byte DiaSemana { get; set; }
 
+    public decimal? Monto { get; set; }
+
     public virtual ArregloCobro IdArregloNavigation { get; set; }
 }

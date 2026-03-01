@@ -19,13 +19,25 @@ namespace taurus_data.Models.Credito.ArreglosCredito.VM
         public bool Activo { get; set; }
 
         public DateTime FechaArreglo { get; set; }
-        public decimal MontoArreglo { get; set; }
         public int IdModalidad { get; set; }
 
-        public List<byte> DiasSemana { get; set; } = new();
-        public List<DateTime> FechasPago { get; set; } = new();
+        // Nuevo: detalle con monto
+        public List<ArregloCobroDiaPagoItemVm> DiasPago { get; set; } = new();
+        public List<ArregloCobroFechaPagoItemVm> PagosFecha { get; set; } = new();
 
         public DateTime? InactivadoEn { get; set; }
         public int? InactivadoPor { get; set; }
+    }
+
+    public sealed class ArregloCobroDiaPagoItemVm
+    {
+        public byte DiaSemana { get; set; }
+        public decimal Monto { get; set; }
+    }
+
+    public sealed class ArregloCobroFechaPagoItemVm
+    {
+        public DateTime FechaPago { get; set; }
+        public decimal Monto { get; set; }
     }
 }

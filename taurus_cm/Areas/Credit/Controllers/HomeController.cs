@@ -241,6 +241,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                 dCredito.FecDesembolsoSolicitada = credito.FecDesembolsoSolicitada;
                 dCredito.DiasCredito = credito.DiasCredito;
                 dCredito.IdPromotor = credito.IdPromotor;
+                dCredito.IdPromotorOriginal = credito.IdPromotorOriginal;
 
                 //Las tablas de cliente y credito siempre deben tener el mismo oficial de credito asignado.
                 cliente.IdPromotor = credito.IdPromotor;

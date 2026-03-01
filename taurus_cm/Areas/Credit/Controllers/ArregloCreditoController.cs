@@ -65,7 +65,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             return View(oficial);
         }
         [HttpPost]
-        public async Task<IActionResult> ListaArreglos(DataTableAjaxRequest dataTableRequest, int idOficialCredito, int idSucursal)
+        public async Task<IActionResult> ListaArreglos(DataTableAjaxRequest dataTableRequest, int idOficialCredito, int idSucursal,DateTime fechaInicio, DateTime fechaFin)
         {
             var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
             var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
@@ -78,7 +78,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                 (int)EnumEstadoCredito.Vencido
             };
 
-            IQueryable<ArreglosPagoV> model = _context.ArreglosPagoV.OrderBy(c => c.Sucursal).ThenBy(c => c.Cliente);
+            IQueryable<ArreglosPagoV> model = _context.ArreglosPagoV.Where(a => a.FechaArreglo.Date >= fechaInicio.Date && a.FechaArreglo <= fechaFin.Date).OrderBy(c => c.Sucursal).ThenBy(c => c.Cliente);
 
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
@@ -194,13 +194,10 @@ namespace taurus_cm.Areas.Credit.Controllers
         public async Task<IActionResult> Edit(int idArreglo)
         {
             var securityModel = ViewData[this.SecurityKey] as SecurityFilterModel;
-
-            // Si no hay modelo de seguridad, decide política: aquí lo trato como no autorizado
             var puedeEditar = securityModel?.PermisoPorRecurso?.PuedeEditar == true;
 
-            // En edición, si no puede editar => no renderizar la vista
             if (!puedeEditar)
-                return RedirectToAction(nameof(Index)); 
+                return RedirectToAction(nameof(Index));
 
             var arreglo = await _context.ArregloCobro
                 .Include(a => a.ArregloModalidadDia)
@@ -217,18 +214,36 @@ namespace taurus_cm.Areas.Credit.Controllers
             vm.Telefono = arreglo.Telefono;
             vm.IdCredito = arreglo.IdCredito;
             vm.CodigoCredito = arreglo.CodigoCredito;
+
             vm.FechaArreglo = arreglo.FechaArreglo;
             vm.MontoAtraso = arreglo.MontoAtraso;
             vm.CuotasPendientes = arreglo.CuotasPendientes;
             vm.DiasEnAtraso = arreglo.DiasEnAtraso;
             vm.FechaUltimoPago = arreglo.FechaUltimoPago;
-            vm.MontoArreglo = arreglo.MontoArreglo;
+
             vm.IdModalidad = arreglo.IdModalidad;
             vm.MotivoAtraso = arreglo.MotivoAtraso;
             vm.SaldoActual = arreglo.SaldoActual;
 
-            vm.DiasSemana = arreglo.ArregloModalidadDia.Select(d => d.DiaSemana).ToList();
-            vm.FechasPago = arreglo.ArregloModalidadFecha.Select(f => f.FechaPago.Date).ToList();
+            // Modalidad 1: Día (con monto)
+            vm.DiasPago = arreglo.ArregloModalidadDia
+                .OrderBy(x => x.DiaSemana)
+                .Select(x => new ArregloCobroDiaPagoItem
+                {
+                    diaSemana = x.DiaSemana,
+                    monto = x.Monto ?? 0m
+                })
+                .ToList();
+
+            // Modalidad 2: Fecha(s) (con monto)
+            vm.PagosFecha = arreglo.ArregloModalidadFecha
+                .OrderBy(x => x.FechaPago)
+                .Select(x => new ArregloCobroFechaPagoItem
+                {
+                    fecha = x.FechaPago.Date,
+                    monto = x.Monto ?? 0m
+                })
+                .ToList();
 
             return View("Arreglos", vm);
         }
@@ -236,40 +251,78 @@ namespace taurus_cm.Areas.Credit.Controllers
         [HttpPost]
         public async Task<IActionResult> SaveJson([FromBody] ArregloCobroSaveRequest req)
         {
-            // Validaciones básicas (además de las tuyas)
             if (req == null) return BadRequest(new { success = false, message = "Request vacío." });
             if (req.IdCliente <= 0) return BadRequest(new { success = false, message = "Cliente inválido." });
 
-            var vm = new ArregloCobroFormVm
+            var idModalidad = req.IdModalidad ?? 1;
+
+            // Validación server-side de modalidad + montos (imprescindible)
+            if (idModalidad == 1)
             {
-                IdArreglo = req.IdArreglo ?? 0,
-                IdCliente = req.IdCliente,
-                Telefono = req.Telefono,
-                IdCredito = req.IdCredito,
-                CodigoCredito = req.CodigoCredito,
-                DiasEnAtraso = req.DiasEnAtraso ?? 0,
-                CuotasPendientes = req.CuotasPendientes ?? 0,
-                MontoAtraso = req.MontoAtraso ?? 0,
-                SaldoActual = req.SaldoActual ?? 0,
-                FechaUltimoPago = req.FechaUltimoPago?.Date,
-                FechaArreglo = (req.FechaArreglo ?? DateTime.Today).Date,
-                MontoArreglo = req.MontoArreglo ?? 0,
-                MotivoAtraso = req.MotivoAtraso,
-                IdModalidad = req.IdModalidad ?? 1,
-                DiasSemana = req.DiasSemana ?? new(),
-                FechasPago = (req.FechasPago ?? new()).Select(x => x.Date).ToList()
-            };
+                if (req.DiasPago == null || req.DiasPago.Count == 0)
+                    ModelState.AddModelError(nameof(req.DiasPago), "Selecciona al menos un día y asigna su monto.");
 
-            // Validación de modalidad (igual que ya tienes)
-            if (vm.IdModalidad == 1 && (vm.DiasSemana == null || vm.DiasSemana.Count == 0))
-                ModelState.AddModelError(nameof(vm.DiasSemana), "Selecciona al menos un día (L..S).");
+                if (req.DiasPago != null)
+                {
+                    foreach (var d in req.DiasPago)
+                    {
+                        if (d.diaSemana < 1 || d.diaSemana > 6)
+                            ModelState.AddModelError(nameof(req.DiasPago), "Día de semana inválido.");
 
-            if (vm.IdModalidad == 2 && (vm.FechasPago == null || vm.FechasPago.Count == 0))
-                ModelState.AddModelError(nameof(vm.FechasPago), "Agrega al menos una fecha.");
+                        if (d.monto <= 0)
+                            ModelState.AddModelError(nameof(req.DiasPago), "Cada día debe tener un monto mayor a 0.");
+                    }
+
+                    var repetidos = req.DiasPago
+                        .GroupBy(x => x.diaSemana)
+                        .Where(g => g.Count() > 1)
+                        .Select(g => g.Key)
+                        .ToList();
+
+                    if (repetidos.Count > 0)
+                        ModelState.AddModelError(nameof(req.DiasPago), "No puedes repetir días en la modalidad Día.");
+                }
+            }
+            else if (idModalidad == 2)
+            {
+                if (req.PagosFecha == null || req.PagosFecha.Count == 0)
+                    ModelState.AddModelError(nameof(req.PagosFecha), "Agrega al menos una fecha con su monto.");
+
+                if (req.PagosFecha != null)
+                {
+                    foreach (var p in req.PagosFecha)
+                    {
+                        if (p.fecha == default)
+                            ModelState.AddModelError(nameof(req.PagosFecha), "Fecha de pago inválida.");
+
+                        if (p.monto <= 0)
+                            ModelState.AddModelError(nameof(req.PagosFecha), "Cada fecha debe tener un monto mayor a 0.");
+                    }
+
+                    var repetidas = req.PagosFecha
+                        .GroupBy(x => x.fecha.Date)
+                        .Where(g => g.Count() > 1)
+                        .Select(g => g.Key)
+                        .ToList();
+
+                    if (repetidas.Count > 0)
+                        ModelState.AddModelError(nameof(req.PagosFecha), "No puedes repetir fechas en la modalidad Fecha(s).");
+
+                    var atraso = req.MontoAtraso ?? 0m;
+                    var suma = req.PagosFecha.Sum(x => x.monto);
+
+                    // Igualdad exacta con tolerancia mínima (2 decimales)
+                    if (Math.Round(suma, 2) != Math.Round(atraso, 2))
+                        ModelState.AddModelError(nameof(req.PagosFecha), $"La suma de montos (C$ {suma:N2}) debe ser igual al monto en atraso (C$ {atraso:N2}).");
+                }
+            }
+            else
+            {
+                ModelState.AddModelError(nameof(req.IdModalidad), "Modalidad inválida.");
+            }
 
             if (!ModelState.IsValid)
             {
-                // Devuelve errores para SweetAlert (en vez de View)
                 var errors = ModelState
                     .Where(kvp => kvp.Value?.Errors?.Count > 0)
                     .SelectMany(kvp => kvp.Value!.Errors.Select(e => e.ErrorMessage))
@@ -280,12 +333,12 @@ namespace taurus_cm.Areas.Credit.Controllers
 
             ArregloCobro entity;
 
-            if (vm.IdArreglo > 0)
+            if (req.IdArreglo.GetValueOrDefault() > 0)
             {
                 entity = await _context.ArregloCobro
                     .Include(a => a.ArregloModalidadDia)
                     .Include(a => a.ArregloModalidadFecha)
-                    .FirstOrDefaultAsync(a => a.IdArreglo == vm.IdArreglo);
+                    .FirstOrDefaultAsync(a => a.IdArreglo == req.IdArreglo.Value);
 
                 if (entity == null)
                     return NotFound(new { success = false, message = "No encontrado." });
@@ -294,7 +347,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             {
                 entity = new ArregloCobro
                 {
-                    IdCliente = vm.IdCliente,
+                    IdCliente = req.IdCliente,
                     IdUsuarioCrea = _applicationUser.UsuarioLogeado.Id,
                     Activo = true,
                     CreadoEn = DateTime.Now,
@@ -305,22 +358,21 @@ namespace taurus_cm.Areas.Credit.Controllers
             }
 
             // Actualizar campos principales
-            entity.Telefono = vm.Telefono?.Trim();
-            entity.FechaArreglo = vm.FechaArreglo.Date;
-            entity.MontoAtraso = vm.MontoAtraso;
-            entity.CodigoCredito = vm.CodigoCredito?.Trim();
-            entity.IdCredito = vm.IdCredito;
-            entity.CuotasPendientes = vm.CuotasPendientes;
-            entity.DiasEnAtraso = vm.DiasEnAtraso;
-            entity.FechaUltimoPago = vm.FechaUltimoPago?.Date;
-            entity.MontoArreglo = vm.MontoArreglo;
-            entity.IdModalidad = vm.IdModalidad;
-            entity.MotivoAtraso = vm.MotivoAtraso?.Trim();
-            entity.SaldoActual = vm.SaldoActual;
+            entity.Telefono = req.Telefono?.Trim();
+            entity.FechaArreglo = (req.FechaArreglo ?? DateTime.Today).Date;
+            entity.MontoAtraso = req.MontoAtraso;
+            entity.CodigoCredito = req.CodigoCredito?.Trim();
+            entity.IdCredito = req.IdCredito;
+            entity.CuotasPendientes = req.CuotasPendientes;
+            entity.DiasEnAtraso = req.DiasEnAtraso;
+            entity.FechaUltimoPago = req.FechaUltimoPago?.Date;
+            entity.IdModalidad = (byte)idModalidad;
+            entity.MotivoAtraso = req.MotivoAtraso?.Trim();
+            entity.SaldoActual = req.SaldoActual;
             entity.ModificadoEn = DateTime.Now;
             entity.ModificadoPorId = _applicationUser.UsuarioLogeado.UserId;
 
-            // Asegurar listas no null (por si acaso)
+            // Asegurar colecciones
             entity.ArregloModalidadDia ??= new List<ArregloModalidadDia>();
             entity.ArregloModalidadFecha ??= new List<ArregloModalidadFecha>();
 
@@ -331,21 +383,38 @@ namespace taurus_cm.Areas.Credit.Controllers
             if (entity.ArregloModalidadFecha.Count > 0)
                 _context.ArregloModalidadFecha.RemoveRange(entity.ArregloModalidadFecha);
 
-            // Reinsertar según modalidad
-            if (vm.IdModalidad == 1)
+            // Reinsertar según modalidad (con montos)
+            if (idModalidad == 1)
             {
-                var dias = vm.DiasSemana.Distinct().OrderBy(x => x).ToList();
+                var dias = (req.DiasPago ?? new())
+                    .Select(x => new { Dia = x.diaSemana, Monto = x.monto })
+                    .Distinct()
+                    .OrderBy(x => x.Dia)
+                    .ToList();
+
                 foreach (var d in dias)
                 {
-                    entity.ArregloModalidadDia.Add(new ArregloModalidadDia { DiaSemana = d });
+                    entity.ArregloModalidadDia.Add(new ArregloModalidadDia
+                    {
+                        DiaSemana = d.Dia,
+                        Monto = d.Monto
+                    });
                 }
             }
             else
             {
-                var fechas = vm.FechasPago.Select(f => f.Date).Distinct().OrderBy(x => x).ToList();
+                var fechas = (req.PagosFecha ?? new())
+                    .Select(x => new { Fecha = x.fecha.Date, Monto = x.monto })
+                    .OrderBy(x => x.Fecha)
+                    .ToList();
+
                 foreach (var f in fechas)
                 {
-                    entity.ArregloModalidadFecha.Add(new ArregloModalidadFecha { FechaPago = f });
+                    entity.ArregloModalidadFecha.Add(new ArregloModalidadFecha
+                    {
+                        FechaPago = f.Fecha,
+                        Monto = f.Monto
+                    });
                 }
             }
 
@@ -489,13 +558,29 @@ namespace taurus_cm.Areas.Credit.Controllers
             actualVm.CuotasPendientes = actualEntity.CuotasPendientes;
             actualVm.DiasEnAtraso = actualEntity.DiasEnAtraso;
             actualVm.FechaUltimoPago = actualEntity.FechaUltimoPago;
-            actualVm.MontoArreglo = actualEntity.MontoArreglo;
             actualVm.IdModalidad = actualEntity.IdModalidad;
             actualVm.MotivoAtraso = actualEntity.MotivoAtraso;
             actualVm.SaldoActual = actualEntity.SaldoActual;
 
-            actualVm.DiasSemana = actualEntity.ArregloModalidadDia.Select(d => d.DiaSemana).ToList();
-            actualVm.FechasPago = actualEntity.ArregloModalidadFecha.Select(f => f.FechaPago.Date).ToList();
+            // Modalidad 1: Día (con monto)
+            actualVm.DiasPago = actualEntity.ArregloModalidadDia
+                .OrderBy(x => x.DiaSemana)
+                .Select(x => new ArregloCobroDiaPagoItem
+                {
+                    diaSemana = x.DiaSemana,
+                    monto = x.Monto ?? 0m
+                })
+                .ToList();
+
+            // Modalidad 2: Fecha(s) (con monto)
+            actualVm.PagosFecha = actualEntity.ArregloModalidadFecha
+                .OrderBy(x => x.FechaPago)
+                .Select(x => new ArregloCobroFechaPagoItem
+                {
+                    fecha = x.FechaPago.Date,
+                    monto = x.Monto ?? 0m
+                })
+                .ToList();
 
             var vm = new ArregloCobroDetalleVm
             {
@@ -505,10 +590,23 @@ namespace taurus_cm.Areas.Credit.Controllers
                     IdArreglo = a.IdArreglo,
                     Activo = a.Activo,
                     FechaArreglo = a.FechaArreglo,
-                    MontoArreglo = a.MontoArreglo,
                     IdModalidad = a.IdModalidad,
-                    DiasSemana = a.ArregloModalidadDia.Select(x => x.DiaSemana).ToList(),
-                    FechasPago = a.ArregloModalidadFecha.Select(x => x.FechaPago.Date).OrderBy(x => x).ToList(),
+                    DiasPago = a.ArregloModalidadDia
+                    .Select(x => new ArregloCobroDiaPagoItemVm
+                    {
+                        DiaSemana = x.DiaSemana,
+                        Monto = x.Monto ?? 0m
+                    })
+                    .OrderBy(x => x.DiaSemana)
+                    .ToList(),
+                                PagosFecha = a.ArregloModalidadFecha
+                    .Select(x => new ArregloCobroFechaPagoItemVm
+                    {
+                        FechaPago = x.FechaPago.Date,
+                        Monto = x.Monto ?? 0m
+                    })
+                    .OrderBy(x => x.FechaPago)
+                    .ToList(),
                     InactivadoEn = a.InactivadoEn,
                     InactivadoPor = a.InactivadoPor
                 }).ToList()
@@ -518,7 +616,7 @@ namespace taurus_cm.Areas.Credit.Controllers
         }
 
         #region Excel
-        public async Task<IActionResult> ExcelArreglos(int sucursal, int idgestor)
+        public async Task<IActionResult> ExcelArreglos(int sucursal, int idgestor,DateTime fecinicio, DateTime fecfin)
         {
             var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
             var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
@@ -526,7 +624,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
               .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
-            IQueryable<ArreglosPagoV> data = _context.ArreglosPagoV.OrderBy(c => c.Cliente);
+            IQueryable<ArreglosPagoV> data = _context.ArreglosPagoV.Where(a => a.FechaArreglo.Date >= fecinicio.Date && a.FechaArreglo <= fecfin.Date).OrderBy(c => c.Cliente);
 
             data = RestriccionesHelper.AplicarRestricciones(
                data,
@@ -557,7 +655,6 @@ namespace taurus_cm.Areas.Credit.Controllers
                 c.FechaDelUltimoPago,
                 c.DiasMora,
 
-                c.MontoArreglo,
                 c.Telefono,
                 c.MotivoAtraso,
                 c.CreadoPor

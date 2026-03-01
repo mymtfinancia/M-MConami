@@ -41,8 +41,6 @@ public partial class ArreglosPagoV
 
     public int DiasMora { get; set; }
 
-    public decimal MontoArreglo { get; set; }
-
     public DateTime FechaArreglo { get; set; }
 
     public byte IdModalidad { get; set; }

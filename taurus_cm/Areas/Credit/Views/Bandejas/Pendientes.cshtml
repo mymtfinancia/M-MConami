@@ -108,7 +108,16 @@
             { "data": "sucursal", "autoWidth": true },
             { "data": "promotorOriginal", "autoWidth": true },
             { "data": "montoSolicitado", render: $.fn.dataTable.render.number(',', '.', 0, '') },
-            { "data": "fechaSolicitud", "autoWidth": true, render: $.fn.dataTable.render.moment("YYYY-MM-DDTHH:mm:ss", "DD/MM/YYYY") }
+            {
+                data: "creadoEn",
+                autoWidth: true,
+                render: function (data) {
+                    if (!data) return "";
+
+                    return moment(data).format("DD/MM/YYYY hh:mm A");
+                }
+            }
+
         ], {
             order: [[9, 'asc']]
         });

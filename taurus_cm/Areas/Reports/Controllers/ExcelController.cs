@@ -2305,7 +2305,6 @@ namespace taurus_cm.Areas.Reports.Controllers
                 c.FechaDelUltimoPago,
                 c.DiasMora,
 
-                c.MontoArreglo,
                 c.Telefono
 
             }).ToList();

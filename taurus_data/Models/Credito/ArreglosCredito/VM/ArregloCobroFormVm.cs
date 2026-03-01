@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using taurus_data.Models.Credito.ArreglosCredito.DTO;
 
 namespace taurus_data.Models.Credito.ArreglosCredito.VM
 {
@@ -44,9 +45,6 @@ namespace taurus_data.Models.Credito.ArreglosCredito.VM
         [DataType(DataType.Date)]
         public DateTime FechaArreglo { get; set; } = DateTime.Today;
 
-        [Display(Name = "Monto arreglo")]
-        public decimal MontoArreglo { get; set; }
-
         /// <summary>1 = Día, 2 = Fecha</summary>
         [Display(Name = "Modalidad")]
         public byte IdModalidad { get; set; } = 1;
@@ -55,10 +53,13 @@ namespace taurus_data.Models.Credito.ArreglosCredito.VM
         public string? MotivoAtraso { get; set; }
 
         // Modalidad Día => 1..6 (L..S)
-        public List<byte> DiasSemana { get; set; } = new();
+        public List<ArregloCobroDiaPagoItem>? DiasPago { get; set; }
 
-        // Modalidad Fecha => lista de fechas
-        public List<DateTime> FechasPago { get; set; } = new();
+        /// <summary>
+        /// Modalidad 2 (Fecha(s)): cada fecha debe llevar su monto.
+        /// La suma de montos debe ser igual a MontoAtraso.
+        /// </summary>
+        public List<ArregloCobroFechaPagoItem>? PagosFecha { get; set; }
     }
 
 }
