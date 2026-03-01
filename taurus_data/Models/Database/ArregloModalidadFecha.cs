@@ -13,5 +13,7 @@ public partial class ArregloModalidadFecha
 
     public DateTime FechaPago { get; set; }
 
+    public decimal? Monto { get; set; }
+
     public virtual ArregloCobro IdArregloNavigation { get; set; }
 }

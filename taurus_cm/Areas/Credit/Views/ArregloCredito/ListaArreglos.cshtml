@@ -5,6 +5,10 @@
     ViewData["Title"] = "Arreglos de pago";
     taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
     List<Sucursal> sucu = ViewBag.Sucursal;
+
+    int currentYear = DateTime.Now.Year;
+    int currentMonth = DateTime.Now.Month;
+    int lastDay = DateTime.DaysInMonth(currentYear, currentMonth);
 }
 
 <style>
@@ -18,9 +22,17 @@
     <div class="card">
         <div class="card-header">
             <div class="row">
-                <div class="col-md-8">
+                <div class="col-md-9">
                     <div class="row">
-                        <div class="col-md-6 mb-2 mb-sm-2">
+                        <div class="col-md-3 mb-2">
+                            <label class="form-label">Fecha inicio</label>
+                            <input type="text" class="form-control" id="date-init" readonly value="@(new DateTime(currentYear, currentMonth, 1).ToString("dd/MM/yyyy"))" autocomplete="off">
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <label class="form-label">Fecha fin</label>
+                            <input type="text" class="form-control" id="date-end" readonly value="@(new DateTime(currentYear, currentMonth, lastDay).ToString("dd/MM/yyyy"))" autocomplete="off">
+                        </div>
+                        <div class="col-md-3 mb-2 mb-sm-2 mt-2 mt-md-4">
                             <select class="form-control sucursales required-field sucursal">
                                 <option value=0>Todas las Sucursales</option>
                                 @foreach (var item in sucu)
@@ -30,7 +42,7 @@
                             </select>
                         </div>
 
-                        <div class="col-md-6 mb-2 mb-sm-2">
+                        <div class="col-md-3 mb-2 mb-sm-2 mt-2 mt-md-4">
                             <select class="form-control oficiales-credito" id="colaboradores">
                                 @{
                                     <option value="0" selected>** Todos los oficiales **</option>
@@ -43,7 +55,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="col-md-2 mb-2 mb-sm-2 w-100">
+                <div class="col-md-1 mb-2 mb-sm-2 w-100 mt-2 mt-md-4">
                     <div class="dropdown ">
                         <button class="btn btn-success dropdown-toggle" type="button" data-toggle="dropdown" aria-expanded="false">
                             Acciones
@@ -74,7 +86,6 @@
                                 <th>Fecha cancelación</th>
                                 <th>Último pago</th>
                                 <th>Días mora</th>
-                                <th>Monto arreglo</th>
                                 <th>Fecha arreglo</th>
                                 <th>Creado Por</th>
                                 <th>Acciones</th>
@@ -111,6 +122,10 @@
                 width: '100%',
                 dropdownCssClass: "select2-limit-height"
             });
+            $('#date-init, #date-end').datepicker({
+                format: 'dd/mm/yyyy',
+                autoclose: true
+            });
 
             let table = $(".table-clientes").DataTable({
                 serverSide: true,
@@ -125,6 +140,8 @@
 
                     data.idSucursal = $(".sucursal").val();
                     data.idOficialCredito = $('.oficiales-credito').val();
+                    data.fechaInicio = $("#date-init").val().ToServerStringDate();
+                    data.fechaFin = $("#date-end").val().ToServerStringDate();
 
                     $.ajax({
                         url: "@Url.Action("ListaArreglos")",
@@ -149,7 +166,6 @@
                     { data: 'fechaCancelacion', autoWidth: true, render: renderFecha },
                     { data: 'fechaDelUltimoPago', autoWidth: true, render: renderFecha },
                     { data: 'diasMora', autoWidth: true },
-                    { data: 'montoArreglo', autoWidth: true, render: renderMoney },
                     { data: 'fechaArreglo', autoWidth: true, render: renderFecha },
                     { data: 'creadoPor', autoWidth: true, },
                     { data: null, orderable: false, searchable: false, render: renderAcciones }
@@ -159,7 +175,7 @@
                 responsive: false
             });
 
-            $(".oficiales-credito, .sucursal").on("change", function () {
+            $(".oficiales-credito, .sucursal , #date-init, #date-end").on("change", function () {
                 table.ajax.reload(null, false);
             });
 
@@ -168,8 +184,10 @@
                 const baseUrl = $(this).attr("data-url");
                 const sucursal = $(".sucursal").val();
                 const idgestor = $(".oficiales-credito").val();
+                const fecInicio = $("#date-init").val().ToServerStringDate();
+                const fecFinal = $("#date-end").val().ToServerStringDate();
 
-                window.open(`${baseUrl}?sucursal=${sucursal}&idgestor=${idgestor}`);
+                window.open(`${baseUrl}?sucursal=${sucursal}&idgestor=${idgestor}&fecinicio=${fecInicio}&fecfin=${fecFinal}`);
             });
 
             $(document).on('click', '.btn-inactivar', function (e) {

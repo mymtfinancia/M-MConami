@@ -5,8 +5,8 @@
     var esEdicion = Model.IdArreglo > 0;
     ViewData["Title"] = esEdicion ? "Editar arreglo" : "Crear arreglo";
     // CSV en ISO para precargar y para enviar al backend
-    var fechasPagoCsv = (Model.FechasPago != null && Model.FechasPago.Count > 0)
-        ? string.Join(",", Model.FechasPago.Select(f => f.ToString("yyyy-MM-dd")))
+    var fechasPagoCsv = (Model.PagosFecha != null && Model.PagosFecha.Count > 0)
+        ? string.Join(",", Model.PagosFecha.Select(f => f))
         : "";
 }
 
@@ -71,7 +71,7 @@
                 <input type="hidden" class="CodigoCredito" value="@Model.CodigoCredito" />
 
                 @* Fuente de verdad de las fechas seleccionadas *@
-                <input type="hidden" id="FechasPagoCsv" value="@fechasPagoCsv" />
+                <input type="hidden" id="PagosFechaJson" value="@fechasPagoCsv" />
 
                 <div class="form-row">
                     <div class="form-group col-md-4">
@@ -122,17 +122,6 @@
 
                 <div class="form-row">
                     <div class="form-group col-md-4">
-                        <label class="col-form-label font-weight-bold">Monto arreglo</label>
-                        <div class="input-group">
-                            <div class="input-group-prepend">
-                                <span class="input-group-text">C$</span>
-                            </div>
-                            <input class="form-control montoArreglo" type="number" value="@Model.MontoArreglo" step="0.01" min="0" />
-                        </div>
-                        <small class="text-danger">@Html.ValidationMessageFor(m => m.MontoArreglo)</small>
-                    </div>
-
-                    <div class="form-group col-md-4">
                         <label class="col-form-label font-weight-bold">Modalidad</label>
                         <select asp-for="IdModalidad" class="form-control" id="IdModalidad">
                             <option value="1" @(Model.IdModalidad == 1 ? "Selected" : "")>Día (L..S)</option>
@@ -140,25 +129,70 @@
                         </select>
                         <small class="text-danger">@Html.ValidationMessageFor(m => m.IdModalidad)</small>
                     </div>
+                    <div class="form-group col-md-4">
+                        <label class="col-form-label font-weight-bold">Monto asignado</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text">C$</span>
+                            </div>
+                            <input class="form-control" id="MontoAsignado" type="text" readonly />
+                        </div>
+                        <small class="text-muted">Suma de montos (días/fechas)</small>
+                    </div>
+
+                    <div class="form-group col-md-4">
+                        <label class="col-form-label font-weight-bold">Pendiente por asignar</label>
+                        <div class="input-group">
+                            <div class="input-group-prepend">
+                                <span class="input-group-text">C$</span>
+                            </div>
+                            <input class="form-control" id="MontoPendiente" type="text" readonly />
+                        </div>
+                        <small class="text-muted">Debe llegar exactamente a 0 para guardar</small>
+                    </div>
                 </div>
 
                 <div id="modalidad-dia" class="mb-3">
                     <label class="font-weight-bold d-block">Día(s) de arreglo</label>
-                    <div>
+
+                    <div class="row">
                         @{
                             var dias = new (byte val, string text)[] { (1, "L"), (2, "M"), (3, "X"), (4, "J"), (5, "V"), (6, "S") };
                         }
 
                         @foreach (var d in dias)
                         {
-                            var checkedAttr = Model.DiasSemana.Contains(d.val);
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="checkbox" name="DiasSemana" value="@d.val" @(checkedAttr ? "checked" : "") />
-                                <label class="form-check-label">@d.text</label>
+                            var item = Model.DiasPago?.FirstOrDefault(x => x.diaSemana == d.val);
+                            var isChecked = item is not null;
+                            var monto = item?.monto ?? 0m;
+
+                            <div class="col-md-4 mb-2">
+                                <div class="d-flex align-items-center">
+                                    <div class="form-check mr-2">
+                                        <input class="form-check-input dia-check"
+                                               type="checkbox"
+                                               value="@d.val"
+                                               id="Dia_@d.val"
+                                               @(isChecked ? "checked" : "") />
+                                        <label class="form-check-label font-weight-bold" for="Dia_@d.val">@d.text</label>
+                                    </div>
+
+                                    <div class="input-group input-group-sm ml-auto" style="max-width: 180px;">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text">C$</span>
+                                        </div>
+                                        <input type="number"
+                                               class="form-control dia-monto"
+                                               data-dia="@d.val"
+                                               min="0"
+                                               step="0.01"
+                                               value="@(isChecked? monto.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) : "")"
+                                               @(isChecked ? "" : "disabled") />
+                                    </div>
+                                </div>
                             </div>
                         }
                     </div>
-                    <small class="text-danger">@Html.ValidationMessageFor(m => m.DiasSemana)</small>
                 </div>
 
                 <div id="modalidad-fecha" class="mb-3">
@@ -166,16 +200,21 @@
 
                     <div class="form-row align-items-end">
                         <div class="form-group col-md-3">
+                            <label class="small mb-1">Fecha</label>
                             <input type="date" class="form-control" id="FechaPagoInput" />
                         </div>
+
+                        <div class="form-group col-md-3">
+                            <label class="small mb-1">Monto (C$)</label>
+                            <input type="number" class="form-control" id="MontoPagoInput" min="0" step="0.01" />
+                        </div>
+
                         <div class="form-group col-md-2">
                             <button type="button" class="btn btn-outline-primary btn-block" id="btnAddFecha">Agregar</button>
                         </div>
                     </div>
 
                     <ul id="listaFechas" class="list-group"></ul>
-
-                    <small class="text-danger">@Html.ValidationMessageFor(m => m.FechasPago)</small>
                 </div>
 
                 <div class="form-group">
@@ -210,7 +249,7 @@
             $(".telefono").inputmask({ "mask": "9999-9999" });
 
             // -------------------------
-            // Modalidad + Fechas
+            // Modalidad + Fechas con monto
             // -------------------------
             function toNull(value) {
                 if (value === null || value === undefined) return null;
@@ -243,50 +282,129 @@
                 return v;
             }
 
-            function getFechasPagoIso() {
-                const csv = toNull($("#FechasPagoCsv").val());
-                if (!csv) return [];
-                return csv.split(",").map(s => s.trim()).filter(Boolean);
+            function parseMontoAtraso() {
+                const raw = $(".MontoAtraso").val();
+                const n = toDecimalOrNull(raw);
+                return n ?? 0;
             }
 
-            function setFechasPagoIso(list) {
-                const ordenadas = [...new Set(list)].sort();
-                $("#FechasPagoCsv").val(ordenadas.join(","));
-                renderListaFechas(ordenadas);
+            function moneyText(n) {
+                const v = Number(n ?? 0);
+                return v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             }
 
-            function renderListaFechas(list) {
+            function getPagosFecha() {
+                const raw = toNull($("#PagosFechaJson").val());
+                    console.log("fechas de pago",raw)
+
+                if (!raw) return [];
+                try {
+                    const arr = JSON.parse(raw);
+                    return Array.isArray(arr) ? arr : [];
+                } catch {
+                    return [];
+                }
+            }
+
+            function setPagosFecha(list) {
+                const map = new Map();
+                for (const it of (list ?? [])) {
+                    const fecha = normalizarFechaIso(it?.fecha);
+                    const monto = toDecimalOrNull(it?.monto);
+                    if (!fecha || monto === null || monto <= 0) continue;
+                    map.set(fecha, { fecha, monto });
+                }
+
+                const ordenadas = Array.from(map.values()).sort((a, b) => a.fecha.localeCompare(b.fecha));
+                $("#PagosFechaJson").val(JSON.stringify(ordenadas));
+                renderListaPagosFecha(ordenadas);
+                actualizarResumenMontos();
+            }
+
+            function renderListaPagosFecha(list) {
                 const $ul = $("#listaFechas");
                 $ul.empty();
-
                 if (!list || list.length === 0) return;
 
-                for (const iso of list) {
-                    const p = iso.split("-");
-                    const pretty = (p.length === 3) ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+                for (const item of list) {
+                    const p = item.fecha.split("-");
+                    const pretty = (p.length === 3) ? `${p[2]}/${p[1]}/${p[0]}` : item.fecha;
 
                     $ul.append(`
-                        <li class="list-group-item d-flex justify-content-between align-items-center" data-fecha="${iso}">
-                            <span>${pretty}</span>
+                        <li class="list-group-item d-flex justify-content-between align-items-center" data-fecha="${item.fecha}">
+                            <div>
+                                <div><strong>${pretty}</strong></div>
+                                <div class="text-muted small">Monto: C$ ${moneyText(item.monto)}</div>
+                            </div>
                             <button type="button" class="btn btn-sm btn-outline-danger btnRemoveFecha">Quitar</button>
                         </li>
                     `);
                 }
             }
+            function getDiasPago() {
+                const list = [];
 
-            function getDiasSeleccionados() {
-                const dias = [];
-                $('input[name="DiasSemana"]:checked').each(function () {
-                    const n = parseInt($(this).val(), 10);
-                    if (!Number.isNaN(n)) dias.push(n);
+                $(".dia-check:checked").each(function () {
+                    const dia = parseInt($(this).val(), 10);
+                    const montoRaw = $(`.dia-monto[data-dia='${dia}']`).val();
+                    const monto = toDecimalOrNull(montoRaw);
+
+                    if (!Number.isNaN(dia)) {
+                        list.push({ diaSemana: dia, monto: monto ?? 0 });
+                    }
                 });
-                return dias;
+
+                return list;
             }
 
-            function getFechasPago() {
-                const csv = $("#FechasPagoCsv").val();
-                if (!csv) return [];
-                return csv.split(",").map(s => s.trim()).filter(Boolean);
+            function syncDiaInputs() {
+                // habilitar/deshabilitar input monto según check
+                $(".dia-check").each(function () {
+                    const dia = parseInt($(this).val(), 10);
+                    const checked = $(this).is(":checked");
+                    const $monto = $(`.dia-monto[data-dia='${dia}']`);
+
+                    $monto.prop("disabled", !checked);
+
+                    if (!checked) {
+                        $monto.val("");
+                    }
+                });
+
+                actualizarResumenMontos();
+            }
+            function calcularMontoAsignado() {
+                const idModalidad = toIntOrNull($("#IdModalidad").val());
+
+                if (idModalidad === 2) {
+                    const pagos = getPagosFecha();
+                    return pagos.reduce((acc, x) => acc + (Number(x.monto) || 0), 0);
+                }
+
+                if (idModalidad === 1) {
+                    const dias = getDiasPago();
+                    return dias.reduce((acc, x) => acc + (Number(x.monto) || 0), 0);
+                }
+
+                return 0;
+            }
+
+            function actualizarResumenMontos() {
+                const atraso = parseMontoAtraso();
+                const asignado = calcularMontoAsignado();
+                const pendiente = atraso - asignado;
+
+                $("#MontoAsignado").val(moneyText(asignado));
+                $("#MontoPendiente").val(moneyText(pendiente));
+
+                // feedback visual cuando ya quedó exacto
+                if (Math.abs(pendiente) < 0.000001) {
+                    $("#MontoPendiente").removeClass("is-invalid").addClass("is-valid");
+                } else if (pendiente < 0) {
+                    $("#MontoPendiente").removeClass("is-valid").addClass("is-invalid");
+                } else {
+                    $("#MontoPendiente").removeClass("is-valid is-invalid");
+                }
             }
 
             function toggleModalidad() {
@@ -296,39 +414,29 @@
                     $("#modalidad-dia").show();
                     $("#modalidad-fecha").hide();
 
-                    // Si cambias a modalidad 1, sí limpiamos fechas
-                    $("#FechasPagoCsv").val("");
-                    $("#listaFechas").empty();
+                    // al cambiar a día, limpiamos pagos por fecha
+                    setPagosFecha([]);
                     $("#FechaPagoInput").val("");
+                    $("#MontoPagoInput").val("");
                 } else if (idModalidad === 2) {
                     $("#modalidad-dia").hide();
                     $("#modalidad-fecha").show();
 
-                    // Si cambias a modalidad 2, NO limpiar; solo renderizar lo que exista
+                    // al cambiar a fecha, desmarca días
                     $('input[name="DiasSemana"]').prop("checked", false);
 
-                    const existentes = getFechasPagoIso();
-                    setFechasPagoIso(existentes); // esto renderiza la lista y normaliza el hidden
+                    // renderiza lo que exista
+                    const existentes = getPagosFecha();
+                    setPagosFecha(existentes);
                 } else {
                     $("#modalidad-dia").hide();
                     $("#modalidad-fecha").hide();
                 }
+
+                actualizarResumenMontos();
             }
 
-            // Init: al cargar la vista (Create o Edit)
-            (function initFechasOnLoad() {
-                // Renderiza lo que venga del servidor (en Edit) o lo que ya seleccionaste antes de guardar (si recargas)
-                const existentes = getFechasPagoIso();
-
-                console.log("Fechas existentes al cargar:", existentes);
-                if (existentes.length > 0) {
-                    setFechasPagoIso(existentes);
-                } else {
-                    $("#listaFechas").empty();
-                }
-            })();
-
-            // Init: toggle de modalidad (después del init de fechas)
+            // Init
             toggleModalidad();
 
             $("#IdModalidad").on("change", function () {
@@ -338,7 +446,7 @@
             $(document).on("click", "#btnAddFecha", function () {
                 const idModalidad = toIntOrNull($("#IdModalidad").val());
                 if (idModalidad !== 2) {
-                    Swal.fire({ title: "Modalidad", text: "Selecciona 'Fecha(s)' para agregar fechas.", icon: "info" });
+                    Swal.fire({ title: "Modalidad", text: "Selecciona 'Fecha(s)' para agregar pagos.", icon: "info" });
                     return;
                 }
 
@@ -348,21 +456,50 @@
                     return;
                 }
 
-                const actuales = getFechasPagoIso();
-                if (actuales.includes(fecha)) {
+                const monto = toDecimalOrNull($("#MontoPagoInput").val());
+                if (monto === null || monto <= 0) {
+                    Swal.fire({ title: "Monto requerido", text: "Indica un monto válido (> 0).", icon: "warning" });
+                    return;
+                }
+
+                const atraso = parseMontoAtraso();
+                const actuales = getPagosFecha();
+
+                if (actuales.some(x => x.fecha === fecha)) {
                     Swal.fire({ title: "Duplicada", text: "Esa fecha ya fue agregada.", icon: "info" });
                     return;
                 }
 
-                actuales.push(fecha);
-                setFechasPagoIso(actuales);
+                const asignadoActual = actuales.reduce((acc, x) => acc + (Number(x.monto) || 0), 0);
+                const nuevoAsignado = asignadoActual + monto;
+
+                if (nuevoAsignado - atraso > 0.000001) {
+                    Swal.fire({
+                        title: "Excede el atraso",
+                        text: `El total asignado (C$ ${moneyText(nuevoAsignado)}) no puede ser mayor que el monto en atraso (C$ ${moneyText(atraso)}).`,
+                        icon: "warning"
+                    });
+                    return;
+                }
+
+                actuales.push({ fecha, monto });
+                setPagosFecha(actuales);
+
                 $("#FechaPagoInput").val("");
+                $("#MontoPagoInput").val("");
             });
 
             $(document).on("click", ".btnRemoveFecha", function () {
                 const iso = $(this).closest("li").data("fecha");
-                const actuales = getFechasPagoIso().filter(x => x !== iso);
-                setFechasPagoIso(actuales);
+                const actuales = getPagosFecha().filter(x => x.fecha !== iso);
+                setPagosFecha(actuales);
+            });
+            $(document).on("change", ".dia-check", function () {
+                syncDiaInputs();
+            });
+
+            $(document).on("input", ".dia-monto", function () {
+                actualizarResumenMontos();
             });
 
             // -------------------------
@@ -384,12 +521,11 @@
                     DiasEnAtraso: toIntOrNull($(".diasAtraso").val()),
                     FechaUltimoPago: toNull($(".FechaUltimoPago").val()),
                     FechaArreglo: toNull($(".fechaArreglo").val()),
-                    MontoArreglo: toDecimalOrNull($(".montoArreglo").val()),
                     MotivoAtraso: toNull($(".motivoAtraso").val()),
                     SaldoActual: toDecimalOrNull($(".SaldoActual").val()),
                     IdModalidad: idModalidad,
-                    DiasSemana: getDiasSeleccionados(),
-                    FechasPago: getFechasPago()
+                    DiasPago: getDiasPago(),
+                    PagosFecha: getPagosFecha()
                 };
 
                 const valid = validarArreglo(data);
@@ -496,14 +632,27 @@
                 if (!data.IdCliente) return { ok: false, title: "Cliente requerido", message: "No se pudo identificar el cliente." };
                 if (!hasValue(data.Telefono)) return { ok: false, title: "Teléfono requerido", message: "Debe indicar el celular actualizado." };
                 if (!hasValue(data.FechaArreglo)) return { ok: false, title: "Fecha requerida", message: "Debe indicar la fecha del arreglo." };
-                if (data.MontoArreglo === null || data.MontoArreglo <= 0) return { ok: false, title: "Monto requerido", message: "Debe indicar un monto de arreglo válido." };
                 if (data.IdModalidad !== 1 && data.IdModalidad !== 2) return { ok: false, title: "Modalidad requerida", message: "Debe seleccionar una modalidad." };
 
-                if (data.IdModalidad === 1 && (!data.DiasSemana || data.DiasSemana.length === 0))
+                if (data.IdModalidad === 1 && (!data.DiasPago || data.DiasPago.length === 0))
                     return { ok: false, title: "Días requeridos", message: "Seleccione al menos un día (L..S)." };
 
-                if (data.IdModalidad === 2 && (!data.FechasPago || data.FechasPago.length === 0))
-                    return { ok: false, title: "Fechas requeridas", message: "Agregue al menos una fecha de pago." };
+                if (data.IdModalidad === 2) {
+                    if (!data.PagosFecha || data.PagosFecha.length === 0)
+                        return { ok: false, title: "Fechas requeridas", message: "Agregue al menos una fecha con su monto." };
+
+                    const atraso = Number(data.MontoAtraso || 0);
+                    const suma = data.PagosFecha.reduce((acc, x) => acc + (Number(x.monto) || 0), 0);
+
+                    // tolerancia por decimales
+                    if (Math.abs(suma - atraso) > 0.000001) {
+                        return {
+                            ok: false,
+                            title: "Montos no cuadran",
+                            message: `La suma de montos (C$ ${moneyText(suma)}) debe ser igual al monto en atraso (C$ ${moneyText(atraso)}).`
+                        };
+                    }
+                }
 
                 return { ok: true };
             }

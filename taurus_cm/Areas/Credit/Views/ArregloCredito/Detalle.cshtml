@@ -107,10 +107,10 @@
             </div>
 
             <div class="form-row">
-                <div class="form-group col-md-4">
+                @*  <div class="form-group col-md-4">
                     <label class="col-form-label font-weight-bold">Monto arreglo</label>
                     <input class="form-control" value="@a.MontoArreglo.ToString("N2")" readonly />
-                </div>
+                </div> *@
 
                 <div class="form-group col-md-4">
                     <label class="col-form-label font-weight-bold">Modalidad</label>
@@ -123,19 +123,68 @@
 
                 @if (a.IdModalidad == 1)
                 {
-                    @(a.DiasSemana.Count > 0
-                                    ? $"Días: {string.Join(", ", a.DiasSemana.OrderBy(x => x).Select(x => DiaSemanaTexto(x)))}"
-                                    : "-")
+                    if (a.DiasPago != null && a.DiasPago.Count > 0)
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Día</th>
+                                        <th class="text-right">Monto</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in a.DiasPago.OrderBy(x => x.diaSemana))
+                                    {
+                                        <tr>
+                                            <td>@DiaSemanaTexto(item.diaSemana)</td>
+                                            <td class="text-right">@(item.monto.ToString("N2"))</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-muted">-</div>
+                    }
                 }
                 else
                 {
-                    <div class="text-muted">
-                        Fechas:
-                        @(a.FechasPago != null && a.FechasPago.Count > 0
-                                            ? string.Join(", ", a.FechasPago.OrderBy(x => x).Select(x => x.ToString("dd/MM/yyyy")))
-                                            : "-")
-                </div>
-                                }
+                    if (a.PagosFecha != null && a.PagosFecha.Count > 0)
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th class="text-right">Monto</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in a.PagosFecha.OrderBy(x => x.fecha))
+                                    {
+                                        <tr>
+                                            <td>@item.fecha.ToString("dd/MM/yyyy")</td>
+                                            <td class="text-right">@(item.monto.ToString("N2"))</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot>
+                                    <tr class="table-light">
+                                        <td class="text-right font-weight-bold">Total</td>
+                                        <td class="text-right font-weight-bold">@a.PagosFecha.Sum(x => x.monto).ToString("N2")</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-muted">-</div>
+                    }
+                }
             </div>
 
             <div class="form-group">
@@ -150,13 +199,12 @@
             <h5 class="mb-3">Historial de arreglos</h5>
 
             <div class="table-responsive">
-                <table class="table table-sm table-striped">
+                <table class="table table-sm table-striped text-nowrap">
                     <thead>
                         <tr>
                             <th>Id</th>
                             <th>Estado</th>
                             <th>Fecha</th>
-                            <th>Monto</th>
                             <th>Modalidad</th>
                             <th>Detalle</th>
                         </tr>
@@ -177,17 +225,35 @@
                                     }
                                 </td>
                                 <td>@h.FechaArreglo.ToString("dd/MM/yyyy")</td>
-                                <td>@h.MontoArreglo.ToString("N2")</td>
                                 <td>@(h.IdModalidad == 1 ? "Día" : "Fecha(s)")</td>
                                 <td class="text-muted">
                                     @if (h.IdModalidad == 1)
                                     {
-                                        @(h.DiasSemana.Count > 0 ? $"Días: {string.Join(", ", h.DiasSemana.OrderBy(x => x).Select(x => DiaSemanaTexto(x)))}"
-                                                                        : "-")
+                                        if (h.DiasPago != null && h.DiasPago.Count > 0)
+                                        {
+                                <div>
+                                    @string.Join(" | ", h.DiasPago.OrderBy(x => x.DiaSemana)
+                                                                        .Select(x => $"{DiaSemanaTexto(x.DiaSemana)}: C$ {x.Monto:N2}"))
+                                </div>
+                                                                }
+                                        else
+                                        {
+                                            @:-
+                                        }
                                     }
                                     else
                                     {
-                                        @(h.FechasPago.Count > 0 ? $"Fechas: {string.Join(", ", h.FechasPago.Select(x => x.ToString("dd/MM/yyyy")))}" : "-")
+                                        if (h.PagosFecha != null && h.PagosFecha.Count > 0)
+                                        {
+                                <div>
+                                    @string.Join(" | ", h.PagosFecha.OrderBy(x => x.FechaPago)
+                                                                        .Select(x => $"{x.FechaPago:dd/MM/yyyy}: C$ {x.Monto:N2}"))
+                                </div>
+                                                                }
+                                        else
+                                        {
+                                            @:-
+                                        }
                                     }
                                 </td>
                             </tr>

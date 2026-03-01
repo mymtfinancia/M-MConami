@@ -32,10 +32,10 @@ namespace taurus_data.Models.Database
         public decimal Saldo { get; set; }
         public DateTime? FechaDelUltimoPago { get; set; }
         public int DiasMora { get; set; }
-        [Column("MontoArreglo", TypeName = "decimal(18,2)")]
-        public decimal MontoArreglo { get; set; }
         public DateTime FechaArreglo { get; set; }
         public byte IdModalidad { get; set; }
         public bool Activo { get; set; }
+        [Column("MontoPago", TypeName = "decimal(12,2)")]
+        public decimal? MontoPago { get; set; }
     }
 }

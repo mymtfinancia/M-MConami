@@ -25,8 +25,6 @@ public partial class ArregloCobro
 
     public DateTime? FechaUltimoPago { get; set; }
 
-    public decimal MontoArreglo { get; set; }
-
     public byte IdModalidad { get; set; }
 
     public string MotivoAtraso { get; set; }

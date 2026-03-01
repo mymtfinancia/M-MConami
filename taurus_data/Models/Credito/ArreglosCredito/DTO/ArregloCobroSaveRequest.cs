@@ -1,8 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace taurus_data.Models.Credito.ArreglosCredito.DTO
 {
@@ -11,7 +8,7 @@ namespace taurus_data.Models.Credito.ArreglosCredito.DTO
         public int? IdArreglo { get; set; }
         public int IdCliente { get; set; }
         public int IdCredito { get; set; }
-        public string CodigoCredito { get; set; }
+        public string CodigoCredito { get; set; } = null!;
         public string? Telefono { get; set; }
 
         public decimal? MontoAtraso { get; set; }
@@ -22,12 +19,19 @@ namespace taurus_data.Models.Credito.ArreglosCredito.DTO
         public DateTime? FechaUltimoPago { get; set; }
 
         public DateTime? FechaArreglo { get; set; }
-        public decimal? MontoArreglo { get; set; }
         public string? MotivoAtraso { get; set; }
         public byte? IdModalidad { get; set; }
 
-        public List<byte>? DiasSemana { get; set; }          // modalidad 1
-        public List<DateTime>? FechasPago { get; set; }      // modalidad 2
+        /// <summary>
+        /// Modalidad 1 (Día): cada día seleccionado debe llevar su monto.
+        /// </summary>
+        public List<ArregloCobroDiaPagoItem>? DiasPago { get; set; }
+
+        /// <summary>
+        /// Modalidad 2 (Fecha(s)): cada fecha debe llevar su monto.
+        /// La suma de montos debe ser igual a MontoAtraso.
+        /// </summary>
+        public List<ArregloCobroFechaPagoItem>? PagosFecha { get; set; }
     }
 
 }

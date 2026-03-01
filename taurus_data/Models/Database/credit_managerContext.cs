@@ -516,7 +516,6 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.IdCredito).HasColumnName("idCredito");
             entity.Property(e => e.InactivadoEn).HasPrecision(0);
             entity.Property(e => e.ModificadoEn).HasColumnType("datetime");
-            entity.Property(e => e.MontoArreglo).HasColumnType("decimal(18, 2)");
             entity.Property(e => e.MontoAtraso).HasColumnType("decimal(18, 2)");
             entity.Property(e => e.MotivoAtraso).HasMaxLength(500);
             entity.Property(e => e.SaldoActual).HasColumnType("decimal(12, 2)");
@@ -530,6 +529,8 @@ public partial class credit_managerContext : DbContext
             entity.ToTable("ArregloModalidadDia", "Credito");
 
             entity.HasIndex(e => new { e.IdArreglo, e.DiaSemana }, "UQ_ArregloDia").IsUnique();
+
+            entity.Property(e => e.Monto).HasColumnType("decimal(12, 2)");
 
             entity.HasOne(d => d.IdArregloNavigation).WithMany(p => p.ArregloModalidadDia)
                 .HasForeignKey(d => d.IdArreglo)
@@ -546,6 +547,7 @@ public partial class credit_managerContext : DbContext
             entity.HasIndex(e => new { e.IdArreglo, e.FechaPago }, "UQ_ArregloFecha").IsUnique();
 
             entity.Property(e => e.FechaPago).HasColumnType("date");
+            entity.Property(e => e.Monto).HasColumnType("decimal(12, 2)");
 
             entity.HasOne(d => d.IdArregloNavigation).WithMany(p => p.ArregloModalidadFecha)
                 .HasForeignKey(d => d.IdArreglo)
@@ -577,7 +579,6 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.FechaCancelacion).HasColumnType("datetime");
             entity.Property(e => e.FechaDelUltimoPago).HasColumnType("datetime");
             entity.Property(e => e.IdCredito).HasColumnName("idCredito");
-            entity.Property(e => e.MontoArreglo).HasColumnType("decimal(18, 2)");
             entity.Property(e => e.MotivoAtraso).HasMaxLength(500);
             entity.Property(e => e.Promotor)
                 .IsRequired()
