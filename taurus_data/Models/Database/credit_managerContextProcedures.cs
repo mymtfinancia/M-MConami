@@ -1195,7 +1195,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<List<SincronizarDesembolsosDelDiaResult>> SincronizarDesembolsosDelDiaAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<int> SincronizarDesembolsosDelDiaAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -1208,7 +1208,7 @@ namespace taurus_data.Models.Database
             {
                 parameterreturnValue,
             };
-            var _ = await _context.SqlQueryAsync<SincronizarDesembolsosDelDiaResult>("EXEC @returnValue = [Credito].[SincronizarDesembolsosDelDia]", sqlParameters, cancellationToken);
+            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Credito].[SincronizarDesembolsosDelDia]", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
@@ -1565,6 +1565,38 @@ namespace taurus_data.Models.Database
                 parameterreturnValue,
             };
             var _ = await _context.SqlQueryAsync<sp_clientesCuotasMoraResult>("EXEC @returnValue = [Credito].[sp_clientesCuotasMora] @NumInicio = @NumInicio, @NumFinal = @NumFinal", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
+        public virtual async Task<List<SP_ComiteMora_AgregarManualResult>> SP_ComiteMora_AgregarManualAsync(int? idGestor, int? idCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "IdGestor",
+                    Value = idGestor ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "IdCredito",
+                    Value = idCredito ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.SqlQueryAsync<SP_ComiteMora_AgregarManualResult>("EXEC @returnValue = [Reporte].[SP_ComiteMora_AgregarManual] @IdGestor = @IdGestor, @IdCredito = @IdCredito", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 

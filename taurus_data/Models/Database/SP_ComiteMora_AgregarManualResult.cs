@@ -6,7 +6,10 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace taurus_data.Models.Database
 {
-    public partial class SincronizarDesembolsosDelDiaResult
+    public partial class SP_ComiteMora_AgregarManualResult
     {
+        public int Success { get; set; }
+        [StringLength(44)]
+        public string Message { get; set; }
     }
 }

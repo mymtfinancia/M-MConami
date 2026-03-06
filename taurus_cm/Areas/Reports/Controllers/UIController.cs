@@ -1,33 +1,34 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using taurus_cm.Areas.Core.Controllers;
-using taurus_cm.Helpers;
-using taurus_cm.Utils;
-using taurus_data.Models.Database;
-using OfficeOpenXml;
-using OfficeOpenXml.Table;
+﻿using Dapper;
+using DocumentFormat.OpenXml.InkML;
+using DocumentFormat.OpenXml.Math;
 using DocumentFormat.OpenXml.Spreadsheet;
 using DocumentFormat.OpenXml.Wordprocessing;
-using SinRiesgoServices;
-using Microsoft.Data.SqlClient;
-using taurus_data.Models.Reporte;
-using Dapper;
-using DocumentFormat.OpenXml.Math;
-using System.Data;
-using Telerik.Reporting;
-using System.Globalization;
-using DocumentFormat.OpenXml.InkML;
-using taurus_data.Constants;
-using taurus_data.Extensions;
-using taurus_data.Models.Vendor;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Razor;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.ViewEngines;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
-using Microsoft.AspNetCore.Mvc.Razor;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using OfficeOpenXml;
+using OfficeOpenXml.Table;
+using SinRiesgoServices;
+using System.Data;
+using System.Globalization;
+using taurus_cm.Areas.Core.Controllers;
+using taurus_cm.Helpers;
+using taurus_cm.Utils;
+using taurus_data.Constants;
+using taurus_data.Extensions;
 using taurus_data.Interfaces;
+using taurus_data.Models.Database;
 using taurus_data.Models.ModelDTO;
+using taurus_data.Models.Reporte;
+using taurus_data.Models.Reporte.UI.DTO;
+using taurus_data.Models.Vendor;
 using taurus_data.Models.ViewModels;
+using Telerik.Reporting;
 
 namespace taurus_cm.Areas.Reports.Controllers
 {
@@ -947,7 +948,7 @@ namespace taurus_cm.Areas.Reports.Controllers
         [HttpGet]
         public async Task<JsonResult> OficialSucursal(int idSucursal)
         {
-            List<ObtenerUsuariosResult> colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+            List<ObtenerUsuariosConCarteraResult> colaboradores = await _context.Procedures.ObtenerUsuariosConCarteraAsync(this._userLoggedId);
 
             var oficial = colaboradores.Where(c => c.IdSucursal == idSucursal)
                             .Select(c => new { c.Id, c.Nombre, c.Apellido })
@@ -1716,5 +1717,153 @@ namespace taurus_cm.Areas.Reports.Controllers
             await _context.DisposeAsync();
             return Json(dataTableResult);
         }
+        [HttpGet]
+        [SecurityFilter("ComiteMora")]
+        public async Task<IActionResult> AgregarManualComiteMora()
+        {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var sucursales = await _context.Sucursal.ToListAsync();
+
+            List<ObtenerUsuariosConCarteraResult> colaboradores = await _context.Procedures.ObtenerUsuariosConCarteraAsync(this._userLoggedId);
+
+            colaboradores = RestriccionesHelper.AplicarRestricciones_SP(
+              colaboradores,
+              _applicationUser.UsuarioLogeado,
+              data => data.Where(a => a.Sucursal == _applicationUser.UsuarioLogeado.Sucursal).ToList(),
+              data => data.Where(a => sucursalesAsignadas.Any(s => s.Nombre.Equals(a.Sucursal))).ToList(),
+              data => data.Where(a => a.Id == _applicationUser.UsuarioLogeado.Id).ToList());
+
+            ViewBag.Sucursal = sucursales;
+            ViewBag.Colaboradores = colaboradores;
+
+            return View();
+        }
+        [HttpGet]
+        [SecurityFilter("ComiteMora")]
+        public async Task<IActionResult> AgregarManualComiteMoraData(int sucursal = 0, int idOficial = 0)
+        {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
+            var usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .FirstOrDefaultAsync(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()));
+
+            IQueryable<ArreglosPendientesComiteV> query = _context.ArreglosPendientesComiteV;
+
+            query = RestriccionesHelper.AplicarRestricciones(
+               query,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal)),
+               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
+
+            if (sucursal != 0)
+                query = query.Where(x => x.IdSucursal == sucursal);
+
+            if (idOficial != 0)
+                query = query.Where(x => x.IdPromotor == idOficial);
+
+            var data = await query
+                .OrderBy(x => x.Sucursal)
+                .ThenBy(x => x.Cliente)
+                .Select(x => new
+                {
+                    idCredito = x.IdCredito,
+                    idPromotor = x.IdPromotor,
+                    cliente = x.Cliente,
+                    promotor = x.Promotor,
+                    sucursal = x.Sucursal,
+                    saldo = x.Saldo.ToString("N2"),
+                    estado = x.Estado,
+                    fechaArreglo = x.FechaArreglo.ToString("dd/MM/yyyy")
+                })
+                .ToListAsync();
+
+            return Json(data);
+        }
+
+        [HttpPost]
+        [SecurityFilter("ComiteMora")]
+        public async Task<IActionResult> AgregarClienteComiteManualGuardar([FromBody] List<ComiteMoraManualItemDto> items)
+        {
+            if (items == null || items.Count == 0)
+                return BadRequest("Lista vacía.");
+
+            var invalid = items.Any(x => x.IdCredito <= 0 || x.IdPromotor <= 0);
+            if (invalid)
+                return BadRequest("La lista contiene elementos inválidos.");
+
+            items = items
+                .GroupBy(x => new { x.IdCredito, x.IdPromotor })
+                .Select(g => g.First())
+                .ToList();
+
+            int ok = 0;
+            int fail = 0;
+
+            var resultados = new List<object>();
+
+            foreach (var it in items)
+            {
+                try
+                {
+                    var result = await _context.Procedures
+                        .SP_ComiteMora_AgregarManualAsync(it.IdPromotor, it.IdCredito);
+
+                    var spResult = result?.FirstOrDefault();
+
+                    if (spResult != null && spResult.Success == 1)
+                    {
+                        ok++;
+
+                        resultados.Add(new
+                        {
+                            idCredito = it.IdCredito,
+                            idPromotor = it.IdPromotor,
+                            success = true,
+                            message = spResult.Message
+                        });
+                    }
+                    else
+                    {
+                        fail++;
+
+                        resultados.Add(new
+                        {
+                            idCredito = it.IdCredito,
+                            idPromotor = it.IdPromotor,
+                            success = false,
+                            message = spResult?.Message ?? "Error desconocido del SP"
+                        });
+                    }
+                }
+                catch (Exception ex)
+                {
+                    fail++;
+
+                    _logger.LogError(ex,
+                        "Error agregando manualmente al comité. IdCredito={IdCredito}, IdPromotor={IdPromotor}",
+                        it.IdCredito, it.IdPromotor);
+
+                    resultados.Add(new
+                    {
+                        idCredito = it.IdCredito,
+                        idPromotor = it.IdPromotor,
+                        success = false,
+                        message = ex.Message
+                    });
+                }
+            }
+
+            return Json(new
+            {
+                success = fail == 0,
+                total = items.Count,
+                ok,
+                fail,
+                results = resultados
+            });
+        }
+
     }
 }

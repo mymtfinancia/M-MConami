@@ -144,6 +144,8 @@
     <None Include="Areas\Catalogo\Views\Municipios\_ListaMunicipios.cshtml" />
 	  
     <None Include="Areas\Reports\Views\Recuperaciones\_ReporteProyeccionRecuperacionCartera.cshtml" />
+	  
+    <None Include="efpt.config.json.user" />
   </ItemGroup>
 
   <ItemGroup>
