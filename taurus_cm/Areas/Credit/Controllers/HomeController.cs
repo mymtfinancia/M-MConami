@@ -112,6 +112,12 @@ namespace taurus_cm.Areas.Credit.Controllers
                     return BadRequest();
                 }
 
+                if (credito.IdPromotorOriginal == null)
+                {
+                    _logger.LogError("La solicitud no cuenta con el promotor #{idCredito}", idCredito);
+                    return BadRequest();
+                }
+
                 if (credito.IdEstado != 1)
                 {
                     return Json(new { Success = false, Message = "El crédito debe estar en estado Pendiente" });
@@ -219,6 +225,12 @@ namespace taurus_cm.Areas.Credit.Controllers
                 if (dCredito == null || cliente == null)
                 {
                     _logger.LogError("No se encontro la solicitud de credito #{Id}", credito.Id);
+                    return BadRequest();
+                }
+
+                if (credito.IdPromotorOriginal == null || credito.IdPromotorOriginal == 0)
+                {
+                    _logger.LogError("La solicitud de credito no cuenta con el promotor #{Id}", credito.Id);
                     return BadRequest();
                 }
 

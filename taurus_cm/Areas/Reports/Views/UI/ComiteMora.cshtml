@@ -38,13 +38,37 @@
                     </select>
                 </div>
                 <div class="col-md-4 text-center">
-                    <br />
-                    <a href="javascript:void(0);" class="btn btn-success btn-refrescar">Refrescar</a>
-                    @if (securityModel.PermisoPorRecurso.DescargaReportes)
-                    {
-                        <a href="javascript:void(0);" data-url="@Url.Action("ComiteDeMora", "Excel")" class="btn btn-info descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
-                    }
+                    <div class="dropdown mt-4">
+
+                        <button class="btn btn-primary dropdown-toggle" type="button" data-toggle="dropdown">
+                            Acciones
+                        </button>
+
+                        <div class="dropdown-menu">
+
+                            <a class="dropdown-item btn-refrescar" href="javascript:void(0);">
+                                <i class="fas fa-sync-alt"></i> Refrescar
+                            </a>
+
+                            <a class="dropdown-item"
+                               href="@Url.Action("AgregarManualComiteMora", "UI", new { area = "Reports" })">
+                                <i class="fas fa-user-plus"></i> Agregar cliente a comité
+                            </a>
+
+                            @if (securityModel.PermisoPorRecurso.DescargaReportes)
+                            {
+                                <a class="dropdown-item descargar-excel"
+                                   href="javascript:void(0);"
+                                   data-url="@Url.Action("ComiteDeMora", "Excel")">
+                                    <i class="far fa-file-excel"></i> Descargar Excel
+                                </a>
+                            }
+
+                        </div>
+
+                    </div>
                 </div>
+
             </div>
             <div class="">
                 <div class="text-center h-100 p-3 loading" style="display:none;">
@@ -97,6 +121,7 @@
     <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-select/bootstrap-select.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
 }
 
 @section Scripts {
@@ -113,7 +138,7 @@
                 format: 'dd/mm/yyyy',
                 autoclose: true
             });
-            $('#date-init, #date-end').change(function () {
+            $('#date-init, #date-end, #sucursal, #IdOficial').change(function () {
 
                 const fecInicio = $("#date-init").val().ToServerStringDate();
                 const fecFinal = $("#date-end").val().ToServerStringDate();
@@ -341,6 +366,13 @@
 
             cargarDatos(fecInicio, fecFinal, sucursal);
 
+            $('#IdOficial').select2({
+                placeholder: "**Todos los oficiales de crédito**",
+                minimumResultsForSearch: 0, // activa buscador siempre
+                dropdownAutoWidth: true,
+                width: '100%',
+                dropdownCssClass: "select2-limit-height"
+            });
         });
     </script>
 }

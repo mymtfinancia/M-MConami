@@ -14,6 +14,7 @@
     int estado = this.ViewBag.estado;
     int idRegistro = this.ViewBag.idRegistro;
     var cajaAbierta = this.ViewBag.cajaAbierta;
+    int? IdPromotorOriginal = Model.IdPromotorOriginal ?? null;
 }
 
 <style>
@@ -683,6 +684,7 @@
                             CuotaCalculada: cuotaEditada ? $('.monto-cuota').val() : 0,
                             DiasCredito: $('.dias-credito').val(),
                             IdPromotor: idOficialCredito,
+                            IdPromotorOriginal:"@IdPromotorOriginal",
                             IdCliente: "@Model.IdCliente"
                         }
 

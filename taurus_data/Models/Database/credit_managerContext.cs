@@ -33,6 +33,8 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<ArreglosPagoV> ArreglosPagoV { get; set; }
 
+    public virtual DbSet<ArreglosPendientesComiteV> ArreglosPendientesComiteV { get; set; }
+
     public virtual DbSet<AsignacPermisoUsuarioV> AsignacPermisoUsuarioV { get; set; }
 
     public virtual DbSet<BilletajeArqueo> BilletajeArqueo { get; set; }
@@ -590,6 +592,31 @@ public partial class credit_managerContext : DbContext
                 .IsUnicode(false);
             entity.Property(e => e.Telefono).HasMaxLength(25);
             entity.Property(e => e.TipoCredito)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<ArreglosPendientesComiteV>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("ArreglosPendientesComite_V", "Reporte");
+
+            entity.Property(e => e.Cliente)
+                .IsRequired()
+                .HasMaxLength(201)
+                .IsUnicode(false);
+            entity.Property(e => e.Estado)
+                .IsRequired()
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.FechaArreglo).HasColumnType("date");
+            entity.Property(e => e.Promotor)
+                .IsRequired()
+                .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.Saldo).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.Sucursal)
                 .HasMaxLength(50)
                 .IsUnicode(false);
         });

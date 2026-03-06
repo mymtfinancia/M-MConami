@@ -403,6 +403,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Reporte].[ArreglosPendientesComite_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Reporte].[CarteraRecuperacion_v]",
          "ObjectType": 3
       },
@@ -688,6 +692,10 @@
       },
       {
          "Name": "[Reporte].[Retencion]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Reporte].[SP_ComiteMora_AgregarManual]",
          "ObjectType": 1
       },
       {
