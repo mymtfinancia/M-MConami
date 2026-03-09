@@ -65,43 +65,50 @@ namespace taurus_cm.Areas.Credit.Controllers
             return View(oficial);
         }
         [HttpPost]
-        public async Task<IActionResult> ListaArreglos(DataTableAjaxRequest dataTableRequest, int idOficialCredito, int idSucursal,DateTime fechaInicio, DateTime fechaFin)
+        public async Task<IActionResult> ListaArreglos(
+             DataTableAjaxRequest dataTableRequest,
+             int idOficialCredito,
+             int idSucursal,
+             DateTime fechaInicio,
+             DateTime fechaFin)
         {
+            var dataTable = dataTableRequest.GetProcessed();
+
             var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
             var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
 
-            var dataTable = dataTableRequest.GetProcessed();
+            var model = _context.ArreglosPagoV
+             .FromSqlInterpolated($@"
+                SELECT *
+                FROM Credito.ArreglosPago_V
+                WHERE FechaArreglo >= {fechaInicio}
+                AND FechaArreglo <= {fechaFin}
+                AND ({idSucursal} = 0 OR IdSucursal = {idSucursal})
+            ")
+             .AsNoTracking();
 
-            var estadosEntabla = new List<int>
-            {
-                (int)EnumEstadoCredito.EnMora,
-                (int)EnumEstadoCredito.Vencido
-            };
-
-            IQueryable<ArreglosPagoV> model = _context.ArreglosPagoV.Where(a => a.FechaArreglo.Date >= fechaInicio.Date && a.FechaArreglo <= fechaFin.Date).OrderBy(c => c.Sucursal).ThenBy(c => c.Cliente);
 
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
-                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
-
-            if (idSucursal != 0)
-                model = model.Where(a => a.IdSucursal == idSucursal);
+                .FirstOrDefaultAsync(a => a.UserId.ToLower() == _userLoggedId.ToString().ToLower());
 
             if (idOficialCredito > 0)
                 model = model.Where(a => a.IdPromotor == idOficialCredito);
 
             model = RestriccionesHelper.AplicarRestricciones(
-               model,
-               _applicationUser.UsuarioLogeado,
-               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
-               data => data.Where(a => idsSucursales.Contains(a.IdSucursal)),
-               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
+                model,
+                _applicationUser.UsuarioLogeado,
+                data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+                data => data.Where(a => idsSucursales.Contains(a.IdSucursal)),
+                data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
-            var dataTableResult = await model.GetPaginatedForDataTable(dataTable,
-                x => x.Cliente.Contains(dataTable.Search) || x.Promotor.Contains(dataTable.Search));
+            var dataTableResult = await model.GetPaginatedForDataTable(
+                dataTable,
+                x => x.Cliente.Contains(dataTable.Search) ||
+                     x.Promotor.Contains(dataTable.Search));
 
-            await _context.DisposeAsync();
             return Json(dataTableResult);
         }
+
         public async Task<IActionResult> Index()
         {
             var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();

@@ -61,7 +61,7 @@ namespace taurus_data.Extensions
             //Sumarizando
             if (filterSummary != null)
                 totalSummary = query.Sum(filterSummary);
-
+            
             if (filterSummary2 != null)
                 totalSummary2 = query.Sum(filterSummary2);
 
