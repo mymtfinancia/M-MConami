@@ -31,7 +31,7 @@ namespace taurus_cm.Areas.Credit.Controllers
         {
             return View();
         }
-
+        [SecurityFilter("Desembolsos", "UI","Reports")]
         public async Task<IActionResult> Desembolso(int idCliente, int idSolicitud,bool? desdeTabla = false, int? idRegistro = 0)
         {
             bool esAdmin = false;
