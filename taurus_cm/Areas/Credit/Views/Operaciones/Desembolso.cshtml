@@ -222,7 +222,7 @@
                                         </div>
                                         <div class="tab-pane fade" :class="{'active': false, 'show': true}"
                                              id="tab-gallery-desembolso">
-                                            <gallery-desem :thumb-width="300" :files="Fotos.Desembolso" v-on:delete="eliminarFoto" class="m-0 p-3"></gallery-desem>
+                                            <gallery-desem :thumb-width="300" :files="Fotos.Desembolso" :puede-eliminar="Permisos.PuedeEliminar" v-on:delete="eliminarFoto" class="m-0 p-3"></gallery-desem>
                                         </div>
                                     </div>
                                 </div>
@@ -585,6 +585,9 @@
                 GalleryDesem
             },
             setup() {
+                const Permisos = ref({
+                    PuedeEliminar: globalSecurityModel.puedeEliminar
+                });
 
                 $(document).ready(function () {
                     initPhotoSwipeFromDOM('#photoswipe-section, #photoswipe-section-cedula, #photoswipe-section-negocio');
@@ -922,6 +925,7 @@
                 return {
                     UI,
                     Fotos,
+                    Permisos,
                     imageUpload,
                     imageSuccess,
                     desembolsar,
