@@ -230,8 +230,15 @@
         });
 
             function renderNombre(data, type, row) {
-                return `<a target="_blank" href="../../Cliente/Home/ResumenCliente?id=${row.idCliente}">${row.cliente}</a>`;
+            return `<a href="#" class="js-ir-cliente" data-id="${row.idCliente}">${row.cliente}</a>`;
             }
+
+            $(document).on('click', 'a.js-ir-cliente', function (e) {
+                e.preventDefault();
+                const id = $(this).data('id');
+                const url = `../../Cliente/Home/ResumenCliente?id=${id}`;
+                window.location.href = url;
+            });
 
             function renderAcciones(data, type, row) {
                 const urlCrear = `../../Credit/ArregloCredito/Create?idCliente=${row.idCliente}`;
