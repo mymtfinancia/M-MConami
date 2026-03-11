@@ -26,6 +26,7 @@ namespace taurus_data.Models.Database
         Task<List<ConsolidadoCredito_SPResult>> ConsolidadoCredito_SPAsync(int? idSucursal, int? idPromotor, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<int> CrearCajaAsync(int? idSucursal, decimal? montoInicial, int? idCajero, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<int> CrearTransaccionAsync(int? idCaja, decimal? montoTransaccion, int? movimientoId, int? idMoneda, string descripcion, string referencia, DateTime? fechaTransaccion, int? tipoTransaccionId, Guid? usuarioId, int? idRerencia, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
+        Task<List<EficienciaCosecha_SPResult>> EficienciaCosecha_SPAsync(DateTime? fechaInicio, DateTime? fechaFin, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<int> EliminarAbonoAsync(int? idPago, Guid? userId, string razonAnulacion, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<int> EliminarNotaConfirmadaAsync(int? idNotaCredito, Guid? userId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<List<GenerarPlanDePagoResult>> GenerarPlanDePagoAsync(int? idCredito, Guid? userId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
