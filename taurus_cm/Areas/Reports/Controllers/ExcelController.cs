@@ -416,7 +416,9 @@ namespace taurus_cm.Areas.Reports.Controllers
                     d.FechaCreacion,
                     d.EntregadoEnCaja,
                     d.ComentarioDevolucion,
-                    d.IdEstado
+                    d.IdEstado,
+                    d.FechaAccion,
+                    d.ModificadoPor,
                 }).ToList();
                 //pendientes completados
                 var desemPC = filteredData.Where(d => d.IdEstado != 3 && d.IdEstado != 4).ToList();
@@ -441,7 +443,7 @@ namespace taurus_cm.Areas.Reports.Controllers
 
                 //Columnas.
                 int[] numberColumns = new[] { 10, 11, 12, 13, 14,15, 16,17 };
-                int[] dateColumns = new[] { 18, 19,24};
+                int[] dateColumns = new[] { 18, 19,24,28};
 
                 //Formato de columnas de tabla.
                 if (table is not null)
@@ -453,7 +455,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                 }
                 //Columnas.
                 int[] numberColumns2 = new[] { 10, 11, 12, 13, 14, 15, 16, 17 };
-                int[] dateColumns2 = new[] { 18, 19, 24 };
+                int[] dateColumns2 = new[] { 18, 19, 24,28 };
 
                 //Formato de columnas de tabla.
                 if (table2 is not null)

@@ -201,10 +201,19 @@ namespace taurus_cm.Areas.Credit.Controllers
             }
         }
 
-        public async Task<IActionResult> AccionAplicarPago(int idCredito, decimal montoRecibido, int idGestion, bool notaDeCredito)
+        public async Task<IActionResult> AccionAplicarPago(int idCredito, decimal montoRecibido, int idGestion, bool notaDeCredito, GeoData geoData)
         {
             try
             {
+                if (montoRecibido <= 0)
+                {
+                    return Json(new
+                    {
+                        Success = false,
+                        Message = "Por favor coloca un monto adecuado."
+                    });
+                }
+
                 var sqlParameters = new[]
                 {
                     new SqlParameter

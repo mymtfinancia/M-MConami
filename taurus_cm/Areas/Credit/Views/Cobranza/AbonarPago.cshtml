@@ -615,7 +615,7 @@
                             }
                         }
                         else {
-                            toastr.error("Se produjo un error al procesar el pago");
+                            toastr.error(response.sendSMSMessage || "Se produjo un error al procesar el pago");
                         }
                     });
                     xhr.fail(function (data, textStatus) { });

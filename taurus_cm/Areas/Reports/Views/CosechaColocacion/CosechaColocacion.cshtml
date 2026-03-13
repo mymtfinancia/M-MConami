@@ -37,7 +37,7 @@
 
                 <div class="col-md-2">
                     <label class="form-label">Promotor</label>
-                    <select class="form-control" id="f-promotor">
+                    <select class="form-control" id="f-promotores">
                         <option value="0">Todos</option>
                         @foreach (var g in Promotores)
                         {
@@ -78,6 +78,7 @@
                                 <thead>
                                     <tr>
                                         <th>Cliente</th>
+                                        <th>Gestor</th>
                                         <th>Promotor</th>
                                         <th>Sucursal</th>
                                         <th>Tipo</th>
@@ -182,6 +183,7 @@
                 },
                 columns: [
                     { data: 'cliente' },
+                    { data: 'oficialCredito' },
                     { data: 'promotor' },
                     { data: 'sucursal' },
                     { data: 'tipoCredito' },
