@@ -109,6 +109,7 @@ namespace taurus_data.Repositories
                     credito.ModificadoEn = DateTime.Now;
                     credito.GuidId = Guid.NewGuid();
                     credito.IdSucursal = idSucursal;
+                    credito.MontoSolicitudOriginal = credito.MontoSolicitado;
 
                     await this._dbContext.SolicitudCredito.AddAsync(credito);
 
