@@ -1,4 +1,4 @@
-﻿@model List<Desembolso>
+﻿@model List<DesembolsoV>
 @{
     bool esAdmin = ViewBag.esAdmin;
     taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
@@ -22,6 +22,8 @@
                 <th>Monto de cuota</th>
                 <th>Fecha desembolso</th>
                 <th>Tipo crédito</th>
+                <th>Hora</th>
+                <th>Aprobó/Rechazó Por</th>
                 <th>--</th>
             </tr>
         </thead>
@@ -55,6 +57,8 @@
                     <td>@item.MontoCuota?.ToString("n")</td>
                     <td>@item.FechaDesembolso?.ToString("dd/M/yyyy")</td>
                     <td>@item.TipoCredito</td>
+                    <td>@item.FechaAccion?.ToString("t")</td>
+                    <td>@item.ModificadoPor</td>
                     <td>
                         @if (securityModel.PermisoPorRecurso.PuedeEditar)
                         {
@@ -79,7 +83,7 @@
                 <td><b>@Model.Sum(e => e.MontoEntregar)?.ToString("n")</b></td>
                 <td></td>
                 <td><b>@Model.Sum(e => e.MontoCuota)?.ToString("n")</b></td>
-                <td colspan="3"></td>
+                <td colspan="5"></td>
             </tr>
         </tfoot>
     </table>

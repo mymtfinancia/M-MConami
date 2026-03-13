@@ -119,6 +119,11 @@ namespace taurus_cm.Areas.Reports.Controllers
                     desembolso.ComentarioDevolucion = null;
                 }
                 desembolso.IdEstado = nuevoEstado;
+
+                // Guardar quién hizo la acción y la hora
+                desembolso.IdUsuarioAccion = _applicationUser.UsuarioLogeado.Id;
+                desembolso.FechaAccion = DateTime.Now;
+
                 await _context.SaveChangesAsync();
 
                 return RedirectToAction("Desembolsos", "UI", new { Area = "Reports" });
