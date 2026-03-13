@@ -103,6 +103,8 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<Desembolso> Desembolso { get; set; }
 
+    public virtual DbSet<DesembolsoV> DesembolsoV { get; set; }
+
     public virtual DbSet<Desembolsos> Desembolsos { get; set; }
 
     public virtual DbSet<EntregaEfectivo> EntregaEfectivo { get; set; }
@@ -2312,6 +2314,7 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.ComentarioDevolucion).HasMaxLength(250);
             entity.Property(e => e.DireccionDomicilio).HasMaxLength(200);
             entity.Property(e => e.EntregadoEnCaja).HasDefaultValue(false);
+            entity.Property(e => e.FechaAccion).HasColumnType("datetime");
             entity.Property(e => e.FechaCancelacion).HasColumnType("date");
             entity.Property(e => e.FechaCreacion)
                 .HasDefaultValueSql("(getdate())")
@@ -2323,6 +2326,46 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.MontoEntregar)
                 .HasComputedColumnSql("([Capital]-[MontoNC])", false)
                 .HasColumnType("decimal(19, 2)");
+            entity.Property(e => e.MontoNc)
+                .HasColumnType("decimal(18, 2)")
+                .HasColumnName("MontoNC");
+            entity.Property(e => e.Nombres).HasMaxLength(100);
+            entity.Property(e => e.NombresDesembolsador).HasMaxLength(100);
+            entity.Property(e => e.NombresElaborador).HasMaxLength(100);
+            entity.Property(e => e.OficialCredito).HasMaxLength(100);
+            entity.Property(e => e.OtrosGastos).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.Promotor).HasMaxLength(200);
+            entity.Property(e => e.Sucursal).HasMaxLength(100);
+            entity.Property(e => e.TipoCredito).HasMaxLength(100);
+        });
+
+        modelBuilder.Entity<DesembolsoV>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("Desembolso_V", "Credito");
+
+            entity.Property(e => e.Apellidos).HasMaxLength(100);
+            entity.Property(e => e.ApellidosDesembolsador).HasMaxLength(100);
+            entity.Property(e => e.ApellidosElaborador).HasMaxLength(100);
+            entity.Property(e => e.Capital).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.CodigoCredito)
+                .IsRequired()
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.ComentarioDevolucion).HasMaxLength(250);
+            entity.Property(e => e.DireccionDomicilio).HasMaxLength(200);
+            entity.Property(e => e.FechaAccion).HasColumnType("datetime");
+            entity.Property(e => e.FechaCancelacion).HasColumnType("date");
+            entity.Property(e => e.FechaCreacion).HasColumnType("datetime");
+            entity.Property(e => e.FechaDesembolso).HasColumnType("date");
+            entity.Property(e => e.InteresDelCredito).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.ModificadoPor)
+                .IsRequired()
+                .HasMaxLength(511)
+                .IsUnicode(false);
+            entity.Property(e => e.MontoCuota).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.MontoEntregar).HasColumnType("decimal(19, 2)");
             entity.Property(e => e.MontoNc)
                 .HasColumnType("decimal(18, 2)")
                 .HasColumnName("MontoNC");

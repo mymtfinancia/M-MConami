@@ -359,6 +359,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Credito].[Desembolso_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Credito].[InfoArqueoDesembolsador_V]",
          "ObjectType": 3
       },

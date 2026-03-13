@@ -11,7 +11,7 @@ namespace taurus_data.Repositories.Reports
 {
     public interface IReportsRepository : IRepository<ReportsRepository>
     {
-        public Task<List<Desembolso>> GetDesembolsosAsync(DateTime start, DateTime end, int? promotorId, string sucursal,int IdDesembolsador); 
+        public Task<List<DesembolsoV>> GetDesembolsosAsync(DateTime start, DateTime end, int? promotorId, string sucursal,int IdDesembolsador); 
         public Task<List<ActaComite>> GetActaComiteAsync(DateTime start, DateTime end, string sucursal, int IdDesembolsador);
     }
 
@@ -21,9 +21,9 @@ namespace taurus_data.Repositories.Reports
         {
         }
 
-        public async Task<List<Desembolso>> GetDesembolsosAsync(DateTime start, DateTime end, int? promotorId, string sucursal,int IdDesembolsador)
+        public async Task<List<DesembolsoV>> GetDesembolsosAsync(DateTime start, DateTime end, int? promotorId, string sucursal,int IdDesembolsador)
         {
-            var query = _dbContext.Desembolso.Where(d => d.FechaDesembolso.Value.Date >= start.Date && d.FechaDesembolso.Value.Date <= end.Date);
+            var query = _dbContext.DesembolsoV.Where(d => d.FechaDesembolso.Value.Date >= start.Date && d.FechaDesembolso.Value.Date <= end.Date);
             if (promotorId.HasValue)
                 query = query.Where(d => d.IdOficial == promotorId);
 

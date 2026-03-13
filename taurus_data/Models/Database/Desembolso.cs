@@ -68,4 +68,8 @@ public partial class Desembolso
     public int? IdDesembolsador { get; set; }
 
     public string ComentarioDevolucion { get; set; }
+
+    public int? IdUsuarioAccion { get; set; }
+
+    public DateTime? FechaAccion { get; set; }
 }
