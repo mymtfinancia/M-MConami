@@ -73,6 +73,8 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<ConsultaCrediticia> ConsultaCrediticia { get; set; }
 
+    public virtual DbSet<CosechaColocacionV> CosechaColocacionV { get; set; }
+
     public virtual DbSet<CreditosEnCarteraView> CreditosEnCarteraView { get; set; }
 
     public virtual DbSet<CreditosPorClienteV> CreditosPorClienteV { get; set; }
@@ -1693,6 +1695,43 @@ public partial class credit_managerContext : DbContext
                 .HasForeignKey(d => d.IdCredito)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_ConsultaCrediticia_SolicitudCredito");
+        });
+
+        modelBuilder.Entity<CosechaColocacionV>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("CosechaColocacion_V", "Credito");
+
+            entity.Property(e => e.ActividadEconomica)
+                .HasMaxLength(300)
+                .IsUnicode(false);
+            entity.Property(e => e.Aprobacion).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.Cliente)
+                .IsRequired()
+                .HasMaxLength(201)
+                .IsUnicode(false);
+            entity.Property(e => e.Estado)
+                .IsRequired()
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.FechaDesembolso).HasColumnType("datetime");
+            entity.Property(e => e.MontoCuota).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.MontoEnMora).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.OficialCredito)
+                .HasMaxLength(511)
+                .IsUnicode(false);
+            entity.Property(e => e.Promotor)
+                .HasMaxLength(511)
+                .IsUnicode(false);
+            entity.Property(e => e.Saldo).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.Solicitud).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.Sucursal)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.TipoCredito)
+                .HasMaxLength(50)
+                .IsUnicode(false);
         });
 
         modelBuilder.Entity<CreditosEnCarteraView>(entity =>
@@ -4363,6 +4402,7 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.ModificadoEn).HasColumnType("datetime");
             entity.Property(e => e.MontoDeSeguro).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.MontoSolicitado).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.MontoSolicitudOriginal).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.NegocioAnterior)
                 .HasMaxLength(400)
                 .IsUnicode(false);

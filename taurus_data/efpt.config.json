@@ -359,6 +359,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Credito].[CosechaColocacion_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Credito].[Desembolso_V]",
          "ObjectType": 3
       },
@@ -592,6 +596,10 @@
       },
       {
          "Name": "[Credito].[CambiarPromotor]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Credito].[EficienciaCosecha_SP]",
          "ObjectType": 1
       },
       {

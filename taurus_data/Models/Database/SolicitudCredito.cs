@@ -73,6 +73,8 @@ public partial class SolicitudCredito
 
     public bool? Editado { get; set; }
 
+    public decimal? MontoSolicitudOriginal { get; set; }
+
     public virtual ICollection<ConsultaCrediticia> ConsultaCrediticia { get; set; } = new List<ConsultaCrediticia>();
 
     public virtual ICollection<DatosDelFiador> DatosDelFiador { get; set; } = new List<DatosDelFiador>();
