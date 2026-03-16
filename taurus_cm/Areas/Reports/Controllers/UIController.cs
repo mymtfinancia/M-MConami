@@ -1745,7 +1745,6 @@ namespace taurus_cm.Areas.Reports.Controllers
             if (string.IsNullOrWhiteSpace(request.Mensaje))
                 return BadRequest(new { success = false, message = "Debe escribir un mensaje." });
 
-            // Obtener teléfono origen desde Sucursal
             var sucursal = await _context.Sucursal.FirstOrDefaultAsync(s => s.Id == request.IdSucursal);
             if (sucursal is null)
                 return BadRequest(new { success = false, message = "Sucursal no encontrada." });
@@ -1754,10 +1753,8 @@ namespace taurus_cm.Areas.Reports.Controllers
             if (string.IsNullOrWhiteSpace(telefonoOrigen))
                 return BadRequest(new { success = false, message = "La sucursal no tiene TelefonoSucursal configurado." });
 
-            // 1) Obtener clientes filtrando por sucursal y opcionalmente por gestor
-            IQueryable<DatosGeneralesCliente> query = _context.DatosGeneralesCliente;
-
-            query = query.Where(c => c.IdSucursal == request.IdSucursal);
+            IQueryable<DatosClientesSms> query = _context.DatosClientesSms
+                .Where(c => c.MensajesDeHoy == 0 && c.IdSucursal == request.IdSucursal);
 
             if (request.IdGestor.HasValue && request.IdGestor.Value > 0)
                 query = query.Where(c => c.IdPromotor == request.IdGestor.Value);
@@ -1765,27 +1762,28 @@ namespace taurus_cm.Areas.Reports.Controllers
             var clientes = await query
                 .Select(c => new
                 {
-                    c.Id,
-                    celular = c.Celular ?? c.TelefonoCasa
+                    c.IdCredito,
+                    c.CodigoCredito,
+                    c.Celular
                 })
                 .Take(2)
                 .ToListAsync();
 
             var conCelular = clientes
-                .Where(c => !string.IsNullOrWhiteSpace(c.celular))
+                .Where(c => !string.IsNullOrWhiteSpace(c.Celular))
                 .Select(c => new
                 {
-                    c.Id,
-                    celular = c.celular!.Trim()
+                    c.IdCredito,
+                    c.CodigoCredito,
+                    Celular = c.Celular!.Trim()
                 })
                 .ToList();
 
-            // 2) Payload masivo (NumeroOrigen = TelefonoSucursal)
             var messages = conCelular.Select(c => new WhatsAppMassiveRequest
             {
                 PhoneNumber = "82223061",
                 Body = request.Mensaje,
-                ReferenceId = c.Id.ToString(),
+                ReferenceId = c.IdCredito.ToString(),
                 NumeroOrigen = telefonoOrigen
             }).ToList();
 
@@ -1802,33 +1800,73 @@ namespace taurus_cm.Areas.Reports.Controllers
             }
 
             var http = httpClientFactory.CreateClient();
-            var urlBase = "https://api.mymtfinancia.com/api/Message/QueueWhatsAppMessage";
+            var url = "https://api.mymtfinancia.com/api/Message/QueueWhatsAppMessagesMassive";
 
-            int enviados = 0;
-            int errores = 0;
-
-            foreach (var c in messages)
+            using var resp = await http.PostAsJsonAsync(url, messages, new JsonSerializerOptions
             {
-                var url = $"{urlBase}?phoneNumber={c.PhoneNumber}&body={Uri.EscapeDataString(request.Mensaje)}&referenceId={c.ReferenceId}&numeroOrigen={c.NumeroOrigen}";
+                PropertyNamingPolicy = null
+            });
 
-                var resp = await http.PostAsync(url, null);
+            var ok = resp.IsSuccessStatusCode;
+            var body = await resp.Content.ReadAsStringAsync();
 
-                if (resp.IsSuccessStatusCode)
-                    enviados++;
-                else
-                    errores++;
+            if (!ok)
+            {
+                return Ok(new EnvioMasivoResult
+                {
+                    Success = false,
+                    Message = body,
+                    TotalClientes = clientes.Count,
+                    TotalConCelular = conCelular.Count,
+                    TotalEncolados = 0
+                });
             }
+
+            // 3) Guardar MensajesEnviados
+            var ahora = DateTime.Now;
+
+            var enviados = conCelular.Select(c => new MensajesEnviados
+            {
+                IdCredito = c.IdCredito,
+                CodigoCredito = c.CodigoCredito ?? string.Empty,
+                Celular = c.Celular,
+                MensajeEnviado = request.Mensaje,
+                FechaEnviado = ahora,
+                CreadoEn = ahora,
+                ModificadoEn = ahora,
+                IdCreadoPor = _userLoggedId,
+                IdModificadoPor = _userLoggedId
+            }).ToList();
+
+            await GuardarMensajesEnviadosInternal(enviados);
 
             return Ok(new EnvioMasivoResult
             {
-                Success = enviados > 0,
-                Message = $"Mensajes encolados: {enviados}, errores: {errores}",
+                Success = true,
+                Message = $"OK - {messages.Count} mensajes encolados.",
                 TotalClientes = clientes.Count,
                 TotalConCelular = conCelular.Count,
-                TotalEncolados = enviados
+                TotalEncolados = messages.Count
             });
+        }
 
+        private async Task GuardarMensajesEnviadosInternal(IEnumerable<MensajesEnviados> mensajes)
+        {
+            var settings = new Newtonsoft.Json.JsonSerializerSettings
+            {
+                DateFormatString = "yyyy-MM-dd HH:mm:ss"
+            };
 
+            var jsonMensajes = Newtonsoft.Json.JsonConvert.SerializeObject(mensajes, settings);
+
+            var parameters = new List<SqlParameter>
+            {
+                new SqlParameter("@Mensajes", jsonMensajes)
+            };
+
+            await _context.Database.ExecuteSqlRawAsync(
+                "EXEC Cobranza.SP_InsertarMensajesEnviados @Mensajes",
+                parameters.ToArray());
         }
     }
 }

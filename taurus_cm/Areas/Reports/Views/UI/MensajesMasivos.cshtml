@@ -55,8 +55,9 @@
 </div>
 
 @section Scripts {
+    <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
     <script>
-        $(document).ready(function(){
+        $(document).ready(function () {
 
             //valor maximo de mensaje
             const MAX_LEN = 160;
@@ -72,24 +73,12 @@
                 $status.text(text);
             }
 
-            // GSM-7 “seguro” básico: elimina acentos/diacríticos y caracteres fuera de ASCII imprimible + saltos.
-            // (Esto evita que cambie la codificación a UCS-2 por ñ/acentos/emoji).
             function sanitizeGsm7(input) {
                 if (!input) return "";
-
-                // Normaliza y elimina diacríticos (á -> a, é -> e, etc.)
                 let s = input.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-
-                // Opcional: convertir ñ -> n (porque ñ no es GSM_7BIT “seguro” en muchos gateways)
                 s = s.replace(/ñ/gi, "n");
-
-                // Quitar caracteres no ASCII imprimibles (mantener espacio a ~)
-                // También eliminamos saltos de línea para evitar problemas con gateways.
                 s = s.replace(/[^\x20-\x7E]/g, "");
-
-                // Limitar longitud
                 if (s.length > MAX_LEN) s = s.substring(0, MAX_LEN);
-
                 return s;
             }
 
@@ -105,7 +94,6 @@
             $msg.on("input", function () {
                 const sanitized = sanitizeGsm7($msg.val());
                 if ($msg.val() !== sanitized) {
-                    // Mantener cursor lo mejor posible
                     const pos = this.selectionStart;
                     $msg.val(sanitized);
                     this.selectionStart = this.selectionEnd = Math.min(pos, sanitized.length);
@@ -113,7 +101,6 @@
                 updateCounters();
             });
 
-            // Bloquear pegado con caracteres fuera de set
             $msg.on("paste", function () {
                 setTimeout(() => {
                     const sanitized = sanitizeGsm7($msg.val());
@@ -142,17 +129,17 @@
                 cargarGestores(this.value);
             });
 
-            $("#sms-enviar").on("click", function () {
+            $("#sms-enviar").on("click", async function () {
                 const idSucursal = parseInt($suc.val() || "0");
                 const idGestor = parseInt($ges.val() || "0");
                 const mensaje = sanitizeGsm7($msg.val());
 
                 if (!idSucursal) {
-                    setStatus("Debe seleccionar una sucursal.", true);
+                    Swal.fire({ icon: "warning", title: "Validación", text: "Debe seleccionar una sucursal." });
                     return;
                 }
                 if (!mensaje || !mensaje.trim()) {
-                    setStatus("Debe escribir un mensaje.", true);
+                    Swal.fire({ icon: "warning", title: "Validación", text: "Debe escribir un mensaje." });
                     return;
                 }
 
@@ -160,33 +147,101 @@
                 $msg.val(mensaje);
                 updateCounters();
 
-                try {
-                    const payload = {
-                        IdSucursal: idSucursal,
-                        IdGestor: idGestor > 0 ? idGestor : null,
-                        Mensaje: mensaje
-                    };
+                const confirmado = await Swal.fire({
+                    icon: "question",
+                    title: "Confirmar envío",
+                    html: `
+                        <div class="text-left">
+                            <div><strong>Sucursal:</strong> ${$("#sms-sucursal option:selected").text()}</div>
+                            <div><strong>Gestor:</strong> ${idGestor > 0 ? $("#sms-gestor option:selected").text() : "Todos"}</div>
+                            <div class="mt-2"><strong>Mensaje:</strong></div>
+                            <pre style="white-space:pre-wrap;margin:0">${mensaje}</pre>
+                        </div>
+                    `,
+                    showCancelButton: true,
+                    confirmButtonText: "Sí, enviar",
+                    cancelButtonText: "Cancelar",
+                    reverseButtons: true,
+                    allowOutsideClick: false
+                });
 
-                    const resp = $.ajax({
+                if (!confirmado.isConfirmed)
+                    return;
+
+                const payload = {
+                    IdSucursal: idSucursal,
+                    IdGestor: idGestor > 0 ? idGestor : null,
+                    Mensaje: mensaje
+                };
+
+                // Loading modal
+                Swal.fire({
+                    title: "Enviando...",
+                    text: "Por favor espere mientras se encolan los mensajes.",
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    didOpen: () => Swal.showLoading()
+                });
+
+                try {
+                    const res = await $.ajax({
                         url: "@Url.Action("EnviarMensajesMasivos")",
                         method: "POST",
                         contentType: "application/json; charset=utf-8",
+                        dataType: "json",
                         data: JSON.stringify(payload)
                     });
-                    console.log("esta es la respuesta",resp)
-                    if (resp && resp.success) {
-                        setStatus(`${resp.message}. Clientes: ${resp.totalClientes}. Con celular: ${resp.totalConCelular}. Encolados: ${resp.totalEncolados}.`, false);
+
+                    Swal.close();
+
+                    if (res && res.success) {
+                        await Swal.fire({
+                            icon: "success",
+                            title: "Envío completado",
+                            html: `
+                                <div class="text-left">
+                                    <div><strong>Mensaje:</strong> ${res.message ?? "OK"}</div>
+                                    <div><strong>Clientes:</strong> ${res.totalClientes ?? 0}</div>
+                                    <div><strong>Con celular:</strong> ${res.totalConCelular ?? 0}</div>
+                                    <div><strong>Encolados:</strong> ${res.totalEncolados ?? 0}</div>
+                                </div>
+                            `,
+                            allowOutsideClick: false
+                        });
+
+                        setStatus(`${res.message}. Clientes: ${res.totalClientes}. Con celular: ${res.totalConCelular}. Encolados: ${res.totalEncolados}.`, false);
                     } else {
-                        setStatus(resp?.message || "Error enviando mensajes.", true);
+                        await Swal.fire({
+                            icon: "error",
+                            title: "Error",
+                            text: res?.message || "Error enviando mensajes.",
+                            allowOutsideClick: false
+                        });
+
+                        setStatus(res?.message || "Error enviando mensajes.", true);
                     }
-                } catch (e) {
-                    setStatus("Error enviando mensajes.", true);
+                } catch (xhr) {
+                    Swal.close();
+
+                    const backendMsg =
+                        xhr?.responseJSON?.message ||
+                        xhr?.responseJSON?.Message ||
+                        xhr?.responseText ||
+                        "Error enviando mensajes.";
+
+                    await Swal.fire({
+                        icon: "error",
+                        title: "Error",
+                        text: backendMsg,
+                        allowOutsideClick: false
+                    });
+
+                    setStatus(backendMsg, true);
                 }
             });
 
             // init
             updateCounters();
-
         });
     </script>
 }

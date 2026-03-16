@@ -5,7 +5,7 @@
    "FilterSchemas": false,
    "IncludeConnectionString": false,
    "IrregularWords": null,
-   "MinimumProductVersion": "2.6.1301",
+   "MinimumProductVersion": "2.6.1378",
    "ModelNamespace": null,
    "OutputContextPath": null,
    "OutputPath": "Models\/Database",
@@ -471,6 +471,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Credito].[DatosClientesSMS]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Credito].[InfoArqueoDesembolsador_V]",
          "ObjectType": 3
       },
@@ -833,5 +837,6 @@
    "UseSchemaNamespaces": false,
    "UseSpatial": false,
    "UseT4": false,
-   "UseT4Split": false
+   "UseT4Split": false,
+   "UseTypedTvpParameters": true
 }

@@ -81,6 +81,8 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<DatosCliente> DatosCliente { get; set; }
 
+    public virtual DbSet<DatosClientesSms> DatosClientesSms { get; set; }
+
     public virtual DbSet<DatosConyugue> DatosConyugue { get; set; }
 
     public virtual DbSet<DatosDelFiador> DatosDelFiador { get; set; }
@@ -1908,6 +1910,43 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.TasaMensual).HasColumnType("decimal(12, 4)");
         });
 
+        modelBuilder.Entity<DatosClientesSms>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("DatosClientesSMS", "Credito");
+
+            entity.Property(e => e.Celular)
+                .HasMaxLength(16)
+                .IsUnicode(false);
+            entity.Property(e => e.CodigoCredito)
+                .IsRequired()
+                .HasMaxLength(20)
+                .IsUnicode(false);
+            entity.Property(e => e.DireccionDomicilio)
+                .IsRequired()
+                .HasMaxLength(500)
+                .IsUnicode(false);
+            entity.Property(e => e.Estado)
+                .IsRequired()
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.FechaDelUltimoPago).HasColumnType("datetime");
+            entity.Property(e => e.MontoEnMora).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.Nombre)
+                .IsRequired()
+                .HasMaxLength(201)
+                .IsUnicode(false);
+            entity.Property(e => e.Promotor)
+                .IsRequired()
+                .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.Saldo).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.Sucursal)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+        });
+
         modelBuilder.Entity<DatosConyugue>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PK_ConyugueCliente");
@@ -2371,6 +2410,7 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.ComentarioDevolucion).HasMaxLength(250);
             entity.Property(e => e.DireccionDomicilio).HasMaxLength(200);
             entity.Property(e => e.EntregadoEnCaja).HasDefaultValue(false);
+            entity.Property(e => e.FechaAccion).HasColumnType("datetime");
             entity.Property(e => e.FechaCancelacion).HasColumnType("date");
             entity.Property(e => e.FechaCreacion)
                 .HasDefaultValueSql("(getdate())")
@@ -4890,6 +4930,7 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.ModificadoEn).HasColumnType("datetime");
             entity.Property(e => e.MontoDeSeguro).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.MontoSolicitado).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.MontoSolicitudOriginal).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.NegocioAnterior)
                 .HasMaxLength(400)
                 .IsUnicode(false);
