@@ -142,7 +142,7 @@
                 cargarGestores(this.value);
             });
 
-            $("#sms-enviar").on("click", async function () {
+            $("#sms-enviar").on("click", function () {
                 const idSucursal = parseInt($suc.val() || "0");
                 const idGestor = parseInt($ges.val() || "0");
                 const mensaje = sanitizeGsm7($msg.val());
@@ -167,13 +167,13 @@
                         Mensaje: mensaje
                     };
 
-                    const resp = await $.ajax({
+                    const resp = $.ajax({
                         url: "@Url.Action("EnviarMensajesMasivos")",
                         method: "POST",
                         contentType: "application/json; charset=utf-8",
                         data: JSON.stringify(payload)
                     });
-
+                    console.log("esta es la respuesta",resp)
                     if (resp && resp.success) {
                         setStatus(`${resp.message}. Clientes: ${resp.totalClientes}. Con celular: ${resp.totalConCelular}. Encolados: ${resp.totalEncolados}.`, false);
                     } else {

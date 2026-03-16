@@ -1766,23 +1766,24 @@ namespace taurus_cm.Areas.Reports.Controllers
                 .Select(c => new
                 {
                     c.Id,
-                    c.Celular
+                    celular = c.Celular ?? c.TelefonoCasa
                 })
+                .Take(2)
                 .ToListAsync();
 
             var conCelular = clientes
-                .Where(c => !string.IsNullOrWhiteSpace(c.Celular))
+                .Where(c => !string.IsNullOrWhiteSpace(c.celular))
                 .Select(c => new
                 {
                     c.Id,
-                    Celular = c.Celular!.Trim()
+                    celular = c.celular!.Trim()
                 })
                 .ToList();
 
             // 2) Payload masivo (NumeroOrigen = TelefonoSucursal)
             var messages = conCelular.Select(c => new WhatsAppMassiveRequest
             {
-                PhoneNumber = c.Celular,
+                PhoneNumber = "82223061",
                 Body = request.Mensaje,
                 ReferenceId = c.Id.ToString(),
                 NumeroOrigen = telefonoOrigen
@@ -1801,24 +1802,33 @@ namespace taurus_cm.Areas.Reports.Controllers
             }
 
             var http = httpClientFactory.CreateClient();
-            var url = "https://api.mymtfinancia.com/api/Message/QueueWhatsAppMessagesMassive";
+            var urlBase = "https://api.mymtfinancia.com/api/Message/QueueWhatsAppMessage";
 
-            using var resp = await http.PostAsJsonAsync(url, messages, new JsonSerializerOptions
+            int enviados = 0;
+            int errores = 0;
+
+            foreach (var c in messages)
             {
-                PropertyNamingPolicy = null
-            });
+                var url = $"{urlBase}?phoneNumber={c.PhoneNumber}&body={Uri.EscapeDataString(request.Mensaje)}&referenceId={c.ReferenceId}&numeroOrigen={c.NumeroOrigen}";
 
-            var ok = resp.IsSuccessStatusCode;
-            var body = await resp.Content.ReadAsStringAsync();
+                var resp = await http.PostAsync(url, null);
+
+                if (resp.IsSuccessStatusCode)
+                    enviados++;
+                else
+                    errores++;
+            }
 
             return Ok(new EnvioMasivoResult
             {
-                Success = ok,
-                Message = ok ? $"OK - {messages.Count} mensajes encolados" : body,
+                Success = enviados > 0,
+                Message = $"Mensajes encolados: {enviados}, errores: {errores}",
                 TotalClientes = clientes.Count,
                 TotalConCelular = conCelular.Count,
-                TotalEncolados = ok ? messages.Count : 0
+                TotalEncolados = enviados
             });
+
+
         }
     }
 }
