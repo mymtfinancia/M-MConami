@@ -83,6 +83,8 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<DatosCliente> DatosCliente { get; set; }
 
+    public virtual DbSet<DatosClientesSms> DatosClientesSms { get; set; }
+
     public virtual DbSet<DatosConyugue> DatosConyugue { get; set; }
 
     public virtual DbSet<DatosDelFiador> DatosDelFiador { get; set; }
@@ -1925,6 +1927,43 @@ public partial class credit_managerContext : DbContext
                 .HasMaxLength(50)
                 .IsUnicode(false);
             entity.Property(e => e.TasaMensual).HasColumnType("decimal(12, 4)");
+        });
+
+        modelBuilder.Entity<DatosClientesSms>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("DatosClientesSMS", "Credito");
+
+            entity.Property(e => e.Celular)
+                .HasMaxLength(16)
+                .IsUnicode(false);
+            entity.Property(e => e.CodigoCredito)
+                .IsRequired()
+                .HasMaxLength(20)
+                .IsUnicode(false);
+            entity.Property(e => e.DireccionDomicilio)
+                .IsRequired()
+                .HasMaxLength(500)
+                .IsUnicode(false);
+            entity.Property(e => e.Estado)
+                .IsRequired()
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.FechaDelUltimoPago).HasColumnType("datetime");
+            entity.Property(e => e.MontoEnMora).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.Nombre)
+                .IsRequired()
+                .HasMaxLength(201)
+                .IsUnicode(false);
+            entity.Property(e => e.Promotor)
+                .IsRequired()
+                .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.Saldo).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.Sucursal)
+                .HasMaxLength(50)
+                .IsUnicode(false);
         });
 
         modelBuilder.Entity<DatosConyugue>(entity =>

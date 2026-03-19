@@ -80,13 +80,24 @@
         $(function () {
             var $form = $('#account');
             var $btn = $('#login-submit');
+            var originalHtml = $btn.html();
 
-            $form.on('submit', function () {
-                // Desactiva el botón para evitar doble envío
-                $btn.prop('disabled', true);
+            function resetButton() {
+                $btn.prop('disabled', false)
+                    .removeClass('disabled')
+                    .html(originalHtml);
+            }
+            window.addEventListener('pageshow', resetButton);
 
-                // Opcional: feedback visual
-                $btn.addClass('disabled')
+            $form.on('submit', function (e) {
+
+                if ($form.data('validator') && !$form.valid()) {
+                    resetButton();
+                    return;
+                }
+
+                $btn.prop('disabled', true)
+                    .addClass('disabled')
                     .html('Ingresando...');
             });
         });

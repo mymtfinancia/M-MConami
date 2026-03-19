@@ -131,7 +131,6 @@
     <Folder Include="Areas\Cdr\Models\" />
     <Folder Include="Areas\Notificaciones\Data\" />
     <Folder Include="Areas\Notificaciones\Models\" />
-    <Folder Include="Areas\Notificaciones\Views\" />
     <Folder Include="Script\" />
     <Folder Include="wwwroot\Areas\Credito\Bandeja\" />
 	  
