@@ -41,7 +41,7 @@
                         <option value="0">Todos</option>
                         @foreach (var g in Promotores)
                         {
-                            <option value="@g.Id">@($"{g.Nombre} {g.Apellido}")</option>
+                            <option value="@g.Id">@(g.Nombre + " " + g.Apellido)</option>
                         }
                     </select>
                 </div>
@@ -161,7 +161,7 @@
             function getFiltros() {
                 return {
                     idSucursal: parseInt($('#f-sucursal').val() || '0'),
-                    idGestor: parseInt($('#f-gestor').val() || '0'),
+                    idGestor: parseInt($('#f-promotores').val() || '0'),
                     fechaInicio: $("#date-init").val().ToServerStringDate(),
                     fechaFin: $("#date-end").val().ToServerStringDate()
                 };
@@ -234,7 +234,7 @@
                 order: [[0, 'asc']]
             });
 
-            $('#date-init, #date-end, #f-sucursal, #f-f-promotor').on('change', function () {
+            $('#date-init, #date-end, #f-sucursal, #f-promotores').on('change', function () {
                 dtVista.ajax.reload(null, false);
                 dtSp.ajax.reload(null, false);
             });
@@ -242,7 +242,7 @@
 
                 const baseUrl = $(this).attr("data-url");
                 const sucursal = $("#f-sucursal").val();
-                const prmotor = $("#f-promotor").val();
+                const prmotor = $("#f-promotores").val();
                 const fecInicio = $("#date-init").val().ToServerStringDate();
                 const fecFinal = $("#date-end").val().ToServerStringDate();
 

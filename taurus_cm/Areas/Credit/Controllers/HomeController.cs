@@ -5,6 +5,7 @@ using taurus_cm.Utils;
 using taurus_data.Constants;
 using taurus_data.Interfaces;
 using taurus_data.Models.Database;
+using Wangkanai.Extensions;
 
 namespace taurus_cm.Areas.Credit.Controllers
 {
@@ -151,6 +152,9 @@ namespace taurus_cm.Areas.Credit.Controllers
                 {
                     _logger.LogError("No se encontro la solicitud de credito #{idCredito}", idCredito);
                     return BadRequest();
+                }
+                if(comentario.IsNullOrEmpty()){
+                    return Json(new { Success = false, Message = "El comentario es obligatorio. Por favor, ingrese un comentario para continuar." });
                 }
 
                 if (credito.IdEstado != 1)
