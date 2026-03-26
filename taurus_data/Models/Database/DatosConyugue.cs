@@ -32,5 +32,7 @@ public partial class DatosConyugue
 
     public DateTime ModificadoEn { get; set; }
 
+    public string Celular { get; set; }
+
     public virtual DatosGeneralesCliente IdClienteNavigation { get; set; }
 }

@@ -8,6 +8,7 @@ using SixLabors.ImageSharp.Web.DependencyInjection;
 using SixLabors.ImageSharp.Web.Processors;
 using SixLabors.ImageSharp.Web.Providers;
 using System.IO.Compression;
+using System.Text;
 using System.Text.Json.Serialization;
 using taurus_cm.Data;
 using taurus_cm.Utils.Injections;
@@ -18,6 +19,9 @@ using taurus_data.Repositories.Core;
 using taurus_data.Repositories.Reports;
 using taurus_reports.Service;
 using WebEssentials.AspNetCore.Pwa;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -55,12 +59,40 @@ builder.Services.AddControllersWithViews()
 builder.Services.AddRazorPages().AddNewtonsoftJson();
 builder.Services.AddHttpClient();
 
+// JWT (móvil) + cookies (web)
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultScheme = IdentityConstants.ApplicationScheme; // cookies por defecto (web)
+})
+.AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
+{
+    var jwtIssuer = builder.Configuration["Jwt:Issuer"];
+    var jwtAudience = builder.Configuration["Jwt:Audience"];
+    var jwtKey = builder.Configuration["Jwt:Key"];
+
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidIssuer = jwtIssuer,
+
+        ValidateAudience = true,
+        ValidAudience = jwtAudience,
+
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey!)),
+
+        ValidateLifetime = true,
+        ClockSkew = TimeSpan.FromSeconds(30)
+    };
+});
+
 builder.Services.AddAuthorization(options =>
 {
     options.FallbackPolicy = new AuthorizationPolicyBuilder()
         .RequireAuthenticatedUser()
         .Build();
 });
+
 builder.Services.AddResponseCompression(opt =>
 {
     opt.EnableForHttps = true;
@@ -74,7 +106,7 @@ builder.Services.Configure<BrotliCompressionProviderOptions>(opt =>
 
 builder.Services.Configure<GzipCompressionProviderOptions>(opt =>
 {
-    opt.Level = CompressionLevel.Optimal ;
+    opt.Level = CompressionLevel.Optimal;
 });
 
 
@@ -115,7 +147,6 @@ if (app.Environment.IsDevelopment())
 else
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
