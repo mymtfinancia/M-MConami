@@ -44,6 +44,7 @@ namespace taurus_data.Models.Database
         Task<List<ObtenerUsuariosConCarteraResult>> ObtenerUsuariosConCarteraAsync(Guid? userId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<int> PagoCeroPorPromotorAsync(int? idPromotor, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<int> RealizarAbonoAsync(int? idCredito, decimal? montoRecibido, Guid? userId, int? idGestion, bool? notaCredito, int? idExcusa, string latitud, string longitud, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
+        Task<List<RecuperacionesGestorResult>> RecuperacionesGestorAsync(DateTime? fechaInicio, DateTime? fechaFinal, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<List<RecuperacionPorEstadoResult>> RecuperacionPorEstadoAsync(DateTime? fechaInicio, DateTime? fechaFin, int? idOficialCred, int? idSucursal, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<List<ReporteMoraResult>> ReporteMoraAsync(string listaId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<List<RetencionResult>> RetencionAsync(DateTime? fechaIncio, DateTime? fechaFin, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);

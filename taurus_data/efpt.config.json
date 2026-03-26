@@ -699,6 +699,10 @@
          "ObjectType": 1
       },
       {
+         "Name": "[Reporte].[RecuperacionesGestor]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Reporte].[RecuperacionPorEstado]",
          "ObjectType": 1
       },

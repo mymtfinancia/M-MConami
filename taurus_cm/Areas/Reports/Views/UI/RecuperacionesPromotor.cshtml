@@ -19,11 +19,11 @@
 
         <div class="card">
             <div class="row card-header text-info">
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label class="form-label">Fecha inicial</label>
                     <input type="text" class="form-control" id="date-init" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")">
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label class="form-label">Fecha final</label>
                     <input type="text" class="form-control" id="date-end" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")">
                 </div>
@@ -52,9 +52,10 @@
                     </select>
                 </div>
 
-                <div class="col-md-2 text-center">
+                <div class="col-md-4 text-center">
                     <br />
                     <a href="javascript:void(0);" class="btn btn-success btn-refrescar">Generar informe</a>
+                    <a href="javascript:void(0);" data-url="@Url.Action("RecPorPromotor", "Excel")" class="btn btn-info descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
                 </div>
             </div>
             <div class="card-body">
@@ -123,10 +124,13 @@
             });
             $('.descargar-excel').click(function () {
                 const baseUrl = $(this).attr("data-url");
+
                 const fecInicio = $("#date-init").val().ToServerStringDate();
                 const fecFinal = $("#date-end").val().ToServerStringDate();
+                const idPromotor = $('.promotor').val();
+                const idSucursal = $('.sucursal').val();
 
-                window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}`);
+                window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&idAnalista=${idPromotor}&idSucursal=${idSucursal}`);
             });
 
             const cargarDatos = (fecInicio, fecFinal, idPromotor,idSucursal) => {
