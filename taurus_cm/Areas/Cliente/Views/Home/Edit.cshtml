@@ -301,9 +301,13 @@
                             </div>
                         </div>
                         <div class="form-row">
-                            <div class="form-group col-md-6">
+                            <div class="form-group col-md-3">
                                 <label class="form-label">Lugar de trabajo</label>
                                 <input type="text" class="form-control lugar-trabajo-conyugue" maxlength="100" value="@Model.DatosConyugue.LugarTrabajo">
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label class="form-label">Celular</label>
+                                <input type="text" class="form-control celular-conyugue telefono" inputmode="numeric" value="@Model.DatosConyugue.Celular">
                             </div>
                             <div class="form-group col-md-3">
                                 <label class="form-label">Ingresos mensuales</label>
@@ -923,6 +927,6 @@
         const pageAction = "@pageAction";
     </script>
 
-    <script src="~/Areas/Cliente/Home/edit.js?v=3.4.33"></script>
+    <script src="~/Areas/Cliente/Home/edit.js?v=3.4.34"></script>
 
 }

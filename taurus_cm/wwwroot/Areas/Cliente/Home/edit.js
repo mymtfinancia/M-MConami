@@ -709,7 +709,8 @@ function crearObjetoNuevoCliente() {
         Apellidos: document.querySelector('.apellidos-conyugue').value.toUpperCase(),
         LugarTrabajo: document.querySelector('.lugar-trabajo-conyugue').value.toUpperCase(),
         IngresosMensuales: document.querySelector('.ingresos-conyugue').value,
-        Puesto: document.querySelector('.puesto-conyugue').value.toUpperCase()
+        Puesto: document.querySelector('.puesto-conyugue').value.toUpperCase(),
+        Celular: document.querySelector('.celular-conyugue').value,
     });
 
     /************************************
