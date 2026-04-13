@@ -265,6 +265,10 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<UsuariosConCobrosDelDiaV> UsuariosConCobrosDelDiaV { get; set; }
 
+    public virtual DbSet<ValidacionLlamadaDesembolsoV> ValidacionLlamadaDesembolsoV { get; set; }
+
+    public virtual DbSet<ValidacionLlamadas> ValidacionLlamadas { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<AbonosDelDiaV>(entity =>
@@ -2388,6 +2392,9 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.ApellidosDesembolsador).HasMaxLength(100);
             entity.Property(e => e.ApellidosElaborador).HasMaxLength(100);
             entity.Property(e => e.Capital).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.Celular)
+                .HasMaxLength(16)
+                .IsUnicode(false);
             entity.Property(e => e.CodigoCredito)
                 .IsRequired()
                 .HasMaxLength(50)
@@ -4794,6 +4801,76 @@ public partial class credit_managerContext : DbContext
                 .HasMaxLength(511)
                 .IsUnicode(false);
             entity.Property(e => e.TotalCobrado).HasColumnType("decimal(38, 2)");
+        });
+
+        modelBuilder.Entity<ValidacionLlamadaDesembolsoV>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("ValidacionLlamadaDesembolso_V", "Core");
+
+            entity.Property(e => e.Cliente).HasMaxLength(201);
+            entity.Property(e => e.CodigoCredito)
+                .IsRequired()
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.Comentario)
+                .HasMaxLength(500)
+                .IsUnicode(false);
+            entity.Property(e => e.EstadoValidacion)
+                .IsRequired()
+                .HasMaxLength(14)
+                .IsUnicode(false);
+            entity.Property(e => e.FechaDesembolso).HasColumnType("date");
+            entity.Property(e => e.FechaHoraFin).HasColumnType("datetime");
+            entity.Property(e => e.FechaHoraInicio).HasColumnType("datetime");
+            entity.Property(e => e.MontoEntregar).HasColumnType("decimal(19, 2)");
+            entity.Property(e => e.NumeroMarcado)
+                .HasMaxLength(30)
+                .IsUnicode(false);
+            entity.Property(e => e.Oficial)
+                .IsRequired()
+                .HasMaxLength(100);
+            entity.Property(e => e.Sucursal)
+                .IsRequired()
+                .HasMaxLength(100);
+            entity.Property(e => e.Telefono)
+                .IsRequired()
+                .HasMaxLength(16)
+                .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<ValidacionLlamadas>(entity =>
+        {
+            entity.ToTable("ValidacionLlamadas", "Core");
+
+            entity.HasIndex(e => e.CodigoCredito, "IX_ValidacionLlamadas_CodigoCredito");
+
+            entity.HasIndex(e => new { e.CodigoCredito, e.DiaLlamada }, "UX_ValidacionLlamadas_CodigoCredito_Dia").IsUnique();
+
+            entity.Property(e => e.CodigoCredito)
+                .IsRequired()
+                .HasMaxLength(30)
+                .IsUnicode(false);
+            entity.Property(e => e.Comentario)
+                .HasMaxLength(500)
+                .IsUnicode(false);
+            entity.Property(e => e.Contesto).HasAnnotation("Relational:DefaultConstraintName", "DF_ValidacionLlamadas_Contesto");
+            entity.Property(e => e.CreadoEn)
+                .HasDefaultValueSql("(getdate())")
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_ValidacionLlamadas_CreadoEn")
+                .HasColumnType("datetime");
+            entity.Property(e => e.DiaLlamada)
+                .HasComputedColumnSql("(CONVERT([date],[FechaHoraInicio]))", true)
+                .HasColumnType("date");
+            entity.Property(e => e.DuracionSegundos).HasAnnotation("Relational:DefaultConstraintName", "DF_ValidacionLlamadas_Duracion");
+            entity.Property(e => e.FechaHoraFin).HasColumnType("datetime");
+            entity.Property(e => e.FechaHoraInicio).HasColumnType("datetime");
+            entity.Property(e => e.ModificadoEn).HasColumnType("datetime");
+            entity.Property(e => e.NumeroMarcado)
+                .IsRequired()
+                .HasMaxLength(30)
+                .IsUnicode(false);
         });
 
         OnModelCreatingPartial(modelBuilder);

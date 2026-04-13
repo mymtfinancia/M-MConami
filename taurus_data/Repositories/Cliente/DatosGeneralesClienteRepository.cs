@@ -431,6 +431,7 @@ namespace taurus_data.Repositories
                     };
                     await _dbContext.SqlQueryAsync<CambiarPromotorResult>("EXEC Credito.CambiarPromotor @IdCliente", sqlParameters);
                 }
+                await _dbContext.Procedures.SincronizarDesembolsosDelDiaAsync();
             }
             catch (Exception ex)
             {

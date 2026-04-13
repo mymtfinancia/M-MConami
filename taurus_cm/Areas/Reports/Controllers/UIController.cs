@@ -1865,5 +1865,121 @@ namespace taurus_cm.Areas.Reports.Controllers
             });
         }
 
+        public async Task<IActionResult> ValidacionLlamadaDesembolso() 
+        {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            var sucursales = await _context.Sucursal.ToListAsync();
+
+
+            sucursales = RestriccionesHelper.AplicarRestricciones_SP(
+              sucursales,
+              _applicationUser.UsuarioLogeado,
+              data => data.Where(a => a.Id == usuarioLogeado.Sucursal).ToList(),
+              data => data.Where(a => idsSucursales.Contains(a.Id)).ToList(),
+              data => data.Where(a => a.Id == usuarioLogeado.Id).ToList());
+
+            var sucursalesPermitidasIds = sucursales
+            .Select(s => s.Id)
+            .ToList();
+
+            List<ObtenerUsuariosConCarteraResult> oficial = await _context.Procedures.ObtenerUsuariosConCarteraAsync(this._userLoggedId);
+
+            oficial = oficial.Where(c => sucursalesPermitidasIds.Contains(c.IdSucursal)).ToList();
+
+            var supervisores = await _context.DatosGeneralesColaboradorV
+                .Where(s => s.Puesto == (int)EnumPuestos.SupervisorDeCreditos && s.Estado == true)
+                .ToListAsync();
+
+            supervisores = supervisores.Where(c => sucursalesPermitidasIds.Contains(c.Sucursal)).ToList();
+
+            ViewBag.Sucursal = sucursales;
+            ViewBag.oficiales = oficial;
+            return View();
+        }
+        [HttpGet]
+        [SecurityFilter("ValidacionLlamadaDesembolso")]
+        public async Task<IActionResult> FiltroValidacionLlamadasDesembolso(
+            DateTime initDate,
+            DateTime endDate,
+            int idSucursal = 0,
+            int idOficial = 0)
+        {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
+            var usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .FirstOrDefaultAsync(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()));
+
+            // Base: desembolsos verificados/aprobados en rango
+            IQueryable<ValidacionLlamadaDesembolsoV> baseQuery = _context.ValidacionLlamadaDesembolsoV
+                .AsNoTracking()
+                .Where(d =>
+                    d.FechaDesembolso.Value.Date >= initDate.Date &&
+                    d.FechaDesembolso.Value.Date <= endDate.Date);
+
+            List<ValidacionLlamadaDesembolsoV> prueba = await _context.ValidacionLlamadaDesembolsoV
+                .AsNoTracking()
+                .Where(d =>
+                    d.FechaDesembolso.Value.Date >= initDate.Date &&
+                    d.FechaDesembolso.Value.Date <= endDate.Date).ToListAsync();
+
+            // Restricciones
+            baseQuery = RestriccionesHelper.AplicarRestricciones(
+                baseQuery,
+                _applicationUser.UsuarioLogeado,
+                q => q.Where(d => d.IdSucursal == usuarioLogeado.Sucursal),
+                q => q.Where(d => d.IdSucursal.HasValue && idsSucursales.Contains(d.IdSucursal.Value)),
+                q => q.Where(d => d.IdOficial.HasValue && d.IdOficial.Value == usuarioLogeado.Id));
+
+            // Filtros UI
+            if (idSucursal != 0)
+                baseQuery = baseQuery.Where(d => d.IdSucursal == idSucursal);
+
+            if (idOficial != 0)
+                baseQuery = baseQuery.Where(d => d.IdOficial == idOficial);
+
+            var data = await baseQuery
+                .OrderByDescending(x => x.FechaDesembolso)
+                .ThenBy(x => x.Sucursal)
+                .ThenBy(x => x.Cliente)
+                .ToListAsync();
+
+            return PartialView("../Preview/_ValidacionLlamadas", data);
+        }
+        [HttpGet]
+        [SecurityFilter("ValidacionLlamadaDesembolso")]
+        public async Task<IActionResult> ObtenerDetalleValidacionLlamada(int idValidacion)
+        {
+            if (idValidacion <= 0)
+                return BadRequest(new { success = false, message = "IdValidacion inválido." });
+
+            var detalle = await _context.ValidacionLlamadaDesembolsoV
+            .AsNoTracking()
+            .Where(x => x.IdValidacion == idValidacion)
+            .Select(x => new
+            {
+                x.IdValidacion,
+                x.CodigoCredito,
+                x.NumeroMarcado,
+                x.FechaHoraInicio,
+                x.FechaHoraFin,
+                x.DuracionSegundos,
+                x.Contesto,
+                x.VerificoFechaPago,
+                x.Comentario,
+                x.EstadoValidacion
+            })
+            .FirstOrDefaultAsync();
+
+            if (detalle == null)
+                return NotFound(new { success = false, message = "No se encontró detalle para la validación indicada." });
+
+            return Json(new { success = true, data = detalle });
+        }
     }
-}
+}  
