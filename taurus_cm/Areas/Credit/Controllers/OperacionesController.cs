@@ -89,6 +89,47 @@ namespace taurus_cm.Areas.Credit.Controllers
 
             return View(credito);
         }
+        [HttpPost]
+        public async Task<IActionResult> ActualizarCelularCliente(int idCliente, string celular)
+        {
+            try
+            {
+                if (idCliente <= 0)
+                    return Json(new { success = false, message = "IdCliente inválido." });
+
+                celular = (celular ?? string.Empty).Trim();
+
+                if (string.IsNullOrWhiteSpace(celular))
+                    return Json(new { success = false, message = "Debe indicar un número de celular." });
+
+                // Opcional: normalizar a solo dígitos (igual que en MobilController)
+                string celularNormalizado = new string(celular.Where(char.IsDigit).ToArray());
+                if (string.IsNullOrWhiteSpace(celularNormalizado))
+                    return Json(new { success = false, message = "Número de celular inválido." });
+
+                var cliente = await _context.DatosGeneralesCliente
+                    .FirstOrDefaultAsync(c => c.Id == idCliente);
+
+                if (cliente == null)
+                    return Json(new { success = false, message = "Cliente no encontrado." });
+
+                cliente.Celular = celularNormalizado;
+                cliente.ModificadoEn = DateTime.Now;
+                cliente.IdModificadoPor = _userLoggedId;
+
+                await _context.SaveChangesAsync();
+
+                // Sincronizar desembolsos del día (SP)
+                await _context.Procedures.SincronizarDesembolsosDelDiaAsync();
+
+                return Json(new { success = true, message = "Número actualizado y desembolsos sincronizados." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error actualizando celular. IdCliente={IdCliente}", idCliente);
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
         [HttpGet]
         public async Task<IActionResult> DesembolsoArchivos(Guid guid)
         {

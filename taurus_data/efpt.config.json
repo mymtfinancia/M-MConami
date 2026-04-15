@@ -167,6 +167,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Core].[ValidacionLlamadas]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Credito].[ArqueoDesembolsador]",
          "ObjectType": 0
       },
@@ -328,6 +332,10 @@
       },
       {
          "Name": "[Core].[Usuarios]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Core].[ValidacionLlamadaDesembolso_V]",
          "ObjectType": 3
       },
       {

@@ -1,0 +1,307 @@
+﻿@{
+    ViewData["Title"] = "Validación de desembolso por llamadas";
+    List<Sucursal> sucu = ViewBag.Sucursal;
+    List<ObtenerUsuariosConCarteraResult> oficiales = ViewBag.oficiales;
+
+    // taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+}
+
+<div id="app" class="container-fluid flex-grow-1 container-p-y">
+    <div class="form-section-container">
+        <div class="card">
+            <h4 class="card-header text-info">Validación de llamadas</h4>
+            <div class="card-body">
+                <!-- Controles de fechas y botones -->
+                <div class="row d-flex align-items-center">
+                    <div class="col-md-2 col-6 mb-3">
+                        <label class="form-label">Fecha inicio</label>
+                        <input type="text" class="form-control" id="date-init" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
+                    </div>
+                    <div class="col-md-2 col-6 mb-3">
+                        <label class="form-label">Fecha fin</label>
+                        <input type="text" class="form-control" id="date-end" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
+                    </div>
+                    <div class="col-md-2 col-6 mb-3">
+                        <label class="form-label">Sucursal</label>
+                        <select class="form-control sucursales required-field" id="sucursal">
+                            <option value="0">Todas las Sucursales</option>
+                            @foreach (var item in sucu)
+                            {
+                                <option value="@item.Id">
+                                    @item.Nombre
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2 col-6 mb-3">
+                        <label class="form-label">Gestor</label>
+                        <select class="form-control gestores required-field" id="gestores">
+                            <option value="0">Todas los gestores</option>
+                            @foreach (var item in oficiales)
+                            {
+                                <option value="@item.Id">
+                                    @(item.Nombre + " " + item.Apellido)
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <!-- Botones de acción -->
+                    <div class="col-md-4 col-12 text-center">
+                        <div class="d-flex flex-md-row flex-column justify-content-center align-items-center gap-2">
+                            <a href="javascript:void(0);" class="btn btn-success mb-md-0 mb-2 mr-md-2 mr-2" v-on:click.prevent="submit">Refrescar</a>
+                           
+
+                            <a href="javascript:void(0);" data-url="@Url.Action("DescargaExcelArreglosDias", "Excel")" class="btn btn-info mb-md-0 mb-2 mr-md-2 mr-2 fs-2 fs-md-4 descargar-excel">
+                                <i class="far fa-file-excel"></i> Descargar
+                            </a>
+                            
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Renderizado de la vista parcial de tabla -->
+                <div class="row mt-4">
+                    <div class="col-12 card-table-section">
+                        <div class="js-loading-validacion text-center py-5 d-none">
+                            <div class="spinner-border text-info" role="status" aria-hidden="true"></div>
+                            <div class="mt-2 text-muted">Cargando...</div>
+                        </div>
+
+                        <div class="js-table-validacion">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal: Detalle de llamada -->
+                <div class="modal fade" id="modalDetalleLlamada" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-lg modal-dialog-centered">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Detalle de llamada</h5>
+                                <button type="button" class="btn-close" data-dismiss="modal" aria-label="Cerrar"></button>
+                            </div>
+
+                            <div class="modal-body">
+                                <dl class="row mb-0">
+                                    <dt class="col-sm-4">Fecha de creación</dt>
+                                    <dd class="col-sm-8" id="llamada-fecha">-</dd>
+
+                                    <dt class="col-sm-4">Duración</dt>
+                                    <dd class="col-sm-8" id="llamada-duracion">-</dd>
+
+                                    <dt class="col-sm-4">Contestó</dt>
+                                    <dd class="col-sm-8" id="llamada-contesto">-</dd>
+
+                                    <dt class="col-sm-4">Verificó fecha pago</dt>
+                                    <dd class="col-sm-8" id="llamada-verifico-fecha-pago">
+                                        <span class="badge badge-secondary">-</span>
+                                    </dd>
+
+                                    <dt class="col-sm-4">Comentario</dt>
+                                    <dd class="col-sm-8" id="llamada-comentario" style="white-space:pre-wrap">-</dd>
+                                </dl>
+                            </div>
+
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
+}
+
+@section Scripts {
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
+
+    <script type="module">
+        const { createApp, ref, nextTick } = Vue;
+
+        const app = createApp({
+            setup() {
+                const loading = ref(false);
+                const table = ref();
+
+                const setLoading = (isLoading) => {
+                    const $loader = $('.js-loading-validacion');
+                    const $tableHost = $('.js-table-validacion');
+
+                    if (isLoading) {
+                        $tableHost.addClass('d-none');
+                        $loader.removeClass('d-none');
+                    } else {
+                        $loader.addClass('d-none');
+                        $tableHost.removeClass('d-none');
+                    }
+                };
+
+                const initValidacionDataTables = () => {
+                    // Inicializa todas las tablas que vengan en la parcial (hay 2 tabs)
+                    $('.js-validacion-desembolso-dt').each(function () {
+                        const $t = $(this);
+
+                        // Evitar re-inicialización
+                        if ($.fn.DataTable.isDataTable(this)) {
+                            $t.DataTable().destroy();
+                        }
+
+                        $t.DataTable({
+                            pageLength: 10,
+                            autoWidth: false
+                        });
+                    });
+
+                    // Ajuste de columnas al cambiar de tab (DataTables en tabs ocultos)
+                    $('button[data-bs-toggle="tab"]').off('shown.bs.tab.validacionDT').on('shown.bs.tab.validacionDT', function () {
+                        $.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
+                    });
+                };
+
+                const submit = () => {
+                    const start = $("#date-init").val()?.ToServerStringDate();
+                    const end = $("#date-end").val()?.ToServerStringDate();
+                    const sucursal = $("#sucursal").val();
+                    const idgestor = $("#gestores").val();
+
+                    if (!start) return;
+
+                    loading.value = true;
+                    setLoading(true);
+
+                    $.ajax({
+                        url: '@Url.Action("FiltroValidacionLlamadasDesembolso")',
+                        type: "GET",
+                        data: {
+                            initDate: start,
+                            endDate: end,
+                            idSucursal: sucursal,
+                            idOficial: idgestor
+                        }
+                    })
+                    .done(function (response) {
+                        table.value = response;
+
+                        nextTick(() => {
+                            $('.js-table-validacion').html(response);
+                            initValidacionDataTables();
+                        });
+                    })
+                    .fail(function (xhr) {
+                        $('.js-table-validacion').html('<div class="alert alert-danger">No se pudieron cargar los datos.</div>');
+                    })
+                    .always(function () {
+                        loading.value = false;
+                        setLoading(false);
+                    });
+                }
+
+                return { table, loading, submit };
+            }
+        }).mount('#app');
+
+        $(document).ready(function () {
+            $('#date-init').datepicker({
+                format: 'dd/mm/yyyy',
+                autoclose: true
+            });
+
+            $('#gestores').select2({
+                placeholder: "**Todos los oficiales de crédito**",
+                minimumResultsForSearch: 0,
+                dropdownAutoWidth: true,
+                width: '100%',
+                dropdownCssClass: "select2-limit-height"
+            });
+        });
+    </script>
+    <script type="module">
+        function formatDuration(seconds) {
+                const s = parseInt(seconds ?? 0, 10);
+                if (!s || s < 0) return '0s';
+                const mm = Math.floor(s / 60);
+                const ss = s % 60;
+                return mm > 0 ? `${mm}m ${ss}s` : `${ss}s`;
+            }
+
+            function formatDateTime(value) {
+                if (!value) return '-';
+                const d = new Date(value);
+                if (Number.isNaN(d.getTime())) return '-';
+                return d.toLocaleString('es-ES');
+            }
+
+            function setModalLoading(isLoading) {
+                if (isLoading) {
+                    $('#llamada-fecha').text('Cargando...');
+                    $('#llamada-duracion').text('Cargando...');
+                    $('#llamada-contesto').text('Cargando...');
+                    $('#llamada-comentario').text('Cargando...');
+                    $('#llamada-verifico-fecha-pago').html('<span class="badge badge-secondary">Cargando...</span>');
+                }
+            }
+
+            // Delegado porque la tabla se inyecta por AJAX
+            $(document)
+                .off('click.validacion', '.js-ver-llamada')
+                .on('click.validacion', '.js-ver-llamada', function () {
+                    const idValidacion = parseInt($(this).data('id'), 10);
+                    if (!idValidacion) return;
+
+                    setModalLoading(true);
+
+                    // Bootstrap 4 (jQuery)
+                    $('#modalDetalleLlamada').modal('show');
+
+                    $.ajax({
+                        url: '@Url.Action("ObtenerDetalleValidacionLlamada")',
+                        type: 'GET',
+                        dataType: 'json',
+                        data: { idValidacion }
+                    })
+                    .done(function (resp) {
+                        if (!resp || resp.success !== true || !resp.data) {
+                            $('#llamada-fecha').text('-');
+                            $('#llamada-duracion').text('-');
+                            $('#llamada-contesto').text('-');
+                            $('#llamada-comentario').text('No se pudo obtener el detalle.');
+                            return;
+                        }
+
+                        const d = resp.data;
+
+                        $('#llamada-fecha').text(formatDateTime(d.fechaHoraInicio));
+                        $('#llamada-duracion').text(formatDuration(d.duracionSegundos));
+
+                        let contestoText = 'N/A';
+                        if (d.contesto === true) contestoText = 'Sí';
+                        else if (d.contesto === false) contestoText = 'No';
+                        $('#llamada-contesto').text(contestoText);
+
+                        $('#llamada-comentario').text(d.comentario ?? '-');
+
+                        let verificoHtml = '<span class="badge badge-secondary">N/A</span>';
+                        if (d.verificoFechaPago === true) verificoHtml = '<span class="badge badge-success">Sí</span>';
+                        else if (d.verificoFechaPago === false) verificoHtml = '<span class="badge badge-danger">No</span>';
+
+                        $('#llamada-verifico-fecha-pago').html(verificoHtml);
+                    })
+                    .fail(function () {
+                        $('#llamada-fecha').text('-');
+                        $('#llamada-duracion').text('-');
+                        $('#llamada-contesto').text('-');
+                        $('#llamada-comentario').text('Error consultando el detalle.');
+                        $('#llamada-verifico-fecha-pago').html('<span class="badge badge-secondary">-</span>');
+                    });
+                });
+    </script>
+}

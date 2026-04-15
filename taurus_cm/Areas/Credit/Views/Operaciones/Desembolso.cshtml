@@ -79,7 +79,33 @@
                                                         </tr>
                                                         <tr>
                                                             <td class="text-muted">Celular:</td>
-                                                            <td>@cliente.Celular</td>
+                                                            <td>
+                                                                @if (desdeTabla)
+                                                                {
+                                                                    <div class="input-group" style="max-width: 320px;">
+                                                                        <input type="text"
+                                                                               class="form-control js-celular-cliente celular"
+                                                                               value="@cliente.Celular"
+                                                                               inputmode="numeric"
+                                                                               autocomplete="off"
+                                                                               data-id-cliente="@Model.IdCliente" />
+
+                                                                        <div class="input-group-append">
+                                                                            <button type="button" class="btn btn-info js-actualizar-celular">
+                                                                                Actualizar
+                                                                            </button>
+                                                                        </div>
+                                                                    </div>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <input type="text"
+                                                                           class="form-control"
+                                                                           style="max-width: 320px;"
+                                                                           value="@cliente.Celular"
+                                                                           readonly />
+                                                                }
+                                                            </td>
                                                         </tr>
                                                         <tr>
                                                             <td><span class="text-muted">Municipio:</span></td>
@@ -574,6 +600,7 @@
     <script src="~/assets/vendor/libs/blueimp-gallery/gallery-indicator.js"></script>
     <script src="~/assets/vendor/libs/dropzone/dropzone.js"></script>
     <script src="~/Areas/Credit/Home/historial.js?v=1.0.4"></script>
+    <script src="~/assets/vendor/libs/input-mask/jquery.inputmask.js"></script>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
     <script type="module">
         const { createApp, nextTick, ref, onMounted } = Vue;
@@ -590,6 +617,7 @@
                 });
 
                 $(document).ready(function () {
+                      $(".celular").inputmask({ "mask": "9999-9999" });
                     initPhotoSwipeFromDOM('#photoswipe-section, #photoswipe-section-cedula, #photoswipe-section-negocio');
                     const localeDate = {
                         "format": "DD/MM/YYYY",
@@ -665,6 +693,96 @@
                         }
 
                     });
+                    $(document).on('click', '.js-actualizar-celular', function () {
+                        const $btn = $(this);
+                        const $input = $('.js-celular-cliente');
+                        const idCliente = parseInt($input.data('id-cliente'), 10);
+                        const celular = ($input.val() || '').toString().trim();
+
+                        if (!idCliente || !celular) {
+                            toastr.warning('Debe indicar un número de celular válido.');
+                            return;
+                        }
+
+                        Swal.fire({
+                            title: "¿Actualizar celular?",
+                            text: "Se modificará el número del cliente.",
+                            icon: "question",
+                            showCancelButton: true,
+                            confirmButtonColor: "#3085d6",
+                            cancelButtonColor: "#d33",
+                            confirmButtonText: "Sí, actualizar",
+                            cancelButtonText: "Cancelar"
+                        }).then((result) => {
+
+                            if (!result.isConfirmed) return;
+
+                            Swal.fire({
+                                title: "Actualizando...",
+                                text: "Por favor espere",
+                                allowOutsideClick: false,
+                                allowEscapeKey: false,
+                                didOpen: () => {
+                                    Swal.showLoading();
+                                }
+                            });
+
+                            $btn.prop('disabled', true);
+
+                            $.ajax({
+                                url: '@Url.Action("ActualizarCelularCliente", "Operaciones", new { Area = "Credit" })',
+                                type: 'POST',
+                                dataType: 'json',
+                                data: {
+                                    idCliente: idCliente,
+                                    celular: celular
+                                }
+                            })
+                            .done(function (res) {
+
+                                if (res && res.success) {
+
+                                    Swal.fire({
+                                        icon: "success",
+                                        title: "Actualizado",
+                                        text: res.message || "Celular actualizado correctamente",
+                                        confirmButtonColor: "#3085d6"
+                                    });
+
+                                    setTimeout(() => location.reload(), 800);
+
+                                } else {
+                                    Swal.fire({
+                                        icon: "warning",
+                                        title: "Atención",
+                                        text: res?.message || "No se pudo actualizar el celular"
+                                    });
+                                }
+
+                            })
+                            .fail(function (xhr) {
+
+                                const msg =
+                                    xhr?.responseJSON?.message ||
+                                    xhr?.responseJSON?.Message ||
+                                    xhr?.responseText ||
+                                    'Error actualizando el celular.';
+
+                                Swal.fire({
+                                    icon: "error",
+                                    title: "Error",
+                                    text: msg
+                                });
+
+                            })
+                            .always(function () {
+                                $btn.prop('disabled', false);
+                            });
+
+                        });
+
+                    });
+
                     $('.btn-guardar').click(function () {
 
                         let fechaCuota = $('.fecha-primer-cuota').val().ToServerStringDate();

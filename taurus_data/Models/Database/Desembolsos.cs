@@ -56,4 +56,6 @@ public partial class Desembolsos
     public int? IdPromotor { get; set; }
 
     public string Promotor { get; set; }
+
+    public string Celular { get; set; }
 }
