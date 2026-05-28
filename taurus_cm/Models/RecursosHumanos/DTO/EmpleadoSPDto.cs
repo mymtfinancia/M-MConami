@@ -30,6 +30,7 @@
         public int? JefeInmediatoId { get; set; }
         public int? TipoContratoId { get; set; }
         public decimal? SalarioBase { get; set; }
+        public decimal? BonoFijo { get; set; }
         public int? MonedaId { get; set; }
         public int? CicloSalarialId { get; set; }
         public bool AfectoINSS { get; set; }
@@ -43,6 +44,7 @@
         public int? TipoJornadaId { get; set; }
         // Vinculación
         public Guid? UsuarioVinculadoId { get; set; }
+        public int SucursalId { get; set; }
 
         // Listas (detalles)
         public List<EstudioDto> Estudios { get; set; } = new();

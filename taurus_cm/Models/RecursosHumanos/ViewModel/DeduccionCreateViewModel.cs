@@ -1,0 +1,133 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace taurus_cm.Models.RecursosHumanos.ViewModel
+{
+    public class DeduccionesIndexViewModel
+    {
+        public List<DeduccionEmpleadoListadoViewModel> Empleados { get; set; } = new();
+        public bool PuedeCrearRegistro { get; set; }
+        public bool PuedeSeleccionarEmpleado { get; set; }
+        public int? EmpleadoActualId { get; set; }
+        public bool TieneEmpleadoVinculado => EmpleadoActualId.HasValue;
+        public int TotalDeduccionesActivas => Empleados.Sum(x => x.TotalDeduccionesActivas);
+        public int TotalPrestamosActivos => Empleados.Sum(x => x.TotalPrestamosActivos);
+        public decimal MontoDeduccionesActivas => Empleados.Sum(x => x.MontoDeduccionesActivas);
+        public decimal SaldoPrestamosActivos => Empleados.Sum(x => x.SaldoPrestamosActivos);
+    }
+
+    public class DeduccionEmpleadoListadoViewModel
+    {
+        public int EmpleadoId { get; set; }
+        public string NombreEmpleado { get; set; } = string.Empty;
+        public string CodigoEmpleado { get; set; } = string.Empty;
+        public string Cargo { get; set; } = string.Empty;
+        public string Sucursal { get; set; } = string.Empty;
+        public DateTime? FechaIngreso { get; set; }
+        public int TotalDeduccionesActivas { get; set; }
+        public int TotalPrestamosActivos { get; set; }
+        public decimal MontoDeduccionesActivas { get; set; }
+        public decimal SaldoPrestamosActivos { get; set; }
+        public DateTime? UltimoMovimiento { get; set; }
+        public bool EsEmpleadoActual { get; set; }
+    }
+
+    public class DeduccionEmpleadoDetalleViewModel
+    {
+        public int EmpleadoId { get; set; }
+        public string NombreEmpleado { get; set; } = string.Empty;
+        public string CodigoEmpleado { get; set; } = string.Empty;
+        public string Cargo { get; set; } = string.Empty;
+        public string Sucursal { get; set; } = string.Empty;
+        public DateTime? FechaIngreso { get; set; }
+        public decimal SalarioBase { get; set; }
+        public decimal BonoFijo { get; set; }
+        public bool PuedeCrearRegistro { get; set; }
+        public bool PuedeDescartarRegistro { get; set; }
+        public List<DeduccionRegistroListadoViewModel> Deducciones { get; set; } = new();
+        public List<PrestamoListadoViewModel> Prestamos { get; set; } = new();
+        public int TotalDeduccionesActivas => Deducciones.Count(x => x.Activa);
+        public decimal MontoDeduccionesActivas => Deducciones.Where(x => x.Activa).Sum(x => x.Monto);
+        public int TotalPrestamosActivos => Prestamos.Count(x => x.Saldo > 0);
+        public decimal SaldoPrestamosActivos => Prestamos.Where(x => x.Saldo > 0).Sum(x => x.Saldo);
+    }
+
+    public class DeduccionRegistroListadoViewModel
+    {
+        public int Id { get; set; }
+        public DateTime Fecha { get; set; }
+        public DateTime? FechaInicio { get; set; }
+        public DateTime? FechaFin { get; set; }
+        public decimal Monto { get; set; }
+        public string Concepto { get; set; } = string.Empty;
+        public string TipoAplicacion { get; set; } = string.Empty;
+        public string TipoDeduccion { get; set; } = string.Empty;
+        public decimal? Porcentaje { get; set; }
+        public decimal MontoAplicadoBase { get; set; }
+        public decimal MontoAplicadoBono { get; set; }
+        public bool AfectaIr { get; set; }
+        public bool Aprobado { get; set; }
+        public bool Activa { get; set; }
+        public bool PuedeDescartar { get; set; }
+        public string TipoDeduccionTexto =>
+            TipoDeduccion switch
+            {
+                "UNICA" => "Unica",
+                "CICLICA" => "Ciclica",
+                "PORCENTUAL" => "Porcentual",
+                _ => TipoDeduccion
+            };
+    }
+
+    public class PrestamoListadoViewModel
+    {
+        public int Id { get; set; }
+        public DateTime Fecha { get; set; }
+        public decimal Monto { get; set; }
+        public int Cuotas { get; set; }
+        public decimal CuotaMonto { get; set; }
+        public decimal Saldo { get; set; }
+        public string Frecuencia { get; set; } = string.Empty;
+        public string TipoAplicacion { get; set; } = string.Empty;
+        public string EstadoCodigo { get; set; } = string.Empty;
+        public string EstadoNombre { get; set; } = string.Empty;
+        public string Observacion { get; set; } = string.Empty;
+        public int CuotasPagadas { get; set; }
+        public int CuotasPendientes { get; set; }
+        public DateTime? ProximoVencimiento { get; set; }
+    }
+
+    public class DeduccionCreateViewModel
+    {
+        [Required]
+        public int EmpleadoId { get; set; }
+
+        [Required]
+        public string TipoDeduccion { get; set; } = string.Empty;
+
+        [Required]
+        public string Concepto { get; set; } = string.Empty;
+
+        [Range(0.01, double.MaxValue)]
+        public decimal Monto { get; set; }
+
+        public decimal? Porcentaje { get; set; }
+        public int? Cuotas { get; set; }
+
+        [Required]
+        public DateTime FechaInicio { get; set; }
+
+        public DateTime? FechaFin { get; set; }
+        public bool AfectaIR { get; set; }
+        public string TipoAplicacion { get; set; } = "BASE";
+        public string Frecuencia { get; set; } = "QUINCENAL";
+        public List<EmpleadoSelectVM> Empleados { get; set; } = new();
+    }
+
+    public class EmpleadoSelectVM
+    {
+        public int Id { get; set; }
+        public string Nombre { get; set; } = string.Empty;
+        public string Codigo { get; set; } = string.Empty;
+        public string Sucursal { get; set; } = string.Empty;
+    }
+}

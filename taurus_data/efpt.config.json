@@ -271,6 +271,18 @@
          "ObjectType": 0
       },
       {
+         "Name": "[RH].[AguinaldoDetalle]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[Aguinaldos]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[AsistenciaEmpleado]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[RH].[BitacoraCambios]",
          "ObjectType": 0
       },
@@ -331,6 +343,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[RH].[LiquidacionDetalle]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[RH].[Liquidaciones]",
          "ObjectType": 0
       },
@@ -359,7 +375,19 @@
          "ObjectType": 0
       },
       {
+         "Name": "[RH].[TipoSalida]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[RH].[TiposJornada]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[VacacionCierreMensual]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[VacacionEmpleado]",
          "ObjectType": 0
       },
       {
@@ -372,6 +400,10 @@
       },
       {
          "Name": "[RH].[VacacionesSaldo]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[VacacionMovimiento]",
          "ObjectType": 0
       },
       {

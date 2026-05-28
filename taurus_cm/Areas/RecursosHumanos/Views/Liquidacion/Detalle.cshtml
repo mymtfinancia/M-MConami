@@ -1,0 +1,384 @@
+@using taurus_cm.Models.RecursosHumanos.ViewModel
+@model LiquidacionDetalleViewModel
+
+@{
+    ViewBag.Title = "Detalle de Liquidación";
+}
+
+@section styles
+{
+    <style>
+        .page-subtitle {
+            color: rgba(0,0,0,.6);
+        }
+
+        .summary-card {
+            border: 1px solid rgba(0,0,0,.06);
+            border-radius: 14px;
+            background: #fff;
+            transition: all .2s;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 .35rem 1rem rgba(0,0,0,.08);
+        }
+
+        .summary-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .meta-card {
+            border: 1px solid rgba(0,0,0,.06);
+            border-radius: 14px;
+            background: #fff;
+        }
+    </style>
+}
+
+<div class="container-fluid mt-2">
+    <div class="row justify-content-center p-2">
+        <div class="col-lg-12">
+
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-header bg-white border-0 py-3">
+                    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3">
+                        <div>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="rounded-circle d-inline-flex align-items-center justify-content-center"
+                                     style="width:48px;height:48px;background:rgba(13,110,253,.1);">
+                                    <i class="fas fa-file-invoice-dollar text-primary"></i>
+                                </div>
+
+                                <div>
+                                    <h4 class="mb-0 text-primary">Detalle de Liquidación</h4>
+                                    <div class="page-subtitle">
+                                        @Model.NombreEmpleado - @Model.TipoSalidaNombre
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="@Url.Action("Index", "Liquidacion", new { area = "RecursosHumanos" })"
+                               class="btn btn-light border">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                Volver
+                            </a>
+
+                            @if (Model.EstadoProcesoId != 3)
+                            {
+                                <button type="button" class="btn btn-warning" id="btnAprobar" data-id="@Model.Id">
+                                    <i class="fas fa-check me-2"></i>
+                                    Aprobar
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6 col-lg-3">
+                    <div class="summary-card p-3 h-100">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <div class="text-muted small text-uppercase">Vacaciones</div>
+                                <h4 class="mb-0 mt-1 text-dark">C$ @Model.VacacionesPendientes.ToString("N2")</h4>
+                            </div>
+                            <div class="summary-icon bg-primary-subtle text-primary">
+                                <i class="fas fa-umbrella-beach"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="summary-card p-3 h-100">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <div class="text-muted small text-uppercase">Aguinaldo</div>
+                                <h4 class="mb-0 mt-1 text-dark">C$ @Model.Aguinaldo.ToString("N2")</h4>
+                            </div>
+                            <div class="summary-icon bg-info-subtle text-info">
+                                <i class="fas fa-gift"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="summary-card p-3 h-100">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <div class="text-muted small text-uppercase">Indemnización</div>
+                                <h4 class="mb-0 mt-1 text-dark">C$ @Model.Indemnizacion.ToString("N2")</h4>
+                            </div>
+                            <div class="summary-icon bg-warning-subtle text-warning">
+                                <i class="fas fa-balance-scale"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6 col-lg-3">
+                    <div class="summary-card p-3 h-100">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <div class="text-muted small text-uppercase">Neto a pagar</div>
+                                <h4 class="mb-0 mt-1 text-success">C$ @Model.NetoPagar.ToString("N2")</h4>
+                            </div>
+                            <div class="summary-icon bg-success-subtle text-success">
+                                <i class="fas fa-wallet"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-lg-6">
+                    <div class="meta-card p-3 h-100">
+                        <h6 class="text-uppercase text-muted mb-3">Información general</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="small text-muted">Empleado</div>
+                                <div class="fw-semibold">@Model.NombreEmpleado</div>
+                                <div class="small text-muted">@Model.CodigoEmpleado</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="small text-muted">Cargo</div>
+                                <div class="fw-semibold">@Model.Cargo</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="small text-muted">Tipo de salida</div>
+                                <div class="fw-semibold">@Model.TipoSalidaNombre</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="small text-muted">Estado</div>
+                                <div class="fw-semibold">@Model.EstadoNombre</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="small text-muted">Fecha ingreso</div>
+                                <div class="fw-semibold">@(Model.FechaIngreso?.ToString("dd/MM/yyyy") ?? "")</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="small text-muted">Fecha salida</div>
+                                <div class="fw-semibold">@(Model.FechaSalida?.ToString("dd/MM/yyyy") ?? "")</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="small text-muted">Fecha liquidación</div>
+                                <div class="fw-semibold">@(Model.FechaLiquidacion?.ToString("dd/MM/yyyy") ?? "")</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="small text-muted">Antigüedad</div>
+                                <div class="fw-semibold">@Model.AntiguedadAnios.ToString("N2") años</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="meta-card p-3 h-100">
+                        <h6 class="text-uppercase text-muted mb-3">Parámetros de cálculo</h6>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="small text-muted">Salario promedio</div>
+                                <div class="fw-semibold">C$ @Model.SalarioPromedio.ToString("N2")</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="small text-muted">Días vacaciones</div>
+                                <div class="fw-semibold">@Model.DiasVacacionesPendientes.ToString("N2")</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="small text-muted">Días aguinaldo</div>
+                                <div class="fw-semibold">@Model.DiasAguinaldoPendiente.ToString("N2")</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="small text-muted">Días indemnización</div>
+                                <div class="fw-semibold">@Model.DiasIndemnizacion.ToString("N2")</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="small text-muted">Días preaviso</div>
+                                <div class="fw-semibold">@Model.DiasPreaviso</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="small text-muted">Monto preaviso</div>
+                                <div class="fw-semibold">C$ @Model.Preaviso.ToString("N2")</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="small text-muted">Días salario pendiente</div>
+                                <div class="fw-semibold">@Model.DiasSalarioPendiente</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="small text-muted">Salario pendiente</div>
+                                <div class="fw-semibold">C$ @Model.SalarioPendiente.ToString("N2")</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.ObservacionCalculo) || !string.IsNullOrWhiteSpace(Model.Motivo))
+            {
+                <div class="card shadow-sm border-0 mb-3">
+                    <div class="card-body">
+                        <h6 class="text-uppercase text-muted mb-2">Observaciones</h6>
+                        @if (!string.IsNullOrWhiteSpace(Model.Motivo))
+                        {
+                            <div><strong>Motivo:</strong> @Model.Motivo</div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(Model.ObservacionCalculo))
+                        {
+                            <div class="mt-2"><strong>Cálculo:</strong> @Model.ObservacionCalculo</div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <div class="row g-3">
+                <div class="col-lg-6">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-header bg-white border-0 py-3">
+                            <h5 class="mb-0">Ingresos</h5>
+                        </div>
+                        <div class="table-responsive p-2">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th>Concepto</th>
+                                        <th class="text-end">Monto</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model.Ingresos.Any())
+                                    {
+                                        foreach (var item in Model.Ingresos)
+                                        {
+                                            <tr>
+                                                <td>@item.Nombre</td>
+                                                <td class="text-end text-primary fw-semibold">C$ @item.Monto.ToString("N2")</td>
+                                            </tr>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr>
+                                            <td colspan="2" class="text-center text-muted py-4">
+                                                Sin ingresos registrados.
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot class="bg-light">
+                                    <tr>
+                                        <th class="text-end">Total ingresos:</th>
+                                        <th class="text-end text-primary">C$ @Model.TotalIngresos.ToString("N2")</th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-6">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-header bg-white border-0 py-3">
+                            <h5 class="mb-0">Deducciones</h5>
+                        </div>
+                        <div class="table-responsive p-2">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th>Concepto</th>
+                                        <th class="text-end">Monto</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @if (Model.Deducciones.Any())
+                                    {
+                                        foreach (var item in Model.Deducciones)
+                                        {
+                                            <tr>
+                                                <td>@item.Nombre</td>
+                                                <td class="text-end text-danger fw-semibold">C$ @item.Monto.ToString("N2")</td>
+                                            </tr>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <tr>
+                                            <td colspan="2" class="text-center text-muted py-4">
+                                                Sin deducciones registradas.
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot class="bg-light">
+                                    <tr>
+                                        <th class="text-end">Total deducciones:</th>
+                                        <th class="text-end text-danger">C$ @Model.TotalDeducciones.ToString("N2")</th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@Html.AntiForgeryToken()
+
+@section scripts
+{
+    <script>
+        $(document).on('click', '#btnAprobar', function () {
+            let id = $(this).data('id');
+
+            Swal.fire({
+                title: '¿Aprobar liquidación?',
+                text: 'La liquidación quedará aprobada para el proceso.',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Sí, aprobar',
+                cancelButtonText: 'Cancelar',
+                confirmButtonColor: '#f0ad4e'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '@Url.Action("Aprobar", "Liquidacion")',
+                        type: 'POST',
+                        headers: {
+                            'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                        },
+                        data: { id: id },
+                        success: function (response) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Liquidación aprobada',
+                                text: response.message
+                            }).then(() => {
+                                location.reload();
+                            });
+                        },
+                        error: function (xhr) {
+                            let mensaje = xhr.responseJSON?.message ?? 'Ocurrió un error inesperado.';
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: mensaje
+                            });
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+}

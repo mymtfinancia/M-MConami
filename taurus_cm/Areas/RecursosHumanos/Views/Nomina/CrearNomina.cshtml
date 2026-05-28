@@ -105,7 +105,7 @@
                     <!-- BARRA DE INFORMACIÓN -->
                     <div class="px-4 py-3 border-top border-bottom bg-light bg-opacity-50">
                         <div class="row g-3 align-items-center">
-                            <div class="col-lg-7">
+                            <div class="col-lg-6">
                                 <div class="d-flex flex-column flex-md-row gap-2 gap-md-4 align-items-md-center">
                                     <span class="kpi-pill">
                                         <i class="fas fa-calendar-alt me-2"></i>@Model.NombrePeriodo
@@ -130,8 +130,8 @@
                             </div>
 
                             <!-- ACCIONES -->
-                            <div class="col-lg-5 text-lg-end">
-                                <div class="btn-group shadow-sm" role="group" aria-label="Acciones nómina">
+                            <div class="col-lg-6 text-lg-end">
+                                <div class="d-inline-flex flex-wrap gap-2 align-items-center">
                                     @if (Model.EstadoNombre == "Abierta")
                                     {
                                         <form id="frmGenerarNomina" action="@Url.Action("GenerarNomina")" method="post" class="d-inline">
@@ -147,9 +147,64 @@
                                         </a>
                                     }
 
-                                    <button type="button" class="btn btn-white text-secondary border">
-                                        <i class="fas fa-chart-bar me-2"></i>Reportes
-                                    </button>
+                                    <div class="dropdown d-inline-block">
+                                        <button type="button"
+                                                class="btn btn-white text-secondary border dropdown-toggle"
+                                                data-toggle="dropdown"
+                                                aria-haspopup="true"
+                                                aria-expanded="false">
+
+                                            <i class="fas fa-chart-bar mr-2"></i>Reportes
+                                        </button>
+
+                                        <div class="dropdown-menu dropdown-menu-right shadow-sm">
+
+                                            <a class="dropdown-item"
+                                               href="@Url.Action("ReporteInss", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })">
+
+                                                <i class="fas fa-file-alt mr-2 text-primary"></i>
+                                                Reporte INSS
+                                            </a>
+
+                                            <a class="dropdown-item"
+                                               href="@Url.Action("ExcelReporteInss", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })">
+
+                                                <i class="fas fa-file-excel mr-2 text-success"></i>
+                                                Excel INSS
+                                            </a>
+
+                                            <a class="dropdown-item"
+                                               href="@Url.Action("ReporteBaseBono", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })">
+
+                                                <i class="fas fa-columns mr-2 text-info"></i>
+                                                Nómina base y bono
+                                            </a>
+
+                                            <a class="dropdown-item"
+                                               href="@Url.Action("ExcelReporteBaseBono", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })">
+
+                                                <i class="fas fa-file-excel mr-2 text-success"></i>
+                                                Excel base y bono
+                                            </a>
+
+                                            <div class="dropdown-divider"></div>
+
+                                            <a class="dropdown-item"
+                                               href="@Url.Action("ReporteCompleto", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })">
+
+                                                <i class="fas fa-list-ul mr-2 text-dark"></i>
+                                                Nómina completa
+                                            </a>
+
+                                            <a class="dropdown-item"
+                                               href="@Url.Action("ExcelReporteCompleto", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })">
+
+                                                <i class="fas fa-file-excel mr-2 text-success"></i>
+                                                Excel nómina completa
+                                            </a>
+
+                                        </div>
+                                    </div>
 
                                     <button type="button" class="btn btn-white text-info border">
                                         <i class="fas fa-envelope me-2"></i>Enviar colillas
@@ -225,10 +280,12 @@
 
                                             <td class="text-end text-secondary">
                                                 C$ @item.Ingresos.ToString("N2")
+                                                <div class="small text-muted">Base: @item.IngresosBase.ToString("N2") | Bono: @item.IngresosBono.ToString("N2")</div>
                                             </td>
 
                                             <td class="text-end text-danger opacity-75">
                                                 C$ @item.Deducciones.ToString("N2")
+                                                <div class="small text-muted">Base: @item.DeduccionesBase.ToString("N2") | Bono: @item.DeduccionesBono.ToString("N2")</div>
                                             </td>
 
                                             <td class="text-end pe-4">

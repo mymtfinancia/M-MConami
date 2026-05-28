@@ -21,6 +21,20 @@ public partial class NominaEmpleados
 
     public decimal? NetoPagar { get; set; }
 
+    public decimal? Bonofijo { get; set; }
+
+    public decimal? TotalIngresosBase { get; set; }
+
+    public decimal? TotalIngresosBono { get; set; }
+
+    public decimal? TotalDeduccionesBase { get; set; }
+
+    public decimal? TotalDeduccionesBono { get; set; }
+
+    public decimal? NetoBase { get; set; }
+
+    public decimal? NetoBono { get; set; }
+
     public virtual Empleados Empleado { get; set; }
 
     public virtual ICollection<InssMovimientos> InssMovimientos { get; set; } = new List<InssMovimientos>();

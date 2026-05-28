@@ -44,8 +44,6 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         [HttpGet]
         public async Task<IActionResult> Editar(int id)
         {
-            await CargarListasDesplegables();
-
             var empleado = await _context.Empleados
                 .Include(e => e.Estudios)
                 .Include(e => e.Familiares)
@@ -55,6 +53,8 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
             if (empleado == null)
                 return NotFound();
+
+            await CargarListasDesplegables(empleado.UsuarioVinculadoId);
 
             // Asegurar listas no null para la vista (por los @for)
             empleado.Estudios ??= new List<Estudios>();
@@ -87,22 +87,43 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             ViewBag.RangoHoras = await _context.RangoHoras.ToListAsync();
             ViewBag.TiposJornada = await _context.TiposJornada.ToListAsync();
             ViewBag.DepartamentosInternos = await _context.Departamentos1.ToListAsync();
+            ViewBag.sucursal = await _context.Sucursal.ToListAsync();
 
-            var puestosGerenciales = new List<int>
-            {
-                (int)EnumPuestos.GerenteRegional,
-                (int)EnumPuestos.GerenteOperativa,
-                (int)EnumPuestos.SupervisorDeCreditos
-            };
+            var usuariosVinculados = await _context.Empleados
+                .AsNoTracking()
+                .Where(x => !string.IsNullOrWhiteSpace(x.UsuarioVinculadoId)
+                    && x.UsuarioVinculadoId != usuarioSeleccionadoId)
+                .Select(x => x.UsuarioVinculadoId!)
+                .Distinct()
+                .ToListAsync();
 
-            var empleados = await _context.DatosGeneralesColaboradorV.Where(d => puestosGerenciales.Contains(d.Puesto)).ToListAsync();
-            ViewBag.Jefes = empleados
+            ViewBag.UsuariosVinculables = await _context.DatosGeneralesColaboradorV
+                .AsNoTracking()
+                .Where(x => (x.Estado == true && !usuariosVinculados.Contains(x.UserId))
+                    || x.UserId == usuarioSeleccionadoId)
+                .OrderBy(x => x.Nombres)
+                .ThenBy(x => x.Apellidos)
+                .Select(x => new UsuarioVinculableItem
+                {
+                    UserId = x.UserId,
+                    NombreCompleto = (x.Nombres ?? "") + " " + (x.Apellidos ?? ""),
+                    Correo = x.Correo ?? "",
+                    Puesto = x.NombrePuesto ?? "",
+                    Sucursal = x.NombreSucursal ?? ""
+                })
+                .ToListAsync();
+
+            ViewBag.Jefes = await _context.Empleados
+                .AsNoTracking()
+                .Where(e => e.EstadoId == 2)
+                .OrderBy(e => e.Nombres)
+                .ThenBy(e => e.Apellidos)
                 .Select(e => new JefeItem
                 {
                     Id = e.Id,
                     NombreCompleto = $"{e.Nombres} {e.Apellidos}"
                 })
-                .ToList();
+                .ToListAsync();
 
             ViewBag.Municipios = new List<Municipios>();
         }
@@ -199,6 +220,23 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             {
                 return RedirectToAction(nameof(Index));
             }
+        }
+
+        public sealed class UsuarioVinculableItem
+        {
+            public string UserId { get; set; } = string.Empty;
+            public string NombreCompleto { get; set; } = string.Empty;
+            public string Correo { get; set; } = string.Empty;
+            public string Puesto { get; set; } = string.Empty;
+            public string Sucursal { get; set; } = string.Empty;
+            public string TextoCorto =>
+                string.IsNullOrWhiteSpace(Correo)
+                    ? NombreCompleto
+                    : $"{NombreCompleto} - {Correo}";
+            public string Texto =>
+                string.IsNullOrWhiteSpace(Correo)
+                    ? $"{NombreCompleto} - {Puesto} ({Sucursal})"
+                    : $"{NombreCompleto} - {Correo} - {Puesto} ({Sucursal})";
         }
     }
 }

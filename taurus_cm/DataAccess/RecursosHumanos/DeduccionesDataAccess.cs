@@ -1,0 +1,533 @@
+using Microsoft.EntityFrameworkCore;
+using taurus_cm.Models.RecursosHumanos.ViewModel;
+using taurus_data.Constants;
+using taurus_data.Interfaces;
+using taurus_data.Models.Database;
+
+namespace taurus_cm.DataAccess.RecursosHumanos
+{
+    public class DeduccionesDataAccess
+    {
+        private readonly credit_managerContext _context;
+        private readonly IApplicationUser _applicationUser;
+
+        public DeduccionesDataAccess(
+            credit_managerContext context,
+            IApplicationUser applicationUser)
+        {
+            _context = context;
+            _applicationUser = applicationUser;
+        }
+
+        public async Task<DeduccionesIndexViewModel> ObtenerInicioAsync()
+        {
+            var usuario = ObtenerUsuarioActual();
+            var empleadoActual = await ObtenerEmpleadoActualAsync();
+            var empleadoIds = await ObtenerEmpleadoIdsVisiblesAsync();
+
+            var modelo = new DeduccionesIndexViewModel
+            {
+                PuedeCrearRegistro = empleadoActual != null || PuedeGestionarDeducciones(usuario.IdPuesto),
+                PuedeSeleccionarEmpleado = PuedeGestionarDeducciones(usuario.IdPuesto),
+                EmpleadoActualId = empleadoActual?.Id
+            };
+
+            if (empleadoIds.Count == 0)
+                return modelo;
+
+            var empleados = await _context.Empleados
+                .Include(x => x.Cargo)
+                .AsNoTracking()
+                .Where(x => empleadoIds.Contains(x.Id))
+                .Select(x => new
+                {
+                    x.Id,
+                    x.CodigoEmpleado,
+                    x.Nombres,
+                    x.Apellidos,
+                    Cargo = x.Cargo != null ? x.Cargo.Nombre : null,
+                    x.SucursalTrabajoId,
+                    x.FechaIngreso
+                })
+                .ToListAsync();
+
+            var sucursalIds = empleados
+                .Where(x => x.SucursalTrabajoId.HasValue)
+                .Select(x => x.SucursalTrabajoId!.Value)
+                .Distinct()
+                .ToList();
+
+            var sucursales = await _context.Sucursal
+                .AsNoTracking()
+                .Where(x => sucursalIds.Contains(x.Id))
+                .ToDictionaryAsync(x => x.Id, x => x.Nombre);
+
+            var deducciones = await _context.Deducciones
+                .AsNoTracking()
+                .Where(x => empleadoIds.Contains(x.EmpleadoId))
+                .GroupBy(x => x.EmpleadoId)
+                .Select(x => new
+                {
+                    EmpleadoId = x.Key,
+                    TotalActivas = x.Count(y => y.Activa),
+                    MontoActivo = x.Where(y => y.Activa).Sum(y => y.Monto ?? 0),
+                    UltimaFecha = x.Max(y => (DateTime?)y.Fecha)
+                })
+                .ToDictionaryAsync(x => x.EmpleadoId, x => x);
+
+            var prestamos = (await ObtenerPrestamosRawAsync())
+                .Where(x => empleadoIds.Contains(x.EmpleadoId))
+                .GroupBy(x => x.EmpleadoId)
+                .ToDictionary(
+                    x => x.Key,
+                    x => new
+                    {
+                        TotalActivos = x.Count(y => y.Saldo > 0),
+                        SaldoActivo = x.Where(y => y.Saldo > 0).Sum(y => y.Saldo),
+                        UltimaFecha = x.Max(y => (DateTime?)y.Fecha)
+                    });
+
+            modelo.Empleados = empleados
+                .OrderByDescending(x => x.Id == empleadoActual?.Id)
+                .ThenBy(x => x.Nombres)
+                .ThenBy(x => x.Apellidos)
+                .Select(x =>
+                {
+                    deducciones.TryGetValue(x.Id, out var resumenDeduccion);
+                    prestamos.TryGetValue(x.Id, out var resumenPrestamo);
+
+                    return new DeduccionEmpleadoListadoViewModel
+                    {
+                        EmpleadoId = x.Id,
+                        NombreEmpleado = $"{x.Nombres} {x.Apellidos}".Trim(),
+                        CodigoEmpleado = x.CodigoEmpleado ?? string.Empty,
+                        Cargo = x.Cargo ?? "Sin cargo",
+                        Sucursal = x.SucursalTrabajoId.HasValue && sucursales.TryGetValue(x.SucursalTrabajoId.Value, out var sucursal)
+                            ? sucursal
+                            : "Sin sucursal",
+                        FechaIngreso = x.FechaIngreso,
+                        TotalDeduccionesActivas = resumenDeduccion?.TotalActivas ?? 0,
+                        MontoDeduccionesActivas = resumenDeduccion?.MontoActivo ?? 0,
+                        TotalPrestamosActivos = resumenPrestamo?.TotalActivos ?? 0,
+                        SaldoPrestamosActivos = resumenPrestamo?.SaldoActivo ?? 0,
+                        UltimoMovimiento = MaxDate(resumenDeduccion?.UltimaFecha, resumenPrestamo?.UltimaFecha),
+                        EsEmpleadoActual = x.Id == empleadoActual?.Id
+                    };
+                })
+                .ToList();
+
+            return modelo;
+        }
+
+        public async Task<DeduccionEmpleadoDetalleViewModel?> ObtenerDetalleEmpleadoAsync(int empleadoId)
+        {
+            if (!await PuedeVerEmpleadoAsync(empleadoId))
+                throw new UnauthorizedAccessException("No tienes permisos para ver este colaborador.");
+
+            var empleado = await _context.Empleados
+                .Include(x => x.Cargo)
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.Id == empleadoId);
+
+            if (empleado == null)
+                return null;
+
+            var sucursal = empleado.SucursalTrabajoId.HasValue
+                ? await _context.Sucursal
+                    .AsNoTracking()
+                    .Where(x => x.Id == empleado.SucursalTrabajoId.Value)
+                    .Select(x => x.Nombre)
+                    .FirstOrDefaultAsync()
+                : null;
+
+            var deducciones = await _context.Deducciones
+                .AsNoTracking()
+                .Where(x => x.EmpleadoId == empleadoId)
+                .OrderByDescending(x => x.Fecha)
+                .ThenByDescending(x => x.Id)
+                .Select(x => new DeduccionRegistroListadoViewModel
+                {
+                    Id = x.Id,
+                    Fecha = x.Fecha,
+                    FechaInicio = x.FechaInicio,
+                    FechaFin = x.FechaFin,
+                    Monto = x.Monto ?? 0,
+                    Concepto = x.Concepto ?? string.Empty,
+                    TipoAplicacion = x.TipoAplicacion ?? string.Empty,
+                    TipoDeduccion = x.TipoDeduccion ?? string.Empty,
+                    Porcentaje = x.Porcentaje,
+                    MontoAplicadoBase = x.MontoAplicadoBase ?? 0,
+                    MontoAplicadoBono = x.MontoAplicadoBono ?? 0,
+                    AfectaIr = x.AfectaIr ?? false,
+                    Aprobado = x.Aprobado ?? false,
+                    Activa = x.Activa,
+                    PuedeDescartar = x.Activa
+                })
+                .ToListAsync();
+
+            var prestamos = (await ObtenerPrestamosRawAsync())
+                .Where(x => x.EmpleadoId == empleadoId)
+                .OrderByDescending(x => x.Fecha)
+                .ThenByDescending(x => x.Id)
+                .Select(x => new PrestamoListadoViewModel
+                {
+                    Id = x.Id,
+                    Fecha = x.Fecha,
+                    Monto = x.Monto,
+                    Cuotas = x.Cuotas,
+                    CuotaMonto = x.CuotaMonto,
+                    Saldo = x.Saldo,
+                    Frecuencia = x.Frecuencia ?? string.Empty,
+                    TipoAplicacion = x.TipoAplicacion ?? string.Empty,
+                    EstadoCodigo = x.EstadoCodigo ?? string.Empty,
+                    EstadoNombre = x.EstadoNombre ?? string.Empty,
+                    Observacion = x.Observacion ?? string.Empty,
+                    CuotasPagadas = x.CuotasPagadas,
+                    CuotasPendientes = x.CuotasPendientes,
+                    ProximoVencimiento = x.ProximoVencimiento
+                })
+                .ToList();
+
+            return new DeduccionEmpleadoDetalleViewModel
+            {
+                EmpleadoId = empleado.Id,
+                NombreEmpleado = $"{empleado.Nombres} {empleado.Apellidos}".Trim(),
+                CodigoEmpleado = empleado.CodigoEmpleado ?? string.Empty,
+                Cargo = empleado.Cargo?.Nombre ?? "Sin cargo",
+                Sucursal = sucursal ?? "Sin sucursal",
+                FechaIngreso = empleado.FechaIngreso,
+                SalarioBase = empleado.SalarioBase,
+                BonoFijo = empleado.Bonofijo ?? 0,
+                PuedeCrearRegistro = await PuedeCrearRegistroParaEmpleadoAsync(empleado.Id),
+                PuedeDescartarRegistro = await PuedeCrearRegistroParaEmpleadoAsync(empleado.Id),
+                Deducciones = deducciones,
+                Prestamos = prestamos
+            };
+        }
+
+        public async Task<List<EmpleadoSelectVM>> ObtenerEmpleadosParaFormularioAsync()
+        {
+            var empleadoIds = await ObtenerEmpleadoIdsVisiblesAsync();
+
+            if (empleadoIds.Count == 0)
+                return new List<EmpleadoSelectVM>();
+
+            var empleados = await _context.Empleados
+                .AsNoTracking()
+                .Where(x => empleadoIds.Contains(x.Id))
+                .Select(x => new
+                {
+                    x.Id,
+                    x.CodigoEmpleado,
+                    x.Nombres,
+                    x.Apellidos,
+                    x.SucursalTrabajoId
+                })
+                .ToListAsync();
+
+            var sucursalIds = empleados
+                .Where(x => x.SucursalTrabajoId.HasValue)
+                .Select(x => x.SucursalTrabajoId!.Value)
+                .Distinct()
+                .ToList();
+
+            var sucursales = await _context.Sucursal
+                .AsNoTracking()
+                .Where(x => sucursalIds.Contains(x.Id))
+                .ToDictionaryAsync(x => x.Id, x => x.Nombre);
+
+            return empleados
+                .OrderBy(x => x.Nombres)
+                .ThenBy(x => x.Apellidos)
+                .Select(x => new EmpleadoSelectVM
+                {
+                    Id = x.Id,
+                    Codigo = x.CodigoEmpleado ?? string.Empty,
+                    Sucursal = x.SucursalTrabajoId.HasValue && sucursales.TryGetValue(x.SucursalTrabajoId.Value, out var sucursal)
+                        ? sucursal
+                        : "Sin sucursal",
+                    Nombre = $"{x.CodigoEmpleado} - {x.Nombres} {x.Apellidos}".Trim()
+                })
+                .ToList();
+        }
+
+        public async Task CrearRegistroAsync(DeduccionCreateViewModel vm, Guid usuarioId)
+        {
+            var empleadoId = await ResolverEmpleadoIdAsync(vm.EmpleadoId);
+
+            ValidarModelo(vm);
+
+            switch (vm.TipoDeduccion)
+            {
+                case "UNICA":
+                    await _context.Database.ExecuteSqlInterpolatedAsync($@"
+                        EXEC RH.SP_CrearDeduccionUnica
+                            @EmpleadoId={empleadoId},
+                            @Fecha={vm.FechaInicio.Date},
+                            @Monto={vm.Monto},
+                            @Concepto={vm.Concepto},
+                            @AfectaIR={vm.AfectaIR},
+                            @TipoAplicacion={vm.TipoAplicacion}");
+                    break;
+
+                case "CICLICA":
+                    await _context.Database.ExecuteSqlInterpolatedAsync($@"
+                        EXEC RH.SP_CrearDeduccionCiclica
+                            @EmpleadoId={empleadoId},
+                            @FechaInicio={vm.FechaInicio.Date},
+                            @FechaFin={vm.FechaFin},
+                            @Monto={vm.Monto},
+                            @Concepto={vm.Concepto},
+                            @AfectaIR={vm.AfectaIR},
+                            @TipoAplicacion={vm.TipoAplicacion}");
+                    break;
+
+                case "PRESTAMO":
+                    await _context.Database.ExecuteSqlInterpolatedAsync($@"
+                        EXEC RH.SP_CrearPrestamoEmpleado
+                            @EmpleadoId={empleadoId},
+                            @Monto={vm.Monto},
+                            @Cuotas={vm.Cuotas},
+                            @Fecha={vm.FechaInicio.Date},
+                            @Observacion={vm.Concepto},
+                            @Frecuencia={vm.Frecuencia},
+                            @UsuarioId={usuarioId}");
+                    break;
+
+                default:
+                    throw new InvalidOperationException("Tipo de deduccion invalido.");
+            }
+        }
+
+        public async Task DescartarRegistroAsync(int deduccionId, string? motivo)
+        {
+            var registro = await _context.Deducciones
+                .AsNoTracking()
+                .Where(x => x.Id == deduccionId)
+                .Select(x => new
+                {
+                    x.Id,
+                    x.EmpleadoId,
+                    x.Activa,
+                    x.TipoDeduccion
+                })
+                .FirstOrDefaultAsync();
+
+            if (registro == null)
+                throw new InvalidOperationException("La deduccion no existe.");
+
+            if (!await PuedeCrearRegistroParaEmpleadoAsync(registro.EmpleadoId))
+                throw new UnauthorizedAccessException("No tienes permisos para descartar esta deduccion.");
+
+            if (!registro.Activa)
+                throw new InvalidOperationException("La deduccion ya esta descartada.");
+
+            if (registro.TipoDeduccion == "PORCENTUAL")
+                throw new InvalidOperationException("Las deducciones porcentuales deben ajustarse directamente en su configuracion.");
+
+            await _context.Database.ExecuteSqlInterpolatedAsync($@"
+                EXEC RH.SP_DescartarDeduccion
+                    @DeduccionId={deduccionId},
+                    @Motivo={motivo}");
+        }
+
+        private async Task<int> ResolverEmpleadoIdAsync(int empleadoId)
+        {
+            var usuario = ObtenerUsuarioActual();
+            var empleadoActual = await ObtenerEmpleadoActualAsync();
+
+            if (!PuedeGestionarDeducciones(usuario.IdPuesto))
+            {
+                if (empleadoActual == null)
+                    throw new InvalidOperationException("Tu usuario no tiene un colaborador vinculado.");
+
+                return empleadoActual.Id;
+            }
+
+            if (empleadoId <= 0)
+                throw new InvalidOperationException("Debes seleccionar un colaborador.");
+
+            if (!await PuedeVerEmpleadoAsync(empleadoId))
+                throw new UnauthorizedAccessException("No tienes permisos para registrar deducciones para este colaborador.");
+
+            return empleadoId;
+        }
+
+        private static void ValidarModelo(DeduccionCreateViewModel vm)
+        {
+            if (string.IsNullOrWhiteSpace(vm.TipoDeduccion))
+                throw new InvalidOperationException("Debes indicar el tipo de deduccion.");
+
+            if (string.IsNullOrWhiteSpace(vm.Concepto))
+                throw new InvalidOperationException("Debes indicar el concepto.");
+
+            if (vm.Monto <= 0)
+                throw new InvalidOperationException("El monto debe ser mayor a cero.");
+
+            if (vm.FechaInicio == default)
+                throw new InvalidOperationException("Debes indicar la fecha de inicio.");
+
+            if (vm.TipoAplicacion is not ("BASE" or "BONO" or "MIXTO"))
+                throw new InvalidOperationException("Tipo de aplicacion invalido.");
+
+            if (vm.TipoDeduccion == "CICLICA")
+            {
+                if (!vm.FechaFin.HasValue)
+                    throw new InvalidOperationException("Debes indicar la fecha final para la deduccion ciclica.");
+
+                if (vm.FechaFin.Value.Date < vm.FechaInicio.Date)
+                    throw new InvalidOperationException("La fecha final no puede ser menor a la inicial.");
+            }
+
+            if (vm.TipoDeduccion == "PRESTAMO")
+            {
+                if (!vm.Cuotas.HasValue || vm.Cuotas <= 0)
+                    throw new InvalidOperationException("Debes indicar la cantidad de cuotas del prestamo.");
+
+                if (vm.Frecuencia is not ("SEMANAL" or "QUINCENAL" or "MENSUAL"))
+                    throw new InvalidOperationException("Frecuencia invalida.");
+            }
+        }
+
+        private Usuarios ObtenerUsuarioActual()
+        {
+            return _applicationUser.UsuarioLogeado
+                ?? throw new InvalidOperationException("No se pudo determinar el usuario autenticado.");
+        }
+
+        private async Task<Empleados?> ObtenerEmpleadoActualAsync()
+        {
+            var userId = _applicationUser.SystemUserId;
+
+            return await _context.Empleados
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.UsuarioVinculadoId == userId.ToString());
+        }
+
+        private async Task<HashSet<int>> ObtenerEmpleadoIdsVisiblesAsync()
+        {
+            var usuario = ObtenerUsuarioActual();
+            var query = _context.Empleados.AsNoTracking().AsQueryable();
+
+            if (usuario.IdPuesto == (int)EnumPuestos.GerenteGeneral
+                || usuario.IdPuesto == (int)EnumPuestos.SuperAdministrador)
+            {
+                return await query.Select(x => x.Id).ToHashSetAsync();
+            }
+
+            if (usuario.IdPuesto == (int)EnumPuestos.GerenteRegional)
+            {
+                var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+                var idsSucursal = sucursalesAsignadas.Select(x => x.IdSucursal).ToList();
+
+                return await query
+                    .Where(x => x.SucursalTrabajoId.HasValue && idsSucursal.Contains(x.SucursalTrabajoId.Value))
+                    .Select(x => x.Id)
+                    .ToHashSetAsync();
+            }
+
+            if (usuario.IdPuesto == (int)EnumPuestos.SupervisorDeCreditos
+                || usuario.IdPuesto == (int)EnumPuestos.GerenteOperativa)
+            {
+                return await query
+                    .Where(x => x.SucursalTrabajoId == usuario.IdSucursal)
+                    .Select(x => x.Id)
+                    .ToHashSetAsync();
+            }
+
+            var empleadoActual = await ObtenerEmpleadoActualAsync();
+            return empleadoActual != null ? new HashSet<int> { empleadoActual.Id } : new HashSet<int>();
+        }
+
+        private bool PuedeGestionarDeducciones(int idPuesto)
+        {
+            return idPuesto == (int)EnumPuestos.SuperAdministrador
+                || idPuesto == (int)EnumPuestos.GerenteGeneral
+                || idPuesto == (int)EnumPuestos.GerenteRegional
+                || idPuesto == (int)EnumPuestos.SupervisorDeCreditos
+                || idPuesto == (int)EnumPuestos.GerenteOperativa;
+        }
+
+        private async Task<bool> PuedeVerEmpleadoAsync(int empleadoId)
+        {
+            var visibles = await ObtenerEmpleadoIdsVisiblesAsync();
+            return visibles.Contains(empleadoId);
+        }
+
+        private async Task<bool> PuedeCrearRegistroParaEmpleadoAsync(int empleadoId)
+        {
+            var usuario = ObtenerUsuarioActual();
+
+            if (PuedeGestionarDeducciones(usuario.IdPuesto))
+                return await PuedeVerEmpleadoAsync(empleadoId);
+
+            var empleadoActual = await ObtenerEmpleadoActualAsync();
+            return empleadoActual != null && empleadoActual.Id == empleadoId;
+        }
+
+        private async Task<List<PrestamoEmpleadoQueryRow>> ObtenerPrestamosRawAsync()
+        {
+            const string sql = @"
+                SELECT
+                    PE.Id,
+                    PE.EmpleadoId,
+                    PE.Fecha,
+                    PE.Monto,
+                    PE.Cuotas,
+                    PE.CuotaMonto,
+                    PE.Saldo,
+                    PE.TipoAplicacion,
+                    PE.Frecuencia,
+                    PE.Observacion,
+                    EPR.Codigo AS EstadoCodigo,
+                    EPR.Nombre AS EstadoNombre,
+                    ISNULL(X.CuotasPagadas, 0) AS CuotasPagadas,
+                    ISNULL(X.CuotasPendientes, 0) AS CuotasPendientes,
+                    X.ProximoVencimiento
+                FROM RH.PrestamosEmpleados PE
+                LEFT JOIN RH.EstadoProcesoRH EPR
+                    ON EPR.Id = PE.EstadoProcesoId
+                OUTER APPLY
+                (
+                    SELECT
+                        SUM(CASE WHEN PD.Pagado = 1 THEN 1 ELSE 0 END) AS CuotasPagadas,
+                        SUM(CASE WHEN PD.Pagado = 0 THEN 1 ELSE 0 END) AS CuotasPendientes,
+                        MIN(CASE WHEN PD.Pagado = 0 THEN PD.FechaVencimiento END) AS ProximoVencimiento
+                    FROM RH.PrestamosDetalle PD
+                    WHERE PD.PrestamoEmpleadoId = PE.Id
+                ) X";
+
+            return await _context.SqlQueryAsync<PrestamoEmpleadoQueryRow>(sql);
+        }
+
+        private static DateTime? MaxDate(DateTime? first, DateTime? second)
+        {
+            if (!first.HasValue)
+                return second;
+
+            if (!second.HasValue)
+                return first;
+
+            return first >= second ? first : second;
+        }
+
+        private sealed class PrestamoEmpleadoQueryRow
+        {
+            public int Id { get; set; }
+            public int EmpleadoId { get; set; }
+            public DateTime Fecha { get; set; }
+            public decimal Monto { get; set; }
+            public int Cuotas { get; set; }
+            public decimal CuotaMonto { get; set; }
+            public decimal Saldo { get; set; }
+            public string? TipoAplicacion { get; set; }
+            public string? Frecuencia { get; set; }
+            public string? Observacion { get; set; }
+            public string? EstadoCodigo { get; set; }
+            public string? EstadoNombre { get; set; }
+            public int CuotasPagadas { get; set; }
+            public int CuotasPendientes { get; set; }
+            public DateTime? ProximoVencimiento { get; set; }
+        }
+    }
+}

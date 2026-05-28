@@ -1,0 +1,99 @@
+@using taurus_cm.Models.RecursosHumanos.ViewModel
+@model NominaViewModels.ReporteNominaBaseBonoViewModel
+
+@{
+    ViewBag.Title = "Reporte nómina base y bono";
+}
+
+@section styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+}
+
+<div class="container-fluid mt-2">
+    <div class="row justify-content-center p-2">
+        <div class="col-lg-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-1 text-success">Nómina base, bono y deducciones</h4>
+                        <div class="text-muted">@Model.NombrePeriodo | @Model.RangoFechas | @Model.EstadoNombre</div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="@Url.Action("CrearNomina", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Volver
+                        </a>
+                        <a href="@Url.Action("ExcelReporteBaseBono", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })" class="btn btn-success">
+                            <i class="fas fa-file-excel me-2"></i>Excel
+                        </a>
+                        <button type="button" class="btn btn-success" onclick="window.print()">
+                            <i class="fas fa-print me-2"></i>Imprimir
+                        </button>
+                    </div>
+                </div>
+                <div class="table-responsive p-3">
+                    <table id="tblReporteBaseBono" class="table table-hover align-middle w-100">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Código</th>
+                                <th>Empleado</th>
+                                <th>Cargo</th>
+                                <th class="text-end">Ing. base</th>
+                                <th class="text-end">Ing. bono</th>
+                                <th class="text-end">Ded. base</th>
+                                <th class="text-end">Ded. bono</th>
+                                <th class="text-end">Neto base</th>
+                                <th class="text-end">Neto bono</th>
+                                <th class="text-end">Neto total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Filas)
+                            {
+                                <tr>
+                                    <td>@item.CodigoEmpleado</td>
+                                    <td>
+                                        <a href="@Url.Action("DetNominaEmpleado", "Nomina", new { area = "RecursosHumanos", id = item.NominaEmpleadoId })" class="fw-semibold">
+                                            @item.NombreEmpleado
+                                        </a>
+                                    </td>
+                                    <td>@item.Cargo</td>
+                                    <td class="text-end">@item.IngresosBase.ToString("N2")</td>
+                                    <td class="text-end text-primary">@item.IngresosBono.ToString("N2")</td>
+                                    <td class="text-end text-danger">@item.DeduccionesBase.ToString("N2")</td>
+                                    <td class="text-end text-danger">@item.DeduccionesBono.ToString("N2")</td>
+                                    <td class="text-end">@item.NetoBase.ToString("N2")</td>
+                                    <td class="text-end">@item.NetoBono.ToString("N2")</td>
+                                    <td class="text-end fw-bold">@item.NetoTotal.ToString("N2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr>
+                                <th colspan="3" class="text-end">Totales</th>
+                                <th class="text-end">@Model.TotalIngresosBase.ToString("N2")</th>
+                                <th class="text-end">@Model.TotalIngresosBono.ToString("N2")</th>
+                                <th class="text-end">@Model.TotalDeduccionesBase.ToString("N2")</th>
+                                <th class="text-end">@Model.TotalDeduccionesBono.ToString("N2")</th>
+                                <th class="text-end">@Model.TotalNetoBase.ToString("N2")</th>
+                                <th class="text-end">@Model.TotalNetoBono.ToString("N2")</th>
+                                <th class="text-end">@Model.TotalNeto.ToString("N2")</th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script>
+        $(function () {
+            $('#tblReporteBaseBono').DataTable({
+                pageLength: 25,
+                ordering: false
+            });
+        });
+    </script>
+}

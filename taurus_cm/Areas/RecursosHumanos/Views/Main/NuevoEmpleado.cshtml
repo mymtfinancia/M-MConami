@@ -352,6 +352,22 @@
                                             </div>
                                         </div>
                                         <div class="col-md-3">
+                                            <label for="SucursalId" class="form-label fw-medium">
+                                                <span class="text-danger">*</span> Sucursal (Interno)
+                                            </label>
+                                            <select id="SucursalId" name="SucursalId" class="form-control"
+                                                    required>
+                                                <option value="">-- Seleccione --</option>
+                                                @if (ViewBag.sucursal != null)
+                                                {
+                                                    foreach (var item in ViewBag.sucursal)
+                                                    {
+                                                        <option value="@item.Id" @(Model.SucursalTrabajoId == item.Id ? "selected" : "")>@item.Nombre</option>
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                        <div class="col-md-3">
                                             <label for="DepartamentoId" class="form-label fw-medium">
                                                 <span class="text-danger">*</span> Departamento (Interno)
                                             </label>
@@ -474,6 +490,55 @@
                                                 }
                                             </select>
                                         </div>
+                                        <div class="col-md-6">
+                                            <label for="UsuarioVinculadoId" class="form-label fw-medium">
+                                                Usuario vinculado
+                                            </label>
+                                            <select id="UsuarioVinculadoId" name="UsuarioVinculadoId"
+                                                    class="form-control select2">
+                                                <option value="">-- Sin vincular --</option>
+                                                @if (ViewBag.UsuariosVinculables != null)
+                                                {
+                                                    foreach (var item in ViewBag.UsuariosVinculables)
+                                                    {
+                                                        <option value="@item.UserId"
+                                                                data-nombre="@item.NombreCompleto"
+                                                                data-correo="@item.Correo"
+                                                                data-puesto="@item.Puesto"
+                                                                data-sucursal="@item.Sucursal"
+                                                                @(Model.UsuarioVinculadoId == item.UserId ? "selected" : "")>
+                                                            @item.TextoCorto
+                                                        </option>
+                                                    }
+                                                }
+                                            </select>
+                                            <small class="text-muted">
+                                                Vincula aquí el usuario del colaborador para que pueda consultar sus vacaciones y otros procesos de RH.
+                                            </small>
+
+                                            <div id="usuarioVinculadoResumen"
+                                                 class="border rounded p-3 bg-light-subtle mt-2 d-none">
+                                                <div class="fw-semibold text-primary mb-2">
+                                                    Usuario seleccionado
+                                                </div>
+                                                <div class="small mb-1">
+                                                    <span class="text-muted">Nombre:</span>
+                                                    <span id="usuarioResumenNombre" class="fw-medium text-dark"></span>
+                                                </div>
+                                                <div class="small mb-1">
+                                                    <span class="text-muted">Correo:</span>
+                                                    <span id="usuarioResumenCorreo" class="fw-medium text-dark"></span>
+                                                </div>
+                                                <div class="small mb-1">
+                                                    <span class="text-muted">Puesto:</span>
+                                                    <span id="usuarioResumenPuesto" class="fw-medium text-dark"></span>
+                                                </div>
+                                                <div class="small mb-0">
+                                                    <span class="text-muted">Sucursal:</span>
+                                                    <span id="usuarioResumenSucursal" class="fw-medium text-dark"></span>
+                                                </div>
+                                            </div>
+                                        </div>
                                         <div class="col-md-3">
                                             <label for="FechaFinalizacion" class="form-label fw-medium">
                                                 Fecha Salida
@@ -543,6 +608,26 @@
                                                     }
                                                 }
                                             </select>
+                                        </div>
+
+                                        <div class="col-md-3">
+                                            <label for="BonoFijo" class="form-label fw-medium">
+                                                Bono fijo
+                                            </label>
+                                            <div class="input-group">
+                                                <span class="input-group-text"><i class="fas fa-coins"></i></span>
+                                                <input type="number"
+                                                       id="BonoFijo"
+                                                       name="BonoFijo"
+                                                       class="form-control"
+                                                       min="0"
+                                                       step="0.01"
+                                                       value="@((Model.Bonofijo ?? 0).ToString("F2", System.Globalization.CultureInfo.InvariantCulture))"
+                                                       placeholder="0.00" />
+                                            </div>
+                                            <small class="text-muted">
+                                                Si no aplica, déjalo en 0.00.
+                                            </small>
                                         </div>
 
                                         <div class="col-12 my-3">
@@ -969,9 +1054,38 @@
             $(".telefono, .celular").inputmask({ "mask": "9999-9999" });
             $('.select2').select2({
                 width: '100%',
-                placeholder: "Seleccione un usuario existente para autocompletar la información",
                 allowClear: true
             });
+
+            $('#UsuarioVinculadoId').select2({
+                width: '100%',
+                placeholder: 'Buscar usuario para vincular',
+                allowClear: true
+            });
+
+            function actualizarResumenUsuarioVinculado() {
+                const $selected = $('#UsuarioVinculadoId option:selected');
+                const userId = $('#UsuarioVinculadoId').val();
+                const $resumen = $('#usuarioVinculadoResumen');
+
+                if (!userId) {
+                    $resumen.addClass('d-none');
+                    $('#usuarioResumenNombre').text('');
+                    $('#usuarioResumenCorreo').text('');
+                    $('#usuarioResumenPuesto').text('');
+                    $('#usuarioResumenSucursal').text('');
+                    return;
+                }
+
+                $('#usuarioResumenNombre').text($selected.data('nombre') || '');
+                $('#usuarioResumenCorreo').text($selected.data('correo') || 'Sin correo');
+                $('#usuarioResumenPuesto').text($selected.data('puesto') || 'Sin puesto');
+                $('#usuarioResumenSucursal').text($selected.data('sucursal') || 'Sin sucursal');
+                $resumen.removeClass('d-none');
+            }
+
+            $('#UsuarioVinculadoId').on('change', actualizarResumenUsuarioVinculado);
+            actualizarResumenUsuarioVinculado();
 
             const $salarioDisplay = $('#SalarioBaseDisplay');
             const $salarioHidden = $('#SalarioBase');
@@ -1199,8 +1313,11 @@
                 if (!$('#RangoHorasId').val()) errores.push('El campo <b>Horas</b> es obligatorio.');
                 if (!$('#TipoJornadaId').val()) errores.push('El campo <b>Jornada</b> es obligatorio.');
                 if (!$('#MonedaId').val()) errores.push('El campo <b>Moneda</b> es obligatorio.');
+                if (!$('#SucursalId').val()) errores.push('El campo <b>Sucursal</b> es obligatorio.');
                 if (!$('#SalarioBase').val()?.trim() || parseFloat($('#SalarioBase').val()) <= 0)
                     errores.push('El campo <b>Salario Base</b> es obligatorio y debe ser mayor a 0.');
+                if ($('#BonoFijo').val()?.trim() && parseFloat($('#BonoFijo').val()) < 0)
+                    errores.push('El campo <b>Bono Fijo</b> no puede ser menor a 0.');
                 if (!$('#CicloSalarialId').val()) errores.push('El campo <b>Frecuencia Pago</b> es obligatorio.');
 
                 // Bancarios si aplica (transferencia, según el texto del select)
@@ -1243,6 +1360,7 @@
                     JefeInmediatoId: parseInt($('#JefeInmediatoId').val()) || null,
                     TipoContratoId: parseInt($('#TipoContratoId').val()) || null,
                     SalarioBase: parseFloat($('#SalarioBase').val()) || null,
+                    BonoFijo: parseFloat($('#BonoFijo').val()) || 0,
                     MonedaId: parseInt($('#MonedaId').val()) || null,
                     CicloSalarialId: parseInt($('#CicloSalarialId').val()) || null,
                     AfectoINSS: $('#AfectoINSS').is(':checked'),
@@ -1254,7 +1372,7 @@
                     RangoHorasId: parseInt($('#RangoHorasId').val()) || null,
                     TipoJornadaId: parseInt($('#TipoJornadaId').val()) || null,
                     UsuarioVinculadoId: $('#UsuarioVinculadoId').val() || null,
-
+                    SucursalId: $('#SucursalId').val() || null,
                     Estudios: [],
                     Familiares: [],
                     ExperienciaLaboral: [],

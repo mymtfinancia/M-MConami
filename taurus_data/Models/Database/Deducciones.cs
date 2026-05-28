@@ -21,5 +21,25 @@ public partial class Deducciones
 
     public bool? Aprobado { get; set; }
 
+    public string TipoAplicacion { get; set; }
+
+    public decimal? MontoAplicadoBase { get; set; }
+
+    public decimal? MontoAplicadoBono { get; set; }
+
+    public string TipoDeduccion { get; set; }
+
+    public DateTime? FechaInicio { get; set; }
+
+    public DateTime? FechaFin { get; set; }
+
+    public decimal? Porcentaje { get; set; }
+
+    public string Referencia { get; set; }
+
+    public string Observacion { get; set; }
+
+    public bool Activa { get; set; }
+
     public virtual Empleados Empleado { get; set; }
 }

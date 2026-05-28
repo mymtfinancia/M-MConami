@@ -95,6 +95,14 @@ public partial class Empleados
 
     public string UsuarioVinculadoId { get; set; }
 
+    public decimal? Bonofijo { get; set; }
+
+    public int? SucursalTrabajoId { get; set; }
+
+    public virtual ICollection<AguinaldoDetalle> AguinaldoDetalle { get; set; } = new List<AguinaldoDetalle>();
+
+    public virtual ICollection<AsistenciaEmpleado> AsistenciaEmpleado { get; set; } = new List<AsistenciaEmpleado>();
+
     public virtual ICollection<Bonificaciones> Bonificaciones { get; set; } = new List<Bonificaciones>();
 
     public virtual Cargos Cargo { get; set; }
@@ -146,6 +154,8 @@ public partial class Empleados
     public virtual TipoContrato TipoContrato { get; set; }
 
     public virtual TiposJornada TipoJornada { get; set; }
+
+    public virtual ICollection<VacacionEmpleado> VacacionEmpleado { get; set; } = new List<VacacionEmpleado>();
 
     public virtual ICollection<Vacaciones> Vacaciones { get; set; } = new List<Vacaciones>();
 

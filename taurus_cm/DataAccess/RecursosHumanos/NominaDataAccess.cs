@@ -96,6 +96,18 @@ namespace taurus_cm.DataAccess.RecursosHumanos
 
         public List<NominaViewModels.DetalleEmpleadoNominaViewModel> ObtenerDetallesNomina(int periodoId)
         {
+            var fiscales = _context.Set<NominaEmpleados>()
+                .Where(ne => ne.NominaPeriodoId == periodoId)
+                .Select(ne => new
+                {
+                    ne.Id,
+                    BaseInss = ne.InssMovimientos.Select(x => x.BaseCalculo).FirstOrDefault() ?? 0,
+                    InssLaboral = ne.InssMovimientos.Select(x => x.AporteEmpleado).FirstOrDefault() ?? 0,
+                    InssPatronal = ne.InssMovimientos.Select(x => x.AportePatronal).FirstOrDefault() ?? 0,
+                    Ir = ne.IrMovimientos.Select(x => x.MontoRetenido).FirstOrDefault() ?? 0
+                })
+                .ToDictionary(x => x.Id, x => x);
+
             var query = _context.Set<NominaEmpleados>()
                 .Include(ne => ne.Empleado)
                 .ThenInclude(e => e.Cargo)
@@ -109,22 +121,47 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     Apellido = ne.Empleado.Apellidos,
                     ne.Empleado.CodigoEmpleado,
                     Cargo = ne.Empleado.Cargo.Nombre,
+                    SalarioBase = ne.SalarioBase ?? 0,
+                    BonoFijo = ne.Bonofijo ?? 0,
                     Ingresos = ne.TotalIngresos ?? 0,
-                    Deducciones = ne.TotalDeducciones ?? 0
+                    Deducciones = ne.TotalDeducciones ?? 0,
+                    IngresosBase = ne.TotalIngresosBase ?? 0,
+                    IngresosBono = ne.TotalIngresosBono ?? 0,
+                    DeduccionesBase = ne.TotalDeduccionesBase ?? 0,
+                    DeduccionesBono = ne.TotalDeduccionesBono ?? 0,
+                    NetoBase = ne.NetoBase ?? 0,
+                    NetoBono = ne.NetoBono ?? 0
                 })
                 .AsNoTracking();
 
             var datos = query.ToList();
 
-            return datos.Select(x => new NominaViewModels.DetalleEmpleadoNominaViewModel
+            return datos.Select(x =>
             {
-                NominaEmpleadoId = x.NominaEmpleadoId,
-                EmpleadoId = x.EmpleadoId,
-                NombreCompleto = $"{x.Nombre} {x.Apellido}".Trim(),
-                CodigoEmpleado = x.CodigoEmpleado,
-                Cargo = x.Cargo ?? "Sin Cargo",
-                Ingresos = x.Ingresos,
-                Deducciones = x.Deducciones
+                fiscales.TryGetValue(x.NominaEmpleadoId, out var fiscal);
+
+                return new NominaViewModels.DetalleEmpleadoNominaViewModel
+                {
+                    NominaEmpleadoId = x.NominaEmpleadoId,
+                    EmpleadoId = x.EmpleadoId,
+                    NombreCompleto = $"{x.Nombre} {x.Apellido}".Trim(),
+                    CodigoEmpleado = x.CodigoEmpleado,
+                    Cargo = x.Cargo ?? "Sin Cargo",
+                    SalarioBase = x.SalarioBase,
+                    BonoFijo = x.BonoFijo,
+                    Ingresos = x.Ingresos,
+                    Deducciones = x.Deducciones,
+                    IngresosBase = x.IngresosBase,
+                    IngresosBono = x.IngresosBono,
+                    DeduccionesBase = x.DeduccionesBase,
+                    DeduccionesBono = x.DeduccionesBono,
+                    NetoBase = x.NetoBase,
+                    NetoBono = x.NetoBono,
+                    BaseInss = fiscal?.BaseInss ?? 0,
+                    InssLaboral = fiscal?.InssLaboral ?? 0,
+                    InssPatronal = fiscal?.InssPatronal ?? 0,
+                    Ir = fiscal?.Ir ?? 0
+                };
             }).OrderBy(x => x.NombreCompleto).ToList();
         }
 
@@ -218,10 +255,45 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 .ToListAsync();
         }
 
-        public async Task<List<Deducciones>> ObtenerDeduccionesPorPeriodo(int empleadoId, DateOnly inicio, DateOnly fin)
+        public async Task<List<Deducciones>> ObtenerDeduccionesPorPeriodo(
+        int empleadoId,
+        DateOnly inicio,
+        DateOnly fin)
         {
             return await _context.Deducciones
-                .Where(x => x.EmpleadoId == empleadoId && x.Aprobado == true && DateOnly.FromDateTime(x.Fecha) >= inicio && DateOnly.FromDateTime(x.Fecha) <= fin)
+                .Where(x =>
+                    x.EmpleadoId == empleadoId
+                    && x.Aprobado == true
+                    && x.Activa == true
+
+                    &&
+
+                    (
+                        /* =========================================
+                           DEDUCCIONES CON RANGO
+                           ========================================= */
+                        (
+                            x.FechaInicio != null
+                            && x.FechaFin != null
+
+                            && DateOnly.FromDateTime(x.FechaInicio.Value) <= fin
+                            && DateOnly.FromDateTime(x.FechaFin.Value) >= inicio
+                        )
+
+                        ||
+
+                        /* =========================================
+                           DEDUCCION UNICA
+                           ========================================= */
+                        (
+                            x.FechaInicio == null
+                            && x.FechaFin == null
+
+                            && DateOnly.FromDateTime(x.Fecha) >= inicio
+                            && DateOnly.FromDateTime(x.Fecha) <= fin
+                        )
+                    )
+                )
                 .AsNoTracking()
                 .ToListAsync();
         }
@@ -240,7 +312,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 .FirstOrDefaultAsync(x => x.NominaEmpleadoId == nominaEmpleadoId);
         }
 
-        public (decimal InssLab, decimal InssPat, decimal Ir) ObtenerTotalesFiscales(int periodoId)
+        public (decimal InssLab, decimal InssPat, decimal Ir,decimal Ina) ObtenerTotalesFiscales(int periodoId)
         {
             var inss = _context.InssMovimientos
                 .Where(x => x.NominaEmpleado.NominaPeriodoId == periodoId)
@@ -248,14 +320,30 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 .Select(g => new
                 {
                     Laboral = g.Sum(x => x.AporteEmpleado),
-                    Patronal = g.Sum(x => x.AportePatronal)
+                    Patronal = g.Sum(x => x.AportePatronal),
+                    INATEC = g.Sum(x => (x.BaseCalculo ?? 0) * 0.02m)
                 }).FirstOrDefault();
 
             var ir = _context.IrMovimientos
                 .Where(x => x.NominaEmpleado.NominaPeriodoId == periodoId)
                 .Sum(x => x.MontoRetenido);
 
-            return (inss?.Laboral ?? 0, inss?.Patronal ?? 0, ir ?? 0);
+            return (inss?.Laboral ?? 0, inss?.Patronal ?? 0, ir ?? 0, inss?.INATEC ?? 0);
+        }
+
+        public async Task<List<NominaEmpleados>> ObtenerNominasPorPeriodoAsync(int periodoId)
+        {
+            return await _context.Set<NominaEmpleados>()
+                .Include(ne => ne.Empleado)
+                .ThenInclude(e => e.Cargo)
+                .Include(ne => ne.NominaDetalle)
+                .Include(ne => ne.InssMovimientos)
+                .Include(ne => ne.IrMovimientos)
+                .Where(ne => ne.NominaPeriodoId == periodoId)
+                .AsNoTracking()
+                .OrderBy(ne => ne.Empleado.Nombres)
+                .ThenBy(ne => ne.Empleado.Apellidos)
+                .ToListAsync();
         }
     }
 }

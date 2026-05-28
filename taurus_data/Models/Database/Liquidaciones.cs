@@ -23,5 +23,51 @@ public partial class Liquidaciones
 
     public decimal? TotalPagar { get; set; }
 
+    public DateTime? FechaIngreso { get; set; }
+
+    public DateTime? FechaSalida { get; set; }
+
+    public int? TipoSalidaId { get; set; }
+
+    public decimal? SalarioPromedio { get; set; }
+
+    public decimal? DiasVacacionesPendientes { get; set; }
+
+    public decimal? DiasAguinaldoPendiente { get; set; }
+
+    public decimal? Preaviso { get; set; }
+
+    public decimal? AntiguedadAnios { get; set; }
+
+    public decimal? TotalIngresos { get; set; }
+
+    public decimal? TotalDeducciones { get; set; }
+
+    public decimal? NetoPagar { get; set; }
+
+    public int? EstadoProcesoId { get; set; }
+
+    public Guid? GeneradoPorId { get; set; }
+
+    public DateTime? GeneradoEn { get; set; }
+
+    public Guid? AprobadoPorId { get; set; }
+
+    public DateTime? AprobadoEn { get; set; }
+
+    public int? DiasPreaviso { get; set; }
+
+    public decimal? DiasIndemnizacion { get; set; }
+
+    public int? DiasSalarioPendiente { get; set; }
+
+    public decimal? SalarioPendiente { get; set; }
+
+    public string ObservacionCalculo { get; set; }
+
     public virtual Empleados Empleado { get; set; }
+
+    public virtual ICollection<LiquidacionDetalle> LiquidacionDetalle { get; set; } = new List<LiquidacionDetalle>();
+
+    public virtual TipoSalida TipoSalida { get; set; }
 }

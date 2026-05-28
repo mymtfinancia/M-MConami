@@ -209,8 +209,21 @@
                                                         else
                                                         {
                                                             <li>
-                                                                <a class="dropdown-item" href="#">
-                                                                    <i class="fas fa-eye me-2"></i>Ver detalle
+                                                                <a class="dropdown-item"
+                                                                   href="@Url.Action("CrearNomina", "Nomina", new { area = "RecursosHumanos", id = item.Id })">
+                                                                    <i class="fas fa-eye me-2"></i>Ver nómina
+                                                                </a>
+                                                            </li>
+                                                            <li>
+                                                                <a class="dropdown-item"
+                                                                   href="@Url.Action("ReporteCompleto", "Nomina", new { area = "RecursosHumanos", id = item.Id })">
+                                                                    <i class="fas fa-file-lines me-2 text-primary"></i>Reporte completo
+                                                                </a>
+                                                            </li>
+                                                            <li>
+                                                                <a class="dropdown-item"
+                                                                   href="@Url.Action("ExcelReporteCompleto", "Nomina", new { area = "RecursosHumanos", id = item.Id })">
+                                                                    <i class="fas fa-file-excel me-2 text-success"></i>Excel completo
                                                                 </a>
                                                             </li>
                                                         }

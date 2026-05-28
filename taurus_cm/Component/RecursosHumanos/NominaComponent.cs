@@ -80,7 +80,8 @@ namespace taurus_cm.Component.RecursosHumanos
                 TotalDeduccionesGeneral = detalles.Sum(x => x.Deducciones),
                 TotalINSSLaboral = fiscales.InssLab,
                 TotalINSSPatronal = fiscales.InssPat,
-                TotalIR = fiscales.Ir
+                TotalIR = fiscales.Ir,
+                TotalINATEC = fiscales.Ina
             };
 
             return modelo;
@@ -268,6 +269,115 @@ namespace taurus_cm.Component.RecursosHumanos
                 });
 
             return vm;
+        }
+
+        public async Task<NominaViewModels.ReporteInssNominaViewModel> ObtenerReporteInssAsync(int periodoId)
+        {
+            var gestion = ObtenerGestionNomina(periodoId);
+
+            return new NominaViewModels.ReporteInssNominaViewModel
+            {
+                PeriodoId = gestion.PeriodoId,
+                NombrePeriodo = gestion.NombrePeriodo,
+                RangoFechas = gestion.RangoFechas,
+                EstadoNombre = gestion.EstadoNombre,
+                Filas = gestion.Detalles
+                    .OrderBy(x => x.NombreCompleto)
+                    .Select(x => new NominaViewModels.ReporteInssFilaViewModel
+                    {
+                        NominaEmpleadoId = x.NominaEmpleadoId,
+                        EmpleadoId = x.EmpleadoId,
+                        CodigoEmpleado = x.CodigoEmpleado,
+                        NombreEmpleado = x.NombreCompleto,
+                        Cargo = x.Cargo,
+                        SalarioBase = x.SalarioBase,
+                        IngresosBase = x.IngresosBase,
+                        DeduccionesBase = x.DeduccionesBase,
+                        BaseInss = x.BaseInss,
+                        InssLaboral = x.InssLaboral,
+                        InssPatronal = x.InssPatronal,
+                        Inatec = x.BaseInss * 0.02m
+                    })
+                    .ToList()
+            };
+        }
+
+        public async Task<NominaViewModels.ReporteNominaBaseBonoViewModel> ObtenerReporteBaseBonoAsync(int periodoId)
+        {
+            var gestion = ObtenerGestionNomina(periodoId);
+
+            return new NominaViewModels.ReporteNominaBaseBonoViewModel
+            {
+                PeriodoId = gestion.PeriodoId,
+                NombrePeriodo = gestion.NombrePeriodo,
+                RangoFechas = gestion.RangoFechas,
+                EstadoNombre = gestion.EstadoNombre,
+                Filas = gestion.Detalles
+                    .OrderBy(x => x.NombreCompleto)
+                    .Select(x => new NominaViewModels.ReporteNominaBaseBonoFilaViewModel
+                    {
+                        NominaEmpleadoId = x.NominaEmpleadoId,
+                        CodigoEmpleado = x.CodigoEmpleado,
+                        NombreEmpleado = x.NombreCompleto,
+                        Cargo = x.Cargo,
+                        IngresosBase = x.IngresosBase,
+                        IngresosBono = x.IngresosBono,
+                        DeduccionesBase = x.DeduccionesBase,
+                        DeduccionesBono = x.DeduccionesBono,
+                        NetoBase = x.NetoBase,
+                        NetoBono = x.NetoBono
+                    })
+                    .ToList()
+            };
+        }
+
+        public async Task<NominaViewModels.ReporteNominaCompletaViewModel> ObtenerReporteCompletoAsync(int periodoId)
+        {
+            var periodo = _nominaData.ObtenerPeriodoPorId(periodoId);
+            if (periodo == null) throw new Exception("Periodo no encontrado");
+
+            var cultura = new CultureInfo("es-NI");
+            var nominas = await _nominaData.ObtenerNominasPorPeriodoAsync(periodoId);
+
+            var modelo = new NominaViewModels.ReporteNominaCompletaViewModel
+            {
+                PeriodoId = periodo.Id,
+                NombrePeriodo = periodo.FechaInicio?.ToString("MMMM yyyy", cultura).ToUpper() ?? "SIN FECHA",
+                RangoFechas = periodo.FechaInicio.HasValue && periodo.FechaFin.HasValue
+                    ? $"{periodo.FechaInicio.Value:dd/MM/yyyy} - {periodo.FechaFin.Value:dd/MM/yyyy}"
+                    : "-",
+                EstadoNombre = periodo.EstadoId == ESTADO_ABIERTA ? "Abierta" : "Cerrada"
+            };
+
+            foreach (var nomina in nominas)
+            {
+                var detalle = await ObtenerDetalleEmpleadoAsync(nomina.Id);
+                var inss = nomina.InssMovimientos.FirstOrDefault();
+                var ir = nomina.IrMovimientos.FirstOrDefault();
+
+                modelo.Empleados.Add(new NominaViewModels.ReporteNominaCompletaEmpleadoViewModel
+                {
+                    NominaEmpleadoId = nomina.Id,
+                    EmpleadoId = nomina.EmpleadoId,
+                    CodigoEmpleado = nomina.Empleado.CodigoEmpleado ?? string.Empty,
+                    NombreEmpleado = $"{nomina.Empleado.Nombres} {nomina.Empleado.Apellidos}".Trim(),
+                    Cargo = nomina.Empleado.Cargo?.Nombre ?? "Sin cargo",
+                    SalarioBase = nomina.SalarioBase ?? 0,
+                    BonoFijo = nomina.Bonofijo ?? 0,
+                    TotalIngresos = nomina.TotalIngresos ?? 0,
+                    TotalDeducciones = nomina.TotalDeducciones ?? 0,
+                    NetoPagar = nomina.NetoPagar ?? 0,
+                    BaseInss = inss?.BaseCalculo ?? 0,
+                    InssLaboral = inss?.AporteEmpleado ?? 0,
+                    InssPatronal = inss?.AportePatronal ?? 0,
+                    Ir = ir?.MontoRetenido ?? 0,
+                    Ingresos = detalle.ListaIngresos,
+                    Deducciones = detalle.ListaDeducciones,
+                    AportesPatronales = detalle.AportesPatronales
+                });
+            }
+
+            return modelo;
         }
 
         private string ObtenerIniciales(string nombre)

@@ -48,6 +48,7 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
             public DateOnly FechaPago { get; set; }
             public int EstadoId { get; set; }
             public string EstadoNombre { get; set; }
+            public bool EsSoloLectura => EstadoId != 1;
 
             public string EstadoClaseCss =>
                 EstadoId == 1
@@ -62,6 +63,7 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
             public decimal TotalINSSLaboral { get; set; }
             public decimal TotalINSSPatronal { get; set; }
             public decimal TotalIR { get; set; }
+            public decimal TotalINATEC { get; set; }
         }
 
         public class DetalleEmpleadoNominaViewModel
@@ -72,9 +74,21 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
             public string CodigoEmpleado { get; set; }
             public string Iniciales => ObtenerIniciales(NombreCompleto);
             public string Cargo { get; set; }
+            public decimal SalarioBase { get; set; }
+            public decimal BonoFijo { get; set; }
             public decimal Ingresos { get; set; }
             public decimal Deducciones { get; set; }
             public decimal Neto => Ingresos - Deducciones;
+            public decimal IngresosBase { get; set; }
+            public decimal IngresosBono { get; set; }
+            public decimal DeduccionesBase { get; set; }
+            public decimal DeduccionesBono { get; set; }
+            public decimal NetoBase { get; set; }
+            public decimal NetoBono { get; set; }
+            public decimal BaseInss { get; set; }
+            public decimal InssLaboral { get; set; }
+            public decimal InssPatronal { get; set; }
+            public decimal Ir { get; set; }
 
             private string ObtenerIniciales(string nombre)
             {
@@ -103,6 +117,102 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
             public decimal NetoPagar => TotalIngresos - TotalDeducciones;
             public List<ConceptoNominaViewModel> AportesPatronales { get; set; } = new();
             public decimal TotalAportesPatronales => AportesPatronales.Sum(x => x.Monto);
+        }
+
+        public class ReporteInssNominaViewModel
+        {
+            public int PeriodoId { get; set; }
+            public string NombrePeriodo { get; set; }
+            public string RangoFechas { get; set; }
+            public string EstadoNombre { get; set; }
+            public List<ReporteInssFilaViewModel> Filas { get; set; } = new();
+            public decimal TotalSalarioBase => Filas.Sum(x => x.SalarioBase);
+            public decimal TotalIngresosBase => Filas.Sum(x => x.IngresosBase);
+            public decimal TotalDeduccionesBase => Filas.Sum(x => x.DeduccionesBase);
+            public decimal TotalBaseInss => Filas.Sum(x => x.BaseInss);
+            public decimal TotalInssLaboral => Filas.Sum(x => x.InssLaboral);
+            public decimal TotalInssPatronal => Filas.Sum(x => x.InssPatronal);
+            public decimal TotalInatec => Filas.Sum(x => x.Inatec);
+        }
+
+        public class ReporteInssFilaViewModel
+        {
+            public int NominaEmpleadoId { get; set; }
+            public int EmpleadoId { get; set; }
+            public string CodigoEmpleado { get; set; }
+            public string NombreEmpleado { get; set; }
+            public string Cargo { get; set; }
+            public decimal SalarioBase { get; set; }
+            public decimal IngresosBase { get; set; }
+            public decimal DeduccionesBase { get; set; }
+            public decimal BaseInss { get; set; }
+            public decimal InssLaboral { get; set; }
+            public decimal InssPatronal { get; set; }
+            public decimal Inatec { get; set; }
+        }
+
+        public class ReporteNominaBaseBonoViewModel
+        {
+            public int PeriodoId { get; set; }
+            public string NombrePeriodo { get; set; }
+            public string RangoFechas { get; set; }
+            public string EstadoNombre { get; set; }
+            public List<ReporteNominaBaseBonoFilaViewModel> Filas { get; set; } = new();
+            public decimal TotalIngresosBase => Filas.Sum(x => x.IngresosBase);
+            public decimal TotalIngresosBono => Filas.Sum(x => x.IngresosBono);
+            public decimal TotalDeduccionesBase => Filas.Sum(x => x.DeduccionesBase);
+            public decimal TotalDeduccionesBono => Filas.Sum(x => x.DeduccionesBono);
+            public decimal TotalNetoBase => Filas.Sum(x => x.NetoBase);
+            public decimal TotalNetoBono => Filas.Sum(x => x.NetoBono);
+            public decimal TotalNeto => Filas.Sum(x => x.NetoTotal);
+        }
+
+        public class ReporteNominaBaseBonoFilaViewModel
+        {
+            public int NominaEmpleadoId { get; set; }
+            public string CodigoEmpleado { get; set; }
+            public string NombreEmpleado { get; set; }
+            public string Cargo { get; set; }
+            public decimal IngresosBase { get; set; }
+            public decimal IngresosBono { get; set; }
+            public decimal DeduccionesBase { get; set; }
+            public decimal DeduccionesBono { get; set; }
+            public decimal NetoBase { get; set; }
+            public decimal NetoBono { get; set; }
+            public decimal NetoTotal => NetoBase + NetoBono;
+        }
+
+        public class ReporteNominaCompletaViewModel
+        {
+            public int PeriodoId { get; set; }
+            public string NombrePeriodo { get; set; }
+            public string RangoFechas { get; set; }
+            public string EstadoNombre { get; set; }
+            public List<ReporteNominaCompletaEmpleadoViewModel> Empleados { get; set; } = new();
+            public decimal TotalIngresos => Empleados.Sum(x => x.TotalIngresos);
+            public decimal TotalDeducciones => Empleados.Sum(x => x.TotalDeducciones);
+            public decimal TotalNeto => Empleados.Sum(x => x.NetoPagar);
+        }
+
+        public class ReporteNominaCompletaEmpleadoViewModel
+        {
+            public int NominaEmpleadoId { get; set; }
+            public int EmpleadoId { get; set; }
+            public string CodigoEmpleado { get; set; }
+            public string NombreEmpleado { get; set; }
+            public string Cargo { get; set; }
+            public decimal SalarioBase { get; set; }
+            public decimal BonoFijo { get; set; }
+            public decimal TotalIngresos { get; set; }
+            public decimal TotalDeducciones { get; set; }
+            public decimal NetoPagar { get; set; }
+            public decimal BaseInss { get; set; }
+            public decimal InssLaboral { get; set; }
+            public decimal InssPatronal { get; set; }
+            public decimal Ir { get; set; }
+            public List<ConceptoNominaViewModel> Ingresos { get; set; } = new();
+            public List<ConceptoNominaViewModel> Deducciones { get; set; } = new();
+            public List<ConceptoNominaViewModel> AportesPatronales { get; set; } = new();
         }
 
         public class ConceptoNominaViewModel

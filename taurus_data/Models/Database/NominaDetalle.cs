@@ -17,5 +17,21 @@ public partial class NominaDetalle
 
     public decimal? Monto { get; set; }
 
+    public decimal? Cantidad { get; set; }
+
+    public decimal? ValorUnitario { get; set; }
+
+    public string Descripcion { get; set; }
+
+    public string Referencia { get; set; }
+
+    public DateTime? FechaMovimiento { get; set; }
+
+    public bool? AfectaInss { get; set; }
+
+    public bool? AfectaIr { get; set; }
+
+    public DateTime? CreadoEn { get; set; }
+
     public virtual NominaEmpleados NominaEmpleado { get; set; }
 }

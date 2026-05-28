@@ -25,5 +25,11 @@ public partial class Bonificaciones
 
     public bool? Aprobado { get; set; }
 
+    public string TipoAplicacion { get; set; }
+
+    public bool AfectaPrestaciones { get; set; }
+
+    public string Observacion { get; set; }
+
     public virtual Empleados Empleado { get; set; }
 }
