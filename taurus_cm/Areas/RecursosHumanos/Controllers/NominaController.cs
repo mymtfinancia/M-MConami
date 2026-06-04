@@ -12,6 +12,7 @@ using System.Security.Claims;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Component.RecursosHumanos;
 using taurus_cm.Models.RecursosHumanos.ViewModel;
+using taurus_cm.Services.RecursosHumanos;
 using taurus_cm.Utils;
 using taurus_data.Models.Database;
 
@@ -26,12 +27,18 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         private readonly IConfiguration _configuration;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly NominaComponent _nominaComponent;
-        public NominaController(credit_managerContext context,IConfiguration configuration,IHttpContextAccessor httpContextAccessor):base(httpContextAccessor,configuration) 
+        private readonly IColillaWhatsappQueueService _colillaWhatsappQueueService;
+        public NominaController(
+            credit_managerContext context,
+            IConfiguration configuration,
+            IHttpContextAccessor httpContextAccessor,
+            IColillaWhatsappQueueService colillaWhatsappQueueService) : base(httpContextAccessor,configuration) 
         {
             _context = context;
             _configuration = configuration;
             _httpContextAccessor = httpContextAccessor;
             _nominaComponent = new NominaComponent(context, httpContextAccessor);
+            _colillaWhatsappQueueService = colillaWhatsappQueueService;
         }
         public IActionResult PeriodosNomina()
         {
@@ -134,6 +141,30 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 TempData["Error"] = "No se pudo cerrar la nómina: " + ex.Message;
                 return RedirectToAction("CrearNomina", new { id });
             }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EncolarColillas(int id)
+        {
+            try
+            {
+                Guid? userId = null;
+                var rawUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                if (Guid.TryParse(rawUserId, out var parsedUserId))
+                {
+                    userId = parsedUserId;
+                }
+
+                var result = await _colillaWhatsappQueueService.EnqueuePeriodoAsync(id, userId);
+                TempData["MensajeExito"] =
+                    $"Colas generadas: {result.Creados}. Saltadas: {result.Saltados}. Sin telefono: {result.SinTelefono}.";
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = $"No se pudieron encolar las colillas: {ex.Message}";
+            }
+
+            return RedirectToAction("CrearNomina", new { id });
         }
 
         public async Task<IActionResult> DetNominaEmpleado(int id)

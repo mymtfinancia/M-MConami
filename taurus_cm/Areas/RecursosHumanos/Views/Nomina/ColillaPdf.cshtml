@@ -1,0 +1,270 @@
+@using taurus_cm.Models.RecursosHumanos.ViewModel
+@model NominaViewModels.VerDetalleNominaViewModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <title>Colilla de pago</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 12px;
+            color: #1f2937;
+            margin: 20px;
+        }
+
+        .sheet {
+            border: 1px solid #d1d5db;
+            padding: 18px;
+        }
+
+        .header {
+            border-bottom: 2px solid #1d4ed8;
+            padding-bottom: 10px;
+            margin-bottom: 16px;
+        }
+
+        .title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #111827;
+            margin: 0 0 4px 0;
+        }
+
+        .subtitle {
+            font-size: 11px;
+            color: #4b5563;
+            margin: 0;
+        }
+
+        .meta {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 16px;
+        }
+
+        .meta td {
+            padding: 4px 0;
+            vertical-align: top;
+        }
+
+        .label {
+            font-weight: 700;
+            color: #374151;
+            width: 120px;
+        }
+
+        .summary {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 8px 0;
+            margin: 0 -8px 16px -8px;
+        }
+
+        .summary td {
+            border: 1px solid #dbeafe;
+            background: #f8fbff;
+            padding: 10px 12px;
+            width: 33.33%;
+        }
+
+        .summary .k {
+            display: block;
+            font-size: 10px;
+            color: #6b7280;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .summary .v {
+            display: block;
+            font-size: 16px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .grid {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 18px;
+        }
+
+        .grid th {
+            text-align: left;
+            background: #eff6ff;
+            color: #1e3a8a;
+            font-size: 11px;
+            text-transform: uppercase;
+            padding: 8px;
+            border: 1px solid #dbeafe;
+        }
+
+        .grid td {
+            padding: 7px 8px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .amount {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .two-col {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 14px 0;
+        }
+
+        .two-col td {
+            vertical-align: top;
+            width: 50%;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #111827;
+            margin: 0 0 8px 0;
+        }
+
+        .muted {
+            color: #6b7280;
+        }
+
+        .footer {
+            border-top: 1px solid #d1d5db;
+            padding-top: 10px;
+            margin-top: 16px;
+        }
+
+        .neto {
+            font-size: 18px;
+            font-weight: 700;
+            color: #047857;
+        }
+    </style>
+</head>
+<body>
+    <div class="sheet">
+        <div class="header">
+            <p class="title">Colilla de Pago</p>
+            <p class="subtitle">@Model.NombrePeriodo | Fecha de pago: @Model.FechaPago</p>
+        </div>
+
+        <table class="meta">
+            <tr>
+                <td class="label">Empleado</td>
+                <td>@Model.NombreEmpleado</td>
+                <td class="label">Codigo</td>
+                <td>@Model.CodigoEmpleado</td>
+            </tr>
+            <tr>
+                <td class="label">Cargo</td>
+                <td>@Model.Cargo</td>
+                <td class="label">Estado</td>
+                <td>@Model.Estado</td>
+            </tr>
+        </table>
+
+        <table class="summary">
+            <tr>
+                <td>
+                    <span class="k">Ingresos</span>
+                    <span class="v">C$ @Model.TotalIngresos.ToString("N2")</span>
+                </td>
+                <td>
+                    <span class="k">Deducciones</span>
+                    <span class="v">C$ @Model.TotalDeducciones.ToString("N2")</span>
+                </td>
+                <td>
+                    <span class="k">Neto a pagar</span>
+                    <span class="v">C$ @Model.NetoPagar.ToString("N2")</span>
+                </td>
+            </tr>
+        </table>
+
+        <table class="two-col">
+            <tr>
+                <td>
+                    <p class="section-title">Ingresos</p>
+                    <table class="grid">
+                        <thead>
+                            <tr>
+                                <th>Concepto</th>
+                                <th class="amount">Monto</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.ListaIngresos.Any())
+                            {
+                                foreach (var item in Model.ListaIngresos)
+                                {
+                                    <tr>
+                                        <td>
+                                            @item.Nombre
+                                            @if (!string.IsNullOrWhiteSpace(item.Detalle))
+                                            {
+                                                <span class="muted">(@item.Detalle)</span>
+                                            }
+                                        </td>
+                                        <td class="amount">C$ @item.Monto.ToString("N2")</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="2" class="muted">Sin movimientos.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </td>
+                <td>
+                    <p class="section-title">Deducciones</p>
+                    <table class="grid">
+                        <thead>
+                            <tr>
+                                <th>Concepto</th>
+                                <th class="amount">Monto</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.ListaDeducciones.Any())
+                            {
+                                foreach (var item in Model.ListaDeducciones)
+                                {
+                                    <tr>
+                                        <td>
+                                            @item.Nombre
+                                            @if (!string.IsNullOrWhiteSpace(item.Detalle))
+                                            {
+                                                <span class="muted">(@item.Detalle)</span>
+                                            }
+                                        </td>
+                                        <td class="amount">C$ @item.Monto.ToString("N2")</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="2" class="muted">Sin movimientos.</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </td>
+            </tr>
+        </table>
+
+        <div class="footer">
+            <div class="neto">Neto a pagar: C$ @Model.NetoPagar.ToString("N2")</div>
+            <div class="muted">Documento generado automaticamente por Sistema de Cartera.</div>
+        </div>
+    </div>
+</body>
+</html>

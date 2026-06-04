@@ -48,7 +48,6 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             DateTime fechaSalida,
             int tipoSalidaId,
             decimal? diasVacacionesPendientes,
-            bool? aplicaPreaviso,
             string? observacion)
         {
             try
@@ -58,7 +57,6 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                     fechaSalida,
                     tipoSalidaId,
                     diasVacacionesPendientes,
-                    aplicaPreaviso,
                     this._userLoggedId,
                     observacion);
 
@@ -77,6 +75,37 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                     success = false,
                     message = ex.Message
                 });
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Calcular(
+            int empleadoId,
+            DateTime fechaSalida,
+            int tipoSalidaId,
+            decimal? diasVacacionesPendientes)
+        {
+            try
+            {
+                var preview = await _liquidacionDataAccess.CalcularAsync(
+                    empleadoId,
+                    fechaSalida,
+                    tipoSalidaId,
+                    diasVacacionesPendientes);
+
+                if (preview == null)
+                {
+                    Response.StatusCode = 404;
+                    return Json(new { success = false, message = "No fue posible calcular la liquidacion." });
+                }
+
+                return Json(new { success = true, data = preview });
+            }
+            catch (Exception ex)
+            {
+                Response.StatusCode = 500;
+                return Json(new { success = false, message = ex.Message });
             }
         }
 
@@ -105,6 +134,32 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 {
                     success = true,
                     message = "La liquidación fue aprobada correctamente."
+                });
+            }
+            catch (Exception ex)
+            {
+                Response.StatusCode = 500;
+
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Rechazar(int id, string? observacion)
+        {
+            try
+            {
+                await _liquidacionDataAccess.RechazarAsync(id, this._userLoggedId, observacion);
+
+                return Json(new
+                {
+                    success = true,
+                    message = "La liquidacion fue rechazada correctamente."
                 });
             }
             catch (Exception ex)

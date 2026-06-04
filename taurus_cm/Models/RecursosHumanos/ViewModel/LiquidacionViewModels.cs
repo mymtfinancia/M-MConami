@@ -87,4 +87,33 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public string Descripcion { get; set; } = string.Empty;
         public string Texto => string.IsNullOrWhiteSpace(Descripcion) ? Nombre : $"{Nombre} - {Descripcion}";
     }
+
+    public class LiquidacionPreviewViewModel
+    {
+        public int EmpleadoId { get; set; }
+        public int TipoSalidaId { get; set; }
+        public string TipoSalidaNombre { get; set; } = string.Empty;
+        public DateTime? FechaIngreso { get; set; }
+        public DateTime? FechaSalida { get; set; }
+        public decimal SalarioPromedio { get; set; }
+        public decimal SalarioDiario { get; set; }
+        public int DiasAntiguedad { get; set; }
+        public decimal AntiguedadAnios { get; set; }
+        public decimal DiasVacacionesPendientes { get; set; }
+        public decimal Vacaciones { get; set; }
+        public int DiasAguinaldo { get; set; }
+        public decimal Aguinaldo { get; set; }
+        public decimal DiasIndemnizacion { get; set; }
+        public decimal Indemnizacion { get; set; }
+        public int DiasSalarioPendiente { get; set; }
+        public decimal SalarioProporcional { get; set; }
+        public decimal TotalINSS { get; set; }
+        public decimal TotalIR { get; set; }
+        public decimal TotalIngresos { get; set; }
+        public decimal TotalDeducciones { get; set; }
+        public decimal NetoPagar { get; set; }
+        public string Observacion { get; set; } = string.Empty;
+        public List<LiquidacionConceptoViewModel> Ingresos { get; set; } = new();
+        public List<LiquidacionConceptoViewModel> Deducciones { get; set; } = new();
+    }
 }

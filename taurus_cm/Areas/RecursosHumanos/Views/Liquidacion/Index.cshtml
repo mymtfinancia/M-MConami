@@ -8,12 +8,8 @@
 @section styles
 {
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
-
     <style>
-        .page-subtitle {
-            color: rgba(0,0,0,.6);
-        }
-
+        .page-subtitle { color: rgba(0,0,0,.6); }
         .kpi-pill {
             background: rgba(13,110,253,.08);
             border: 1px solid rgba(13,110,253,.15);
@@ -24,51 +20,30 @@
             font-size: .85rem;
             white-space: nowrap;
         }
-
-        .btn-icon-soft {
-            background: #f8f9fa;
-            border: 1px solid rgba(0,0,0,.08);
-        }
-
         .estado-pill {
             padding: .35rem .75rem;
             border-radius: 999px;
             font-size: .80rem;
             font-weight: 600;
         }
-
-        .estado-generado {
-            background: rgba(25,135,84,.12);
-            color: #198754;
-        }
-
-        .estado-aprobado {
-            background: rgba(255,193,7,.15);
-            color: #d39e00;
-        }
-
-        .estado-anulado {
-            background: rgba(220,53,69,.12);
-            color: #dc3545;
-        }
-
-        .table-nowrap td,
-        .table-nowrap th {
-            white-space: nowrap;
-        }
+        .estado-generado { background: rgba(25,135,84,.12); color: #198754; }
+        .estado-aprobado { background: rgba(255,193,7,.15); color: #d39e00; }
+        .estado-anulado { background: rgba(220,53,69,.12); color: #dc3545; }
+        .table-nowrap td, .table-nowrap th { white-space: nowrap; }
+        .preview-box { border: 1px solid rgba(0,0,0,.08); border-radius: 14px; background: #f8fafc; }
+        .preview-metric { border: 1px solid rgba(0,0,0,.06); border-radius: 10px; background: #fff; padding: .75rem; }
     </style>
 }
 
 <div class="container-fluid mt-2">
     <div class="row justify-content-center p-2">
         <div class="col-lg-12">
-
             @if (TempData["success"] != null)
             {
                 <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3">
                     <div class="d-flex align-items-center">
                         <i class="ti ti-circle-check fs-4 me-2"></i>
-                        <strong>¡Éxito!</strong>&nbsp;@TempData["success"]
+                        <strong>Exito:</strong>&nbsp;@TempData["success"]
                     </div>
                     <button type="button" class="btn-close" data-dismiss="alert"></button>
                 </div>
@@ -94,12 +69,9 @@
                                      style="width:40px;height:40px;background:rgba(13,110,253,.1);">
                                     <i class="fas fa-file-invoice-dollar text-primary"></i>
                                 </div>
-
                                 <div class="min-w-0">
                                     <h4 class="mb-0 text-primary text-truncate">@ViewBag.Title</h4>
-                                    <div class="page-subtitle text-truncate">
-                                        Gestión y control de liquidaciones laborales
-                                    </div>
+                                    <div class="page-subtitle text-truncate">Gestion y control de liquidaciones laborales</div>
                                 </div>
                             </div>
                         </div>
@@ -109,10 +81,9 @@
                                 <i class="fas fa-layer-group me-1"></i>
                                 <span id="lblTotal">@Model.Lista.Count registros</span>
                             </span>
-
                             <button class="btn btn-primary" data-toggle="modal" data-target="#modalGenerar">
                                 <i class="fas fa-plus me-2"></i>
-                                Generar liquidación
+                                Nueva liquidacion
                             </button>
                         </div>
                     </div>
@@ -123,14 +94,9 @@
                         <div class="col-md-5 col-lg-4">
                             <label class="form-label text-uppercase text-muted-2" style="font-size: 0.75rem;">Buscar</label>
                             <div class="input-group">
-                                <span class="input-group-text bg-white border-end-0">
-                                    <i class="fas fa-search text-muted"></i>
-                                </span>
-                                <input type="text" id="inputSearch" class="form-control border-start-0 ps-0"
-                                       placeholder="Ej. empleado, tipo de salida...">
-                                <button class="btn btn-outline-secondary" type="button" id="btnClearSearch">
-                                    <i class="fas fa-times"></i>
-                                </button>
+                                <span class="input-group-text bg-white border-end-0"><i class="fas fa-search text-muted"></i></span>
+                                <input type="text" id="inputSearch" class="form-control border-start-0 ps-0" placeholder="Empleado o tipo de salida">
+                                <button class="btn btn-outline-secondary" type="button" id="btnClearSearch"><i class="fas fa-times"></i></button>
                             </div>
                         </div>
 
@@ -156,7 +122,7 @@
                         </div>
 
                         <div class="col-md-3 col-lg-3 text-md-end">
-                            <button class="btn btn-light btn-icon-soft" type="button" id="btnReset">
+                            <button class="btn btn-light border" type="button" id="btnReset">
                                 <i class="fas fa-undo me-2"></i>
                                 Restablecer filtros
                             </button>
@@ -170,7 +136,7 @@
                             <tr>
                                 <th style="width:90px;">#</th>
                                 <th>Empleado</th>
-                                <th>Fecha liquidación</th>
+                                <th>Fecha liquidacion</th>
                                 <th>Fecha salida</th>
                                 <th>Tipo salida</th>
                                 <th class="text-end">Ingresos</th>
@@ -181,74 +147,68 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @if (Model.Lista != null && Model.Lista.Any())
+                            @foreach (var item in Model.Lista)
                             {
-                                foreach (var item in Model.Lista)
-                                {
-                                    <tr>
-                                        <td class="text-muted">#@item.Id</td>
-                                        <td>
-                                            <div class="d-flex flex-column">
-                                                <span class="fw-semibold text-dark">@item.NombreEmpleado</span>
-                                                <span class="small text-muted">@item.CodigoEmpleado</span>
-                                            </div>
-                                        </td>
-                                        <td>
-                                            @(item.FechaLiquidacion?.ToString("dd/MM/yyyy") ?? "")
-                                        </td>
-                                        <td>
-                                            @(item.FechaSalida?.ToString("dd/MM/yyyy") ?? "")
-                                        </td>
-                                        <td>@item.TipoSalidaNombre</td>
-                                        <td class="text-end text-secondary">C$ @item.TotalIngresos.ToString("N2")</td>
-                                        <td class="text-end text-danger">- C$ @item.TotalDeducciones.ToString("N2")</td>
-                                        <td class="text-end">
-                                            <span class="fw-semibold text-dark">C$ @item.NetoPagar.ToString("N2")</span>
-                                        </td>
-                                        <td class="text-center">
-                                            @if (item.EstadoProcesoId == 3)
-                                            {
-                                                <span class="estado-pill estado-aprobado">APROBADO</span>
-                                            }
-                                            else if (item.EstadoProcesoId == 5)
-                                            {
-                                                <span class="estado-pill estado-anulado">ANULADO</span>
-                                            }
-                                            else
-                                            {
-                                                <span class="estado-pill estado-generado">GENERADO</span>
-                                            }
-                                        </td>
-                                        <td class="text-end pe-4">
-                                            <div class="dropdown">
-                                                <button class="btn btn-icon btn-sm btn-light" type="button" data-bs-toggle="dropdown">
-                                                    <i class="fas fa-ellipsis-v"></i>
-                                                </button>
-                                                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                                                    <li><h6 class="dropdown-header">Opciones</h6></li>
+                                <tr>
+                                    <td class="text-muted">#@item.Id</td>
+                                    <td>
+                                        <div class="d-flex flex-column">
+                                            <span class="fw-semibold text-dark">@item.NombreEmpleado</span>
+                                            <span class="small text-muted">@item.CodigoEmpleado</span>
+                                        </div>
+                                    </td>
+                                    <td>@(item.FechaLiquidacion?.ToString("dd/MM/yyyy") ?? "")</td>
+                                    <td>@(item.FechaSalida?.ToString("dd/MM/yyyy") ?? "")</td>
+                                    <td>@item.TipoSalidaNombre</td>
+                                    <td class="text-end text-secondary">C$ @item.TotalIngresos.ToString("N2")</td>
+                                    <td class="text-end text-danger">- C$ @item.TotalDeducciones.ToString("N2")</td>
+                                    <td class="text-end"><span class="fw-semibold text-dark">C$ @item.NetoPagar.ToString("N2")</span></td>
+                                    <td class="text-center">
+                                        @if (item.EstadoProcesoId == 3)
+                                        {
+                                            <span class="estado-pill estado-aprobado">APROBADO</span>
+                                        }
+                                        else if (item.EstadoProcesoId == 5)
+                                        {
+                                            <span class="estado-pill estado-anulado">ANULADO</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="estado-pill estado-generado">GENERADO</span>
+                                        }
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <div class="dropdown">
+                                            <button class="btn btn-icon btn-sm btn-light" type="button" data-bs-toggle="dropdown">
+                                                <i class="fas fa-ellipsis-v"></i>
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                                <li><h6 class="dropdown-header">Opciones</h6></li>
+                                                <li>
+                                                    <a class="dropdown-item" href="@Url.Action("Detalle", "Liquidacion", new { area = "RecursosHumanos", id = item.Id })">
+                                                        <i class="fas fa-eye me-2 text-primary"></i>
+                                                        Ver detalle
+                                                    </a>
+                                                </li>
+                                                @if (item.EstadoProcesoId != 3)
+                                                {
                                                     <li>
-                                                        <a class="dropdown-item"
-                                                           href="@Url.Action("Detalle", "Liquidacion", new { area = "RecursosHumanos", id = item.Id })">
-                                                            <i class="fas fa-eye me-2 text-primary"></i>
-                                                            Ver detalle
+                                                        <a href="javascript:void(0)" class="dropdown-item text-warning btn-aprobar" data-id="@item.Id">
+                                                            <i class="fas fa-check me-2"></i>
+                                                            Aprobar
                                                         </a>
                                                     </li>
-                                                    @if (item.EstadoProcesoId != 3)
-                                                    {
-                                                        <li>
-                                                            <a href="javascript:void(0)"
-                                                               class="dropdown-item text-warning btn-aprobar"
-                                                               data-id="@item.Id">
-                                                                <i class="fas fa-check me-2"></i>
-                                                                Aprobar
-                                                            </a>
-                                                        </li>
-                                                    }
-                                                </ul>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                }
+                                                    <li>
+                                                        <a href="javascript:void(0)" class="dropdown-item text-danger btn-rechazar" data-id="@item.Id">
+                                                            <i class="fas fa-ban me-2"></i>
+                                                            Rechazar
+                                                        </a>
+                                                    </li>
+                                                }
+                                            </ul>
+                                        </div>
+                                    </td>
+                                </tr>
                             }
                         </tbody>
                     </table>
@@ -263,18 +223,16 @@
         <div class="modal-content border-0 shadow">
             <form id="formGenerarLiquidacion">
                 @Html.AntiForgeryToken()
-
                 <div class="modal-header border-0">
                     <h5 class="modal-title">
                         <i class="fas fa-file-invoice-dollar text-primary me-2"></i>
-                        Generar Liquidación
+                        Generar liquidacion
                     </h5>
                 </div>
-
                 <div class="modal-body">
                     <div class="alert alert-info border-0">
                         <i class="fas fa-info-circle me-2"></i>
-                        Verifica cuidadosamente el tipo de salida y la fecha de baja antes de confirmar la generación.
+                        Primero calcula la liquidacion para revisar el resultado antes de guardarla.
                     </div>
 
                     <div class="row g-3">
@@ -305,33 +263,35 @@
                             </select>
                         </div>
 
-                        <div class="col-md-6">
-                            <label class="fw-semibold">Días de vacaciones pendientes</label>
-                            <input type="number" step="0.01" min="0" class="form-control"
-                                   name="diasVacacionesPendientes" id="diasVacacionesPendientes"
-                                   placeholder="Opcional" />
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="fw-semibold">Preaviso</label>
-                            <select class="form-control" id="aplicaPreaviso">
-                                <option value="">Usar regla del tipo de salida</option>
-                                <option value="true">Sí aplicar</option>
-                                <option value="false">No aplicar</option>
-                            </select>
+                        <div class="col-md-12">
+                            <label class="fw-semibold">Dias de vacaciones pendientes</label>
+                            <input type="number" step="0.01" min="0" class="form-control" name="diasVacacionesPendientes" id="diasVacacionesPendientes" placeholder="Opcional" />
                         </div>
 
                         <div class="col-md-12">
-                            <label class="fw-semibold">Observación</label>
-                            <textarea class="form-control" rows="4" name="observacion" id="observacion"
-                                      placeholder="Observación opcional..."></textarea>
+                            <label class="fw-semibold">Observacion</label>
+                            <textarea class="form-control" rows="4" name="observacion" id="observacion" placeholder="Observacion opcional..."></textarea>
+                        </div>
+
+                        <div class="col-md-12">
+                            <div id="previewLiquidacion" class="preview-box p-3 d-none">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h6 class="mb-0 text-primary">Vista previa del calculo</h6>
+                                    <span class="small text-muted">Revisa antes de generar</span>
+                                </div>
+                                <div id="previewContenido"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 <div class="modal-footer border-0">
                     <button type="button" class="btn btn-light" data-dismiss="modal">Cancelar</button>
-                    <button type="submit" class="btn btn-primary">
+                    <button type="button" class="btn btn-outline-primary" id="btnCalcularLiquidacion">
+                        <i class="fas fa-calculator me-2"></i>
+                        Calcular
+                    </button>
+                    <button type="submit" class="btn btn-primary d-none" id="btnGenerarLiquidacion">
                         <i class="fas fa-check me-2"></i>
                         Generar
                     </button>
@@ -345,31 +305,17 @@
 {
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
-
     <script>
         $(document).ready(function () {
             var table = $('#tblLiquidaciones').DataTable({
-                "pageLength": 10,
-                "ordering": false
+                pageLength: 10,
+                ordering: false
             });
 
-            $('#inputSearch').on('keyup', function () {
-                table.search(this.value).draw();
-            });
-
-            $('#filtroTipoSalida').on('change', function () {
-                table.column(4).search(this.value).draw();
-            });
-
-            $('#filtroEstado').on('change', function () {
-                table.column(8).search(this.value).draw();
-            });
-
-            $('#btnClearSearch').on('click', function () {
-                $('#inputSearch').val('');
-                table.search('').draw();
-            });
-
+            $('#inputSearch').on('keyup', function () { table.search(this.value).draw(); });
+            $('#filtroTipoSalida').on('change', function () { table.column(4).search(this.value).draw(); });
+            $('#filtroEstado').on('change', function () { table.column(8).search(this.value).draw(); });
+            $('#btnClearSearch').on('click', function () { $('#inputSearch').val(''); table.search('').draw(); });
             $('#btnReset').on('click', function () {
                 $('#inputSearch').val('');
                 $('#filtroTipoSalida').val('');
@@ -377,108 +323,164 @@
                 table.search('').columns().search('').draw();
             });
 
+            function moneda(valor) {
+                return Number(valor || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+
+            function renderPreview(data) {
+                const ingresos = (data.ingresos || []).map(x =>
+                    `<tr><td>${x.nombre}</td><td class="text-end text-primary">C$ ${moneda(x.monto)}</td></tr>`).join('');
+                const deducciones = (data.deducciones || []).map(x =>
+                    `<tr><td>${x.nombre}</td><td class="text-end text-danger">C$ ${moneda(x.monto)}</td></tr>`).join('');
+
+                $('#previewContenido').html(`
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4"><div class="preview-metric"><div class="small text-muted">Salario promedio</div><div class="fw-semibold">C$ ${moneda(data.salarioPromedio)}</div></div></div>
+                        <div class="col-md-4"><div class="preview-metric"><div class="small text-muted">Antiguedad</div><div class="fw-semibold">${moneda(data.antiguedadAnios)} anos</div></div></div>
+                        <div class="col-md-4"><div class="preview-metric"><div class="small text-muted">Neto a pagar</div><div class="fw-semibold text-success">C$ ${moneda(data.netoPagar)}</div></div></div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3"><div class="preview-metric"><div class="small text-muted">Dias vacaciones</div><div class="fw-semibold">${moneda(data.diasVacacionesPendientes)}</div></div></div>
+                        <div class="col-md-3"><div class="preview-metric"><div class="small text-muted">Dias aguinaldo</div><div class="fw-semibold">${data.diasAguinaldo}</div></div></div>
+                        <div class="col-md-3"><div class="preview-metric"><div class="small text-muted">Dias indemnizacion</div><div class="fw-semibold">${moneda(data.diasIndemnizacion)}</div></div></div>
+                        <div class="col-md-3"><div class="preview-metric"><div class="small text-muted">Dias salario pendiente</div><div class="fw-semibold">${data.diasSalarioPendiente}</div></div></div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="preview-metric h-100">
+                                <div class="fw-semibold mb-2">Ingresos</div>
+                                <table class="table table-sm mb-2"><tbody>${ingresos || '<tr><td colspan="2" class="text-center text-muted">Sin ingresos</td></tr>'}</tbody></table>
+                                <div class="text-end fw-semibold">Total: C$ ${moneda(data.totalIngresos)}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="preview-metric h-100">
+                                <div class="fw-semibold mb-2">Deducciones</div>
+                                <table class="table table-sm mb-2"><tbody>${deducciones || '<tr><td colspan="2" class="text-center text-muted">Sin deducciones</td></tr>'}</tbody></table>
+                                <div class="text-end fw-semibold">Total: C$ ${moneda(data.totalDeducciones)}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="small text-muted mt-3">${data.observacion || ''}</div>
+                `);
+            }
+
             $(document).on('click', '.btn-aprobar', function () {
                 let id = $(this).data('id');
-
                 Swal.fire({
-                    title: '¿Aprobar liquidación?',
-                    text: 'La liquidación quedará aprobada para el proceso.',
+                    title: 'Aprobar liquidacion',
+                    text: 'La liquidacion quedara aprobada para el proceso.',
                     icon: 'warning',
                     showCancelButton: true,
-                    confirmButtonText: 'Sí, aprobar',
+                    confirmButtonText: 'Si, aprobar',
                     cancelButtonText: 'Cancelar',
                     confirmButtonColor: '#f0ad4e'
                 }).then((result) => {
-                    if (result.isConfirmed) {
-                        $.ajax({
-                            url: '@Url.Action("Aprobar", "Liquidacion")',
-                            type: 'POST',
-                            headers: {
-                                'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
-                            },
-                            data: { id: id },
-                            success: function (response) {
-                                Swal.fire({
-                                    icon: 'success',
-                                    title: 'Liquidación aprobada',
-                                    text: response.message
-                                }).then(() => {
-                                    location.reload();
-                                });
-                            },
-                            error: function (xhr) {
-                                let mensaje = xhr.responseJSON?.message ?? 'Ocurrió un error inesperado.';
-                                Swal.fire({
-                                    icon: 'error',
-                                    title: 'Error',
-                                    text: mensaje
-                                });
-                            }
-                        });
+                    if (!result.isConfirmed) return;
+                    $.ajax({
+                        url: '@Url.Action("Aprobar", "Liquidacion")',
+                        type: 'POST',
+                        headers: { 'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val() },
+                        data: { id: id },
+                        success: function (response) {
+                            Swal.fire({ icon: 'success', title: 'Liquidacion aprobada', text: response.message }).then(() => location.reload());
+                        },
+                        error: function (xhr) {
+                            Swal.fire({ icon: 'error', title: 'Error', text: xhr.responseJSON?.message ?? 'Ocurrio un error inesperado.' });
+                        }
+                    });
+                });
+            });
+
+            $(document).on('click', '.btn-rechazar', function () {
+                let id = $(this).data('id');
+                Swal.fire({
+                    title: 'Rechazar liquidacion',
+                    input: 'textarea',
+                    inputLabel: 'Observacion',
+                    inputPlaceholder: 'Motivo del rechazo...',
+                    showCancelButton: true,
+                    confirmButtonText: 'Rechazar',
+                    cancelButtonText: 'Cancelar',
+                    confirmButtonColor: '#dc3545'
+                }).then((result) => {
+                    if (!result.isConfirmed) return;
+                    $.ajax({
+                        url: '@Url.Action("Rechazar", "Liquidacion")',
+                        type: 'POST',
+                        headers: { 'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val() },
+                        data: { id: id, observacion: result.value },
+                        success: function (response) {
+                            Swal.fire({ icon: 'success', title: 'Liquidacion rechazada', text: response.message }).then(() => location.reload());
+                        },
+                        error: function (xhr) {
+                            Swal.fire({ icon: 'error', title: 'Error', text: xhr.responseJSON?.message ?? 'Ocurrio un error inesperado.' });
+                        }
+                    });
+                });
+            });
+
+            $('#btnCalcularLiquidacion').on('click', function () {
+                $.ajax({
+                    url: '@Url.Action("Calcular", "Liquidacion")',
+                    type: 'POST',
+                    headers: { 'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val() },
+                    data: {
+                        empleadoId: $('#empleadoId').val(),
+                        fechaSalida: $('#fechaSalida').val(),
+                        tipoSalidaId: $('#tipoSalidaId').val(),
+                        diasVacacionesPendientes: $('#diasVacacionesPendientes').val() || null
+                    },
+                    success: function (response) {
+                        renderPreview(response.data);
+                        $('#previewLiquidacion').removeClass('d-none');
+                        $('#btnGenerarLiquidacion').removeClass('d-none');
+                    },
+                    error: function (xhr) {
+                        Swal.fire({ icon: 'error', title: 'Error', text: xhr.responseJSON?.message ?? 'No fue posible calcular la liquidacion.' });
                     }
                 });
             });
 
             $('#formGenerarLiquidacion').submit(function (e) {
                 e.preventDefault();
-
-                let aplicaPreavisoValor = $('#aplicaPreaviso').val();
-
                 Swal.fire({
-                    title: '¿Generar liquidación?',
-                    text: 'Se registrará la liquidación del colaborador seleccionado.',
+                    title: 'Generar liquidacion',
+                    text: 'Se guardara la liquidacion del colaborador seleccionado.',
                     icon: 'question',
                     showCancelButton: true,
-                    confirmButtonText: 'Sí, generar',
+                    confirmButtonText: 'Si, generar',
                     cancelButtonText: 'Cancelar',
                     confirmButtonColor: '#0d6efd'
                 }).then((result) => {
-                    if (result.isConfirmed) {
-                        Swal.fire({
-                            title: 'Generando...',
-                            text: 'Procesando liquidación.',
-                            allowOutsideClick: false,
-                            didOpen: () => {
-                                Swal.showLoading();
-                            }
-                        });
-
-                        $.ajax({
-                            url: '@Url.Action("Generar", "Liquidacion")',
-                            type: 'POST',
-                            headers: {
-                                'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
-                            },
-                            data: {
-                                empleadoId: $('#empleadoId').val(),
-                                fechaSalida: $('#fechaSalida').val(),
-                                tipoSalidaId: $('#tipoSalidaId').val(),
-                                diasVacacionesPendientes: $('#diasVacacionesPendientes').val() || null,
-                                aplicaPreaviso: aplicaPreavisoValor === '' ? null : (aplicaPreavisoValor === 'true'),
-                                observacion: $('#observacion').val()
-                            },
-                            success: function (response) {
-                                $('#modalGenerar').modal('hide');
-
-                                Swal.fire({
-                                    icon: 'success',
-                                    title: 'Liquidación generada',
-                                    text: response.message
-                                }).then(() => {
-                                    location.reload();
-                                });
-                            },
-                            error: function (xhr) {
-                                let mensaje = xhr.responseJSON?.message ?? 'Ocurrió un error inesperado.';
-                                Swal.fire({
-                                    icon: 'error',
-                                    title: 'Error',
-                                    text: mensaje
-                                });
-                            }
-                        });
-                    }
+                    if (!result.isConfirmed) return;
+                    $.ajax({
+                        url: '@Url.Action("Generar", "Liquidacion")',
+                        type: 'POST',
+                        headers: { 'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val() },
+                        data: {
+                            empleadoId: $('#empleadoId').val(),
+                            fechaSalida: $('#fechaSalida').val(),
+                            tipoSalidaId: $('#tipoSalidaId').val(),
+                            diasVacacionesPendientes: $('#diasVacacionesPendientes').val() || null,
+                            observacion: $('#observacion').val()
+                        },
+                        success: function (response) {
+                            $('#modalGenerar').modal('hide');
+                            Swal.fire({ icon: 'success', title: 'Liquidacion generada', text: response.message }).then(() => location.reload());
+                        },
+                        error: function (xhr) {
+                            Swal.fire({ icon: 'error', title: 'Error', text: xhr.responseJSON?.message ?? 'Ocurrio un error inesperado.' });
+                        }
+                    });
                 });
+            });
+
+            $('#modalGenerar').on('hidden.bs.modal', function () {
+                $('#formGenerarLiquidacion')[0].reset();
+                $('#previewLiquidacion').addClass('d-none');
+                $('#previewContenido').html('');
+                $('#btnGenerarLiquidacion').addClass('d-none');
             });
         });
     </script>

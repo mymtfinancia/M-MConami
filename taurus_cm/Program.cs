@@ -10,6 +10,7 @@ using SixLabors.ImageSharp.Web.Providers;
 using System.IO.Compression;
 using System.Text.Json.Serialization;
 using taurus_cm.Data;
+using taurus_cm.Services.RecursosHumanos;
 using taurus_cm.Utils.Injections;
 using taurus_cm.Utils.Services;
 using taurus_data.Interfaces;
@@ -53,6 +54,12 @@ builder.Services.AddControllersWithViews()
     });
 builder.Services.AddRazorPages().AddNewtonsoftJson();
 builder.Services.AddHttpClient();
+builder.Services.AddHttpContextAccessor();
+builder.Services.Configure<EvolutionApiOptions>(builder.Configuration.GetSection("EvolutionApi"));
+builder.Services.Configure<ColillaWhatsappQueueOptions>(builder.Configuration.GetSection("ColillaWhatsappQueue"));
+builder.Services.AddScoped<IColillaWhatsappQueueService, ColillaWhatsappQueueService>();
+builder.Services.AddScoped<ColillaPdfGenerator>();
+builder.Services.AddHostedService<ColillaWhatsappBackgroundService>();
 
 builder.Services.AddAuthorization(options =>
 {

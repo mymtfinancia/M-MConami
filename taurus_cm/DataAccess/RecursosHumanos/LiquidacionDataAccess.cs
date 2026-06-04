@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using taurus_cm.Models.RecursosHumanos.ViewModel;
+using System.Data;
 using taurus_data.Models.Database;
+using taurus_cm.Models.RecursosHumanos.ViewModel;
 
 namespace taurus_cm.DataAccess.RecursosHumanos
 {
@@ -81,7 +82,6 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             DateTime fechaSalida,
             int tipoSalidaId,
             decimal? diasVacacionesPendientes,
-            bool? aplicaPreaviso,
             Guid usuarioId,
             string? observacion)
         {
@@ -91,7 +91,6 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     @FechaSalida = {fechaSalida},
                     @TipoSalidaId = {tipoSalidaId},
                     @DiasVacacionesPendientes = {diasVacacionesPendientes},
-                    @AplicaPreaviso = {aplicaPreaviso},
                     @GeneradoPorId = {usuarioId},
                     @Observacion = {observacion}");
         }
@@ -102,6 +101,101 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 EXEC RH.sp_AprobarLiquidacion
                     @LiquidacionId = {liquidacionId},
                     @UsuarioId = {usuarioId}");
+        }
+
+        public async Task RechazarAsync(int liquidacionId, Guid usuarioId, string? observacion)
+        {
+            await _context.Database.ExecuteSqlInterpolatedAsync($@"
+                EXEC RH.sp_AnularLiquidacion
+                    @LiquidacionId = {liquidacionId},
+                    @UsuarioId = {usuarioId},
+                    @Observacion = {observacion}");
+        }
+
+        public async Task<LiquidacionPreviewViewModel?> CalcularAsync(
+            int empleadoId,
+            DateTime fechaSalida,
+            int tipoSalidaId,
+            decimal? diasVacacionesPendientes)
+        {
+            await using var connection = _context.Database.GetDbConnection();
+            if (connection.State != ConnectionState.Open)
+                await connection.OpenAsync();
+
+            await using var command = connection.CreateCommand();
+            command.CommandText = "RH.sp_CalcularLiquidacionEmpleado";
+            command.CommandType = CommandType.StoredProcedure;
+
+            var pEmpleado = command.CreateParameter();
+            pEmpleado.ParameterName = "@EmpleadoId";
+            pEmpleado.Value = empleadoId;
+            command.Parameters.Add(pEmpleado);
+
+            var pFecha = command.CreateParameter();
+            pFecha.ParameterName = "@FechaSalida";
+            pFecha.Value = fechaSalida;
+            command.Parameters.Add(pFecha);
+
+            var pTipo = command.CreateParameter();
+            pTipo.ParameterName = "@TipoSalidaId";
+            pTipo.Value = tipoSalidaId;
+            command.Parameters.Add(pTipo);
+
+            var pVacaciones = command.CreateParameter();
+            pVacaciones.ParameterName = "@DiasVacacionesPendientes";
+            pVacaciones.Value = diasVacacionesPendientes ?? (object)DBNull.Value;
+            command.Parameters.Add(pVacaciones);
+
+            var pPreaviso = command.CreateParameter();
+            pPreaviso.ParameterName = "@AplicaPreaviso";
+            pPreaviso.Value = DBNull.Value;
+            command.Parameters.Add(pPreaviso);
+
+            await using var reader = await command.ExecuteReaderAsync();
+            if (!await reader.ReadAsync())
+                return null;
+
+            var modelo = new LiquidacionPreviewViewModel
+            {
+                EmpleadoId = GetInt(reader, "EmpleadoId"),
+                TipoSalidaId = GetInt(reader, "TipoSalidaId"),
+                TipoSalidaNombre = GetString(reader, "TipoSalidaNombre"),
+                FechaIngreso = GetDateTime(reader, "FechaIngreso"),
+                FechaSalida = GetDateTime(reader, "FechaSalida"),
+                SalarioPromedio = GetDecimal(reader, "SalarioPromedio6Meses"),
+                SalarioDiario = GetDecimal(reader, "SalarioDiarioPromedio"),
+                DiasAntiguedad = GetInt(reader, "DiasAntiguedad"),
+                AntiguedadAnios = GetDecimal(reader, "AntiguedadAnios"),
+                DiasVacacionesPendientes = GetDecimal(reader, "DiasVacacionesPendientes"),
+                Vacaciones = GetDecimal(reader, "Vacaciones"),
+                DiasAguinaldo = GetInt(reader, "DiasAguinaldo"),
+                Aguinaldo = GetDecimal(reader, "Aguinaldo"),
+                DiasIndemnizacion = GetDecimal(reader, "DiasIndemnizacion"),
+                Indemnizacion = GetDecimal(reader, "Indemnizacion"),
+                DiasSalarioPendiente = GetInt(reader, "DiasSalarioPendiente"),
+                SalarioProporcional = GetDecimal(reader, "SalarioProporcional"),
+                TotalINSS = GetDecimal(reader, "TotalINSS"),
+                TotalIR = GetDecimal(reader, "TotalIR"),
+                TotalIngresos = GetDecimal(reader, "TotalIngresos"),
+                TotalDeducciones = GetDecimal(reader, "TotalDeducciones"),
+                NetoPagar = GetDecimal(reader, "NetoPagar"),
+                Observacion = GetString(reader, "Observacion")
+            };
+
+            if (modelo.Vacaciones > 0)
+                modelo.Ingresos.Add(new LiquidacionConceptoViewModel { Nombre = "Vacaciones pendientes", Monto = modelo.Vacaciones, Tipo = "I" });
+            if (modelo.Aguinaldo > 0)
+                modelo.Ingresos.Add(new LiquidacionConceptoViewModel { Nombre = "Aguinaldo proporcional", Monto = modelo.Aguinaldo, Tipo = "I" });
+            if (modelo.Indemnizacion > 0)
+                modelo.Ingresos.Add(new LiquidacionConceptoViewModel { Nombre = "Indemnizacion", Monto = modelo.Indemnizacion, Tipo = "I" });
+            if (modelo.SalarioProporcional > 0)
+                modelo.Ingresos.Add(new LiquidacionConceptoViewModel { Nombre = "Salario proporcional", Monto = modelo.SalarioProporcional, Tipo = "I" });
+            if (modelo.TotalINSS > 0)
+                modelo.Deducciones.Add(new LiquidacionConceptoViewModel { Nombre = "Deduccion INSS", Monto = modelo.TotalINSS, Tipo = "D" });
+            if (modelo.TotalIR > 0)
+                modelo.Deducciones.Add(new LiquidacionConceptoViewModel { Nombre = "Impuesto sobre la renta", Monto = modelo.TotalIR, Tipo = "D" });
+
+            return modelo;
         }
 
         public async Task<LiquidacionDetalleViewModel?> ObtenerDetalleAsync(int liquidacionId)
@@ -173,6 +267,30 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 .ToList();
 
             return modelo;
+        }
+
+        private static int GetInt(IDataRecord record, string column)
+        {
+            var value = record[column];
+            return value == DBNull.Value ? 0 : Convert.ToInt32(value);
+        }
+
+        private static decimal GetDecimal(IDataRecord record, string column)
+        {
+            var value = record[column];
+            return value == DBNull.Value ? 0 : Convert.ToDecimal(value);
+        }
+
+        private static string GetString(IDataRecord record, string column)
+        {
+            var value = record[column];
+            return value == DBNull.Value ? string.Empty : Convert.ToString(value) ?? string.Empty;
+        }
+
+        private static DateTime? GetDateTime(IDataRecord record, string column)
+        {
+            var value = record[column];
+            return value == DBNull.Value ? null : Convert.ToDateTime(value);
         }
     }
 }
