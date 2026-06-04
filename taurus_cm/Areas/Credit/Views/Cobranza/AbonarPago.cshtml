@@ -499,6 +499,7 @@
 
         <script>
             $(document).ready(function () {
+                let pagoEnProceso = false;
 
                 const numeroOrigen = "@securityModel.TelefonoSucursal";
 
@@ -510,7 +511,29 @@
                 let geoLocationCredit = null;
                 const saldoCliente = parseFloat("@Model.Saldo");
 
+                function bloquearPago() {
+                    pagoEnProceso = true;
+                    $('.btn-pagar').prop('disabled', true).addClass('disabled');
+                    Swal.fire({
+                        title: 'Procesando pago',
+                        text: 'Espere un momento por favor...',
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        showConfirmButton: false,
+                        didOpen: () => Swal.showLoading()
+                    });
+                }
+
+                function desbloquearPago() {
+                    pagoEnProceso = false;
+                    $('.btn-pagar').prop('disabled', false).removeClass('disabled');
+                    Swal.close();
+                }
+
                 $('.btn-pagar').click(function () {
+                    if (pagoEnProceso) {
+                        return;
+                    }
 
                     let elem = $(this);
                     let totalAPagar = $('.total-pagar').val().replace(",", "");
@@ -581,8 +604,11 @@
                 });
 
                 function ejecutarAbono(element, totalAPagar, notaDeCredito) {
+                    if (pagoEnProceso) {
+                        return;
+                    }
 
-                    $(element).hide();
+                    bloquearPago();
                     const xhr = $.ajax({
                         url: "@Url.Action("AccionAplicarPago")",
                         type: "POST",
@@ -615,11 +641,13 @@
                             }
                         }
                         else {
+                            desbloquearPago();
                             toastr.error(response.sendSMSMessage || "Se produjo un error al procesar el pago");
                         }
                     });
-                    xhr.fail(function (data, textStatus) { });
-                    xhr.always(function () {
+                    xhr.fail(function () {
+                        desbloquearPago();
+                        toastr.error("Ocurrió un error durante la solicitud.");
                     });
                 }
 
