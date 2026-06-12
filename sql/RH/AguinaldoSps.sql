@@ -100,6 +100,7 @@ BEGIN
                 ON NP.Id = NE.NominaPeriodoId
             WHERE NE.EmpleadoId = @EmpleadoId
               AND NP.FechaFin BETWEEN @FechaInicioPromedio AND @FechaCorte
+              AND ISNULL(NP.TipoNomina, 'EMPLEADO') IN ('EMPLEADO','COMISION')
             GROUP BY YEAR(NP.FechaFin), MONTH(NP.FechaFin)
             HAVING COUNT(*) >= 2
         ),

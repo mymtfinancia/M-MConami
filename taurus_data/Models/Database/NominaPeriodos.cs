@@ -19,5 +19,7 @@ public partial class NominaPeriodos
 
     public int? CicloSalarialId { get; set; }
 
+    public string TipoNomina { get; set; }
+
     public virtual CiclosSalariales CicloSalarial { get; set; }
 }

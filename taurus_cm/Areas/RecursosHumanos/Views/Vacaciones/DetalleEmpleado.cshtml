@@ -87,7 +87,10 @@
                                 Volver
                             </a>
 
-                            @if (Model.Solicitudes.Any(x => x.PuedeAprobar || x.PuedeRechazar || x.PuedeAnular))
+                            @if (Model.Solicitudes.Any(x =>
+                                x.EstadoCodigo == "PENDIENTE"
+                                || x.EstadoCodigo == "GENERADO"
+                                || x.EstadoCodigo == "APROBADO"))
                             {
                                 <a href="@Url.Action("Bandeja", "Vacaciones", new { area = "RecursosHumanos", empleadoId = Model.EmpleadoId })"
                                    class="btn btn-outline-primary">
@@ -231,24 +234,31 @@
                                         </div>
                                     </td>
                                     <td class="text-end">
+                                        @{
+                                            var estadoCodigo = (item.EstadoCodigo ?? string.Empty).ToUpperInvariant();
+                                            var esPendiente = estadoCodigo == "PENDIENTE" || estadoCodigo == "GENERADO";
+                                            var esAprobado = estadoCodigo == "APROBADO";
+                                        }
                                         <div class="d-flex justify-content-end gap-1">
-                                            @if (item.PuedeAprobar)
+                                            @if (esPendiente)
                                             {
                                                 <button type="button" class="btn btn-sm btn-success btn-accion" data-action="aprobar" data-id="@item.Id">
                                                     <i class="fas fa-check"></i>
                                                 </button>
-                                            }
-                                            @if (item.PuedeRechazar)
-                                            {
                                                 <button type="button" class="btn btn-sm btn-warning btn-accion" data-action="rechazar" data-id="@item.Id">
                                                     <i class="fas fa-ban"></i>
                                                 </button>
                                             }
-                                            @if (item.PuedeAnular)
+                                            @if (esAprobado)
                                             {
                                                 <button type="button" class="btn btn-sm btn-danger btn-accion" data-action="anular" data-id="@item.Id">
                                                     <i class="fas fa-times-circle"></i>
                                                 </button>
+                                                <a class="btn btn-sm btn-primary"
+                                                   target="_blank"
+                                                   href="@Url.Action("Comprobante", "Vacaciones", new { area = "RecursosHumanos", id = item.Id })">
+                                                    <i class="fas fa-file-download"></i>
+                                                </a>
                                             }
                                         </div>
                                     </td>
@@ -292,6 +302,14 @@
                             <div class="col-md-6">
                                 <label class="fw-semibold">Fecha fin</label>
                                 <input type="date" class="form-control" name="fechaFin" id="fechaFinDetalle" required />
+                            </div>
+
+                            <div class="col-md-6 d-none" id="grupoTipoDiaVacacionDetalle">
+                                <label class="fw-semibold">DuraciÃ³n</label>
+                                <select class="form-control" name="diasSolicitadosManual" id="diasSolicitadosManualDetalle">
+                                    <option value="1">DÃ­a completo</option>
+                                    <option value="0.5">Medio dÃ­a</option>
+                                </select>
                             </div>
 
                             <div class="col-md-12">
@@ -359,12 +377,32 @@
                     return 0;
                 }
 
+                if (fechaInicio === fechaFin) {
+                    return parseFloat($('#diasSolicitadosManualDetalle').val() || 1);
+                }
+
                 return Math.floor((fin - inicio) / (1000 * 60 * 60 * 24)) + 1;
             }
 
-            $('#fechaInicioDetalle, #fechaFinDetalle').on('change', function () {
+            function actualizarSelectorTipoDiaDetalle() {
+                const fechaInicio = $('#fechaInicioDetalle').val();
+                const fechaFin = $('#fechaFinDetalle').val();
+                const mostrarSelector = fechaInicio && fechaFin && fechaInicio === fechaFin;
+
+                $('#grupoTipoDiaVacacionDetalle').toggleClass('d-none', !mostrarSelector);
+                $('#diasSolicitadosManualDetalle').prop('disabled', !mostrarSelector);
+
+                if (!mostrarSelector) {
+                    $('#diasSolicitadosManualDetalle').val('1');
+                }
+            }
+
+            $('#fechaInicioDetalle, #fechaFinDetalle, #diasSolicitadosManualDetalle').on('change', function () {
+                actualizarSelectorTipoDiaDetalle();
                 $('#diasSolicitadosDetalle').text(calcularDiasSolicitadosDetalle());
             });
+
+            actualizarSelectorTipoDiaDetalle();
 
             $('#formSolicitudVacacionDetalle').on('submit', function (e) {
                 e.preventDefault();

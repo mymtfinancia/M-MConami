@@ -33,7 +33,8 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             {
                 Lista = await _liquidacionDataAccess.ObtenerListadoAsync(),
                 Empleados = await _liquidacionDataAccess.ObtenerEmpleadosAsync(),
-                TiposSalida = await _liquidacionDataAccess.ObtenerTiposSalidaAsync()
+                TiposSalida = await _liquidacionDataAccess.ObtenerTiposSalidaAsync(),
+                ConceptosAjuste = await _liquidacionDataAccess.ObtenerConceptosAjusteAsync()
             };
 
             ViewBag.Title = "Listado de Liquidaciones";
@@ -47,8 +48,8 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             int empleadoId,
             DateTime fechaSalida,
             int tipoSalidaId,
-            decimal? diasVacacionesPendientes,
-            string? observacion)
+            string? observacion,
+            string? ajustesJson)
         {
             try
             {
@@ -56,9 +57,10 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                     empleadoId,
                     fechaSalida,
                     tipoSalidaId,
-                    diasVacacionesPendientes,
+                    null,
                     this._userLoggedId,
-                    observacion);
+                    observacion,
+                    ajustesJson);
 
                 return Json(new
                 {
@@ -84,7 +86,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             int empleadoId,
             DateTime fechaSalida,
             int tipoSalidaId,
-            decimal? diasVacacionesPendientes)
+            string? ajustesJson)
         {
             try
             {
@@ -92,7 +94,8 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                     empleadoId,
                     fechaSalida,
                     tipoSalidaId,
-                    diasVacacionesPendientes);
+                    null,
+                    ajustesJson);
 
                 if (preview == null)
                 {
@@ -118,6 +121,21 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 TempData["error"] = "No se encontró la liquidación solicitada.";
                 return RedirectToAction("Index");
             }
+
+            return View(modelo);
+        }
+
+        public async Task<IActionResult> Comprobante(int id)
+        {
+            var modelo = await _liquidacionDataAccess.ObtenerDetalleAsync(id);
+
+            if (modelo == null)
+            {
+                TempData["error"] = "No se encontro la liquidacion solicitada.";
+                return RedirectToAction("Index");
+            }
+
+            ViewBag.Title = $"Comprobante de liquidacion #{modelo.Id}";
 
             return View(modelo);
         }

@@ -1,174 +1,54 @@
-@using taurus_cm.Models.RecursosHumanos.ViewModel
+ï»¿@using taurus_cm.Models.RecursosHumanos.ViewModel
 @model NominaViewModels.ReporteNominaCompletaViewModel
 
 @{
-    ViewBag.Title = "Reporte completo de nómina";
+    ViewBag.Title = "Reporte completo de nomina";
 }
 
 @section styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
     <style>
-        .page-subtitle {
-            color: rgba(0,0,0,.6);
-        }
-
-        .summary-pill {
-            background: #f8f9fa;
-            border: 1px solid rgba(0,0,0,.08);
-            border-radius: 12px;
-            padding: 1rem;
-            height: 100%;
-        }
-
-        .summary-label {
-            font-size: .75rem;
-            text-transform: uppercase;
-            color: rgba(0,0,0,.55);
-            margin-bottom: .25rem;
-        }
-
-        .summary-value {
-            font-size: 1.2rem;
-            font-weight: 700;
-        }
-
-        .employee-card {
-            border-radius: 14px;
-            overflow: hidden;
-            border: 1px solid rgba(0,0,0,.08);
-        }
-
-        .employee-header {
-            background: #f8fafc;
-            border-bottom: 1px solid rgba(0,0,0,.06);
-        }
-
-            .employee-header button {
-                color: inherit !important;
-                text-decoration: none !important;
-            }
-
-        .employee-name {
-            font-size: 1rem;
-            font-weight: 600;
-            color: #212529;
-        }
-
-        .employee-role {
-            font-size: .88rem;
-            color: #6c757d;
-        }
-
-        .metric-box {
-            border: 1px solid rgba(0,0,0,.08);
-            border-radius: 10px;
-            background: #fff;
-            padding: .9rem;
-            height: 100%;
-        }
-
-        .metric-title {
-            font-size: .72rem;
-            text-transform: uppercase;
-            color: rgba(0,0,0,.55);
-            margin-bottom: .25rem;
-        }
-
-        .metric-value {
-            font-size: 1rem;
-            font-weight: 700;
-        }
-
-        .section-card {
-            border: 1px solid rgba(0,0,0,.08);
-            border-radius: 10px;
-            overflow: hidden;
-            background: #fff;
-            height: 100%;
-        }
-
-            .section-card .card-header {
-                background: #f8f9fa;
-                font-weight: 600;
-                border-bottom: 1px solid rgba(0,0,0,.08);
-            }
-
-        .table-report {
-            margin-bottom: 0;
-        }
-
-            .table-report thead th {
-                font-size: .75rem;
-                text-transform: uppercase;
-                color: rgba(0,0,0,.6);
-                border-top: 0;
-            }
-
-            .table-report td:last-child,
-            .table-report th:last-child {
-                text-align: right;
-                white-space: nowrap;
-            }
-
-        .money-success {
-            color: #198754;
-        }
-
-        .money-danger {
-            color: #dc3545;
-        }
-
-        .money-warning {
-            color: #b7791f;
-        }
-
-        .totals-footer {
-            border-top: 1px solid rgba(0,0,0,.08);
-            background: #f8f9fa;
-        }
-
+        .page-subtitle { color: rgba(0,0,0,.6); }
+        .summary-pill { background: #f8f9fa; border: 1px solid rgba(0,0,0,.08); border-radius: 12px; padding: 1rem; height: 100%; }
+        .summary-label { font-size: .75rem; text-transform: uppercase; color: rgba(0,0,0,.55); margin-bottom: .25rem; }
+        .summary-value { font-size: 1.2rem; font-weight: 700; }
+        .metric-box { border: 1px solid rgba(0,0,0,.08); border-radius: 10px; background: #fff; padding: .9rem; height: 100%; }
+        .metric-title { font-size: .72rem; text-transform: uppercase; color: rgba(0,0,0,.55); margin-bottom: .25rem; }
+        .metric-value { font-size: 1rem; font-weight: 700; }
+        .section-card { border: 1px solid rgba(0,0,0,.08); border-radius: 10px; overflow: hidden; background: #fff; height: 100%; }
+        .section-card .card-header { background: #f8f9fa; font-weight: 600; border-bottom: 1px solid rgba(0,0,0,.08); }
+        .table-report { margin-bottom: 0; }
+        .table-report thead th { font-size: .75rem; text-transform: uppercase; color: rgba(0,0,0,.6); border-top: 0; }
+        .table-report td:last-child, .table-report th:last-child { text-align: right; white-space: nowrap; }
+        .money-success { color: #198754; }
+        .money-danger { color: #dc3545; }
+        .money-warning { color: #b7791f; }
+        .modal-xl { max-width: 1140px; }
         @@media print {
-            .no-print {
-                display: none !important;
-            }
-
-            .collapse {
-                display: block !important;
-                height: auto !important;
-            }
-
-            .employee-card {
-                page-break-inside: avoid;
-                box-shadow: none !important;
-            }
+            .no-print { display: none !important; }
+            .card { box-shadow: none !important; }
         }
     </style>
 }
 
 <div class="container-fluid mt-2">
-
     <div class="card shadow-sm border-0 mb-3">
         <div class="card-body">
-
             <div class="d-flex justify-content-between align-items-center flex-wrap">
-
                 <div>
-                    <h4 class="mb-1">Nómina completa detallada</h4>
+                    <h4 class="mb-1">Nomina completa detallada</h4>
                     <div class="page-subtitle">
-                        @Model.NombrePeriodo | @Model.RangoFechas | @Model.EstadoNombre
+                        @Model.NombrePeriodo | @Model.RangoFechas | @Model.EstadoNombre | @Model.SucursalNombre
                     </div>
                 </div>
 
                 <div class="mt-2 mt-md-0 no-print">
-                    <a href="@Url.Action("CrearNomina", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })"
-                       class="btn btn-outline-secondary">
+                    <a href="@Url.Action("CrearNomina", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })" class="btn btn-outline-secondary">
                         <i class="fas fa-arrow-left mr-2"></i>Volver
                     </a>
-
-                    <a href="@Url.Action("ExcelReporteCompleto", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })"
-                       class="btn btn-success">
+                    <a href="@Url.Action("ExcelReporteCompleto", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId, sucursalId = Model.SucursalId })" class="btn btn-success">
                         <i class="fas fa-file-excel mr-2"></i>Excel
                     </a>
-
                     <button type="button" class="btn btn-dark" onclick="window.print()">
                         <i class="fas fa-print mr-2"></i>Imprimir
                     </button>
@@ -182,21 +62,18 @@
                         <div class="summary-value">@Model.Empleados.Count</div>
                     </div>
                 </div>
-
                 <div class="col-md-3 mb-3">
                     <div class="summary-pill">
                         <div class="summary-label">Ingresos</div>
                         <div class="summary-value">C$ @Model.TotalIngresos.ToString("N2")</div>
                     </div>
                 </div>
-
                 <div class="col-md-3 mb-3">
                     <div class="summary-pill">
                         <div class="summary-label">Deducciones</div>
                         <div class="summary-value money-danger">C$ @Model.TotalDeducciones.ToString("N2")</div>
                     </div>
                 </div>
-
                 <div class="col-md-3 mb-3">
                     <div class="summary-pill">
                         <div class="summary-label">Neto</div>
@@ -205,296 +82,216 @@
                 </div>
             </div>
 
-        </div>
-    </div>
-
-    <div class="card border-0 shadow-sm mb-3 no-print">
-        <div class="card-body py-3">
-            <div class="input-group">
-                <div class="input-group-prepend">
-                    <span class="input-group-text bg-white">
-                        <i class="fas fa-search"></i>
-                    </span>
+            <form method="get" action="@Url.Action("ReporteCompleto", "Nomina", new { area = "RecursosHumanos" })" class="row g-2 align-items-end no-print">
+                <input type="hidden" name="id" value="@Model.PeriodoId" />
+                <div class="col-md-4 col-lg-3">
+                    <label class="form-label text-muted mb-1">Sucursal</label>
+                    <select name="sucursalId" class="form-select">
+                        <option value="">Todas las sucursales</option>
+                        @foreach (var sucursal in Model.Sucursales)
+                        {
+                            if (Model.SucursalId == sucursal.Id)
+                            {
+                                <option value="@sucursal.Id" selected>@sucursal.Nombre</option>
+                            }
+                            else
+                            {
+                                <option value="@sucursal.Id">@sucursal.Nombre</option>
+                            }
+                        }
+                    </select>
                 </div>
-
-                <input type="text"
-                       id="buscadorEmpleado"
-                       class="form-control"
-                       placeholder="Buscar por código, nombre o cargo..." />
-            </div>
-        </div>
-    </div>
-
-    <div id="accordionNomina">
-
-        @for (var i = 0; i < Model.Empleados.Count; i++)
-        {
-            var item = Model.Empleados[i];
-            var textoBusqueda = $"{item.CodigoEmpleado} {item.NombreEmpleado} {item.Cargo}".ToLower();
-
-            <div class="card employee-card mb-3 shadow-sm empleado-item"
-                 data-busqueda="@textoBusqueda">
-
-                <div class="card-header employee-header p-0" id="heading-@item.NominaEmpleadoId">
-
-                    <button class="btn btn-link btn-block text-left p-3"
-                            type="button"
-                            data-toggle="collapse"
-                            data-target="#collapse-@item.NominaEmpleadoId"
-                            aria-expanded="@(i == 0 ? "true" : "false")">
-
-                        <div class="d-flex justify-content-between align-items-center">
-
-                            <div>
-                                <div class="employee-name">
-                                    @item.CodigoEmpleado - @item.NombreEmpleado
-                                </div>
-                                <div class="employee-role">
-                                    @item.Cargo
-                                </div>
-                            </div>
-
-                            <div class="text-right">
-                                <div class="small text-muted">Neto a pagar</div>
-                                <div class="font-weight-bold money-success">
-                                    C$ @item.NetoPagar.ToString("N2")
-                                </div>
-                            </div>
-
-                        </div>
+                <div class="col-md-auto">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="fas fa-filter mr-2"></i>Filtrar
                     </button>
                 </div>
+            </form>
+        </div>
+    </div>
 
-                <div id="collapse-@item.NominaEmpleadoId"
-                     class="collapse @(i == 0 ? "show" : "")"
-                     data-parent="#accordionNomina">
-
-                    <div class="card-body">
-
-                        <div class="row">
-                            <div class="col-md-2 mb-3">
-                                <div class="metric-box">
-                                    <div class="metric-title">Salario base</div>
-                                    <div class="metric-value">C$ @item.SalarioBase.ToString("N2")</div>
-                                </div>
-                            </div>
-
-                            <div class="col-md-2 mb-3">
-                                <div class="metric-box">
-                                    <div class="metric-title">Bono fijo</div>
-                                    <div class="metric-value">C$ @item.BonoFijo.ToString("N2")</div>
-                                </div>
-                            </div>
-
-                            <div class="col-md-2 mb-3">
-                                <div class="metric-box">
-                                    <div class="metric-title">Base INSS</div>
-                                    <div class="metric-value">C$ @item.BaseInss.ToString("N2")</div>
-                                </div>
-                            </div>
-
-                            <div class="col-md-2 mb-3">
-                                <div class="metric-box">
-                                    <div class="metric-title">INSS laboral</div>
-                                    <div class="metric-value money-danger">C$ @item.InssLaboral.ToString("N2")</div>
-                                </div>
-                            </div>
-
-                            <div class="col-md-2 mb-3">
-                                <div class="metric-box">
-                                    <div class="metric-title">INSS patronal</div>
-                                    <div class="metric-value money-warning">C$ @item.InssPatronal.ToString("N2")</div>
-                                </div>
-                            </div>
-
-                            <div class="col-md-2 mb-3">
-                                <div class="metric-box">
-                                    <div class="metric-title">IR</div>
-                                    <div class="metric-value money-danger">C$ @item.Ir.ToString("N2")</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row">
-
-                            <div class="col-lg-4 mb-3">
-                                <div class="section-card">
-                                    <div class="card-header">Ingresos</div>
-                                    <div class="table-responsive">
-                                        <table class="table table-sm table-report">
-                                            <thead>
-                                                <tr>
-                                                    <th>Concepto</th>
-                                                    <th>Monto</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @if (item.Ingresos != null && item.Ingresos.Any())
-                                                {
-                                                    foreach (var ingreso in item.Ingresos)
-                                                    {
-                                                        <tr>
-                                                            <td>@ingreso.Nombre</td>
-                                                            <td class="money-success">C$ @ingreso.Monto.ToString("N2")</td>
-                                                        </tr>
-                                                    }
-                                                }
-                                                else
-                                                {
-                                                    <tr>
-                                                        <td colspan="2" class="text-center text-muted py-3">Sin movimientos</td>
-                                                    </tr>
-                                                }
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-lg-4 mb-3">
-                                <div class="section-card">
-                                    <div class="card-header">Deducciones</div>
-                                    <div class="table-responsive">
-                                        <table class="table table-sm table-report">
-                                            <thead>
-                                                <tr>
-                                                    <th>Concepto</th>
-                                                    <th>Monto</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @if (item.Deducciones != null && item.Deducciones.Any())
-                                                {
-                                                    foreach (var deduccion in item.Deducciones)
-                                                    {
-                                                        <tr>
-                                                            <td>@deduccion.Nombre</td>
-                                                            <td class="money-danger">C$ @deduccion.Monto.ToString("N2")</td>
-                                                        </tr>
-                                                    }
-                                                }
-                                                else
-                                                {
-                                                    <tr>
-                                                        <td colspan="2" class="text-center text-muted py-3">Sin movimientos</td>
-                                                    </tr>
-                                                }
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-lg-4 mb-3">
-                                <div class="section-card">
-                                    <div class="card-header">Aportes patronales</div>
-                                    <div class="table-responsive">
-                                        <table class="table table-sm table-report">
-                                            <thead>
-                                                <tr>
-                                                    <th>Concepto</th>
-                                                    <th>Monto</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody>
-                                                @if (item.AportesPatronales != null && item.AportesPatronales.Any())
-                                                {
-                                                    foreach (var aporte in item.AportesPatronales)
-                                                    {
-                                                        <tr>
-                                                            <td>@aporte.Nombre</td>
-                                                            <td>C$ @aporte.Monto.ToString("N2")</td>
-                                                        </tr>
-                                                    }
-                                                }
-                                                else
-                                                {
-                                                    <tr>
-                                                        <td colspan="2" class="text-center text-muted py-3">Sin movimientos</td>
-                                                    </tr>
-                                                }
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-
-                        </div>
-
-                        <div class="totals-footer p-3 mt-2">
-                            <div class="row align-items-center">
-
-                                <div class="col-md-8">
-                                    <div class="row">
-
-                                        <div class="col-md-4">
-                                            <div class="small text-muted">Ingresos</div>
-                                            <div class="font-weight-bold">C$ @item.TotalIngresos.ToString("N2")</div>
-                                        </div>
-
-                                        <div class="col-md-4">
-                                            <div class="small text-muted">Deducciones</div>
-                                            <div class="font-weight-bold money-danger">C$ @item.TotalDeducciones.ToString("N2")</div>
-                                        </div>
-
-                                        <div class="col-md-4">
-                                            <div class="small text-muted">Neto</div>
-                                            <div class="font-weight-bold money-success">C$ @item.NetoPagar.ToString("N2")</div>
-                                        </div>
-
-                                    </div>
-                                </div>
-
-                                <div class="col-md-4 text-md-right mt-3 mt-md-0 no-print">
-                                    <a href="@Url.Action("DetNominaEmpleado", "Nomina", new { area = "RecursosHumanos", id = item.NominaEmpleadoId })"
-                                       class="btn btn-outline-primary btn-sm">
-                                        Ver detalle individual
-                                    </a>
-                                </div>
-
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-
+    <div class="card border-0 shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table id="tblReporteCompleto" class="table table-hover align-middle w-100">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Codigo</th>
+                            <th>Empleado</th>
+                            <th>Cargo</th>
+                            <th>Sucursal</th>
+                            <th class="text-end">Ingresos</th>
+                            <th class="text-end">Deducciones</th>
+                            <th class="text-end">Neto</th>
+                            <th class="text-end no-print">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Empleados)
+                        {
+                            <tr>
+                                <td>@item.CodigoEmpleado</td>
+                                <td class="fw-semibold">@item.NombreEmpleado</td>
+                                <td>@item.Cargo</td>
+                                <td>@item.Sucursal</td>
+                                <td class="text-end money-success">C$ @item.TotalIngresos.ToString("N2")</td>
+                                <td class="text-end money-danger">C$ @item.TotalDeducciones.ToString("N2")</td>
+                                <td class="text-end fw-bold money-success">C$ @item.NetoPagar.ToString("N2")</td>
+                                <td class="text-end no-print">
+                                    <button type="button" class="btn btn-outline-primary btn-sm" data-toggle="modal" data-target="#detalleNomina-@item.NominaEmpleadoId">
+                                        Ver detalle
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot class="table-light">
+                        <tr>
+                            <th colspan="4" class="text-end">Totales</th>
+                            <th class="text-end">C$ @Model.TotalIngresos.ToString("N2")</th>
+                            <th class="text-end">C$ @Model.TotalDeducciones.ToString("N2")</th>
+                            <th class="text-end">C$ @Model.TotalNeto.ToString("N2")</th>
+                            <th class="no-print"></th>
+                        </tr>
+                    </tfoot>
+                </table>
             </div>
-        }
-
+        </div>
     </div>
-
-    <div id="sinResultados" class="alert alert-info d-none">
-        No se encontraron empleados con ese criterio de búsqueda.
-    </div>
-
 </div>
 
+@foreach (var item in Model.Empleados)
+{
+    <div class="modal fade" id="detalleNomina-@item.NominaEmpleadoId" tabindex="-1" role="dialog" aria-labelledby="detalleNominaLabel-@item.NominaEmpleadoId" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title" id="detalleNominaLabel-@item.NominaEmpleadoId">@item.CodigoEmpleado - @item.NombreEmpleado</h5>
+                        <div class="text-muted small">@item.Cargo | @item.Sucursal | Neto: C$ @item.NetoPagar.ToString("N2")</div>
+                    </div>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-2 mb-3"><div class="metric-box"><div class="metric-title">Salario base</div><div class="metric-value">C$ @item.SalarioBase.ToString("N2")</div></div></div>
+                        <div class="col-md-2 mb-3"><div class="metric-box"><div class="metric-title">Bono fijo</div><div class="metric-value">C$ @item.BonoFijo.ToString("N2")</div></div></div>
+                        <div class="col-md-2 mb-3"><div class="metric-box"><div class="metric-title">Base INSS</div><div class="metric-value">C$ @item.BaseInss.ToString("N2")</div></div></div>
+                        <div class="col-md-2 mb-3"><div class="metric-box"><div class="metric-title">INSS laboral</div><div class="metric-value money-danger">C$ @item.InssLaboral.ToString("N2")</div></div></div>
+                        <div class="col-md-2 mb-3"><div class="metric-box"><div class="metric-title">INSS patronal</div><div class="metric-value money-warning">C$ @item.InssPatronal.ToString("N2")</div></div></div>
+                        <div class="col-md-2 mb-3"><div class="metric-box"><div class="metric-title">IR</div><div class="metric-value money-danger">C$ @item.Ir.ToString("N2")</div></div></div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-4 mb-3">
+                            <div class="section-card">
+                                <div class="card-header">Ingresos</div>
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-report">
+                                        <thead><tr><th>Concepto</th><th>Monto</th></tr></thead>
+                                        <tbody>
+                                            @if (item.Ingresos != null && item.Ingresos.Any())
+                                            {
+                                                foreach (var ingreso in item.Ingresos)
+                                                {
+                                                    <tr><td>@ingreso.Nombre</td><td class="money-success">C$ @ingreso.Monto.ToString("N2")</td></tr>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <tr><td colspan="2" class="text-center text-muted py-3">Sin movimientos</td></tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4 mb-3">
+                            <div class="section-card">
+                                <div class="card-header">Deducciones</div>
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-report">
+                                        <thead><tr><th>Concepto</th><th>Monto</th></tr></thead>
+                                        <tbody>
+                                            @if (item.Deducciones != null && item.Deducciones.Any())
+                                            {
+                                                foreach (var deduccion in item.Deducciones)
+                                                {
+                                                    <tr><td>@deduccion.Nombre</td><td class="money-danger">C$ @deduccion.Monto.ToString("N2")</td></tr>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <tr><td colspan="2" class="text-center text-muted py-3">Sin movimientos</td></tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4 mb-3">
+                            <div class="section-card">
+                                <div class="card-header">Aportes patronales</div>
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-report">
+                                        <thead><tr><th>Concepto</th><th>Monto</th></tr></thead>
+                                        <tbody>
+                                            @if (item.AportesPatronales != null && item.AportesPatronales.Any())
+                                            {
+                                                foreach (var aporte in item.AportesPatronales)
+                                                {
+                                                    <tr><td>@aporte.Nombre</td><td>C$ @aporte.Monto.ToString("N2")</td></tr>
+                                                }
+                                            }
+                                            else
+                                            {
+                                                <tr><td colspan="2" class="text-center text-muted py-3">Sin movimientos</td></tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="summary-pill mt-2">
+                        <div class="row align-items-center">
+                            <div class="col-md-3"><div class="summary-label">Ingresos</div><div class="fw-bold">C$ @item.TotalIngresos.ToString("N2")</div></div>
+                            <div class="col-md-3"><div class="summary-label">Deducciones</div><div class="fw-bold money-danger">C$ @item.TotalDeducciones.ToString("N2")</div></div>
+                            <div class="col-md-3"><div class="summary-label">Neto</div><div class="fw-bold money-success">C$ @item.NetoPagar.ToString("N2")</div></div>
+                            <div class="col-md-3 text-md-right mt-3 mt-md-0">
+                                <a href="@Url.Action("DetNominaEmpleado", "Nomina", new { area = "RecursosHumanos", id = item.NominaEmpleadoId })" class="btn btn-outline-primary btn-sm">
+                                    Ver detalle individual
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
 @section scripts {
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const buscador = document.getElementById('buscadorEmpleado');
-            const empleados = document.querySelectorAll('.empleado-item');
-            const sinResultados = document.getElementById('sinResultados');
-
-            buscador.addEventListener('input', function () {
-                const texto = this.value.toLowerCase().trim();
-                let visibles = 0;
-
-                empleados.forEach(function (card) {
-                    const data = card.getAttribute('data-busqueda') || '';
-
-                    if (data.includes(texto)) {
-                        card.style.display = '';
-                        visibles++;
-                    } else {
-                        card.style.display = 'none';
-                    }
-                });
-
-                if (visibles === 0) {
-                    sinResultados.classList.remove('d-none');
-                } else {
-                    sinResultados.classList.add('d-none');
+        $(function () {
+            $('#tblReporteCompleto').DataTable({
+                pageLength: 25,
+                ordering: true,
+                order: [[1, 'asc']],
+                scrollX: true,
+                language: {
+                    search: 'Buscar:',
+                    lengthMenu: 'Mostrar _MENU_ registros',
+                    info: 'Mostrando _START_ a _END_ de _TOTAL_ empleados',
+                    infoEmpty: 'Sin empleados para mostrar',
+                    zeroRecords: 'No se encontraron empleados',
+                    paginate: { previous: 'Anterior', next: 'Siguiente' }
                 }
             });
         });

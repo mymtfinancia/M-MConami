@@ -191,7 +191,7 @@
 
                     </div>
 
-                    <div class="col-lg-4">
+                    <div class="col-lg-6">
 
                         <label class="form-label">
 
@@ -240,7 +240,7 @@
                 <div class="row g-3">
 
                     <!-- UNICA -->
-                    <div class="col-lg-4">
+                    <div class="col-lg-6">
 
                         <div class="tipo-card active"
                              data-value="UNICA">
@@ -295,34 +295,6 @@
 
                     </div>
 
-                    <!-- PRESTAMO -->
-                    <div class="col-lg-4">
-
-                        <div class="tipo-card"
-                             data-value="PRESTAMO">
-
-                            <div class="tipo-icon icon-danger">
-
-                                <i class="fas fa-hand-holding-usd"></i>
-
-                            </div>
-
-                            <div class="fw-bold mb-1">
-
-                                Préstamo interno
-
-                            </div>
-
-                            <div class="small text-muted">
-
-                                Descuento por cuotas
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
                 </div>
 
             </div>
@@ -367,57 +339,6 @@
                         <input type="number"
                                id="Monto"
                                class="form-control" />
-
-                    </div>
-
-                    <!-- CUOTAS -->
-                    <div class="col-md-4 d-none"
-                         id="divCuotas">
-
-                        <label class="form-label">
-
-                            Cantidad de cuotas
-
-                        </label>
-
-                        <input type="number"
-                               id="Cuotas"
-                               class="form-control" />
-
-                    </div>
-
-                    <!-- FRECUENCIA -->
-                    <div class="col-md-4 d-none"
-                         id="divFrecuencia">
-
-                        <label class="form-label">
-
-                            Frecuencia de cobro
-
-                        </label>
-
-                        <select id="Frecuencia"
-                                class="form-control">
-
-                            <option value="SEMANAL">
-
-                                Semanal
-
-                            </option>
-
-                            <option value="QUINCENAL" selected>
-
-                                Quincenal
-
-                            </option>
-
-                            <option value="MENSUAL">
-
-                                Mensual
-
-                            </option>
-
-                        </select>
 
                     </div>
 
@@ -539,10 +460,6 @@
 
             $('#divFechaFin').addClass('d-none');
 
-            $('#divCuotas').addClass('d-none');
-
-            $('#divFrecuencia').addClass('d-none');
-
             $('#divAfectaIR').removeClass('d-none');
 
             /* =====================================================
@@ -562,18 +479,6 @@
 
                     break;
 
-                case 'PRESTAMO':
-
-                    $('#divCuotas')
-                        .removeClass('d-none');
-
-                    $('#divFrecuencia')
-                        .removeClass('d-none');
-
-                    $('#divAfectaIR')
-                        .addClass('d-none');
-
-                    break;
             }
         }
 
@@ -614,10 +519,6 @@
                 Concepto: $('#Concepto').val(),
 
                 Monto: $('#Monto').val(),
-
-                Cuotas: $('#Cuotas').val(),
-
-                Frecuencia: $('#Frecuencia').val(),
 
                 FechaInicio: $('#FechaInicio').val(),
 

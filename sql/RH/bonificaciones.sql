@@ -24,6 +24,7 @@ BEGIN
         [AfectaPrestaciones] [bit] NOT NULL,
         [Observacion] [nvarchar](500) NULL,
         [TipoBonificacion] [varchar](20) NOT NULL,
+        [TipoNomina] [varchar](20) NOT NULL,
         [FechaInicio] [date] NULL,
         [FechaFin] [date] NULL,
         [Activa] [bit] NOT NULL,
@@ -125,6 +126,19 @@ BEGIN
 END
 GO
 
+IF COL_LENGTH('RH.Bonificaciones', 'TipoNomina') IS NULL
+BEGIN
+    ALTER TABLE RH.Bonificaciones ADD TipoNomina VARCHAR(20) NOT NULL
+        CONSTRAINT DF_Bonificaciones_TipoNomina_Temporal DEFAULT ('EMPLEADO');
+END
+GO
+
+IF OBJECT_ID('DF_Bonificaciones_TipoNomina_Temporal', 'D') IS NOT NULL
+BEGIN
+    ALTER TABLE RH.Bonificaciones DROP CONSTRAINT DF_Bonificaciones_TipoNomina_Temporal;
+END
+GO
+
 IF COL_LENGTH('RH.Bonificaciones', 'FechaInicio') IS NULL
 BEGIN
     ALTER TABLE RH.Bonificaciones ADD FechaInicio DATE NULL;
@@ -217,6 +231,21 @@ IF NOT EXISTS
     INNER JOIN sys.columns c ON c.default_object_id = dc.object_id
     INNER JOIN sys.tables t ON t.object_id = c.object_id
     INNER JOIN sys.schemas s ON s.schema_id = t.schema_id
+    WHERE s.name = 'RH' AND t.name = 'Bonificaciones' AND c.name = 'TipoNomina'
+)
+BEGIN
+    ALTER TABLE RH.Bonificaciones
+        ADD CONSTRAINT DF_Bonificaciones_TipoNomina DEFAULT ('EMPLEADO') FOR TipoNomina;
+END
+GO
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.default_constraints dc
+    INNER JOIN sys.columns c ON c.default_object_id = dc.object_id
+    INNER JOIN sys.tables t ON t.object_id = c.object_id
+    INNER JOIN sys.schemas s ON s.schema_id = t.schema_id
     WHERE s.name = 'RH' AND t.name = 'Bonificaciones' AND c.name = 'Activa'
 )
 BEGIN
@@ -274,6 +303,26 @@ BEGIN
         ADD CONSTRAINT CK_Bonificaciones_TipoBonificacion
             CHECK (TipoBonificacion IN ('UNICA','CICLICA'));
 END
+GO
+
+IF EXISTS
+(
+    SELECT 1
+    FROM sys.check_constraints ck
+    INNER JOIN sys.tables t ON t.object_id = ck.parent_object_id
+    INNER JOIN sys.schemas s ON s.schema_id = t.schema_id
+    WHERE ck.name = 'CK_Bonificaciones_TipoNomina'
+      AND s.name = 'RH'
+      AND t.name = 'Bonificaciones'
+)
+BEGIN
+    ALTER TABLE RH.Bonificaciones DROP CONSTRAINT CK_Bonificaciones_TipoNomina;
+END
+GO
+
+ALTER TABLE RH.Bonificaciones WITH CHECK
+    ADD CONSTRAINT CK_Bonificaciones_TipoNomina
+        CHECK (TipoNomina IN ('EMPLEADO','COMISION','DEPRECIACION'));
 GO
 
 IF NOT EXISTS
@@ -336,6 +385,7 @@ CREATE OR ALTER PROCEDURE [RH].[SP_CrearBonificacionUnica]
     @AfectaINSS BIT = 0,
     @AfectaIR BIT = 0,
     @TipoAplicacion VARCHAR(20) = 'BONO',
+    @TipoNomina VARCHAR(20) = 'EMPLEADO',
     @AfectaPrestaciones BIT = 1,
     @Observacion NVARCHAR(500) = NULL
 )
@@ -356,6 +406,9 @@ BEGIN
         IF @TipoAplicacion NOT IN ('BASE','BONO','MIXTO')
             THROW 52563, 'Tipo de aplicacion invalido.', 1;
 
+        IF @TipoNomina NOT IN ('EMPLEADO','COMISION','DEPRECIACION')
+            THROW 52572, 'Tipo de nomina invalido.', 1;
+
         IF EXISTS
         (
             SELECT 1
@@ -366,6 +419,7 @@ BEGIN
               AND Monto = @Monto
               AND Concepto = @Concepto
               AND TipoAplicacion = @TipoAplicacion
+              AND TipoNomina = @TipoNomina
               AND Aprobado = 1
               AND Activa = 1
         )
@@ -382,6 +436,7 @@ BEGIN
             AfectaIR,
             Aprobado,
             TipoAplicacion,
+            TipoNomina,
             AfectaPrestaciones,
             Observacion,
             TipoBonificacion,
@@ -400,6 +455,7 @@ BEGIN
             ISNULL(@AfectaIR,0),
             1,
             @TipoAplicacion,
+            @TipoNomina,
             ISNULL(@AfectaPrestaciones,1),
             @Observacion,
             'UNICA',
@@ -425,6 +481,7 @@ CREATE OR ALTER PROCEDURE [RH].[SP_CrearBonificacionCiclica]
     @AfectaINSS BIT = 0,
     @AfectaIR BIT = 0,
     @TipoAplicacion VARCHAR(20) = 'BONO',
+    @TipoNomina VARCHAR(20) = 'EMPLEADO',
     @AfectaPrestaciones BIT = 1,
     @Observacion NVARCHAR(500) = NULL
 )
@@ -448,6 +505,9 @@ BEGIN
         IF @TipoAplicacion NOT IN ('BASE','BONO','MIXTO')
             THROW 52569, 'Tipo de aplicacion invalido.', 1;
 
+        IF @TipoNomina NOT IN ('EMPLEADO','COMISION','DEPRECIACION')
+            THROW 52573, 'Tipo de nomina invalido.', 1;
+
         IF EXISTS
         (
             SELECT 1
@@ -458,6 +518,7 @@ BEGIN
               AND FechaInicio = @FechaInicio
               AND FechaFin = @FechaFin
               AND TipoAplicacion = @TipoAplicacion
+              AND TipoNomina = @TipoNomina
               AND Activa = 1
         )
             THROW 52570, 'Ya existe una bonificacion ciclica similar.', 1;
@@ -473,6 +534,7 @@ BEGIN
             AfectaIR,
             Aprobado,
             TipoAplicacion,
+            TipoNomina,
             AfectaPrestaciones,
             Observacion,
             TipoBonificacion,
@@ -491,6 +553,7 @@ BEGIN
             ISNULL(@AfectaIR,0),
             1,
             @TipoAplicacion,
+            @TipoNomina,
             ISNULL(@AfectaPrestaciones,1),
             @Observacion,
             'CICLICA',
@@ -524,6 +587,7 @@ BEGIN
         B.AfectaIR,
         B.Aprobado,
         B.TipoAplicacion,
+        B.TipoNomina,
         B.AfectaPrestaciones,
         B.Observacion,
         B.TipoBonificacion,

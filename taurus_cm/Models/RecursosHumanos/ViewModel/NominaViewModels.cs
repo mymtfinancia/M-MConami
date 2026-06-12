@@ -10,6 +10,7 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
             public string NombrePeriodo { get; set; }
             public string RangoFechas { get; set; }
             public string TipoNomina { get; set; }
+            public string TipoNominaCodigo { get; set; } = "EMPLEADO";
             public DateOnly FechaInicio { get; set; }
             public DateOnly FechaFin { get; set; }
             public decimal TotalIngresos { get; set; }
@@ -38,6 +39,7 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
             public DateOnly FechaFin { get; set; }
 
             public string Observaciones { get; set; }
+            public string TipoNomina { get; set; } = "EMPLEADO";
         }
 
         public class GestionNominaViewModel
@@ -46,6 +48,8 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
             public string NombrePeriodo { get; set; }
             public string RangoFechas { get; set; }
             public DateOnly FechaPago { get; set; }
+            public string TipoNomina { get; set; } = "EMPLEADO";
+            public string TipoNominaTexto { get; set; } = "Nómina de empleado";
             public int EstadoId { get; set; }
             public string EstadoNombre { get; set; }
             public bool EsSoloLectura => EstadoId != 1;
@@ -74,6 +78,8 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
             public string CodigoEmpleado { get; set; }
             public string Iniciales => ObtenerIniciales(NombreCompleto);
             public string Cargo { get; set; }
+            public int? SucursalTrabajoId { get; set; }
+            public string Sucursal { get; set; }
             public decimal SalarioBase { get; set; }
             public decimal BonoFijo { get; set; }
             public decimal Ingresos { get; set; }
@@ -128,6 +134,9 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
             public List<ReporteInssFilaViewModel> Filas { get; set; } = new();
             public decimal TotalSalarioBase => Filas.Sum(x => x.SalarioBase);
             public decimal TotalIngresosBase => Filas.Sum(x => x.IngresosBase);
+            public decimal TotalBonificaciones => Filas.Sum(x => x.Bonificaciones);
+            public decimal TotalDeducciones => Filas.Sum(x => x.Deducciones);
+            public decimal TotalPrestamos => Filas.Sum(x => x.Prestamos);
             public decimal TotalDeduccionesBase => Filas.Sum(x => x.DeduccionesBase);
             public decimal TotalBaseInss => Filas.Sum(x => x.BaseInss);
             public decimal TotalInssLaboral => Filas.Sum(x => x.InssLaboral);
@@ -144,6 +153,9 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
             public string Cargo { get; set; }
             public decimal SalarioBase { get; set; }
             public decimal IngresosBase { get; set; }
+            public decimal Bonificaciones { get; set; }
+            public decimal Deducciones { get; set; }
+            public decimal Prestamos { get; set; }
             public decimal DeduccionesBase { get; set; }
             public decimal BaseInss { get; set; }
             public decimal InssLaboral { get; set; }
@@ -157,11 +169,17 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
             public string NombrePeriodo { get; set; }
             public string RangoFechas { get; set; }
             public string EstadoNombre { get; set; }
+            public int? SucursalId { get; set; }
+            public string SucursalNombre { get; set; } = "Todas las sucursales";
+            public List<SucursalFiltroViewModel> Sucursales { get; set; } = new();
             public List<ReporteNominaBaseBonoFilaViewModel> Filas { get; set; } = new();
-            public decimal TotalIngresosBase => Filas.Sum(x => x.IngresosBase);
-            public decimal TotalIngresosBono => Filas.Sum(x => x.IngresosBono);
-            public decimal TotalDeduccionesBase => Filas.Sum(x => x.DeduccionesBase);
-            public decimal TotalDeduccionesBono => Filas.Sum(x => x.DeduccionesBono);
+            public decimal TotalSalarioBase => Filas.Sum(x => x.SalarioBase);
+            public decimal TotalBonoFijo => Filas.Sum(x => x.BonoFijo);
+            public decimal TotalBonificaciones => Filas.Sum(x => x.Bonificaciones);
+            public decimal TotalDeducciones => Filas.Sum(x => x.Deducciones);
+            public decimal TotalPrestamos => Filas.Sum(x => x.Prestamos);
+            public decimal TotalInssLaboral => Filas.Sum(x => x.InssLaboral);
+            public decimal TotalIr => Filas.Sum(x => x.Ir);
             public decimal TotalNetoBase => Filas.Sum(x => x.NetoBase);
             public decimal TotalNetoBono => Filas.Sum(x => x.NetoBono);
             public decimal TotalNeto => Filas.Sum(x => x.NetoTotal);
@@ -173,13 +191,24 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
             public string CodigoEmpleado { get; set; }
             public string NombreEmpleado { get; set; }
             public string Cargo { get; set; }
-            public decimal IngresosBase { get; set; }
-            public decimal IngresosBono { get; set; }
-            public decimal DeduccionesBase { get; set; }
-            public decimal DeduccionesBono { get; set; }
+            public int? SucursalTrabajoId { get; set; }
+            public string Sucursal { get; set; }
+            public decimal SalarioBase { get; set; }
+            public decimal BonoFijo { get; set; }
+            public decimal Bonificaciones { get; set; }
+            public decimal Deducciones { get; set; }
+            public decimal Prestamos { get; set; }
+            public decimal InssLaboral { get; set; }
+            public decimal Ir { get; set; }
             public decimal NetoBase { get; set; }
             public decimal NetoBono { get; set; }
             public decimal NetoTotal => NetoBase + NetoBono;
+        }
+
+        public class SucursalFiltroViewModel
+        {
+            public int Id { get; set; }
+            public string Nombre { get; set; }
         }
 
         public class ReporteNominaCompletaViewModel
@@ -188,6 +217,9 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
             public string NombrePeriodo { get; set; }
             public string RangoFechas { get; set; }
             public string EstadoNombre { get; set; }
+            public int? SucursalId { get; set; }
+            public string SucursalNombre { get; set; } = "Todas las sucursales";
+            public List<SucursalFiltroViewModel> Sucursales { get; set; } = new();
             public List<ReporteNominaCompletaEmpleadoViewModel> Empleados { get; set; } = new();
             public decimal TotalIngresos => Empleados.Sum(x => x.TotalIngresos);
             public decimal TotalDeducciones => Empleados.Sum(x => x.TotalDeducciones);
@@ -201,6 +233,8 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
             public string CodigoEmpleado { get; set; }
             public string NombreEmpleado { get; set; }
             public string Cargo { get; set; }
+            public int? SucursalTrabajoId { get; set; }
+            public string Sucursal { get; set; }
             public decimal SalarioBase { get; set; }
             public decimal BonoFijo { get; set; }
             public decimal TotalIngresos { get; set; }

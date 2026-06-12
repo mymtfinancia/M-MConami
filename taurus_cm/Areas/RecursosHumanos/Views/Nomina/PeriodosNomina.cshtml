@@ -2,6 +2,9 @@
 @model List<NominaViewModels.PeriodoNominaViewModel>
 @{
     ViewBag.Title = "Listado de nómina por periodos";
+    var totalEmpleado = Model?.Count(x => x.TipoNominaCodigo == "EMPLEADO") ?? 0;
+    var totalComision = Model?.Count(x => x.TipoNominaCodigo == "COMISION") ?? 0;
+    var totalDepreciacion = Model?.Count(x => x.TipoNominaCodigo == "DEPRECIACION") ?? 0;
 }
 
 @section styles
@@ -59,6 +62,24 @@
                 <div class="card-body p-0">
 
                     <div class="border-top border-bottom bg-light bg-opacity-50 px-4 py-3">
+                        <ul class="nav nav-pills gap-2 mb-3" id="tabsTipoNomina">
+                            <li class="nav-item">
+                                <button type="button" class="nav-link active" data-tipo="EMPLEADO">
+                                    Empleado <span class="badge bg-white text-primary ms-1">@totalEmpleado</span>
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button type="button" class="nav-link" data-tipo="COMISION">
+                                    Comisión <span class="badge bg-white text-primary ms-1">@totalComision</span>
+                                </button>
+                            </li>
+                            <li class="nav-item">
+                                <button type="button" class="nav-link" data-tipo="DEPRECIACION">
+                                    Depreciación <span class="badge bg-white text-primary ms-1">@totalDepreciacion</span>
+                                </button>
+                            </li>
+                        </ul>
+
                         <div class="row g-3 align-items-end">
                             <div class="col-md-5 col-lg-4">
                                 <label class="form-label text-uppercase text-muted-2" style="font-size: 0.75rem;">Buscar</label>
@@ -104,6 +125,7 @@
                         <table id="tblPeriodos" class="table table-hover align-middle mb-0 table-nowrap w-100">
                             <thead class="bg-light">
                                 <tr>
+                                    <th class="d-none">Tipo</th>
                                     <th style="width:90px;">#</th>
                                     <th>Período</th>
                                     <th>Rango de fechas</th>
@@ -120,6 +142,7 @@
                                     foreach (var item in Model)
                                     {
                                         <tr>
+                                            <td class="d-none">@item.TipoNominaCodigo</td>
                                             <td class="text-muted">#@item.Id</td>
 
                                             <td>
@@ -214,18 +237,21 @@
                                                                     <i class="fas fa-eye me-2"></i>Ver nómina
                                                                 </a>
                                                             </li>
-                                                            <li>
-                                                                <a class="dropdown-item"
-                                                                   href="@Url.Action("ReporteCompleto", "Nomina", new { area = "RecursosHumanos", id = item.Id })">
-                                                                    <i class="fas fa-file-lines me-2 text-primary"></i>Reporte completo
-                                                                </a>
-                                                            </li>
-                                                            <li>
-                                                                <a class="dropdown-item"
-                                                                   href="@Url.Action("ExcelReporteCompleto", "Nomina", new { area = "RecursosHumanos", id = item.Id })">
-                                                                    <i class="fas fa-file-excel me-2 text-success"></i>Excel completo
-                                                                </a>
-                                                            </li>
+                                                            @if (item.TipoNominaCodigo == "EMPLEADO")
+                                                            {
+                                                                <li>
+                                                                    <a class="dropdown-item"
+                                                                       href="@Url.Action("ReporteCompleto", "Nomina", new { area = "RecursosHumanos", id = item.Id })">
+                                                                        <i class="fas fa-file-lines me-2 text-primary"></i>Reporte completo
+                                                                    </a>
+                                                                </li>
+                                                                <li>
+                                                                    <a class="dropdown-item"
+                                                                       href="@Url.Action("ExcelReporteCompleto", "Nomina", new { area = "RecursosHumanos", id = item.Id })">
+                                                                        <i class="fas fa-file-excel me-2 text-success"></i>Excel completo
+                                                                    </a>
+                                                                </li>
+                                                            }
                                                         }
                                                     </ul>
                                                 </div>
@@ -258,21 +284,57 @@
                 "pageLength": 10,
                 "ordering": false,
                 "columnDefs": [
-                    {"orderable": false, "targets": [6]}
+                    {"visible": false, "targets": [0]},
+                    {"orderable": false, "targets": [8]}
                 ]
             });
+
+            let tipoActual = 'EMPLEADO';
+            table.column(0).search(tipoActual).draw();
+            $('#lblTotal').text(table.rows({ filter: 'applied' }).count() + ' registros');
+
+            $('#tabsTipoNomina .nav-link').on('click', function () {
+                $('#tabsTipoNomina .nav-link').removeClass('active');
+                $(this).addClass('active');
+                tipoActual = $(this).data('tipo');
+                table.column(0).search(tipoActual).draw();
+                $('#lblTotal').text(table.rows({ filter: 'applied' }).count() + ' registros');
+            });
+
             $('#inputSearch').on('keyup', function () {
                 table.search(this.value).draw();
+                $('#lblTotal').text(table.rows({ filter: 'applied' }).count() + ' registros');
             });
             $('#filtroAnio').on('change', function () {
-                table.column(1).search(this.value).draw();
+                table.column(2).search(this.value).draw();
+                $('#lblTotal').text(table.rows({ filter: 'applied' }).count() + ' registros');
             });
             $('#filtroEstado').on('change', function () {
-                table.column(5).search(this.value).draw();
+                table.column(7).search(this.value).draw();
+                $('#lblTotal').text(table.rows({ filter: 'applied' }).count() + ' registros');
             });
             if ($('#filtroAnio').val()) {
-                table.column(1).search($('#filtroAnio').val()).draw();
+                table.column(2).search($('#filtroAnio').val()).draw();
+                $('#lblTotal').text(table.rows({ filter: 'applied' }).count() + ' registros');
             }
+
+            $('#btnClearSearch').on('click', function () {
+                $('#inputSearch').val('');
+                table.search('').draw();
+                $('#lblTotal').text(table.rows({ filter: 'applied' }).count() + ' registros');
+            });
+
+            $('#btnReset').on('click', function () {
+                $('#inputSearch').val('');
+                $('#filtroAnio').val('');
+                $('#filtroEstado').val('');
+                table.search('');
+                table.column(0).search(tipoActual);
+                table.column(2).search('');
+                table.column(7).search('');
+                table.draw();
+                $('#lblTotal').text(table.rows({ filter: 'applied' }).count() + ' registros');
+            });
         });
     </script>
 }

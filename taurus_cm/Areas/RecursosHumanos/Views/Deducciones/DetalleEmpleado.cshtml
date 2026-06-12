@@ -103,12 +103,6 @@
                                 <div class="metric-value text-danger">@Model.MontoDeduccionesActivas.ToString("N2")</div>
                             </div>
                         </div>
-                        <div class="col-md-2">
-                            <div class="metric-card">
-                                <div class="metric-label">Saldo prestamo</div>
-                                <div class="metric-value text-warning">@Model.SaldoPrestamosActivos.ToString("N2")</div>
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -186,57 +180,6 @@
                 </div>
             </div>
 
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-white border-0">
-                    <h5 class="mb-0">Prestamos del colaborador</h5>
-                </div>
-                <div class="table-responsive p-2">
-                    <table id="tblPrestamos" class="table table-hover align-middle mb-0 table-nowrap w-100">
-                        <thead class="bg-light">
-                            <tr>
-                                <th>#</th>
-                                <th>Fecha</th>
-                                <th>Frecuencia</th>
-                                <th>Aplicacion</th>
-                                <th class="text-end">Monto</th>
-                                <th class="text-center">Cuotas</th>
-                                <th class="text-center">Pagadas</th>
-                                <th class="text-center">Pendientes</th>
-                                <th class="text-end">Saldo</th>
-                                <th>Prox. venc.</th>
-                                <th>Estado</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var item in Model.Prestamos)
-                            {
-                                <tr>
-                                    <td>@item.Id</td>
-                                    <td>@item.Fecha.ToString("dd/MM/yyyy")</td>
-                                    <td>@item.Frecuencia</td>
-                                    <td>@item.TipoAplicacion</td>
-                                    <td class="text-end">@item.Monto.ToString("N2")</td>
-                                    <td class="text-center">@item.Cuotas</td>
-                                    <td class="text-center">@item.CuotasPagadas</td>
-                                    <td class="text-center">@item.CuotasPendientes</td>
-                                    <td class="text-end text-warning fw-semibold">@item.Saldo.ToString("N2")</td>
-                                    <td>@(item.ProximoVencimiento?.ToString("dd/MM/yyyy") ?? "-")</td>
-                                    <td>
-                                        @if (item.Saldo > 0)
-                                        {
-                                            <span class="soft-chip soft-warning">@item.EstadoNombre</span>
-                                        }
-                                        else
-                                        {
-                                            <span class="soft-chip soft-success">Cancelado</span>
-                                        }
-                                    </td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
-            </div>
         </div>
     </div>
 </div>
@@ -260,28 +203,27 @@
 
                     <div class="modal-body">
                         <div class="row g-3">
-                            <div class="col-lg-4">
+                            <div class="col-lg-6">
                                 <div class="border rounded-3 p-3 tipo-card-detalle active" data-value="UNICA">
                                     <div class="fw-semibold">Deduccion unica</div>
                                     <div class="small text-muted">Se aplica una sola vez.</div>
                                 </div>
                             </div>
-                            <div class="col-lg-4">
+                            <div class="col-lg-6">
                                 <div class="border rounded-3 p-3 tipo-card-detalle" data-value="CICLICA">
                                     <div class="fw-semibold">Deduccion ciclica</div>
                                     <div class="small text-muted">Se aplica en un rango.</div>
                                 </div>
                             </div>
-                            <div class="col-lg-4">
-                                <div class="border rounded-3 p-3 tipo-card-detalle" data-value="PRESTAMO">
-                                    <div class="fw-semibold">Prestamo interno</div>
-                                    <div class="small text-muted">Descuento por cuotas.</div>
-                                </div>
-                            </div>
-
                             <div class="col-md-12">
                                 <label class="fw-semibold">Concepto</label>
-                                <input type="text" class="form-control" name="Concepto" required />
+                                <select class="form-control" name="Concepto" required>
+                                    <option value="">Seleccione...</option>
+                                    @foreach (var concepto in Model.Conceptos)
+                                    {
+                                        <option value="@concepto.Nombre">@concepto.Nombre</option>
+                                    }
+                                </select>
                             </div>
 
                             <div class="col-md-4">
@@ -316,19 +258,6 @@
                                 <input type="date" class="form-control" name="FechaFin" />
                             </div>
 
-                            <div class="col-md-4 d-none" id="divCuotasDetalle">
-                                <label class="fw-semibold">Cuotas</label>
-                                <input type="number" class="form-control" name="Cuotas" min="1" />
-                            </div>
-
-                            <div class="col-md-4 d-none" id="divFrecuenciaDetalle">
-                                <label class="fw-semibold">Frecuencia</label>
-                                <select class="form-control" name="Frecuencia">
-                                    <option value="SEMANAL">Semanal</option>
-                                    <option value="QUINCENAL" selected>Quincenal</option>
-                                    <option value="MENSUAL">Mensual</option>
-                                </select>
-                            </div>
                         </div>
                     </div>
 
@@ -357,30 +286,18 @@
                 ordering: false
             });
 
-            $('#tblPrestamos').DataTable({
-                pageLength: 10,
-                ordering: false
-            });
-
             function configurarTipoDetalle(tipo) {
                 $('#TipoDeduccionDetalle').val(tipo);
                 $('.tipo-card-detalle').removeClass('active border-danger bg-danger bg-opacity-10');
                 $('.tipo-card-detalle[data-value="' + tipo + '"]').addClass('active border-danger bg-danger bg-opacity-10');
 
                 $('#divFechaFinDetalle').addClass('d-none');
-                $('#divCuotasDetalle').addClass('d-none');
-                $('#divFrecuenciaDetalle').addClass('d-none');
                 $('#divAfectaIRDetalle').removeClass('d-none');
 
                 if (tipo === 'CICLICA') {
                     $('#divFechaFinDetalle').removeClass('d-none');
                 }
 
-                if (tipo === 'PRESTAMO') {
-                    $('#divCuotasDetalle').removeClass('d-none');
-                    $('#divFrecuenciaDetalle').removeClass('d-none');
-                    $('#divAfectaIRDetalle').addClass('d-none');
-                }
             }
 
             $('.tipo-card-detalle').on('click', function () {

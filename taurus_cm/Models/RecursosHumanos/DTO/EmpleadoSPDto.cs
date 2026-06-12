@@ -43,7 +43,7 @@
         public int? RangoHorasId { get; set; }
         public int? TipoJornadaId { get; set; }
         // Vinculación
-        public Guid? UsuarioVinculadoId { get; set; }
+        public string? UsuarioVinculadoId { get; set; }
         public int SucursalId { get; set; }
 
         // Listas (detalles)

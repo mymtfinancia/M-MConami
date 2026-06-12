@@ -29,7 +29,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             {
                 PuedeCrearRegistro = empleadoActual != null || PuedeGestionarBonificaciones(usuario.IdPuesto),
                 PuedeSeleccionarEmpleado = PuedeGestionarBonificaciones(usuario.IdPuesto),
-                EmpleadoActualId = empleadoActual?.Id
+                EmpleadoActualId = empleadoActual?.Id,
+                Conceptos = await ObtenerConceptosMovimientoAsync()
             };
 
             if (empleadoIds.Count == 0)
@@ -71,7 +72,6 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     {
                         TotalActivas = x.Count(y => y.Activa),
                         MontoActivo = x.Where(y => y.Activa).Sum(y => y.Monto),
-                        TotalHabituales = x.Count(y => y.Habitual),
                         UltimaFecha = x.Max(y => (DateTime?)y.Fecha)
                     });
 
@@ -94,7 +94,6 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                             : "Sin sucursal",
                         FechaIngreso = x.FechaIngreso,
                         TotalBonificacionesActivas = resumen?.TotalActivas ?? 0,
-                        TotalHabituales = resumen?.TotalHabituales ?? 0,
                         MontoBonificacionesActivas = resumen?.MontoActivo ?? 0,
                         UltimoMovimiento = resumen?.UltimaFecha,
                         EsEmpleadoActual = x.Id == empleadoActual?.Id
@@ -140,7 +139,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     Concepto = x.Concepto ?? string.Empty,
                     TipoAplicacion = x.TipoAplicacion ?? string.Empty,
                     TipoBonificacion = x.TipoBonificacion ?? string.Empty,
-                    Habitual = x.Habitual,
+                    TipoNomina = x.TipoNomina ?? "EMPLEADO",
                     AfectaInss = x.AfectaInss,
                     AfectaIr = x.AfectaIr,
                     AfectaPrestaciones = x.AfectaPrestaciones,
@@ -162,6 +161,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 BonoFijo = empleado.Bonofijo ?? 0,
                 PuedeCrearRegistro = await PuedeCrearRegistroParaEmpleadoAsync(empleado.Id),
                 PuedeDescartarRegistro = await PuedeCrearRegistroParaEmpleadoAsync(empleado.Id),
+                Conceptos = await ObtenerConceptosMovimientoAsync(),
                 Bonificaciones = bonificaciones
             };
         }
@@ -185,6 +185,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                             @AfectaINSS={vm.AfectaINSS},
                             @AfectaIR={vm.AfectaIR},
                             @TipoAplicacion={vm.TipoAplicacion},
+                            @TipoNomina={vm.TipoNomina},
                             @AfectaPrestaciones={vm.AfectaPrestaciones},
                             @Observacion={vm.Observacion}");
                     break;
@@ -201,6 +202,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                             @AfectaINSS={vm.AfectaINSS},
                             @AfectaIR={vm.AfectaIR},
                             @TipoAplicacion={vm.TipoAplicacion},
+                            @TipoNomina={vm.TipoNomina},
                             @AfectaPrestaciones={vm.AfectaPrestaciones},
                             @Observacion={vm.Observacion}");
                     break;
@@ -269,6 +271,11 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             if (vm.TipoAplicacion is not ("BASE" or "BONO" or "MIXTO"))
                 throw new InvalidOperationException("Tipo de aplicacion invalido.");
 
+            vm.TipoNomina = (vm.TipoNomina ?? "EMPLEADO").Trim().ToUpperInvariant();
+
+            if (vm.TipoNomina is not ("EMPLEADO" or "COMISION" or "DEPRECIACION"))
+                throw new InvalidOperationException("Tipo de nomina invalido.");
+
             if (vm.TipoBonificacion == "CICLICA")
             {
                 if (!vm.FechaFin.HasValue)
@@ -277,6 +284,48 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 if (vm.FechaFin.Value.Date < vm.FechaInicio.Date)
                     throw new InvalidOperationException("La fecha final no puede ser menor a la inicial.");
             }
+
+            vm.Habitual = false;
+        }
+
+        private async Task<List<ConceptoMovimientoRhViewModel>> ObtenerConceptosMovimientoAsync()
+        {
+            const string sql = @"
+                IF OBJECT_ID('RH.ConceptosMovimientoRH', 'U') IS NULL
+                BEGIN
+                    SELECT
+                        CAST(0 AS INT) AS Id,
+                        CAST('BONIFICACION' AS VARCHAR(20)) AS TipoMovimiento,
+                        CAST('' AS VARCHAR(50)) AS Codigo,
+                        CAST('' AS NVARCHAR(150)) AS Nombre,
+                        CAST(0 AS INT) AS Orden
+                    WHERE 1 = 0;
+                END
+                ELSE
+                BEGIN
+                    SELECT
+                        Id,
+                        TipoMovimiento,
+                        Codigo,
+                        Nombre,
+                        Orden
+                    FROM RH.ConceptosMovimientoRH
+                    WHERE TipoMovimiento = 'BONIFICACION'
+                      AND Activo = 1
+                    ORDER BY Orden, Nombre;
+                END";
+
+            var conceptos = await _context.SqlQueryAsync<ConceptoMovimientoRhViewModel>(sql);
+
+            if (conceptos.Count > 0)
+                return conceptos;
+
+            return new List<ConceptoMovimientoRhViewModel>
+            {
+                new() { TipoMovimiento = "BONIFICACION", Codigo = "BONO", Nombre = "Bono", Orden = 1 },
+                new() { TipoMovimiento = "BONIFICACION", Codigo = "COMISION", Nombre = "Comision", Orden = 2 },
+                new() { TipoMovimiento = "BONIFICACION", Codigo = "DEPRECIACION", Nombre = "Depreciacion", Orden = 3 }
+            };
         }
 
         private Usuarios ObtenerUsuarioActual()
@@ -369,6 +418,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     ISNULL(B.AfectaIR, 0) AS AfectaIR,
                     ISNULL(B.Aprobado, 0) AS Aprobado,
                     B.TipoAplicacion,
+                    ISNULL(B.TipoNomina, 'EMPLEADO') AS TipoNomina,
                     ISNULL(B.AfectaPrestaciones, 0) AS AfectaPrestaciones,
                     B.Observacion,
                     ISNULL(B.TipoBonificacion, 'UNICA') AS TipoBonificacion,
@@ -392,6 +442,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             public bool AfectaIr { get; set; }
             public bool Aprobado { get; set; }
             public string? TipoAplicacion { get; set; }
+            public string? TipoNomina { get; set; }
             public bool AfectaPrestaciones { get; set; }
             public string? Observacion { get; set; }
             public string? TipoBonificacion { get; set; }

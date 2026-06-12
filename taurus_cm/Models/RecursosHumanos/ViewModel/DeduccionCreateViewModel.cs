@@ -5,6 +5,7 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
     public class DeduccionesIndexViewModel
     {
         public List<DeduccionEmpleadoListadoViewModel> Empleados { get; set; } = new();
+        public List<ConceptoMovimientoRhViewModel> Conceptos { get; set; } = new();
         public bool PuedeCrearRegistro { get; set; }
         public bool PuedeSeleccionarEmpleado { get; set; }
         public int? EmpleadoActualId { get; set; }
@@ -45,6 +46,7 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public bool PuedeDescartarRegistro { get; set; }
         public List<DeduccionRegistroListadoViewModel> Deducciones { get; set; } = new();
         public List<PrestamoListadoViewModel> Prestamos { get; set; } = new();
+        public List<ConceptoMovimientoRhViewModel> Conceptos { get; set; } = new();
         public int TotalDeduccionesActivas => Deducciones.Count(x => x.Activa);
         public decimal MontoDeduccionesActivas => Deducciones.Where(x => x.Activa).Sum(x => x.Monto);
         public int TotalPrestamosActivos => Prestamos.Count(x => x.Saldo > 0);
@@ -121,6 +123,41 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public string TipoAplicacion { get; set; } = "BASE";
         public string Frecuencia { get; set; } = "QUINCENAL";
         public List<EmpleadoSelectVM> Empleados { get; set; } = new();
+    }
+
+    public class DeduccionesCreditosActivosViewModel
+    {
+        public List<DeduccionCreditoActivoViewModel> Creditos { get; set; } = new();
+        public List<ConceptoMovimientoRhViewModel> Conceptos { get; set; } = new();
+        public bool PuedeCrearRegistro { get; set; }
+        public decimal TotalSaldoCreditos => Creditos.Sum(x => x.SaldoCredito);
+        public decimal TotalCuotas => Creditos.Sum(x => x.MontoCuotaSugerido);
+        public decimal TotalNetoProyectado => Creditos.Sum(x => x.NetoProyectado);
+    }
+
+    public class DeduccionCreditoActivoViewModel
+    {
+        public int EmpleadoId { get; set; }
+        public string CodigoEmpleado { get; set; } = string.Empty;
+        public string NombreEmpleado { get; set; } = string.Empty;
+        public string Cargo { get; set; } = string.Empty;
+        public string Sucursal { get; set; } = string.Empty;
+        public string Cedula { get; set; } = string.Empty;
+        public int CreditoId { get; set; }
+        public string CodigoCredito { get; set; } = string.Empty;
+        public int? NumeroCuota { get; set; }
+        public DateTime? FechaCuota { get; set; }
+        public decimal SalarioBase { get; set; }
+        public decimal BonoFijo { get; set; }
+        public decimal BonificacionesActivas { get; set; }
+        public decimal DeduccionesActivas { get; set; }
+        public decimal SaldoCredito { get; set; }
+        public decimal MontoCuota { get; set; }
+        public decimal MontoPendienteCuota { get; set; }
+        public decimal MontoCuotaSugerido { get; set; }
+        public decimal NetoActual => SalarioBase + BonoFijo + BonificacionesActivas - DeduccionesActivas;
+        public decimal NetoProyectado => NetoActual - MontoCuotaSugerido;
+        public bool TieneBono => BonoFijo > 0 || BonificacionesActivas > 0;
     }
 
     public class EmpleadoSelectVM

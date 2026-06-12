@@ -20,7 +20,7 @@ BEGIN
                 SELECT SUM(M.Dias)
                 FROM RH.VacacionMovimiento M
                 WHERE M.VacacionEmpleadoId = VE.Id
-                  AND M.TipoMovimiento IN ('GANADO_DIARIO', 'AJUSTE_CIERRE')
+                  AND M.TipoMovimiento IN ('SALDO_INICIAL', 'GANADO_DIARIO', 'AJUSTE_CIERRE')
             ), 0),
         DiasTomados =
             ISNULL((
@@ -429,7 +429,7 @@ BEGIN
     SET XACT_ABORT ON;
 
     BEGIN TRY
-        IF @TipoMovimiento NOT IN ('TOMADO', 'PAGADO', 'LIQUIDADO', 'AJUSTE_MANUAL')
+        IF @TipoMovimiento NOT IN ('SALDO_INICIAL', 'TOMADO', 'PAGADO', 'LIQUIDADO', 'AJUSTE_MANUAL')
             THROW 52522, 'Tipo de movimiento no permitido.', 1;
 
         IF ISNULL(@Dias, 0) <= 0
@@ -472,6 +472,105 @@ BEGIN
         );
 
         EXEC RH.sp_RecalcularVacacionEmpleado @VacacionEmpleadoId = @VacacionEmpleadoId;
+    END TRY
+    BEGIN CATCH
+        THROW;
+    END CATCH
+END
+GO
+
+CREATE OR ALTER PROCEDURE [RH].[sp_CargarSaldoInicialVacacion]
+    @EmpleadoId INT,
+    @Anio INT,
+    @Dias DECIMAL(10,4),
+    @UsuarioId UNIQUEIDENTIFIER = NULL,
+    @Observacion NVARCHAR(500) = NULL
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    BEGIN TRY
+        IF NOT EXISTS
+        (
+            SELECT 1
+            FROM RH.Empleados
+            WHERE Id = @EmpleadoId
+        )
+            THROW 52547, 'El empleado no existe.', 1;
+
+        IF ISNULL(@Anio, 0) <= 0
+            THROW 52548, 'El anio de vacaciones es requerido.', 1;
+
+        IF ISNULL(@Dias, 0) < 0
+            THROW 52549, 'El saldo inicial no puede ser negativo.', 1;
+
+        DECLARE @VacacionEmpleadoId INT;
+        DECLARE @Referencia VARCHAR(50) = 'SALDO-INICIAL-' + CONVERT(VARCHAR(4), @Anio);
+
+        EXEC RH.sp_AsegurarVacacionEmpleado
+            @EmpleadoId = @EmpleadoId,
+            @Anio = @Anio;
+
+        SELECT
+            @VacacionEmpleadoId = Id
+        FROM RH.VacacionEmpleado
+        WHERE EmpleadoId = @EmpleadoId
+          AND Anio = @Anio;
+
+        IF EXISTS
+        (
+            SELECT 1
+            FROM RH.VacacionMovimiento
+            WHERE VacacionEmpleadoId = @VacacionEmpleadoId
+              AND TipoMovimiento = 'SALDO_INICIAL'
+              AND Referencia = @Referencia
+        )
+        BEGIN
+            UPDATE RH.VacacionMovimiento
+            SET
+                Dias = @Dias,
+                FechaMovimiento = DATEFROMPARTS(@Anio, 1, 1),
+                Observacion = ISNULL(@Observacion, 'Saldo inicial de vacaciones'),
+                CreadoPorId = @UsuarioId
+            WHERE VacacionEmpleadoId = @VacacionEmpleadoId
+              AND TipoMovimiento = 'SALDO_INICIAL'
+              AND Referencia = @Referencia;
+        END
+        ELSE
+        BEGIN
+            INSERT INTO RH.VacacionMovimiento
+            (
+                VacacionEmpleadoId,
+                FechaMovimiento,
+                TipoMovimiento,
+                Dias,
+                Referencia,
+                Observacion,
+                EsCierreMensual,
+                CreadoPorId
+            )
+            VALUES
+            (
+                @VacacionEmpleadoId,
+                DATEFROMPARTS(@Anio, 1, 1),
+                'SALDO_INICIAL',
+                @Dias,
+                @Referencia,
+                ISNULL(@Observacion, 'Saldo inicial de vacaciones'),
+                0,
+                @UsuarioId
+            );
+        END
+
+        EXEC RH.sp_RecalcularVacacionEmpleado
+            @VacacionEmpleadoId = @VacacionEmpleadoId;
+
+        SELECT
+            @VacacionEmpleadoId AS VacacionEmpleadoId,
+            @EmpleadoId AS EmpleadoId,
+            @Anio AS Anio,
+            @Dias AS DiasSaldoInicial;
     END TRY
     BEGIN CATCH
         THROW;
@@ -540,13 +639,13 @@ GO
    7. SOLICITUDES DE VACACIONES
    ========================================== */
 
-CREATE OR ALTER PROCEDURE [RH].[sp_CrearSolicitudVacacion]
+ALTER   PROCEDURE [RH].[sp_CrearSolicitudVacacion]
     @EmpleadoId INT,
     @FechaInicio DATE,
     @FechaFin DATE,
-    @DiasSolicitados DECIMAL(10,4),
     @ObservacionEmpleado NVARCHAR(500) = NULL,
-    @UsuarioId UNIQUEIDENTIFIER = NULL
+    @UsuarioId UNIQUEIDENTIFIER = NULL,
+    @DiasSolicitadosManual DECIMAL(10,4) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -559,14 +658,27 @@ BEGIN
         IF @FechaFin < @FechaInicio
             THROW 52531, 'La fecha fin no puede ser menor que la fecha inicio.', 1;
 
-        IF ISNULL(@DiasSolicitados, 0) <= 0
-            THROW 52532, 'Los dias solicitados deben ser mayores a cero.', 1;
-
         DECLARE @EstadoPendienteId INT;
+		DECLARE @DiasSolicitados DECIMAL(10,4);
         DECLARE @SaldoDisponible DECIMAL(10,4) = 0;
         DECLARE @SaldoComprometido DECIMAL(10,4) = 0;
         DECLARE @SaldoDisponibleParaSolicitar DECIMAL(10,4) = 0;
         DECLARE @SaldoResultante DECIMAL(10,4) = 0;
+
+        IF @FechaInicio = @FechaFin
+        BEGIN
+            SET @DiasSolicitados = ISNULL(@DiasSolicitadosManual, 1);
+
+            IF @DiasSolicitados NOT IN (0.5000, 1.0000)
+                THROW 52532, 'Para solicitudes de un solo dia debe seleccionar dia completo o medio dia.', 1;
+        END
+        ELSE
+        BEGIN
+            IF @DiasSolicitadosManual IS NOT NULL
+                THROW 52532, 'El medio dia solo aplica cuando fecha inicio y fecha fin son el mismo dia.', 1;
+
+		    SET @DiasSolicitados = DATEDIFF(DAY, @FechaInicio, @FechaFin) + 1;
+        END
 
         SELECT TOP 1 @EstadoPendienteId = Id
         FROM RH.EstadoProcesoRH
@@ -643,7 +755,7 @@ BEGIN
         THROW;
     END CATCH
 END
-GO
+go
 
 CREATE OR ALTER PROCEDURE [RH].[sp_AprobarSolicitudVacacion]
     @SolicitudVacacionId INT,
@@ -785,6 +897,31 @@ BEGIN
 
     BEGIN TRY
         DECLARE @EstadoAnuladoId INT;
+        DECLARE @EstadoActualId INT;
+        DECLARE @CodigoEstadoActual VARCHAR(50);
+        DECLARE @EmpleadoId INT;
+        DECLARE @Referencia VARCHAR(50) = 'SOL-VAC-' + CONVERT(VARCHAR(20), @SolicitudVacacionId);
+
+        DECLARE @VacacionesAfectadas TABLE
+        (
+            VacacionEmpleadoId INT PRIMARY KEY
+        );
+
+        SELECT
+            @EmpleadoId = SV.EmpleadoId,
+            @EstadoActualId = SV.EstadoProcesoId
+        FROM RH.SolicitudVacacion SV
+        WHERE SV.Id = @SolicitudVacacionId;
+
+        IF @EmpleadoId IS NULL
+            THROW 52544, 'La solicitud de vacaciones no existe.', 1;
+
+        SELECT TOP 1 @CodigoEstadoActual = Codigo
+        FROM RH.EstadoProcesoRH
+        WHERE Id = @EstadoActualId;
+
+        IF @CodigoEstadoActual IN ('ANULADO', 'RECHAZADO')
+            THROW 52545, 'La solicitud de vacaciones ya fue anulada o rechazada.', 1;
 
         SELECT TOP 1 @EstadoAnuladoId = Id
         FROM RH.EstadoProcesoRH
@@ -792,6 +929,53 @@ BEGIN
 
         IF @EstadoAnuladoId IS NULL
             THROW 52543, 'No existe el estado ANULADO.', 1;
+
+        BEGIN TRAN;
+
+        INSERT INTO @VacacionesAfectadas (VacacionEmpleadoId)
+        SELECT DISTINCT VM.VacacionEmpleadoId
+        FROM RH.VacacionMovimiento VM
+        WHERE VM.Referencia = @Referencia
+          AND VM.TipoMovimiento = 'TOMADO';
+
+        UPDATE VM
+        SET
+            TipoMovimiento = 'AJUSTE_MANUAL',
+            Observacion =
+                CASE
+                    WHEN ISNULL(VM.Observacion, '') = '' THEN
+                        CONCAT('Movimiento de vacaciones anulado por solicitud #', @SolicitudVacacionId)
+                    ELSE
+                        CONCAT(VM.Observacion, ' | ANULADO POR SOLICITUD #', @SolicitudVacacionId)
+                END
+        FROM RH.VacacionMovimiento VM
+        INNER JOIN @VacacionesAfectadas VA
+            ON VA.VacacionEmpleadoId = VM.VacacionEmpleadoId
+        WHERE VM.Referencia = @Referencia
+          AND VM.TipoMovimiento = 'TOMADO';
+
+        DECLARE @VacacionEmpleadoId INT;
+
+        DECLARE recalc_anulacion_cursor CURSOR LOCAL FAST_FORWARD FOR
+            SELECT VacacionEmpleadoId
+            FROM @VacacionesAfectadas;
+
+        OPEN recalc_anulacion_cursor;
+
+        FETCH NEXT FROM recalc_anulacion_cursor
+        INTO @VacacionEmpleadoId;
+
+        WHILE @@FETCH_STATUS = 0
+        BEGIN
+            EXEC RH.sp_RecalcularVacacionEmpleado
+                @VacacionEmpleadoId = @VacacionEmpleadoId;
+
+            FETCH NEXT FROM recalc_anulacion_cursor
+            INTO @VacacionEmpleadoId;
+        END
+
+        CLOSE recalc_anulacion_cursor;
+        DEALLOCATE recalc_anulacion_cursor;
 
         UPDATE RH.SolicitudVacacion
         SET
@@ -801,8 +985,13 @@ BEGIN
             AnuladoPorId = @UsuarioId,
             ModificadoEn = SYSDATETIME()
         WHERE Id = @SolicitudVacacionId;
+
+        COMMIT;
     END TRY
     BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK;
+
         THROW;
     END CATCH
 END

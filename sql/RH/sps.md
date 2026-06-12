@@ -5,6 +5,84 @@
    ============================================================ */
 
 /* ==========================================
+   0. CONCEPTOS MANUALES PERMITIDOS
+   ========================================== */
+
+IF OBJECT_ID('RH.ConceptosNomina', 'U') IS NOT NULL
+BEGIN
+    MERGE RH.ConceptosNomina AS T
+    USING
+    (
+        SELECT
+            'LIQ_BONO' AS Codigo,
+            N'Liquidacion - Bono' AS Nombre,
+            'I' AS Tipo,
+            CAST(1 AS bit) AS AfectaINSS,
+            CAST(0 AS bit) AS AfectaIR,
+            CAST(0 AS bit) AS EsFijo,
+            CAST(0 AS bit) AS EsFormula,
+            CAST(NULL AS nvarchar(max)) AS Formula,
+            30 AS OrdenVisualizacion,
+            CAST(1 AS bit) AS Activo
+        UNION ALL
+        SELECT
+            'LIQ_COMISION',
+            N'Liquidacion - Comision',
+            'I',
+            1, 0, 0, 0, NULL, 31, 1
+        UNION ALL
+        SELECT
+            'LIQ_DEPRECIACION',
+            N'Liquidacion - Depreciacion',
+            'I',
+            1, 0, 0, 0, NULL, 32, 1
+    ) AS S
+    ON T.Codigo = S.Codigo
+    WHEN MATCHED THEN
+        UPDATE SET
+            T.Nombre = S.Nombre,
+            T.Tipo = S.Tipo,
+            T.AfectaINSS = S.AfectaINSS,
+            T.AfectaIR = S.AfectaIR,
+            T.EsFijo = S.EsFijo,
+            T.EsFormula = S.EsFormula,
+            T.Formula = S.Formula,
+            T.OrdenVisualizacion = S.OrdenVisualizacion,
+            T.Activo = S.Activo,
+            T.ModificadoEn = SYSDATETIME()
+    WHEN NOT MATCHED BY TARGET THEN
+        INSERT
+        (
+            Codigo,
+            Nombre,
+            Tipo,
+            AfectaINSS,
+            AfectaIR,
+            EsFijo,
+            EsFormula,
+            Formula,
+            OrdenVisualizacion,
+            Activo,
+            CreadoEn
+        )
+        VALUES
+        (
+            S.Codigo,
+            S.Nombre,
+            S.Tipo,
+            S.AfectaINSS,
+            S.AfectaIR,
+            S.EsFijo,
+            S.EsFormula,
+            S.Formula,
+            S.OrdenVisualizacion,
+            S.Activo,
+            SYSDATETIME()
+        );
+END
+GO
+
+/* ==========================================
    1. CATALOGO DE TIPOS DE SALIDA
    ========================================== */
 
@@ -47,7 +125,8 @@ ALTER PROCEDURE [RH].[sp_CalcularLiquidacionEmpleado]
     @FechaSalida DATE,
     @TipoSalidaId INT,
     @DiasVacacionesPendientes DECIMAL(10,2) = NULL,
-    @AplicaPreaviso BIT = NULL
+    @AplicaPreaviso BIT = NULL,
+    @AjustesJson NVARCHAR(MAX) = NULL
 )
 AS
 BEGIN
@@ -75,9 +154,8 @@ BEGIN
     DECLARE @ReglaAplicaIndemnizacion BIT;
     DECLARE @ReglaAplicaPreaviso BIT;
     DECLARE @ReglaAplicaSalarioPendiente BIT;
+    DECLARE @ReglaAplicaINSSVacaciones BIT;
     DECLARE @ReglaAplicaINSSSalario BIT;
-    DECLARE @ReglaAplicaIRVacaciones BIT;
-    DECLARE @ReglaAplicaIRSalario BIT;
     DECLARE @TopeMesesIndemnizacion DECIMAL(10,2);
 
     DECLARE @DiasAntiguedad INT;
@@ -86,6 +164,9 @@ BEGIN
     DECLARE @DiasMesIncompleto INT;
 
     DECLARE @DiasAguinaldo DECIMAL(10,2) = 0;
+    DECLARE @FechaInicioAguinaldo DATE;
+    DECLARE @FechaInicioAguinaldoEfectiva DATE;
+    DECLARE @DiasAguinaldoPeriodo INT = 0;
     DECLARE @Vacaciones DECIMAL(18,2) = 0;
     DECLARE @AguinaldoProporcional DECIMAL(18,2) = 0;
 
@@ -98,18 +179,83 @@ BEGIN
     DECLARE @DiasSalarioPendiente INT = 0;
     DECLARE @SalarioProporcional DECIMAL(18,2) = 0;
 
+    DECLARE @INSSVacaciones DECIMAL(18,2) = 0;
     DECLARE @INSSSalario DECIMAL(18,2) = 0;
     DECLARE @TotalINSS DECIMAL(18,2) = 0;
 
-    DECLARE @IRVacaciones DECIMAL(18,2) = 0;
-    DECLARE @IRSalario DECIMAL(18,2) = 0;
     DECLARE @TotalIR DECIMAL(18,2) = 0;
+    DECLARE @SaldoPrestamos DECIMAL(18,2) = 0;
+    DECLARE @OtrasDeducciones DECIMAL(18,2) = 0;
 
     DECLARE @TotalIngresos DECIMAL(18,2) = 0;
     DECLARE @TotalDeducciones DECIMAL(18,2) = 0;
     DECLARE @NetoPagar DECIMAL(18,2) = 0;
+    DECLARE @TotalIngresosManuales DECIMAL(18,2) = 0;
+    DECLARE @TotalDeduccionesManuales DECIMAL(18,2) = 0;
 
     DECLARE @Observacion NVARCHAR(700);
+
+    DECLARE @Ajustes TABLE
+    (
+        ConceptoNominaId INT NOT NULL,
+        Tipo CHAR(1) NOT NULL,
+        Concepto NVARCHAR(200) NOT NULL,
+        Monto DECIMAL(18,2) NOT NULL
+    );
+
+    IF ISNULL(@AjustesJson, '') <> ''
+    BEGIN
+        IF ISJSON(@AjustesJson) <> 1
+            THROW 52620, 'El detalle de ingresos/deducciones manuales no tiene formato valido.', 1;
+
+        INSERT INTO @Ajustes
+        (
+            ConceptoNominaId,
+            Tipo,
+            Concepto,
+            Monto
+        )
+        SELECT
+            A.ConceptoNominaId,
+            UPPER(C.Tipo),
+            C.Nombre,
+            A.Monto
+        FROM OPENJSON(@AjustesJson)
+        WITH
+        (
+            ConceptoNominaId INT '$.conceptoNominaId',
+            Tipo CHAR(1) '$.tipo',
+            Monto DECIMAL(18,2) '$.monto'
+        ) A
+        INNER JOIN RH.ConceptosNomina C
+            ON C.Id = A.ConceptoNominaId
+           AND C.Activo = 1
+           AND C.Tipo = UPPER(A.Tipo)
+           AND C.Tipo IN ('I', 'D')
+           AND C.Codigo IN ('LIQ_BONO', 'LIQ_COMISION', 'LIQ_DEPRECIACION', 'DEDUCCION_INTERNA')
+        WHERE ISNULL(A.Monto, 0) > 0;
+
+        IF EXISTS
+        (
+            SELECT 1
+            FROM OPENJSON(@AjustesJson)
+            WITH
+            (
+                ConceptoNominaId INT '$.conceptoNominaId',
+                Tipo CHAR(1) '$.tipo',
+                Monto DECIMAL(18,2) '$.monto'
+            ) A
+            LEFT JOIN RH.ConceptosNomina C
+                ON C.Id = A.ConceptoNominaId
+               AND C.Activo = 1
+               AND C.Tipo = UPPER(A.Tipo)
+               AND C.Tipo IN ('I', 'D')
+               AND C.Codigo IN ('LIQ_BONO', 'LIQ_COMISION', 'LIQ_DEPRECIACION', 'DEDUCCION_INTERNA')
+            WHERE C.Id IS NULL
+               OR ISNULL(A.Monto, 0) <= 0
+        )
+            THROW 52621, 'Los ajustes manuales de liquidacion solo permiten bono, comision, depreciacion o deduccion interna con monto mayor a cero.', 1;
+    END
 
     SELECT
         @FechaIngreso = ISNULL(E.FechaIngreso, E.FechaContratacion),
@@ -135,9 +281,8 @@ BEGIN
         @ReglaAplicaIndemnizacion = T.AplicaIndemnizacion,
         @ReglaAplicaPreaviso = T.AplicaPreaviso,
         @ReglaAplicaSalarioPendiente = T.AplicaSalarioPendiente,
+        @ReglaAplicaINSSVacaciones = T.AplicaINSSVacaciones,
         @ReglaAplicaINSSSalario = T.AplicaINSSSalario,
-        @ReglaAplicaIRVacaciones = T.AplicaIRVacaciones,
-        @ReglaAplicaIRSalario = T.AplicaIRSalario,
         @TopeMesesIndemnizacion = T.TopeMesesIndemnizacion
     FROM RH.TipoSalida T
     WHERE T.Id = @TipoSalidaId
@@ -149,8 +294,8 @@ BEGIN
     IF @AplicaPreaviso IS NOT NULL
         SET @ReglaAplicaPreaviso = @AplicaPreaviso;
 
-    SET @DiasAntiguedad = DATEDIFF(DAY, @FechaIngreso, @FechaSalida);
-    SET @AntiguedadAnios = ROUND(@DiasAntiguedad / 360.00, 4);
+    SET @DiasAntiguedad = DATEDIFF(DAY, @FechaIngreso, @FechaSalida) + 1;
+    SET @AntiguedadAnios = ROUND(@DiasAntiguedad / 365.00, 4);
 
     SET @MesesLaborados = DATEDIFF(MONTH, @FechaIngreso, @FechaSalida);
 
@@ -222,7 +367,7 @@ BEGIN
     SET @SalarioDiarioMasAlto = ROUND(@SalarioMasAlto6Meses / 30.00, 2);
     SET @SalarioDiarioUltimo = ROUND(@UltimoSalarioOrdinario / 30.00, 2);
 
-    IF @MesesLaborados < 3
+    IF @DiasAntiguedad < 90
     BEGIN
         SET @ReglaAplicaAguinaldo = 0;
         SET @ReglaAplicaIndemnizacion = 0;
@@ -249,8 +394,26 @@ BEGIN
 
     IF @ReglaAplicaAguinaldo = 1
     BEGIN
-        SET @DiasAguinaldo = ROUND(@MesesLaborados * 2.50, 2);
-        SET @AguinaldoProporcional = ROUND(@SalarioDiarioMasAlto * @DiasAguinaldo, 2);
+        SET @FechaInicioAguinaldo =
+            CASE
+                WHEN @FechaSalida >= DATEFROMPARTS(YEAR(@FechaSalida), 12, 1)
+                    THEN DATEFROMPARTS(YEAR(@FechaSalida), 12, 1)
+                ELSE DATEFROMPARTS(YEAR(@FechaSalida) - 1, 12, 1)
+            END;
+
+        SET @FechaInicioAguinaldoEfectiva =
+            CASE
+                WHEN @FechaIngreso > @FechaInicioAguinaldo THEN @FechaIngreso
+                ELSE @FechaInicioAguinaldo
+            END;
+
+        SET @DiasAguinaldoPeriodo = DATEDIFF(DAY, @FechaInicioAguinaldoEfectiva, @FechaSalida);
+
+        IF @DiasAguinaldoPeriodo < 0
+            SET @DiasAguinaldoPeriodo = 0;
+
+        SET @DiasAguinaldo = @DiasAguinaldoPeriodo;
+        SET @AguinaldoProporcional = ROUND((@SalarioMasAlto6Meses / 360.00) * @DiasAguinaldo, 2);
     END
 
     IF @ReglaAplicaIndemnizacion = 1
@@ -302,37 +465,39 @@ BEGIN
 
     IF @ReglaAplicaSalarioPendiente = 1
     BEGIN
-        IF @CodigoTipoSalida = 'RENUNCIA_15_DIAS'
-        BEGIN
-            SET @DiasSalarioPendiente = 0;
-            SET @SalarioProporcional = 0;
-        END
+        IF DAY(@FechaSalida) <= 15
+            SET @DiasSalarioPendiente = DAY(@FechaSalida);
         ELSE
-        BEGIN
-            IF DAY(@FechaSalida) <= 15
-                SET @DiasSalarioPendiente = DAY(@FechaSalida);
-            ELSE
-                SET @DiasSalarioPendiente = DAY(@FechaSalida) - 15;
+            SET @DiasSalarioPendiente = DAY(@FechaSalida) - 15;
 
-            SET @SalarioProporcional = ROUND(@SalarioDiarioUltimo * @DiasSalarioPendiente, 2);
-        END
+        SET @SalarioProporcional = ROUND(@SalarioDiarioUltimo * @DiasSalarioPendiente, 2);
     END
 
-    SET @INSSSalario = 0;
-    SET @IRSalario = 0;
-    SET @IRVacaciones = 0;
+    SELECT
+        @SaldoPrestamos = ISNULL(SUM(ISNULL(PE.Saldo, 0)), 0)
+    FROM RH.PrestamosEmpleados PE
+    WHERE PE.EmpleadoId = @EmpleadoId
+      AND ISNULL(PE.Saldo, 0) > 0;
 
-    IF @ReglaAplicaINSSSalario = 1
-        SET @INSSSalario = ROUND(@SalarioProporcional * 0.07, 2);
-
-    IF @ReglaAplicaIRSalario = 1
-        SET @IRSalario = ROUND(@SalarioProporcional * 0.0456, 2);
-
-    IF @ReglaAplicaIRVacaciones = 1
-        SET @IRVacaciones = ROUND(@Vacaciones * 0.1395, 2);
-
-    SET @TotalINSS = @INSSSalario;
-    SET @TotalIR = @IRSalario + @IRVacaciones;
+    SELECT
+        @OtrasDeducciones = ISNULL(SUM(
+            CASE
+                WHEN ISNULL(D.MontoAplicadoBase, 0) + ISNULL(D.MontoAplicadoBono, 0) > 0
+                    THEN ISNULL(D.MontoAplicadoBase, 0) + ISNULL(D.MontoAplicadoBono, 0)
+                ELSE ISNULL(D.Monto, 0)
+            END
+        ), 0)
+    FROM RH.Deducciones D
+    WHERE D.EmpleadoId = @EmpleadoId
+      AND ISNULL(D.Aprobado, 0) = 1
+      AND ISNULL(D.Activa, 1) = 1
+      AND ISNULL(D.Monto, 0) > 0
+      AND (
+            (D.TipoDeduccion = 'UNICA' AND D.Fecha <= @FechaSalida)
+         OR (D.TipoDeduccion IN ('CICLICA', 'PORCENTUAL')
+             AND @FechaSalida >= ISNULL(D.FechaInicio, D.Fecha)
+             AND @FechaSalida <= ISNULL(D.FechaFin, @FechaSalida))
+      );
 
     SET @TotalIngresos =
           @Vacaciones
@@ -341,7 +506,31 @@ BEGIN
         + @Preaviso
         + @SalarioProporcional;
 
-    SET @TotalDeducciones = @TotalINSS + @TotalIR;
+    SELECT
+        @TotalIngresosManuales = ISNULL(SUM(Monto), 0)
+    FROM @Ajustes
+    WHERE Tipo = 'I';
+
+    SELECT
+        @TotalDeduccionesManuales = ISNULL(SUM(Monto), 0)
+    FROM @Ajustes
+    WHERE Tipo = 'D';
+
+    SET @INSSVacaciones = 0;
+    SET @INSSSalario = 0;
+    SET @TotalIR = 0;
+
+    IF @ReglaAplicaINSSVacaciones = 1
+        SET @INSSVacaciones = ROUND(@Vacaciones * 0.07, 2);
+
+    IF @ReglaAplicaINSSSalario = 1
+        SET @INSSSalario = ROUND((@SalarioProporcional + @TotalIngresosManuales) * 0.07, 2);
+
+    SET @TotalINSS = @INSSVacaciones + @INSSSalario;
+    SET @TotalIR = 0;
+
+    SET @TotalIngresos = @TotalIngresos + @TotalIngresosManuales;
+    SET @TotalDeducciones = @TotalINSS + @TotalIR + @SaldoPrestamos + @OtrasDeducciones + @TotalDeduccionesManuales;
     SET @NetoPagar = @TotalIngresos - @TotalDeducciones;
 
     SET @Observacion =
@@ -352,6 +541,7 @@ BEGIN
             N'. Promedio 6 meses: C$', CONVERT(NVARCHAR(30), CAST(@SalarioPromedio6Meses AS DECIMAL(18,2))),
             N'. Salario mas alto 6 meses: C$', CONVERT(NVARCHAR(30), CAST(@SalarioMasAlto6Meses AS DECIMAL(18,2))),
             N'. Ultimo salario ordinario: C$', CONVERT(NVARCHAR(30), CAST(@UltimoSalarioOrdinario AS DECIMAL(18,2))),
+            N'. Aguinaldo desde: ', ISNULL(CONVERT(NVARCHAR(10), @FechaInicioAguinaldoEfectiva, 103), N'No aplica'),
             N'. Meses laborados: ', CONVERT(NVARCHAR(20), @MesesLaborados),
             N'.'
         );
@@ -393,13 +583,15 @@ BEGIN
         @DiasSalarioPendiente AS DiasSalarioPendiente,
         @SalarioProporcional AS SalarioProporcional,
 
-        0 AS INSSVacaciones,
+        @INSSVacaciones AS INSSVacaciones,
         @INSSSalario AS INSSSalario,
         @TotalINSS AS TotalINSS,
 
-        @IRVacaciones AS IRVacaciones,
-        @IRSalario AS IRSalario,
+        0 AS IRVacaciones,
+        0 AS IRSalario,
         @TotalIR AS TotalIR,
+        @SaldoPrestamos AS SaldoPrestamos,
+        @OtrasDeducciones AS OtrasDeducciones,
 
         @TotalIngresos AS TotalIngresos,
         @TotalDeducciones AS TotalDeducciones,
@@ -418,12 +610,41 @@ CREATE OR ALTER PROCEDURE [RH].[sp_AprobarLiquidacion]
 AS
 BEGIN
     SET NOCOUNT ON;
+    SET XACT_ABORT ON;
 
-    UPDATE RH.Liquidaciones
-    SET EstadoProcesoId = (SELECT TOP 1 Id FROM RH.EstadoProcesoRH WHERE Codigo = 'APROBADO'),
-        AprobadoPorId = @UsuarioId,
-        AprobadoEn = SYSDATETIME()
-    WHERE Id = @LiquidacionId;
+    BEGIN TRY
+        DECLARE @EmpleadoId INT;
+
+        SELECT
+            @EmpleadoId = EmpleadoId
+        FROM RH.Liquidaciones
+        WHERE Id = @LiquidacionId;
+
+        IF @EmpleadoId IS NULL
+            THROW 52630, 'La liquidacion no existe o no tiene empleado asociado.', 1;
+
+        BEGIN TRAN;
+
+        UPDATE RH.Liquidaciones
+        SET EstadoProcesoId = (SELECT TOP 1 Id FROM RH.EstadoProcesoRH WHERE Codigo = 'APROBADO'),
+            AprobadoPorId = @UsuarioId,
+            AprobadoEn = SYSDATETIME()
+        WHERE Id = @LiquidacionId;
+
+        UPDATE RH.Empleados
+        SET
+            EstadoId = 3,
+            FechaFinalizacion = ISNULL(FechaFinalizacion, (SELECT FechaSalida FROM RH.Liquidaciones WHERE Id = @LiquidacionId))
+        WHERE Id = @EmpleadoId;
+
+        COMMIT;
+    END TRY
+    BEGIN CATCH
+        IF @@TRANCOUNT > 0
+            ROLLBACK;
+
+        THROW;
+    END CATCH
 END
 GO
 
@@ -459,7 +680,8 @@ CREATE OR ALTER PROCEDURE [RH].[sp_GenerarLiquidacionEmpleado]
     @DiasVacacionesPendientes DECIMAL(10,2) = NULL,
     @AplicaPreaviso BIT = NULL,
     @GeneradoPorId UNIQUEIDENTIFIER = NULL,
-    @Observacion NVARCHAR(500) = NULL
+    @Observacion NVARCHAR(500) = NULL,
+    @AjustesJson NVARCHAR(MAX) = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -511,10 +733,12 @@ BEGIN
             IRVacaciones DECIMAL(18,2),
             IRSalario DECIMAL(18,2),
             TotalIR DECIMAL(18,2),
+            SaldoPrestamos DECIMAL(18,2),
+            OtrasDeducciones DECIMAL(18,2),
             TotalIngresos DECIMAL(18,2),
             TotalDeducciones DECIMAL(18,2),
             NetoPagar DECIMAL(18,2),
-            Observacion NVARCHAR(500)
+            Observacion NVARCHAR(700)
         );
 
         INSERT INTO @Calc
@@ -523,7 +747,8 @@ BEGIN
             @FechaSalida = @FechaSalida,
             @TipoSalidaId = @TipoSalidaId,
             @DiasVacacionesPendientes = @DiasVacacionesPendientes,
-            @AplicaPreaviso = @AplicaPreaviso;
+            @AplicaPreaviso = @AplicaPreaviso,
+            @AjustesJson = @AjustesJson;
 
         BEGIN TRAN;
 
@@ -582,7 +807,7 @@ BEGIN
             @EstadoGeneradoId,
             @GeneradoPorId,
             SYSDATETIME(),
-            Observacion
+            LEFT(Observacion, 500)
         FROM @Calc;
 
         SET @LiquidacionId = SCOPE_IDENTITY();
@@ -631,13 +856,49 @@ BEGIN
             X.Observacion
         FROM
         (
-            SELECT 'INSS_LABORAL' AS Codigo, TotalINSS AS Monto, N'Deduccion INSS' AS Observacion FROM @Calc
+            SELECT 'INSS_LABORAL' AS Codigo, INSSVacaciones AS Monto, N'INSS vacaciones' AS Observacion FROM @Calc
             UNION ALL
-            SELECT 'IR', TotalIR, N'Impuesto sobre la renta' FROM @Calc
+            SELECT 'INSS_LABORAL', INSSSalario, N'INSS salario' FROM @Calc
+            UNION ALL
+            SELECT 'PRESTAMO', SaldoPrestamos, N'Saldo pendiente de prestamos' FROM @Calc
+            UNION ALL
+            SELECT 'LIQ_OTRAS_DEDUCCIONES', OtrasDeducciones, N'Otras deducciones pendientes' FROM @Calc
         ) X
         INNER JOIN RH.ConceptosNomina C
             ON C.Codigo = X.Codigo
         WHERE ISNULL(X.Monto, 0) > 0;
+
+        IF ISNULL(@AjustesJson, '') <> ''
+        BEGIN
+            INSERT INTO RH.LiquidacionDetalle
+            (
+                LiquidacionId,
+                ConceptoNominaId,
+                Tipo,
+                Monto,
+                Observacion
+            )
+            SELECT
+                @LiquidacionId,
+                C.Id,
+                C.Tipo,
+                A.Monto,
+                C.Nombre
+            FROM OPENJSON(@AjustesJson)
+            WITH
+            (
+                ConceptoNominaId INT '$.conceptoNominaId',
+                Tipo CHAR(1) '$.tipo',
+                Monto DECIMAL(18,2) '$.monto'
+            ) A
+            INNER JOIN RH.ConceptosNomina C
+                ON C.Id = A.ConceptoNominaId
+               AND C.Activo = 1
+               AND C.Tipo = UPPER(A.Tipo)
+               AND C.Tipo IN ('I', 'D')
+               AND C.Codigo IN ('LIQ_BONO', 'LIQ_COMISION', 'LIQ_DEPRECIACION', 'DEDUCCION_INTERNA')
+            WHERE ISNULL(A.Monto, 0) > 0;
+        END
 
         COMMIT;
 

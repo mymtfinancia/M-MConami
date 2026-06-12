@@ -29,14 +29,14 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             _applicationUser = applicationUser;
             _vacacionesDataAccess = new VacacionesDataAccess(context, httpContextAccessor, applicationUser);
         }
-
+        #region Listado de empleados activos
         public async Task<IActionResult> Index()
         {
             ViewBag.Title = "Mis vacaciones";
             var modelo = await _vacacionesDataAccess.ObtenerInicioAsync();
             return View(modelo);
         }
-
+        #endregion
         public async Task<IActionResult> Bandeja(int? empleadoId = null)
         {
             try
@@ -74,13 +74,41 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             }
         }
 
+        public async Task<IActionResult> Comprobante(int id)
+        {
+            try
+            {
+                var modelo = await _vacacionesDataAccess.ObtenerComprobanteSolicitudAsync(id);
+
+                if (modelo == null)
+                {
+                    TempData["error"] = "No se encontró la solicitud de vacaciones.";
+                    return RedirectToAction("Index");
+                }
+
+                ViewBag.Title = $"Comprobante de vacaciones #{modelo.Id}";
+                return View(modelo);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                TempData["error"] = ex.Message;
+                return RedirectToAction("Index");
+            }
+            catch (InvalidOperationException ex)
+            {
+                TempData["error"] = ex.Message;
+                return RedirectToAction("Index");
+            }
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> CrearSolicitud(
             int? empleadoId,
             DateTime fechaInicio,
             DateTime fechaFin,
-            string? observacionEmpleado)
+            string? observacionEmpleado,
+            decimal? diasSolicitadosManual)
         {
             try
             {
@@ -89,7 +117,8 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                     fechaInicio,
                     fechaFin,
                     observacionEmpleado,
-                    _userLoggedId);
+                    _userLoggedId,
+                    diasSolicitadosManual);
 
                 return Json(new
                 {

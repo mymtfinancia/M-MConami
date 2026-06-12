@@ -27,9 +27,19 @@ public partial class Bonificaciones
 
     public string TipoAplicacion { get; set; }
 
+    public string TipoNomina { get; set; }
+
     public bool AfectaPrestaciones { get; set; }
 
     public string Observacion { get; set; }
+
+    public string TipoBonificacion { get; set; }
+
+    public DateTime? FechaInicio { get; set; }
+
+    public DateTime? FechaFin { get; set; }
+
+    public bool Activa { get; set; }
 
     public virtual Empleados Empleado { get; set; }
 }

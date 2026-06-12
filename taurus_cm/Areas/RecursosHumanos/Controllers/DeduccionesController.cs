@@ -53,6 +53,14 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             }
         }
 
+        public async Task<IActionResult> CreditosActivos()
+        {
+            ViewBag.Title = "Proyeccion de deducciones por prestamos";
+            var modelo = await _deduccionesDataAccess.ObtenerCreditosActivosAsync();
+            modelo.Creditos ??= new List<DeduccionCreditoActivoViewModel>();
+            return View(modelo);
+        }
+
         [HttpGet]
         public IActionResult Crear(int? empleadoId = null)
         {

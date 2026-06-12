@@ -28,20 +28,20 @@ namespace taurus_cm.Component.RecursosHumanos
 
             return periodos.Select(x =>
             {
-                var tipoCalculado = "Nómina Especial";
+                var frecuenciaCalculada = "Especial";
                 if (x.FechaInicio != DateOnly.MinValue && x.FechaFin != DateOnly.MinValue)
                 {
                     var dias = x.FechaFin.DayNumber - x.FechaInicio.DayNumber + 1;
-                    if (dias >= 28) tipoCalculado = "Nómina Mensual";
-                    else if (dias >= 13 && dias <= 16) tipoCalculado = "Nómina Quincenal";
-                    else if (dias == 7) tipoCalculado = "Nómina Semanal";
+                    if (dias >= 28) frecuenciaCalculada = "Mensual";
+                    else if (dias >= 13 && dias <= 16) frecuenciaCalculada = "Quincenal";
+                    else if (dias == 7) frecuenciaCalculada = "Semanal";
                 }
 
                 x.NombrePeriodo = x.FechaInicio != DateOnly.MinValue
                     ? x.FechaInicio.ToString("MMMM yyyy", cultura).ToUpper()
                     : "SIN FECHA";
 
-                x.TipoNomina = tipoCalculado;
+                x.TipoNomina = $"{ObtenerTextoTipoNomina(x.TipoNominaCodigo)} - {frecuenciaCalculada}";
 
                 x.RangoFechas = x.FechaInicio != DateOnly.MinValue && x.FechaFin != DateOnly.MinValue
                     ? $"{x.FechaInicio:dd MMM} - {x.FechaFin:dd MMM}"
@@ -73,6 +73,8 @@ namespace taurus_cm.Component.RecursosHumanos
                     ? $"{periodo.FechaInicio.Value:dd/MM/yyyy} - {periodo.FechaFin.Value:dd/MM/yyyy}"
                     : "-",
                 FechaPago = periodo.FechaFin.HasValue ? DateOnly.FromDateTime(periodo.FechaFin.Value) : DateOnly.MinValue,
+                TipoNomina = periodo.TipoNomina ?? "EMPLEADO",
+                TipoNominaTexto = ObtenerTextoTipoNomina(periodo.TipoNomina ?? "EMPLEADO"),
                 EstadoId = periodo.EstadoId ?? 0,
                 EstadoNombre = periodo.EstadoId == ESTADO_ABIERTA ? "Abierta" : "Procesada",
                 Detalles = detalles,
@@ -122,11 +124,13 @@ namespace taurus_cm.Component.RecursosHumanos
             if (modelo.FechaFin < modelo.FechaInicio)
                 throw new Exception("La fecha fin no puede ser menor a la fecha inicio.");
 
-            if (_nominaData.ExisteNominaAbierta(ESTADO_ABIERTA))
-                throw new Exception("Ya existe un periodo de nómina ABIERTO. Debes cerrarlo antes de crear uno nuevo.");
+            modelo.TipoNomina = NormalizarTipoNomina(modelo.TipoNomina);
 
-            if (_nominaData.ExistePeriodoEnFechas(modelo.FechaInicio, modelo.FechaFin))
-                throw new Exception("Las fechas seleccionadas se solapan con un periodo existente.");
+            if (_nominaData.ExisteNominaAbierta(ESTADO_ABIERTA, modelo.TipoNomina))
+                throw new Exception($"Ya existe una {ObtenerTextoTipoNomina(modelo.TipoNomina)} abierta. Debes cerrarla antes de crear otra del mismo tipo.");
+
+            if (_nominaData.ExistePeriodoEnFechas(modelo.FechaInicio, modelo.FechaFin, modelo.TipoNomina))
+                throw new Exception($"Las fechas seleccionadas se solapan con otra {ObtenerTextoTipoNomina(modelo.TipoNomina)} existente.");
 
             var userId = _httpContextAccessor.HttpContext?.User?.FindFirst(ClaimTypes.NameIdentifier)?.Value
                          ?? _httpContextAccessor.HttpContext?.User?.FindFirst("sub")?.Value;
@@ -134,7 +138,7 @@ namespace taurus_cm.Component.RecursosHumanos
             if (string.IsNullOrEmpty(userId))
                 throw new UnauthorizedAccessException("No se pudo identificar al usuario actual.");
 
-            _nominaData.CrearPeriodoNomina(modelo.FechaInicio, modelo.FechaFin, modelo.CicloId, userId);
+            _nominaData.CrearPeriodoNomina(modelo.FechaInicio, modelo.FechaFin, modelo.CicloId, userId, modelo.TipoNomina);
         }
 
         public async Task GenerarNominaAsync(int periodoId)
@@ -198,9 +202,10 @@ namespace taurus_cm.Component.RecursosHumanos
 
             var fInicio = periodo.FechaInicio.HasValue ? DateOnly.FromDateTime(periodo.FechaInicio.Value) : DateOnly.MinValue;
             var fFin = periodo.FechaFin.HasValue ? DateOnly.FromDateTime(periodo.FechaFin.Value) : DateOnly.MinValue;
+            var tipoNomina = periodo.TipoNomina ?? "EMPLEADO";
 
             var extras = await _nominaData.ObtenerHorasExtrasPorPeriodo(nomina.EmpleadoId, fInicio, fFin);
-            var bonos = await _nominaData.ObtenerBonificacionesPorPeriodo(nomina.EmpleadoId, fInicio, fFin);
+            var bonos = await _nominaData.ObtenerBonificacionesPorPeriodo(nomina.EmpleadoId, fInicio, fFin, tipoNomina);
 
             foreach (var he in extras)
                 vm.ListaIngresos.Add(new NominaViewModels.ConceptoNominaViewModel
@@ -274,6 +279,7 @@ namespace taurus_cm.Component.RecursosHumanos
         public async Task<NominaViewModels.ReporteInssNominaViewModel> ObtenerReporteInssAsync(int periodoId)
         {
             var gestion = ObtenerGestionNomina(periodoId);
+            var resumenReporte = await _nominaData.ObtenerResumenReporteInssAsync(periodoId);
 
             return new NominaViewModels.ReporteInssNominaViewModel
             {
@@ -283,28 +289,53 @@ namespace taurus_cm.Component.RecursosHumanos
                 EstadoNombre = gestion.EstadoNombre,
                 Filas = gestion.Detalles
                     .OrderBy(x => x.NombreCompleto)
-                    .Select(x => new NominaViewModels.ReporteInssFilaViewModel
+                    .Select(x =>
                     {
-                        NominaEmpleadoId = x.NominaEmpleadoId,
-                        EmpleadoId = x.EmpleadoId,
-                        CodigoEmpleado = x.CodigoEmpleado,
-                        NombreEmpleado = x.NombreCompleto,
-                        Cargo = x.Cargo,
-                        SalarioBase = x.SalarioBase,
-                        IngresosBase = x.IngresosBase,
-                        DeduccionesBase = x.DeduccionesBase,
-                        BaseInss = x.BaseInss,
-                        InssLaboral = x.InssLaboral,
-                        InssPatronal = x.InssPatronal,
-                        Inatec = x.BaseInss * 0.02m
+                        resumenReporte.TryGetValue(x.NominaEmpleadoId, out var resumen);
+
+                        return new NominaViewModels.ReporteInssFilaViewModel
+                        {
+                            NominaEmpleadoId = x.NominaEmpleadoId,
+                            EmpleadoId = x.EmpleadoId,
+                            CodigoEmpleado = x.CodigoEmpleado,
+                            NombreEmpleado = x.NombreCompleto,
+                            Cargo = x.Cargo,
+                            SalarioBase = x.SalarioBase,
+                            IngresosBase = x.IngresosBase,
+                            Bonificaciones = resumen?.Bonificaciones ?? 0,
+                            Deducciones = resumen?.Deducciones ?? 0,
+                            Prestamos = resumen?.Prestamos ?? 0,
+                            DeduccionesBase = x.DeduccionesBase,
+                            BaseInss = x.BaseInss,
+                            InssLaboral = x.InssLaboral,
+                            InssPatronal = x.InssPatronal,
+                            Inatec = x.BaseInss * 0.02m
+                        };
                     })
                     .ToList()
             };
         }
 
-        public async Task<NominaViewModels.ReporteNominaBaseBonoViewModel> ObtenerReporteBaseBonoAsync(int periodoId)
+        public async Task<NominaViewModels.ReporteNominaBaseBonoViewModel> ObtenerReporteBaseBonoAsync(int periodoId, int? sucursalId = null)
         {
             var gestion = ObtenerGestionNomina(periodoId);
+            var resumenReporte = await _nominaData.ObtenerResumenReporteInssAsync(periodoId);
+            var sucursales = gestion.Detalles
+                .Where(x => x.SucursalTrabajoId.HasValue)
+                .GroupBy(x => new { Id = x.SucursalTrabajoId!.Value, x.Sucursal })
+                .OrderBy(x => x.Key.Sucursal)
+                .Select(x => new NominaViewModels.SucursalFiltroViewModel
+                {
+                    Id = x.Key.Id,
+                    Nombre = x.Key.Sucursal
+                })
+                .ToList();
+
+            var detalles = gestion.Detalles.AsEnumerable();
+            if (sucursalId.HasValue && sucursalId.Value > 0)
+                detalles = detalles.Where(x => x.SucursalTrabajoId == sucursalId.Value);
+
+            var sucursalSeleccionada = sucursales.FirstOrDefault(x => x.Id == sucursalId);
 
             return new NominaViewModels.ReporteNominaBaseBonoViewModel
             {
@@ -312,32 +343,67 @@ namespace taurus_cm.Component.RecursosHumanos
                 NombrePeriodo = gestion.NombrePeriodo,
                 RangoFechas = gestion.RangoFechas,
                 EstadoNombre = gestion.EstadoNombre,
-                Filas = gestion.Detalles
+                SucursalId = sucursalId,
+                SucursalNombre = sucursalSeleccionada?.Nombre ?? "Todas las sucursales",
+                Sucursales = sucursales,
+                Filas = detalles
                     .OrderBy(x => x.NombreCompleto)
-                    .Select(x => new NominaViewModels.ReporteNominaBaseBonoFilaViewModel
+                    .Select(x =>
                     {
-                        NominaEmpleadoId = x.NominaEmpleadoId,
-                        CodigoEmpleado = x.CodigoEmpleado,
-                        NombreEmpleado = x.NombreCompleto,
-                        Cargo = x.Cargo,
-                        IngresosBase = x.IngresosBase,
-                        IngresosBono = x.IngresosBono,
-                        DeduccionesBase = x.DeduccionesBase,
-                        DeduccionesBono = x.DeduccionesBono,
-                        NetoBase = x.NetoBase,
-                        NetoBono = x.NetoBono
+                        resumenReporte.TryGetValue(x.NominaEmpleadoId, out var resumen);
+
+                        return new NominaViewModels.ReporteNominaBaseBonoFilaViewModel
+                        {
+                            NominaEmpleadoId = x.NominaEmpleadoId,
+                            CodigoEmpleado = x.CodigoEmpleado,
+                            NombreEmpleado = x.NombreCompleto,
+                            Cargo = x.Cargo,
+                            SucursalTrabajoId = x.SucursalTrabajoId,
+                            Sucursal = x.Sucursal,
+                            SalarioBase = x.SalarioBase,
+                            BonoFijo = x.BonoFijo,
+                            Bonificaciones = resumen?.Bonificaciones ?? 0,
+                            Deducciones = resumen?.Deducciones ?? 0,
+                            Prestamos = resumen?.Prestamos ?? 0,
+                            InssLaboral = x.InssLaboral,
+                            Ir = x.Ir,
+                            NetoBase = x.NetoBase,
+                            NetoBono = x.NetoBono
+                        };
                     })
                     .ToList()
             };
         }
 
-        public async Task<NominaViewModels.ReporteNominaCompletaViewModel> ObtenerReporteCompletoAsync(int periodoId)
+        public async Task<NominaViewModels.ReporteNominaCompletaViewModel> ObtenerReporteCompletoAsync(int periodoId, int? sucursalId = null)
         {
             var periodo = _nominaData.ObtenerPeriodoPorId(periodoId);
             if (periodo == null) throw new Exception("Periodo no encontrado");
 
             var cultura = new CultureInfo("es-NI");
             var nominas = await _nominaData.ObtenerNominasPorPeriodoAsync(periodoId);
+            var detallesResumen = _nominaData.ObtenerDetallesNomina(periodoId);
+            var detallesPorNomina = detallesResumen.ToDictionary(x => x.NominaEmpleadoId, x => x);
+            var sucursales = detallesResumen
+                .Where(x => x.SucursalTrabajoId.HasValue)
+                .GroupBy(x => new { Id = x.SucursalTrabajoId!.Value, x.Sucursal })
+                .OrderBy(x => x.Key.Sucursal)
+                .Select(x => new NominaViewModels.SucursalFiltroViewModel
+                {
+                    Id = x.Key.Id,
+                    Nombre = x.Key.Sucursal
+                })
+                .ToList();
+
+            if (sucursalId.HasValue && sucursalId.Value > 0)
+            {
+                nominas = nominas
+                    .Where(x => detallesPorNomina.TryGetValue(x.Id, out var resumen)
+                        && resumen.SucursalTrabajoId == sucursalId.Value)
+                    .ToList();
+            }
+
+            var sucursalSeleccionada = sucursales.FirstOrDefault(x => x.Id == sucursalId);
 
             var modelo = new NominaViewModels.ReporteNominaCompletaViewModel
             {
@@ -346,7 +412,10 @@ namespace taurus_cm.Component.RecursosHumanos
                 RangoFechas = periodo.FechaInicio.HasValue && periodo.FechaFin.HasValue
                     ? $"{periodo.FechaInicio.Value:dd/MM/yyyy} - {periodo.FechaFin.Value:dd/MM/yyyy}"
                     : "-",
-                EstadoNombre = periodo.EstadoId == ESTADO_ABIERTA ? "Abierta" : "Cerrada"
+                EstadoNombre = periodo.EstadoId == ESTADO_ABIERTA ? "Abierta" : "Cerrada",
+                SucursalId = sucursalId,
+                SucursalNombre = sucursalSeleccionada?.Nombre ?? "Todas las sucursales",
+                Sucursales = sucursales
             };
 
             foreach (var nomina in nominas)
@@ -354,6 +423,7 @@ namespace taurus_cm.Component.RecursosHumanos
                 var detalle = await ObtenerDetalleEmpleadoAsync(nomina.Id);
                 var inss = nomina.InssMovimientos.FirstOrDefault();
                 var ir = nomina.IrMovimientos.FirstOrDefault();
+                detallesPorNomina.TryGetValue(nomina.Id, out var resumen);
 
                 modelo.Empleados.Add(new NominaViewModels.ReporteNominaCompletaEmpleadoViewModel
                 {
@@ -362,6 +432,8 @@ namespace taurus_cm.Component.RecursosHumanos
                     CodigoEmpleado = nomina.Empleado.CodigoEmpleado ?? string.Empty,
                     NombreEmpleado = $"{nomina.Empleado.Nombres} {nomina.Empleado.Apellidos}".Trim(),
                     Cargo = nomina.Empleado.Cargo?.Nombre ?? "Sin cargo",
+                    SucursalTrabajoId = resumen?.SucursalTrabajoId,
+                    Sucursal = resumen?.Sucursal ?? "Sin sucursal",
                     SalarioBase = nomina.SalarioBase ?? 0,
                     BonoFijo = nomina.Bonofijo ?? 0,
                     TotalIngresos = nomina.TotalIngresos ?? 0,
@@ -386,6 +458,22 @@ namespace taurus_cm.Component.RecursosHumanos
             var parts = nombre.Split(' ', StringSplitOptions.RemoveEmptyEntries);
             if (parts.Length >= 2) return $"{parts[0][0]}{parts[1][0]}".ToUpper();
             return parts[0].Substring(0, Math.Min(2, parts[0].Length)).ToUpper();
+        }
+
+        private static string NormalizarTipoNomina(string? tipoNomina)
+        {
+            var tipo = (tipoNomina ?? "EMPLEADO").Trim().ToUpperInvariant();
+            return tipo is "EMPLEADO" or "COMISION" or "DEPRECIACION" ? tipo : "EMPLEADO";
+        }
+
+        private static string ObtenerTextoTipoNomina(string? tipoNomina)
+        {
+            return NormalizarTipoNomina(tipoNomina) switch
+            {
+                "COMISION" => "Nómina de comisión",
+                "DEPRECIACION" => "Nómina de depreciación",
+                _ => "Nómina de empleado"
+            };
         }
     }
 }

@@ -42,6 +42,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                             Id = p.Id,
                             FechaInicio = p.FechaInicio.HasValue ? DateOnly.FromDateTime(p.FechaInicio.Value) : DateOnly.MinValue,
                             FechaFin = p.FechaFin.HasValue ? DateOnly.FromDateTime(p.FechaFin.Value) : DateOnly.MinValue,
+                            TipoNominaCodigo = p.TipoNomina ?? "EMPLEADO",
                             EstadoId = p.EstadoId ?? 0,
                             TotalIngresos = ingresos,
                             TotalDeducciones = deducciones
@@ -60,6 +61,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
         public NominaPeriodos? ObtenerUltimoPeriodo()
         {
             return _context.NominaPeriodos
+                .Where(x => x.TipoNomina == "EMPLEADO")
                 .OrderByDescending(x => x.FechaFin)
                 .FirstOrDefault();
         }
@@ -72,26 +74,29 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 .ToList();
         }
 
-        public bool ExistePeriodoEnFechas(DateOnly inicio, DateOnly fin)
+        public bool ExistePeriodoEnFechas(DateOnly inicio, DateOnly fin, string tipoNomina)
         {
             return _context.NominaPeriodos.Any(x =>
-                (inicio >= DateOnly.FromDateTime(x.FechaInicio.Value) && inicio <= DateOnly.FromDateTime(x.FechaFin.Value)) ||
-                (fin >= DateOnly.FromDateTime(x.FechaInicio.Value) && fin <= DateOnly.FromDateTime(x.FechaFin.Value)));
+                (x.TipoNomina ?? "EMPLEADO") == tipoNomina
+                && (
+                    (inicio >= DateOnly.FromDateTime(x.FechaInicio.Value) && inicio <= DateOnly.FromDateTime(x.FechaFin.Value))
+                    || (fin >= DateOnly.FromDateTime(x.FechaInicio.Value) && fin <= DateOnly.FromDateTime(x.FechaFin.Value))
+                ));
         }
 
-        public bool ExisteNominaAbierta(int estadoAbiertoId)
+        public bool ExisteNominaAbierta(int estadoAbiertoId, string tipoNomina)
         {
-            return _context.NominaPeriodos.Any(x => x.EstadoId == estadoAbiertoId);
+            return _context.NominaPeriodos.Any(x => x.EstadoId == estadoAbiertoId && (x.TipoNomina ?? "EMPLEADO") == tipoNomina);
         }
 
-        public void CrearPeriodoNomina(DateOnly fechaInicio, DateOnly fechaFin, int cicloId, string usuarioId)
+        public void CrearPeriodoNomina(DateOnly fechaInicio, DateOnly fechaFin, int cicloId, string usuarioId, string tipoNomina)
         {
             var pFechaInicio = fechaInicio.ToDateTime(TimeOnly.MinValue);
             var pFechaFin = fechaFin.ToDateTime(TimeOnly.MinValue);
 
             _context.Database.ExecuteSqlRaw(
-                "EXEC RH.SP_CrearPeriodoNomina @FechaInicio = {0}, @FechaFin = {1}, @CicloId = {2}, @UsuarioId = {3}",
-                pFechaInicio, pFechaFin, cicloId, usuarioId);
+                "EXEC RH.SP_CrearPeriodoNomina @FechaInicio = {0}, @FechaFin = {1}, @CicloId = {2}, @UsuarioId = {3}, @TipoNomina = {4}",
+                pFechaInicio, pFechaFin, cicloId, usuarioId, tipoNomina);
         }
 
         public List<NominaViewModels.DetalleEmpleadoNominaViewModel> ObtenerDetallesNomina(int periodoId)
@@ -121,6 +126,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     Apellido = ne.Empleado.Apellidos,
                     ne.Empleado.CodigoEmpleado,
                     Cargo = ne.Empleado.Cargo.Nombre,
+                    ne.Empleado.SucursalTrabajoId,
                     SalarioBase = ne.SalarioBase ?? 0,
                     BonoFijo = ne.Bonofijo ?? 0,
                     Ingresos = ne.TotalIngresos ?? 0,
@@ -135,6 +141,16 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 .AsNoTracking();
 
             var datos = query.ToList();
+            var sucursalIds = datos
+                .Where(x => x.SucursalTrabajoId.HasValue)
+                .Select(x => x.SucursalTrabajoId!.Value)
+                .Distinct()
+                .ToList();
+
+            var sucursales = _context.Sucursal
+                .AsNoTracking()
+                .Where(x => sucursalIds.Contains(x.Id))
+                .ToDictionary(x => x.Id, x => x.Nombre);
 
             return datos.Select(x =>
             {
@@ -147,6 +163,10 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     NombreCompleto = $"{x.Nombre} {x.Apellido}".Trim(),
                     CodigoEmpleado = x.CodigoEmpleado,
                     Cargo = x.Cargo ?? "Sin Cargo",
+                    SucursalTrabajoId = x.SucursalTrabajoId,
+                    Sucursal = x.SucursalTrabajoId.HasValue && sucursales.TryGetValue(x.SucursalTrabajoId.Value, out var sucursal)
+                        ? sucursal
+                        : "Sin sucursal",
                     SalarioBase = x.SalarioBase,
                     BonoFijo = x.BonoFijo,
                     Ingresos = x.Ingresos,
@@ -246,11 +266,35 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 .ToListAsync();
         }
 
-        public async Task<List<Bonificaciones>> ObtenerBonificacionesPorPeriodo(int empleadoId, DateOnly inicio,
-            DateOnly fin)
+        public async Task<List<Bonificaciones>> ObtenerBonificacionesPorPeriodo(
+            int empleadoId,
+            DateOnly inicio,
+            DateOnly fin,
+            string tipoNomina)
         {
+            tipoNomina = string.IsNullOrWhiteSpace(tipoNomina)
+                ? "EMPLEADO"
+                : tipoNomina.Trim().ToUpperInvariant();
+
             return await _context.Bonificaciones
-                .Where(x => x.EmpleadoId == empleadoId && x.Aprobado == true && DateOnly.FromDateTime(x.Fecha) >= inicio && DateOnly.FromDateTime(x.Fecha) <= fin)
+                .Where(x =>
+                    x.EmpleadoId == empleadoId
+                    && x.Aprobado == true
+                    && x.Activa == true
+                    && (x.TipoNomina ?? "EMPLEADO") == tipoNomina
+                    && (
+                        (
+                            (x.TipoBonificacion ?? "UNICA") == "UNICA"
+                            && DateOnly.FromDateTime(x.Fecha) >= inicio
+                            && DateOnly.FromDateTime(x.Fecha) <= fin
+                        )
+                        ||
+                        (
+                            (x.TipoBonificacion ?? "UNICA") == "CICLICA"
+                            && DateOnly.FromDateTime((x.FechaInicio ?? x.Fecha)) <= fin
+                            && DateOnly.FromDateTime((x.FechaFin ?? x.Fecha)) >= inicio
+                        )
+                    ))
                 .AsNoTracking()
                 .ToListAsync();
         }
@@ -305,6 +349,69 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 .FirstOrDefaultAsync(x => x.NominaEmpleadoId == nominaEmpleadoId);
         }
 
+        public async Task<Dictionary<int, NominaReporteInssResumenRow>> ObtenerResumenReporteInssAsync(int periodoId)
+        {
+            const string sql = @"
+                SELECT
+                    NE.Id AS NominaEmpleadoId,
+                    ISNULL(B.TotalBonificaciones, 0) AS Bonificaciones,
+                    ISNULL(D.TotalDeducciones, 0) AS Deducciones,
+                    ISNULL(P.TotalPrestamos, 0) AS Prestamos
+                FROM RH.NominaEmpleados NE
+                INNER JOIN RH.NominaPeriodos NP
+                    ON NP.Id = NE.NominaPeriodoId
+                OUTER APPLY
+                (
+                    SELECT
+                        SUM(ISNULL(BN.Monto, 0)) AS TotalBonificaciones
+                    FROM RH.Bonificaciones BN
+                    WHERE BN.EmpleadoId = NE.EmpleadoId
+                      AND ISNULL(BN.Aprobado, 0) = 1
+                      AND ISNULL(BN.Activa, 1) = 1
+                      AND ISNULL(BN.TipoNomina, 'EMPLEADO') = ISNULL(NP.TipoNomina, 'EMPLEADO')
+                      AND
+                      (
+                          (ISNULL(BN.TipoBonificacion, 'UNICA') = 'UNICA'
+                              AND BN.Fecha BETWEEN NP.FechaInicio AND NP.FechaFin)
+                          OR
+                          (ISNULL(BN.TipoBonificacion, 'UNICA') = 'CICLICA'
+                              AND NP.FechaFin >= ISNULL(BN.FechaInicio, BN.Fecha)
+                              AND NP.FechaInicio <= ISNULL(BN.FechaFin, NP.FechaFin))
+                      )
+                ) B
+                OUTER APPLY
+                (
+                    SELECT
+                        SUM(ISNULL(DE.MontoAplicadoBase, 0) + ISNULL(DE.MontoAplicadoBono, 0)) AS TotalDeducciones
+                    FROM RH.Deducciones DE
+                    WHERE DE.EmpleadoId = NE.EmpleadoId
+                      AND ISNULL(DE.Aprobado, 0) = 1
+                      AND
+                      (
+                          (DE.TipoDeduccion = 'UNICA'
+                              AND DE.Fecha BETWEEN NP.FechaInicio AND NP.FechaFin)
+                          OR
+                          (DE.TipoDeduccion IN ('CICLICA', 'PORCENTUAL')
+                              AND NP.FechaFin >= ISNULL(DE.FechaInicio, DE.Fecha)
+                              AND NP.FechaInicio <= ISNULL(DE.FechaFin, NP.FechaFin))
+                      )
+                ) D
+                OUTER APPLY
+                (
+                    SELECT
+                        SUM(ISNULL(PD.MontoPagado, PD.Monto)) AS TotalPrestamos
+                    FROM RH.PrestamosDetalle PD
+                    WHERE PD.NominaEmpleadoId = NE.Id
+                ) P
+                WHERE NE.NominaPeriodoId = @PeriodoId;";
+
+            var rows = await _context.SqlQueryAsync<NominaReporteInssResumenRow>(
+                sql,
+                new object[] { new SqlParameter("@PeriodoId", periodoId) });
+
+            return rows.ToDictionary(x => x.NominaEmpleadoId, x => x);
+        }
+
         public async Task<IrMovimientos?> ObtenerIRMovimiento(int nominaEmpleadoId)
         {
             return await _context.IrMovimientos
@@ -344,6 +451,14 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 .OrderBy(ne => ne.Empleado.Nombres)
                 .ThenBy(ne => ne.Empleado.Apellidos)
                 .ToListAsync();
+        }
+
+        public class NominaReporteInssResumenRow
+        {
+            public int NominaEmpleadoId { get; set; }
+            public decimal Bonificaciones { get; set; }
+            public decimal Deducciones { get; set; }
+            public decimal Prestamos { get; set; }
         }
     }
 }

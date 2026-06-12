@@ -141,15 +141,6 @@
                             <input type="text" id="filtroSucursal" class="form-control" placeholder="Filtrar por sucursal">
                         </div>
 
-                        <div class="col-md-2 col-lg-2">
-                            <label class="form-label text-uppercase text-muted-2" style="font-size: 0.75rem;">Habituales</label>
-                            <select class="form-control" id="filtroHabitual">
-                                <option value="">Todos</option>
-                                <option value="SI">Con habituales</option>
-                                <option value="NO">Sin habituales</option>
-                            </select>
-                        </div>
-
                         <div class="col-md-2 col-lg-2 text-md-end">
                             <button class="btn btn-light" type="button" id="btnReset">
                                 <i class="fas fa-undo me-2"></i>
@@ -167,7 +158,6 @@
                                 <th>Sucursal</th>
                                 <th>Ingreso</th>
                                 <th class="text-center">Bonificaciones</th>
-                                <th class="text-center">Habituales</th>
                                 <th class="text-end">Monto activo</th>
                                 <th>Ultimo mov.</th>
                                 <th class="text-end pe-4">Acciones</th>
@@ -193,7 +183,6 @@
                                     <td>@item.Sucursal</td>
                                     <td>@(item.FechaIngreso?.ToString("dd/MM/yyyy") ?? "")</td>
                                     <td class="text-center">@item.TotalBonificacionesActivas</td>
-                                    <td class="text-center">@(item.TotalHabituales > 0 ? "SI" : "NO")</td>
                                     <td class="text-end text-success fw-semibold">@item.MontoBonificacionesActivas.ToString("N2")</td>
                                     <td>@(item.UltimoMovimiento?.ToString("dd/MM/yyyy") ?? "Sin movimientos")</td>
                                     <td class="text-end pe-4">
@@ -292,12 +281,28 @@
 
                             <div class="col-md-12">
                                 <label class="fw-semibold">Concepto</label>
-                                <input type="text" class="form-control" name="Concepto" id="Concepto" placeholder="Ejemplo: bono por meta" required />
+                                <select class="form-control" name="Concepto" id="Concepto" required>
+                                    <option value="">Seleccione...</option>
+                                    @foreach (var concepto in Model.Conceptos)
+                                    {
+                                        <option value="@concepto.Nombre">@concepto.Nombre</option>
+                                    }
+                                </select>
                             </div>
 
                             <div class="col-md-4">
                                 <label class="fw-semibold">Monto</label>
                                 <input type="number" class="form-control" step="0.01" min="0.01" name="Monto" id="Monto" required />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="fw-semibold">Nómina destino</label>
+                                <select class="form-control" name="TipoNomina" id="TipoNomina">
+                                    <option value="EMPLEADO" selected>Empleado</option>
+                                    <option value="COMISION">Comisión</option>
+                                    <option value="DEPRECIACION">Depreciación</option>
+                                </select>
+                                <div class="small text-muted mt-1">Empleado y comisión cuentan para aguinaldo.</div>
                             </div>
 
                             <div class="col-md-4">
@@ -317,14 +322,6 @@
                             <div class="col-md-4 d-none" id="divFechaFin">
                                 <label class="fw-semibold">Fecha fin</label>
                                 <input type="date" class="form-control" name="FechaFin" id="FechaFin" />
-                            </div>
-
-                            <div class="col-md-4">
-                                <label class="fw-semibold d-block">Habitual</label>
-                                <div class="form-check mt-2">
-                                    <input type="checkbox" class="form-check-input" name="Habitual" id="Habitual" />
-                                    <label class="form-check-label" for="Habitual">Considerar como habitual</label>
-                                </div>
                             </div>
 
                             <div class="col-md-4">
@@ -392,10 +389,6 @@
                 table.column(1).search(this.value).draw();
             });
 
-            $('#filtroHabitual').on('change', function () {
-                table.column(4).search(this.value).draw();
-            });
-
             $('#btnClearSearch').on('click', function () {
                 $('#inputSearch').val('');
                 table.search('').draw();
@@ -404,7 +397,6 @@
             $('#btnReset').on('click', function () {
                 $('#inputSearch').val('');
                 $('#filtroSucursal').val('');
-                $('#filtroHabitual').val('');
                 table.search('').columns().search('').draw();
             });
 

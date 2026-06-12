@@ -88,6 +88,30 @@
                                     </div>
 
                                     <div class="row g-3">
+                                        <div class="col-md-12">
+                                            <label class="form-label text-uppercase text-muted-2" for="selectTipoNomina">Tipo de nómina</label>
+                                            <select class="form-control" id="selectTipoNomina" name="TipoNomina" required>
+                                                @{
+                                                    var tipoNominaActual = Modelo?.TipoNomina ?? "EMPLEADO";
+                                                    var tiposNomina = new[]
+                                                    {
+                                                        new { Value = "EMPLEADO", Text = "Nómina de empleado" },
+                                                        new { Value = "COMISION", Text = "Nómina de comisión" },
+                                                        new { Value = "DEPRECIACION", Text = "Nómina de depreciación" }
+                                                    };
+
+                                                    foreach (var tipo in tiposNomina)
+                                                    {
+                                                        var isSelected = tipo.Value == tipoNominaActual ? "selected" : "";
+                                                        <!option value="@tipo.Value" @isSelected>@tipo.Text</!option>
+                                                    }
+                                                }
+                                            </select>
+                                            <div class="form-text">
+                                                Empleado y comisión se toman para aguinaldo. Depreciación queda separada.
+                                            </div>
+                                        </div>
+
                                         <div class="col-md-5">
                                             <label class="form-label text-uppercase text-muted-2" for="selectCiclo">Ciclo salarial</label>
                                             <select class="form-control" id="selectCiclo" name="CicloId" required>
@@ -224,6 +248,10 @@
 
                                             <ul class="list-group list-group-flush">
                                                 <li class="list-group-item d-flex justify-content-between px-0 bg-transparent border-bottom-0 py-1">
+                                                    <span class="text-muted-2">Tipo de nómina</span>
+                                                    <span class="text-dark fw-semibold text-end" id="lblTipoNominaPreview">Empleado</span>
+                                                </li>
+                                                <li class="list-group-item d-flex justify-content-between px-0 bg-transparent border-bottom-0 py-1">
                                                     <span class="text-muted-2">Total días</span>
                                                     <span class="text-dark fw-semibold" id="lblDias">0 días</span>
                                                 </li>
@@ -321,6 +349,7 @@
             const elAnio = document.getElementById('selectAnio');
             const elMes = document.getElementById('selectMes');
             const elCiclo = document.getElementById('selectCiclo');
+            const elTipoNomina = document.getElementById('selectTipoNomina');
             const divQuincena = document.getElementById('divQuincena');
             const selectQuincena = document.getElementById('selectQuincena');
             const inpFechaInicio = document.getElementById('fechaInicio');
@@ -339,6 +368,7 @@
 
             elAnio.addEventListener('change', recalcularFechas);
             elMes.addEventListener('change', recalcularFechas);
+            elTipoNomina.addEventListener('change', actualizarPreviewVisuales);
             elCiclo.addEventListener('change', function () {
                 checkVisibilidadQuincena();
                 recalcularFechas();
@@ -459,6 +489,10 @@
 
                 let titulo = `NÓMINA ${nombreMes.toUpperCase()} ${anio}`;
                 let subtitulo = "Periodo Mensual / Completo";
+                let tipoTexto = "Nómina de empleado";
+                if (elTipoNomina.selectedIndex >= 0 && elTipoNomina.options[elTipoNomina.selectedIndex]) {
+                    tipoTexto = elTipoNomina.options[elTipoNomina.selectedIndex].text;
+                }
 
                 if (esQuincenal) {
                     const qText = esSegundaQuincena ? "2DA" : "1RA";
@@ -466,9 +500,10 @@
                     subtitulo = `Periodo Quincenal (${qText.toLowerCase()} parte)`;
                 }
 
-                document.getElementById('lblPreviewTitulo').innerText = titulo;
+                document.getElementById('lblPreviewTitulo').innerText = `${tipoTexto.toUpperCase()} - ${titulo}`;
                 document.getElementById('lblPreviewSubtitulo').innerText = subtitulo;
                 document.getElementById('lblPreviewCicloBadge').innerText = nombreCiclo;
+                document.getElementById('lblTipoNominaPreview').innerText = tipoTexto;
 
                 const fInicioDisplay = `${String(diaInicio).padStart(2, '0')}/${String(mesNum).padStart(2, '0')}/${anio}`;
                 const fFinDisplay = `${String(diaFin).padStart(2, '0')}/${String(mesNum).padStart(2, '0')}/${anio}`;

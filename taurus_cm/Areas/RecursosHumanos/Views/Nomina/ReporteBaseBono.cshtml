@@ -2,7 +2,7 @@
 @model NominaViewModels.ReporteNominaBaseBonoViewModel
 
 @{
-    ViewBag.Title = "Reporte nómina base y bono";
+    ViewBag.Title = "Reporte nomina base y bono";
 }
 
 @section styles {
@@ -15,14 +15,14 @@
             <div class="card shadow-sm border-0">
                 <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
                     <div>
-                        <h4 class="mb-1 text-success">Nómina base, bono y deducciones</h4>
+                        <h4 class="mb-1 text-success">Nomina base, bono y deducciones</h4>
                         <div class="text-muted">@Model.NombrePeriodo | @Model.RangoFechas | @Model.EstadoNombre</div>
                     </div>
                     <div class="d-flex gap-2">
                         <a href="@Url.Action("CrearNomina", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })" class="btn btn-outline-secondary">
                             <i class="fas fa-arrow-left me-2"></i>Volver
                         </a>
-                        <a href="@Url.Action("ExcelReporteBaseBono", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })" class="btn btn-success">
+                        <a href="@Url.Action("ExcelReporteBaseBono", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId, sucursalId = Model.SucursalId })" class="btn btn-success">
                             <i class="fas fa-file-excel me-2"></i>Excel
                         </a>
                         <button type="button" class="btn btn-success" onclick="window.print()">
@@ -30,17 +30,53 @@
                         </button>
                     </div>
                 </div>
-                <div class="table-responsive p-3">
-                    <table id="tblReporteBaseBono" class="table table-hover align-middle w-100">
+
+                <div class="px-3 pb-2">
+                    <form method="get" action="@Url.Action("ReporteBaseBono", "Nomina", new { area = "RecursosHumanos" })" class="row g-2 align-items-end">
+                        <input type="hidden" name="id" value="@Model.PeriodoId" />
+                        <div class="col-md-4 col-lg-3">
+                            <label class="form-label text-muted mb-1">Sucursal</label>
+                            <select name="sucursalId" class="form-select">
+                                <option value="">Todas las sucursales</option>
+                                @foreach (var sucursal in Model.Sucursales)
+                                {
+                                    if (Model.SucursalId == sucursal.Id)
+                                    {
+                                        <option value="@sucursal.Id" selected>@sucursal.Nombre</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="@sucursal.Id">@sucursal.Nombre</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-auto">
+                            <button type="submit" class="btn btn-outline-success">
+                                <i class="fas fa-filter me-2"></i>Filtrar
+                            </button>
+                        </div>
+                        <div class="col-md-auto text-muted small">
+                            Mostrando: <span class="fw-semibold">@Model.SucursalNombre</span>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="table-responsive p-3 pt-0">
+                    <table id="tblReporteBaseBono" class="table table-hover align-middle w-100 small">
                         <thead class="table-light">
                             <tr>
-                                <th>Código</th>
+                                <th>Codigo</th>
                                 <th>Empleado</th>
                                 <th>Cargo</th>
-                                <th class="text-end">Ing. base</th>
-                                <th class="text-end">Ing. bono</th>
-                                <th class="text-end">Ded. base</th>
-                                <th class="text-end">Ded. bono</th>
+                                <th>Sucursal</th>
+                                <th class="text-end">Salario base</th>
+                                <th class="text-end">Bono fijo</th>
+                                <th class="text-end">Bonif.</th>
+                                <th class="text-end">Deducc.</th>
+                                <th class="text-end">Prestamos</th>
+                                <th class="text-end">INSS</th>
+                                <th class="text-end">IR</th>
                                 <th class="text-end">Neto base</th>
                                 <th class="text-end">Neto bono</th>
                                 <th class="text-end">Neto total</th>
@@ -57,10 +93,14 @@
                                         </a>
                                     </td>
                                     <td>@item.Cargo</td>
-                                    <td class="text-end">@item.IngresosBase.ToString("N2")</td>
-                                    <td class="text-end text-primary">@item.IngresosBono.ToString("N2")</td>
-                                    <td class="text-end text-danger">@item.DeduccionesBase.ToString("N2")</td>
-                                    <td class="text-end text-danger">@item.DeduccionesBono.ToString("N2")</td>
+                                    <td>@item.Sucursal</td>
+                                    <td class="text-end">@item.SalarioBase.ToString("N2")</td>
+                                    <td class="text-end text-primary">@item.BonoFijo.ToString("N2")</td>
+                                    <td class="text-end text-success">@item.Bonificaciones.ToString("N2")</td>
+                                    <td class="text-end text-danger">@item.Deducciones.ToString("N2")</td>
+                                    <td class="text-end text-danger">@item.Prestamos.ToString("N2")</td>
+                                    <td class="text-end text-danger">@item.InssLaboral.ToString("N2")</td>
+                                    <td class="text-end text-danger">@item.Ir.ToString("N2")</td>
                                     <td class="text-end">@item.NetoBase.ToString("N2")</td>
                                     <td class="text-end">@item.NetoBono.ToString("N2")</td>
                                     <td class="text-end fw-bold">@item.NetoTotal.ToString("N2")</td>
@@ -69,11 +109,14 @@
                         </tbody>
                         <tfoot class="table-light">
                             <tr>
-                                <th colspan="3" class="text-end">Totales</th>
-                                <th class="text-end">@Model.TotalIngresosBase.ToString("N2")</th>
-                                <th class="text-end">@Model.TotalIngresosBono.ToString("N2")</th>
-                                <th class="text-end">@Model.TotalDeduccionesBase.ToString("N2")</th>
-                                <th class="text-end">@Model.TotalDeduccionesBono.ToString("N2")</th>
+                                <th colspan="4" class="text-end">Totales</th>
+                                <th class="text-end">@Model.TotalSalarioBase.ToString("N2")</th>
+                                <th class="text-end">@Model.TotalBonoFijo.ToString("N2")</th>
+                                <th class="text-end">@Model.TotalBonificaciones.ToString("N2")</th>
+                                <th class="text-end">@Model.TotalDeducciones.ToString("N2")</th>
+                                <th class="text-end">@Model.TotalPrestamos.ToString("N2")</th>
+                                <th class="text-end">@Model.TotalInssLaboral.ToString("N2")</th>
+                                <th class="text-end">@Model.TotalIr.ToString("N2")</th>
                                 <th class="text-end">@Model.TotalNetoBase.ToString("N2")</th>
                                 <th class="text-end">@Model.TotalNetoBono.ToString("N2")</th>
                                 <th class="text-end">@Model.TotalNeto.ToString("N2")</th>
@@ -92,7 +135,8 @@
         $(function () {
             $('#tblReporteBaseBono').DataTable({
                 pageLength: 25,
-                ordering: false
+                ordering: false,
+                scrollX: true
             });
         });
     </script>

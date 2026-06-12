@@ -880,9 +880,14 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.AfectaPrestaciones)
                 .HasDefaultValue(true)
                 .HasAnnotation("Relational:DefaultConstraintName", "DF_Bonificaciones_AfectaPrestaciones");
+            entity.Property(e => e.Activa)
+                .HasDefaultValue(true)
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_Bonificaciones_Activa");
             entity.Property(e => e.Aprobado).HasDefaultValue(false);
             entity.Property(e => e.Concepto).HasMaxLength(200);
             entity.Property(e => e.Fecha).HasColumnType("date");
+            entity.Property(e => e.FechaFin).HasColumnType("date");
+            entity.Property(e => e.FechaInicio).HasColumnType("date");
             entity.Property(e => e.Monto).HasColumnType("decimal(18, 2)");
             entity.Property(e => e.Observacion).HasMaxLength(500);
             entity.Property(e => e.TipoAplicacion)
@@ -891,6 +896,18 @@ public partial class credit_managerContext : DbContext
                 .IsUnicode(false)
                 .HasDefaultValue("BONO")
                 .HasAnnotation("Relational:DefaultConstraintName", "DF_Bonificaciones_TipoAplicacion");
+            entity.Property(e => e.TipoBonificacion)
+                .IsRequired()
+                .HasMaxLength(20)
+                .IsUnicode(false)
+                .HasDefaultValue("UNICA")
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_Bonificaciones_TipoBonificacion");
+            entity.Property(e => e.TipoNomina)
+                .IsRequired()
+                .HasMaxLength(20)
+                .IsUnicode(false)
+                .HasDefaultValue("EMPLEADO")
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_Bonificaciones_TipoNomina");
 
             entity.HasOne(d => d.Empleado).WithMany(p => p.Bonificaciones)
                 .HasForeignKey(d => d.EmpleadoId)
@@ -4366,6 +4383,11 @@ public partial class credit_managerContext : DbContext
                 .HasColumnType("datetime");
             entity.Property(e => e.FechaFin).HasColumnType("date");
             entity.Property(e => e.FechaInicio).HasColumnType("date");
+            entity.Property(e => e.TipoNomina)
+                .IsRequired()
+                .HasMaxLength(20)
+                .IsUnicode(false)
+                .HasDefaultValue("EMPLEADO");
 
             entity.HasOne(d => d.CicloSalarial).WithMany(p => p.NominaPeriodos)
                 .HasForeignKey(d => d.CicloSalarialId)

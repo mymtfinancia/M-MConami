@@ -115,13 +115,29 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public DateTime? FechaResolucion { get; set; }
         public DateTime? CreadoEn { get; set; }
         public DateTime? ModificadoEn { get; set; }
-        public bool PuedeAprobar { get; set; }
-        public bool PuedeRechazar { get; set; }
-        public bool PuedeAnular { get; set; }
         public bool EsEditable => false;
         public string EstadoClaseCss =>
             EstadoCodigo == "APROBADO" ? "estado-aprobado" :
             EstadoCodigo == "RECHAZADO" || EstadoCodigo == "ANULADO" ? "estado-anulado" :
             "estado-pendiente";
+    }
+
+    public class VacacionSolicitudComprobanteViewModel
+    {
+        public int Id { get; set; }
+        public int EmpleadoId { get; set; }
+        public string NombreEmpleado { get; set; } = string.Empty;
+        public string CodigoEmpleado { get; set; } = string.Empty;
+        public string Cargo { get; set; } = string.Empty;
+        public string Sucursal { get; set; } = string.Empty;
+        public DateTime FechaSolicitud { get; set; }
+        public DateTime FechaInicio { get; set; }
+        public DateTime FechaFin { get; set; }
+        public decimal DiasSolicitados { get; set; }
+        public string EstadoCodigo { get; set; } = string.Empty;
+        public string EstadoNombre { get; set; } = string.Empty;
+        public string ObservacionEmpleado { get; set; } = string.Empty;
+        public string ObservacionRevision { get; set; } = string.Empty;
+        public DateTime? FechaResolucion { get; set; }
     }
 }

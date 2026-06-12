@@ -148,6 +148,12 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         {
             try
             {
+                if (!await EsNominaEmpleadoAsync(id))
+                {
+                    TempData["Error"] = "Las colillas solo se generan para nómina de empleado.";
+                    return RedirectToAction("CrearNomina", new { id });
+                }
+
                 Guid? userId = null;
                 var rawUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
                 if (Guid.TryParse(rawUserId, out var parsedUserId))
@@ -188,6 +194,12 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             try
             {
                 if (id <= 0) return RedirectToAction("PeriodosNomina");
+                if (!await EsNominaEmpleadoAsync(id))
+                {
+                    TempData["Error"] = "Los reportes solo estan disponibles para nómina de empleado.";
+                    return RedirectToAction("CrearNomina", new { id });
+                }
+
                 var modelo = await _nominaComponent.ObtenerReporteInssAsync(id);
                 ViewBag.Title = "Reporte INSS";
                 return View(modelo);
@@ -199,12 +211,18 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             }
         }
 
-        public async Task<IActionResult> ReporteBaseBono(int id)
+        public async Task<IActionResult> ReporteBaseBono(int id, int? sucursalId = null)
         {
             try
             {
                 if (id <= 0) return RedirectToAction("PeriodosNomina");
-                var modelo = await _nominaComponent.ObtenerReporteBaseBonoAsync(id);
+                if (!await EsNominaEmpleadoAsync(id))
+                {
+                    TempData["Error"] = "Los reportes solo estan disponibles para nómina de empleado.";
+                    return RedirectToAction("CrearNomina", new { id });
+                }
+
+                var modelo = await _nominaComponent.ObtenerReporteBaseBonoAsync(id, sucursalId);
                 ViewBag.Title = "Reporte nómina base y bono";
                 return View(modelo);
             }
@@ -215,12 +233,18 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             }
         }
 
-        public async Task<IActionResult> ReporteCompleto(int id)
+        public async Task<IActionResult> ReporteCompleto(int id, int? sucursalId = null)
         {
             try
             {
                 if (id <= 0) return RedirectToAction("PeriodosNomina");
-                var modelo = await _nominaComponent.ObtenerReporteCompletoAsync(id);
+                if (!await EsNominaEmpleadoAsync(id))
+                {
+                    TempData["Error"] = "Los reportes solo estan disponibles para nómina de empleado.";
+                    return RedirectToAction("CrearNomina", new { id });
+                }
+
+                var modelo = await _nominaComponent.ObtenerReporteCompletoAsync(id, sucursalId);
                 ViewBag.Title = "Reporte completo de nómina";
                 return View(modelo);
             }
@@ -236,6 +260,12 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             try
             {
                 if (id <= 0) return RedirectToAction("PeriodosNomina");
+                if (!await EsNominaEmpleadoAsync(id))
+                {
+                    TempData["Error"] = "Los reportes solo estan disponibles para nómina de empleado.";
+                    return RedirectToAction("CrearNomina", new { id });
+                }
+
                 var modelo = await _nominaComponent.ObtenerReporteInssAsync(id);
                 return DescargarExcelReporteInss(modelo);
             }
@@ -246,12 +276,18 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             }
         }
 
-        public async Task<IActionResult> ExcelReporteBaseBono(int id)
+        public async Task<IActionResult> ExcelReporteBaseBono(int id, int? sucursalId = null)
         {
             try
             {
                 if (id <= 0) return RedirectToAction("PeriodosNomina");
-                var modelo = await _nominaComponent.ObtenerReporteBaseBonoAsync(id);
+                if (!await EsNominaEmpleadoAsync(id))
+                {
+                    TempData["Error"] = "Los reportes solo estan disponibles para nómina de empleado.";
+                    return RedirectToAction("CrearNomina", new { id });
+                }
+
+                var modelo = await _nominaComponent.ObtenerReporteBaseBonoAsync(id, sucursalId);
                 return DescargarExcelReporteBaseBono(modelo);
             }
             catch (Exception ex)
@@ -261,17 +297,39 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             }
         }
 
-        public async Task<IActionResult> ExcelReporteCompleto(int id)
+        public async Task<IActionResult> ExcelReporteCompleto(int id, int? sucursalId = null)
         {
             try
             {
                 if (id <= 0) return RedirectToAction("PeriodosNomina");
-                var modelo = await _nominaComponent.ObtenerReporteCompletoAsync(id);
+                if (!await EsNominaEmpleadoAsync(id))
+                {
+                    TempData["Error"] = "Los reportes solo estan disponibles para nómina de empleado.";
+                    return RedirectToAction("CrearNomina", new { id });
+                }
+
+                var modelo = await _nominaComponent.ObtenerReporteCompletoAsync(id, sucursalId);
                 return DescargarExcelReporteCompleto(modelo);
             }
             catch (Exception ex)
             {
                 TempData["Error"] = "No se pudo exportar el reporte completo: " + ex.Message;
+                return RedirectToAction("CrearNomina", new { id });
+            }
+        }
+
+        public IActionResult ExcelNominaPeriodo(int id, int? sucursalId = null)
+        {
+            try
+            {
+                if (id <= 0) return RedirectToAction("PeriodosNomina");
+
+                var modelo = _nominaComponent.ObtenerGestionNomina(id);
+                return DescargarExcelNominaPeriodo(modelo, sucursalId);
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = "No se pudo exportar la nómina: " + ex.Message;
                 return RedirectToAction("CrearNomina", new { id });
             }
         }
@@ -290,6 +348,231 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             return View();
         }
 
+        private async Task<bool> EsNominaEmpleadoAsync(int periodoId)
+        {
+            return await _context.NominaPeriodos
+                .AsNoTracking()
+                .AnyAsync(x => x.Id == periodoId && (x.TipoNomina ?? "EMPLEADO") == "EMPLEADO");
+        }
+
+        private IActionResult DescargarExcelNominaPeriodo(NominaViewModels.GestionNominaViewModel modelo, int? sucursalId)
+        {
+            using var package = new ExcelPackage();
+            var sheet = package.Workbook.Worksheets.Add("Nomina");
+
+            var filas = modelo.Detalles
+                .Where(x => !sucursalId.HasValue || x.SucursalTrabajoId == sucursalId.Value)
+                .OrderBy(x => x.Sucursal)
+                .ThenBy(x => x.NombreCompleto)
+                .ToList();
+
+            var sucursalNombre = sucursalId.HasValue
+                ? filas.Select(x => x.Sucursal).FirstOrDefault() ?? $"Sucursal {sucursalId.Value}"
+                : "Todas las sucursales";
+
+            sheet.Cells["A1"].Value = $"NOMINA {modelo.TipoNominaTexto}".ToUpperInvariant();
+            sheet.Cells["A2"].Value = modelo.NombrePeriodo;
+            sheet.Cells["A3"].Value = modelo.RangoFechas;
+            sheet.Cells["A4"].Value = $"Sucursal: {sucursalNombre}";
+
+            if (modelo.TipoNomina == "COMISION")
+            {
+                var headersComision = new[]
+                {
+                    "Codigo", "Empleado", "Sucursal", "Cargo", "Clientes Totales",
+                    "Clientes Vencidos", "Clientes Corrientes", "Recuperacion Mes", "% Mora", "Comision Fuente"
+                };
+
+                for (var i = 0; i < headersComision.Length; i++)
+                {
+                    sheet.Cells[6, i + 1].Value = headersComision[i];
+                }
+
+                var comisionesFuente = ObtenerComisionesFuenteNomina(modelo.PeriodoId);
+                var rowComision = 7;
+
+                foreach (var item in filas)
+                {
+                    comisionesFuente.TryGetValue(item.EmpleadoId, out var comision);
+
+                    sheet.Cells[rowComision, 1].Value = item.CodigoEmpleado;
+                    sheet.Cells[rowComision, 2].Value = item.NombreCompleto;
+                    sheet.Cells[rowComision, 3].Value = item.Sucursal;
+                    sheet.Cells[rowComision, 4].Value = item.Cargo;
+                    sheet.Cells[rowComision, 5].Value = comision?.ClientesTotales ?? 0;
+                    sheet.Cells[rowComision, 6].Value = comision?.ClientesVencidos ?? 0;
+                    sheet.Cells[rowComision, 7].Value = comision?.ClientesCorrientes ?? 0;
+                    sheet.Cells[rowComision, 8].Value = comision?.RecuperacionMes ?? 0;
+                    sheet.Cells[rowComision, 9].Value = comision?.PorMora ?? 0;
+                    sheet.Cells[rowComision, 10].Value = comision?.Comision ?? 0;
+                    rowComision++;
+                }
+
+                AplicarEstiloReporte(sheet, 6, Math.Max(rowComision - 1, 6), headersComision.Length);
+                sheet.Cells[rowComision, 4].Value = "Totales";
+                sheet.Cells[rowComision, 5].Value = comisionesFuente.Values.Sum(x => x.ClientesTotales);
+                sheet.Cells[rowComision, 6].Value = comisionesFuente.Values.Sum(x => x.ClientesVencidos);
+                sheet.Cells[rowComision, 7].Value = comisionesFuente.Values.Sum(x => x.ClientesCorrientes);
+                sheet.Cells[rowComision, 8].Value = comisionesFuente.Values.Sum(x => x.RecuperacionMes);
+                sheet.Cells[rowComision, 10].Value = comisionesFuente.Values.Sum(x => x.Comision);
+                AplicarFilaTotales(sheet, rowComision, headersComision.Length);
+
+                var sufijoSucursalComision = sucursalId.HasValue ? $"_Sucursal_{sucursalId}" : string.Empty;
+                return ArchivoExcel(package, $"Nomina_COMISION_{modelo.PeriodoId}{sufijoSucursalComision}.xlsx");
+            }
+
+            var headersBase = new List<string>
+            {
+                "Codigo", "Empleado", "Sucursal", "Cargo", "Salario Base", "Bono Fijo",
+                "Ingresos Base", "Ingresos Bono", "Total Ingresos",
+                "Deducciones Base", "Deducciones Bono", "Total Deducciones",
+                "INSS", "IR", "Neto Base", "Neto Bono", "Neto Pagar"
+            };
+
+            var headers = headersBase.ToArray();
+
+            for (var i = 0; i < headers.Length; i++)
+            {
+                sheet.Cells[6, i + 1].Value = headers[i];
+            }
+
+            var row = 7;
+            foreach (var item in filas)
+            {
+                sheet.Cells[row, 1].Value = item.CodigoEmpleado;
+                sheet.Cells[row, 2].Value = item.NombreCompleto;
+                sheet.Cells[row, 3].Value = item.Sucursal;
+                sheet.Cells[row, 4].Value = item.Cargo;
+                sheet.Cells[row, 5].Value = item.SalarioBase;
+                sheet.Cells[row, 6].Value = item.BonoFijo;
+                sheet.Cells[row, 7].Value = item.IngresosBase;
+                sheet.Cells[row, 8].Value = item.IngresosBono;
+                sheet.Cells[row, 9].Value = item.Ingresos;
+                sheet.Cells[row, 10].Value = item.DeduccionesBase;
+                sheet.Cells[row, 11].Value = item.DeduccionesBono;
+                sheet.Cells[row, 12].Value = item.Deducciones;
+                sheet.Cells[row, 13].Value = item.InssLaboral;
+                sheet.Cells[row, 14].Value = item.Ir;
+                sheet.Cells[row, 15].Value = item.NetoBase;
+                sheet.Cells[row, 16].Value = item.NetoBono;
+                sheet.Cells[row, 17].Value = item.Neto;
+
+                row++;
+            }
+
+            AplicarEstiloReporte(sheet, 6, Math.Max(row - 1, 6), headers.Length);
+
+            sheet.Cells[row, 4].Value = "Totales";
+            sheet.Cells[row, 5].Value = filas.Sum(x => x.SalarioBase);
+            sheet.Cells[row, 6].Value = filas.Sum(x => x.BonoFijo);
+            sheet.Cells[row, 7].Value = filas.Sum(x => x.IngresosBase);
+            sheet.Cells[row, 8].Value = filas.Sum(x => x.IngresosBono);
+            sheet.Cells[row, 9].Value = filas.Sum(x => x.Ingresos);
+            sheet.Cells[row, 10].Value = filas.Sum(x => x.DeduccionesBase);
+            sheet.Cells[row, 11].Value = filas.Sum(x => x.DeduccionesBono);
+            sheet.Cells[row, 12].Value = filas.Sum(x => x.Deducciones);
+            sheet.Cells[row, 13].Value = filas.Sum(x => x.InssLaboral);
+            sheet.Cells[row, 14].Value = filas.Sum(x => x.Ir);
+            sheet.Cells[row, 15].Value = filas.Sum(x => x.NetoBase);
+            sheet.Cells[row, 16].Value = filas.Sum(x => x.NetoBono);
+            sheet.Cells[row, 17].Value = filas.Sum(x => x.Neto);
+
+            AplicarFilaTotales(sheet, row, headers.Length);
+
+            var tipo = (modelo.TipoNomina ?? "EMPLEADO").ToUpperInvariant();
+            var sufijoSucursal = sucursalId.HasValue ? $"_Sucursal_{sucursalId}" : string.Empty;
+            return ArchivoExcel(package, $"Nomina_{tipo}_{modelo.PeriodoId}{sufijoSucursal}.xlsx");
+        }
+
+        private Dictionary<int, ComisionFuenteNominaRow> ObtenerComisionesFuenteNomina(int periodoId)
+        {
+            var periodo = _context.NominaPeriodos
+                .AsNoTracking()
+                .Where(x => x.Id == periodoId)
+                .Select(x => new { x.FechaInicio, x.FechaFin })
+                .FirstOrDefault();
+
+            if (periodo?.FechaInicio == null)
+                return new Dictionary<int, ComisionFuenteNominaRow>();
+
+            var fechaInicio = new DateTime(periodo.FechaInicio.Value.Year, periodo.FechaInicio.Value.Month, 1);
+            var fechaFin = fechaInicio.AddMonths(1);
+
+            var rows = _context.ComisionesMensualesV
+                .AsNoTracking()
+                .Where(x => x.FechaGeneracion >= fechaInicio
+                    && x.FechaGeneracion < fechaFin
+                    && x.Comision > 0
+                    && x.Tipo == 1)
+                .Select(x => new
+                {
+                    x.ColaboradorId,
+                    x.ClientesTotales,
+                    x.ClientesVencidos,
+                    x.ClientesCorrientes,
+                    x.RecuperacionMes,
+                    x.PorMora,
+                    x.Comision
+                })
+                .ToList();
+
+            var usuarioIds = rows
+                .Where(x => x.ColaboradorId.HasValue)
+                .Select(x => x.ColaboradorId!.Value)
+                .Distinct()
+                .ToList();
+
+            var usuarios = _context.Usuarios
+                .AsNoTracking()
+                .Where(x => usuarioIds.Contains(x.Id))
+                .Select(x => new { x.Id, x.UserId })
+                .ToList();
+
+            var usuarioPorId = usuarios.ToDictionary(x => x.Id, x => x.UserId?.ToString() ?? string.Empty);
+
+            var empleadoPorUsuario = _context.Empleados
+                .AsNoTracking()
+                .Where(x => x.EstadoId == 2 && !string.IsNullOrWhiteSpace(x.UsuarioVinculadoId))
+                .Select(x => new { x.Id, x.UsuarioVinculadoId })
+                .ToList()
+                .Select(x => new
+                {
+                    EmpleadoId = x.Id,
+                    UsuarioIdEntero = int.TryParse(x.UsuarioVinculadoId, out var usuarioIdEntero) ? usuarioIdEntero : (int?)null,
+                    UserId = x.UsuarioVinculadoId
+                })
+                .ToList();
+
+            return rows
+                .Where(x => x.ColaboradorId.HasValue)
+                .Select(x =>
+                {
+                    var userId = usuarioPorId.TryGetValue(x.ColaboradorId!.Value, out var resolvedUserId)
+                        ? resolvedUserId
+                        : string.Empty;
+
+                    var empleado = empleadoPorUsuario.FirstOrDefault(e =>
+                        e.UsuarioIdEntero == x.ColaboradorId.Value
+                        || (!string.IsNullOrWhiteSpace(userId)
+                            && string.Equals(e.UserId, userId, StringComparison.OrdinalIgnoreCase)));
+
+                    return new { Row = x, EmpleadoId = empleado?.EmpleadoId ?? 0 };
+                })
+                .Where(x => x.EmpleadoId > 0)
+                .GroupBy(x => x.EmpleadoId)
+                .ToDictionary(
+                    x => x.Key,
+                    x => new ComisionFuenteNominaRow
+                    {
+                        ClientesTotales = x.Sum(y => y.Row.ClientesTotales ?? 0),
+                        ClientesVencidos = x.Sum(y => y.Row.ClientesVencidos ?? 0),
+                        ClientesCorrientes = x.Sum(y => y.Row.ClientesCorrientes ?? 0),
+                        RecuperacionMes = x.Sum(y => y.Row.RecuperacionMes ?? 0),
+                        PorMora = x.Max(y => y.Row.PorMora ?? 0),
+                        Comision = x.Sum(y => y.Row.Comision ?? 0)
+                    });
+        }
+
         private IActionResult DescargarExcelReporteInss(NominaViewModels.ReporteInssNominaViewModel modelo)
         {
             using var package = new ExcelPackage();
@@ -301,8 +584,8 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
             var headers = new[]
             {
-                "Codigo", "Empleado", "Cargo", "Salario Base", "Ingresos Base",
-                "Deducciones Base", "Base INSS", "INSS Laboral", "INSS Patronal", "INATEC"
+                "Codigo", "Empleado", "Cargo", "Salario Base", "Bonificaciones",
+                "Deducciones", "Prestamos", "Base INSS", "INSS Laboral", "INSS Patronal", "INATEC"
             };
 
             for (var i = 0; i < headers.Length; i++)
@@ -317,25 +600,27 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 sheet.Cells[row, 2].Value = item.NombreEmpleado;
                 sheet.Cells[row, 3].Value = item.Cargo;
                 sheet.Cells[row, 4].Value = item.SalarioBase;
-                sheet.Cells[row, 5].Value = item.IngresosBase;
-                sheet.Cells[row, 6].Value = item.DeduccionesBase;
-                sheet.Cells[row, 7].Value = item.BaseInss;
-                sheet.Cells[row, 8].Value = item.InssLaboral;
-                sheet.Cells[row, 9].Value = item.InssPatronal;
-                sheet.Cells[row, 10].Value = item.Inatec;
+                sheet.Cells[row, 5].Value = item.Bonificaciones;
+                sheet.Cells[row, 6].Value = item.Deducciones;
+                sheet.Cells[row, 7].Value = item.Prestamos;
+                sheet.Cells[row, 8].Value = item.BaseInss;
+                sheet.Cells[row, 9].Value = item.InssLaboral;
+                sheet.Cells[row, 10].Value = item.InssPatronal;
+                sheet.Cells[row, 11].Value = item.Inatec;
                 row++;
             }
 
-            AplicarEstiloReporte(sheet, 5, row - 1, 10);
+            AplicarEstiloReporte(sheet, 5, row - 1, 11);
             sheet.Cells[row, 3].Value = "Totales";
             sheet.Cells[row, 4].Value = modelo.TotalSalarioBase;
-            sheet.Cells[row, 5].Value = modelo.TotalIngresosBase;
-            sheet.Cells[row, 6].Value = modelo.TotalDeduccionesBase;
-            sheet.Cells[row, 7].Value = modelo.TotalBaseInss;
-            sheet.Cells[row, 8].Value = modelo.TotalInssLaboral;
-            sheet.Cells[row, 9].Value = modelo.TotalInssPatronal;
-            sheet.Cells[row, 10].Value = modelo.TotalInatec;
-            AplicarFilaTotales(sheet, row, 10);
+            sheet.Cells[row, 5].Value = modelo.TotalBonificaciones;
+            sheet.Cells[row, 6].Value = modelo.TotalDeducciones;
+            sheet.Cells[row, 7].Value = modelo.TotalPrestamos;
+            sheet.Cells[row, 8].Value = modelo.TotalBaseInss;
+            sheet.Cells[row, 9].Value = modelo.TotalInssLaboral;
+            sheet.Cells[row, 10].Value = modelo.TotalInssPatronal;
+            sheet.Cells[row, 11].Value = modelo.TotalInatec;
+            AplicarFilaTotales(sheet, row, 11);
 
             return ArchivoExcel(package, $"Reporte_INSS_Nomina_{modelo.PeriodoId}.xlsx");
         }
@@ -348,11 +633,13 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             sheet.Cells["A1"].Value = "REPORTE NOMINA BASE Y BONO";
             sheet.Cells["A2"].Value = modelo.NombrePeriodo;
             sheet.Cells["A3"].Value = modelo.RangoFechas;
+            sheet.Cells["A4"].Value = $"Sucursal: {modelo.SucursalNombre}";
 
             var headers = new[]
             {
-                "Codigo", "Empleado", "Cargo", "Ingresos Base", "Ingresos Bono",
-                "Deducciones Base", "Deducciones Bono", "Neto Base", "Neto Bono", "Neto Total"
+                "Codigo", "Empleado", "Cargo", "Sucursal", "Salario Base", "Bono Fijo",
+                "Bonificaciones", "Deducciones", "Prestamos", "INSS", "IR",
+                "Neto Base", "Neto Bono", "Neto Total"
             };
 
             for (var i = 0; i < headers.Length; i++)
@@ -366,28 +653,36 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 sheet.Cells[row, 1].Value = item.CodigoEmpleado;
                 sheet.Cells[row, 2].Value = item.NombreEmpleado;
                 sheet.Cells[row, 3].Value = item.Cargo;
-                sheet.Cells[row, 4].Value = item.IngresosBase;
-                sheet.Cells[row, 5].Value = item.IngresosBono;
-                sheet.Cells[row, 6].Value = item.DeduccionesBase;
-                sheet.Cells[row, 7].Value = item.DeduccionesBono;
-                sheet.Cells[row, 8].Value = item.NetoBase;
-                sheet.Cells[row, 9].Value = item.NetoBono;
-                sheet.Cells[row, 10].Value = item.NetoTotal;
+                sheet.Cells[row, 4].Value = item.Sucursal;
+                sheet.Cells[row, 5].Value = item.SalarioBase;
+                sheet.Cells[row, 6].Value = item.BonoFijo;
+                sheet.Cells[row, 7].Value = item.Bonificaciones;
+                sheet.Cells[row, 8].Value = item.Deducciones;
+                sheet.Cells[row, 9].Value = item.Prestamos;
+                sheet.Cells[row, 10].Value = item.InssLaboral;
+                sheet.Cells[row, 11].Value = item.Ir;
+                sheet.Cells[row, 12].Value = item.NetoBase;
+                sheet.Cells[row, 13].Value = item.NetoBono;
+                sheet.Cells[row, 14].Value = item.NetoTotal;
                 row++;
             }
 
-            AplicarEstiloReporte(sheet, 5, row - 1, 10);
-            sheet.Cells[row, 3].Value = "Totales";
-            sheet.Cells[row, 4].Value = modelo.TotalIngresosBase;
-            sheet.Cells[row, 5].Value = modelo.TotalIngresosBono;
-            sheet.Cells[row, 6].Value = modelo.TotalDeduccionesBase;
-            sheet.Cells[row, 7].Value = modelo.TotalDeduccionesBono;
-            sheet.Cells[row, 8].Value = modelo.TotalNetoBase;
-            sheet.Cells[row, 9].Value = modelo.TotalNetoBono;
-            sheet.Cells[row, 10].Value = modelo.TotalNeto;
-            AplicarFilaTotales(sheet, row, 10);
+            AplicarEstiloReporte(sheet, 5, row - 1, 14);
+            sheet.Cells[row, 4].Value = "Totales";
+            sheet.Cells[row, 5].Value = modelo.TotalSalarioBase;
+            sheet.Cells[row, 6].Value = modelo.TotalBonoFijo;
+            sheet.Cells[row, 7].Value = modelo.TotalBonificaciones;
+            sheet.Cells[row, 8].Value = modelo.TotalDeducciones;
+            sheet.Cells[row, 9].Value = modelo.TotalPrestamos;
+            sheet.Cells[row, 10].Value = modelo.TotalInssLaboral;
+            sheet.Cells[row, 11].Value = modelo.TotalIr;
+            sheet.Cells[row, 12].Value = modelo.TotalNetoBase;
+            sheet.Cells[row, 13].Value = modelo.TotalNetoBono;
+            sheet.Cells[row, 14].Value = modelo.TotalNeto;
+            AplicarFilaTotales(sheet, row, 14);
 
-            return ArchivoExcel(package, $"Reporte_Base_Bono_Nomina_{modelo.PeriodoId}.xlsx");
+            var sufijoSucursal = modelo.SucursalId.HasValue ? $"_Sucursal_{modelo.SucursalId}" : string.Empty;
+            return ArchivoExcel(package, $"Reporte_Base_Bono_Nomina_{modelo.PeriodoId}{sufijoSucursal}.xlsx");
         }
 
         private IActionResult DescargarExcelReporteCompleto(NominaViewModels.ReporteNominaCompletaViewModel modelo)
@@ -398,10 +693,11 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             resumen.Cells["A1"].Value = "REPORTE COMPLETO DE NOMINA";
             resumen.Cells["A2"].Value = modelo.NombrePeriodo;
             resumen.Cells["A3"].Value = modelo.RangoFechas;
+            resumen.Cells["A4"].Value = $"Sucursal: {modelo.SucursalNombre}";
 
             var headers = new[]
             {
-                "Codigo", "Empleado", "Cargo", "Salario Base", "Bono Fijo",
+                "Codigo", "Empleado", "Cargo", "Sucursal", "Salario Base", "Bono Fijo",
                 "Total Ingresos", "Total Deducciones", "Neto Pagar",
                 "Base INSS", "INSS Laboral", "INSS Patronal", "IR"
             };
@@ -417,24 +713,25 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 resumen.Cells[row, 1].Value = item.CodigoEmpleado;
                 resumen.Cells[row, 2].Value = item.NombreEmpleado;
                 resumen.Cells[row, 3].Value = item.Cargo;
-                resumen.Cells[row, 4].Value = item.SalarioBase;
-                resumen.Cells[row, 5].Value = item.BonoFijo;
-                resumen.Cells[row, 6].Value = item.TotalIngresos;
-                resumen.Cells[row, 7].Value = item.TotalDeducciones;
-                resumen.Cells[row, 8].Value = item.NetoPagar;
-                resumen.Cells[row, 9].Value = item.BaseInss;
-                resumen.Cells[row, 10].Value = item.InssLaboral;
-                resumen.Cells[row, 11].Value = item.InssPatronal;
-                resumen.Cells[row, 12].Value = item.Ir;
+                resumen.Cells[row, 4].Value = item.Sucursal;
+                resumen.Cells[row, 5].Value = item.SalarioBase;
+                resumen.Cells[row, 6].Value = item.BonoFijo;
+                resumen.Cells[row, 7].Value = item.TotalIngresos;
+                resumen.Cells[row, 8].Value = item.TotalDeducciones;
+                resumen.Cells[row, 9].Value = item.NetoPagar;
+                resumen.Cells[row, 10].Value = item.BaseInss;
+                resumen.Cells[row, 11].Value = item.InssLaboral;
+                resumen.Cells[row, 12].Value = item.InssPatronal;
+                resumen.Cells[row, 13].Value = item.Ir;
                 row++;
             }
 
-            AplicarEstiloReporte(resumen, 5, row - 1, 12);
-            resumen.Cells[row, 3].Value = "Totales";
-            resumen.Cells[row, 6].Value = modelo.TotalIngresos;
-            resumen.Cells[row, 7].Value = modelo.TotalDeducciones;
-            resumen.Cells[row, 8].Value = modelo.TotalNeto;
-            AplicarFilaTotales(resumen, row, 12);
+            AplicarEstiloReporte(resumen, 5, row - 1, 13);
+            resumen.Cells[row, 4].Value = "Totales";
+            resumen.Cells[row, 7].Value = modelo.TotalIngresos;
+            resumen.Cells[row, 8].Value = modelo.TotalDeducciones;
+            resumen.Cells[row, 9].Value = modelo.TotalNeto;
+            AplicarFilaTotales(resumen, row, 13);
 
             foreach (var item in modelo.Empleados)
             {
@@ -490,7 +787,8 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 sheet.Cells[totalRow, 1, totalRow, 6].Style.Font.Bold = true;
             }
 
-            return ArchivoExcel(package, $"Reporte_Completo_Nomina_{modelo.PeriodoId}.xlsx");
+            var sufijoSucursal = modelo.SucursalId.HasValue ? $"_Sucursal_{modelo.SucursalId}" : string.Empty;
+            return ArchivoExcel(package, $"Reporte_Completo_Nomina_{modelo.PeriodoId}{sufijoSucursal}.xlsx");
         }
 
         private static void AplicarEstiloReporte(ExcelWorksheet sheet, int headerRow, int dataLastRow, int totalColumns)
@@ -523,6 +821,16 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 bytes,
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 fileName);
+        }
+
+        private sealed class ComisionFuenteNominaRow
+        {
+            public int ClientesTotales { get; set; }
+            public int ClientesVencidos { get; set; }
+            public int ClientesCorrientes { get; set; }
+            public decimal RecuperacionMes { get; set; }
+            public decimal PorMora { get; set; }
+            public decimal Comision { get; set; }
         }
     }
 }

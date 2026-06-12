@@ -29,7 +29,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             {
                 PuedeCrearRegistro = empleadoActual != null || PuedeGestionarDeducciones(usuario.IdPuesto),
                 PuedeSeleccionarEmpleado = PuedeGestionarDeducciones(usuario.IdPuesto),
-                EmpleadoActualId = empleadoActual?.Id
+                EmpleadoActualId = empleadoActual?.Id,
+                Conceptos = await ObtenerConceptosMovimientoAsync()
             };
 
             if (empleadoIds.Count == 0)
@@ -75,18 +76,6 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 })
                 .ToDictionaryAsync(x => x.EmpleadoId, x => x);
 
-            var prestamos = (await ObtenerPrestamosRawAsync())
-                .Where(x => empleadoIds.Contains(x.EmpleadoId))
-                .GroupBy(x => x.EmpleadoId)
-                .ToDictionary(
-                    x => x.Key,
-                    x => new
-                    {
-                        TotalActivos = x.Count(y => y.Saldo > 0),
-                        SaldoActivo = x.Where(y => y.Saldo > 0).Sum(y => y.Saldo),
-                        UltimaFecha = x.Max(y => (DateTime?)y.Fecha)
-                    });
-
             modelo.Empleados = empleados
                 .OrderByDescending(x => x.Id == empleadoActual?.Id)
                 .ThenBy(x => x.Nombres)
@@ -94,7 +83,6 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 .Select(x =>
                 {
                     deducciones.TryGetValue(x.Id, out var resumenDeduccion);
-                    prestamos.TryGetValue(x.Id, out var resumenPrestamo);
 
                     return new DeduccionEmpleadoListadoViewModel
                     {
@@ -108,9 +96,9 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                         FechaIngreso = x.FechaIngreso,
                         TotalDeduccionesActivas = resumenDeduccion?.TotalActivas ?? 0,
                         MontoDeduccionesActivas = resumenDeduccion?.MontoActivo ?? 0,
-                        TotalPrestamosActivos = resumenPrestamo?.TotalActivos ?? 0,
-                        SaldoPrestamosActivos = resumenPrestamo?.SaldoActivo ?? 0,
-                        UltimoMovimiento = MaxDate(resumenDeduccion?.UltimaFecha, resumenPrestamo?.UltimaFecha),
+                        TotalPrestamosActivos = 0,
+                        SaldoPrestamosActivos = 0,
+                        UltimoMovimiento = resumenDeduccion?.UltimaFecha,
                         EsEmpleadoActual = x.Id == empleadoActual?.Id
                     };
                 })
@@ -165,29 +153,6 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 })
                 .ToListAsync();
 
-            var prestamos = (await ObtenerPrestamosRawAsync())
-                .Where(x => x.EmpleadoId == empleadoId)
-                .OrderByDescending(x => x.Fecha)
-                .ThenByDescending(x => x.Id)
-                .Select(x => new PrestamoListadoViewModel
-                {
-                    Id = x.Id,
-                    Fecha = x.Fecha,
-                    Monto = x.Monto,
-                    Cuotas = x.Cuotas,
-                    CuotaMonto = x.CuotaMonto,
-                    Saldo = x.Saldo,
-                    Frecuencia = x.Frecuencia ?? string.Empty,
-                    TipoAplicacion = x.TipoAplicacion ?? string.Empty,
-                    EstadoCodigo = x.EstadoCodigo ?? string.Empty,
-                    EstadoNombre = x.EstadoNombre ?? string.Empty,
-                    Observacion = x.Observacion ?? string.Empty,
-                    CuotasPagadas = x.CuotasPagadas,
-                    CuotasPendientes = x.CuotasPendientes,
-                    ProximoVencimiento = x.ProximoVencimiento
-                })
-                .ToList();
-
             return new DeduccionEmpleadoDetalleViewModel
             {
                 EmpleadoId = empleado.Id,
@@ -201,8 +166,128 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 PuedeCrearRegistro = await PuedeCrearRegistroParaEmpleadoAsync(empleado.Id),
                 PuedeDescartarRegistro = await PuedeCrearRegistroParaEmpleadoAsync(empleado.Id),
                 Deducciones = deducciones,
-                Prestamos = prestamos
+                Prestamos = new List<PrestamoListadoViewModel>(),
+                Conceptos = await ObtenerConceptosMovimientoAsync()
             };
+        }
+
+        public async Task<DeduccionesCreditosActivosViewModel> ObtenerCreditosActivosAsync()
+        {
+            var empleadoIds = await ObtenerEmpleadoIdsVisiblesAsync();
+            var modelo = new DeduccionesCreditosActivosViewModel
+            {
+                PuedeCrearRegistro = PuedeGestionarDeducciones(ObtenerUsuarioActual().IdPuesto),
+                Conceptos = await ObtenerConceptosMovimientoAsync()
+            };
+
+            if (empleadoIds.Count == 0)
+                return modelo;
+
+            const string sql = @"
+                IF OBJECT_ID('Credito.Cartera', 'U') IS NULL
+                   OR OBJECT_ID('Credito.PlanDePago', 'U') IS NULL
+                BEGIN
+                    SELECT
+                        CAST(0 AS INT) AS EmpleadoId,
+                        CAST('' AS NVARCHAR(50)) AS CodigoEmpleado,
+                        CAST('' AS NVARCHAR(250)) AS NombreEmpleado,
+                        CAST('' AS NVARCHAR(150)) AS Cargo,
+                        CAST('' AS NVARCHAR(150)) AS Sucursal,
+                        CAST('' AS NVARCHAR(50)) AS Cedula,
+                        CAST(0 AS INT) AS CreditoId,
+                        CAST('' AS NVARCHAR(50)) AS CodigoCredito,
+                        CAST(NULL AS INT) AS NumeroCuota,
+                        CAST(NULL AS DATETIME) AS FechaCuota,
+                        CAST(0 AS DECIMAL(18,2)) AS SalarioBase,
+                        CAST(0 AS DECIMAL(18,2)) AS BonoFijo,
+                        CAST(0 AS DECIMAL(18,2)) AS BonificacionesActivas,
+                        CAST(0 AS DECIMAL(18,2)) AS DeduccionesActivas,
+                        CAST(0 AS DECIMAL(18,2)) AS SaldoCredito,
+                        CAST(0 AS DECIMAL(18,2)) AS MontoCuota,
+                        CAST(0 AS DECIMAL(18,2)) AS MontoPendienteCuota,
+                        CAST(0 AS DECIMAL(18,2)) AS MontoCuotaSugerido
+                    WHERE 1 = 0;
+                    RETURN;
+                END;
+
+                SELECT
+                    E.Id AS EmpleadoId,
+                    ISNULL(E.CodigoEmpleado, '') AS CodigoEmpleado,
+                    LTRIM(RTRIM(CONCAT(ISNULL(E.Nombres, ''), ' ', ISNULL(E.Apellidos, '')))) AS NombreEmpleado,
+                    ISNULL(CG.Nombre, 'Sin cargo') AS Cargo,
+                    ISNULL(S.Nombre, 'Sin sucursal') AS Sucursal,
+                    ISNULL(E.Cedula, '') AS Cedula,
+                    C.IdCredito AS CreditoId,
+                    ISNULL(C.CodigoCredito, CONVERT(NVARCHAR(50), C.IdCredito)) AS CodigoCredito,
+                    P.NumeroCuota,
+                    P.FechaPago AS FechaCuota,
+                    CAST(ISNULL(E.SalarioBase, 0) AS DECIMAL(18,2)) AS SalarioBase,
+                    CAST(ISNULL(E.Bonofijo, 0) AS DECIMAL(18,2)) AS BonoFijo,
+                    CAST(ISNULL(BN.TotalBonificaciones, 0) AS DECIMAL(18,2)) AS BonificacionesActivas,
+                    CAST(ISNULL(DE.TotalDeducciones, 0) AS DECIMAL(18,2)) AS DeduccionesActivas,
+                    CAST(ISNULL(C.Saldo, 0) AS DECIMAL(18,2)) AS SaldoCredito,
+                    CAST(ISNULL(P.Cuota, 0) AS DECIMAL(18,2)) AS MontoCuota,
+                    CAST(CASE WHEN ISNULL(P.MontoPendiente, 0) > 0 THEN P.MontoPendiente ELSE 0 END AS DECIMAL(18,2)) AS MontoPendienteCuota,
+                    CAST(
+                        CASE
+                            WHEN C.Saldo <= 0 OR P.Id IS NULL THEN 0
+                            WHEN C.Saldo <
+                                CASE WHEN ISNULL(P.MontoPendiente, 0) > 0 THEN P.MontoPendiente ELSE P.Cuota END
+                            THEN C.Saldo
+                            ELSE CASE WHEN ISNULL(P.MontoPendiente, 0) > 0 THEN P.MontoPendiente ELSE P.Cuota END
+                        END
+                    AS DECIMAL(18,2)) AS MontoCuotaSugerido
+                FROM RH.Empleados E
+                INNER JOIN Credito.Cartera C
+                    ON REPLACE(REPLACE(ISNULL(C.Cedula, ''), '-', ''), ' ', '')
+                     = REPLACE(REPLACE(ISNULL(E.Cedula, ''), '-', ''), ' ', '')
+                OUTER APPLY
+                (
+                    SELECT TOP 1
+                        PP.Id,
+                        PP.NumeroCuota,
+                        PP.FechaPago,
+                        PP.Cuota,
+                        PP.MontoPendiente
+                    FROM Credito.PlanDePago PP
+                    WHERE PP.IdCredito = C.IdCredito
+                      AND PP.IdEstadoCuota = 1
+                    ORDER BY PP.FechaPago, PP.NumeroCuota, PP.Id
+                ) P
+                LEFT JOIN RH.Cargos CG
+                    ON CG.Id = E.CargoId
+                LEFT JOIN dbo.Sucursal S
+                    ON S.Id = E.SucursalTrabajoId
+                OUTER APPLY
+                (
+                    SELECT SUM(ISNULL(B.Monto, 0)) AS TotalBonificaciones
+                    FROM RH.Bonificaciones B
+                    WHERE B.EmpleadoId = E.Id
+                      AND ISNULL(B.Activa, 1) = 1
+                      AND ISNULL(B.Aprobado, 0) = 1
+                ) BN
+                OUTER APPLY
+                (
+                    SELECT SUM(ISNULL(D.Monto, 0)) AS TotalDeducciones
+                    FROM RH.Deducciones D
+                    WHERE D.EmpleadoId = E.Id
+                      AND ISNULL(D.Activa, 1) = 1
+                      AND ISNULL(D.Aprobado, 0) = 1
+                ) DE
+                WHERE E.EstadoId = 2
+                  AND ISNULL(E.Cedula, '') <> ''
+                  AND C.Saldo > 0
+                  AND P.Id IS NOT NULL
+                ORDER BY S.Nombre, E.Nombres, E.Apellidos, P.FechaPago;";
+
+            var filas = await _context.SqlQueryAsync<DeduccionCreditoActivoViewModel>(sql);
+
+            modelo.Creditos = filas
+                .Where(x => empleadoIds.Contains(x.EmpleadoId))
+                .Where(x => x.MontoCuotaSugerido > 0)
+                .ToList();
+
+            return modelo;
         }
 
         public async Task<List<EmpleadoSelectVM>> ObtenerEmpleadosParaFormularioAsync()
@@ -280,18 +365,6 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                             @Concepto={vm.Concepto},
                             @AfectaIR={vm.AfectaIR},
                             @TipoAplicacion={vm.TipoAplicacion}");
-                    break;
-
-                case "PRESTAMO":
-                    await _context.Database.ExecuteSqlInterpolatedAsync($@"
-                        EXEC RH.SP_CrearPrestamoEmpleado
-                            @EmpleadoId={empleadoId},
-                            @Monto={vm.Monto},
-                            @Cuotas={vm.Cuotas},
-                            @Fecha={vm.FechaInicio.Date},
-                            @Observacion={vm.Concepto},
-                            @Frecuencia={vm.Frecuencia},
-                            @UsuarioId={usuarioId}");
                     break;
 
                 default:
@@ -379,14 +452,50 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     throw new InvalidOperationException("La fecha final no puede ser menor a la inicial.");
             }
 
-            if (vm.TipoDeduccion == "PRESTAMO")
-            {
-                if (!vm.Cuotas.HasValue || vm.Cuotas <= 0)
-                    throw new InvalidOperationException("Debes indicar la cantidad de cuotas del prestamo.");
+            if (vm.TipoDeduccion is not ("UNICA" or "CICLICA"))
+                throw new InvalidOperationException("Tipo de deduccion invalido.");
+        }
 
-                if (vm.Frecuencia is not ("SEMANAL" or "QUINCENAL" or "MENSUAL"))
-                    throw new InvalidOperationException("Frecuencia invalida.");
-            }
+        private async Task<List<ConceptoMovimientoRhViewModel>> ObtenerConceptosMovimientoAsync()
+        {
+            const string sql = @"
+                IF OBJECT_ID('RH.ConceptosMovimientoRH', 'U') IS NULL
+                BEGIN
+                    SELECT
+                        CAST(0 AS INT) AS Id,
+                        CAST('DEDUCCION' AS VARCHAR(20)) AS TipoMovimiento,
+                        CAST('' AS VARCHAR(50)) AS Codigo,
+                        CAST('' AS NVARCHAR(150)) AS Nombre,
+                        CAST(0 AS INT) AS Orden
+                    WHERE 1 = 0;
+                END
+                ELSE
+                BEGIN
+                    SELECT
+                        Id,
+                        TipoMovimiento,
+                        Codigo,
+                        Nombre,
+                        Orden
+                    FROM RH.ConceptosMovimientoRH
+                    WHERE TipoMovimiento = 'DEDUCCION'
+                      AND Activo = 1
+                    ORDER BY Orden, Nombre;
+                END";
+
+            var conceptos = await _context.SqlQueryAsync<ConceptoMovimientoRhViewModel>(sql);
+
+            if (conceptos.Count > 0)
+                return conceptos;
+
+            return new List<ConceptoMovimientoRhViewModel>
+            {
+                new() { TipoMovimiento = "DEDUCCION", Codigo = "ADELANTO", Nombre = "Adelanto salarial", Orden = 1 },
+                new() { TipoMovimiento = "DEDUCCION", Codigo = "DEDUCCION_INTERNA", Nombre = "Deduccion interna", Orden = 2 },
+                new() { TipoMovimiento = "DEDUCCION", Codigo = "EMBARGO", Nombre = "Embargo", Orden = 3 },
+                new() { TipoMovimiento = "DEDUCCION", Codigo = "PRESTAMO", Nombre = "Pago de prestamo", Orden = 4 },
+                new() { TipoMovimiento = "DEDUCCION", Codigo = "OTROS", Nombre = "Otros", Orden = 99 }
+            };
         }
 
         private Usuarios ObtenerUsuarioActual()

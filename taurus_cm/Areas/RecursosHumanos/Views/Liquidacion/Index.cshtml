@@ -185,9 +185,9 @@
                                             <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                                                 <li><h6 class="dropdown-header">Opciones</h6></li>
                                                 <li>
-                                                    <a class="dropdown-item" href="@Url.Action("Detalle", "Liquidacion", new { area = "RecursosHumanos", id = item.Id })">
-                                                        <i class="fas fa-eye me-2 text-primary"></i>
-                                                        Ver detalle
+                                                    <a class="dropdown-item" target="_blank" href="@Url.Action("Comprobante", "Liquidacion", new { area = "RecursosHumanos", id = item.Id })">
+                                                        <i class="fas fa-print me-2 text-primary"></i>
+                                                        Comprobante
                                                     </a>
                                                 </li>
                                                 @if (item.EstadoProcesoId != 3)
@@ -264,13 +264,36 @@
                         </div>
 
                         <div class="col-md-12">
-                            <label class="fw-semibold">Dias de vacaciones pendientes</label>
-                            <input type="number" step="0.01" min="0" class="form-control" name="diasVacacionesPendientes" id="diasVacacionesPendientes" placeholder="Opcional" />
+                            <label class="fw-semibold">Observacion</label>
+                            <textarea class="form-control" rows="4" name="observacion" id="observacion" placeholder="Observacion opcional..."></textarea>
                         </div>
 
                         <div class="col-md-12">
-                            <label class="fw-semibold">Observacion</label>
-                            <textarea class="form-control" rows="4" name="observacion" id="observacion" placeholder="Observacion opcional..."></textarea>
+                            <div class="border rounded-3 p-3 bg-light">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <div>
+                                        <div class="fw-semibold">Ingresos / deducciones manuales</div>
+                                        <div class="small text-muted">Usa esto para pagos fuera de nomina, como comisiones, ajustes o rebajos puntuales.</div>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" id="btnAgregarAjuste">
+                                        <i class="fas fa-plus me-1"></i>
+                                        Agregar
+                                    </button>
+                                </div>
+                                <div class="table-responsive">
+                                    <table class="table table-sm mb-0" id="tblAjustesLiquidacion">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 140px;">Tipo</th>
+                                                <th>Concepto</th>
+                                                <th style="width: 160px;">Monto</th>
+                                                <th style="width: 50px;"></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody></tbody>
+                                    </table>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="col-md-12">
@@ -327,6 +350,73 @@
                 return Number(valor || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             }
 
+            const conceptosAjuste = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                Model.ConceptosAjuste
+                    .Where(x =>
+                        x.Codigo == "LIQ_BONO"
+                        || x.Codigo == "LIQ_COMISION"
+                        || x.Codigo == "LIQ_DEPRECIACION"
+                        || x.Codigo == "DEDUCCION_INTERNA")
+                    .Select(x => new
+                    {
+                        id = x.Id,
+                        codigo = x.Codigo,
+                        nombre = x.Nombre,
+                        tipo = x.Tipo,
+                        texto = x.Nombre
+                    })));
+
+            function opcionesConceptos(tipo, selectedId = '') {
+                const opciones = conceptosAjuste
+                    .filter(x => x.tipo === tipo)
+                    .map(x => `<option value="${x.id}" data-nombre="${x.nombre}" ${String(x.id) === String(selectedId) ? 'selected' : ''}>${x.texto}</option>`)
+                    .join('');
+
+                return `<option value="">Seleccione...</option>${opciones}`;
+            }
+
+            function agregarAjuste(tipo = 'I', conceptoNominaId = '', monto = '') {
+                $('#tblAjustesLiquidacion tbody').append(`
+                    <tr class="ajuste-row">
+                        <td>
+                            <select class="form-control form-control-sm ajuste-tipo">
+                                <option value="I" ${tipo === 'I' ? 'selected' : ''}>Ingreso</option>
+                                <option value="D" ${tipo === 'D' ? 'selected' : ''}>Deduccion</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select class="form-control form-control-sm ajuste-concepto">
+                                ${opcionesConceptos(tipo, conceptoNominaId)}
+                            </select>
+                        </td>
+                        <td>
+                            <input type="number" class="form-control form-control-sm ajuste-monto" min="0" step="0.01" placeholder="0.00" value="${monto}" />
+                        </td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-outline-danger btn-remover-ajuste">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `);
+            }
+
+            function obtenerAjustesJson() {
+                const ajustes = [];
+                $('#tblAjustesLiquidacion tbody tr').each(function () {
+                    const tipo = $(this).find('.ajuste-tipo').val();
+                    const conceptoNominaId = Number($(this).find('.ajuste-concepto').val() || 0);
+                    const concepto = $(this).find('.ajuste-concepto option:selected').data('nombre') || '';
+                    const monto = Number($(this).find('.ajuste-monto').val() || 0);
+
+                    if (conceptoNominaId > 0 && monto > 0) {
+                        ajustes.push({ conceptoNominaId, tipo, concepto, monto });
+                    }
+                });
+
+                return ajustes.length ? JSON.stringify(ajustes) : '';
+            }
+
             function renderPreview(data) {
                 const ingresos = (data.ingresos || []).map(x =>
                     `<tr><td>${x.nombre}</td><td class="text-end text-primary">C$ ${moneda(x.monto)}</td></tr>`).join('');
@@ -337,13 +427,17 @@
                     <div class="row g-3 mb-3">
                         <div class="col-md-4"><div class="preview-metric"><div class="small text-muted">Salario promedio</div><div class="fw-semibold">C$ ${moneda(data.salarioPromedio)}</div></div></div>
                         <div class="col-md-4"><div class="preview-metric"><div class="small text-muted">Antiguedad</div><div class="fw-semibold">${moneda(data.antiguedadAnios)} anos</div></div></div>
-                        <div class="col-md-4"><div class="preview-metric"><div class="small text-muted">Neto a pagar</div><div class="fw-semibold text-success">C$ ${moneda(data.netoPagar)}</div></div></div>
+                        <div class="col-md-4"><div class="preview-metric"><div class="small text-muted">Dias laborados</div><div class="fw-semibold">${data.diasAntiguedad}</div></div></div>
                     </div>
                     <div class="row g-3 mb-3">
                         <div class="col-md-3"><div class="preview-metric"><div class="small text-muted">Dias vacaciones</div><div class="fw-semibold">${moneda(data.diasVacacionesPendientes)}</div></div></div>
-                        <div class="col-md-3"><div class="preview-metric"><div class="small text-muted">Dias aguinaldo</div><div class="fw-semibold">${data.diasAguinaldo}</div></div></div>
+                        <div class="col-md-3"><div class="preview-metric"><div class="small text-muted">Dias periodo aguinaldo</div><div class="fw-semibold">${moneda(data.diasAguinaldo)}</div></div></div>
                         <div class="col-md-3"><div class="preview-metric"><div class="small text-muted">Dias indemnizacion</div><div class="fw-semibold">${moneda(data.diasIndemnizacion)}</div></div></div>
+                        <div class="col-md-3"><div class="preview-metric"><div class="small text-muted">Neto a pagar</div><div class="fw-semibold text-success">C$ ${moneda(data.netoPagar)}</div></div></div>
+                    </div>
+                    <div class="row g-3 mb-3">
                         <div class="col-md-3"><div class="preview-metric"><div class="small text-muted">Dias salario pendiente</div><div class="fw-semibold">${data.diasSalarioPendiente}</div></div></div>
+                        <div class="col-md-3"><div class="preview-metric"><div class="small text-muted">Saldo prestamos</div><div class="fw-semibold text-danger">C$ ${moneda(data.saldoPrestamos)}</div></div></div>
                     </div>
                     <div class="row g-3">
                         <div class="col-md-6">
@@ -420,6 +514,19 @@
                 });
             });
 
+            $('#btnAgregarAjuste').on('click', function () {
+                agregarAjuste();
+            });
+
+            $(document).on('change', '.ajuste-tipo', function () {
+                const row = $(this).closest('tr');
+                row.find('.ajuste-concepto').html(opcionesConceptos($(this).val()));
+            });
+
+            $(document).on('click', '.btn-remover-ajuste', function () {
+                $(this).closest('tr').remove();
+            });
+
             $('#btnCalcularLiquidacion').on('click', function () {
                 $.ajax({
                     url: '@Url.Action("Calcular", "Liquidacion")',
@@ -429,7 +536,7 @@
                         empleadoId: $('#empleadoId').val(),
                         fechaSalida: $('#fechaSalida').val(),
                         tipoSalidaId: $('#tipoSalidaId').val(),
-                        diasVacacionesPendientes: $('#diasVacacionesPendientes').val() || null
+                        ajustesJson: obtenerAjustesJson()
                     },
                     success: function (response) {
                         renderPreview(response.data);
@@ -459,12 +566,12 @@
                         type: 'POST',
                         headers: { 'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val() },
                         data: {
-                            empleadoId: $('#empleadoId').val(),
-                            fechaSalida: $('#fechaSalida').val(),
-                            tipoSalidaId: $('#tipoSalidaId').val(),
-                            diasVacacionesPendientes: $('#diasVacacionesPendientes').val() || null,
-                            observacion: $('#observacion').val()
-                        },
+                        empleadoId: $('#empleadoId').val(),
+                        fechaSalida: $('#fechaSalida').val(),
+                        tipoSalidaId: $('#tipoSalidaId').val(),
+                        observacion: $('#observacion').val(),
+                        ajustesJson: obtenerAjustesJson()
+                    },
                         success: function (response) {
                             $('#modalGenerar').modal('hide');
                             Swal.fire({ icon: 'success', title: 'Liquidacion generada', text: response.message }).then(() => location.reload());
@@ -478,6 +585,7 @@
 
             $('#modalGenerar').on('hidden.bs.modal', function () {
                 $('#formGenerarLiquidacion')[0].reset();
+                $('#tblAjustesLiquidacion tbody').empty();
                 $('#previewLiquidacion').addClass('d-none');
                 $('#previewContenido').html('');
                 $('#btnGenerarLiquidacion').addClass('d-none');

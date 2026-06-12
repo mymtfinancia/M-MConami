@@ -120,6 +120,11 @@
                                 <i class="fas fa-wallet me-1"></i>
                                 C$ @Model.MontoDeduccionesActivas.ToString("N2")
                             </span>
+                            <a href="@Url.Action("CreditosActivos", "Deducciones", new { area = "RecursosHumanos" })"
+                               class="btn btn-outline-danger">
+                                <i class="fas fa-hand-holding-usd me-2"></i>
+                                Creditos activos
+                            </a>
                             @if (Model.PuedeCrearRegistro)
                             {
                                 <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalRegistro">
@@ -153,15 +158,6 @@
                         </div>
 
                         <div class="col-md-3 col-lg-2">
-                            <label class="form-label text-uppercase text-muted-2" style="font-size: 0.75rem;">Con prestamos</label>
-                            <select class="form-control" id="filtroPrestamo">
-                                <option value="">Todos</option>
-                                <option value="SI">Con saldo</option>
-                                <option value="NO">Sin saldo</option>
-                            </select>
-                        </div>
-
-                        <div class="col-md-3 col-lg-2">
                             <label class="form-label text-uppercase text-muted-2" style="font-size: 0.75rem;">Con deducciones</label>
                             <select class="form-control" id="filtroDeduccion">
                                 <option value="">Todos</option>
@@ -188,8 +184,6 @@
                                 <th>Ingreso</th>
                                 <th class="text-center">Deducciones</th>
                                 <th class="text-end">Monto activo</th>
-                                <th class="text-center">Prestamos</th>
-                                <th class="text-end">Saldo prestamo</th>
                                 <th>Ultimo mov.</th>
                                 <th class="text-end pe-4">Acciones</th>
                             </tr>
@@ -215,8 +209,6 @@
                                     <td>@(item.FechaIngreso?.ToString("dd/MM/yyyy") ?? "")</td>
                                     <td class="text-center">@item.TotalDeduccionesActivas</td>
                                     <td class="text-end text-danger fw-semibold">@item.MontoDeduccionesActivas.ToString("N2")</td>
-                                    <td class="text-center">@(item.TotalPrestamosActivos > 0 ? "SI" : "NO")</td>
-                                    <td class="text-end text-warning fw-semibold">@item.SaldoPrestamosActivos.ToString("N2")</td>
                                     <td>@(item.UltimoMovimiento?.ToString("dd/MM/yyyy") ?? "Sin movimientos")</td>
                                     <td class="text-end pe-4">
                                         <div class="d-flex justify-content-end gap-1">
@@ -302,28 +294,27 @@
                                 </div>
                             </div>
 
-                            <div class="col-lg-4">
+                            <div class="col-lg-6">
                                 <div class="border rounded-3 p-3 tipo-card active" data-value="UNICA">
                                     <div class="fw-semibold">Deduccion unica</div>
                                     <div class="small text-muted">Se aplica una sola vez.</div>
                                 </div>
                             </div>
-                            <div class="col-lg-4">
+                            <div class="col-lg-6">
                                 <div class="border rounded-3 p-3 tipo-card" data-value="CICLICA">
                                     <div class="fw-semibold">Deduccion ciclica</div>
                                     <div class="small text-muted">Se aplica en un rango de fechas.</div>
                                 </div>
                             </div>
-                            <div class="col-lg-4">
-                                <div class="border rounded-3 p-3 tipo-card" data-value="PRESTAMO">
-                                    <div class="fw-semibold">Prestamo interno</div>
-                                    <div class="small text-muted">Genera cuotas y saldo de prestamo.</div>
-                                </div>
-                            </div>
-
                             <div class="col-md-12">
                                 <label class="fw-semibold">Concepto</label>
-                                <input type="text" class="form-control" name="Concepto" id="Concepto" placeholder="Ejemplo: adelanto salarial" required />
+                                <select class="form-control" name="Concepto" id="Concepto" required>
+                                    <option value="">Seleccione...</option>
+                                    @foreach (var concepto in Model.Conceptos)
+                                    {
+                                        <option value="@concepto.Nombre">@concepto.Nombre</option>
+                                    }
+                                </select>
                             </div>
 
                             <div class="col-md-4">
@@ -358,19 +349,6 @@
                                 <input type="date" class="form-control" name="FechaFin" id="FechaFin" />
                             </div>
 
-                            <div class="col-md-4 d-none" id="divCuotas">
-                                <label class="fw-semibold">Cuotas</label>
-                                <input type="number" class="form-control" name="Cuotas" id="Cuotas" min="1" />
-                            </div>
-
-                            <div class="col-md-4 d-none" id="divFrecuencia">
-                                <label class="fw-semibold">Frecuencia</label>
-                                <select class="form-control" name="Frecuencia" id="Frecuencia">
-                                    <option value="SEMANAL">Semanal</option>
-                                    <option value="QUINCENAL" selected>Quincenal</option>
-                                    <option value="MENSUAL">Mensual</option>
-                                </select>
-                            </div>
                         </div>
                     </div>
 
@@ -408,10 +386,6 @@
                 table.column(1).search(this.value).draw();
             });
 
-            $('#filtroPrestamo').on('change', function () {
-                table.column(5).search(this.value).draw();
-            });
-
             $('#filtroDeduccion').on('change', function () {
                 var value = this.value;
                 if (value === 'SI') {
@@ -431,7 +405,6 @@
             $('#btnReset').on('click', function () {
                 $('#inputSearch').val('');
                 $('#filtroSucursal').val('');
-                $('#filtroPrestamo').val('');
                 $('#filtroDeduccion').val('');
                 table.search('').columns().search('').draw();
             });
@@ -447,8 +420,6 @@
                 $('.tipo-card[data-value="' + tipo + '"]').addClass('active border-danger bg-danger bg-opacity-10');
 
                 $('#divFechaFin').addClass('d-none');
-                $('#divCuotas').addClass('d-none');
-                $('#divFrecuencia').addClass('d-none');
                 $('#divAfectaIR').removeClass('d-none');
 
                 var descripcion = 'Deduccion unica';
@@ -456,13 +427,6 @@
                 if (tipo === 'CICLICA') {
                     $('#divFechaFin').removeClass('d-none');
                     descripcion = 'Deduccion ciclica';
-                }
-
-                if (tipo === 'PRESTAMO') {
-                    $('#divCuotas').removeClass('d-none');
-                    $('#divFrecuencia').removeClass('d-none');
-                    $('#divAfectaIR').addClass('d-none');
-                    descripcion = 'Prestamo interno';
                 }
 
                 $('#resumenTipo').text(descripcion);

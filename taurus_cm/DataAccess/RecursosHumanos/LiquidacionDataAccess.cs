@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using System.Data;
+using System.Text.Json;
 using taurus_data.Models.Database;
 using taurus_cm.Models.RecursosHumanos.ViewModel;
 
@@ -77,13 +78,66 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 .ToListAsync();
         }
 
+        public async Task<List<LiquidacionConceptoNominaSelectorViewModel>> ObtenerConceptosAjusteAsync()
+        {
+            var resultado = new List<LiquidacionConceptoNominaSelectorViewModel>();
+            var codigosPermitidos = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "LIQ_BONO",
+                "LIQ_COMISION",
+                "LIQ_DEPRECIACION",
+                "DEDUCCION_INTERNA"
+            };
+
+            await using var connection = _context.Database.GetDbConnection();
+            if (connection.State != ConnectionState.Open)
+                await connection.OpenAsync();
+
+            await using var command = connection.CreateCommand();
+            command.CommandText = "RH.sp_ObtenerConceptosNomina";
+            command.CommandType = CommandType.StoredProcedure;
+
+            var pTipo = command.CreateParameter();
+            pTipo.ParameterName = "@Tipo";
+            pTipo.Value = DBNull.Value;
+            command.Parameters.Add(pTipo);
+
+            var pActivos = command.CreateParameter();
+            pActivos.ParameterName = "@SoloActivos";
+            pActivos.Value = true;
+            command.Parameters.Add(pActivos);
+
+            await using var reader = await command.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
+            {
+                var tipo = GetString(reader, "Tipo");
+                if (tipo != "I" && tipo != "D")
+                    continue;
+
+                var codigo = GetString(reader, "Codigo").Trim();
+                if (!codigosPermitidos.Contains(codigo))
+                    continue;
+
+                resultado.Add(new LiquidacionConceptoNominaSelectorViewModel
+                {
+                    Id = GetInt(reader, "Id"),
+                    Codigo = codigo,
+                    Nombre = GetString(reader, "Nombre"),
+                    Tipo = tipo
+                });
+            }
+
+            return resultado;
+        }
+
         public async Task GenerarAsync(
             int empleadoId,
             DateTime fechaSalida,
             int tipoSalidaId,
             decimal? diasVacacionesPendientes,
             Guid usuarioId,
-            string? observacion)
+            string? observacion,
+            string? ajustesJson)
         {
             await _context.Database.ExecuteSqlInterpolatedAsync($@"
                 EXEC RH.sp_GenerarLiquidacionEmpleado
@@ -92,7 +146,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     @TipoSalidaId = {tipoSalidaId},
                     @DiasVacacionesPendientes = {diasVacacionesPendientes},
                     @GeneradoPorId = {usuarioId},
-                    @Observacion = {observacion}");
+                    @Observacion = {observacion},
+                    @AjustesJson = {ajustesJson}");
         }
 
         public async Task AprobarAsync(int liquidacionId, Guid usuarioId)
@@ -116,7 +171,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             int empleadoId,
             DateTime fechaSalida,
             int tipoSalidaId,
-            decimal? diasVacacionesPendientes)
+            decimal? diasVacacionesPendientes,
+            string? ajustesJson)
         {
             await using var connection = _context.Database.GetDbConnection();
             if (connection.State != ConnectionState.Open)
@@ -151,6 +207,11 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             pPreaviso.Value = DBNull.Value;
             command.Parameters.Add(pPreaviso);
 
+            var pAjustes = command.CreateParameter();
+            pAjustes.ParameterName = "@AjustesJson";
+            pAjustes.Value = string.IsNullOrWhiteSpace(ajustesJson) ? DBNull.Value : ajustesJson;
+            command.Parameters.Add(pAjustes);
+
             await using var reader = await command.ExecuteReaderAsync();
             if (!await reader.ReadAsync())
                 return null;
@@ -168,14 +229,17 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 AntiguedadAnios = GetDecimal(reader, "AntiguedadAnios"),
                 DiasVacacionesPendientes = GetDecimal(reader, "DiasVacacionesPendientes"),
                 Vacaciones = GetDecimal(reader, "Vacaciones"),
-                DiasAguinaldo = GetInt(reader, "DiasAguinaldo"),
+                DiasAguinaldo = GetDecimal(reader, "DiasAguinaldo"),
                 Aguinaldo = GetDecimal(reader, "Aguinaldo"),
                 DiasIndemnizacion = GetDecimal(reader, "DiasIndemnizacion"),
                 Indemnizacion = GetDecimal(reader, "Indemnizacion"),
                 DiasSalarioPendiente = GetInt(reader, "DiasSalarioPendiente"),
                 SalarioProporcional = GetDecimal(reader, "SalarioProporcional"),
+                INSSVacaciones = GetDecimal(reader, "INSSVacaciones"),
                 TotalINSS = GetDecimal(reader, "TotalINSS"),
                 TotalIR = GetDecimal(reader, "TotalIR"),
+                SaldoPrestamos = GetDecimal(reader, "SaldoPrestamos"),
+                OtrasDeducciones = GetDecimal(reader, "OtrasDeducciones"),
                 TotalIngresos = GetDecimal(reader, "TotalIngresos"),
                 TotalDeducciones = GetDecimal(reader, "TotalDeducciones"),
                 NetoPagar = GetDecimal(reader, "NetoPagar"),
@@ -190,10 +254,29 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 modelo.Ingresos.Add(new LiquidacionConceptoViewModel { Nombre = "Indemnizacion", Monto = modelo.Indemnizacion, Tipo = "I" });
             if (modelo.SalarioProporcional > 0)
                 modelo.Ingresos.Add(new LiquidacionConceptoViewModel { Nombre = "Salario proporcional", Monto = modelo.SalarioProporcional, Tipo = "I" });
-            if (modelo.TotalINSS > 0)
-                modelo.Deducciones.Add(new LiquidacionConceptoViewModel { Nombre = "Deduccion INSS", Monto = modelo.TotalINSS, Tipo = "D" });
-            if (modelo.TotalIR > 0)
-                modelo.Deducciones.Add(new LiquidacionConceptoViewModel { Nombre = "Impuesto sobre la renta", Monto = modelo.TotalIR, Tipo = "D" });
+            if (modelo.INSSVacaciones > 0)
+                modelo.Deducciones.Add(new LiquidacionConceptoViewModel { Nombre = "INSS vacaciones", Monto = modelo.INSSVacaciones, Tipo = "D" });
+            if (modelo.TotalINSS - modelo.INSSVacaciones > 0)
+                modelo.Deducciones.Add(new LiquidacionConceptoViewModel { Nombre = "INSS ingresos laborales", Monto = modelo.TotalINSS - modelo.INSSVacaciones, Tipo = "D" });
+            if (modelo.SaldoPrestamos > 0)
+                modelo.Deducciones.Add(new LiquidacionConceptoViewModel { Nombre = "Saldo pendiente de prestamos", Monto = modelo.SaldoPrestamos, Tipo = "D" });
+            if (modelo.OtrasDeducciones > 0)
+                modelo.Deducciones.Add(new LiquidacionConceptoViewModel { Nombre = "Otras deducciones pendientes", Monto = modelo.OtrasDeducciones, Tipo = "D" });
+
+            foreach (var ajuste in ObtenerAjustesManuales(ajustesJson))
+            {
+                var item = new LiquidacionConceptoViewModel
+                {
+                    Nombre = ajuste.Concepto,
+                    Monto = ajuste.Monto,
+                    Tipo = ajuste.Tipo
+                };
+
+                if (ajuste.Tipo == "I")
+                    modelo.Ingresos.Add(item);
+                else
+                    modelo.Deducciones.Add(item);
+            }
 
             return modelo;
         }
@@ -266,6 +349,22 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 })
                 .ToList();
 
+            modelo.SaldoPrestamos = modelo.Deducciones
+                .Where(x => x.Nombre.Contains("prestamo", StringComparison.OrdinalIgnoreCase))
+                .Sum(x => x.Monto);
+
+            var deduccionesDetalle = modelo.Deducciones.Sum(x => x.Monto);
+            var diferenciaDeducciones = modelo.TotalDeducciones - deduccionesDetalle;
+            if (diferenciaDeducciones > 0.009m)
+            {
+                modelo.Deducciones.Add(new LiquidacionConceptoViewModel
+                {
+                    Nombre = "Otras deducciones",
+                    Monto = diferenciaDeducciones,
+                    Tipo = "D"
+                });
+            }
+
             return modelo;
         }
 
@@ -291,6 +390,27 @@ namespace taurus_cm.DataAccess.RecursosHumanos
         {
             var value = record[column];
             return value == DBNull.Value ? null : Convert.ToDateTime(value);
+        }
+
+        private static List<LiquidacionAjusteManualViewModel> ObtenerAjustesManuales(string? ajustesJson)
+        {
+            if (string.IsNullOrWhiteSpace(ajustesJson))
+                return new List<LiquidacionAjusteManualViewModel>();
+
+            try
+            {
+                return JsonSerializer.Deserialize<List<LiquidacionAjusteManualViewModel>>(
+                    ajustesJson,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true })?
+                    .Where(x => (x.Tipo == "I" || x.Tipo == "D")
+                        && x.Monto > 0
+                        && !string.IsNullOrWhiteSpace(x.Concepto))
+                    .ToList() ?? new List<LiquidacionAjusteManualViewModel>();
+            }
+            catch
+            {
+                return new List<LiquidacionAjusteManualViewModel>();
+            }
         }
     }
 }

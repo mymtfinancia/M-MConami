@@ -26,6 +26,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
         {
             var usuario = ObtenerUsuarioActual();
             var empleadoActual = await ObtenerEmpleadoActualAsync();
+
             var empleadoIdsVisibles = await ObtenerEmpleadoIdsVisiblesAsync();
             var resumenSolicitudes = await ObtenerSolicitudesPorEmpleadosAgrupadasAsync(empleadoIdsVisibles);
 
@@ -130,10 +131,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 empleadoIdsVisibles = new HashSet<int> { empleadoId.Value };
             }
 
-            var solicitudes = await ObtenerSolicitudesPorEmpleadosAsync(
-                empleadoIdsVisibles,
-                puedeGestionar: true,
-                empleadoActualId: (await ObtenerEmpleadoActualAsync())?.Id ?? 0);
+            var solicitudes = await ObtenerSolicitudesPorEmpleadosAsync(empleadoIdsVisibles);
 
             string empleadoFiltroNombre = string.Empty;
 
@@ -168,37 +166,24 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             DateTime fechaInicio,
             DateTime fechaFin,
             string? observacionEmpleado,
-            Guid usuarioId)
+            Guid usuarioId,
+            decimal? diasSolicitadosManual)
         {
             var empleadoSeleccionadoId = await ResolverEmpleadoSolicitudAsync(empleadoId);
-            var diasSolicitados = CalcularDiasSolicitados(fechaInicio, fechaFin);
-
-            if (diasSolicitados <= 0)
-                throw new InvalidOperationException("No se pudo calcular una cantidad válida de días para la solicitud.");
-
-            var saldoDisponible = await _context.VacacionEmpleado
-                .Where(x => x.EmpleadoId == empleadoSeleccionadoId)
-                .SumAsync(x => x.SaldoDias ?? 0);
-
-            if (saldoDisponible <= 0)
-                throw new InvalidOperationException("El colaborador no tiene saldo disponible de vacaciones.");
-
-            if (diasSolicitados > saldoDisponible)
-                throw new InvalidOperationException($"La solicitud excede el saldo disponible. Saldo actual: {saldoDisponible:N2} días.");
 
             await _context.Database.ExecuteSqlInterpolatedAsync($@"
                 EXEC RH.sp_CrearSolicitudVacacion
                     @EmpleadoId = {empleadoSeleccionadoId},
                     @FechaInicio = {fechaInicio.Date},
                     @FechaFin = {fechaFin.Date},
-                    @DiasSolicitados = {diasSolicitados},
                     @ObservacionEmpleado = {observacionEmpleado},
-                    @UsuarioId = {usuarioId}");
+                    @UsuarioId = {usuarioId},
+                    @DiasSolicitadosManual = {diasSolicitadosManual}");
         }
 
         public async Task AprobarSolicitudAsync(int solicitudVacacionId, Guid usuarioId, string? observacionRevision)
         {
-            await ValidarAccesoGestionSolicitudAsync(solicitudVacacionId);
+            await ValidarAccesoGestionSolicitudAsync(solicitudVacacionId, "aprobar");
 
             await _context.Database.ExecuteSqlInterpolatedAsync($@"
                 EXEC RH.sp_AprobarSolicitudVacacion
@@ -209,7 +194,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
 
         public async Task RechazarSolicitudAsync(int solicitudVacacionId, Guid usuarioId, string? observacionRevision)
         {
-            await ValidarAccesoGestionSolicitudAsync(solicitudVacacionId);
+            await ValidarAccesoGestionSolicitudAsync(solicitudVacacionId, "rechazar");
 
             await _context.Database.ExecuteSqlInterpolatedAsync($@"
                 EXEC RH.sp_RechazarSolicitudVacacion
@@ -220,13 +205,73 @@ namespace taurus_cm.DataAccess.RecursosHumanos
 
         public async Task AnularSolicitudAsync(int solicitudVacacionId, Guid usuarioId, string? observacionRevision)
         {
-            await ValidarAccesoGestionSolicitudAsync(solicitudVacacionId);
+            await ValidarAccesoGestionSolicitudAsync(solicitudVacacionId, "anular");
 
             await _context.Database.ExecuteSqlInterpolatedAsync($@"
                 EXEC RH.sp_AnularSolicitudVacacion
                     @SolicitudVacacionId = {solicitudVacacionId},
                     @UsuarioId = {usuarioId},
                     @ObservacionRevision = {observacionRevision}");
+        }
+
+        public async Task<VacacionSolicitudComprobanteViewModel?> ObtenerComprobanteSolicitudAsync(int solicitudVacacionId)
+        {
+            var solicitud = (await ObtenerSolicitudesRawAsync())
+                .FirstOrDefault(x => x.Id == solicitudVacacionId);
+
+            if (solicitud == null)
+                return null;
+
+            if (!await PuedeVerEmpleadoAsync(solicitud.EmpleadoId))
+                throw new UnauthorizedAccessException("No tienes permisos para ver el comprobante de esta solicitud.");
+
+            if (!string.Equals(solicitud.EstadoCodigo, "APROBADO", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("El comprobante solo está disponible para solicitudes aprobadas.");
+
+            var empleado = await _context.Empleados
+                .Include(x => x.Cargo)
+                .AsNoTracking()
+                .Where(x => x.Id == solicitud.EmpleadoId)
+                .Select(x => new
+                {
+                    x.Id,
+                    x.CodigoEmpleado,
+                    x.Nombres,
+                    x.Apellidos,
+                    Cargo = x.Cargo != null ? x.Cargo.Nombre : null,
+                    x.SucursalTrabajoId
+                })
+                .FirstOrDefaultAsync();
+
+            if (empleado == null)
+                return null;
+
+            var sucursal = empleado.SucursalTrabajoId.HasValue
+                ? await _context.Sucursal
+                    .AsNoTracking()
+                    .Where(x => x.Id == empleado.SucursalTrabajoId.Value)
+                    .Select(x => x.Nombre)
+                    .FirstOrDefaultAsync()
+                : null;
+
+            return new VacacionSolicitudComprobanteViewModel
+            {
+                Id = solicitud.Id,
+                EmpleadoId = solicitud.EmpleadoId,
+                NombreEmpleado = $"{empleado.Nombres} {empleado.Apellidos}".Trim(),
+                CodigoEmpleado = empleado.CodigoEmpleado ?? string.Empty,
+                Cargo = empleado.Cargo ?? "Sin cargo",
+                Sucursal = sucursal ?? "Sin sucursal",
+                FechaSolicitud = solicitud.FechaSolicitud,
+                FechaInicio = solicitud.FechaInicio,
+                FechaFin = solicitud.FechaFin,
+                DiasSolicitados = solicitud.DiasSolicitados,
+                EstadoCodigo = solicitud.EstadoCodigo ?? string.Empty,
+                EstadoNombre = solicitud.EstadoNombre ?? string.Empty,
+                ObservacionEmpleado = solicitud.ObservacionEmpleado ?? string.Empty,
+                ObservacionRevision = solicitud.ObservacionRevision ?? string.Empty,
+                FechaResolucion = solicitud.FechaResolucion
+            };
         }
 
         private Usuarios ObtenerUsuarioActual()
@@ -320,15 +365,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 || idPuesto == (int)EnumPuestos.GerenteOperativa;
         }
 
-        private static decimal CalcularDiasSolicitados(DateTime fechaInicio, DateTime fechaFin)
-        {
-            if (fechaFin.Date < fechaInicio.Date)
-                return 0;
-
-            return (fechaFin.Date - fechaInicio.Date).Days + 1;
-        }
-
-        private async Task ValidarAccesoGestionSolicitudAsync(int solicitudVacacionId)
+        private async Task ValidarAccesoGestionSolicitudAsync(int solicitudVacacionId, string accion)
         {
             var usuario = ObtenerUsuarioActual();
 
@@ -345,6 +382,31 @@ namespace taurus_cm.DataAccess.RecursosHumanos
 
             if (!visibles.Contains(solicitud.EmpleadoId))
                 throw new UnauthorizedAccessException("No tienes permisos para gestionar esta solicitud.");
+
+            var estadoCodigo = (solicitud.EstadoCodigo ?? string.Empty).ToUpperInvariant();
+            var esPendiente = estadoCodigo == "PENDIENTE" || estadoCodigo == "GENERADO";
+            var empleadoActualId = (await ObtenerEmpleadoActualAsync())?.Id;
+
+            switch (accion)
+            {
+                case "aprobar":
+                    if (!esPendiente)
+                        throw new InvalidOperationException("Solo se pueden aprobar solicitudes pendientes.");
+
+                    if (solicitud.EmpleadoId == empleadoActualId)
+                        throw new InvalidOperationException("No puedes aprobar tu propia solicitud.");
+                    break;
+
+                case "rechazar":
+                    if (!esPendiente)
+                        throw new InvalidOperationException("Solo se pueden rechazar solicitudes pendientes.");
+                    break;
+
+                case "anular":
+                    if (estadoCodigo != "APROBADO")
+                        throw new InvalidOperationException("Solo se pueden anular solicitudes aprobadas.");
+                    break;
+            }
         }
 
         private async Task<VacacionEmpleadoDetalleViewModel?> ConstruirDetalleEmpleadoAsync(int empleadoId)
@@ -403,10 +465,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 .AsNoTracking()
                 .ToListAsync();
 
-            var solicitudes = await ObtenerSolicitudesPorEmpleadoAsync(
-                empleadoId,
-                puedeGestionar: PuedeGestionarSolicitudes(ObtenerUsuarioActual().IdPuesto),
-                empleadoActualId: (await ObtenerEmpleadoActualAsync())?.Id ?? 0);
+            var solicitudes = await ObtenerSolicitudesPorEmpleadoAsync(empleadoId);
 
             return new VacacionEmpleadoDetalleViewModel
             {
@@ -439,21 +498,12 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             return empleadoActual != null && empleadoActual.Id == empleadoId;
         }
 
-        private async Task<List<VacacionSolicitudListadoViewModel>> ObtenerSolicitudesPorEmpleadoAsync(
-            int empleadoId,
-            bool puedeGestionar,
-            int empleadoActualId)
+        private async Task<List<VacacionSolicitudListadoViewModel>> ObtenerSolicitudesPorEmpleadoAsync(int empleadoId)
         {
-            return await ObtenerSolicitudesPorEmpleadosAsync(
-                new HashSet<int> { empleadoId },
-                puedeGestionar,
-                empleadoActualId);
+            return await ObtenerSolicitudesPorEmpleadosAsync(new HashSet<int> { empleadoId });
         }
 
-        private async Task<List<VacacionSolicitudListadoViewModel>> ObtenerSolicitudesPorEmpleadosAsync(
-            HashSet<int> empleadoIds,
-            bool puedeGestionar,
-            int empleadoActualId)
+        private async Task<List<VacacionSolicitudListadoViewModel>> ObtenerSolicitudesPorEmpleadosAsync(HashSet<int> empleadoIds)
         {
             if (empleadoIds.Count == 0)
                 return new List<VacacionSolicitudListadoViewModel>();
@@ -495,8 +545,6 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 {
                     var empleado = empleados.FirstOrDefault(e => e.Id == x.EmpleadoId);
                     var estadoCodigo = x.EstadoCodigo ?? string.Empty;
-                    var pendiente = estadoCodigo == "PENDIENTE" || estadoCodigo == "GENERADO";
-
                     return new VacacionSolicitudListadoViewModel
                     {
                         Id = x.Id,
@@ -519,10 +567,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                         ObservacionRevision = x.ObservacionRevision ?? string.Empty,
                         FechaResolucion = x.FechaResolucion,
                         CreadoEn = x.CreadoEn,
-                        ModificadoEn = x.ModificadoEn,
-                        PuedeAprobar = puedeGestionar && pendiente && x.EmpleadoId != empleadoActualId,
-                        PuedeRechazar = puedeGestionar && pendiente,
-                        PuedeAnular = puedeGestionar && estadoCodigo != "ANULADO"
+                        ModificadoEn = x.ModificadoEn
                     };
                 })
                 .ToList();

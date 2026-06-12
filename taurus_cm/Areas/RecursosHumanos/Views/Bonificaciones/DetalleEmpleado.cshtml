@@ -98,12 +98,6 @@
                         </div>
                         <div class="col-md-2">
                             <div class="metric-card">
-                                <div class="metric-label">Habituales</div>
-                                <div class="metric-value text-warning">@Model.TotalHabituales</div>
-                            </div>
-                        </div>
-                        <div class="col-md-2">
-                            <div class="metric-card">
                                 <div class="metric-label">Monto activo</div>
                                 <div class="metric-value text-success">@Model.MontoBonificacionesActivas.ToString("N2")</div>
                             </div>
@@ -123,10 +117,10 @@
                                 <th>#</th>
                                 <th>Fecha</th>
                                 <th>Tipo</th>
+                                <th>Nómina destino</th>
                                 <th>Concepto</th>
                                 <th>Aplicacion</th>
                                 <th class="text-end">Monto</th>
-                                <th class="text-center">Habitual</th>
                                 <th class="text-center">INSS</th>
                                 <th class="text-center">IR</th>
                                 <th class="text-center">Prestaciones</th>
@@ -144,6 +138,9 @@
                                         <span class="soft-chip soft-secondary">@item.TipoBonificacionTexto</span>
                                     </td>
                                     <td>
+                                        <span class="soft-chip soft-warning">@item.TipoNominaTexto</span>
+                                    </td>
+                                    <td>
                                         <div class="fw-semibold">@item.Concepto</div>
                                         @if (item.FechaInicio.HasValue || item.FechaFin.HasValue)
                                         {
@@ -155,7 +152,6 @@
                                     </td>
                                     <td>@item.TipoAplicacion</td>
                                     <td class="text-end text-success fw-semibold">@item.Monto.ToString("N2")</td>
-                                    <td class="text-center">@(item.Habitual ? "SI" : "NO")</td>
                                     <td class="text-center">@(item.AfectaInss ? "SI" : "NO")</td>
                                     <td class="text-center">@(item.AfectaIr ? "SI" : "NO")</td>
                                     <td class="text-center">@(item.AfectaPrestaciones ? "SI" : "NO")</td>
@@ -224,12 +220,27 @@
 
                             <div class="col-md-12">
                                 <label class="fw-semibold">Concepto</label>
-                                <input type="text" class="form-control" name="Concepto" required />
+                                <select class="form-control" name="Concepto" required>
+                                    <option value="">Seleccione...</option>
+                                    @foreach (var concepto in Model.Conceptos)
+                                    {
+                                        <option value="@concepto.Nombre">@concepto.Nombre</option>
+                                    }
+                                </select>
                             </div>
 
                             <div class="col-md-4">
                                 <label class="fw-semibold">Monto</label>
                                 <input type="number" class="form-control" name="Monto" step="0.01" min="0.01" required />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="fw-semibold">Nómina destino</label>
+                                <select class="form-control" name="TipoNomina">
+                                    <option value="EMPLEADO" selected>Empleado</option>
+                                    <option value="COMISION">Comisión</option>
+                                    <option value="DEPRECIACION">Depreciación</option>
+                                </select>
                             </div>
 
                             <div class="col-md-4">
@@ -249,14 +260,6 @@
                             <div class="col-md-4 d-none" id="divFechaFinDetalle">
                                 <label class="fw-semibold">Fecha fin</label>
                                 <input type="date" class="form-control" name="FechaFin" />
-                            </div>
-
-                            <div class="col-md-4">
-                                <label class="fw-semibold d-block">Habitual</label>
-                                <div class="form-check mt-2">
-                                    <input type="checkbox" class="form-check-input" name="Habitual" id="HabitualDetalle" />
-                                    <label class="form-check-label" for="HabitualDetalle">Considerar como habitual</label>
-                                </div>
                             </div>
 
                             <div class="col-md-4">

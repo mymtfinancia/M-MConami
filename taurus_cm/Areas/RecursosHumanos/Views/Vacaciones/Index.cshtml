@@ -223,22 +223,11 @@
                                         <span class="estado-pill @item.EstadoClaseCss">@item.UltimoEstadoNombre</span>
                                     </td>
                                     <td class="text-end pe-4">
-                                        <div class="d-flex justify-content-end gap-1">
-                                            <a href="@Url.Action("DetalleEmpleado", "Vacaciones", new { area = "RecursosHumanos", id = item.EmpleadoId })"
-                                               class="btn btn-sm btn-light border">
-                                                <i class="fas fa-eye me-1"></i>
-                                                Detalle
-                                            </a>
-
-                                            @if (Model.PuedeVerBandeja && item.TotalSolicitudes > 0)
-                                            {
-                                                <a href="@Url.Action("Bandeja", "Vacaciones", new { area = "RecursosHumanos", empleadoId = item.EmpleadoId })"
-                                                   class="btn btn-sm btn-outline-primary">
-                                                    <i class="fas fa-gavel me-1"></i>
-                                                    Gestionar
-                                                </a>
-                                            }
-                                        </div>
+                                        <a href="@Url.Action("DetalleEmpleado", "Vacaciones", new { area = "RecursosHumanos", id = item.EmpleadoId })"
+                                           class="btn btn-sm btn-light border">
+                                            <i class="fas fa-eye me-1"></i>
+                                            Detalle
+                                        </a>
                                     </td>
                                 </tr>
                             }
@@ -315,6 +304,14 @@
                             <div class="col-md-6">
                                 <label class="fw-semibold">Fecha fin</label>
                                 <input type="date" class="form-control" name="fechaFin" id="fechaFin" required />
+                            </div>
+
+                            <div class="col-md-6 d-none" id="grupoTipoDiaVacacion">
+                                <label class="fw-semibold">DuraciÃ³n</label>
+                                <select class="form-control" name="diasSolicitadosManual" id="diasSolicitadosManual">
+                                    <option value="1">DÃ­a completo</option>
+                                    <option value="0.5">Medio dÃ­a</option>
+                                </select>
                             </div>
 
                             <div class="col-md-12">
@@ -414,11 +411,30 @@
                     return 0;
                 }
 
+                if (fechaInicio === fechaFin) {
+                    return parseFloat($('#diasSolicitadosManual').val() || 1);
+                }
+
                 const diff = Math.floor((fin - inicio) / (1000 * 60 * 60 * 24)) + 1;
                 return diff > 0 ? diff : 0;
             }
 
+            function actualizarSelectorTipoDia() {
+                const fechaInicio = $('#fechaInicio').val();
+                const fechaFin = $('#fechaFin').val();
+                const mostrarSelector = fechaInicio && fechaFin && fechaInicio === fechaFin;
+
+                $('#grupoTipoDiaVacacion').toggleClass('d-none', !mostrarSelector);
+                $('#diasSolicitadosManual').prop('disabled', !mostrarSelector);
+
+                if (!mostrarSelector) {
+                    $('#diasSolicitadosManual').val('1');
+                }
+            }
+
             function actualizarResumenSolicitud() {
+                actualizarSelectorTipoDia();
+
                 const tieneSelector = $('#empleadoId option').length > 0;
                 const $selected = $('#empleadoId option:selected');
                 const saldo = tieneSelector
@@ -437,7 +453,7 @@
                 $('#resumenEmpleado').text(codigo ? `${codigo} - ${nombre}` : nombre);
             }
 
-            $('#empleadoId, #fechaInicio, #fechaFin').on('change', actualizarResumenSolicitud);
+            $('#empleadoId, #fechaInicio, #fechaFin, #diasSolicitadosManual').on('change', actualizarResumenSolicitud);
             actualizarResumenSolicitud();
 
             $('#formSolicitudVacacion').on('submit', function (e) {

@@ -74,6 +74,10 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         private async Task CargarListasDesplegables(string? usuarioSeleccionadoId = null)
         {
+            usuarioSeleccionadoId = string.IsNullOrWhiteSpace(usuarioSeleccionadoId)
+                ? null
+                : usuarioSeleccionadoId.Trim();
+
             ViewBag.DepartamentosGeo = await _context.Departamentos.ToListAsync();
             ViewBag.Cargos = await _context.Cargos.ToListAsync();
             ViewBag.Nacionalidades = await _context.Nacionalidad.ToListAsync();
@@ -97,7 +101,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 .Distinct()
                 .ToListAsync();
 
-            ViewBag.UsuariosVinculables = await _context.DatosGeneralesColaboradorV
+            var usuariosVinculables = await _context.DatosGeneralesColaboradorV
                 .AsNoTracking()
                 .Where(x => (x.Estado == true && !usuariosVinculados.Contains(x.UserId))
                     || x.UserId == usuarioSeleccionadoId)
@@ -106,12 +110,28 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 .Select(x => new UsuarioVinculableItem
                 {
                     UserId = x.UserId,
+                    Nombres = x.Nombres ?? "",
+                    Apellidos = x.Apellidos ?? "",
                     NombreCompleto = (x.Nombres ?? "") + " " + (x.Apellidos ?? ""),
                     Correo = x.Correo ?? "",
                     Puesto = x.NombrePuesto ?? "",
-                    Sucursal = x.NombreSucursal ?? ""
+                    Sucursal = x.NombreSucursal ?? "",
+                    SucursalId = x.Sucursal
                 })
                 .ToListAsync();
+
+            if (usuarioSeleccionadoId != null
+                && !usuariosVinculables.Any(x => x.UserId == usuarioSeleccionadoId))
+            {
+                usuariosVinculables.Insert(0, new UsuarioVinculableItem
+                {
+                    UserId = usuarioSeleccionadoId,
+                    NombreCompleto = "Usuario vinculado actual",
+                    TextoManual = $"Usuario vinculado actual - {usuarioSeleccionadoId}"
+                });
+            }
+
+            ViewBag.UsuariosVinculables = usuariosVinculables;
 
             ViewBag.Jefes = await _context.Empleados
                 .AsNoTracking()
@@ -147,6 +167,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 var userIdParam = new SqlParameter("@UserId", this._userLoggedId);
 
                 await _context.Database.ExecuteSqlRawAsync("[RH].[GuardarEmpleado_SP] @Json, @UserId", jsonParam, userIdParam);
+                await ReforzarVinculacionEmpleadoAsync(empleadoSPDto);
 
                 return Json(new { success = true, message = "Accion ejecutada correctamente." });
             }
@@ -156,6 +177,42 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 return Json(new { success = false, message = "Error al crear el empleado: " + ex.Message });
             }
         }
+
+        private async Task ReforzarVinculacionEmpleadoAsync(EmpleadoSPDto empleadoSPDto)
+        {
+            Empleados? empleado = null;
+
+            if (empleadoSPDto.Id.HasValue)
+            {
+                empleado = await _context.Empleados
+                    .FirstOrDefaultAsync(x => x.Id == empleadoSPDto.Id.Value);
+            }
+
+            if (empleado == null && !string.IsNullOrWhiteSpace(empleadoSPDto.Cedula))
+            {
+                var cedula = empleadoSPDto.Cedula.Trim();
+
+                empleado = await _context.Empleados
+                    .OrderByDescending(x => x.Id)
+                    .FirstOrDefaultAsync(x => x.Cedula == cedula);
+            }
+
+            if (empleado == null)
+                return;
+
+            empleado.UsuarioVinculadoId = string.IsNullOrWhiteSpace(empleadoSPDto.UsuarioVinculadoId)
+                ? null
+                : empleadoSPDto.UsuarioVinculadoId.Trim();
+
+            if (empleadoSPDto.SucursalId > 0)
+                empleado.SucursalTrabajoId = empleadoSPDto.SucursalId;
+
+            empleado.ModificadoPorId = this._userLoggedId;
+            empleado.ModificadoEn = DateTime.Now;
+
+            await _context.SaveChangesAsync();
+        }
+
         [HttpPost]
         public async Task<IActionResult> ActivarEmpleado(int id)
         {
@@ -225,15 +282,24 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         public sealed class UsuarioVinculableItem
         {
             public string UserId { get; set; } = string.Empty;
+            public string Nombres { get; set; } = string.Empty;
+            public string Apellidos { get; set; } = string.Empty;
             public string NombreCompleto { get; set; } = string.Empty;
             public string Correo { get; set; } = string.Empty;
             public string Puesto { get; set; } = string.Empty;
             public string Sucursal { get; set; } = string.Empty;
+            public int SucursalId { get; set; }
+            public string? TextoManual { get; set; }
             public string TextoCorto =>
-                string.IsNullOrWhiteSpace(Correo)
-                    ? NombreCompleto
-                    : $"{NombreCompleto} - {Correo}";
+                !string.IsNullOrWhiteSpace(TextoManual)
+                    ? TextoManual
+                    : string.IsNullOrWhiteSpace(Correo)
+                        ? NombreCompleto
+                        : $"{NombreCompleto} - {Correo}";
             public string Texto =>
+                !string.IsNullOrWhiteSpace(TextoManual)
+                    ? TextoManual
+                    :
                 string.IsNullOrWhiteSpace(Correo)
                     ? $"{NombreCompleto} - {Puesto} ({Sucursal})"
                     : $"{NombreCompleto} - {Correo} - {Puesto} ({Sucursal})";

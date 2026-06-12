@@ -2,6 +2,13 @@
 @model NominaViewModels.GestionNominaViewModel
 @{
     ViewBag.Title = "Gestión de Nómina";
+    var esNominaEmpleado = Model.TipoNomina == "EMPLEADO";
+    var sucursales = Model.Detalles?
+        .Where(x => x.SucursalTrabajoId.HasValue)
+        .GroupBy(x => new { Id = x.SucursalTrabajoId!.Value, x.Sucursal })
+        .OrderBy(x => x.Key.Sucursal)
+        .Select(x => x.Key)
+        .ToList() ?? new();
 }
 
 @section styles {
@@ -115,6 +122,10 @@
                                         <i class="fas fa-calendar-check me-2"></i>@Model.FechaPago.ToString("dd/MM/yyyy")
                                     </span>
 
+                                    <span class="kpi-pill">
+                                        <i class="fas fa-layer-group me-2"></i>@Model.TipoNominaTexto
+                                    </span>
+
                                     <span class="kpi-pill @(Model.EstadoNombre == "Abierta" ? "kpi-success" : "kpi-danger")">
                                         @if (Model.EstadoNombre == "Abierta")
                                         {
@@ -147,17 +158,19 @@
                                         </a>
                                     }
 
-                                    <div class="dropdown d-inline-block">
-                                        <button type="button"
-                                                class="btn btn-white text-secondary border dropdown-toggle"
-                                                data-toggle="dropdown"
-                                                aria-haspopup="true"
-                                                aria-expanded="false">
+                                    @if (esNominaEmpleado)
+                                    {
+                                        <div class="dropdown d-inline-block">
+                                            <button type="button"
+                                                    class="btn btn-white text-secondary border dropdown-toggle"
+                                                    data-toggle="dropdown"
+                                                    aria-haspopup="true"
+                                                    aria-expanded="false">
 
-                                            <i class="fas fa-chart-bar mr-2"></i>Reportes
-                                        </button>
+                                                <i class="fas fa-chart-bar mr-2"></i>Reportes
+                                            </button>
 
-                                        <div class="dropdown-menu dropdown-menu-right shadow-sm">
+                                            <div class="dropdown-menu dropdown-menu-right shadow-sm">
 
                                             <a class="dropdown-item"
                                                href="@Url.Action("ReporteInss", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })">
@@ -203,10 +216,19 @@
                                                 Excel nómina completa
                                             </a>
 
+                                            </div>
                                         </div>
-                                    </div>
+                                    }
+                                    else
+                                    {
+                                        <a class="btn btn-white text-success border"
+                                           id="btnExcelNominaEspecial"
+                                           href="@Url.Action("ExcelNominaPeriodo", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })">
+                                            <i class="fas fa-file-excel me-2"></i>Excel nómina
+                                        </a>
+                                    }
 
-                                    @if (Model.Detalles != null && Model.Detalles.Any())
+                                    @if (esNominaEmpleado && Model.Detalles != null && Model.Detalles.Any())
                                     {
                                         <form action="@Url.Action("EncolarColillas", "Nomina", new { area = "RecursosHumanos" })" method="post" class="d-inline">
                                             <input type="hidden" name="id" value="@Model.PeriodoId" />
@@ -218,24 +240,23 @@
                                 </div>
                             </div>
                         </div>
-
-                        @if (Model.Detalles != null && Model.Detalles.Any())
-                        {
-                            <div class="mt-3 d-flex flex-wrap gap-2">
-                                <span class="kpi-pill">
-                                    <i class="fas fa-users me-2"></i>@Model.Detalles.Count empleados
-                                </span>
-                                <span class="kpi-pill">
-                                    <i class="fas fa-arrow-up me-2"></i>Ingresos: C$ @Model.TotalIngresosGeneral.ToString("N2")
-                                </span>
-                                <span class="kpi-pill kpi-danger">
-                                    <i class="fas fa-arrow-down me-2"></i>Deducciones: C$ @Model.TotalDeduccionesGeneral.ToString("N2")
-                                </span>
-                                <span class="kpi-pill kpi-success">
-                                    <i class="fas fa-wallet me-2"></i>Neto: C$ @Model.TotalNetoGeneral.ToString("N2")
-                                </span>
+                        <div class="mt-3 row g-2 align-items-end">
+                            <div class="col-md-4 col-lg-3">
+                                <label class="form-label text-uppercase text-muted-2 mb-1" style="font-size: 0.72rem;">Sucursal de trabajo</label>
+                                <select class="form-control" id="filtroSucursalNomina">
+                                    <option value="">Todas las sucursales</option>
+                                    @foreach (var sucursal in sucursales)
+                                    {
+                                        <option value="@sucursal.Id">@sucursal.Sucursal</option>
+                                    }
+                                </select>
                             </div>
-                        }
+                            <div class="col-md-auto">
+                                <button class="btn btn-light border" type="button" id="btnLimpiarFiltroSucursal">
+                                    <i class="fas fa-undo me-2"></i>Limpiar filtro
+                                </button>
+                            </div>
+                        </div>
                     </div>
 
                     <!-- TABLA DETALLE -->
@@ -246,6 +267,7 @@
                                     <th class="ps-4 text-uppercase text-muted-2" style="width: 50px;">#</th>
                                     <th class="text-uppercase text-muted-2">Empleado</th>
                                     <th class="text-uppercase text-muted-2">Cargo</th>
+                                    <th class="text-uppercase text-muted-2">Sucursal</th>
                                     <th class="text-end text-uppercase text-muted-2">Ingresos</th>
                                     <th class="text-end text-uppercase text-muted-2">Deducciones</th>
                                     <th class="text-end text-uppercase text-muted-2 pe-4">Neto a pagar</th>
@@ -259,7 +281,7 @@
                                     var index = 1;
                                     foreach (var item in Model.Detalles)
                                     {
-                                        <tr>
+                                        <tr data-sucursal-id="@(item.SucursalTrabajoId?.ToString() ?? "")">
                                             <td class="ps-4 text-muted">@index</td>
 
                                             <td>
@@ -282,6 +304,10 @@
                                                 <span class="badge bg-primary text-white">
                                                     <i class="fas fa-briefcase me-1"></i>@item.Cargo
                                                 </span>
+                                            </td>
+
+                                            <td>
+                                                <span class="small fw-semibold text-dark">@item.Sucursal</span>
                                             </td>
 
                                             <td class="text-end text-secondary">
@@ -311,7 +337,7 @@
                                 else
                                 {
                                     <tr>
-                                        <td colspan="7" class="text-center py-5 text-muted">
+                                        <td colspan="8" class="text-center py-5 text-muted">
                                             <i class="fas fa-info-circle me-2"></i>
                                             No hay empleados en esta nómina. Pulsa <strong>Generar nómina</strong> para calcular.
                                         </td>
@@ -323,7 +349,7 @@
                             {
                                 <tfoot class="border-top bg-light bg-opacity-50">
                                     <tr>
-                                        <td colspan="3" class="text-end text-uppercase py-3 pe-4 text-muted-2">
+                                        <td colspan="4" class="text-end text-uppercase py-3 pe-4 text-muted-2">
                                             Totales generales
                                         </td>
                                         <td class="text-end py-3 text-secondary">
@@ -406,6 +432,38 @@
                             frmGenerar.submit();
                         }
                     });
+                });
+            }
+
+            const filtroSucursal = document.getElementById('filtroSucursalNomina');
+            const btnLimpiarFiltro = document.getElementById('btnLimpiarFiltroSucursal');
+            const excelEspecial = document.getElementById('btnExcelNominaEspecial');
+            const excelBaseEspecial = '@Url.Action("ExcelNominaPeriodo", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })';
+
+            function aplicarFiltroSucursal() {
+                const sucursalId = filtroSucursal ? filtroSucursal.value : '';
+                document.querySelectorAll('tr[data-sucursal-id]').forEach(row => {
+                    const visible = !sucursalId || row.getAttribute('data-sucursal-id') === sucursalId;
+                    row.classList.toggle('d-none', !visible);
+                });
+
+                const excelUrl = sucursalId
+                    ? `${excelBaseEspecial}?sucursalId=${encodeURIComponent(sucursalId)}`
+                    : excelBaseEspecial;
+
+                if (excelEspecial) {
+                    excelEspecial.setAttribute('href', excelUrl);
+                }
+            }
+
+            if (filtroSucursal) {
+                filtroSucursal.addEventListener('change', aplicarFiltroSucursal);
+            }
+
+            if (btnLimpiarFiltro) {
+                btnLimpiarFiltro.addEventListener('click', function () {
+                    filtroSucursal.value = '';
+                    aplicarFiltroSucursal();
                 });
             }
         });

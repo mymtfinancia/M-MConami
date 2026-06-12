@@ -1,8 +1,8 @@
-@using taurus_cm.Models.RecursosHumanos.ViewModel
+﻿@using taurus_cm.Models.RecursosHumanos.ViewModel
 @model LiquidacionDetalleViewModel
 
 @{
-    ViewBag.Title = "Detalle de Liquidación";
+    ViewBag.Title = "Detalle de LiquidaciÃ³n";
 }
 
 @section styles
@@ -56,7 +56,7 @@
                                 </div>
 
                                 <div>
-                                    <h4 class="mb-0 text-primary">Detalle de Liquidación</h4>
+                                    <h4 class="mb-0 text-primary">Detalle de LiquidaciÃ³n</h4>
                                     <div class="page-subtitle">
                                         @Model.NombreEmpleado - @Model.TipoSalidaNombre
                                     </div>
@@ -69,6 +69,13 @@
                                class="btn btn-light border">
                                 <i class="fas fa-arrow-left me-2"></i>
                                 Volver
+                            </a>
+
+                            <a href="@Url.Action("Comprobante", "Liquidacion", new { area = "RecursosHumanos", id = Model.Id })"
+                               target="_blank"
+                               class="btn btn-outline-dark">
+                                <i class="fas fa-print me-2"></i>
+                                Comprobante
                             </a>
 
                             @if (Model.EstadoProcesoId != 3)
@@ -120,7 +127,7 @@
                     <div class="summary-card p-3 h-100">
                         <div class="d-flex align-items-center justify-content-between">
                             <div>
-                                <div class="text-muted small text-uppercase">Indemnización</div>
+                                <div class="text-muted small text-uppercase">IndemnizaciÃ³n</div>
                                 <h4 class="mb-0 mt-1 text-dark">C$ @Model.Indemnizacion.ToString("N2")</h4>
                             </div>
                             <div class="summary-icon bg-warning-subtle text-warning">
@@ -148,7 +155,7 @@
             <div class="row g-3 mb-3">
                 <div class="col-lg-6">
                     <div class="meta-card p-3 h-100">
-                        <h6 class="text-uppercase text-muted mb-3">Información general</h6>
+                        <h6 class="text-uppercase text-muted mb-3">InformaciÃ³n general</h6>
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <div class="small text-muted">Empleado</div>
@@ -176,12 +183,16 @@
                                 <div class="fw-semibold">@(Model.FechaSalida?.ToString("dd/MM/yyyy") ?? "")</div>
                             </div>
                             <div class="col-md-6">
-                                <div class="small text-muted">Fecha liquidación</div>
+                                <div class="small text-muted">Fecha liquidaciÃ³n</div>
                                 <div class="fw-semibold">@(Model.FechaLiquidacion?.ToString("dd/MM/yyyy") ?? "")</div>
                             </div>
                             <div class="col-md-6">
-                                <div class="small text-muted">Antigüedad</div>
-                                <div class="fw-semibold">@Model.AntiguedadAnios.ToString("N2") años</div>
+                                <div class="small text-muted">Dias laborados</div>
+                                <div class="fw-semibold">@Model.DiasAntiguedad</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="small text-muted">AntigÃ¼edad</div>
+                                <div class="fw-semibold">@Model.AntiguedadAnios.ToString("N2") aÃ±os</div>
                             </div>
                         </div>
                     </div>
@@ -189,26 +200,27 @@
 
                 <div class="col-lg-6">
                     <div class="meta-card p-3 h-100">
-                        <h6 class="text-uppercase text-muted mb-3">Parámetros de cálculo</h6>
+                        <h6 class="text-uppercase text-muted mb-3">ParÃ¡metros de cÃ¡lculo</h6>
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <div class="small text-muted">Salario promedio</div>
                                 <div class="fw-semibold">C$ @Model.SalarioPromedio.ToString("N2")</div>
                             </div>
                             <div class="col-md-6">
-                                <div class="small text-muted">Días vacaciones</div>
+                                <div class="small text-muted">DÃ­as vacaciones</div>
                                 <div class="fw-semibold">@Model.DiasVacacionesPendientes.ToString("N2")</div>
                             </div>
                             <div class="col-md-6">
-                                <div class="small text-muted">Días aguinaldo</div>
+                                <div class="small text-muted">DÃ­as periodo aguinaldo</div>
                                 <div class="fw-semibold">@Model.DiasAguinaldoPendiente.ToString("N2")</div>
+                                <div class="small text-muted">Dias calendario dentro del periodo actual de aguinaldo</div>
                             </div>
                             <div class="col-md-6">
-                                <div class="small text-muted">Días indemnización</div>
+                                <div class="small text-muted">DÃ­as indemnizaciÃ³n</div>
                                 <div class="fw-semibold">@Model.DiasIndemnizacion.ToString("N2")</div>
                             </div>
                             <div class="col-md-6">
-                                <div class="small text-muted">Días preaviso</div>
+                                <div class="small text-muted">DÃ­as preaviso</div>
                                 <div class="fw-semibold">@Model.DiasPreaviso</div>
                             </div>
                             <div class="col-md-6">
@@ -216,12 +228,16 @@
                                 <div class="fw-semibold">C$ @Model.Preaviso.ToString("N2")</div>
                             </div>
                             <div class="col-md-6">
-                                <div class="small text-muted">Días salario pendiente</div>
+                                <div class="small text-muted">DÃ­as salario pendiente</div>
                                 <div class="fw-semibold">@Model.DiasSalarioPendiente</div>
                             </div>
                             <div class="col-md-6">
                                 <div class="small text-muted">Salario pendiente</div>
                                 <div class="fw-semibold">C$ @Model.SalarioPendiente.ToString("N2")</div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="small text-muted">Saldo prestamos</div>
+                                <div class="fw-semibold text-danger">C$ @Model.SaldoPrestamos.ToString("N2")</div>
                             </div>
                         </div>
                     </div>
@@ -239,7 +255,7 @@
                         }
                         @if (!string.IsNullOrWhiteSpace(Model.ObservacionCalculo))
                         {
-                            <div class="mt-2"><strong>Cálculo:</strong> @Model.ObservacionCalculo</div>
+                            <div class="mt-2"><strong>CÃ¡lculo:</strong> @Model.ObservacionCalculo</div>
                         }
                     </div>
                 </div>
@@ -347,11 +363,11 @@
             let id = $(this).data('id');
 
             Swal.fire({
-                title: '¿Aprobar liquidación?',
-                text: 'La liquidación quedará aprobada para el proceso.',
+                title: 'Â¿Aprobar liquidaciÃ³n?',
+                text: 'La liquidaciÃ³n quedarÃ¡ aprobada para el proceso.',
                 icon: 'warning',
                 showCancelButton: true,
-                confirmButtonText: 'Sí, aprobar',
+                confirmButtonText: 'SÃ­, aprobar',
                 cancelButtonText: 'Cancelar',
                 confirmButtonColor: '#f0ad4e'
             }).then((result) => {
@@ -366,14 +382,14 @@
                         success: function (response) {
                             Swal.fire({
                                 icon: 'success',
-                                title: 'Liquidación aprobada',
+                                title: 'LiquidaciÃ³n aprobada',
                                 text: response.message
                             }).then(() => {
                                 location.reload();
                             });
                         },
                         error: function (xhr) {
-                            let mensaje = xhr.responseJSON?.message ?? 'Ocurrió un error inesperado.';
+                            let mensaje = xhr.responseJSON?.message ?? 'OcurriÃ³ un error inesperado.';
                             Swal.fire({
                                 icon: 'error',
                                 title: 'Error',
@@ -389,9 +405,9 @@
             let id = $(this).data('id');
 
             Swal.fire({
-                title: 'Rechazar liquidaciÃ³n',
+                title: 'Rechazar liquidaciÃƒÂ³n',
                 input: 'textarea',
-                inputLabel: 'ObservaciÃ³n',
+                inputLabel: 'ObservaciÃƒÂ³n',
                 inputPlaceholder: 'Motivo del rechazo...',
                 showCancelButton: true,
                 confirmButtonText: 'Rechazar',
@@ -409,14 +425,14 @@
                         success: function (response) {
                             Swal.fire({
                                 icon: 'success',
-                                title: 'LiquidaciÃ³n rechazada',
+                                title: 'LiquidaciÃƒÂ³n rechazada',
                                 text: response.message
                             }).then(() => {
                                 location.reload();
                             });
                         },
                         error: function (xhr) {
-                            let mensaje = xhr.responseJSON?.message ?? 'OcurriÃ³ un error inesperado.';
+                            let mensaje = xhr.responseJSON?.message ?? 'OcurriÃƒÂ³ un error inesperado.';
                             Swal.fire({
                                 icon: 'error',
                                 title: 'Error',

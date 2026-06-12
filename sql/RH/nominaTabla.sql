@@ -5,6 +5,7 @@ CREATE TABLE [RH].[NominaPeriodos](
 	[EstadoId] [int] NULL,
 	[CreadoEn] [datetime] NULL,
 	[CicloSalarialId] [int] NULL,
+	[TipoNomina] [varchar](20) NOT NULL,
 PRIMARY KEY CLUSTERED 
 (
 	[Id] ASC
@@ -20,6 +21,57 @@ REFERENCES [RH].[CiclosSalariales] ([Id])
 GO
 
 ALTER TABLE [RH].[NominaPeriodos] CHECK CONSTRAINT [FK_NominaPeriodos_CicloSalarial]
+GO
+
+IF COL_LENGTH('RH.NominaPeriodos', 'TipoNomina') IS NULL
+BEGIN
+    ALTER TABLE RH.NominaPeriodos
+        ADD TipoNomina VARCHAR(20) NOT NULL
+            CONSTRAINT DF_NominaPeriodos_TipoNomina_Temporal DEFAULT ('EMPLEADO');
+END
+GO
+
+IF OBJECT_ID('DF_NominaPeriodos_TipoNomina_Temporal', 'D') IS NOT NULL
+BEGIN
+    ALTER TABLE RH.NominaPeriodos DROP CONSTRAINT DF_NominaPeriodos_TipoNomina_Temporal;
+END
+GO
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.default_constraints dc
+    INNER JOIN sys.columns c ON c.default_object_id = dc.object_id
+    INNER JOIN sys.tables t ON t.object_id = c.object_id
+    INNER JOIN sys.schemas s ON s.schema_id = t.schema_id
+    WHERE s.name = 'RH'
+      AND t.name = 'NominaPeriodos'
+      AND c.name = 'TipoNomina'
+)
+BEGIN
+    ALTER TABLE RH.NominaPeriodos
+        ADD CONSTRAINT DF_NominaPeriodos_TipoNomina DEFAULT ('EMPLEADO') FOR TipoNomina;
+END
+GO
+
+IF EXISTS
+(
+    SELECT 1
+    FROM sys.check_constraints ck
+    INNER JOIN sys.tables t ON t.object_id = ck.parent_object_id
+    INNER JOIN sys.schemas s ON s.schema_id = t.schema_id
+    WHERE ck.name = 'CK_NominaPeriodos_TipoNomina'
+      AND s.name = 'RH'
+      AND t.name = 'NominaPeriodos'
+)
+BEGIN
+    ALTER TABLE RH.NominaPeriodos DROP CONSTRAINT CK_NominaPeriodos_TipoNomina;
+END
+GO
+
+ALTER TABLE RH.NominaPeriodos WITH CHECK
+    ADD CONSTRAINT CK_NominaPeriodos_TipoNomina
+        CHECK (TipoNomina IN ('EMPLEADO','COMISION','DEPRECIACION'));
 GO
 
 CREATE TABLE [RH].[NominaEmpleados](

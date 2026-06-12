@@ -1,0 +1,447 @@
+@using taurus_cm.Models.RecursosHumanos.ViewModel
+@model LiquidacionDetalleViewModel
+
+@{
+    ViewBag.Title = "Comprobante de liquidacion";
+    Layout = null;
+
+    var ingresos = Model.Ingresos ?? new List<LiquidacionConceptoViewModel>();
+    var deducciones = Model.Deducciones ?? new List<LiquidacionConceptoViewModel>();
+}
+
+@functions {
+    private string Money(decimal value) => $"C$ {value:N2}";
+    private string Number(decimal value) => value.ToString("N2");
+    private string DateText(DateTime? value) => value?.ToString("dd/MM/yyyy") ?? "-";
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewBag.Title</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 18px;
+            background: #eef0f2;
+            color: #111;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11px;
+        }
+
+        .toolbar {
+            width: 980px;
+            margin: 0 auto 12px auto;
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .btn {
+            border: 1px solid #b8b8b8;
+            border-radius: 5px;
+            background: #fff;
+            color: #111;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 8px 14px;
+        }
+
+        .btn-primary {
+            border-color: #111;
+            background: #111;
+            color: #fff;
+        }
+
+        .documento {
+            width: 980px;
+            min-height: 1260px;
+            margin: 0 auto;
+            padding: 16px 18px;
+            background: #fff;
+            border: 1px solid #222;
+        }
+
+        .titulo {
+            background: #e7eff7;
+            border-top: 2px solid #111;
+            border-bottom: 1px solid #111;
+            text-align: center;
+            font-size: 15px;
+            font-weight: 800;
+            text-decoration: underline;
+            padding: 5px 0;
+        }
+
+        .grid {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .grid td,
+        .grid th {
+            padding: 3px 4px;
+            vertical-align: top;
+        }
+
+        .label {
+            width: 150px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .value {
+            border-bottom: 1px solid #d0d0d0;
+            min-width: 130px;
+        }
+
+        .right {
+            text-align: right;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .bold {
+            font-weight: 800;
+        }
+
+        .section-title {
+            border-top: 2px solid #111;
+            border-bottom: 1px solid #111;
+            font-size: 11px;
+            font-weight: 800;
+            margin-top: 12px;
+            padding: 4px;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 2px;
+        }
+
+        .table th {
+            border-bottom: 1px solid #111;
+            font-size: 10px;
+            padding: 4px;
+            text-align: left;
+            text-transform: uppercase;
+        }
+
+        .table td {
+            border-bottom: 1px solid #e2e2e2;
+            padding: 4px;
+        }
+
+        .table tfoot td {
+            border-top: 1px solid #111;
+            border-bottom: none;
+            font-weight: 800;
+        }
+
+        .prestaciones-table {
+            width: 74%;
+            margin: 4px auto 0 auto;
+        }
+
+        .prestaciones-table th,
+        .prestaciones-table td {
+            text-align: center;
+        }
+
+        .prestaciones-table .concepto-prestacion {
+            text-align: left;
+        }
+
+        .resumen {
+            background: #eef4fb;
+            border: 1px solid #cbd8e6;
+            font-weight: 800;
+            padding: 7px;
+        }
+
+        .neto {
+            color: #006f3c;
+            font-size: 14px;
+        }
+
+        .negativo {
+            color: #b00020;
+        }
+
+        .legal {
+            border-top: 1px solid #111;
+            margin-top: 14px;
+            padding-top: 8px;
+            text-align: justify;
+            line-height: 1.45;
+        }
+
+        .firmas {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 58px;
+        }
+
+        .firmas td {
+            width: 50%;
+            padding: 0 45px 34px 45px;
+            text-align: center;
+        }
+
+        .firma-linea {
+            border-top: 1px solid #111;
+            padding-top: 6px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .muted {
+            color: #555;
+        }
+
+        .mb-8 {
+            margin-bottom: 8px;
+        }
+
+        @@media print {
+            @@page {
+                size: letter;
+                margin: 8mm;
+            }
+
+            body {
+                background: #fff;
+                padding: 0;
+            }
+
+            .toolbar {
+                display: none;
+            }
+
+            .documento {
+                width: 100%;
+                min-height: auto;
+                border: none;
+                margin: 0;
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <button type="button" class="btn" onclick="window.close()">Cerrar</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()">Imprimir / Descargar</button>
+    </div>
+
+    <main class="documento">
+        <div class="titulo">LIQUIDACION FINAL EN C$</div>
+
+        <table class="grid mb-8">
+            <tr>
+                <td class="label">Fecha elaboracion</td>
+                <td class="value">@DateText(Model.FechaLiquidacion)</td>
+                <td class="label">No.</td>
+                <td class="value right">@Model.Id</td>
+            </tr>
+            <tr>
+                <td class="label">Nombre empleado</td>
+                <td class="value" colspan="3">@Model.NombreEmpleado</td>
+            </tr>
+            <tr>
+                <td class="label">Codigo empleado</td>
+                <td class="value">@Model.CodigoEmpleado</td>
+                <td class="label">Puesto</td>
+                <td class="value">@Model.Cargo</td>
+            </tr>
+            <tr>
+                <td class="label">Motivo retiro</td>
+                <td class="value">@Model.TipoSalidaNombre</td>
+                <td class="label">Estado</td>
+                <td class="value">@Model.EstadoNombre</td>
+            </tr>
+            <tr>
+                <td class="label">Fecha ingreso</td>
+                <td class="value">@DateText(Model.FechaIngreso)</td>
+                <td class="label">Fecha salida</td>
+                <td class="value">@DateText(Model.FechaSalida)</td>
+            </tr>
+        </table>
+
+        <table class="grid mb-8">
+            <tr>
+                <td class="resumen">Salario promedio<br /><span>@Money(Model.SalarioPromedio)</span></td>
+                <td class="resumen">Antiguedad<br /><span>@Number(Model.AntiguedadAnios) anos</span></td>
+                <td class="resumen">Dias vacaciones<br /><span>@Number(Model.DiasVacacionesPendientes)</span></td>
+                <td class="resumen">Dias aguinaldo<br /><span>@Number(Model.DiasAguinaldoPendiente)</span></td>
+                <td class="resumen">Dias indemnizacion<br /><span>@Number(Model.DiasIndemnizacion)</span></td>
+                <td class="resumen right">Neto a recibir<br /><span class="neto @(Model.NetoPagar < 0 ? "negativo" : "")">@Money(Model.NetoPagar)</span></td>
+            </tr>
+        </table>
+
+        <div class="section-title">Ingresos</div>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Concepto</th>
+                    <th style="width: 130px;" class="right">Monto en C$</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (ingresos.Any())
+                {
+                    foreach (var item in ingresos)
+                    {
+                        <tr>
+                            <td>@item.Nombre</td>
+                            <td class="right">@Money(item.Monto)</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="2" class="center muted">Sin ingresos registrados.</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td class="right">Total ingresos</td>
+                    <td class="right">@Money(Model.TotalIngresos)</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div class="section-title">Deducciones</div>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Concepto</th>
+                    <th style="width: 130px;" class="right">Monto en C$</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (deducciones.Any())
+                {
+                    foreach (var item in deducciones)
+                    {
+                        <tr>
+                            <td>@item.Nombre</td>
+                            <td class="right">@Money(item.Monto)</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="2" class="center muted">Sin deducciones registradas.</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td class="right">Total deducciones</td>
+                    <td class="right">@Money(Model.TotalDeducciones)</td>
+                </tr>
+                <tr>
+                    <td class="right">Neto a recibir</td>
+                    <td class="right neto @(Model.NetoPagar < 0 ? "negativo" : "")">@Money(Model.NetoPagar)</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        <div class="section-title">Detalle de prestaciones sociales</div>
+        <table class="table prestaciones-table">
+            <thead>
+                <tr>
+                    <th>Concepto</th>
+                    <th>Dias</th>
+                    <th>Monto</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="concepto-prestacion">Aguinaldo</td>
+                    <td>@Number(Model.DiasAguinaldoPendiente)</td>
+                    <td>@Money(Model.Aguinaldo)</td>
+                </tr>
+                <tr>
+                    <td class="concepto-prestacion">Vacaciones</td>
+                    <td>@Number(Model.DiasVacacionesPendientes)</td>
+                    <td>@Money(Model.VacacionesPendientes)</td>
+                </tr>
+                <tr>
+                    <td class="concepto-prestacion">Indemnizacion</td>
+                    <td>@Number(Model.DiasIndemnizacion)</td>
+                    <td>@Money(Model.Indemnizacion)</td>
+                </tr>
+                <tr>
+                    <td class="concepto-prestacion">Salario pendiente</td>
+                    <td>@Model.DiasSalarioPendiente</td>
+                    <td>@Money(Model.SalarioPendiente)</td>
+                </tr>
+                <tr>
+                    <td class="concepto-prestacion">Saldo prestamos</td>
+                    <td>-</td>
+                    <td>@Money(Model.SaldoPrestamos)</td>
+                </tr>
+            </tbody>
+        </table>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Motivo) || !string.IsNullOrWhiteSpace(Model.ObservacionCalculo))
+        {
+            <div class="section-title">Observaciones</div>
+            <div class="legal" style="border-top:none;margin-top:0;">
+                @if (!string.IsNullOrWhiteSpace(Model.Motivo))
+                {
+                    <div><strong>Motivo:</strong> @Model.Motivo</div>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.ObservacionCalculo))
+                {
+                    <div><strong>Calculo:</strong> @Model.ObservacionCalculo</div>
+                }
+            </div>
+        }
+
+        <div class="legal">
+            Por este medio hago constar que he recibido de la empresa mi liquidacion final,
+            segun el detalle presentado en este documento. Firmo conforme con los montos
+            recibidos y con las deducciones aplicadas segun corresponda.
+        </div>
+
+        <table class="firmas">
+            <tr>
+                <td>
+                    <div class="firma-linea">Elaborado por Recursos Humanos</div>
+                </td>
+                <td>
+                    <div class="firma-linea">Revisado por</div>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    <div class="firma-linea">Recibi conforme</div>
+                    <div class="muted">@Model.NombreEmpleado</div>
+                </td>
+                <td>
+                    <div class="firma-linea">Autorizado por</div>
+                </td>
+            </tr>
+        </table>
+    </main>
+</body>
+</html>
