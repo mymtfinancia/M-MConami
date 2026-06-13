@@ -644,6 +644,21 @@
                 });
 
                 $(document).ready(function () {
+                    function mostrarSwalProceso(titulo, mensaje) {
+                        Swal.fire({
+                            title: titulo,
+                            text: mensaje,
+                            allowOutsideClick: false,
+                            allowEscapeKey: false,
+                            showConfirmButton: false,
+                            didOpen: () => Swal.showLoading()
+                        });
+                    }
+
+                    function cerrarSwalProceso() {
+                        Swal.close();
+                    }
+
                       $(".celular").inputmask({ "mask": "9999-9999" });
                     initPhotoSwipeFromDOM('#photoswipe-section, #photoswipe-section-cedula, #photoswipe-section-negocio');
 
@@ -848,6 +863,9 @@
                     });
 
                     $('.btn-guardar').click(function () {
+                        if ($(this).hasClass('disabled')) {
+                            return;
+                        }
 
                         let fechaCuota = $('.fecha-primer-cuota').val().ToServerStringDate();
                         const idOficialCredito = $('.oficial-credito-modal').val();
@@ -864,6 +882,7 @@
                         }
 
                         $('.btn-guardar').addClass('disabled');
+                        mostrarSwalProceso('Procesando', 'Guardando datos del desembolso...');
 
                         const modelo = {
                             Id: '@Model.IdSolicitudCredito',
@@ -894,14 +913,22 @@
                             if (response.success && response.message == "OK") {
                                 toastr.success("Datos guardados correctamente!");
                                 setTimeout(function () {
+                                    cerrarSwalProceso();
                                     location.reload();
                                 }, 1000);
                             }
                             if (!response.success) {
+                                cerrarSwalProceso();
+                                $('.btn-guardar').removeClass('disabled');
                                 toastr.warning(response.message);
                             }
                         });
-                        xhr.always(function (response) {
+                        xhr.fail(function () {
+                            cerrarSwalProceso();
+                            $('.btn-guardar').removeClass('disabled');
+                            toastr.error("Error al guardar los datos del desembolso.");
+                        });
+                        xhr.always(function () {
                         });
                     });
 
@@ -926,8 +953,13 @@
 
                     // Enviar los datos por AJAX
                     $btnEnviar.on('click', function () {
+                        if ($btnEnviar.prop('disabled')) {
+                            return;
+                        }
+
                         const comentario = $textarea.val().trim();
                         $btnEnviar.addClass("desable").attr("disabled", true);
+                        mostrarSwalProceso('Procesando', 'Enviando a reaprobación...');
 
                         // 1. Cambiar estado del desembolso
                         $.ajax({
@@ -951,17 +983,24 @@
                                             $('#modal-devolucion').modal('hide');
                                             toastr.success(response.message);
                                             setTimeout(() => {
+                                                cerrarSwalProceso();
                                                 window.location.href = '@Url.Action("Desembolsos", "UI", new { Area = "Reports" })'
                                             },1000)
+                                        } else {
+                                            cerrarSwalProceso();
+                                            toastr.error(response.message || 'No se pudo guardar el comentario.');
+                                            $btnEnviar.removeClass("desable").attr("disabled", false);
                                         }
                                     },
                                     error: function () {
+                                        cerrarSwalProceso();
                                         toastr.error('Error al guardar el comentario.');
                                         $btnEnviar.removeClass("desable").attr("disabled", false);
                                     }
                                 });
                             },
                             error: function () {
+                                cerrarSwalProceso();
                                 toastr.error('Error al cambiar el estado del desembolso.');
                                 $btnEnviar.removeClass("desable").attr("disabled", false);
                             }
@@ -1004,7 +1043,19 @@
                 
                 //Desembolso.
                 function desembolsar(ev) {
+                    if (UI.value.SaveLoading) {
+                        return;
+                    }
+
                     UI.value.SaveLoading = true;
+                    Swal.fire({
+                        title: 'Procesando',
+                        text: 'Confirmando desembolso...',
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        showConfirmButton: false,
+                        didOpen: () => Swal.showLoading()
+                    });
 
                     var idColaborador = $(".Colaboradores option:selected").val();
 
@@ -1023,14 +1074,19 @@
 
                                 nextTick(() => {
                                     setTimeout(function () {
+                                        Swal.close();
                                         location.href = "@Url.Action("Aprobados", "Bandejas", new { Area = "Credit" })"
                                     }, 1200);
                                 });
                             } else {
+                                Swal.close();
                                 toastr.warning(json.message);
                             }
                         })
-                        .catch(response => toastr.error("Error al desembolsar el credito."))
+                        .catch(response => {
+                            Swal.close();
+                            toastr.error("Error al desembolsar el credito.");
+                        })
                         .finally(() => UI.value.SaveLoading = false)
                 }
 
@@ -1081,7 +1137,19 @@
                     });
                 }
                 function retornar(ev) {
+                    if (UI.value.SaveLoading) {
+                        return;
+                    }
+
                     UI.value.SaveLoading = true;
+                    Swal.fire({
+                        title: 'Procesando',
+                        text: 'Enviando el crédito a reaprobación...',
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        showConfirmButton: false,
+                        didOpen: () => Swal.showLoading()
+                    });
 
                     fetch("@Url.Action("RetornarEstadoPendiente")", {
                         method: 'POST',
@@ -1097,14 +1165,19 @@
 
                                 nextTick(() => {
                                     setTimeout(function () {
+                                        Swal.close();
                                         location.href = "@Url.Action("Aprobados", "Bandejas", new { Area = "Credit" })"
                                     }, 1200);
                                 });
                             } else {
+                                Swal.close();
                                 toastr.warning(json.message);
                             }
                         })
-                        .catch(response => toastr.error("Error al enviar el credito a reaprobación."))
+                        .catch(response => {
+                            Swal.close();
+                            toastr.error("Error al enviar el credito a reaprobación.");
+                        })
                         .finally(() => UI.value.SaveLoading = false)
                 }
 
