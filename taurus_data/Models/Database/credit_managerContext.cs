@@ -113,6 +113,8 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<EntregaEfectivo> EntregaEfectivo { get; set; }
 
+    public virtual DbSet<EntregaEfectivoDetalle> EntregaEfectivoDetalle { get; set; }
+
     public virtual DbSet<EstadoCaja> EstadoCaja { get; set; }
 
     public virtual DbSet<EstadoCuentaCartera> EstadoCuentaCartera { get; set; }
@@ -2563,6 +2565,31 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.TotalNc)
                 .HasColumnType("decimal(12, 2)")
                 .HasColumnName("TotalNC");
+        });
+
+        modelBuilder.Entity<EntregaEfectivoDetalle>(entity =>
+        {
+            entity.ToTable("EntregaEfectivoDetalle", "Caja");
+
+            entity.HasIndex(e => e.IdDesembolso, "IX_EntregaEfectivoDetalle_IdDesembolso");
+
+            entity.HasIndex(e => e.IdEntregaEfectivo, "IX_EntregaEfectivoDetalle_IdEntregaEfectivo");
+
+            entity.HasIndex(e => new { e.IdEntregaEfectivo, e.IdDesembolso }, "UQ_EntregaEfectivoDetalle_Entrega_Desembolso").IsUnique();
+
+            entity.Property(e => e.CodigoCredito)
+                .IsRequired()
+                .HasMaxLength(30)
+                .IsUnicode(false);
+            entity.Property(e => e.CreadoEn)
+                .HasDefaultValueSql("(getdate())")
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_EntregaEfectivoDetalle_CreadoEn")
+                .HasColumnType("datetime");
+
+            entity.HasOne(d => d.IdEntregaEfectivoNavigation).WithMany(p => p.EntregaEfectivoDetalle)
+                .HasForeignKey(d => d.IdEntregaEfectivo)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_EntregaEfectivoDetalle_EntregaEfectivo");
         });
 
         modelBuilder.Entity<EstadoCaja>(entity =>

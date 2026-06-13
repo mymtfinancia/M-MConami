@@ -15,6 +15,7 @@
     int idRegistro = this.ViewBag.idRegistro;
     var cajaAbierta = this.ViewBag.cajaAbierta;
     int? IdPromotorOriginal = Model.IdPromotorOriginal ?? null;
+    List<ObtenerUsuariosResult> gestoresPromotores = ViewBag.GestoresPromotores;
 }
 
 <style>
@@ -559,6 +560,30 @@
                         <input class="form-control monto-cuota" type="text" inputmode="numeric"
                                value="@Model.CuotaCalculada.Value.ToString("N")" />
                     </div>
+                    <div class="form-group col-lg-6">
+                        <label class="text-muted">Gestor / Oficial de crédito</label>
+                        <select class="form-control oficial-credito-modal select2">
+                            <option value="0">--</option>
+                            @foreach (var item in gestoresPromotores)
+                            {
+                                <option value="@item.Id" @(Model.IdPromotor == item.Id ? "selected" : "")>
+                                    @(item.Nombre + " " + item.Apellido)
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-group col-lg-6">
+                        <label class="text-muted">Promotor</label>
+                        <select class="form-control promotor-credito-modal select2">
+                            <option value="0">--</option>
+                            @foreach (var item in gestoresPromotores)
+                            {
+                                <option value="@item.Id" @(IdPromotorOriginal == item.Id ? "selected" : "")>
+                                    @(item.Nombre + " " + item.Apellido)
+                                </option>
+                            }
+                        </select>
+                    </div>
                 </div>
 
                 <div class="form-row mt-2">
@@ -590,6 +615,7 @@
 @section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/dropzone/dropzone.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/toastr/toastr.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
     <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 }
 
@@ -599,6 +625,7 @@
     <script src="~/assets/vendor/libs/blueimp-gallery/gallery-fullscreen.js"></script>
     <script src="~/assets/vendor/libs/blueimp-gallery/gallery-indicator.js"></script>
     <script src="~/assets/vendor/libs/dropzone/dropzone.js"></script>
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
     <script src="~/Areas/Credit/Home/historial.js?v=1.0.4"></script>
     <script src="~/assets/vendor/libs/input-mask/jquery.inputmask.js"></script>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
@@ -619,6 +646,43 @@
                 $(document).ready(function () {
                       $(".celular").inputmask({ "mask": "9999-9999" });
                     initPhotoSwipeFromDOM('#photoswipe-section, #photoswipe-section-cedula, #photoswipe-section-negocio');
+
+                    $('.select2').not('.oficial-credito-modal, .promotor-credito-modal').select2({
+                        placeholder: "--",
+                        minimumResultsForSearch: 0,
+                        dropdownAutoWidth: true,
+                        width: '100%',
+                        dropdownCssClass: "select2-limit-height"
+                    });
+
+                    function initActualizarCreditoSelects() {
+                        const $modal = $('#modalActualizarCredito');
+
+                        $modal.find('.oficial-credito-modal, .promotor-credito-modal').each(function () {
+                            const $select = $(this);
+                            const currentValue = $select.val();
+
+                            if ($select.hasClass('select2-hidden-accessible')) {
+                                $select.select2('destroy');
+                            }
+
+                            $select.select2({
+                                placeholder: "--",
+                                minimumResultsForSearch: 0,
+                                dropdownAutoWidth: true,
+                                width: '100%',
+                                dropdownParent: $modal
+                            });
+
+                            if (currentValue != null) {
+                                $select.val(currentValue).trigger('change.select2');
+                            }
+                        });
+                    }
+
+                    $('#modalActualizarCredito').on('shown.bs.modal', function () {
+                        initActualizarCreditoSelects();
+                    });
                     const localeDate = {
                         "format": "DD/MM/YYYY",
                         "separator": " - ",
@@ -786,9 +850,18 @@
                     $('.btn-guardar').click(function () {
 
                         let fechaCuota = $('.fecha-primer-cuota').val().ToServerStringDate();
+                        const idOficialCredito = $('.oficial-credito-modal').val();
+                        const idPromotorOriginalCredito = $('.promotor-credito-modal').val();
 
-                        console.log(fechaCuota)
-                        const idOficialCredito = '@Model.IdPromotor';
+                        if (idOficialCredito == "0") {
+                            toastr.warning("Primero debe seleccionar el gestor u oficial de crédito.");
+                            return;
+                        }
+
+                        if (idPromotorOriginalCredito == "0") {
+                            toastr.warning("Primero debe seleccionar el promotor.");
+                            return;
+                        }
 
                         $('.btn-guardar').addClass('disabled');
 
@@ -805,7 +878,7 @@
                             CuotaCalculada: cuotaEditada ? $('.monto-cuota').val() : 0,
                             DiasCredito: $('.dias-credito').val(),
                             IdPromotor: idOficialCredito,
-                            IdPromotorOriginal:"@IdPromotorOriginal",
+                            IdPromotorOriginal: idPromotorOriginalCredito,
                             IdCliente: "@Model.IdCliente"
                         }
 

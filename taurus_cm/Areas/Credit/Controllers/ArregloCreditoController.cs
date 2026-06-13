@@ -175,7 +175,7 @@ namespace taurus_cm.Areas.Credit.Controllers
         // CREATE/EDIT (misma vista)
         // -------------------------
         [HttpGet]
-        public async Task<IActionResult> Create(int idCliente)
+        public async Task<IActionResult> Create(int idCliente, bool omitirValidacionActivo = false)
         {
 
             var credito = await _context.Cartera
@@ -184,17 +184,92 @@ namespace taurus_cm.Areas.Credit.Controllers
                 .FirstOrDefaultAsync();
 
             // Si ya existe un arreglo activo para el cliente, abrimos en modo edición (misma pantalla)
-            var existente = await _context.ArregloCobro
-                .Include(a => a.ArregloModalidadDia)
-                .Include(a => a.ArregloModalidadFecha)
-                .FirstOrDefaultAsync(a => a.IdCliente == idCliente && a.Activo && a.IdCredito == credito.IdCredito);
+            var existente = credito == null
+                ? null
+                : await _context.ArregloCobro
+                    .Include(a => a.ArregloModalidadDia)
+                    .Include(a => a.ArregloModalidadFecha)
+                    .FirstOrDefaultAsync(a => a.IdCliente == idCliente && a.Activo && a.IdCredito == credito.IdCredito);
 
-            if (existente != null)
+            if (existente != null && !omitirValidacionActivo)
                 return RedirectToAction(nameof(Edit), new { idArreglo = existente.IdArreglo });
 
             var vm = await BuildVmForClienteAsync(idCliente);
 
             return View("Arreglos", vm);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ValidarArregloActivo(int idCliente)
+        {
+            if (idCliente <= 0)
+                return BadRequest(new { success = false, message = "Cliente inválido." });
+
+            var credito = await _context.Cartera
+                .Where(c => c.IdCliente == idCliente && c.Saldo > 0)
+                .OrderByDescending(c => c.IdCredito)
+                .FirstOrDefaultAsync();
+
+            if (credito == null)
+                return Json(new
+                {
+                    success = true,
+                    tieneArregloActivo = false,
+                    urlCrear = Url.Action(nameof(Create), new { idCliente })
+                });
+
+            var arregloActivo = await _context.ArregloCobro
+                .AsNoTracking()
+                .FirstOrDefaultAsync(a => a.IdCliente == idCliente && a.Activo && a.IdCredito == credito.IdCredito);
+
+            return Json(new
+            {
+                success = true,
+                tieneArregloActivo = arregloActivo != null,
+                idArreglo = arregloActivo?.IdArreglo,
+                urlCrear = Url.Action(nameof(Create), new { idCliente }),
+                urlCrearNuevo = Url.Action(nameof(Create), new { idCliente, omitirValidacionActivo = true }),
+                urlVerActual = arregloActivo != null ? Url.Action(nameof(Edit), new { idArreglo = arregloActivo.IdArreglo }) : null
+            });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> InactivarYCrearNuevo(int idCliente)
+        {
+            if (idCliente <= 0)
+                return BadRequest(new { success = false, message = "Cliente inválido." });
+
+            var credito = await _context.Cartera
+                .Where(c => c.IdCliente == idCliente && c.Saldo > 0)
+                .OrderByDescending(c => c.IdCredito)
+                .FirstOrDefaultAsync();
+
+            if (credito == null)
+            {
+                return Json(new
+                {
+                    success = true,
+                    redirectUrl = Url.Action(nameof(Create), new { idCliente })
+                });
+            }
+
+            var arregloActivo = await _context.ArregloCobro
+                .FirstOrDefaultAsync(a => a.IdCliente == idCliente && a.Activo && a.IdCredito == credito.IdCredito);
+
+            if (arregloActivo != null)
+            {
+                arregloActivo.Activo = false;
+                arregloActivo.InactivadoEn = DateTime.Now;
+                arregloActivo.InactivadoPor = _applicationUser.UsuarioLogeado.Id;
+
+                await _context.SaveChangesAsync();
+            }
+
+            return Json(new
+            {
+                success = true,
+                redirectUrl = Url.Action(nameof(Create), new { idCliente, omitirValidacionActivo = true })
+            });
         }
         [HttpGet]
         [SecurityFilter("ListaArreglos")]
@@ -536,9 +611,94 @@ namespace taurus_cm.Areas.Credit.Controllers
                 .OrderByDescending(c => c.IdCredito)
                 .FirstOrDefaultAsync();
 
-            // Historial completo (incluye modalidad)
+            if (credito == null)
+                return NotFound();
+
+            var vm = await BuildDetalleVmAsync(idCliente, credito.IdCredito);
+
+            if (vm == null)
+                return RedirectToAction(nameof(Create), new { idCliente });
+
+            return View("Detalle", vm);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> DetalleModalPorCredito(int idCredito)
+        {
+            if (idCredito <= 0) return BadRequest();
+
+            var credito = await _context.Cartera
+                .AsNoTracking()
+                .FirstOrDefaultAsync(c => c.IdCredito == idCredito);
+
+            if (credito == null)
+                return NotFound();
+
+            var vm = await BuildDetalleVmAsync(credito.IdCliente, idCredito);
+
+            if (vm == null)
+                return NotFound();
+
+            return PartialView("_DetalleModal", vm);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> DetalleItemModal(int idArreglo)
+        {
+            if (idArreglo <= 0) return BadRequest();
+
+            var arreglo = await _context.ArregloCobro
+                .Include(a => a.ArregloModalidadDia)
+                .Include(a => a.ArregloModalidadFecha)
+                .FirstOrDefaultAsync(a => a.IdArreglo == idArreglo);
+
+            if (arreglo == null)
+                return NotFound();
+
+            var vm = await BuildVmForClienteAsync(arreglo.IdCliente);
+
+            vm.IdArreglo = arreglo.IdArreglo;
+            vm.IdCliente = arreglo.IdCliente;
+            vm.Telefono = arreglo.Telefono;
+            vm.IdCredito = arreglo.IdCredito;
+            vm.CodigoCredito = arreglo.CodigoCredito;
+            vm.FechaArreglo = arreglo.FechaArreglo;
+            vm.MontoAtraso = arreglo.MontoAtraso;
+            vm.CuotasPendientes = arreglo.CuotasPendientes;
+            vm.DiasEnAtraso = arreglo.DiasEnAtraso;
+            vm.FechaUltimoPago = arreglo.FechaUltimoPago;
+            vm.IdModalidad = arreglo.IdModalidad;
+            vm.MotivoAtraso = arreglo.MotivoAtraso;
+            vm.SaldoActual = arreglo.SaldoActual;
+
+            vm.DiasPago = arreglo.ArregloModalidadDia
+                .OrderBy(x => x.DiaSemana)
+                .Select(x => new ArregloCobroDiaPagoItem
+                {
+                    diaSemana = x.DiaSemana,
+                    monto = x.Monto ?? 0m
+                })
+                .ToList();
+
+            vm.PagosFecha = arreglo.ArregloModalidadFecha
+                .OrderBy(x => x.FechaPago)
+                .Select(x => new ArregloCobroFechaPagoItem
+                {
+                    fecha = x.FechaPago.Date,
+                    monto = x.Monto ?? 0m
+                })
+                .ToList();
+
+            ViewBag.ArregloActivo = arreglo.Activo;
+            ViewBag.InactivadoEn = arreglo.InactivadoEn;
+
+            return PartialView("_DetalleItemModal", vm);
+        }
+
+        private async Task<ArregloCobroDetalleVm?> BuildDetalleVmAsync(int idCliente, int idCredito)
+        {
             var historialEntities = await _context.ArregloCobro
-                .Where(a => a.IdCliente == idCliente && a.IdCredito == credito.IdCredito)
+                .Where(a => a.IdCliente == idCliente && a.IdCredito == idCredito)
                 .Include(a => a.ArregloModalidadDia)
                 .Include(a => a.ArregloModalidadFecha)
                 .OrderByDescending(a => a.Activo)
@@ -546,7 +706,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                 .ToListAsync();
 
             if (historialEntities.Count == 0)
-                return RedirectToAction(nameof(Create), new { idCliente });
+                return null;
 
             // Arreglo "Actual" = el activo si existe, si no el último por fecha
             var actualEntity = historialEntities.FirstOrDefault(a => a.Activo)
@@ -589,7 +749,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                 })
                 .ToList();
 
-            var vm = new ArregloCobroDetalleVm
+            return new ArregloCobroDetalleVm
             {
                 Actual = actualVm,
                 Historial = historialEntities.Select(a => new ArregloCobroHistItemVm
@@ -618,8 +778,6 @@ namespace taurus_cm.Areas.Credit.Controllers
                     InactivadoPor = a.InactivadoPor
                 }).ToList()
             };
-
-            return View("Detalle", vm);
         }
 
         #region Excel

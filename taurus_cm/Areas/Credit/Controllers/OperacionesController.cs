@@ -47,6 +47,8 @@ namespace taurus_cm.Areas.Credit.Controllers
                 .Where(dc => dc.Estado == true && puestos.Contains(dc.Puesto) && dc.Sucursal == credito.IdSucursal).OrderBy(c=> c.Sucursal)
                 .ToList();
 
+            var gestores_promotores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+
             InformacionClienteV cliente = _context.InformacionClienteV.Where(a => a.Id == idCliente).FirstOrDefault();
             List<FileData> totalFileData = new();
             List<Garantias> garantias = _context.Garantias.Where(a => a.IdCredito == idSolicitud).ToList();
@@ -82,6 +84,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             this.ViewBag.desdeTabla = desdeTabla;
             this.ViewBag.esAdmin = esAdmin;
             this.ViewBag.Colaboradores = colaboradores;
+            this.ViewBag.GestoresPromotores = gestores_promotores;
             this.ViewBag.IdDesembolsador = IdDesembolsador;
             this.ViewBag.estado = estado;
             this.ViewBag.idRegistro = idRegistro;
