@@ -82,4 +82,6 @@ public partial class EntregaEfectivo
     public string NombreDesembolsador { get; set; }
 
     public int? NumDesembolsos { get; set; }
+
+    public virtual ICollection<EntregaEfectivoDetalle> EntregaEfectivoDetalle { get; set; } = new List<EntregaEfectivoDetalle>();
 }

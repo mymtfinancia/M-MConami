@@ -78,6 +78,43 @@
                 window.open(`@Url.Action("ToPDF", "Export", new { area = "Reports", report = "Credito/EntregaEfectivo" })&IdEntrega=${id}`, params);
             });
 
+            $("table").on("click", ".btnEliminarEntrega", function () {
+                const id = $(this).data("id");
+                const fecInicio = $("#date-init").val().ToServerStringDate();
+                const fecFinal = $("#date-end").val().ToServerStringDate();
+                const idSucursal = $(".idSucursal").attr("data-value");
+
+                Swal.fire({
+                    title: '¿Eliminar entrega de efectivo?',
+                    text: 'Se eliminará la entrega y sus desembolsos asociados volverán a quedar disponibles para una nueva entrega.',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Sí, eliminar',
+                    cancelButtonText: 'Cancelar',
+                    confirmButtonColor: '#d33'
+                }).then((result) => {
+                    if (!result.isConfirmed) return;
+
+                    $.ajax({
+                        url: '@Url.Action("EliminarEntregaEfectivo")',
+                        type: 'POST',
+                        data: { id: id },
+                        success: function (response) {
+                            if (response?.success) {
+                                Swal.fire('Eliminada', response.message, 'success');
+                                cargarDatos(fecInicio, fecFinal, idSucursal);
+                                return;
+                            }
+
+                            Swal.fire('Error', response?.message ?? 'No se pudo eliminar la entrega.', 'error');
+                        },
+                        error: function () {
+                            Swal.fire('Error', 'No se pudo eliminar la entrega de efectivo.', 'error');
+                        }
+                    });
+                });
+            });
+
             $("#date-init, #date-end").datepicker({
                 format: 'dd/mm/yyyy',
                 autoclose: true
