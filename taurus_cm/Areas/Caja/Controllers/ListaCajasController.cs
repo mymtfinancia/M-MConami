@@ -557,6 +557,8 @@ namespace taurus_cm.Areas.Caja.Controllers
         }
         public async Task<ActionResult> ArqueoCaja(int IdCaja, int IdCajero)
         {
+            //validacion si existen desembolso en estado pendiente o devuelto 
+
             // Obtener información necesaria
             var colaborador = await _context.DatosGeneralesColaborador.FirstOrDefaultAsync(a => a.Id == IdCajero);
             var caja = await _context.Cajas.FirstOrDefaultAsync(a => a.Id == IdCaja);
@@ -587,6 +589,16 @@ namespace taurus_cm.Areas.Caja.Controllers
                     TempData["Error"] = "No se puede realizar el arqueo. Existen desembolsos pendientes por entregar en caja.";
                     return RedirectToAction("Caja", new { id = IdCaja });
 
+                }
+
+                int cantidad = await ContarDesembolsosPendientesAsync(caja.IdSucursal);
+
+                if (cantidad > 0)
+                {
+                    TempData["Error"] =
+                        $"No se puede realizar el arqueo. Existen {cantidad} desembolso(s) pendientes o devueltos.";
+
+                    return RedirectToAction("Caja", new { IdCaja });
                 }
             }
 
@@ -1171,7 +1183,17 @@ namespace taurus_cm.Areas.Caja.Controllers
             return Json(resultado);
         }
 
+       private async Task<int> ContarDesembolsosPendientesAsync(int idSucursal)
+        {
+            //estado pendiente anulado
+            List<int> estadosNoPermitidos = new() { 1, 3 };
 
+            return await _context.Desembolso
+                .CountAsync(d =>
+                    d.IdSucursal == idSucursal &&
+                    d.IdEstado.HasValue &&
+                    estadosNoPermitidos.Contains(d.IdEstado.Value));
+        }
     }
 
 }
