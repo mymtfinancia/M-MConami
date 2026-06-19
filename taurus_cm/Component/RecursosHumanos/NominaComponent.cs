@@ -304,7 +304,6 @@ namespace taurus_cm.Component.RecursosHumanos
                             IngresosBase = x.IngresosBase,
                             Bonificaciones = resumen?.Bonificaciones ?? 0,
                             Deducciones = resumen?.Deducciones ?? 0,
-                            Prestamos = resumen?.Prestamos ?? 0,
                             DeduccionesBase = x.DeduccionesBase,
                             BaseInss = x.BaseInss,
                             InssLaboral = x.InssLaboral,
@@ -351,6 +350,13 @@ namespace taurus_cm.Component.RecursosHumanos
                     .Select(x =>
                     {
                         resumenReporte.TryGetValue(x.NominaEmpleadoId, out var resumen);
+                        var totalIngresosDistribucion = x.IngresosBase + x.IngresosBono;
+                        var inssBase = x.InssLaboral;
+                        var inssBono = 0m;
+                        var irBase = totalIngresosDistribucion > 0
+                            ? Math.Round(x.Ir * (x.IngresosBase / totalIngresosDistribucion), 2)
+                            : x.Ir;
+                        var irBono = x.Ir - irBase;
 
                         return new NominaViewModels.ReporteNominaBaseBonoFilaViewModel
                         {
@@ -364,11 +370,24 @@ namespace taurus_cm.Component.RecursosHumanos
                             BonoFijo = x.BonoFijo,
                             Bonificaciones = resumen?.Bonificaciones ?? 0,
                             Deducciones = resumen?.Deducciones ?? 0,
-                            Prestamos = resumen?.Prestamos ?? 0,
                             InssLaboral = x.InssLaboral,
                             Ir = x.Ir,
                             NetoBase = x.NetoBase,
-                            NetoBono = x.NetoBono
+                            NetoBono = x.NetoBono,
+                            BaseSalarioMensual = x.SalarioBase * 2,
+                            BaseValorPagar = x.IngresosBase,
+                            BaseTotalIngresos = x.IngresosBase,
+                            BaseInssLaboral = inssBase,
+                            BaseOtrasDeducciones = (resumen?.OtrasBase ?? 0) + irBase,
+                            BaseAdelanto = resumen?.AdelantoBase ?? 0,
+                            BasePrestamo = resumen?.PrestamoBase ?? 0,
+                            BonoSalarioMensual = x.BonoFijo * 2,
+                            BonoValorPagar = x.IngresosBono,
+                            BonoTotalIngresos = x.IngresosBono,
+                            BonoInssLaboral = inssBono,
+                            BonoOtrasDeducciones = (resumen?.OtrasBono ?? 0) + irBono,
+                            BonoAdelanto = resumen?.AdelantoBono ?? 0,
+                            BonoPrestamo = resumen?.PrestamoBono ?? 0
                         };
                     })
                     .ToList()

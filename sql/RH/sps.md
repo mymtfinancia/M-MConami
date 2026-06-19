@@ -133,6 +133,7 @@ BEGIN
     SET NOCOUNT ON;
 
     DECLARE @FechaIngreso DATE;
+    DECLARE @CedulaEmpleado NVARCHAR(50);
     DECLARE @SalarioBase DECIMAL(18,2);
     DECLARE @BonoFijo DECIMAL(18,2);
     DECLARE @SalarioContrato DECIMAL(18,2);
@@ -259,6 +260,7 @@ BEGIN
 
     SELECT
         @FechaIngreso = ISNULL(E.FechaIngreso, E.FechaContratacion),
+        @CedulaEmpleado = E.Cedula,
         @SalarioBase = ISNULL(E.SalarioBase, 0),
         @BonoFijo = ISNULL(E.Bonofijo, 0)
     FROM RH.Empleados E
@@ -473,11 +475,19 @@ BEGIN
         SET @SalarioProporcional = ROUND(@SalarioDiarioUltimo * @DiasSalarioPendiente, 2);
     END
 
-    SELECT
-        @SaldoPrestamos = ISNULL(SUM(ISNULL(PE.Saldo, 0)), 0)
-    FROM RH.PrestamosEmpleados PE
-    WHERE PE.EmpleadoId = @EmpleadoId
-      AND ISNULL(PE.Saldo, 0) > 0;
+    SET @SaldoPrestamos = 0;
+
+    IF OBJECT_ID('Credito.Cartera', 'U') IS NOT NULL
+       AND ISNULL(@CedulaEmpleado, '') <> ''
+    BEGIN
+        SELECT
+            @SaldoPrestamos = ISNULL(SUM(ISNULL(C.Saldo, 0)), 0)
+        FROM Credito.Cartera C
+        WHERE REPLACE(REPLACE(ISNULL(C.Cedula, ''), '-', ''), ' ', '')
+            = REPLACE(REPLACE(ISNULL(@CedulaEmpleado, ''), '-', ''), ' ', '')
+          AND ISNULL(C.Saldo, 0) > 0
+          AND (C.IdEstado = 4 OR UPPER(ISNULL(C.Estado, '')) = 'ACTIVO');
+    END
 
     SELECT
         @OtrasDeducciones = ISNULL(SUM(

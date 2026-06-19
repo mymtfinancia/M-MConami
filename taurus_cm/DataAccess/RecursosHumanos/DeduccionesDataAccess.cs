@@ -177,7 +177,19 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             var modelo = new DeduccionesCreditosActivosViewModel
             {
                 PuedeCrearRegistro = PuedeGestionarDeducciones(ObtenerUsuarioActual().IdPuesto),
-                Conceptos = await ObtenerConceptosMovimientoAsync()
+                Conceptos = await ObtenerConceptosMovimientoAsync(),
+                TieneNominaEmpleadoAbierta = await _context.NominaPeriodos
+                    .AsNoTracking()
+                    .AnyAsync(x => x.EstadoId == 1 && (x.TipoNomina ?? "EMPLEADO") == "EMPLEADO"),
+                TieneNominaEmpleadoCalculada = await _context.NominaPeriodos
+                    .AsNoTracking()
+                    .Where(x => x.EstadoId == 1 && (x.TipoNomina ?? "EMPLEADO") == "EMPLEADO")
+                    .Join(
+                        _context.NominaEmpleados.AsNoTracking(),
+                        periodo => periodo.Id,
+                        nominaEmpleado => nominaEmpleado.NominaPeriodoId,
+                        (periodo, nominaEmpleado) => nominaEmpleado.Id)
+                    .AnyAsync()
             };
 
             if (empleadoIds.Count == 0)
@@ -198,6 +210,9 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                         CAST('' AS NVARCHAR(50)) AS CodigoCredito,
                         CAST(NULL AS INT) AS NumeroCuota,
                         CAST(NULL AS DATETIME) AS FechaCuota,
+                        CAST(0 AS INT) AS NominaPeriodoId,
+                        CAST(NULL AS DATETIME) AS NominaFechaInicio,
+                        CAST(NULL AS DATETIME) AS NominaFechaFin,
                         CAST(0 AS DECIMAL(18,2)) AS SalarioBase,
                         CAST(0 AS DECIMAL(18,2)) AS BonoFijo,
                         CAST(0 AS DECIMAL(18,2)) AS BonificacionesActivas,
@@ -221,10 +236,25 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     ISNULL(C.CodigoCredito, CONVERT(NVARCHAR(50), C.IdCredito)) AS CodigoCredito,
                     P.NumeroCuota,
                     P.FechaPago AS FechaCuota,
-                    CAST(ISNULL(E.SalarioBase, 0) AS DECIMAL(18,2)) AS SalarioBase,
-                    CAST(ISNULL(E.Bonofijo, 0) AS DECIMAL(18,2)) AS BonoFijo,
-                    CAST(ISNULL(BN.TotalBonificaciones, 0) AS DECIMAL(18,2)) AS BonificacionesActivas,
-                    CAST(ISNULL(DE.TotalDeducciones, 0) AS DECIMAL(18,2)) AS DeduccionesActivas,
+                    NOM.NominaPeriodoId,
+                    NOM.FechaInicio AS NominaFechaInicio,
+                    NOM.FechaFin AS NominaFechaFin,
+                    CAST(ISNULL(NOM.SalarioBasePeriodo, 0) AS DECIMAL(18,2)) AS SalarioBase,
+                    CAST(ISNULL(NOM.BonoFijoPeriodo, 0) AS DECIMAL(18,2)) AS BonoFijo,
+                    CAST(
+                        CASE
+                            WHEN ISNULL(NOM.BonificacionesPeriodo, 0) > ISNULL(BN.TotalBonificaciones, 0)
+                            THEN ISNULL(NOM.BonificacionesPeriodo, 0)
+                            ELSE ISNULL(BN.TotalBonificaciones, 0)
+                        END
+                    AS DECIMAL(18,2)) AS BonificacionesActivas,
+                    CAST(
+                        CASE
+                            WHEN ISNULL(NOM.TotalDeduccionesPeriodo, 0) > ISNULL(DE.TotalDeducciones, 0)
+                            THEN ISNULL(NOM.TotalDeduccionesPeriodo, 0)
+                            ELSE ISNULL(DE.TotalDeducciones, 0)
+                        END
+                    AS DECIMAL(18,2)) AS DeduccionesActivas,
                     CAST(ISNULL(C.Saldo, 0) AS DECIMAL(18,2)) AS SaldoCredito,
                     CAST(ISNULL(P.Cuota, 0) AS DECIMAL(18,2)) AS MontoCuota,
                     CAST(CASE WHEN ISNULL(P.MontoPendiente, 0) > 0 THEN P.MontoPendiente ELSE 0 END AS DECIMAL(18,2)) AS MontoPendienteCuota,
@@ -256,8 +286,30 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 ) P
                 LEFT JOIN RH.Cargos CG
                     ON CG.Id = E.CargoId
-                LEFT JOIN dbo.Sucursal S
+                LEFT JOIN Catalogo.Sucursal S
                     ON S.Id = E.SucursalTrabajoId
+                OUTER APPLY
+                (
+                    SELECT TOP 1
+                        NP.Id AS NominaPeriodoId,
+                        NP.FechaInicio,
+                        NP.FechaFin,
+                        NE.SalarioBase AS SalarioBasePeriodo,
+                        NE.BonoFijo AS BonoFijoPeriodo,
+                        CASE
+                            WHEN ISNULL(NE.TotalIngresos, ISNULL(NE.TotalIngresosBase, 0) + ISNULL(NE.TotalIngresosBono, 0)) - ISNULL(NE.SalarioBase, 0) - ISNULL(NE.BonoFijo, 0) > 0
+                            THEN ISNULL(NE.TotalIngresos, ISNULL(NE.TotalIngresosBase, 0) + ISNULL(NE.TotalIngresosBono, 0)) - ISNULL(NE.SalarioBase, 0) - ISNULL(NE.BonoFijo, 0)
+                            ELSE 0
+                        END AS BonificacionesPeriodo,
+                        ISNULL(NE.TotalDeducciones, 0) AS TotalDeduccionesPeriodo
+                    FROM RH.NominaEmpleados NE
+                    INNER JOIN RH.NominaPeriodos NP
+                        ON NP.Id = NE.NominaPeriodoId
+                    WHERE NE.EmpleadoId = E.Id
+                      AND ISNULL(NP.TipoNomina, 'EMPLEADO') = 'EMPLEADO'
+                      AND NP.EstadoId = 1
+                    ORDER BY ISNULL(NP.FechaInicio, NP.CreadoEn) DESC, NP.Id DESC
+                ) NOM
                 OUTER APPLY
                 (
                     SELECT SUM(ISNULL(B.Monto, 0)) AS TotalBonificaciones
@@ -265,6 +317,22 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     WHERE B.EmpleadoId = E.Id
                       AND ISNULL(B.Activa, 1) = 1
                       AND ISNULL(B.Aprobado, 0) = 1
+                      AND ISNULL(B.TipoNomina, 'EMPLEADO') = 'EMPLEADO'
+                      AND
+                      (
+                          NOM.FechaInicio IS NULL
+                          OR
+                          (
+                              ISNULL(B.TipoBonificacion, 'UNICA') = 'UNICA'
+                              AND B.Fecha BETWEEN NOM.FechaInicio AND NOM.FechaFin
+                          )
+                          OR
+                          (
+                              ISNULL(B.TipoBonificacion, 'UNICA') = 'CICLICA'
+                              AND NOM.FechaFin >= ISNULL(B.FechaInicio, B.Fecha)
+                              AND NOM.FechaInicio <= ISNULL(B.FechaFin, NOM.FechaFin)
+                          )
+                      )
                 ) BN
                 OUTER APPLY
                 (
@@ -273,11 +341,38 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     WHERE D.EmpleadoId = E.Id
                       AND ISNULL(D.Activa, 1) = 1
                       AND ISNULL(D.Aprobado, 0) = 1
+                      AND
+                      (
+                          NOM.FechaInicio IS NULL
+                          OR
+                          (
+                              ISNULL(D.TipoDeduccion, 'UNICA') = 'UNICA'
+                              AND D.Fecha BETWEEN NOM.FechaInicio AND NOM.FechaFin
+                          )
+                          OR
+                          (
+                              ISNULL(D.TipoDeduccion, 'UNICA') IN ('CICLICA', 'PORCENTUAL')
+                              AND NOM.FechaFin >= ISNULL(D.FechaInicio, D.Fecha)
+                              AND NOM.FechaInicio <= ISNULL(D.FechaFin, NOM.FechaFin)
+                          )
+                      )
                 ) DE
                 WHERE E.EstadoId = 2
                   AND ISNULL(E.Cedula, '') <> ''
+                  AND NOM.NominaPeriodoId IS NOT NULL
                   AND C.Saldo > 0
                   AND P.Id IS NOT NULL
+                  AND NOT EXISTS
+                  (
+                      SELECT 1
+                      FROM RH.Deducciones DA
+                      WHERE DA.EmpleadoId = E.Id
+                        AND ISNULL(DA.Activa, 1) = 1
+                        AND ISNULL(DA.Aprobado, 0) = 1
+                        AND ISNULL(DA.TipoDeduccion, 'UNICA') = 'UNICA'
+                        AND DA.Fecha BETWEEN NOM.FechaInicio AND NOM.FechaFin
+                        AND DA.Concepto = CONCAT('Pago de prestamo - ', ISNULL(C.CodigoCredito, CONVERT(NVARCHAR(50), C.IdCredito)))
+                  )
                 ORDER BY S.Nombre, E.Nombres, E.Apellidos, P.FechaPago;";
 
             var filas = await _context.SqlQueryAsync<DeduccionCreditoActivoViewModel>(sql);

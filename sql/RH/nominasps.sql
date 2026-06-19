@@ -78,6 +78,7 @@ BEGIN
         THROW;
     END CATCH
 END
+GO
 ALTER   PROCEDURE [RH].[SP_AplicarDeduccionesNomina]
 (
     @NominaEmpleadoId INT,
@@ -314,17 +315,6 @@ BEGIN
         WHERE a.DeduccionId IS NOT NULL;
  
         /* =========================================================
-           MARCAR DEDUCCIONES UNICAS COMO INACTIVAS
-           ========================================================= */
-        UPDATE d
-        SET
-            d.Activa = 0
-        FROM RH.Deducciones d
-        INNER JOIN #DeduccionesAplicables a
-            ON a.DeduccionId = d.Id
-        WHERE d.TipoDeduccion = 'UNICA';
- 
-        /* =========================================================
            ACTUALIZAR CUOTAS DE PRESTAMOS
            ========================================================= */
         UPDATE pd
@@ -381,148 +371,128 @@ BEGIN
     END CATCH
 END
 GO
-CREATE OR ALTER PROCEDURE [RH].[SP_SincronizarBonificacionesComisionNomina]
-(
-    @NominaPeriodoId INT
-)
-AS
-BEGIN
-    SET NOCOUNT ON;
-
-    DECLARE
-        @FechaInicio DATE,
-        @FechaFin DATE,
-        @TipoNomina VARCHAR(20),
-        @CicloSalarialId INT,
-        @FactorProrrateo DECIMAL(18,6);
-
-    SELECT
-        @FechaInicio = FechaInicio,
-        @FechaFin = FechaFin,
-        @TipoNomina = ISNULL(TipoNomina, 'EMPLEADO'),
-        @CicloSalarialId = CicloSalarialId
-    FROM RH.NominaPeriodos
-    WHERE Id = @NominaPeriodoId;
-
-    IF @FechaInicio IS NULL OR @FechaFin IS NULL
-        RETURN;
-
-    IF @TipoNomina <> 'COMISION'
-        RETURN;
-
-    IF DAY(@FechaInicio) <> 1 OR DAY(@FechaFin) <> 15
-        RETURN;
-
-    DECLARE
-        @MesInicio DATE = DATEFROMPARTS(YEAR(@FechaInicio), MONTH(@FechaInicio), 1),
-        @MesFin DATE = DATEADD(MONTH, 1, DATEFROMPARTS(YEAR(@FechaInicio), MONTH(@FechaInicio), 1));
-
-    IF OBJECT_ID('Comisiones.comisionesMensualesV', 'V') IS NULL
-        RETURN;
-
-    ;WITH EmpleadosComision AS
+    CREATE OR ALTER PROCEDURE [RH].[SP_SincronizarBonificacionesComisionNomina]
     (
+        @NominaPeriodoId INT
+    )
+    AS
+    BEGIN
+        SET NOCOUNT ON;
+
+        DECLARE
+            @FechaInicio DATE,
+            @FechaFin DATE,
+            @TipoNomina VARCHAR(20),
+            @CicloSalarialId INT,
+            @FactorProrrateo DECIMAL(18,6),
+            @ObservacionAuto NVARCHAR(500);
+
         SELECT
-            E.Id AS EmpleadoId,
-            MontoComision = SUM(ISNULL(CM.Comision, 0))
-        FROM RH.Empleados E
-        LEFT JOIN dbo.Usuarios U
-            ON TRY_CONVERT(UNIQUEIDENTIFIER, E.UsuarioVinculadoId) = U.UserId
-        INNER JOIN Comisiones.comisionesMensualesV CM
-            ON CM.ColaboradorId = COALESCE(U.Id, TRY_CONVERT(INT, E.UsuarioVinculadoId))
-        WHERE E.EstadoId = 2
-          AND ISNULL(E.UsuarioVinculadoId, '') <> ''
-          AND CM.FechaGeneracion >= @MesInicio
-          AND CM.FechaGeneracion < @MesFin
-          AND ISNULL(CM.Comision, 0) > 0
-          AND ISNULL(CM.Tipo, 1) = 1
-        GROUP BY E.Id
-    )
-    DELETE B
-    FROM RH.Bonificaciones B
-    INNER JOIN EmpleadosComision EC
-        ON EC.EmpleadoId = B.EmpleadoId
-    WHERE B.TipoNomina = 'COMISION'
-      AND ISNULL(B.TipoBonificacion, 'UNICA') IN ('UNICA', 'CICLICA')
-      AND (
-            B.Fecha BETWEEN @FechaInicio AND @FechaFin
-         OR (B.FechaInicio = @FechaInicio AND B.FechaFin = @FechaFin)
-      )
-      AND B.Concepto = N'Comision'
-      AND B.Observacion LIKE N'%AUTO_COMISION_MENSUAL%';
+            @FechaInicio = FechaInicio,
+            @FechaFin = FechaFin,
+            @TipoNomina = ISNULL(TipoNomina, 'EMPLEADO'),
+            @CicloSalarialId = CicloSalarialId
+        FROM RH.NominaPeriodos
+        WHERE Id = @NominaPeriodoId;
 
-    ;WITH EmpleadosComision AS
-    (
+        IF @FechaInicio IS NULL OR @FechaFin IS NULL
+            RETURN;
+
+        IF @TipoNomina <> 'COMISION'
+            RETURN;
+
+        IF DAY(@FechaInicio) <> 1 OR DAY(@FechaFin) <> 15
+            RETURN;
+
+        DECLARE
+            @MesInicio DATE = DATEFROMPARTS(YEAR(@FechaInicio), MONTH(@FechaInicio), 1),
+            @MesFin DATE = DATEADD(MONTH, 1, DATEFROMPARTS(YEAR(@FechaInicio), MONTH(@FechaInicio), 1));
+
+        IF OBJECT_ID('Comisiones.comisionesMensualesV', 'V') IS NULL
+            RETURN;
+
+        SET @ObservacionAuto =
+            CONCAT(N'AUTO_COMISION_MENSUAL | Periodo ', CONVERT(NVARCHAR(10), @FechaInicio, 120), N' al ', CONVERT(NVARCHAR(10), @FechaFin, 120));
+
+        DELETE B
+        FROM RH.Bonificaciones B
+        WHERE B.TipoNomina = 'COMISION'
+          AND ISNULL(B.TipoBonificacion, 'UNICA') = 'UNICA'
+          AND B.Concepto = N'Comision'
+          AND B.Observacion = @ObservacionAuto;
+
+        ;WITH EmpleadosComision AS
+        (
+            SELECT
+                E.Id AS EmpleadoId,
+                MontoComision = SUM(ISNULL(CM.Comision, 0))
+            FROM RH.Empleados E
+            LEFT JOIN Colaborador.DatosGeneralesColaborador U
+                ON TRY_CONVERT(UNIQUEIDENTIFIER, E.UsuarioVinculadoId) = U.UserId
+            INNER JOIN Comisiones.comisionesMensualesV CM
+                ON CM.ColaboradorId = COALESCE(U.Id, TRY_CONVERT(INT, E.UsuarioVinculadoId))
+            WHERE E.EstadoId = 2
+              AND ISNULL(E.UsuarioVinculadoId, '') <> ''
+              AND CM.FechaGeneracion >= @MesInicio
+              AND CM.FechaGeneracion < @MesFin
+              AND ISNULL(CM.Comision, 0) > 0
+              AND ISNULL(CM.Tipo, 1) = 1
+            GROUP BY E.Id
+        )
+        INSERT INTO RH.Bonificaciones
+        (
+            EmpleadoId,
+            Fecha,
+            Monto,
+            Concepto,
+            Habitual,
+            AfectaINSS,
+            AfectaIR,
+            Aprobado,
+            TipoAplicacion,
+            TipoNomina,
+            AfectaPrestaciones,
+            Observacion,
+            TipoBonificacion,
+            FechaInicio,
+            FechaFin,
+            Activa
+        )
         SELECT
-            E.Id AS EmpleadoId,
-            MontoComision = SUM(ISNULL(CM.Comision, 0))
-        FROM RH.Empleados E
-        LEFT JOIN dbo.Usuarios U
-            ON TRY_CONVERT(UNIQUEIDENTIFIER, E.UsuarioVinculadoId) = U.UserId
-        INNER JOIN Comisiones.comisionesMensualesV CM
-            ON CM.ColaboradorId = COALESCE(U.Id, TRY_CONVERT(INT, E.UsuarioVinculadoId))
-        WHERE E.EstadoId = 2
-          AND ISNULL(E.UsuarioVinculadoId, '') <> ''
-          AND CM.FechaGeneracion >= @MesInicio
-          AND CM.FechaGeneracion < @MesFin
-          AND ISNULL(CM.Comision, 0) > 0
-          AND ISNULL(CM.Tipo, 1) = 1
-        GROUP BY E.Id
-    )
-    INSERT INTO RH.Bonificaciones
-    (
-        EmpleadoId,
-        Fecha,
-        Monto,
-        Concepto,
-        Habitual,
-        AfectaINSS,
-        AfectaIR,
-        Aprobado,
-        TipoAplicacion,
-        TipoNomina,
-        AfectaPrestaciones,
-        Observacion,
-        TipoBonificacion,
-        FechaInicio,
-        FechaFin,
-        Activa
-    )
-    SELECT
-        EC.EmpleadoId,
-        CONVERT(DATE, GETDATE()),
-        EC.MontoComision,
-        N'Comision',
-        0,
-        0,
-        0,
-        1,
-        'BONO',
-        'COMISION',
-        1,
-        CONCAT(N'AUTO_COMISION_MENSUAL | Periodo ', CONVERT(NVARCHAR(10), @FechaInicio, 120), N' al ', CONVERT(NVARCHAR(10), @FechaFin, 120)),
-        'UNICA',
-        NULL,
-        NULL,
-        1
-    FROM EmpleadosComision EC
-    WHERE EC.MontoComision > 0;
-END
-GO
+            EC.EmpleadoId,
+            @FechaInicio,
+            EC.MontoComision,
+            N'Comision',
+            0,
+            0,
+            0,
+            1,
+            'BONO',
+            'COMISION',
+            1,
+            @ObservacionAuto,
+            'UNICA',
+            NULL,
+            NULL,
+            1
+        FROM EmpleadosComision EC
+        WHERE EC.MontoComision > 0;
+    END
+    GO  
 
-IF OBJECT_ID('RH.SP_SincronizarDeduccionesCreditoNomina', 'P') IS NOT NULL
-BEGIN
-    DROP PROCEDURE RH.SP_SincronizarDeduccionesCreditoNomina;
-END
-GO
+    IF OBJECT_ID('RH.SP_SincronizarDeduccionesCreditoNomina', 'P') IS NOT NULL
+    BEGIN
+        DROP PROCEDURE RH.SP_SincronizarDeduccionesCreditoNomina;
+    END
+    GO
 
-IF OBJECT_ID('RH.Deducciones', 'U') IS NOT NULL
-BEGIN
-    DELETE FROM RH.Deducciones
-    WHERE Concepto = N'Credito empleado'
-      AND Observacion LIKE N'%AUTO_CREDITO_NOMINA%';
-END
-GO
+    IF OBJECT_ID('RH.Deducciones', 'U') IS NOT NULL
+    BEGIN
+        DELETE FROM RH.Deducciones
+        WHERE Concepto = N'Credito empleado'
+          AND Observacion LIKE N'%AUTO_CREDITO_NOMINA%';
+    END
+    GO
 
 ALTER   PROCEDURE [RH].[SP_CalcularNominaEmpleado]
 (
@@ -921,38 +891,41 @@ BEGIN
  
         SET @NominaEmpleadoId = SCOPE_IDENTITY();
  
-        /* =========================================================
-           INSS
-           ========================================================= */
-        EXEC RH.SP_GenerarINSS
-            @NominaEmpleadoId,
-            @EmpleadoId,
-            @INSS OUTPUT;
+        IF @TipoNomina = 'EMPLEADO'
+        BEGIN
+            /* =========================================================
+               INSS
+               ========================================================= */
+            EXEC RH.SP_GenerarINSS
+                @NominaEmpleadoId,
+                @EmpleadoId,
+                @INSS OUTPUT;
  
-        /* =========================================================
-           IR
-           ========================================================= */
-        EXEC RH.SP_GenerarIR
-            @NominaEmpleadoId,
-            @EmpleadoId,
-            @IR OUTPUT;
+            /* =========================================================
+               IR
+               ========================================================= */
+            EXEC RH.SP_GenerarIR
+                @NominaEmpleadoId,
+                @EmpleadoId,
+                @IR OUTPUT;
  
-        /* =========================================================
-           MOTOR DE DEDUCCIONES
-           UNICAS / CICLICAS / CUOTAS / PORCENTUALES
-           BASE / BONO / MIXTO
-           ========================================================= */
-        EXEC RH.SP_AplicarDeduccionesNomina
-            @NominaEmpleadoId = @NominaEmpleadoId,
-            @EmpleadoId = @EmpleadoId,
-            @FechaInicio = @FechaInicio,
-            @FechaFin = @FechaFin,
+            /* =========================================================
+               MOTOR DE DEDUCCIONES
+               UNICAS / CICLICAS / CUOTAS / PORCENTUALES
+               BASE / BONO / MIXTO
+               ========================================================= */
+            EXEC RH.SP_AplicarDeduccionesNomina
+                @NominaEmpleadoId = @NominaEmpleadoId,
+                @EmpleadoId = @EmpleadoId,
+                @FechaInicio = @FechaInicio,
+                @FechaFin = @FechaFin,
  
-            @TotalIngresosBase = @TotalIngresosBase,
-            @TotalIngresosBono = @TotalIngresosBono,
+                @TotalIngresosBase = @TotalIngresosBase,
+                @TotalIngresosBono = @TotalIngresosBono,
  
-            @DeduccionesBase = @DeduccionesBase OUTPUT,
-            @DeduccionesBono = @DeduccionesBono OUTPUT;
+                @DeduccionesBase = @DeduccionesBase OUTPUT,
+                @DeduccionesBono = @DeduccionesBono OUTPUT;
+        END
  
         /* =========================================================
            TOTALES DEDUCCIONES
@@ -1004,7 +977,7 @@ BEGIN
             NetoBono              = @NetoBono,
             NetoPagar             = @NetoPagar
         WHERE Id = @NominaEmpleadoId;
- 
+
         /* =========================================================
            RESULTADO
            ========================================================= */
@@ -1046,6 +1019,7 @@ BEGIN
     END CATCH
  
 END
+GO
 ALTER PROCEDURE [RH].[SP_CalcularNominaPeriodo]
 (
     @NominaPeriodoId INT,
@@ -1164,6 +1138,7 @@ BEGIN
     DEALLOCATE cur_empleados;
 
 END
+GO
 ALTER PROCEDURE [RH].[SP_CerrarPeriodoNomina]
 (
     @NominaPeriodoId INT,
@@ -1171,6 +1146,52 @@ ALTER PROCEDURE [RH].[SP_CerrarPeriodoNomina]
 )
 AS
 BEGIN
+    SET NOCOUNT ON;
+
+    DECLARE
+        @FechaInicio DATE,
+        @FechaFin DATE,
+        @TipoNomina VARCHAR(20);
+
+    SELECT
+        @FechaInicio = FechaInicio,
+        @FechaFin = FechaFin,
+        @TipoNomina = ISNULL(TipoNomina, 'EMPLEADO')
+    FROM RH.NominaPeriodos
+    WHERE Id = @NominaPeriodoId;
+
+    IF @FechaInicio IS NULL OR @FechaFin IS NULL
+    BEGIN
+        RAISERROR('No existe el periodo de nomina indicado.',16,1);
+        RETURN;
+    END
+
+    IF @TipoNomina = 'EMPLEADO'
+    BEGIN
+        UPDATE D
+        SET D.Activa = 0
+        FROM RH.Deducciones D
+        INNER JOIN RH.NominaEmpleados NE
+            ON NE.EmpleadoId = D.EmpleadoId
+           AND NE.NominaPeriodoId = @NominaPeriodoId
+        WHERE D.Aprobado = 1
+          AND ISNULL(D.Activa, 1) = 1
+          AND ISNULL(D.TipoDeduccion, 'UNICA') = 'UNICA'
+          AND D.Fecha BETWEEN @FechaInicio AND @FechaFin;
+    END
+
+    UPDATE B
+    SET B.Activa = 0
+    FROM RH.Bonificaciones B
+    INNER JOIN RH.NominaEmpleados NE
+        ON NE.EmpleadoId = B.EmpleadoId
+       AND NE.NominaPeriodoId = @NominaPeriodoId
+    WHERE B.Aprobado = 1
+      AND ISNULL(B.Activa, 1) = 1
+      AND ISNULL(B.TipoNomina, 'EMPLEADO') = @TipoNomina
+      AND ISNULL(B.TipoBonificacion, 'UNICA') = 'UNICA'
+      AND B.Fecha BETWEEN @FechaInicio AND @FechaFin;
+
     UPDATE RH.NominaPeriodos
     SET EstadoId = 2 -- Cerrado
     WHERE Id = @NominaPeriodoId
@@ -1228,6 +1249,7 @@ BEGIN
         GETDATE()
     );
 END
+GO
 ALTER   PROCEDURE [RH].[sp_GuardarConfiguracionNomina]
     @Codigo NVARCHAR(100),
     @Descripcion NVARCHAR(250),
@@ -1289,7 +1311,7 @@ END
    Si tu RH.Nomina tiene columnas NOT NULL adicionales sin default,
    agrega esos campos al INSERT.
    ============================================================ */
-
+GO
 ALTER   PROCEDURE [RH].[sp_InsertarDetalleNomina]
     @NominaEmpleadoId INT,
     @CodigoConcepto NVARCHAR(50),
@@ -1352,6 +1374,7 @@ BEGIN
         @AfectaIR
     );
 END
+GO
 ALTER   PROCEDURE [RH].[sp_ObtenerConceptosNomina]
     @Tipo CHAR(1) = NULL,
     @SoloActivos BIT = 1
@@ -1379,7 +1402,7 @@ END
 /* ============================================================
    01. CONFIGURACION Y UTILIDADES
    ============================================================ */
-
+GO
 ALTER   PROCEDURE [RH].[sp_ObtenerConfiguracionNomina]
     @Codigo NVARCHAR(100) = NULL,
     @SoloActivos BIT = 1
@@ -1402,6 +1425,7 @@ BEGIN
       AND (@SoloActivos = 0 OR Activo = 1)
     ORDER BY Codigo;
 END
+GO
 ALTER   PROCEDURE [RH].[sp_RecalcularTotalesNominaEmpleado]
     @NominaEmpleadoId INT
 AS
@@ -1459,5 +1483,3 @@ BEGIN
         @TotalDeducciones AS TotalDeducciones,
         @NetoPagar AS NetoPagar;
 END
-
-

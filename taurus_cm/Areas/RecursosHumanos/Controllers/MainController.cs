@@ -207,6 +207,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             if (empleadoSPDto.SucursalId > 0)
                 empleado.SucursalTrabajoId = empleadoSPDto.SucursalId;
 
+            empleado.Bonofijo = empleadoSPDto.BonoFijo ?? 0;
             empleado.ModificadoPorId = this._userLoggedId;
             empleado.ModificadoEn = DateTime.Now;
 

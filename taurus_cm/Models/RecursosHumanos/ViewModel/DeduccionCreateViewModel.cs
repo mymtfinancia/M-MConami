@@ -130,6 +130,8 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public List<DeduccionCreditoActivoViewModel> Creditos { get; set; } = new();
         public List<ConceptoMovimientoRhViewModel> Conceptos { get; set; } = new();
         public bool PuedeCrearRegistro { get; set; }
+        public bool TieneNominaEmpleadoAbierta { get; set; }
+        public bool TieneNominaEmpleadoCalculada { get; set; }
         public decimal TotalSaldoCreditos => Creditos.Sum(x => x.SaldoCredito);
         public decimal TotalCuotas => Creditos.Sum(x => x.MontoCuotaSugerido);
         public decimal TotalNetoProyectado => Creditos.Sum(x => x.NetoProyectado);
@@ -147,6 +149,9 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public string CodigoCredito { get; set; } = string.Empty;
         public int? NumeroCuota { get; set; }
         public DateTime? FechaCuota { get; set; }
+        public int NominaPeriodoId { get; set; }
+        public DateTime? NominaFechaInicio { get; set; }
+        public DateTime? NominaFechaFin { get; set; }
         public decimal SalarioBase { get; set; }
         public decimal BonoFijo { get; set; }
         public decimal BonificacionesActivas { get; set; }

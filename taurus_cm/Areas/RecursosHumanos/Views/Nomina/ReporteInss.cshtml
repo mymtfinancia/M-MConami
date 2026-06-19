@@ -18,7 +18,7 @@
                         <h4 class="mb-1 text-primary">Reporte INSS</h4>
                         <div class="text-muted">@Model.NombrePeriodo | @Model.RangoFechas | @Model.EstadoNombre</div>
                     </div>
-                    <div class="d-flex g-3">
+                    <div class="d-flex gap-2">
                         <a href="@Url.Action("CrearNomina", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })" class="btn btn-outline-secondary">
                             <i class="fas fa-arrow-left me-2"></i>Volver
                         </a>
@@ -30,26 +30,43 @@
 
                 <div class="card-body pt-0">
                     <div class="row g-3 mb-3">
-                        <div class="col-md-2"><div class="border rounded p-3"><div class="small text-muted">Empleados</div><div class="fw-bold">@Model.Filas.Count</div></div></div>
-                        <div class="col-md-2"><div class="border rounded p-3"><div class="small text-muted">Base INSS</div><div class="fw-bold">@Model.TotalBaseInss.ToString("N2")</div></div></div>
-                        <div class="col-md-2"><div class="border rounded p-3"><div class="small text-muted">INSS laboral</div><div class="fw-bold text-danger">@Model.TotalInssLaboral.ToString("N2")</div></div></div>
-                        <div class="col-md-2"><div class="border rounded p-3"><div class="small text-muted">INSS patronal</div><div class="fw-bold text-warning">@Model.TotalInssPatronal.ToString("N2")</div></div></div>
-                        <div class="col-md-2"><div class="border rounded p-3"><div class="small text-muted">INATEC</div><div class="fw-bold text-info">@Model.TotalInatec.ToString("N2")</div></div></div>
+                        <div class="col-md-3">
+                            <div class="border rounded p-3">
+                                <div class="small text-muted">Empleados</div>
+                                <div class="fw-bold">@Model.Filas.Count</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border rounded p-3">
+                                <div class="small text-muted">INSS laboral</div>
+                                <div class="fw-bold text-danger">@Model.TotalInssLaboral.ToString("N2")</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border rounded p-3">
+                                <div class="small text-muted">INSS patronal</div>
+                                <div class="fw-bold text-warning">@Model.TotalInssPatronal.ToString("N2")</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border rounded p-3">
+                                <div class="small text-muted">INATEC</div>
+                                <div class="fw-bold text-info">@Model.TotalInatec.ToString("N2")</div>
+                            </div>
+                        </div>
                     </div>
 
                     <div class="table-responsive">
                         <table id="tblReporteInss" class="table table-hover align-middle w-100 text-nowrap">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Código</th>
+                                    <th>Codigo</th>
                                     <th>Empleado</th>
                                     <th>Cargo</th>
                                     <th class="text-end">Salario</th>
-                                    <th class="text-end">Bonificaciones</th>
-                                    <th class="text-end">Deducciones</th>
-                                    <th class="text-end">Préstamos</th>
-                                    <th class="text-end">Base INSS</th>
                                     <th class="text-end">INSS laboral</th>
+                                    <th class="text-end">INSS patronal</th>
+                                    <th class="text-end">INATEC</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -64,11 +81,9 @@
                                         </td>
                                         <td>@item.Cargo</td>
                                         <td class="text-end">@item.SalarioBase.ToString("N2")</td>
-                                        <td class="text-end text-success">@item.Bonificaciones.ToString("N2")</td>
-                                        <td class="text-end">@item.Deducciones.ToString("N2")</td>
-                                        <td class="text-end">@item.Prestamos.ToString("N2")</td>
-                                        <td class="text-end">@item.BaseInss.ToString("N2")</td>
                                         <td class="text-end text-danger">@item.InssLaboral.ToString("N2")</td>
+                                        <td class="text-end text-warning">@item.InssPatronal.ToString("N2")</td>
+                                        <td class="text-end text-info">@item.Inatec.ToString("N2")</td>
                                     </tr>
                                 }
                             </tbody>
@@ -76,11 +91,9 @@
                                 <tr>
                                     <th colspan="3" class="text-end">Totales</th>
                                     <th class="text-end">@Model.TotalSalarioBase.ToString("N2")</th>
-                                    <th class="text-end">@Model.TotalBonificaciones.ToString("N2")</th>
-                                    <th class="text-end">@Model.TotalDeducciones.ToString("N2")</th>
-                                    <th class="text-end">@Model.TotalPrestamos.ToString("N2")</th>
-                                    <th class="text-end">@Model.TotalBaseInss.ToString("N2")</th>
                                     <th class="text-end">@Model.TotalInssLaboral.ToString("N2")</th>
+                                    <th class="text-end">@Model.TotalInssPatronal.ToString("N2")</th>
+                                    <th class="text-end">@Model.TotalInatec.ToString("N2")</th>
                                 </tr>
                             </tfoot>
                         </table>

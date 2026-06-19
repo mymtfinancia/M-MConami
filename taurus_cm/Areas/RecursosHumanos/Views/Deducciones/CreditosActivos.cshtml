@@ -62,19 +62,47 @@
                         <div>
                             <h4 class="mb-1 text-danger">@ViewBag.Title</h4>
                             <div class="text-muted">
-                                Proyeccion para crear deducciones manuales por pago de prestamo.
+                                Proyeccion amarrada a nomina de empleado abierta/generada. Si no hay nomina abierta, no se puede aplicar deduccion de prestamo.
                             </div>
                         </div>
 
-                        <a href="@Url.Action("Index", "Deducciones", new { area = "RecursosHumanos" })"
-                           class="btn btn-light">
-                            <i class="fas fa-arrow-left me-2"></i>
-                            Volver
-                        </a>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="button" class="btn btn-outline-danger" id="btnRefrescarCreditos">
+                                <i class="fas fa-sync-alt me-2"></i>
+                                Refrescar
+                            </button>
+                            <a href="@Url.Action("Index", "Deducciones", new { area = "RecursosHumanos" })"
+                               class="btn btn-light">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                Volver
+                            </a>
+                        </div>
                     </div>
                 </div>
 
                 <div class="card-body pt-0">
+                    @if (!Model.TieneNominaEmpleadoAbierta)
+                    {
+                        <div class="alert alert-warning mb-3">
+                            <strong>No hay nomina de empleado abierta.</strong>
+                            Para proyectar deducciones por prestamo primero debe existir una nomina de empleado abierta.
+                        </div>
+                    }
+                    else if (!Model.TieneNominaEmpleadoCalculada)
+                    {
+                        <div class="alert alert-info mb-3">
+                            <strong>La nomina esta abierta, pero aun no esta calculada.</strong>
+                            Primero genera/calcula la nomina para que esta pantalla pueda leer salario base, bono, INSS, bonificaciones y deducciones reales del periodo.
+                        </div>
+                    }
+                    else if (!Model.Creditos.Any())
+                    {
+                        <div class="alert alert-secondary mb-3">
+                            <strong>No se encontraron creditos proyectables.</strong>
+                            La nomina esta calculada, pero no hay colaboradores visibles con credito activo, cuota pendiente y cedula vinculada al empleado.
+                        </div>
+                    }
+
                     <div class="row g-3">
                         <div class="col-md-3">
                             <div class="projection-card">
@@ -114,6 +142,7 @@
                             <tr>
                                 <th>Colaborador</th>
                                 <th>Sucursal</th>
+                                <th>Nomina</th>
                                 <th>Credito</th>
                                 <th class="text-end">Salario base</th>
                                 <th class="text-end">Bono</th>
@@ -137,6 +166,12 @@
                                     </td>
                                     <td>@item.Sucursal</td>
                                     <td>
+                                        <div class="fw-semibold">#@item.NominaPeriodoId</div>
+                                        <div class="small text-muted">
+                                            @(item.NominaFechaInicio?.ToString("dd/MM/yyyy") ?? "-") - @(item.NominaFechaFin?.ToString("dd/MM/yyyy") ?? "-")
+                                        </div>
+                                    </td>
+                                    <td>
                                         <div class="fw-semibold">@item.CodigoCredito</div>
                                         <div class="small text-muted">
                                             Cuota @(item.NumeroCuota?.ToString() ?? "-") · Saldo C$ @item.SaldoCredito.ToString("N2")
@@ -155,12 +190,14 @@
                                         {
                                             <button type="button"
                                                     class="btn btn-sm btn-danger btn-crear-deduccion"
-                                                    data-bs-toggle="modal"
-                                                    data-bs-target="#modalCrearDeduccionCredito"
                                                     data-empleado-id="@item.EmpleadoId"
                                                     data-empleado="@item.NombreEmpleado"
                                                     data-codigo="@item.CodigoEmpleado"
                                                     data-sucursal="@item.Sucursal"
+                                                    data-nomina-id="@item.NominaPeriodoId"
+                                                    data-nomina-inicio="@(item.NominaFechaInicio?.ToString("dd/MM/yyyy") ?? "-")"
+                                                    data-nomina-fin="@(item.NominaFechaFin?.ToString("dd/MM/yyyy") ?? "-")"
+                                                    data-nomina-fecha="@(item.NominaFechaFin?.ToString("yyyy-MM-dd") ?? DateTime.Today.ToString("yyyy-MM-dd"))"
                                                     data-credito="@item.CodigoCredito"
                                                     data-salario="@item.SalarioBase.ToString(culture)"
                                                     data-bono="@item.BonoFijo.ToString(culture)"
@@ -184,95 +221,9 @@
     </div>
 </div>
 
-@if (Model.PuedeCrearRegistro)
-{
-    <div class="modal fade" id="modalCrearDeduccionCredito" tabindex="-1">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content border-0 shadow">
-                <form id="formCrearDeduccionCredito">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="EmpleadoId" id="CreditoEmpleadoId" />
-                    <input type="hidden" name="TipoDeduccion" value="UNICA" />
-                    <input type="hidden" name="Concepto" value="Pago de prestamo" />
-                    <input type="hidden" name="AfectaIR" value="false" />
-
-                    <div class="modal-header border-0">
-                        <h5 class="modal-title">
-                            <i class="fas fa-hand-holding-usd text-danger me-2"></i>
-                            Crear deduccion por credito
-                        </h5>
-                    </div>
-
-                    <div class="modal-body">
-                        <div class="modal-summary mb-3">
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <div class="small text-muted">Colaborador</div>
-                                    <div class="fw-semibold" id="ResumenEmpleado">-</div>
-                                    <div class="small text-muted" id="ResumenSucursal">-</div>
-                                </div>
-                                <div class="col-md-3">
-                                    <div class="small text-muted">Credito</div>
-                                    <div class="fw-semibold" id="ResumenCredito">-</div>
-                                </div>
-                                <div class="col-md-3 text-md-end">
-                                    <div class="small text-muted">Neto proyectado</div>
-                                    <div class="fw-bold" id="ResumenProyectado">C$ 0.00</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row g-3">
-                            <div class="col-md-4">
-                                <label class="fw-semibold">Salario base</label>
-                                <input type="text" class="form-control" id="ResumenSalario" readonly />
-                            </div>
-                            <div class="col-md-4">
-                                <label class="fw-semibold">Bono / bonificaciones</label>
-                                <input type="text" class="form-control" id="ResumenBono" readonly />
-                            </div>
-                            <div class="col-md-4">
-                                <label class="fw-semibold">Deducciones actuales</label>
-                                <input type="text" class="form-control" id="ResumenDeducciones" readonly />
-                            </div>
-                            <div class="col-md-4">
-                                <label class="fw-semibold">Neto actual</label>
-                                <input type="text" class="form-control" id="ResumenNeto" readonly />
-                            </div>
-                            <div class="col-md-4">
-                                <label class="fw-semibold">Monto de deduccion</label>
-                                <input type="number" class="form-control" name="Monto" id="CreditoMonto" step="0.01" min="0.01" required />
-                            </div>
-                            <div class="col-md-4">
-                                <label class="fw-semibold">Aplicar a</label>
-                                <select class="form-control" name="TipoAplicacion" id="CreditoTipoAplicacion" required>
-                                    <option value="BASE">Salario base</option>
-                                    <option value="BONO">Bono</option>
-                                    <option value="MIXTO">Mixto</option>
-                                </select>
-                                <div class="small text-muted mt-1" id="AyudaTipoAplicacion">
-                                    Si no tiene bono, se aplicara solo a salario base.
-                                </div>
-                            </div>
-                            <div class="col-md-4">
-                                <label class="fw-semibold">Fecha</label>
-                                <input type="date" class="form-control" name="FechaInicio" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="modal-footer border-0">
-                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-danger">
-                            <i class="fas fa-save me-2"></i>
-                            Crear deduccion
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-}
+<form id="antiForgeryCreditosActivos" class="d-none">
+    @Html.AntiForgeryToken()
+</form>
 
 @section scripts
 {
@@ -290,57 +241,99 @@
                 language: { url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json' }
             });
 
-            $('.btn-crear-deduccion').on('click', function () {
+            $('#btnRefrescarCreditos').on('click', function () {
+                location.reload();
+            });
+
+            $('.btn-crear-deduccion').on('click', async function () {
                 const btn = $(this);
                 const tieneBono = btn.data('tiene-bono') === true || btn.data('tiene-bono') === 'true';
                 const bonoTotal = Number(btn.data('bono') || 0) + Number(btn.data('bonificaciones') || 0);
+                const cuota = Number(btn.data('cuota') || 0);
+                const proyectado = Number(btn.data('proyectado') || 0);
+                const fecha = btn.data('nomina-fecha') || new Date().toISOString().substring(0, 10);
+                const opcionesAplicacion = tieneBono
+                    ? `<option value="MIXTO">Mixto</option><option value="BASE">Salario base</option><option value="BONO">Bono</option>`
+                    : `<option value="BASE">Salario base</option>`;
 
-                $('#CreditoEmpleadoId').val(btn.data('empleado-id'));
-                $('#CreditoMonto').val(Number(btn.data('cuota') || 0).toFixed(2));
-                $('#ResumenEmpleado').text(`${btn.data('codigo')} - ${btn.data('empleado')}`);
-                $('#ResumenSucursal').text(btn.data('sucursal'));
-                $('#ResumenCredito').text(btn.data('credito'));
-                $('#ResumenSalario').val(formatMoney(btn.data('salario')));
-                $('#ResumenBono').val(formatMoney(bonoTotal));
-                $('#ResumenDeducciones').val(formatMoney(btn.data('deducciones')));
-                $('#ResumenNeto').val(formatMoney(btn.data('neto')));
-                $('#ResumenProyectado').text(formatMoney(btn.data('proyectado')))
-                    .toggleClass('text-danger', Number(btn.data('proyectado') || 0) < 0)
-                    .toggleClass('text-success', Number(btn.data('proyectado') || 0) >= 0);
+                const html = `
+                    <div class="text-start">
+                        <div class="mb-3 p-3 rounded" style="background:#fff5f5;border:1px dashed rgba(220,53,69,.35)">
+                            <div class="fw-bold">${btn.data('codigo')} - ${btn.data('empleado')}</div>
+                            <div class="text-muted small">${btn.data('sucursal')} · ${btn.data('credito')}</div>
+                            <div class="text-muted small">Nomina #${btn.data('nomina-id')} · ${btn.data('nomina-inicio')} - ${btn.data('nomina-fin')}</div>
+                        </div>
+                        <div class="row g-2 small">
+                            <div class="col-6"><strong>Salario base:</strong><br>${formatMoney(btn.data('salario'))}</div>
+                            <div class="col-6"><strong>Bono/bonificaciones:</strong><br>${formatMoney(bonoTotal)}</div>
+                            <div class="col-6"><strong>Deducciones actuales:</strong><br>${formatMoney(btn.data('deducciones'))}</div>
+                            <div class="col-6"><strong>Neto actual:</strong><br>${formatMoney(btn.data('neto'))}</div>
+                            <div class="col-6"><strong>Cuota a deducir:</strong><br><span class="text-danger fw-bold">${formatMoney(cuota)}</span></div>
+                            <div class="col-6"><strong>Neto proyectado:</strong><br><span class="${proyectado < 0 ? 'text-danger' : 'text-success'} fw-bold">${formatMoney(proyectado)}</span></div>
+                        </div>
+                        <hr>
+                        <label class="form-label fw-semibold">Aplicar deduccion a</label>
+                        <select id="swalTipoAplicacion" class="form-control">${opcionesAplicacion}</select>
+                        <label class="form-label fw-semibold mt-3">Fecha</label>
+                        <input id="swalFechaDeduccion" type="date" class="form-control" value="${fecha}">
+                    </div>`;
 
-                $('#CreditoTipoAplicacion option[value="BONO"], #CreditoTipoAplicacion option[value="MIXTO"]')
-                    .prop('disabled', !tieneBono)
-                    .toggle(tieneBono);
+                const result = await Swal.fire({
+                    icon: 'warning',
+                    title: 'Crear deduccion por prestamo',
+                    html: html,
+                    showCancelButton: true,
+                    confirmButtonText: 'Crear deduccion',
+                    cancelButtonText: 'Cancelar',
+                    confirmButtonColor: '#dc3545',
+                    width: 720,
+                    preConfirm: () => {
+                        const tipoAplicacion = document.getElementById('swalTipoAplicacion').value;
+                        const fechaDeduccion = document.getElementById('swalFechaDeduccion').value;
 
-                $('#CreditoTipoAplicacion').val(tieneBono ? 'MIXTO' : 'BASE');
-                $('#AyudaTipoAplicacion').text(tieneBono
-                    ? 'Puede aplicarse a base, bono o mixto porque el colaborador tiene bono/bonificaciones.'
-                    : 'Este colaborador no tiene bono disponible, se aplicara al salario base.');
-            });
+                        if (!fechaDeduccion) {
+                            Swal.showValidationMessage('Debes indicar la fecha de la deduccion.');
+                            return false;
+                        }
 
-            $('#formCrearDeduccionCredito').on('submit', function (event) {
-                event.preventDefault();
+                        return { tipoAplicacion, fechaDeduccion };
+                    }
+                });
 
-                const form = $(this);
-                const submit = form.find('button[type="submit"]');
-                submit.prop('disabled', true).html('<i class="fas fa-spinner fa-spin me-2"></i>Guardando...');
+                if (!result.isConfirmed) {
+                    return;
+                }
+
+                Swal.fire({
+                    title: 'Guardando deduccion...',
+                    allowOutsideClick: false,
+                    didOpen: () => Swal.showLoading()
+                });
+
+                const token = $('#antiForgeryCreditosActivos input[name="__RequestVerificationToken"]').val();
+                const payload = {
+                    __RequestVerificationToken: token,
+                    EmpleadoId: btn.data('empleado-id'),
+                    TipoDeduccion: 'UNICA',
+                    Concepto: `Pago de prestamo - ${btn.data('credito')}`,
+                    AfectaIR: false,
+                    Monto: cuota,
+                    FechaInicio: result.value.fechaDeduccion,
+                    TipoAplicacion: result.value.tipoAplicacion
+                };
 
                 $.ajax({
                     url: '@Url.Action("Crear", "Deducciones", new { area = "RecursosHumanos" })',
                     type: 'POST',
-                    data: form.serialize(),
-                    headers: {
-                        'RequestVerificationToken': form.find('input[name="__RequestVerificationToken"]').val()
-                    },
-                    success: function () {
-                        location.reload();
+                    data: payload,
+                    headers: { 'RequestVerificationToken': token },
+                    success: function (response) {
+                        Swal.fire('Deduccion creada', response?.message || 'El registro fue guardado correctamente.', 'success')
+                            .then(() => location.reload());
                     },
                     error: function (xhr) {
                         const response = xhr.responseJSON;
-                        alert(response?.message || 'No se pudo crear la deduccion.');
-                    },
-                    complete: function () {
-                        submit.prop('disabled', false).html('<i class="fas fa-save me-2"></i>Crear deduccion');
+                        Swal.fire('Error', response?.message || 'No se pudo crear la deduccion.', 'error');
                     }
                 });
             });

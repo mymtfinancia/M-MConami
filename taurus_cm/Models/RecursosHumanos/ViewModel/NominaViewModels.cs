@@ -177,12 +177,27 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
             public decimal TotalBonoFijo => Filas.Sum(x => x.BonoFijo);
             public decimal TotalBonificaciones => Filas.Sum(x => x.Bonificaciones);
             public decimal TotalDeducciones => Filas.Sum(x => x.Deducciones);
-            public decimal TotalPrestamos => Filas.Sum(x => x.Prestamos);
             public decimal TotalInssLaboral => Filas.Sum(x => x.InssLaboral);
             public decimal TotalIr => Filas.Sum(x => x.Ir);
             public decimal TotalNetoBase => Filas.Sum(x => x.NetoBase);
             public decimal TotalNetoBono => Filas.Sum(x => x.NetoBono);
             public decimal TotalNeto => Filas.Sum(x => x.NetoTotal);
+            public decimal TotalBaseValorPagar => Filas.Sum(x => x.BaseValorPagar);
+            public decimal TotalBaseIngresos => Filas.Sum(x => x.BaseTotalIngresos);
+            public decimal TotalBaseInss => Filas.Sum(x => x.BaseInssLaboral);
+            public decimal TotalBaseOtrasDeducciones => Filas.Sum(x => x.BaseOtrasDeducciones);
+            public decimal TotalBaseAdelanto => Filas.Sum(x => x.BaseAdelanto);
+            public decimal TotalBasePrestamo => Filas.Sum(x => x.BasePrestamo);
+            public decimal TotalBaseDeduccionesPlanilla => Filas.Sum(x => x.BaseTotalDeduccionesPlanilla);
+            public decimal TotalBaseNeto => Filas.Sum(x => x.BaseNetoPagar);
+            public decimal TotalBonoValorPagar => Filas.Sum(x => x.BonoValorPagar);
+            public decimal TotalBonoIngresos => Filas.Sum(x => x.BonoTotalIngresos);
+            public decimal TotalBonoInss => Filas.Sum(x => x.BonoInssLaboral);
+            public decimal TotalBonoOtrasDeducciones => Filas.Sum(x => x.BonoOtrasDeducciones);
+            public decimal TotalBonoAdelanto => Filas.Sum(x => x.BonoAdelanto);
+            public decimal TotalBonoPrestamo => Filas.Sum(x => x.BonoPrestamo);
+            public decimal TotalBonoDeduccionesPlanilla => Filas.Sum(x => x.BonoTotalDeduccionesPlanilla);
+            public decimal TotalBonoNeto => Filas.Sum(x => x.BonoNetoPagar);
         }
 
         public class ReporteNominaBaseBonoFilaViewModel
@@ -197,12 +212,29 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
             public decimal BonoFijo { get; set; }
             public decimal Bonificaciones { get; set; }
             public decimal Deducciones { get; set; }
-            public decimal Prestamos { get; set; }
             public decimal InssLaboral { get; set; }
             public decimal Ir { get; set; }
             public decimal NetoBase { get; set; }
             public decimal NetoBono { get; set; }
             public decimal NetoTotal => NetoBase + NetoBono;
+            public decimal BaseSalarioMensual { get; set; }
+            public decimal BaseValorPagar { get; set; }
+            public decimal BaseTotalIngresos { get; set; }
+            public decimal BaseInssLaboral { get; set; }
+            public decimal BaseOtrasDeducciones { get; set; }
+            public decimal BaseAdelanto { get; set; }
+            public decimal BasePrestamo { get; set; }
+            public decimal BaseTotalDeduccionesPlanilla => BaseInssLaboral + BaseOtrasDeducciones + BaseAdelanto + BasePrestamo;
+            public decimal BaseNetoPagar => BaseTotalIngresos - BaseTotalDeduccionesPlanilla;
+            public decimal BonoSalarioMensual { get; set; }
+            public decimal BonoValorPagar { get; set; }
+            public decimal BonoTotalIngresos { get; set; }
+            public decimal BonoInssLaboral { get; set; }
+            public decimal BonoOtrasDeducciones { get; set; }
+            public decimal BonoAdelanto { get; set; }
+            public decimal BonoPrestamo { get; set; }
+            public decimal BonoTotalDeduccionesPlanilla => BonoInssLaboral + BonoOtrasDeducciones + BonoAdelanto + BonoPrestamo;
+            public decimal BonoNetoPagar => BonoTotalIngresos - BonoTotalDeduccionesPlanilla;
         }
 
         public class SucursalFiltroViewModel

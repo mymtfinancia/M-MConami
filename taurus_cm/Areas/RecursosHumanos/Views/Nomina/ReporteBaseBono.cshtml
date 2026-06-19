@@ -2,20 +2,47 @@
 @model NominaViewModels.ReporteNominaBaseBonoViewModel
 
 @{
-    ViewBag.Title = "Reporte nomina base y bono";
+    ViewBag.Title = "Planilla base y bono fijo";
+    var filasBase = Model.Filas.Where(x => x.BaseTotalIngresos > 0).ToList();
+    var filasBono = Model.Filas.Where(x => x.BonoTotalIngresos > 0).ToList();
 }
 
 @section styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+    <style>
+        .report-table thead th {
+            background: #f8f9fa;
+            border-bottom: 1px solid rgba(0,0,0,.08);
+            color: #344054;
+            font-size: .82rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .report-table tfoot th {
+            background: #f8f9fa;
+            border-top: 1px solid rgba(0,0,0,.12);
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .report-table td {
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .money-danger { color: #dc3545; }
+        .money-success { color: #198754; }
+    </style>
 }
 
 <div class="container-fluid mt-2">
     <div class="row justify-content-center p-2">
         <div class="col-lg-12">
             <div class="card shadow-sm border-0">
-                <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+                <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <div>
-                        <h4 class="mb-1 text-success">Nomina base, bono y deducciones</h4>
+                        <h4 class="mb-1 text-success">Planilla salarial base y bono fijo</h4>
                         <div class="text-muted">@Model.NombrePeriodo | @Model.RangoFechas | @Model.EstadoNombre</div>
                     </div>
                     <div class="d-flex gap-2">
@@ -25,9 +52,6 @@
                         <a href="@Url.Action("ExcelReporteBaseBono", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId, sucursalId = Model.SucursalId })" class="btn btn-success">
                             <i class="fas fa-file-excel me-2"></i>Excel
                         </a>
-                        <button type="button" class="btn btn-success" onclick="window.print()">
-                            <i class="fas fa-print me-2"></i>Imprimir
-                        </button>
                     </div>
                 </div>
 
@@ -35,7 +59,7 @@
                     <form method="get" action="@Url.Action("ReporteBaseBono", "Nomina", new { area = "RecursosHumanos" })" class="row g-2 align-items-end">
                         <input type="hidden" name="id" value="@Model.PeriodoId" />
                         <div class="col-md-4 col-lg-3">
-                            <label class="form-label text-muted mb-1">Sucursal</label>
+                            <label class="form-label text-muted mb-1">Sucursal de trabajo</label>
                             <select name="sucursalId" class="form-select">
                                 <option value="">Todas las sucursales</option>
                                 @foreach (var sucursal in Model.Sucursales)
@@ -62,67 +86,130 @@
                     </form>
                 </div>
 
-                <div class="table-responsive p-3 pt-0">
-                    <table id="tblReporteBaseBono" class="table table-hover align-middle w-100 small">
-                        <thead class="table-light">
-                            <tr>
-                                <th>Codigo</th>
-                                <th>Empleado</th>
-                                <th>Cargo</th>
-                                <th>Sucursal</th>
-                                <th class="text-end">Salario base</th>
-                                <th class="text-end">Bono fijo</th>
-                                <th class="text-end">Bonif.</th>
-                                <th class="text-end">Deducc.</th>
-                                <th class="text-end">Prestamos</th>
-                                <th class="text-end">INSS</th>
-                                <th class="text-end">IR</th>
-                                <th class="text-end">Neto base</th>
-                                <th class="text-end">Neto bono</th>
-                                <th class="text-end">Neto total</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach (var item in Model.Filas)
-                            {
-                                <tr>
-                                    <td>@item.CodigoEmpleado</td>
-                                    <td>
-                                        <a href="@Url.Action("DetNominaEmpleado", "Nomina", new { area = "RecursosHumanos", id = item.NominaEmpleadoId })" class="fw-semibold">
-                                            @item.NombreEmpleado
-                                        </a>
-                                    </td>
-                                    <td>@item.Cargo</td>
-                                    <td>@item.Sucursal</td>
-                                    <td class="text-end">@item.SalarioBase.ToString("N2")</td>
-                                    <td class="text-end text-primary">@item.BonoFijo.ToString("N2")</td>
-                                    <td class="text-end text-success">@item.Bonificaciones.ToString("N2")</td>
-                                    <td class="text-end text-danger">@item.Deducciones.ToString("N2")</td>
-                                    <td class="text-end text-danger">@item.Prestamos.ToString("N2")</td>
-                                    <td class="text-end text-danger">@item.InssLaboral.ToString("N2")</td>
-                                    <td class="text-end text-danger">@item.Ir.ToString("N2")</td>
-                                    <td class="text-end">@item.NetoBase.ToString("N2")</td>
-                                    <td class="text-end">@item.NetoBono.ToString("N2")</td>
-                                    <td class="text-end fw-bold">@item.NetoTotal.ToString("N2")</td>
-                                </tr>
-                            }
-                        </tbody>
-                        <tfoot class="table-light">
-                            <tr>
-                                <th colspan="4" class="text-end">Totales</th>
-                                <th class="text-end">@Model.TotalSalarioBase.ToString("N2")</th>
-                                <th class="text-end">@Model.TotalBonoFijo.ToString("N2")</th>
-                                <th class="text-end">@Model.TotalBonificaciones.ToString("N2")</th>
-                                <th class="text-end">@Model.TotalDeducciones.ToString("N2")</th>
-                                <th class="text-end">@Model.TotalPrestamos.ToString("N2")</th>
-                                <th class="text-end">@Model.TotalInssLaboral.ToString("N2")</th>
-                                <th class="text-end">@Model.TotalIr.ToString("N2")</th>
-                                <th class="text-end">@Model.TotalNetoBase.ToString("N2")</th>
-                                <th class="text-end">@Model.TotalNetoBono.ToString("N2")</th>
-                                <th class="text-end">@Model.TotalNeto.ToString("N2")</th>
-                            </tr>
-                        </tfoot>
-                    </table>
+                <div class="card-body pt-2">
+                    <ul class="nav nav-pills gap-2 mb-3" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-toggle="pill" href="#tab-base" role="tab">
+                                Salario base <span class="badge bg-light text-dark ms-1">@filasBase.Count</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="pill" href="#tab-bono" role="tab">
+                                Bono fijo <span class="badge bg-light text-dark ms-1">@filasBono.Count</span>
+                            </a>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="tab-base" role="tabpanel">
+                            <div class="table-responsive">
+                                <table id="tblPlanillaBase" class="table table-hover align-middle report-table w-100">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Nombre</th>
+                                            <th>Sucursal</th>
+                                            <th>Cargo</th>
+                                            <th class="text-end">Salario base</th>
+                                            <th class="text-end">Ingresos</th>
+                                            <th class="text-end">INSS</th>
+                                            <th class="text-end">Otras ded.</th>
+                                            <th class="text-end">Adelanto</th>
+                                            <th class="text-end">Prestamos</th>
+                                            <th class="text-end">Total ded.</th>
+                                            <th class="text-end">Neto</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (var i = 0; i < filasBase.Count; i++)
+                                        {
+                                            var item = filasBase[i];
+                                            <tr>
+                                                <td>@(i + 1)</td>
+                                                <td class="fw-semibold">@item.NombreEmpleado</td>
+                                                <td>@item.Sucursal</td>
+                                                <td>@item.Cargo</td>
+                                                <td class="text-end">@item.BaseValorPagar.ToString("N2")</td>
+                                                <td class="text-end">@item.BaseTotalIngresos.ToString("N2")</td>
+                                                <td class="text-end money-danger">@item.BaseInssLaboral.ToString("N2")</td>
+                                                <td class="text-end money-danger">@item.BaseOtrasDeducciones.ToString("N2")</td>
+                                                <td class="text-end money-danger">@item.BaseAdelanto.ToString("N2")</td>
+                                                <td class="text-end money-danger">@item.BasePrestamo.ToString("N2")</td>
+                                                <td class="text-end fw-bold money-danger">@item.BaseTotalDeduccionesPlanilla.ToString("N2")</td>
+                                                <td class="text-end fw-bold money-success">@item.BaseNetoPagar.ToString("N2")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <th colspan="4" class="text-end">Totales</th>
+                                            <th class="text-end">@Model.TotalBaseValorPagar.ToString("N2")</th>
+                                            <th class="text-end">@Model.TotalBaseIngresos.ToString("N2")</th>
+                                            <th class="text-end">@Model.TotalBaseInss.ToString("N2")</th>
+                                            <th class="text-end">@Model.TotalBaseOtrasDeducciones.ToString("N2")</th>
+                                            <th class="text-end">@Model.TotalBaseAdelanto.ToString("N2")</th>
+                                            <th class="text-end">@Model.TotalBasePrestamo.ToString("N2")</th>
+                                            <th class="text-end">@Model.TotalBaseDeduccionesPlanilla.ToString("N2")</th>
+                                            <th class="text-end">@Model.TotalBaseNeto.ToString("N2")</th>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="tab-pane fade" id="tab-bono" role="tabpanel">
+                            <div class="table-responsive">
+                                <table id="tblPlanillaBono" class="table table-hover align-middle report-table w-100">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Nombre</th>
+                                            <th>Sucursal</th>
+                                            <th>Cargo</th>
+                                            <th class="text-end">Bono fijo</th>
+                                            <th class="text-end">Ingresos</th>
+                                            <th class="text-end">Otras ded.</th>
+                                            <th class="text-end">Adelanto</th>
+                                            <th class="text-end">Prestamos</th>
+                                            <th class="text-end">Total ded.</th>
+                                            <th class="text-end">Neto</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @for (var i = 0; i < filasBono.Count; i++)
+                                        {
+                                            var item = filasBono[i];
+                                            <tr>
+                                                <td>@(i + 1)</td>
+                                                <td class="fw-semibold">@item.NombreEmpleado</td>
+                                                <td>@item.Sucursal</td>
+                                                <td>@item.Cargo</td>
+                                                <td class="text-end">@item.BonoValorPagar.ToString("N2")</td>
+                                                <td class="text-end">@item.BonoTotalIngresos.ToString("N2")</td>
+                                                <td class="text-end money-danger">@item.BonoOtrasDeducciones.ToString("N2")</td>
+                                                <td class="text-end money-danger">@item.BonoAdelanto.ToString("N2")</td>
+                                                <td class="text-end money-danger">@item.BonoPrestamo.ToString("N2")</td>
+                                                <td class="text-end fw-bold money-danger">@item.BonoTotalDeduccionesPlanilla.ToString("N2")</td>
+                                                <td class="text-end fw-bold money-success">@item.BonoNetoPagar.ToString("N2")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                    <tfoot>
+                                        <tr>
+                                            <th colspan="4" class="text-end">Totales</th>
+                                            <th class="text-end">@Model.TotalBonoValorPagar.ToString("N2")</th>
+                                            <th class="text-end">@Model.TotalBonoIngresos.ToString("N2")</th>
+                                            <th class="text-end">@Model.TotalBonoOtrasDeducciones.ToString("N2")</th>
+                                            <th class="text-end">@Model.TotalBonoAdelanto.ToString("N2")</th>
+                                            <th class="text-end">@Model.TotalBonoPrestamo.ToString("N2")</th>
+                                            <th class="text-end">@Model.TotalBonoDeduccionesPlanilla.ToString("N2")</th>
+                                            <th class="text-end">@Model.TotalBonoNeto.ToString("N2")</th>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -133,10 +220,26 @@
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
     <script>
         $(function () {
-            $('#tblReporteBaseBono').DataTable({
-                pageLength: 25,
-                ordering: false,
-                scrollX: true
+            const opcionesTabla = {
+                pageLength: 50,
+                ordering: true,
+                scrollX: true,
+                language: {
+                    search: 'Buscar:',
+                    lengthMenu: 'Mostrar _MENU_ registros',
+                    info: 'Mostrando _START_ a _END_ de _TOTAL_ registros',
+                    infoEmpty: 'Sin registros',
+                    zeroRecords: 'Ningún dato disponible en esta tabla',
+                    paginate: { previous: 'Anterior', next: 'Siguiente' }
+                }
+            };
+
+            const tablaBase = $('#tblPlanillaBase').DataTable(opcionesTabla);
+            const tablaBono = $('#tblPlanillaBono').DataTable(opcionesTabla);
+
+            $('a[data-toggle="pill"]').on('shown.bs.tab', function () {
+                tablaBase.columns.adjust();
+                tablaBono.columns.adjust();
             });
         });
     </script>

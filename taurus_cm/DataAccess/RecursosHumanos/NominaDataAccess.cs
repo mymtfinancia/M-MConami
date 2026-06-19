@@ -356,7 +356,12 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     NE.Id AS NominaEmpleadoId,
                     ISNULL(B.TotalBonificaciones, 0) AS Bonificaciones,
                     ISNULL(D.TotalDeducciones, 0) AS Deducciones,
-                    ISNULL(P.TotalPrestamos, 0) AS Prestamos
+                    ISNULL(D.AdelantoBase, 0) AS AdelantoBase,
+                    ISNULL(D.AdelantoBono, 0) AS AdelantoBono,
+                    ISNULL(D.PrestamoBase, 0) AS PrestamoBase,
+                    ISNULL(D.PrestamoBono, 0) AS PrestamoBono,
+                    ISNULL(D.OtrasBase, 0) AS OtrasBase,
+                    ISNULL(D.OtrasBono, 0) AS OtrasBono
                 FROM RH.NominaEmpleados NE
                 INNER JOIN RH.NominaPeriodos NP
                     ON NP.Id = NE.NominaPeriodoId
@@ -382,7 +387,31 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 OUTER APPLY
                 (
                     SELECT
-                        SUM(ISNULL(DE.MontoAplicadoBase, 0) + ISNULL(DE.MontoAplicadoBono, 0)) AS TotalDeducciones
+                        SUM(ISNULL(DE.MontoAplicadoBase, 0) + ISNULL(DE.MontoAplicadoBono, 0)) AS TotalDeducciones,
+                        SUM(CASE
+                            WHEN UPPER(CONCAT(ISNULL(DE.Referencia, ''), ' ', ISNULL(DE.Concepto, ''))) LIKE '%ADELANTO%'
+                            THEN ISNULL(DE.MontoAplicadoBase, 0) ELSE 0 END) AS AdelantoBase,
+                        SUM(CASE
+                            WHEN UPPER(CONCAT(ISNULL(DE.Referencia, ''), ' ', ISNULL(DE.Concepto, ''))) LIKE '%ADELANTO%'
+                            THEN ISNULL(DE.MontoAplicadoBono, 0) ELSE 0 END) AS AdelantoBono,
+                        SUM(CASE
+                            WHEN UPPER(CONCAT(ISNULL(DE.Referencia, ''), ' ', ISNULL(DE.Concepto, ''))) LIKE '%PRESTAMO%'
+                              OR UPPER(CONCAT(ISNULL(DE.Referencia, ''), ' ', ISNULL(DE.Concepto, ''))) LIKE '%PRÉSTAMO%'
+                            THEN ISNULL(DE.MontoAplicadoBase, 0) ELSE 0 END) AS PrestamoBase,
+                        SUM(CASE
+                            WHEN UPPER(CONCAT(ISNULL(DE.Referencia, ''), ' ', ISNULL(DE.Concepto, ''))) LIKE '%PRESTAMO%'
+                              OR UPPER(CONCAT(ISNULL(DE.Referencia, ''), ' ', ISNULL(DE.Concepto, ''))) LIKE '%PRÉSTAMO%'
+                            THEN ISNULL(DE.MontoAplicadoBono, 0) ELSE 0 END) AS PrestamoBono,
+                        SUM(CASE
+                            WHEN UPPER(CONCAT(ISNULL(DE.Referencia, ''), ' ', ISNULL(DE.Concepto, ''))) NOT LIKE '%ADELANTO%'
+                             AND UPPER(CONCAT(ISNULL(DE.Referencia, ''), ' ', ISNULL(DE.Concepto, ''))) NOT LIKE '%PRESTAMO%'
+                             AND UPPER(CONCAT(ISNULL(DE.Referencia, ''), ' ', ISNULL(DE.Concepto, ''))) NOT LIKE '%PRÉSTAMO%'
+                            THEN ISNULL(DE.MontoAplicadoBase, 0) ELSE 0 END) AS OtrasBase,
+                        SUM(CASE
+                            WHEN UPPER(CONCAT(ISNULL(DE.Referencia, ''), ' ', ISNULL(DE.Concepto, ''))) NOT LIKE '%ADELANTO%'
+                             AND UPPER(CONCAT(ISNULL(DE.Referencia, ''), ' ', ISNULL(DE.Concepto, ''))) NOT LIKE '%PRESTAMO%'
+                             AND UPPER(CONCAT(ISNULL(DE.Referencia, ''), ' ', ISNULL(DE.Concepto, ''))) NOT LIKE '%PRÉSTAMO%'
+                            THEN ISNULL(DE.MontoAplicadoBono, 0) ELSE 0 END) AS OtrasBono
                     FROM RH.Deducciones DE
                     WHERE DE.EmpleadoId = NE.EmpleadoId
                       AND ISNULL(DE.Aprobado, 0) = 1
@@ -396,13 +425,6 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                               AND NP.FechaInicio <= ISNULL(DE.FechaFin, NP.FechaFin))
                       )
                 ) D
-                OUTER APPLY
-                (
-                    SELECT
-                        SUM(ISNULL(PD.MontoPagado, PD.Monto)) AS TotalPrestamos
-                    FROM RH.PrestamosDetalle PD
-                    WHERE PD.NominaEmpleadoId = NE.Id
-                ) P
                 WHERE NE.NominaPeriodoId = @PeriodoId;";
 
             var rows = await _context.SqlQueryAsync<NominaReporteInssResumenRow>(
@@ -458,7 +480,12 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             public int NominaEmpleadoId { get; set; }
             public decimal Bonificaciones { get; set; }
             public decimal Deducciones { get; set; }
-            public decimal Prestamos { get; set; }
+            public decimal AdelantoBase { get; set; }
+            public decimal AdelantoBono { get; set; }
+            public decimal PrestamoBase { get; set; }
+            public decimal PrestamoBono { get; set; }
+            public decimal OtrasBase { get; set; }
+            public decimal OtrasBono { get; set; }
         }
     }
 }
