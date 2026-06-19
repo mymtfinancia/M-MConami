@@ -69,7 +69,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<int> ActualizarCarteraAsync(int? idCredito, DateTime? fechaDeCierre, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<ActualizarCarteraResult>> ActualizarCarteraAsync(int? idCredito, DateTime? fechaDeCierre, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -94,7 +94,7 @@ namespace taurus_data.Models.Database
                 },
                 parameterreturnValue,
             };
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Credito].[ActualizarCartera] @IdCredito = @IdCredito, @FechaDeCierre = @FechaDeCierre", sqlParameters, cancellationToken);
+            var _ = await _context.SqlQueryAsync<ActualizarCarteraResult>("EXEC @returnValue = [Credito].[ActualizarCartera] @IdCredito = @IdCredito, @FechaDeCierre = @FechaDeCierre", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
@@ -554,7 +554,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<int> EliminarAbonoAsync(int? idPago, Guid? userId, string razonAnulacion, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<EliminarAbonoResult>> EliminarAbonoAsync(int? idPago, Guid? userId, string razonAnulacion, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -586,14 +586,14 @@ namespace taurus_data.Models.Database
                 },
                 parameterreturnValue,
             };
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Credito].[EliminarAbono] @IdPago = @IdPago, @UserId = @UserId, @RazonAnulacion = @RazonAnulacion", sqlParameters, cancellationToken);
+            var _ = await _context.SqlQueryAsync<EliminarAbonoResult>("EXEC @returnValue = [Credito].[EliminarAbono] @IdPago = @IdPago, @UserId = @UserId, @RazonAnulacion = @RazonAnulacion", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
             return _;
         }
 
-        public virtual async Task<int> EliminarNotaConfirmadaAsync(int? idNotaCredito, Guid? userId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<EliminarNotaConfirmadaResult>> EliminarNotaConfirmadaAsync(int? idNotaCredito, Guid? userId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -618,7 +618,7 @@ namespace taurus_data.Models.Database
                 },
                 parameterreturnValue,
             };
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Credito].[EliminarNotaConfirmada] @IdNotaCredito = @IdNotaCredito, @UserId = @UserId", sqlParameters, cancellationToken);
+            var _ = await _context.SqlQueryAsync<EliminarNotaConfirmadaResult>("EXEC @returnValue = [Credito].[EliminarNotaConfirmada] @IdNotaCredito = @IdNotaCredito, @UserId = @UserId", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
@@ -870,7 +870,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<int> IndicadoresPromotorAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<IndicadoresPromotorResult>> IndicadoresPromotorAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -883,7 +883,7 @@ namespace taurus_data.Models.Database
             {
                 parameterreturnValue,
             };
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Reporte].[IndicadoresPromotor]", sqlParameters, cancellationToken);
+            var _ = await _context.SqlQueryAsync<IndicadoresPromotorResult>("EXEC @returnValue = [Reporte].[IndicadoresPromotor]", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
@@ -1026,7 +1026,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<int> PagoCeroPorPromotorAsync(int? idPromotor, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<PagoCeroPorPromotorResult>> PagoCeroPorPromotorAsync(int? idPromotor, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -1045,14 +1045,14 @@ namespace taurus_data.Models.Database
                 },
                 parameterreturnValue,
             };
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Credito].[PagoCeroPorPromotor] @IdPromotor = @IdPromotor", sqlParameters, cancellationToken);
+            var _ = await _context.SqlQueryAsync<PagoCeroPorPromotorResult>("EXEC @returnValue = [Credito].[PagoCeroPorPromotor] @IdPromotor = @IdPromotor", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
             return _;
         }
 
-        public virtual async Task<int> RealizarAbonoAsync(int? idCredito, decimal? montoRecibido, Guid? userId, int? idGestion, bool? notaCredito, int? idExcusa, string latitud, string longitud, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<RealizarAbonoResult>> RealizarAbonoAsync(int? idCredito, decimal? montoRecibido, Guid? userId, int? idGestion, bool? notaCredito, int? idExcusa, string latitud, string longitud, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -1117,7 +1117,7 @@ namespace taurus_data.Models.Database
                 },
                 parameterreturnValue,
             };
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Credito].[RealizarAbono] @IdCredito = @IdCredito, @MontoRecibido = @MontoRecibido, @UserId = @UserId, @IdGestion = @IdGestion, @NotaCredito = @NotaCredito, @IdExcusa = @IdExcusa, @Latitud = @Latitud, @Longitud = @Longitud", sqlParameters, cancellationToken);
+            var _ = await _context.SqlQueryAsync<RealizarAbonoResult>("EXEC @returnValue = [Credito].[RealizarAbono] @IdCredito = @IdCredito, @MontoRecibido = @MontoRecibido, @UserId = @UserId, @IdGestion = @IdGestion, @NotaCredito = @NotaCredito, @IdExcusa = @IdExcusa, @Latitud = @Latitud, @Longitud = @Longitud", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 
@@ -1227,7 +1227,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<int> SincronizarDesembolsosDelDiaAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<List<SincronizarDesembolsosDelDiaResult>> SincronizarDesembolsosDelDiaAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -1240,7 +1240,7 @@ namespace taurus_data.Models.Database
             {
                 parameterreturnValue,
             };
-            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Credito].[SincronizarDesembolsosDelDia]", sqlParameters, cancellationToken);
+            var _ = await _context.SqlQueryAsync<SincronizarDesembolsosDelDiaResult>("EXEC @returnValue = [Credito].[SincronizarDesembolsosDelDia]", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 

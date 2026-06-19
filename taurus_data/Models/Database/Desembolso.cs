@@ -72,4 +72,6 @@ public partial class Desembolso
     public int? IdUsuarioAccion { get; set; }
 
     public DateTime? FechaAccion { get; set; }
+
+    public string Celular { get; set; }
 }

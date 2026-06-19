@@ -46,6 +46,13 @@
                             }
                         </select>
                     </div>
+                    <div class="col-md-2 mb-2 mb-sm-2">
+                        <select class="form-control estado-mora">
+                            <option value="">Todos los estados</option>
+                            <option value="MORA">Mora</option>
+                            <option value="VENCIDO">Vencido</option>
+                        </select>
+                    </div>
             </div>
             <div class="card-body">
                 <div class="row mt-4">
@@ -83,7 +90,7 @@
                 dropdownCssClass: "select2-limit-height"
             });
 
-            $("#colaboradores, .sucursales").on("change",function(){
+            $("#colaboradores, .sucursales, .estado-mora").on("change",function(){
                    inicializarDatosTabla();
             })
 
@@ -113,14 +120,17 @@
                                 $("#btnCargando").removeClass("d-none");
 
                                 const plantillaResponse = await obtenerPlantilla();
-                                await enviarMensajes(clientes, plantillaResponse.plantillaSms.plantilla, plantillaResponse.datosInstitucion.nombre, plantillaResponse.datosInstitucion.eslogan);
+                                await encolarMensajes(clientes, plantillaResponse.plantillaSms.plantilla, plantillaResponse.datosInstitucion.nombre, plantillaResponse.datosInstitucion.eslogan);
 
                             } catch (error) {
                                 Swal.fire({
                                     title: "Error",
                                     icon: "error",
-                                    text: "Ocurrió un error al obtener la plantilla. Inténtalo de nuevo más tarde.",
+                                    text: error?.responseJSON?.message || error?.responseText || "Ocurrió un error al encolar los mensajes. Inténtalo de nuevo más tarde.",
                                     confirmButtonText: "Aceptar"
+                                }).then(() => {
+                                    $("#btnCobrar").show();
+                                    $("#btnCargando").addClass("d-none");
                                 });
                             }
                         }
@@ -156,10 +166,10 @@
                     let celular = element.getAttribute("data-celular");
                     let codigoCredito = rowId;
                     let nombre = row.cells[1].innerText.trim();
-                    let promotor = row.cells[3].innerText.trim();
-                    let montoEnMora = row.cells[5].innerText.trim();
-                    let diasMora = parseInt(row.cells[4].innerText.trim());
-                    let fechaDelUltimoPago = row.cells[6].innerText.trim();
+                    let promotor = row.cells[4].innerText.trim();
+                    let montoEnMora = row.cells[6].innerText.trim();
+                    let diasMora = parseInt(row.cells[5].innerText.trim());
+                    let fechaDelUltimoPago = row.cells[7].innerText.trim();
 
                     clientes.push({
                         ids: codigoCredito,
@@ -192,59 +202,101 @@
                 throw error;
             }
         }
-        async function enviarMensajes(clientes, plantillaBase, nombreEmpresa, eslogan) {
 
-            let respuesta = [];
-            let today = new Date();
+        function limpiarHtmlMensaje(valor) {
+            if (!valor) return "";
+
+            const temporal = document.createElement("div");
+            temporal.innerHTML = valor
+                .replace(/<br\s*\/?>/gi, "\n")
+                .replace(/<\/div>/gi, "\n")
+                .replace(/<\/p>/gi, "\n");
+
+            return (temporal.textContent || temporal.innerText || "")
+                .replace(/\u00a0/g, " ")
+                .replace(/[ \t]+/g, " ")
+                .replace(/\s*\n\s*/g, "\n")
+                .replace(/\n{2,}/g, "\n")
+                .trim();
+        }
+
+        function limpiarNumeroTelefono(valor) {
+            return (valor || "").replace(/[^\d]/g, "");
+        }
+
+        async function encolarMensajes(clientes, plantillaBase, nombreEmpresa, eslogan) {
+
+            let mensajes = [];
+            const plantillaTexto = limpiarHtmlMensaje(plantillaBase);
 
             for (const cliente of clientes) {
 
-                let plantilla = plantillaBase
+                let plantilla = plantillaTexto
                     .replace("#Nombre_empresa", nombreEmpresa)
                     .replace("#Eslogan_empresa", eslogan)
                     .replace("#Nombres_cliente", cliente.nombre)
                     .replace("#Saldo", cliente.montoEnMora)
                     .replace("#Dias_mora", cliente.diasMora);
 
-                respuesta.push({
+                mensajes.push({
                     IdCredito: cliente.IdCredito,
                     CodigoCredito: cliente.ids,
-                    Celular: cliente.celular,
+                    Celular: limpiarNumeroTelefono(cliente.celular),
                     MensajeEnviado: plantilla
                 });
-                
-                try {
-                    sendWhatsAppMessage(cliente.celular, plantilla, function () { });
-                } catch (error) {
-                    console.error(`Error enviando mensaje a ${cliente.celular}:`, error);
-                }
             }
 
-            await guardarMensajesEnviados(respuesta);
-        }
-        async function guardarMensajesEnviados(mensajes) {
-            
-            let jsonResponse = JSON.stringify(mensajes);
+            try {
+                const response = await $.ajax({
+                    url: "@Url.Action("EncolarMensajesCobranza")",
+                    type: "POST",
+                    data: JSON.stringify(mensajes),
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json"
+                });
 
-            await $.ajax({
-                url: "@Url.Action("guardarMensajesEnviados")",
-                type: "POST",
-                data: jsonResponse,
-                contentType: "application/json; charset=utf-8",
-                dataType: "json",
-                success: (response) => {
-                    Swal.fire({
+                const exitoso = response?.Success ?? response?.success ?? false;
+                const mensaje = response?.Message ?? response?.message ?? "Mensajes encolados correctamente.";
+                const totalSeleccionados = response?.TotalSeleccionados ?? response?.totalSeleccionados ?? 0;
+                const totalConCelular = response?.TotalConCelular ?? response?.totalConCelular ?? 0;
+                const totalEncolados = response?.TotalEncolados ?? response?.totalEncolados ?? 0;
+
+                if (exitoso) {
+                    await Swal.fire({
                         icon: "success",
                         title: "Información",
-                        text: "Los mensajes han sido enviados con éxito"
-                    }).then(() => {
-                        location.reload();
+                        html: `
+                            <div class="text-left">
+                                <div><strong>${mensaje}</strong></div>
+                                <div>Seleccionados: ${totalSeleccionados}</div>
+                                <div>Con celular: ${totalConCelular}</div>
+                                <div>Encolados: ${totalEncolados}</div>
+                            </div>
+                        `
                     });
-                },
-                error: (response, error) => {
-                    console.error(error);
+
+                    location.reload();
+                    return;
                 }
-            });
+
+                await Swal.fire({
+                    icon: "error",
+                    title: "No se pudo encolar",
+                    text: mensaje || "No se pudieron encolar los mensajes."
+                });
+            } catch (response) {
+                await Swal.fire({
+                    icon: "error",
+                    title: "Error",
+                    text: response?.responseJSON?.Message ||
+                        response?.responseJSON?.message ||
+                        response?.responseText ||
+                        "Ocurrió un error al encolar los mensajes."
+                });
+            } finally {
+                $("#btnCobrar").show();
+                $("#btnCargando").addClass("d-none");
+            }
         }
 
         function inicializarDatosTabla() {
@@ -252,6 +304,7 @@
             let busqueda = $("#idSearch").val();
             let sucursalId = $(".sucursales").val();
             let gestorId = $("#colaboradores").val();
+            let estadoMora = $(".estado-mora").val();
             $.ajax({
                 url: "@Url.Action("ClientesEnMora")",
                 type: "POST",
@@ -261,7 +314,8 @@
                     busqueda: busqueda,
                     top: 100,
                     sucursalId,
-                    gestorId
+                    gestorId,
+                    estadoMora
 
                 },
                 success: function (response) {

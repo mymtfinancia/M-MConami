@@ -1975,6 +1975,9 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.Apellidos)
                 .HasMaxLength(100)
                 .IsUnicode(false);
+            entity.Property(e => e.Celular)
+                .HasMaxLength(16)
+                .IsUnicode(false);
             entity.Property(e => e.CreadoEn).HasColumnType("datetime");
             entity.Property(e => e.IngresosMensuales).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.LugarTrabajo)
@@ -2385,6 +2388,9 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.ApellidosDesembolsador).HasMaxLength(100);
             entity.Property(e => e.ApellidosElaborador).HasMaxLength(100);
             entity.Property(e => e.Capital).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.Celular)
+                .HasMaxLength(16)
+                .IsUnicode(false);
             entity.Property(e => e.CodigoCredito)
                 .IsRequired()
                 .HasMaxLength(50)
@@ -2474,6 +2480,9 @@ public partial class credit_managerContext : DbContext
                 .HasMaxLength(255)
                 .IsUnicode(false);
             entity.Property(e => e.Capital).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.Celular)
+                .HasMaxLength(16)
+                .IsUnicode(false);
             entity.Property(e => e.CodigoCredito)
                 .IsRequired()
                 .HasMaxLength(20)

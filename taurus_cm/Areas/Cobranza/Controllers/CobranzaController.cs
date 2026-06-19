@@ -3,6 +3,10 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
+using System.Net.Http.Json;
+using System.Net;
+using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Drawing;
 using System.Globalization;
 using taurus_cm.Areas.Core.Controllers;
@@ -72,7 +76,7 @@ namespace taurus_cm.Areas.Cobranza.Controllers
             ViewBag.Plantilla = plantilla.Plantilla;
             return View();
         }
-        public async Task<IActionResult> ClientesEnMora(int sucursalId,int gestorId, int diasInicio = 0, int diasFinal = 0, string busqueda = "", int top = 50)
+        public async Task<IActionResult> ClientesEnMora(int sucursalId,int gestorId, string estadoMora = "", int diasInicio = 0, int diasFinal = 0, string busqueda = "", int top = 50)
         {
             IQueryable<DatosParaCobranza> query = _context.DatosParaCobranza;
 
@@ -87,6 +91,15 @@ namespace taurus_cm.Areas.Cobranza.Controllers
             if (sucursalId != 0)
             {
                 query = query.Where(c => c.IdSucursal == sucursalId);
+            }
+            if (!string.IsNullOrWhiteSpace(estadoMora))
+            {
+                var estadoFiltro = estadoMora.Trim().ToUpper();
+
+                if (estadoFiltro == "MORA")
+                    query = query.Where(c => c.Estado.Contains("Mora"));
+                else if (estadoFiltro == "VENCIDO")
+                    query = query.Where(c => c.Estado.Contains("Venc"));
             }
             if (!string.IsNullOrEmpty(busqueda))
             {
@@ -105,6 +118,184 @@ namespace taurus_cm.Areas.Cobranza.Controllers
             };
 
             return PartialView("_ListadoMoraVigente", model);
+        }
+
+        public sealed class MensajeCobranzaQueueRequest
+        {
+            public int IdCredito { get; set; }
+            public string CodigoCredito { get; set; } = string.Empty;
+            public string Celular { get; set; } = string.Empty;
+            public string MensajeEnviado { get; set; } = string.Empty;
+        }
+
+        public sealed class WhatsAppQueueRequest
+        {
+            public string PhoneNumber { get; set; } = string.Empty;
+            public string Body { get; set; } = string.Empty;
+            public string ReferenceId { get; set; } = string.Empty;
+            public string NumeroOrigen { get; set; } = string.Empty;
+        }
+
+        public sealed class EncolarCobranzaResult
+        {
+            public bool Success { get; set; }
+            public string Message { get; set; } = string.Empty;
+            public int TotalSeleccionados { get; set; }
+            public int TotalConCelular { get; set; }
+            public int TotalEncolados { get; set; }
+        }
+
+        private static string LimpiarMensajeCobranza(string mensaje)
+        {
+            if (string.IsNullOrWhiteSpace(mensaje))
+                return string.Empty;
+
+            var texto = mensaje
+                .Replace("<br>", "\n", StringComparison.OrdinalIgnoreCase)
+                .Replace("<br/>", "\n", StringComparison.OrdinalIgnoreCase)
+                .Replace("<br />", "\n", StringComparison.OrdinalIgnoreCase)
+                .Replace("</div>", "\n", StringComparison.OrdinalIgnoreCase)
+                .Replace("</p>", "\n", StringComparison.OrdinalIgnoreCase);
+
+            texto = Regex.Replace(texto, "<.*?>", string.Empty, RegexOptions.Singleline);
+            texto = WebUtility.HtmlDecode(texto);
+            texto = Regex.Replace(texto, @"[ \t]+", " ");
+            texto = Regex.Replace(texto, @"\s*\n\s*", "\n");
+            texto = Regex.Replace(texto, @"\n{2,}", "\n");
+
+            return texto.Trim();
+        }
+
+        private static string LimpiarNumeroTelefono(string numero)
+        {
+            if (string.IsNullOrWhiteSpace(numero))
+                return string.Empty;
+
+            return Regex.Replace(numero, @"[^\d]", string.Empty);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EncolarMensajesCobranza([FromBody] List<MensajeCobranzaQueueRequest> mensajes, [FromServices] IHttpClientFactory httpClientFactory)
+        {
+            if (mensajes == null || mensajes.Count == 0)
+                return BadRequest(new { success = false, message = "Debe seleccionar al menos un cliente." });
+
+            var idsCredito = mensajes.Select(x => x.IdCredito).Distinct().ToList();
+
+            var datosCreditos = await _context.DatosParaCobranza
+                .Where(x => idsCredito.Contains(x.IdCredito))
+                .Select(x => new
+                {
+                    x.IdCredito,
+                    x.CodigoCredito,
+                    x.IdSucursal
+                })
+                .ToListAsync();
+
+            var idsSucursales = datosCreditos
+                .Where(x => x.IdSucursal.HasValue)
+                .Select(x => x.IdSucursal!.Value)
+                .Distinct()
+                .ToList();
+
+            var telefonosSucursal = await _context.Sucursal
+                .Where(x => idsSucursales.Contains(x.Id))
+                .Select(x => new { x.Id, x.TelefonoSucursal })
+                .ToDictionaryAsync(x => x.Id, x => (x.TelefonoSucursal ?? string.Empty).Trim());
+
+            foreach (var mensaje in mensajes)
+            {
+                mensaje.MensajeEnviado = LimpiarMensajeCobranza(mensaje.MensajeEnviado);
+                mensaje.Celular = LimpiarNumeroTelefono(mensaje.Celular);
+            }
+
+            var mensajesValidos = mensajes
+                .Where(x => x.IdCredito > 0 && !string.IsNullOrWhiteSpace(x.Celular) && !string.IsNullOrWhiteSpace(x.MensajeEnviado))
+                .ToList();
+
+            var payload = new List<WhatsAppQueueRequest>();
+
+            foreach (var mensaje in mensajesValidos)
+            {
+                var credito = datosCreditos.FirstOrDefault(x => x.IdCredito == mensaje.IdCredito);
+                var numeroOrigen = string.Empty;
+
+                if (credito?.IdSucursal != null)
+                    telefonosSucursal.TryGetValue(credito.IdSucursal.Value, out numeroOrigen);
+
+                if (string.IsNullOrWhiteSpace(numeroOrigen))
+                    continue;
+
+                payload.Add(new WhatsAppQueueRequest
+                {
+                    PhoneNumber = mensaje.Celular.Trim(),
+                    Body = mensaje.MensajeEnviado,
+                    ReferenceId = mensaje.IdCredito.ToString(),
+                    NumeroOrigen = numeroOrigen
+                });
+            }
+
+            if (payload.Count == 0)
+            {
+                return Json(new EncolarCobranzaResult
+                {
+                    Success = false,
+                    Message = "No hay mensajes válidos para encolar. Verifique celular y TelefonoSucursal.",
+                    TotalSeleccionados = mensajes.Count,
+                    TotalConCelular = mensajesValidos.Count,
+                    TotalEncolados = 0
+                });
+            }
+
+            var http = httpClientFactory.CreateClient();
+            var url = "https://api.mymtfinancia.com/api/Message/QueueWhatsAppMessagesMassive";
+
+            using var resp = await http.PostAsJsonAsync(url, payload, new JsonSerializerOptions
+            {
+                PropertyNamingPolicy = null
+            });
+
+            var body = await resp.Content.ReadAsStringAsync();
+
+            if (!resp.IsSuccessStatusCode)
+            {
+                return Json(new EncolarCobranzaResult
+                {
+                    Success = false,
+                    Message = body,
+                    TotalSeleccionados = mensajes.Count,
+                    TotalConCelular = mensajesValidos.Count,
+                    TotalEncolados = 0
+                });
+            }
+
+            var ahora = DateTime.Now;
+            var enviados = mensajesValidos
+                .Where(x => payload.Any(p => p.ReferenceId == x.IdCredito.ToString()))
+                .Select(x => new MensajesEnviados
+                {
+                    IdCredito = x.IdCredito,
+                    CodigoCredito = x.CodigoCredito ?? string.Empty,
+                    Celular = x.Celular.Trim(),
+                    MensajeEnviado = x.MensajeEnviado,
+                    FechaEnviado = ahora,
+                    CreadoEn = ahora,
+                    ModificadoEn = ahora,
+                    IdCreadoPor = _userLoggedId,
+                    IdModificadoPor = _userLoggedId
+                })
+                .ToList();
+
+            await GuardarMensajesEnviadosInternal(enviados);
+
+            return Json(new EncolarCobranzaResult
+            {
+                Success = true,
+                Message = $"OK - {payload.Count} mensajes encolados.",
+                TotalSeleccionados = mensajes.Count,
+                TotalConCelular = mensajesValidos.Count,
+                TotalEncolados = payload.Count
+            });
         }
         public async Task<IActionResult> obtenerPlantilla()
         {
@@ -187,6 +378,22 @@ namespace taurus_cm.Areas.Cobranza.Controllers
             }
 
             return Ok(new { mensaje = "Los mensajes fueron guardados exitosamente." });
+        }
+
+        private async Task GuardarMensajesEnviadosInternal(IEnumerable<MensajesEnviados> mensajes)
+        {
+            var settings = new JsonSerializerSettings
+            {
+                DateFormatString = "yyyy-MM-dd HH:mm:ss"
+            };
+
+            string jsonMensajes = JsonConvert.SerializeObject(mensajes, settings);
+            var parameters = new List<SqlParameter>
+            {
+                new SqlParameter("@Mensajes", jsonMensajes)
+            };
+
+            await _context.Database.ExecuteSqlRawAsync("EXEC Cobranza.SP_InsertarMensajesEnviados @Mensajes", parameters.ToArray());
         }
 
     }
