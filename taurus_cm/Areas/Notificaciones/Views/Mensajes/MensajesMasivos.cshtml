@@ -13,7 +13,7 @@
                 <div class="col-md-3">
                     <label class="form-label">Sucursal</label>
                     <select class="form-control" id="sms-sucursal">
-                        <option value="0">-- Seleccione --</option>
+                        <option value="0">Todas</option>
                         @foreach (var item in sucu)
                         {
                             <option value="@item.Id">@item.Nombre</option>
@@ -27,7 +27,15 @@
                         <option value="0">Todos</option>
                     </select>
                 </div>
-                <div class="col-md-4 mt-4">
+                <div class="col-md-2">
+                    <label class="form-label">Estado</label>
+                    <select class="form-control" id="sms-estado">
+                        <option value="">Todos</option>
+                        <option value="Activo" selected>Activo</option>
+                        <option value="Inactivo">Inactivo</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mt-4">
                     <button class="btn btn-success" id="sms-enviar">Enviar</button>
                 </div>
 
@@ -64,6 +72,7 @@
 
             const $suc = $("#sms-sucursal");
             const $ges = $("#sms-gestor");
+            const $estado = $("#sms-estado");
             const $msg = $("#sms-mensaje");
             const $status = $("#sms-status");
 
@@ -132,12 +141,9 @@
             $("#sms-enviar").on("click", async function () {
                 const idSucursal = parseInt($suc.val() || "0");
                 const idGestor = parseInt($ges.val() || "0");
+                const estadoCliente = $estado.val() || "";
                 const mensaje = sanitizeGsm7($msg.val());
 
-                if (!idSucursal) {
-                    Swal.fire({ icon: "warning", title: "Validación", text: "Debe seleccionar una sucursal." });
-                    return;
-                }
                 if (!mensaje || !mensaje.trim()) {
                     Swal.fire({ icon: "warning", title: "Validación", text: "Debe escribir un mensaje." });
                     return;
@@ -152,8 +158,9 @@
                     title: "Confirmar envío",
                     html: `
                         <div class="text-left">
-                            <div><strong>Sucursal:</strong> ${$("#sms-sucursal option:selected").text()}</div>
+                            <div><strong>Sucursal:</strong> ${idSucursal > 0 ? $("#sms-sucursal option:selected").text() : "Todas"}</div>
                             <div><strong>Gestor:</strong> ${idGestor > 0 ? $("#sms-gestor option:selected").text() : "Todos"}</div>
+                            <div><strong>Estado:</strong> ${estadoCliente || "Todos"}</div>
                             <div class="mt-2"><strong>Mensaje:</strong></div>
                             <pre style="white-space:pre-wrap;margin:0">${mensaje}</pre>
                         </div>
@@ -171,6 +178,7 @@
                 const payload = {
                     IdSucursal: idSucursal,
                     IdGestor: idGestor > 0 ? idGestor : null,
+                    EstadoCliente: estadoCliente,
                     Mensaje: mensaje
                 };
 

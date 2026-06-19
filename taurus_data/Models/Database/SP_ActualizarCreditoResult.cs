@@ -8,26 +8,5 @@ namespace taurus_data.Models.Database
 {
     public partial class SP_ActualizarCreditoResult
     {
-        public int Id { get; set; }
-        public int IdCredito { get; set; }
-        public int NumeroCuota { get; set; }
-        [StringLength(20)]
-        public string DiaPago { get; set; }
-        public DateTime FechaPago { get; set; }
-        [Column("MontoPrincipal", TypeName = "decimal(12,2)")]
-        public decimal MontoPrincipal { get; set; }
-        [Column("MontoInteres", TypeName = "decimal(12,2)")]
-        public decimal MontoInteres { get; set; }
-        [Column("MontoSeguro", TypeName = "decimal(12,2)")]
-        public decimal MontoSeguro { get; set; }
-        [Column("Cuota", TypeName = "decimal(12,2)")]
-        public decimal Cuota { get; set; }
-        [Column("SaldoInicial", TypeName = "decimal(12,2)")]
-        public decimal SaldoInicial { get; set; }
-        [Column("SaldoFinal", TypeName = "decimal(12,2)")]
-        public decimal SaldoFinal { get; set; }
-        public int IdEstadoCuota { get; set; }
-        public Guid IdCreadoPor { get; set; }
-        public DateTime FechaCreacion { get; set; }
     }
 }

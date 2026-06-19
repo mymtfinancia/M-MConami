@@ -26,4 +26,6 @@ public partial class MensajesEnviados
     public Guid? IdModificadoPor { get; set; }
 
     public int IdCredito { get; set; }
+
+    public int? IdCliente { get; set; }
 }

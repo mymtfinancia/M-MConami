@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.ViewEngines;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Areas.Reports.Controllers;
 using taurus_cm.Helpers;
@@ -44,6 +45,7 @@ namespace taurus_cm.Areas.Notificaciones.Controllers
         {
             public int IdSucursal { get; set; }
             public int? IdGestor { get; set; }
+            public string EstadoCliente { get; set; } = string.Empty;
             public string Mensaje { get; set; } = string.Empty;
         }
 
@@ -54,6 +56,14 @@ namespace taurus_cm.Areas.Notificaciones.Controllers
             public int TotalClientes { get; set; }
             public int TotalConCelular { get; set; }
             public int TotalEncolados { get; set; }
+        }
+
+        private static string LimpiarNumeroTelefono(string numero)
+        {
+            if (string.IsNullOrWhiteSpace(numero))
+                return string.Empty;
+
+            return Regex.Replace(numero, @"[^\d]", string.Empty);
         }
 
         [HttpGet]
@@ -110,52 +120,101 @@ namespace taurus_cm.Areas.Notificaciones.Controllers
             if (request is null)
                 return BadRequest(new { success = false, message = "Solicitud inválida." });
 
-            if (request.IdSucursal <= 0)
-                return BadRequest(new { success = false, message = "Debe seleccionar una sucursal." });
-
             if (string.IsNullOrWhiteSpace(request.Mensaje))
                 return BadRequest(new { success = false, message = "Debe escribir un mensaje." });
 
-            var sucursal = await _context.Sucursal.FirstOrDefaultAsync(s => s.Id == request.IdSucursal);
-            if (sucursal is null)
-                return BadRequest(new { success = false, message = "Sucursal no encontrada." });
+            var estadoCliente = (request.EstadoCliente ?? string.Empty).Trim();
 
-            var telefonoOrigen = (sucursal.TelefonoSucursal ?? string.Empty).Trim();
-            if (string.IsNullOrWhiteSpace(telefonoOrigen))
-                return BadRequest(new { success = false, message = "La sucursal no tiene TelefonoSucursal configurado." });
+            if (!string.IsNullOrWhiteSpace(estadoCliente)
+                && !estadoCliente.Equals("Activo", StringComparison.OrdinalIgnoreCase)
+                && !estadoCliente.Equals("Inactivo", StringComparison.OrdinalIgnoreCase))
+                return BadRequest(new { success = false, message = "Estado de cliente inválido." });
 
-            IQueryable<DatosClientesSms> query = _context.DatosClientesSms
-                .Where(c => c.MensajesDeHoy == 0 && c.IdSucursal == request.IdSucursal);
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
+            var usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+                .FirstOrDefaultAsync();
+
+            IQueryable<Clientes> query = _context.Clientes;
+
+            query = RestriccionesHelper.AplicarRestricciones(
+                query,
+                _applicationUser.UsuarioLogeado,
+                data => usuarioLogeado == null ? data : data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+                data => data.Where(a => idsSucursales.Contains(a.IdSucursal)),
+                data => usuarioLogeado == null ? data : data.Where(a => a.IdPromotor == usuarioLogeado.Id));
+
+            if (request.IdSucursal > 0)
+                query = query.Where(c => c.IdSucursal == request.IdSucursal);
 
             if (request.IdGestor.HasValue && request.IdGestor.Value > 0)
                 query = query.Where(c => c.IdPromotor == request.IdGestor.Value);
 
-            var clientes = await query
+            if (!string.IsNullOrWhiteSpace(estadoCliente))
+                query = query.Where(c => c.EstadoDelCliente == estadoCliente);
+
+            var clientesRaw = await query
                 .Select(c => new
                 {
-                    c.IdCredito,
-                    c.CodigoCredito,
-                    c.Celular
+                    c.IdCliente,
+                    c.Cliente,
+                    c.Cedula,
+                    c.Celular,
+                    c.IdSucursal
                 })
                 .ToListAsync();
 
+            var clientes = clientesRaw
+                .GroupBy(c => c.IdCliente)
+                .Select(g => g.First())
+                .ToList();
+
+            var enviadosHoy = await _context.MensajesEnviados
+                .Where(x => x.FechaEnviado == DateTime.Today && x.IdCliente.HasValue)
+                .Select(x => x.IdCliente!.Value)
+                .ToListAsync();
+
+            var idsEnviadosHoy = enviadosHoy.ToHashSet();
+
+            var telefonosSucursal = await _context.Sucursal
+                .Where(s => clientes.Select(c => c.IdSucursal).Distinct().Contains(s.Id))
+                .Select(s => new { s.Id, s.TelefonoSucursal })
+                .ToDictionaryAsync(s => s.Id, s => LimpiarNumeroTelefono(s.TelefonoSucursal ?? string.Empty));
+
             var conCelular = clientes
+                .Where(c => !idsEnviadosHoy.Contains(c.IdCliente))
                 .Where(c => !string.IsNullOrWhiteSpace(c.Celular))
                 .Select(c => new
                 {
-                    c.IdCredito,
-                    c.CodigoCredito,
-                    Celular = c.Celular!.Trim()
+                    c.IdCliente,
+                    CodigoReferencia = string.IsNullOrWhiteSpace(c.Cedula)
+                        ? c.IdCliente.ToString()
+                        : c.Cedula.Trim(),
+                    Celular = LimpiarNumeroTelefono(c.Celular!),
+                    c.IdSucursal
                 })
+                .Where(c => !string.IsNullOrWhiteSpace(c.Celular))
                 .ToList();
 
-            var messages = conCelular.Select(c => new WhatsAppMassiveRequest
+            var messages = new List<WhatsAppMassiveRequest>();
+
+            foreach (var cliente in conCelular)
             {
-                PhoneNumber = c.Celular,
-                Body = request.Mensaje,
-                ReferenceId = c.IdCredito.ToString(),
-                NumeroOrigen = telefonoOrigen
-            }).ToList();
+                telefonosSucursal.TryGetValue(cliente.IdSucursal, out var numeroOrigen);
+
+                if (string.IsNullOrWhiteSpace(numeroOrigen))
+                    continue;
+
+                messages.Add(new WhatsAppMassiveRequest
+                {
+                    PhoneNumber = cliente.Celular,
+                    Body = request.Mensaje,
+                    ReferenceId = cliente.IdCliente.ToString(),
+                    NumeroOrigen = numeroOrigen
+                });
+            }
 
             if (messages.Count == 0)
             {
@@ -195,18 +254,28 @@ namespace taurus_cm.Areas.Notificaciones.Controllers
             // 3) Guardar MensajesEnviados
             var ahora = DateTime.Now;
 
-            var enviados = conCelular.Select(c => new MensajesEnviados
-            {
-                IdCredito = c.IdCredito,
-                CodigoCredito = c.CodigoCredito ?? string.Empty,
-                Celular = c.Celular,
-                MensajeEnviado = request.Mensaje,
-                FechaEnviado = ahora,
-                CreadoEn = ahora,
-                ModificadoEn = ahora,
-                IdCreadoPor = _userLoggedId,
-                IdModificadoPor = _userLoggedId
-            }).ToList();
+            var idsEncolados = messages
+                .Select(x => int.Parse(x.ReferenceId))
+                .ToHashSet();
+
+            var enviados = conCelular
+                .Where(c => idsEncolados.Contains(c.IdCliente))
+                .Select(c => new MensajesEnviados
+                {
+                    IdCredito = 0,
+                    IdCliente = c.IdCliente,
+                    CodigoCredito = c.CodigoReferencia.Length > 20
+                        ? c.CodigoReferencia.Substring(0, 20)
+                        : c.CodigoReferencia,
+                    Celular = c.Celular,
+                    MensajeEnviado = request.Mensaje,
+                    FechaEnviado = ahora,
+                    CreadoEn = ahora,
+                    ModificadoEn = ahora,
+                    IdCreadoPor = _userLoggedId,
+                    IdModificadoPor = _userLoggedId
+                })
+                .ToList();
 
             await GuardarMensajesEnviadosInternal(enviados);
 
