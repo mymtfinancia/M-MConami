@@ -321,6 +321,27 @@
 
     <script>
         $(document).ready(function(){
+            let conversionEnProceso = false;
+
+            function bloquearConversionMoneda() {
+                conversionEnProceso = true;
+                $("#convertirBtn").prop("disabled", true).addClass("disabled");
+                Swal.fire({
+                    title: "Procesando",
+                    text: "Aplicando la conversión de moneda...",
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    showConfirmButton: false,
+                    didOpen: () => Swal.showLoading()
+                });
+            }
+
+            function desbloquearConversionMoneda() {
+                conversionEnProceso = false;
+                $("#convertirBtn").prop("disabled", false).removeClass("disabled");
+                Swal.close();
+            }
+
              $('#tipo').select2({
                  placeholder: "**Tipo **",
                  minimumResultsForSearch: 0, // activa buscador siempre
@@ -506,6 +527,9 @@
             });
 
             $("#convertirBtn").on("click", function () {
+                if (conversionEnProceso) {
+                    return;
+                }
 
                 const monto = $("#monto").val();
                 const monedaOrigen = $("#monedaOrigen").val();
@@ -518,6 +542,8 @@
                 if (!validarMonto(monto, monedaOrigen, balanceCordobas, balanceDolares)) {
                     return;
                 }
+
+                bloquearConversionMoneda();
 
                 $.ajax({
                     url: '@Url.Action("ComverciondeMoneda")',
@@ -538,15 +564,13 @@
                                 location.reload();
                             }, 1200);
                         } else {
-                            console.log(response)
+                            desbloquearConversionMoneda();
                             toastr.error("Se produjo un error al guardar.");
                         }
                     },
                     error: function () {
+                        desbloquearConversionMoneda();
                         toastr.error("Ocurrió un error durante la solicitud.");
-                    },
-                    complete: function () {
-                        // Aquí puedes agregar cualquier acción adicional que ocurra siempre
                     }
                 });
 

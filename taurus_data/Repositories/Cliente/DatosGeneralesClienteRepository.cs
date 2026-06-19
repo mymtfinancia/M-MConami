@@ -26,6 +26,7 @@ namespace taurus_data.Repositories
         {
             try
             {
+                DatosConyugue temDatosConyugue = _dbContext.DatosConyugue.Where(c => c.IdCliente == cliente.Id).FirstOrDefault();
                 if (cliente.Id == 0)
                 {
                     int idSucursal = _dbContext
@@ -93,6 +94,24 @@ namespace taurus_data.Repositories
                     temCliente.ExperienciaCredito = cliente.ExperienciaCredito;
 
                     await _dbContext.SaveChangesAsync();
+                }
+                if (temDatosConyugue != null)
+                {
+                    DatosConyugue conyugue = cliente.DatosConyugue.FirstOrDefault();
+
+                    if (conyugue != null)
+                    {
+                        temDatosConyugue.Nombres = conyugue.Nombres;
+                        temDatosConyugue.Apellidos = conyugue.Apellidos;
+                        temDatosConyugue.LugarTrabajo = conyugue.LugarTrabajo;
+                        temDatosConyugue.IngresosMensuales = conyugue.IngresosMensuales;
+                        temDatosConyugue.Celular = conyugue.Celular;
+                        temDatosConyugue.Puesto = conyugue.Puesto;
+                        temDatosConyugue.ModificadoEn = DateTime.Now;
+                        temDatosConyugue.IdModificadoPor = _userId;
+
+                        await _dbContext.SaveChangesAsync();
+                    }
                 }
                 if (credito != null)
                 {
@@ -246,6 +265,7 @@ namespace taurus_data.Repositories
                         temDatosConyugue.Apellidos = conyugue.Apellidos;
                         temDatosConyugue.LugarTrabajo = conyugue.LugarTrabajo;
                         temDatosConyugue.IngresosMensuales = conyugue.IngresosMensuales;
+                        temDatosConyugue.Celular = conyugue.Celular;
                         temDatosConyugue.Puesto = conyugue.Puesto;
                         temDatosConyugue.ModificadoEn = DateTime.Now;
                         temDatosConyugue.IdModificadoPor = _userId;
@@ -431,6 +451,7 @@ namespace taurus_data.Repositories
                     };
                     await _dbContext.SqlQueryAsync<CambiarPromotorResult>("EXEC Credito.CambiarPromotor @IdCliente", sqlParameters);
                 }
+                await _dbContext.Procedures.SincronizarDesembolsosDelDiaAsync();
             }
             catch (Exception ex)
             {

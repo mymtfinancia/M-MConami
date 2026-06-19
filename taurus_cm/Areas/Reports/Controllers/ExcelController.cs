@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using OfficeOpenXml;
 using OfficeOpenXml.Style;
 using OfficeOpenXml.Table;
+using System.Data;
 using System.Linq;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Helpers;
@@ -902,6 +903,55 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             sheet.Cells["C1"].Value = (ViewData[this.SecurityKey] as SecurityFilterModel).PerfilEmpresa.NombreEmpresa;
             sheet.Cells["C2"].Value = $"RECUPERACIONES POR ESTADO DE CREDITO - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
+
+            //Cargando tabla.
+            var range = sheet.Cells["A4"].LoadFromCollection(model, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            if (table is not null)
+            {
+                //Columnas para sumatoria
+                int[] numberColumns = new[] { 5, 6, 7, 8, 9 };
+                table.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+            }
+
+            //Ajustando todas las columnas.
+            range.AutoFitColumns();
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Recuperaciones {DateTime.Now}.xlsx");
+        }
+        public async Task<IActionResult> RecPorPromotor(DateTime fecInicio, DateTime fecFinal, int idAnalista = 0, int idSucursal = 0)
+        {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            List<RecuperacionesGestorResult> model = await _context.Procedures.RecuperacionesGestorAsync(fecInicio, fecFinal);
+
+            model = RestriccionesHelper.AplicarRestricciones_SP(
+               model,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList(),
+                data => data.Where(a => idsSucursales.Contains(a.IdSucursal)).ToList(),
+               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList());
+
+            if (idSucursal > 0)
+            {
+                model = model.Where(a => a.IdSucursal == idSucursal).ToList();
+            }
+            if (idAnalista > 0)
+            {
+                model = model.Where(a => a.IdPromotor == idAnalista).ToList();
+            }
+
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Datos");
+
+            sheet.Cells["C1"].Value = (ViewData[this.SecurityKey] as SecurityFilterModel).PerfilEmpresa.NombreEmpresa;
+            sheet.Cells["C2"].Value = $"RECUPERACIONES POR GESTOR DE CREDITO - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
 
             //Cargando tabla.
             var range = sheet.Cells["A4"].LoadFromCollection(model, true, TableStyles.Light20);

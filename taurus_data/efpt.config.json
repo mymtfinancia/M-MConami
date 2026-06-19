@@ -27,6 +27,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Caja].[EntregaEfectivoDetalle]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Caja].[HistorialCierresCaja]",
          "ObjectType": 0
       },
@@ -164,6 +168,10 @@
       },
       {
          "Name": "[Core].[ProcesoSistema]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Core].[ValidacionLlamadas]",
          "ObjectType": 0
       },
       {
@@ -328,6 +336,10 @@
       },
       {
          "Name": "[Core].[Usuarios]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Core].[ValidacionLlamadaDesembolso_V]",
          "ObjectType": 3
       },
       {
@@ -696,6 +708,10 @@
       },
       {
          "Name": "[Reporte].[InformeDelMes]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Reporte].[RecuperacionesGestor]",
          "ObjectType": 1
       },
       {

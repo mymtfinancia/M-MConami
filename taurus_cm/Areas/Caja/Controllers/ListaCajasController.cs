@@ -557,6 +557,8 @@ namespace taurus_cm.Areas.Caja.Controllers
         }
         public async Task<ActionResult> ArqueoCaja(int IdCaja, int IdCajero)
         {
+            //validacion si existen desembolso en estado pendiente o devuelto 
+
             // Obtener información necesaria
             var colaborador = await _context.DatosGeneralesColaborador.FirstOrDefaultAsync(a => a.Id == IdCajero);
             var caja = await _context.Cajas.FirstOrDefaultAsync(a => a.Id == IdCaja);
@@ -587,6 +589,16 @@ namespace taurus_cm.Areas.Caja.Controllers
                     TempData["Error"] = "No se puede realizar el arqueo. Existen desembolsos pendientes por entregar en caja.";
                     return RedirectToAction("Caja", new { id = IdCaja });
 
+                }
+
+                int cantidad = await ContarDesembolsosPendientesAsync(caja.IdSucursal);
+
+                if (cantidad > 0)
+                {
+                    TempData["Error"] =
+                        $"No se puede realizar el arqueo. Existen {cantidad} desembolso(s) pendientes o devueltos.";
+
+                    return RedirectToAction("Caja", new { id = IdCaja });
                 }
             }
 
@@ -1065,7 +1077,11 @@ namespace taurus_cm.Areas.Caja.Controllers
                     CreadoEn = DateTime.Now,
                     IdEstado = 1,
                     IdSucursal = objCaja.IdSucursal,
-                    IdDesembolsador = idColaborador
+                    IdDesembolsador = idColaborador,
+                    NombreDesembolsador = desembolsos
+                        .Select(d => $"{d.NombresDesembolsador} {d.ApellidosDesembolsador}".Trim())
+                        .FirstOrDefault(x => !string.IsNullOrWhiteSpace(x)),
+                    NumDesembolsos = desembolsos.Count
                 };
             }
 
@@ -1079,6 +1095,8 @@ namespace taurus_cm.Areas.Caja.Controllers
         [HttpPost]
         public async Task<IActionResult> GuardarEntregaEfectivo(EntregaEfectivo modelo, string codigosJson)
         {
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+
             try
             {
                 if (string.IsNullOrWhiteSpace(codigosJson))
@@ -1094,12 +1112,35 @@ namespace taurus_cm.Areas.Caja.Controllers
                 modelo.Id = 0;
                 modelo.IdCreadoPor = _userLoggedId;
                 modelo.CreadoEn = DateTime.Now;
+                modelo.NumDesembolsos = codigos.Count;
 
                 await _context.EntregaEfectivo.AddAsync(modelo);
+                await _context.SaveChangesAsync();
 
                 var desembolsos = await _context.Desembolso
-                    .Where(d => codigos.Contains(d.CodigoCredito))
+                    .Where(d => codigos.Contains(d.CodigoCredito) && d.EntregadoEnCaja == false)
                     .ToListAsync();
+
+                if (desembolsos.Count != codigos.Count)
+                {
+                    await transaction.RollbackAsync();
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Uno o más desembolsos ya fueron entregados en caja o no están disponibles.",
+                        Id = 0
+                    });
+                }
+
+                var detalles = desembolsos.Select(d => new EntregaEfectivoDetalle
+                {
+                    IdEntregaEfectivo = modelo.Id,
+                    IdDesembolso = d.Id,
+                    CodigoCredito = d.CodigoCredito,
+                    CreadoEn = DateTime.Now
+                }).ToList();
+
+                await _context.EntregaEfectivoDetalle.AddRangeAsync(detalles);
 
                 foreach (var d in desembolsos)
                 {
@@ -1107,18 +1148,68 @@ namespace taurus_cm.Areas.Caja.Controllers
                 }
 
                 await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
 
                 return Json(new { success = true, message = "OK", id = modelo.Id });
             }
             catch (JsonException jex)
             {
+                await transaction.RollbackAsync();
                 _logger.LogError(jex, "Error de deserialización en los códigos.");
                 return Json(new { success = false, message = "Error al procesar la lista de códigos.", Id = 0 });
             }
             catch (Exception ex)
             {
+                await transaction.RollbackAsync();
                 _logger.LogError(ex, "Error al crear el registro de entrega de efectivo");
                 return Json(new { success = false, message = ex.Message, Id = 0 });
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EliminarEntregaEfectivo(int id)
+        {
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+
+            try
+            {
+                var entrega = await _context.EntregaEfectivo.FirstOrDefaultAsync(x => x.Id == id);
+                if (entrega == null)
+                    return Json(new { success = false, message = "La entrega de efectivo no fue encontrada." });
+
+                var detalles = await _context.EntregaEfectivoDetalle
+                    .Where(x => x.IdEntregaEfectivo == id)
+                    .ToListAsync();
+
+                var idsDesembolsos = detalles.Select(x => x.IdDesembolso).Distinct().ToList();
+
+                if (idsDesembolsos.Count > 0)
+                {
+                    var desembolsos = await _context.Desembolso
+                        .Where(d => idsDesembolsos.Contains(d.Id))
+                        .ToListAsync();
+
+                    foreach (var desembolso in desembolsos)
+                    {
+                        desembolso.EntregadoEnCaja = false;
+                    }
+                }
+
+                if (detalles.Count > 0)
+                    _context.EntregaEfectivoDetalle.RemoveRange(detalles);
+
+                _context.EntregaEfectivo.Remove(entrega);
+
+                await _context.SaveChangesAsync();
+                await transaction.CommitAsync();
+
+                return Json(new { success = true, message = "La entrega fue eliminada y los desembolsos quedaron disponibles nuevamente." });
+            }
+            catch (Exception ex)
+            {
+                await transaction.RollbackAsync();
+                _logger.LogError(ex, "Error al eliminar la entrega de efectivo {IdEntrega}", id);
+                return Json(new { success = false, message = "No se pudo eliminar la entrega de efectivo." });
             }
         }
 
@@ -1129,6 +1220,7 @@ namespace taurus_cm.Areas.Caja.Controllers
             ViewBag.IdSucursal = idSucursal;
             return View(entregaEfectivos);
         }
+        [SecurityFilter("Index")]
         public async Task<IActionResult> HistorialEntregaFiltro(DateTime fecFinal, DateTime fecInicio, int idSucursal)
         {
             List<EntregaEfectivo> entregaEfectivos = _context.EntregaEfectivo
@@ -1171,7 +1263,17 @@ namespace taurus_cm.Areas.Caja.Controllers
             return Json(resultado);
         }
 
+       private async Task<int> ContarDesembolsosPendientesAsync(int idSucursal)
+        {
+            //estado pendiente anulado
+            List<int> estadosNoPermitidos = new() { 1, 3 };
 
+            return await _context.Desembolso
+                .CountAsync(d =>
+                    d.IdSucursal == idSucursal &&
+                    d.IdEstado.HasValue &&
+                    estadosNoPermitidos.Contains(d.IdEstado.Value) && d.FechaCreacion.Value.Date == DateTime.Now.Date);
+        }
     }
 
 }

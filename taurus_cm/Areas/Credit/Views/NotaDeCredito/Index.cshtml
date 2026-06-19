@@ -187,6 +187,29 @@
     <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
     <script>
         $(document).ready(function () {
+            let accionNotaCreditoEnProceso = false;
+
+            function bloquearAccionesNotaCredito() {
+                accionNotaCreditoEnProceso = true;
+                $('.btn-confirmar, .btn-eliminar, .elimina-nc-confirmada').addClass('disabled');
+                $('.btn-group .dropdown-toggle').prop('disabled', true);
+                Swal.fire({
+                    title: 'Procesando',
+                    text: 'Espere un momento por favor...',
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    showConfirmButton: false,
+                    didOpen: () => Swal.showLoading()
+                });
+            }
+
+            function desbloquearAccionesNotaCredito() {
+                accionNotaCreditoEnProceso = false;
+                $('.btn-confirmar, .btn-eliminar, .elimina-nc-confirmada').removeClass('disabled');
+                $('.btn-group .dropdown-toggle').prop('disabled', false);
+                Swal.close();
+            }
+
             $('#date-init, #date-end').datepicker({
                 format: 'dd/mm/yyyy',
                 autoclose: true
@@ -301,8 +324,10 @@
                 table.ajax.reload(null, false);
             });
             $('body').on("click", ".btn-confirmar,.btn-eliminar", function () {
+                if (accionNotaCreditoEnProceso) {
+                    return;
+                }
 
-                $('.btn-confirmar').hide();
                 const idAccion = $(this).attr('data-idaccion');
                 const idNota = $(this).attr('data-id');
                 const idCredito = $(this).attr('data-idcredito');
@@ -317,6 +342,8 @@
             });
 
             function confirmarNotaCredito(idCredito) {
+                bloquearAccionesNotaCredito();
+
                 const xhr = $.ajax({
                     url: "@Url.Action("ConfirmarNotaCredito")",
                     type: "POST",
@@ -341,13 +368,8 @@
                     toastr.error("Error en la solicitud");
                 });
 
-                xhr.fail(function (data, textStatus) { });
                 xhr.always(function () {
-                    $('.btn-confirmar').show();
-                });
-
-                xhr.always(function () {
-                    $('.btn-confirmar').show();
+                    desbloquearAccionesNotaCredito();
                 });
             }
             function eliminarNotaCredito(idNota) {
@@ -360,6 +382,8 @@
                     confirmButtonText: "Sí, quiero hacerlo!"
                 }).then((result) => {
                     if (result.isConfirmed) {
+                        bloquearAccionesNotaCredito();
+
                         const xhr = $.ajax({
                             url: "@Url.Action("EliminarNotaCredito")",
                             type: "POST",
@@ -384,10 +408,10 @@
                         });
 
                         xhr.always(function () {
-                            $('.btn-confirmar').show();
+                            desbloquearAccionesNotaCredito();
                         });
                     }
-                })
+                });
                 
             }
 
@@ -422,6 +446,10 @@
 
 
             $('body').on("click", ".elimina-nc-confirmada", function () {
+                if (accionNotaCreditoEnProceso) {
+                    return;
+                }
+
                 Swal.fire({
                     title: "¿Estás seguro?",
                     text: "¿Realmente quieres eliminar esta nota de crédito?",
@@ -432,8 +460,8 @@
                 }).then((result) => {
                     if (result.isConfirmed) {
                         const idNota = $(this).attr('data-id');
+                        bloquearAccionesNotaCredito();
 
-                        console.log(idNota)
                         const xhr = $.ajax({
                             url: "@Url.Action("EliminarConfirmada")",
                             type: "POST",
@@ -458,7 +486,7 @@
                         });
 
                         xhr.always(function () {
-                            $('.btn-confirmar').show();
+                            desbloquearAccionesNotaCredito();
                         });
                     }
                 });
