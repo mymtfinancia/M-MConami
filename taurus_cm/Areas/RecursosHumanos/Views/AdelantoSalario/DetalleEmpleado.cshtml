@@ -1,0 +1,211 @@
+@using System.Globalization
+@using taurus_cm.Models.RecursosHumanos.ViewModel
+@model AdelantoSalarioEmpleadoDetalleViewModel
+
+@{
+    ViewBag.Title = "Detalle de adelantos";
+    var culture = CultureInfo.InvariantCulture;
+    var securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+    var puedeEliminar = securityModel?.PermisoPorRecurso.PuedeEliminar == true;
+}
+
+@section styles
+{
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+    <style>
+        .metric-card { border: 1px solid rgba(0,0,0,.06); border-radius: 14px; padding: 1rem; height: 100%; background: #fff; }
+        .metric-label { color: #6c757d; font-size: .78rem; text-transform: uppercase; font-weight: 700; }
+        .metric-value { font-size: 1.15rem; font-weight: 800; }
+        .table-nowrap td, .table-nowrap th { white-space: nowrap; }
+        .soft-chip { display: inline-flex; align-items: center; padding: .35rem .65rem; border-radius: 999px; font-size: .78rem; font-weight: 700; }
+        .soft-success { background: rgba(25,135,84,.12); color: #198754; }
+        .soft-secondary { background: rgba(108,117,125,.12); color: #6c757d; }
+    </style>
+}
+
+<div class="container-fluid mt-2">
+    <div class="row justify-content-center p-2">
+        <div class="col-lg-12">
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-header bg-white border-0 py-3">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+                        <div>
+                            <h4 class="mb-1 text-primary">@Model.NombreEmpleado</h4>
+                            <div class="text-muted">@Model.CodigoEmpleado - @Model.Cargo - @Model.Sucursal</div>
+                        </div>
+                        <a href="@Url.Action("Index", "AdelantoSalario", new { area = "RecursosHumanos" })" class="btn btn-light">
+                            <i class="fas fa-arrow-left me-2"></i>
+                            Volver
+                        </a>
+                    </div>
+                </div>
+                <div class="card-body pt-0">
+                    <div class="row g-3">
+                        <div class="col-md-2">
+                            <div class="metric-card">
+                                <div class="metric-label">Ingreso</div>
+                                <div class="metric-value">@(Model.FechaIngreso?.ToString("dd/MM/yyyy") ?? "-")</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="metric-card">
+                                <div class="metric-label">Salario base</div>
+                                <div class="metric-value text-primary">C$ @Model.SalarioBase.ToString("N2")</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="metric-card">
+                                <div class="metric-label">Bono fijo</div>
+                                <div class="metric-value text-info">C$ @Model.BonoFijo.ToString("N2")</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="metric-card">
+                                <div class="metric-label">Activos</div>
+                                <div class="metric-value text-success">@Model.TotalActivos</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="metric-card">
+                                <div class="metric-label">Inactivos</div>
+                                <div class="metric-value text-muted">@Model.TotalInactivos</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="metric-card">
+                                <div class="metric-label">Monto activo</div>
+                                <div class="metric-value text-danger">C$ @Model.MontoActivo.ToString("N2")</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white border-0">
+                    <h5 class="mb-0">Adelantos registrados</h5>
+                </div>
+                <div class="table-responsive p-2">
+                    <table id="tblDetalleAdelantos" class="table table-hover align-middle mb-0 table-nowrap w-100">
+                        <thead class="bg-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Fecha</th>
+                                <th>Aplicacion</th>
+                                <th class="text-end">Monto</th>
+                                <th>Estado</th>
+                                <th>Observacion</th>
+                                <th class="text-end">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Registros)
+                            {
+                                <tr>
+                                    <td>@item.Id</td>
+                                    <td>@item.Fecha.ToString("dd/MM/yyyy")</td>
+                                    <td>@item.TipoAplicacion</td>
+                                    <td class="text-end fw-semibold">C$ @item.Monto.ToString("N2")</td>
+                                    <td>
+                                        @if (item.Activa)
+                                        {
+                                            <span class="soft-chip soft-success">Activo</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="soft-chip soft-secondary">Inactivo</span>
+                                        }
+                                    </td>
+                                    <td class="text-muted small">@item.Observacion</td>
+                                    <td class="text-end">
+                                        @if (item.PuedeInactivar && puedeEliminar)
+                                        {
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger btn-inactivar-adelanto"
+                                                    data-deduccion-id="@item.Id"
+                                                    data-empleado="@Model.NombreEmpleado"
+                                                    data-monto="@item.Monto.ToString(culture)">
+                                                Inactivar
+                                            </button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form id="antiForgeryAdelantos" class="d-none">@Html.AntiForgeryToken()</form>
+
+@section scripts
+{
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script>
+        $(function () {
+            const formatMoney = value => {
+                const number = Number(value || 0);
+                return `C$ ${number.toLocaleString('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            };
+            const token = () => $('#antiForgeryAdelantos input[name="__RequestVerificationToken"]').val();
+
+            $('#tblDetalleAdelantos').DataTable({
+                responsive: true,
+                order: [[1, 'desc'], [0, 'desc']],
+                language: { url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json' }
+            });
+
+            $('.btn-inactivar-adelanto').on('click', async function () {
+                const btn = $(this);
+                const html = `
+                    <div class="text-start">
+                        <div class="mb-2"><strong>Colaborador:</strong> ${btn.data('empleado')}</div>
+                        <div class="mb-3"><strong>Monto activo:</strong> ${formatMoney(btn.data('monto'))}</div>
+                        <label class="form-label fw-semibold">Motivo</label>
+                        <textarea id="swalMotivoInactivar" class="form-control" rows="3" placeholder="Ej. monto incorrecto, ajuste administrativo"></textarea>
+                    </div>`;
+
+                const result = await Swal.fire({
+                    icon: 'warning',
+                    title: 'Inactivar adelanto',
+                    html: html,
+                    showCancelButton: true,
+                    confirmButtonText: 'Inactivar',
+                    cancelButtonText: 'Cancelar',
+                    confirmButtonColor: '#dc3545',
+                    preConfirm: () => ({
+                        motivo: document.getElementById('swalMotivoInactivar').value || ''
+                    })
+                });
+
+                if (!result.isConfirmed) {
+                    return;
+                }
+
+                Swal.fire({ title: 'Inactivando adelanto...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+                $.ajax({
+                    url: '@Url.Action("Inactivar", "AdelantoSalario", new { area = "RecursosHumanos" })',
+                    type: 'POST',
+                    data: {
+                        __RequestVerificationToken: token(),
+                        DeduccionId: btn.data('deduccion-id'),
+                        Motivo: result.value.motivo
+                    },
+                    headers: { 'RequestVerificationToken': token() },
+                    success: function (response) {
+                        Swal.fire('Adelanto inactivado', response?.message || 'El adelanto fue inactivado correctamente.', 'success')
+                            .then(() => location.reload());
+                    },
+                    error: function (xhr) {
+                        const response = xhr.responseJSON;
+                        Swal.fire('Error', response?.message || 'No se pudo inactivar el adelanto.', 'error');
+                    }
+                });
+            });
+        });
+    </script>
+}

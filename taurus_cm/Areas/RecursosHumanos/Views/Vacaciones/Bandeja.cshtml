@@ -3,6 +3,10 @@
 
 @{
     ViewBag.Title = "Bandeja de solicitudes";
+    var securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+    var puedeEditar = securityModel?.PermisoPorRecurso.PuedeEditar == true;
+    var puedeEliminar = securityModel?.PermisoPorRecurso.PuedeEliminar == true;
+    var puedeDescargar = securityModel?.PermisoPorRecurso.DescargaReportes == true;
 }
 
 @section styles
@@ -149,7 +153,7 @@
                                             var estadoCodigo = (item.EstadoCodigo ?? string.Empty).ToUpperInvariant();
                                             var esPendiente = estadoCodigo == "PENDIENTE" || estadoCodigo == "GENERADO";
                                             var esAprobado = estadoCodigo == "APROBADO";
-                                            var tieneAcciones = esPendiente || esAprobado;
+                                            var tieneAcciones = (esPendiente && (puedeEditar || puedeEliminar)) || (esAprobado && (puedeEliminar || puedeDescargar));
                                         }
 
                                         @if (tieneAcciones)
@@ -159,7 +163,7 @@
                                                     <i class="fas fa-ellipsis-v"></i>
                                                 </button>
                                                 <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                                                    @if (esPendiente)
+                                                    @if (esPendiente && puedeEditar)
                                                     {
                                                         <li>
                                                             <a href="javascript:void(0)" class="dropdown-item text-success btn-accion"
@@ -168,6 +172,9 @@
                                                                 Aprobar
                                                             </a>
                                                         </li>
+                                                    }
+                                                    @if (esPendiente && puedeEliminar)
+                                                    {
                                                         <li>
                                                             <a href="javascript:void(0)" class="dropdown-item text-warning btn-accion"
                                                                data-action="rechazar" data-id="@item.Id">
@@ -176,7 +183,7 @@
                                                             </a>
                                                         </li>
                                                     }
-                                                    @if (esAprobado)
+                                                    @if (esAprobado && puedeEliminar)
                                                     {
                                                         <li>
                                                             <a href="javascript:void(0)" class="dropdown-item text-danger btn-accion"
@@ -185,6 +192,9 @@
                                                                 Anular
                                                             </a>
                                                         </li>
+                                                    }
+                                                    @if (esAprobado && puedeDescargar)
+                                                    {
                                                         <li>
                                                             <a class="dropdown-item text-primary"
                                                                target="_blank"

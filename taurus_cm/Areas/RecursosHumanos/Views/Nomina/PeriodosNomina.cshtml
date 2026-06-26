@@ -2,9 +2,16 @@
 @model List<NominaViewModels.PeriodoNominaViewModel>
 @{
     ViewBag.Title = "Listado de nómina por periodos";
-    var totalEmpleado = Model?.Count(x => x.TipoNominaCodigo == "EMPLEADO") ?? 0;
-    var totalComision = Model?.Count(x => x.TipoNominaCodigo == "COMISION") ?? 0;
-    var totalDepreciacion = Model?.Count(x => x.TipoNominaCodigo == "DEPRECIACION") ?? 0;
+    var esComision = ViewBag.EsComision == true;
+    var tipoListado = esComision ? "COMISION" : "EMPLEADO";
+    var controllerListado = esComision ? "NominaComision" : "Nomina";
+    var actionCrearPeriodo = esComision ? "CrearPeriodoComision" : "CrearPeriodoNomina";
+    var actionGestionar = esComision ? "GestionComision" : "CrearNomina";
+    var actionConfirmarCierre = esComision ? "ConfirmarCierreComision" : "ConfirmarCierreNomina";
+    var actionExcel = esComision ? "ExcelNominaComision" : "ExcelNominaPeriodo";
+    var securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+    var puedeEditar = securityModel?.PermisoPorRecurso.PuedeEditar == true;
+    var puedeDescargar = securityModel?.PermisoPorRecurso.DescargaReportes == true;
 }
 
 @section styles
@@ -51,10 +58,13 @@
                                 <span id="lblTotal"></span>
                             </span>
 
-                            <a href="@Url.Action("CrearPeriodoNomina", "Nomina", new { area = "RecursosHumanos" })"
-                               class="btn btn-primary">
-                                <i class="fas fa-plus me-2"></i>Nuevo período
-                            </a>
+                            @if (puedeEditar)
+                            {
+                                <a href="@Url.Action(actionCrearPeriodo, controllerListado, new { area = "RecursosHumanos" })"
+                                   class="btn btn-primary">
+                                    <i class="fas fa-plus me-2"></i>Nuevo período
+                                </a>
+                            }
                         </div>
                     </div>
                 </div>
@@ -62,24 +72,6 @@
                 <div class="card-body p-0">
 
                     <div class="border-top border-bottom bg-light bg-opacity-50 px-4 py-3">
-                        <ul class="nav nav-pills gap-2 mb-3" id="tabsTipoNomina">
-                            <li class="nav-item">
-                                <button type="button" class="nav-link active" data-tipo="EMPLEADO">
-                                    Empleado <span class="badge bg-white text-primary ms-1">@totalEmpleado</span>
-                                </button>
-                            </li>
-                            <li class="nav-item">
-                                <button type="button" class="nav-link" data-tipo="COMISION">
-                                    Comisión <span class="badge bg-white text-primary ms-1">@totalComision</span>
-                                </button>
-                            </li>
-                            <li class="nav-item">
-                                <button type="button" class="nav-link" data-tipo="DEPRECIACION">
-                                    Depreciación <span class="badge bg-white text-primary ms-1">@totalDepreciacion</span>
-                                </button>
-                            </li>
-                        </ul>
-
                         <div class="row g-3 align-items-end">
                             <div class="col-md-5 col-lg-4">
                                 <label class="form-label text-uppercase text-muted-2" style="font-size: 0.75rem;">Buscar</label>
@@ -206,38 +198,30 @@
                                                         {
                                                             <li>
                                                                 <a class="dropdown-item"
-                                                                   href="@Url.Action("CrearNomina", new { id = item.Id })">
+                                                                   href="@Url.Action(actionGestionar, controllerListado, new { area = "RecursosHumanos", id = item.Id })">
                                                                     <i class="fas fa-edit me-2 text-primary"></i>Gestionar
                                                                 </a>
                                                             </li>
-                                                            <li>
-                                                                <a class="dropdown-item" href="#">
-                                                                    <i class="fas fa-save me-2 text-success"></i>Guardar nómina
-                                                                </a>
-                                                            </li>
-                                                            <li>
-                                                                <a class="dropdown-item" href="#">
-                                                                    <i class="fas fa-times-circle me-2 text-danger"></i>Rechazar
-                                                                </a>
-                                                            </li>
-                                                            <li><hr class="dropdown-divider"></li>
-
-                                                            <li>
-                                                                <a class="dropdown-item text-danger"
-                                                                   href="@Url.Action("ConfirmarCierreNomina", "Nomina", new { area = "RecursosHumanos", id = item.Id })">
-                                                                    <i class="fas fa-lock me-2"></i>Cerrar período
-                                                                </a>
-                                                            </li>
+                                                            @if (puedeEditar)
+                                                            {
+                                                                <li><hr class="dropdown-divider"></li>
+                                                                <li>
+                                                                    <a class="dropdown-item text-danger"
+                                                                       href="@Url.Action(actionConfirmarCierre, controllerListado, new { area = "RecursosHumanos", id = item.Id })">
+                                                                        <i class="fas fa-lock me-2"></i>Cerrar período
+                                                                    </a>
+                                                                </li>
+                                                            }
                                                         }
                                                         else
                                                         {
                                                             <li>
                                                                 <a class="dropdown-item"
-                                                                   href="@Url.Action("CrearNomina", "Nomina", new { area = "RecursosHumanos", id = item.Id })">
+                                                                   href="@Url.Action(actionGestionar, controllerListado, new { area = "RecursosHumanos", id = item.Id })">
                                                                     <i class="fas fa-eye me-2"></i>Ver nómina
                                                                 </a>
                                                             </li>
-                                                            @if (item.TipoNominaCodigo == "EMPLEADO")
+                                                            @if (item.TipoNominaCodigo == "EMPLEADO" && puedeDescargar)
                                                             {
                                                                 <li>
                                                                     <a class="dropdown-item"
@@ -249,6 +233,15 @@
                                                                     <a class="dropdown-item"
                                                                        href="@Url.Action("ExcelReporteBaseBono", "Nomina", new { area = "RecursosHumanos", id = item.Id })">
                                                                         <i class="fas fa-file-excel me-2 text-success"></i>Excel planilla
+                                                                    </a>
+                                                                </li>
+                                                            }
+                                                            else if (puedeDescargar)
+                                                            {
+                                                                <li>
+                                                                    <a class="dropdown-item"
+                                                                       href="@Url.Action(actionExcel, controllerListado, new { area = "RecursosHumanos", id = item.Id })">
+                                                                        <i class="fas fa-file-excel me-2 text-success"></i>Excel comisión
                                                                     </a>
                                                                 </li>
                                                             }
@@ -289,17 +282,9 @@
                 ]
             });
 
-            let tipoActual = 'EMPLEADO';
+            let tipoActual = '@tipoListado';
             table.column(0).search(tipoActual).draw();
             $('#lblTotal').text(table.rows({ filter: 'applied' }).count() + ' registros');
-
-            $('#tabsTipoNomina .nav-link').on('click', function () {
-                $('#tabsTipoNomina .nav-link').removeClass('active');
-                $(this).addClass('active');
-                tipoActual = $(this).data('tipo');
-                table.column(0).search(tipoActual).draw();
-                $('#lblTotal').text(table.rows({ filter: 'applied' }).count() + ' registros');
-            });
 
             $('#inputSearch').on('keyup', function () {
                 table.search(this.value).draw();

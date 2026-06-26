@@ -626,7 +626,7 @@ BEGIN
         FROM RH.NominaPeriodos
         WHERE Id = @NominaPeriodoId;
 
-        IF @TipoNomina NOT IN ('EMPLEADO','COMISION','DEPRECIACION')
+        IF @TipoNomina NOT IN ('EMPLEADO','COMISION')
         BEGIN
             RAISERROR('Tipo de nomina invalido.',16,1);
             RETURN;
@@ -1224,7 +1224,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    IF @TipoNomina NOT IN ('EMPLEADO','COMISION','DEPRECIACION')
+    IF @TipoNomina NOT IN ('EMPLEADO','COMISION')
     BEGIN
         RAISERROR('Tipo de nomina invalido.',16,1);
         RETURN;

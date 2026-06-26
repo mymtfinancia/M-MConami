@@ -5,6 +5,8 @@
     ViewBag.Title = "Planilla base y bono fijo";
     var filasBase = Model.Filas.Where(x => x.BaseTotalIngresos > 0).ToList();
     var filasBono = Model.Filas.Where(x => x.BonoTotalIngresos > 0).ToList();
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+    var puedeDescargar = securityModel?.PermisoPorRecurso.DescargaReportes == true;
 }
 
 @section styles {
@@ -49,9 +51,12 @@
                         <a href="@Url.Action("CrearNomina", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })" class="btn btn-outline-secondary">
                             <i class="fas fa-arrow-left me-2"></i>Volver
                         </a>
-                        <a href="@Url.Action("ExcelReporteBaseBono", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId, sucursalId = Model.SucursalId })" class="btn btn-success">
-                            <i class="fas fa-file-excel me-2"></i>Excel
-                        </a>
+                        @if (puedeDescargar)
+                        {
+                            <a href="@Url.Action("ExcelReporteBaseBono", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId, sucursalId = Model.SucursalId })" class="btn btn-success">
+                                <i class="fas fa-file-excel me-2"></i>Excel
+                            </a>
+                        }
                     </div>
                 </div>
 

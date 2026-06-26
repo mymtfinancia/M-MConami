@@ -77,6 +77,9 @@ BEGIN
         /* =========================================================
            VACACIONES
            ========================================================= */
+        IF OBJECT_ID('RH.VacacionProcesoDiarioBitacora', 'U') IS NOT NULL
+            DELETE FROM RH.VacacionProcesoDiarioBitacora;
+
         IF OBJECT_ID('RH.VacacionMovimiento', 'U') IS NOT NULL
             DELETE FROM RH.VacacionMovimiento;
 
@@ -115,6 +118,7 @@ BEGIN
             IF OBJECT_ID('RH.Aguinaldos', 'U') IS NOT NULL DBCC CHECKIDENT ('RH.Aguinaldos', RESEED, 0) WITH NO_INFOMSGS;
             IF OBJECT_ID('RH.LiquidacionDetalle', 'U') IS NOT NULL DBCC CHECKIDENT ('RH.LiquidacionDetalle', RESEED, 0) WITH NO_INFOMSGS;
             IF OBJECT_ID('RH.Liquidaciones', 'U') IS NOT NULL DBCC CHECKIDENT ('RH.Liquidaciones', RESEED, 0) WITH NO_INFOMSGS;
+            IF OBJECT_ID('RH.VacacionProcesoDiarioBitacora', 'U') IS NOT NULL DBCC CHECKIDENT ('RH.VacacionProcesoDiarioBitacora', RESEED, 0) WITH NO_INFOMSGS;
             IF OBJECT_ID('RH.VacacionMovimiento', 'U') IS NOT NULL DBCC CHECKIDENT ('RH.VacacionMovimiento', RESEED, 0) WITH NO_INFOMSGS;
             IF OBJECT_ID('RH.VacacionCierreMensual', 'U') IS NOT NULL DBCC CHECKIDENT ('RH.VacacionCierreMensual', RESEED, 0) WITH NO_INFOMSGS;
             IF OBJECT_ID('RH.SolicitudVacacion', 'U') IS NOT NULL DBCC CHECKIDENT ('RH.SolicitudVacacion', RESEED, 0) WITH NO_INFOMSGS;

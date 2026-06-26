@@ -3,6 +3,10 @@
 
 @{
     ViewBag.Title = "Detalle de LiquidaciÃ³n";
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+    var puedeEditar = securityModel?.PermisoPorRecurso.PuedeEditar == true;
+    var puedeEliminar = securityModel?.PermisoPorRecurso.PuedeEliminar == true;
+    var puedeDescargar = securityModel?.PermisoPorRecurso.DescargaReportes == true;
 }
 
 @section styles
@@ -71,23 +75,32 @@
                                 Volver
                             </a>
 
-                            <a href="@Url.Action("Comprobante", "Liquidacion", new { area = "RecursosHumanos", id = Model.Id })"
-                               target="_blank"
-                               class="btn btn-outline-dark">
-                                <i class="fas fa-print me-2"></i>
-                                Comprobante
-                            </a>
+                            @if (puedeDescargar)
+                            {
+                                <a href="@Url.Action("Comprobante", "Liquidacion", new { area = "RecursosHumanos", id = Model.Id })"
+                                   target="_blank"
+                                   class="btn btn-outline-dark">
+                                    <i class="fas fa-print me-2"></i>
+                                    Comprobante
+                                </a>
+                            }
 
                             @if (Model.EstadoProcesoId != 3)
                             {
-                                <button type="button" class="btn btn-warning" id="btnAprobar" data-id="@Model.Id">
-                                    <i class="fas fa-check me-2"></i>
-                                    Aprobar
-                                </button>
-                                <button type="button" class="btn btn-outline-danger" id="btnRechazar" data-id="@Model.Id">
-                                    <i class="fas fa-ban me-2"></i>
-                                    Rechazar
-                                </button>
+                                @if (puedeEditar)
+                                {
+                                    <button type="button" class="btn btn-warning" id="btnAprobar" data-id="@Model.Id">
+                                        <i class="fas fa-check me-2"></i>
+                                        Aprobar
+                                    </button>
+                                }
+                                @if (puedeEliminar)
+                                {
+                                    <button type="button" class="btn btn-outline-danger" id="btnRechazar" data-id="@Model.Id">
+                                        <i class="fas fa-ban me-2"></i>
+                                        Rechazar
+                                    </button>
+                                }
                             }
                         </div>
                     </div>

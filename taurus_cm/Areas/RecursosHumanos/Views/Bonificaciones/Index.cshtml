@@ -3,12 +3,15 @@
 
 @{
     ViewBag.Title = "Gestion de bonificaciones";
+    var securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+    var puedeEditar = securityModel?.PermisoPorRecurso.PuedeEditar == true;
 }
 
 @section styles
 {
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
 
     <style>
         .page-subtitle { color: rgba(0,0,0,.6); }
@@ -49,6 +52,9 @@
             background: rgba(25,135,84,.04);
             border-radius: 12px;
             padding: 1rem;
+        }
+        .datepicker {
+            z-index: 2055 !important;
         }
     </style>
 }
@@ -109,7 +115,7 @@
                                 <i class="fas fa-wallet me-1"></i>
                                 C$ @Model.MontoBonificacionesActivas.ToString("N2")
                             </span>
-                            @if (Model.PuedeCrearRegistro)
+                            @if (Model.PuedeCrearRegistro && puedeEditar)
                             {
                                 <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalRegistro">
                                     <i class="fas fa-plus me-2"></i>
@@ -210,7 +216,7 @@
     </div>
 </div>
 
-@if (Model.PuedeCrearRegistro)
+@if (Model.PuedeCrearRegistro && puedeEditar)
 {
     <div class="modal fade" id="modalRegistro" tabindex="-1">
         <div class="modal-dialog modal-lg">
@@ -300,9 +306,8 @@
                                 <select class="form-control" name="TipoNomina" id="TipoNomina">
                                     <option value="EMPLEADO" selected>Empleado</option>
                                     <option value="COMISION">Comisión</option>
-                                    <option value="DEPRECIACION">Depreciación</option>
                                 </select>
-                                <div class="small text-muted mt-1">Empleado y comisión cuentan para aguinaldo.</div>
+                                <div class="small text-muted mt-1">Empleado y comisión se procesan por separado.</div>
                             </div>
 
                             <div class="col-md-4">
@@ -316,12 +321,12 @@
 
                             <div class="col-md-4">
                                 <label class="fw-semibold">Fecha inicio</label>
-                                <input type="date" class="form-control" name="FechaInicio" id="FechaInicio" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                                <input type="text" class="form-control rh-datepicker" name="FechaInicio" id="FechaInicio" value="@DateTime.Today.ToString("yyyy-MM-dd")" autocomplete="off" required />
                             </div>
 
                             <div class="col-md-4 d-none" id="divFechaFin">
                                 <label class="fw-semibold">Fecha fin</label>
-                                <input type="date" class="form-control" name="FechaFin" id="FechaFin" />
+                                <input type="text" class="form-control rh-datepicker" name="FechaFin" id="FechaFin" autocomplete="off" />
                             </div>
 
                             <div class="col-md-4">
@@ -373,6 +378,7 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
     <script src="~/assets/vendor/libs/select2/select2.js"></script>
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
 
     <script>
         $(document).ready(function () {
@@ -403,6 +409,14 @@
             $('.select2').select2({
                 width: '100%',
                 dropdownParent: $('#modalRegistro')
+            });
+
+            $('.rh-datepicker').datepicker({
+                format: 'yyyy-mm-dd',
+                autoclose: true,
+                todayHighlight: true,
+                container: '#modalRegistro',
+                orientation: 'bottom auto'
             });
 
             function configurarTipo(tipo) {

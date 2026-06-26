@@ -5,6 +5,12 @@
     var Modelo = Model as NominaViewModels.CrearPeriodoViewModel;
     var UltimaFechaFin = ViewBag.UltimaFechaFinStr as string;
     var ListaCiclos = ViewBag.Ciclos as List<SelectListItem>;
+    var esComision = ViewBag.EsComision == true;
+    var tipoNominaFijo = esComision ? "COMISION" : "EMPLEADO";
+    var tipoNominaTexto = esComision ? "Nómina de comisión" : "Nómina de empleado";
+    var controllerListado = esComision ? "NominaComision" : "Nomina";
+    var actionListado = esComision ? "PeriodosComision" : "PeriodosNomina";
+    var actionCrear = esComision ? "CrearPeriodoComision" : "CrearPeriodoNomina";
 }
 
 <div class="container-fluid mt-2">
@@ -32,7 +38,7 @@
                                 Último: <span class="fw-semibold">@ViewBag.UltimoPeriodo</span>
                             </span>
 
-                            <a href="@Url.Action("PeriodosNomina")" class="btn btn-outline-secondary">
+                            <a href="@Url.Action(actionListado, controllerListado, new { area = "RecursosHumanos" })" class="btn btn-outline-secondary">
                                 <i class="fas fa-arrow-left me-2"></i>Volver
                             </a>
                         </div>
@@ -61,7 +67,7 @@
                     }
 
                     <form id="frmCrearPeriodo"
-                          action="@Url.Action("CrearPeriodoNomina", "Nomina", new { area = "RecursosHumanos" })"
+                          action="@Url.Action(actionCrear, controllerListado, new { area = "RecursosHumanos" })"
                           method="post"
                           class="needs-validation"
                           novalidate>
@@ -89,26 +95,11 @@
 
                                     <div class="row g-3">
                                         <div class="col-md-12">
-                                            <label class="form-label text-uppercase text-muted-2" for="selectTipoNomina">Tipo de nómina</label>
-                                            <select class="form-control" id="selectTipoNomina" name="TipoNomina" required>
-                                                @{
-                                                    var tipoNominaActual = Modelo?.TipoNomina ?? "EMPLEADO";
-                                                    var tiposNomina = new[]
-                                                    {
-                                                        new { Value = "EMPLEADO", Text = "Nómina de empleado" },
-                                                        new { Value = "COMISION", Text = "Nómina de comisión" },
-                                                        new { Value = "DEPRECIACION", Text = "Nómina de depreciación" }
-                                                    };
-
-                                                    foreach (var tipo in tiposNomina)
-                                                    {
-                                                        var isSelected = tipo.Value == tipoNominaActual ? "selected" : "";
-                                                        <!option value="@tipo.Value" @isSelected>@tipo.Text</!option>
-                                                    }
-                                                }
-                                            </select>
+                                            <input type="hidden" id="selectTipoNomina" name="TipoNomina" value="@tipoNominaFijo" data-texto="@tipoNominaTexto" />
+                                            <label class="form-label text-uppercase text-muted-2">Tipo de nómina</label>
+                                            <div class="form-control bg-light">@tipoNominaTexto</div>
                                             <div class="form-text">
-                                                Empleado y comisión se toman para aguinaldo. Depreciación queda separada.
+                                                Esta pantalla crea únicamente períodos de @tipoNominaTexto.ToLowerInvariant().
                                             </div>
                                         </div>
 
@@ -271,7 +262,7 @@
                                         <button type="submit" class="btn btn-primary py-2">
                                             <i class="fas fa-check me-2"></i>Crear período
                                         </button>
-                                        <a href="@Url.Action("PeriodosNomina")" class="btn btn-light btn-icon-soft py-2">
+                                        <a href="@Url.Action(actionListado, controllerListado, new { area = "RecursosHumanos" })" class="btn btn-light btn-icon-soft py-2">
                                             <i class="fas fa-times me-2"></i>Cancelar
                                         </a>
                                     </div>
@@ -489,8 +480,11 @@
 
                 let titulo = `NÓMINA ${nombreMes.toUpperCase()} ${anio}`;
                 let subtitulo = "Periodo Mensual / Completo";
-                let tipoTexto = "Nómina de empleado";
-                if (elTipoNomina.selectedIndex >= 0 && elTipoNomina.options[elTipoNomina.selectedIndex]) {
+                let tipoTexto = elTipoNomina.dataset.texto || "Nómina de empleado";
+                if (typeof elTipoNomina.selectedIndex !== "undefined"
+                    && elTipoNomina.selectedIndex >= 0
+                    && elTipoNomina.options
+                    && elTipoNomina.options[elTipoNomina.selectedIndex]) {
                     tipoTexto = elTipoNomina.options[elTipoNomina.selectedIndex].text;
                 }
 

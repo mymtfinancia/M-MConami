@@ -3,13 +3,19 @@
 
 @{
     ViewBag.Title = "Detalle de vacaciones";
+    var securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+    var puedeEditar = securityModel?.PermisoPorRecurso.PuedeEditar == true;
+    var puedeEliminar = securityModel?.PermisoPorRecurso.PuedeEliminar == true;
+    var puedeDescargar = securityModel?.PermisoPorRecurso.DescargaReportes == true;
 }
 
 @section styles
 {
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
 
     <style>
+        .datepicker { z-index: 2055 !important; }
         .page-subtitle { color: rgba(0,0,0,.6); }
         .summary-card {
             border: 1px solid rgba(0,0,0,.06);
@@ -99,7 +105,7 @@
                                 </a>
                             }
 
-                            @if (Model.PuedeCrearSolicitud)
+                            @if (Model.PuedeCrearSolicitud && puedeEditar)
                             {
                                 <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalSolicitud">
                                     <i class="fas fa-plus me-2"></i>
@@ -240,20 +246,26 @@
                                             var esAprobado = estadoCodigo == "APROBADO";
                                         }
                                         <div class="d-flex justify-content-end gap-1">
-                                            @if (esPendiente)
+                                            @if (esPendiente && puedeEditar)
                                             {
                                                 <button type="button" class="btn btn-sm btn-success btn-accion" data-action="aprobar" data-id="@item.Id">
                                                     <i class="fas fa-check"></i>
                                                 </button>
+                                            }
+                                            @if (esPendiente && puedeEliminar)
+                                            {
                                                 <button type="button" class="btn btn-sm btn-warning btn-accion" data-action="rechazar" data-id="@item.Id">
                                                     <i class="fas fa-ban"></i>
                                                 </button>
                                             }
-                                            @if (esAprobado)
+                                            @if (esAprobado && puedeEliminar)
                                             {
                                                 <button type="button" class="btn btn-sm btn-danger btn-accion" data-action="anular" data-id="@item.Id">
                                                     <i class="fas fa-times-circle"></i>
                                                 </button>
+                                            }
+                                            @if (esAprobado && puedeDescargar)
+                                            {
                                                 <a class="btn btn-sm btn-primary"
                                                    target="_blank"
                                                    href="@Url.Action("Comprobante", "Vacaciones", new { area = "RecursosHumanos", id = item.Id })">
@@ -272,7 +284,7 @@
     </div>
 </div>
 
-@if (Model.PuedeCrearSolicitud)
+@if (Model.PuedeCrearSolicitud && puedeEditar)
 {
     <div class="modal fade" id="modalSolicitud" tabindex="-1">
         <div class="modal-dialog modal-lg">
@@ -297,11 +309,11 @@
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <label class="fw-semibold">Fecha inicio</label>
-                                <input type="date" class="form-control" name="fechaInicio" id="fechaInicioDetalle" required />
+                                <input type="text" class="form-control rh-datepicker" name="fechaInicio" id="fechaInicioDetalle" autocomplete="off" required />
                             </div>
                             <div class="col-md-6">
                                 <label class="fw-semibold">Fecha fin</label>
-                                <input type="date" class="form-control" name="fechaFin" id="fechaFinDetalle" required />
+                                <input type="text" class="form-control rh-datepicker" name="fechaFin" id="fechaFinDetalle" autocomplete="off" required />
                             </div>
 
                             <div class="col-md-6 d-none" id="grupoTipoDiaVacacionDetalle">
@@ -357,10 +369,22 @@
 {
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
 
     <script>
         $(document).ready(function () {
             $('#tblSolicitudesDetalle').DataTable({ pageLength: 10, ordering: false, lengthChange: false });
+
+            $('.rh-datepicker').datepicker({
+                format: 'yyyy-mm-dd',
+                autoclose: true,
+                todayHighlight: true,
+                orientation: 'bottom auto',
+                container: '#modalSolicitud'
+            }).on('changeDate', function () {
+                actualizarSelectorTipoDiaDetalle();
+                $('#diasSolicitadosDetalle').text(calcularDiasSolicitadosDetalle());
+            });
 
             function calcularDiasSolicitadosDetalle() {
                 const fechaInicio = $('#fechaInicioDetalle').val();

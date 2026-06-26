@@ -54,10 +54,14 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [SecurityFilter("Index")]
         public async Task<IActionResult> Crear(BonificacionCreateViewModel vm)
         {
             try
             {
+                if (!PuedeEditarRecurso())
+                    return JsonPermisoDenegado("crear bonificaciones");
+
                 await _bonificacionesDataAccess.CrearRegistroAsync(vm);
 
                 return Json(new
@@ -79,10 +83,14 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [SecurityFilter("Index")]
         public async Task<IActionResult> Descartar(int bonificacionId, string? motivo)
         {
             try
             {
+                if (!PuedeEliminarRecurso())
+                    return JsonPermisoDenegado("descartar bonificaciones");
+
                 await _bonificacionesDataAccess.DescartarRegistroAsync(bonificacionId, motivo);
 
                 return Json(new

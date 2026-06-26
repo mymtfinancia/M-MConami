@@ -75,7 +75,6 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
             TipoNomina switch
             {
                 "COMISION" => "Comision",
-                "DEPRECIACION" => "Depreciacion",
                 _ => "Empleado"
             };
     }

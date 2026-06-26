@@ -3,12 +3,15 @@
 
 @{
     ViewBag.Title = "Gestion de deducciones";
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+    var puedeEditar = securityModel?.PermisoPorRecurso.PuedeEditar == true;
 }
 
 @section styles
 {
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
 
     <style>
         .page-subtitle { color: rgba(0,0,0,.6); }
@@ -61,6 +64,9 @@
             font-size: .78rem;
             font-weight: 600;
         }
+        .datepicker {
+            z-index: 2055 !important;
+        }
     </style>
 }
 
@@ -108,24 +114,12 @@
                         </div>
 
                         <div class="d-flex flex-wrap gap-2 align-items-center">
-                            <span class="kpi-pill">
-                                <i class="fas fa-users me-1"></i>
-                                @Model.Empleados.Count colaboradores
-                            </span>
-                            <span class="kpi-pill">
-                                <i class="fas fa-minus-circle me-1"></i>
-                                @Model.TotalDeduccionesActivas deducciones activas
-                            </span>
-                            <span class="money-pill">
-                                <i class="fas fa-wallet me-1"></i>
-                                C$ @Model.MontoDeduccionesActivas.ToString("N2")
-                            </span>
                             <a href="@Url.Action("CreditosActivos", "Deducciones", new { area = "RecursosHumanos" })"
                                class="btn btn-outline-danger">
                                 <i class="fas fa-hand-holding-usd me-2"></i>
                                 Creditos activos
                             </a>
-                            @if (Model.PuedeCrearRegistro)
+                            @if (Model.PuedeCrearRegistro && puedeEditar)
                             {
                                 <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalRegistro">
                                     <i class="fas fa-plus me-2"></i>
@@ -237,7 +231,7 @@
     </div>
 </div>
 
-@if (Model.PuedeCrearRegistro)
+@if (Model.PuedeCrearRegistro && puedeEditar)
 {
     <div class="modal fade" id="modalRegistro" tabindex="-1">
         <div class="modal-dialog modal-lg">
@@ -341,12 +335,12 @@
 
                             <div class="col-md-4">
                                 <label class="fw-semibold">Fecha inicio</label>
-                                <input type="date" class="form-control" name="FechaInicio" id="FechaInicio" value="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+                                <input type="text" class="form-control rh-datepicker" name="FechaInicio" id="FechaInicio" value="@DateTime.Today.ToString("yyyy-MM-dd")" autocomplete="off" required />
                             </div>
 
                             <div class="col-md-4 d-none" id="divFechaFin">
                                 <label class="fw-semibold">Fecha fin</label>
-                                <input type="date" class="form-control" name="FechaFin" id="FechaFin" />
+                                <input type="text" class="form-control rh-datepicker" name="FechaFin" id="FechaFin" autocomplete="off" />
                             </div>
 
                         </div>
@@ -370,6 +364,7 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
     <script src="~/assets/vendor/libs/select2/select2.js"></script>
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
 
     <script>
         $(document).ready(function () {
@@ -412,6 +407,14 @@
             $('.select2').select2({
                 width: '100%',
                 dropdownParent: $('#modalRegistro')
+            });
+
+            $('.rh-datepicker').datepicker({
+                format: 'yyyy-mm-dd',
+                autoclose: true,
+                todayHighlight: true,
+                container: '#modalRegistro',
+                orientation: 'bottom auto'
             });
 
             function configurarTipo(tipo) {

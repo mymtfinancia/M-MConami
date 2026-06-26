@@ -3,6 +3,14 @@
 @{
     ViewBag.Title = "Gestión de Nómina";
     var esNominaEmpleado = Model.TipoNomina == "EMPLEADO";
+    var controllerGestion = esNominaEmpleado ? "Nomina" : "NominaComision";
+    var actionListado = esNominaEmpleado ? "PeriodosNomina" : "PeriodosComision";
+    var actionGenerar = esNominaEmpleado ? "GenerarNomina" : "GenerarComision";
+    var actionConfirmarCierre = esNominaEmpleado ? "ConfirmarCierreNomina" : "ConfirmarCierreComision";
+    var actionExcelEspecial = esNominaEmpleado ? "ExcelNominaPeriodo" : "ExcelNominaComision";
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+    var puedeEditar = securityModel?.PermisoPorRecurso.PuedeEditar == true;
+    var puedeDescargar = securityModel?.PermisoPorRecurso.DescargaReportes == true;
     var sucursales = Model.Detalles?
         .Where(x => x.SucursalTrabajoId.HasValue)
         .GroupBy(x => new { Id = x.SucursalTrabajoId!.Value, x.Sucursal })
@@ -100,7 +108,7 @@
                         </div>
 
                         <div class="d-flex flex-wrap gap-2 align-items-end">
-                            <a href="@Url.Action("PeriodosNomina")" class="btn btn-outline-secondary">
+                            <a href="@Url.Action(actionListado, controllerGestion, new { area = "RecursosHumanos" })" class="btn btn-outline-secondary">
                                 <i class="fas fa-arrow-left me-2"></i>Volver al listado
                             </a>
                         </div>
@@ -143,22 +151,22 @@
                             <!-- ACCIONES -->
                             <div class="col-lg-6 text-lg-end">
                                 <div class="d-inline-flex flex-wrap gap-2 align-items-center">
-                                    @if (Model.EstadoNombre == "Abierta")
+                                    @if (puedeEditar)
                                     {
-                                        <form id="frmGenerarNomina" action="@Url.Action("GenerarNomina")" method="post" class="d-inline">
+                                        <form id="frmGenerarNomina" action="@Url.Action(actionGenerar, controllerGestion, new { area = "RecursosHumanos" })" method="post" class="d-inline">
                                             <input type="hidden" name="id" value="@Model.PeriodoId" />
                                             <button type="button" id="btnGenerar" class="btn btn-white text-primary border">
                                                 <i class="fas fa-calculator me-2"></i>Generar nómina
                                             </button>
                                         </form>
 
-                                        <a href="@Url.Action("ConfirmarCierreNomina", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })"
+                                        <a href="@Url.Action(actionConfirmarCierre, controllerGestion, new { area = "RecursosHumanos", id = Model.PeriodoId })"
                                            class="btn btn-white text-success border">
                                             <i class="fas fa-lock me-2"></i>Cerrar nómina
                                         </a>
                                     }
 
-                                    @if (esNominaEmpleado)
+                                    @if (puedeDescargar)
                                     {
                                         <div class="dropdown d-inline-block">
                                             <button type="button"
@@ -203,16 +211,16 @@
                                             </div>
                                         </div>
                                     }
-                                    else
+                                    else if (puedeDescargar)
                                     {
                                         <a class="btn btn-white text-success border"
                                            id="btnExcelNominaEspecial"
-                                           href="@Url.Action("ExcelNominaPeriodo", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })">
+                                           href="@Url.Action(actionExcelEspecial, controllerGestion, new { area = "RecursosHumanos", id = Model.PeriodoId })">
                                             <i class="fas fa-file-excel me-2"></i>Excel nómina
                                         </a>
                                     }
 
-                                    @if (esNominaEmpleado && Model.Detalles != null && Model.Detalles.Any())
+                                    @if (esNominaEmpleado && puedeEditar && Model.Detalles != null && Model.Detalles.Any())
                                     {
                                         <form action="@Url.Action("EncolarColillas", "Nomina", new { area = "RecursosHumanos" })" method="post" class="d-inline">
                                             <input type="hidden" name="id" value="@Model.PeriodoId" />
@@ -422,7 +430,7 @@
             const filtroSucursal = document.getElementById('filtroSucursalNomina');
             const btnLimpiarFiltro = document.getElementById('btnLimpiarFiltroSucursal');
             const excelEspecial = document.getElementById('btnExcelNominaEspecial');
-            const excelBaseEspecial = '@Url.Action("ExcelNominaPeriodo", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })';
+            const excelBaseEspecial = '@Url.Action(actionExcelEspecial, controllerGestion, new { area = "RecursosHumanos", id = Model.PeriodoId })';
 
             function aplicarFiltroSucursal() {
                 const sucursalId = filtroSucursal ? filtroSucursal.value : '';

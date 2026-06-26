@@ -57,6 +57,7 @@ builder.Services.AddHttpClient();
 builder.Services.AddHttpContextAccessor();
 builder.Services.Configure<EvolutionApiOptions>(builder.Configuration.GetSection("EvolutionApi"));
 builder.Services.Configure<ColillaWhatsappQueueOptions>(builder.Configuration.GetSection("ColillaWhatsappQueue"));
+builder.Services.Configure<ColillaEmailOptions>(builder.Configuration.GetSection("ColillaEmail"));
 builder.Services.AddScoped<IColillaWhatsappQueueService, ColillaWhatsappQueueService>();
 builder.Services.AddScoped<ColillaPdfGenerator>();
 builder.Services.AddHostedService<ColillaWhatsappBackgroundService>();

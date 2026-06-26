@@ -69,9 +69,14 @@ BEGIN
 END
 GO
 
+UPDATE RH.NominaPeriodos
+SET TipoNomina = 'COMISION'
+WHERE TipoNomina = 'DEPRECIACION';
+GO
+
 ALTER TABLE RH.NominaPeriodos WITH CHECK
     ADD CONSTRAINT CK_NominaPeriodos_TipoNomina
-        CHECK (TipoNomina IN ('EMPLEADO','COMISION','DEPRECIACION'));
+        CHECK (TipoNomina IN ('EMPLEADO','COMISION'));
 GO
 
 CREATE TABLE [RH].[NominaEmpleados](
@@ -134,6 +139,8 @@ BEGIN
         [NominaEmpleadoId] [int] NOT NULL,
         [EmpleadoId] [int] NOT NULL,
         [TelefonoDestino] [varchar](25) NOT NULL,
+        [CorreoDestino] [nvarchar](255) NULL,
+        [CanalEnvio] [varchar](20) NOT NULL,
         [Estado] [varchar](20) NOT NULL,
         [Intentos] [int] NOT NULL,
         [FechaProgramada] [datetime2](0) NOT NULL,
@@ -153,6 +160,58 @@ BEGIN
 END
 GO
 
+IF COL_LENGTH('Parametros.DatosInstitucion', 'MandarColillaInterna') IS NULL
+BEGIN
+    ALTER TABLE Parametros.DatosInstitucion
+        ADD MandarColillaInterna BIT NOT NULL
+            CONSTRAINT DF_DatosInstitucion_MandarColillaInterna_Temporal DEFAULT ((1));
+END
+GO
+
+IF OBJECT_ID('DF_DatosInstitucion_MandarColillaInterna_Temporal', 'D') IS NOT NULL
+BEGIN
+    ALTER TABLE Parametros.DatosInstitucion DROP CONSTRAINT DF_DatosInstitucion_MandarColillaInterna_Temporal;
+END
+GO
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.default_constraints dc
+    INNER JOIN sys.columns c ON c.default_object_id = dc.object_id
+    INNER JOIN sys.tables t ON t.object_id = c.object_id
+    INNER JOIN sys.schemas s ON s.schema_id = t.schema_id
+    WHERE s.name = 'Parametros'
+      AND t.name = 'DatosInstitucion'
+      AND c.name = 'MandarColillaInterna'
+)
+BEGIN
+    ALTER TABLE Parametros.DatosInstitucion
+        ADD CONSTRAINT DF_DatosInstitucion_MandarColillaInterna DEFAULT ((1)) FOR MandarColillaInterna;
+END
+GO
+
+IF COL_LENGTH('RH.ColillaWhatsappQueue', 'CorreoDestino') IS NULL
+BEGIN
+    ALTER TABLE RH.ColillaWhatsappQueue
+        ADD CorreoDestino NVARCHAR(255) NULL;
+END
+GO
+
+IF COL_LENGTH('RH.ColillaWhatsappQueue', 'CanalEnvio') IS NULL
+BEGIN
+    ALTER TABLE RH.ColillaWhatsappQueue
+        ADD CanalEnvio VARCHAR(20) NOT NULL
+            CONSTRAINT DF_ColillaWhatsappQueue_CanalEnvio_Temporal DEFAULT ('WHATSAPP');
+END
+GO
+
+IF OBJECT_ID('DF_ColillaWhatsappQueue_CanalEnvio_Temporal', 'D') IS NOT NULL
+BEGIN
+    ALTER TABLE RH.ColillaWhatsappQueue DROP CONSTRAINT DF_ColillaWhatsappQueue_CanalEnvio_Temporal;
+END
+GO
+
 IF NOT EXISTS
 (
     SELECT 1
@@ -167,6 +226,40 @@ IF NOT EXISTS
 BEGIN
     ALTER TABLE RH.ColillaWhatsappQueue
         ADD CONSTRAINT DF_ColillaWhatsappQueue_Estado DEFAULT ('PENDIENTE') FOR Estado;
+END
+GO
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.default_constraints dc
+    INNER JOIN sys.columns c ON c.default_object_id = dc.object_id
+    INNER JOIN sys.tables t ON t.object_id = c.object_id
+    INNER JOIN sys.schemas s ON s.schema_id = t.schema_id
+    WHERE s.name = 'RH'
+      AND t.name = 'ColillaWhatsappQueue'
+      AND c.name = 'CanalEnvio'
+)
+BEGIN
+    ALTER TABLE RH.ColillaWhatsappQueue
+        ADD CONSTRAINT DF_ColillaWhatsappQueue_CanalEnvio DEFAULT ('WHATSAPP') FOR CanalEnvio;
+END
+GO
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.check_constraints ck
+    INNER JOIN sys.tables t ON t.object_id = ck.parent_object_id
+    INNER JOIN sys.schemas s ON s.schema_id = t.schema_id
+    WHERE ck.name = 'CK_ColillaWhatsappQueue_CanalEnvio'
+      AND s.name = 'RH'
+      AND t.name = 'ColillaWhatsappQueue'
+)
+BEGIN
+    ALTER TABLE RH.ColillaWhatsappQueue WITH CHECK
+        ADD CONSTRAINT CK_ColillaWhatsappQueue_CanalEnvio
+            CHECK (CanalEnvio IN ('WHATSAPP','EMAIL'));
 END
 GO
 

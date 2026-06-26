@@ -320,9 +320,14 @@ BEGIN
 END
 GO
 
+UPDATE RH.Bonificaciones
+SET TipoNomina = 'COMISION'
+WHERE TipoNomina = 'DEPRECIACION';
+GO
+
 ALTER TABLE RH.Bonificaciones WITH CHECK
     ADD CONSTRAINT CK_Bonificaciones_TipoNomina
-        CHECK (TipoNomina IN ('EMPLEADO','COMISION','DEPRECIACION'));
+        CHECK (TipoNomina IN ('EMPLEADO','COMISION'));
 GO
 
 IF NOT EXISTS
@@ -406,7 +411,7 @@ BEGIN
         IF @TipoAplicacion NOT IN ('BASE','BONO','MIXTO')
             THROW 52563, 'Tipo de aplicacion invalido.', 1;
 
-        IF @TipoNomina NOT IN ('EMPLEADO','COMISION','DEPRECIACION')
+        IF @TipoNomina NOT IN ('EMPLEADO','COMISION')
             THROW 52572, 'Tipo de nomina invalido.', 1;
 
         IF EXISTS
@@ -505,7 +510,7 @@ BEGIN
         IF @TipoAplicacion NOT IN ('BASE','BONO','MIXTO')
             THROW 52569, 'Tipo de aplicacion invalido.', 1;
 
-        IF @TipoNomina NOT IN ('EMPLEADO','COMISION','DEPRECIACION')
+        IF @TipoNomina NOT IN ('EMPLEADO','COMISION')
             THROW 52573, 'Tipo de nomina invalido.', 1;
 
         IF EXISTS

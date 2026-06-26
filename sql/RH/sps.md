@@ -133,10 +133,12 @@ BEGIN
     SET NOCOUNT ON;
 
     DECLARE @FechaIngreso DATE;
+    DECLARE @FechaSalidaCalculo DATE;
     DECLARE @CedulaEmpleado NVARCHAR(50);
     DECLARE @SalarioBase DECIMAL(18,2);
     DECLARE @BonoFijo DECIMAL(18,2);
     DECLARE @SalarioContrato DECIMAL(18,2);
+    DECLARE @SalarioBaseAguinaldo DECIMAL(18,2);
 
     DECLARE @SalarioPromedio6Meses DECIMAL(18,2) = 0;
     DECLARE @SalarioMasAlto6Meses DECIMAL(18,2) = 0;
@@ -167,6 +169,7 @@ BEGIN
     DECLARE @DiasAguinaldo DECIMAL(10,2) = 0;
     DECLARE @FechaInicioAguinaldo DATE;
     DECLARE @FechaInicioAguinaldoEfectiva DATE;
+    DECLARE @FechaFinAguinaldoEfectiva DATE;
     DECLARE @DiasAguinaldoPeriodo INT = 0;
     DECLARE @Vacaciones DECIMAL(18,2) = 0;
     DECLARE @AguinaldoProporcional DECIMAL(18,2) = 0;
@@ -272,7 +275,13 @@ BEGIN
     IF @FechaSalida < @FechaIngreso
         THROW 52603, 'La fecha de salida no puede ser menor que la fecha de ingreso.', 1;
 
+    SET @FechaSalidaCalculo = DATEADD(DAY, -1, @FechaSalida);
+
+    IF @FechaSalidaCalculo < @FechaIngreso
+        SET @FechaSalidaCalculo = @FechaIngreso;
+
     SET @SalarioContrato = ISNULL(@SalarioBase, 0) + ISNULL(@BonoFijo, 0);
+    SET @SalarioBaseAguinaldo = @SalarioContrato;
 
     SELECT
         @CodigoTipoSalida = T.Codigo,
@@ -297,7 +306,7 @@ BEGIN
         SET @ReglaAplicaPreaviso = @AplicaPreaviso;
 
     SET @DiasAntiguedad = DATEDIFF(DAY, @FechaIngreso, @FechaSalida) + 1;
-    SET @AntiguedadAnios = ROUND(@DiasAntiguedad / 365.00, 4);
+    SET @AntiguedadAnios = ROUND(@DiasAntiguedad / 360.00, 4);
 
     SET @MesesLaborados = DATEDIFF(MONTH, @FechaIngreso, @FechaSalida);
 
@@ -381,12 +390,6 @@ BEGIN
             @DiasVacacionesPendientes = ISNULL(SUM(VE.SaldoDias), 0)
         FROM RH.VacacionEmpleado VE
         WHERE VE.EmpleadoId = @EmpleadoId;
-
-        IF ISNULL(@DiasVacacionesPendientes, 0) = 0
-        BEGIN
-            SET @DiasVacacionesPendientes =
-                ROUND((@MesesLaborados * 2.50) + (@DiasMesIncompleto * 0.0833), 2);
-        END
     END
 
     SET @DiasVacacionesPendientes = ISNULL(@DiasVacacionesPendientes, 0);
@@ -409,35 +412,90 @@ BEGIN
                 ELSE @FechaInicioAguinaldo
             END;
 
-        SET @DiasAguinaldoPeriodo = DATEDIFF(DAY, @FechaInicioAguinaldoEfectiva, @FechaSalida);
+        SET @FechaFinAguinaldoEfectiva = @FechaSalidaCalculo;
+
+        SET @DiasAguinaldoPeriodo = DATEDIFF(DAY, @FechaInicioAguinaldoEfectiva, @FechaFinAguinaldoEfectiva);
 
         IF @DiasAguinaldoPeriodo < 0
             SET @DiasAguinaldoPeriodo = 0;
 
         SET @DiasAguinaldo = @DiasAguinaldoPeriodo;
-        SET @AguinaldoProporcional = ROUND((@SalarioMasAlto6Meses / 360.00) * @DiasAguinaldo, 2);
+        SET @AguinaldoProporcional = ROUND((@SalarioBaseAguinaldo / 360.00) * @DiasAguinaldo, 2);
     END
 
     IF @ReglaAplicaIndemnizacion = 1
     BEGIN
-        DECLARE @AniosPrimerTramo DECIMAL(10,4);
-        DECLARE @AniosSegundoTramo DECIMAL(10,4);
+        DECLARE @AniosCompletos INT;
+        DECLARE @AniosSegundoTramo INT;
+        DECLARE @MesesRestantes INT;
+        DECLARE @DiasRestantes INT;
+        DECLARE @FechaBaseIndemnizacion DATE;
+        DECLARE @FechaDespuesMeses DATE;
 
-        SET @AniosPrimerTramo =
-            CASE 
-                WHEN @AntiguedadAnios >= 3 THEN 3
-                ELSE @AntiguedadAnios
-            END;
+        SET @AniosCompletos = DATEDIFF(YEAR, @FechaIngreso, @FechaSalida);
 
-        SET @AniosSegundoTramo =
-            CASE 
-                WHEN @AntiguedadAnios > 3 THEN @AntiguedadAnios - 3
-                ELSE 0
-            END;
+        IF DATEADD(YEAR, @AniosCompletos, @FechaIngreso) > @FechaSalida
+            SET @AniosCompletos = @AniosCompletos - 1;
 
-        SET @DiasIndemnizacion =
-              (@AniosPrimerTramo * 30.00)
-            + (@AniosSegundoTramo * 20.00);
+        IF @AniosCompletos < 0
+            SET @AniosCompletos = 0;
+
+        IF @AniosCompletos < 3
+        BEGIN
+            SET @FechaBaseIndemnizacion = DATEADD(YEAR, @AniosCompletos, @FechaIngreso);
+            SET @MesesRestantes = DATEDIFF(MONTH, @FechaBaseIndemnizacion, @FechaSalida);
+
+            IF DATEADD(MONTH, @MesesRestantes, @FechaBaseIndemnizacion) > @FechaSalida
+                SET @MesesRestantes = @MesesRestantes - 1;
+
+            IF @MesesRestantes < 0
+                SET @MesesRestantes = 0;
+
+            SET @FechaDespuesMeses = DATEADD(MONTH, @MesesRestantes, @FechaBaseIndemnizacion);
+            SET @DiasRestantes = DATEDIFF(DAY, @FechaDespuesMeses, @FechaSalida);
+
+            IF @DiasRestantes < 0
+                SET @DiasRestantes = 0;
+
+            SET @DiasIndemnizacion =
+                  (@AniosCompletos * 30.00)
+                + (@MesesRestantes * (30.00 / 12.00))
+                + (@DiasRestantes * (30.00 / 360.00));
+        END
+        ELSE
+        BEGIN
+            SET @FechaBaseIndemnizacion = DATEADD(YEAR, 3, @FechaIngreso);
+            SET @AniosSegundoTramo = DATEDIFF(YEAR, @FechaBaseIndemnizacion, @FechaSalida);
+
+            IF DATEADD(YEAR, @AniosSegundoTramo, @FechaBaseIndemnizacion) > @FechaSalida
+                SET @AniosSegundoTramo = @AniosSegundoTramo - 1;
+
+            IF @AniosSegundoTramo < 0
+                SET @AniosSegundoTramo = 0;
+
+            SET @FechaBaseIndemnizacion = DATEADD(YEAR, @AniosSegundoTramo, @FechaBaseIndemnizacion);
+            SET @MesesRestantes = DATEDIFF(MONTH, @FechaBaseIndemnizacion, @FechaSalida);
+
+            IF DATEADD(MONTH, @MesesRestantes, @FechaBaseIndemnizacion) > @FechaSalida
+                SET @MesesRestantes = @MesesRestantes - 1;
+
+            IF @MesesRestantes < 0
+                SET @MesesRestantes = 0;
+
+            SET @FechaDespuesMeses = DATEADD(MONTH, @MesesRestantes, @FechaBaseIndemnizacion);
+            SET @DiasRestantes = DATEDIFF(DAY, @FechaDespuesMeses, @FechaSalida);
+
+            IF @DiasRestantes < 0
+                SET @DiasRestantes = 0;
+
+            SET @DiasIndemnizacion =
+                  90.00
+                + (@AniosSegundoTramo * 20.00)
+                + (@MesesRestantes * (20.00 / 12.00))
+                + (@DiasRestantes * (20.00 / 360.00));
+        END
+
+        SET @DiasIndemnizacion = ROUND(@DiasIndemnizacion, 2);
 
         IF ISNULL(@TopeMesesIndemnizacion, 0) > 0
         BEGIN
@@ -548,6 +606,7 @@ BEGIN
             N'Tipo de salida: ', @NombreTipoSalida,
             N'. ', ISNULL(@DescripcionTipoSalida, N''),
             N' Salario contrato: C$', CONVERT(NVARCHAR(30), CAST(@SalarioContrato AS DECIMAL(18,2))),
+            N'. Salario base aguinaldo: C$', CONVERT(NVARCHAR(30), CAST(@SalarioBaseAguinaldo AS DECIMAL(18,2))),
             N'. Promedio 6 meses: C$', CONVERT(NVARCHAR(30), CAST(@SalarioPromedio6Meses AS DECIMAL(18,2))),
             N'. Salario mas alto 6 meses: C$', CONVERT(NVARCHAR(30), CAST(@SalarioMasAlto6Meses AS DECIMAL(18,2))),
             N'. Ultimo salario ordinario: C$', CONVERT(NVARCHAR(30), CAST(@UltimoSalarioOrdinario AS DECIMAL(18,2))),

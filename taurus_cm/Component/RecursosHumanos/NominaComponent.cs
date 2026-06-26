@@ -89,9 +89,9 @@ namespace taurus_cm.Component.RecursosHumanos
             return modelo;
         }
 
-        public string ObtenerTextoUltimoPeriodo()
+        public string ObtenerTextoUltimoPeriodo(string tipoNomina = "EMPLEADO")
         {
-            var ultimo = _nominaData.ObtenerUltimoPeriodo();
+            var ultimo = _nominaData.ObtenerUltimoPeriodo(NormalizarTipoNomina(tipoNomina));
             if (ultimo != null && ultimo.FechaFin.HasValue && ultimo.FechaInicio.HasValue)
             {
                 var cultura = new CultureInfo("es-NI");
@@ -108,9 +108,9 @@ namespace taurus_cm.Component.RecursosHumanos
             return "NINGUNO";
         }
 
-        public DateTime? ObtenerFechaFinUltimoPeriodo()
+        public DateTime? ObtenerFechaFinUltimoPeriodo(string tipoNomina = "EMPLEADO")
         {
-            return _nominaData.ObtenerUltimoPeriodo()?.FechaFin;
+            return _nominaData.ObtenerUltimoPeriodo(NormalizarTipoNomina(tipoNomina))?.FechaFin;
         }
 
         public List<SelectListItem> ObtenerSelectorCiclos()
@@ -482,7 +482,7 @@ namespace taurus_cm.Component.RecursosHumanos
         private static string NormalizarTipoNomina(string? tipoNomina)
         {
             var tipo = (tipoNomina ?? "EMPLEADO").Trim().ToUpperInvariant();
-            return tipo is "EMPLEADO" or "COMISION" or "DEPRECIACION" ? tipo : "EMPLEADO";
+            return tipo is "EMPLEADO" or "COMISION" ? tipo : "EMPLEADO";
         }
 
         private static string ObtenerTextoTipoNomina(string? tipoNomina)
@@ -490,7 +490,6 @@ namespace taurus_cm.Component.RecursosHumanos
             return NormalizarTipoNomina(tipoNomina) switch
             {
                 "COMISION" => "Nómina de comisión",
-                "DEPRECIACION" => "Nómina de depreciación",
                 _ => "Nómina de empleado"
             };
         }

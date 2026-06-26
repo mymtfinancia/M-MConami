@@ -62,6 +62,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         }
 
         [HttpGet]
+        [SecurityFilter("Index")]
         public IActionResult Crear(int? empleadoId = null)
         {
             if (empleadoId.HasValue && empleadoId.Value > 0)
@@ -72,10 +73,14 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [SecurityFilter("Index")]
         public async Task<IActionResult> Crear(DeduccionCreateViewModel vm)
         {
             try
             {
+                if (!PuedeEditarRecurso())
+                    return JsonPermisoDenegado("crear deducciones");
+
                 await _deduccionesDataAccess.CrearRegistroAsync(vm, _userLoggedId);
 
                 return Json(new
@@ -97,10 +102,14 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [SecurityFilter("Index")]
         public async Task<IActionResult> Descartar(int deduccionId, string? motivo)
         {
             try
             {
+                if (!PuedeEliminarRecurso())
+                    return JsonPermisoDenegado("descartar deducciones");
+
                 await _deduccionesDataAccess.DescartarRegistroAsync(deduccionId, motivo);
 
                 return Json(new

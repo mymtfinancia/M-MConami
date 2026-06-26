@@ -17,6 +17,8 @@ using Spire.Doc.Documents;
 using System.Data;
 using System.Globalization;
 using System.Net.Http.Json;
+using System.Net;
+using System.Net.Mail;
 using taurus_cm.Component.RecursosHumanos;
 using taurus_cm.Data;
 using taurus_cm.Models.RecursosHumanos.ViewModel;
@@ -39,11 +41,25 @@ public sealed class ColillaWhatsappQueueOptions
     public string RootPath { get; set; } = @"C:/Custom/Web/financiera/Files/Colillas";
 }
 
+public sealed class ColillaEmailOptions
+{
+    public string Host { get; set; } = string.Empty;
+    public int Port { get; set; } = 587;
+    public bool EnableSsl { get; set; } = true;
+    public string UserName { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
+    public string FromEmail { get; set; } = string.Empty;
+    public string FromName { get; set; } = "Recursos Humanos";
+    public string Subject { get; set; } = "Tu colilla de pago";
+    public string Body { get; set; } = "Hola estimado colaborador, adjuntamos tu colilla de pago en formato PDF.";
+}
+
 public sealed class ColillaEnqueueResult
 {
     public int Creados { get; set; }
     public int Saltados { get; set; }
     public int SinTelefono { get; set; }
+    public int SinCorreo { get; set; }
 }
 
 public interface IColillaWhatsappQueueService
@@ -91,10 +107,17 @@ internal sealed class ColillaWhatsappQueueService : IColillaWhatsappQueueService
             .Distinct()
             .ToList();
 
-        var telefonosUsuarios = await _identityContext.Users
+        var usuariosVinculados = await _identityContext.Users
             .Where(x => userIds.Contains(x.Id))
-            .Select(x => new { x.Id, x.PhoneNumber })
-            .ToDictionaryAsync(x => x.Id, x => x.PhoneNumber, cancellationToken);
+            .Select(x => new { x.Id, x.PhoneNumber, x.Email })
+            .ToDictionaryAsync(x => x.Id, cancellationToken);
+
+        var enviarPorWhatsapp = await _context.DatosInstitucion
+            .AsNoTracking()
+            .Select(x => x.MandarColillaInterna)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        var canalEnvio = enviarPorWhatsapp ? "WHATSAPP" : "EMAIL";
 
         await using var connection = _context.Database.GetDbConnection();
         await EnsureOpenAsync(connection, cancellationToken);
@@ -120,17 +143,32 @@ internal sealed class ColillaWhatsappQueueService : IColillaWhatsappQueueService
             }
 
             var telefonoOrigen = nomina.Empleado.Telefono;
+            var correoDestino = nomina.Empleado.Correo;
             if (string.IsNullOrWhiteSpace(telefonoOrigen)
                 && !string.IsNullOrWhiteSpace(nomina.Empleado.UsuarioVinculadoId)
-                && telefonosUsuarios.TryGetValue(nomina.Empleado.UsuarioVinculadoId, out var telefonoUsuario))
+                && usuariosVinculados.TryGetValue(nomina.Empleado.UsuarioVinculadoId, out var usuarioTelefono))
             {
-                telefonoOrigen = telefonoUsuario;
+                telefonoOrigen = usuarioTelefono.PhoneNumber;
+            }
+
+            if (string.IsNullOrWhiteSpace(correoDestino)
+                && !string.IsNullOrWhiteSpace(nomina.Empleado.UsuarioVinculadoId)
+                && usuariosVinculados.TryGetValue(nomina.Empleado.UsuarioVinculadoId, out var usuarioCorreo))
+            {
+                correoDestino = usuarioCorreo.Email;
             }
 
             var telefono = NormalizarTelefono(telefonoOrigen);
-            if (string.IsNullOrWhiteSpace(telefono))
+            if (enviarPorWhatsapp && string.IsNullOrWhiteSpace(telefono))
             {
                 result.SinTelefono++;
+                continue;
+            }
+
+            correoDestino = NormalizarCorreo(correoDestino);
+            if (!enviarPorWhatsapp && string.IsNullOrWhiteSpace(correoDestino))
+            {
+                result.SinCorreo++;
                 continue;
             }
 
@@ -144,6 +182,8 @@ internal sealed class ColillaWhatsappQueueService : IColillaWhatsappQueueService
                       NominaEmpleadoId,
                       EmpleadoId,
                       TelefonoDestino,
+                      CorreoDestino,
+                      CanalEnvio,
                       Estado,
                       Intentos,
                       FechaProgramada,
@@ -159,6 +199,8 @@ internal sealed class ColillaWhatsappQueueService : IColillaWhatsappQueueService
                       @NominaEmpleadoId,
                       @EmpleadoId,
                       @TelefonoDestino,
+                      @CorreoDestino,
+                      @CanalEnvio,
                       'PENDIENTE',
                       0,
                       SYSDATETIME(),
@@ -173,7 +215,9 @@ internal sealed class ColillaWhatsappQueueService : IColillaWhatsappQueueService
                     NominaPeriodoId = nominaPeriodoId,
                     NominaEmpleadoId = nomina.Id,
                     EmpleadoId = nomina.EmpleadoId,
-                    TelefonoDestino = telefono,
+                    TelefonoDestino = telefono ?? string.Empty,
+                    CorreoDestino = correoDestino,
+                    CanalEnvio = canalEnvio,
                     Caption = caption,
                     FileName = fileName,
                     CreadoPorId = creadoPorId
@@ -200,6 +244,25 @@ internal sealed class ColillaWhatsappQueueService : IColillaWhatsappQueueService
         }
 
         return digits.Length >= 11 ? digits : null;
+    }
+
+    internal static string? NormalizarCorreo(string? correo)
+    {
+        if (string.IsNullOrWhiteSpace(correo))
+        {
+            return null;
+        }
+
+        var value = correo.Trim();
+        try
+        {
+            _ = new MailAddress(value);
+            return value;
+        }
+        catch
+        {
+            return null;
+        }
     }
 
     internal static string SanitizeFileName(string? value)
@@ -339,12 +402,14 @@ internal sealed class ColillaWhatsappBackgroundService : BackgroundService
     private readonly ILogger<ColillaWhatsappBackgroundService> _logger;
     private readonly ColillaWhatsappQueueOptions _queueOptions;
     private readonly EvolutionApiOptions _evolutionOptions;
+    private readonly ColillaEmailOptions _emailOptions;
 
     public ColillaWhatsappBackgroundService(
         IServiceScopeFactory scopeFactory,
         IHttpClientFactory httpClientFactory,
         IOptions<ColillaWhatsappQueueOptions> queueOptions,
         IOptions<EvolutionApiOptions> evolutionOptions,
+        IOptions<ColillaEmailOptions> emailOptions,
         ILogger<ColillaWhatsappBackgroundService> logger)
     {
         _scopeFactory = scopeFactory;
@@ -352,6 +417,7 @@ internal sealed class ColillaWhatsappBackgroundService : BackgroundService
         _logger = logger;
         _queueOptions = queueOptions.Value;
         _evolutionOptions = evolutionOptions.Value;
+        _emailOptions = emailOptions.Value;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -391,7 +457,9 @@ internal sealed class ColillaWhatsappBackgroundService : BackgroundService
             try
             {
                 var media = await generator.GenerateAsync(item, cancellationToken);
-                var responseBody = await SendToEvolutionAsync(item, media, cancellationToken);
+                var responseBody = item.CanalEnvio == "EMAIL"
+                    ? await SendToEmailAsync(item, media, cancellationToken)
+                    : await SendToEvolutionAsync(item, media, cancellationToken);
 
                 await connection.ExecuteAsync(new CommandDefinition(
                     @"UPDATE RH.ColillaWhatsappQueue
@@ -457,6 +525,8 @@ internal sealed class ColillaWhatsappBackgroundService : BackgroundService
                     inserted.NominaEmpleadoId,
                     inserted.EmpleadoId,
                     inserted.TelefonoDestino,
+                    inserted.CorreoDestino,
+                    inserted.CanalEnvio,
                     inserted.Caption,
                     inserted.FileName;",
             new { MaxIntentos = Math.Max(1, _queueOptions.MaxIntentos) },
@@ -502,6 +572,51 @@ internal sealed class ColillaWhatsappBackgroundService : BackgroundService
         return body;
     }
 
+    private async Task<string> SendToEmailAsync(ColillaQueueItem item, ColillaMediaResult media, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(item.CorreoDestino))
+        {
+            throw new InvalidOperationException("El colaborador no tiene correo destino para enviar la colilla.");
+        }
+
+        if (string.IsNullOrWhiteSpace(_emailOptions.Host))
+        {
+            throw new InvalidOperationException("Configura ColillaEmail:Host antes de enviar colillas por correo.");
+        }
+
+        if (string.IsNullOrWhiteSpace(_emailOptions.FromEmail))
+        {
+            throw new InvalidOperationException("Configura ColillaEmail:FromEmail antes de enviar colillas por correo.");
+        }
+
+        using var message = new MailMessage
+        {
+            From = new MailAddress(_emailOptions.FromEmail, _emailOptions.FromName),
+            Subject = string.IsNullOrWhiteSpace(item.Caption) ? _emailOptions.Subject : item.Caption,
+            Body = _emailOptions.Body,
+            IsBodyHtml = false
+        };
+
+        message.To.Add(item.CorreoDestino);
+        message.Attachments.Add(new Attachment(media.LocalPath, "application/pdf")
+        {
+            Name = media.FileName
+        });
+
+        using var client = new SmtpClient(_emailOptions.Host, _emailOptions.Port)
+        {
+            EnableSsl = _emailOptions.EnableSsl
+        };
+
+        if (!string.IsNullOrWhiteSpace(_emailOptions.UserName))
+        {
+            client.Credentials = new NetworkCredential(_emailOptions.UserName, _emailOptions.Password);
+        }
+
+        await client.SendMailAsync(message, cancellationToken);
+        return $"Correo enviado a {item.CorreoDestino}";
+    }
+
     private static async Task EnsureOpenAsync(IDbConnection connection, CancellationToken cancellationToken)
     {
         if (connection is System.Data.Common.DbConnection dbConnection
@@ -519,6 +634,8 @@ internal sealed class ColillaQueueItem
     public int NominaEmpleadoId { get; set; }
     public int EmpleadoId { get; set; }
     public string TelefonoDestino { get; set; } = string.Empty;
+    public string? CorreoDestino { get; set; }
+    public string CanalEnvio { get; set; } = "WHATSAPP";
     public string? Caption { get; set; }
     public string? FileName { get; set; }
 }

@@ -74,8 +74,15 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             }
         }
 
+        [SecurityFilter("Bandeja")]
         public async Task<IActionResult> Comprobante(int id)
         {
+            if (!PuedeDescargarRecurso())
+            {
+                TempData["error"] = "No tienes permiso para descargar comprobantes en este modulo.";
+                return RedirectToAction("Index");
+            }
+
             try
             {
                 var modelo = await _vacacionesDataAccess.ObtenerComprobanteSolicitudAsync(id);
@@ -103,6 +110,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [SecurityFilter("Index")]
         public async Task<IActionResult> CrearSolicitud(
             int? empleadoId,
             DateTime fechaInicio,
@@ -112,6 +120,9 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         {
             try
             {
+                if (!PuedeEditarRecurso())
+                    return JsonPermisoDenegado("crear solicitudes de vacaciones");
+
                 await _vacacionesDataAccess.CrearSolicitudAsync(
                     empleadoId,
                     fechaInicio,
@@ -139,10 +150,14 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [SecurityFilter("Bandeja")]
         public async Task<IActionResult> Aprobar(int id, string? observacionRevision)
         {
             try
             {
+                if (!PuedeEditarRecurso())
+                    return JsonPermisoDenegado("aprobar solicitudes de vacaciones");
+
                 await _vacacionesDataAccess.AprobarSolicitudAsync(id, _userLoggedId, observacionRevision);
 
                 return Json(new
@@ -164,10 +179,14 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [SecurityFilter("Bandeja")]
         public async Task<IActionResult> Rechazar(int id, string? observacionRevision)
         {
             try
             {
+                if (!PuedeEliminarRecurso())
+                    return JsonPermisoDenegado("rechazar solicitudes de vacaciones");
+
                 await _vacacionesDataAccess.RechazarSolicitudAsync(id, _userLoggedId, observacionRevision);
 
                 return Json(new
@@ -189,10 +208,14 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [SecurityFilter("Bandeja")]
         public async Task<IActionResult> Anular(int id, string? observacionRevision)
         {
             try
             {
+                if (!PuedeEliminarRecurso())
+                    return JsonPermisoDenegado("anular solicitudes de vacaciones");
+
                 await _vacacionesDataAccess.AnularSolicitudAsync(id, _userLoggedId, observacionRevision);
 
                 return Json(new

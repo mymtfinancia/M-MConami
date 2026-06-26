@@ -273,7 +273,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
 
             vm.TipoNomina = (vm.TipoNomina ?? "EMPLEADO").Trim().ToUpperInvariant();
 
-            if (vm.TipoNomina is not ("EMPLEADO" or "COMISION" or "DEPRECIACION"))
+            if (vm.TipoNomina is not ("EMPLEADO" or "COMISION"))
                 throw new InvalidOperationException("Tipo de nomina invalido.");
 
             if (vm.TipoBonificacion == "CICLICA")
@@ -312,6 +312,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     FROM RH.ConceptosMovimientoRH
                     WHERE TipoMovimiento = 'BONIFICACION'
                       AND Activo = 1
+                      AND Codigo <> 'DEPRECIACION'
                     ORDER BY Orden, Nombre;
                 END";
 
@@ -323,8 +324,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             return new List<ConceptoMovimientoRhViewModel>
             {
                 new() { TipoMovimiento = "BONIFICACION", Codigo = "BONO", Nombre = "Bono", Orden = 1 },
-                new() { TipoMovimiento = "BONIFICACION", Codigo = "COMISION", Nombre = "Comision", Orden = 2 },
-                new() { TipoMovimiento = "BONIFICACION", Codigo = "DEPRECIACION", Nombre = "Depreciacion", Orden = 3 }
+                new() { TipoMovimiento = "BONIFICACION", Codigo = "COMISION", Nombre = "Comision", Orden = 2 }
             };
         }
 

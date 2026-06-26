@@ -2,6 +2,10 @@
 
 @{
     ViewBag.Title = "Administración de personal";
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+    var puedeEditar = securityModel?.PermisoPorRecurso.PuedeEditar == true;
+    var puedeEliminar = securityModel?.PermisoPorRecurso.PuedeEliminar == true;
+
 }
 
 @section Styles {
@@ -19,10 +23,13 @@
                             <h4 class="mb-1 text-primary">@ViewBag.Title</h4>
                         </div>
                         <div class="d-flex flex-wrap gap-2 align-items-end">
-                            <a href="@Url.Action("NuevoEmpleado", "Main", new { area = "RecursosHumanos" })"
-                               class="btn btn-primary">
-                                <i class="fas fa-plus me-1"></i> Nuevo empleado
-                            </a>
+                            @if (securityModel.PermisoPorRecurso.PuedeEditar)
+                            {
+                                <a href="@Url.Action("NuevoEmpleado", "Main", new { area = "RecursosHumanos" })"
+                                   class="btn btn-primary">
+                                    <i class="fas fa-plus me-1"></i> Nuevo empleado
+                                </a>
+                            }
                         </div>
                     </div>
                 </div>
@@ -54,7 +61,7 @@
                                             <td>
                                                 <div class="d-flex flex-column">
                                                     <a class="link-primary"
-                                                       href="@Url.Action("Editar", "Main", new { area = "RecursosHumanos", id = item.Id })">
+                                                       href="@(puedeEditar ? Url.Action("Editar", "Main", new { area = "RecursosHumanos", id = item.Id }) : Url.Action("Detalles", "Main", new { area = "RecursosHumanos", id = item.Id }))">
                                                         <span class="fw-bold">@item.Nombres @item.Apellidos</span>
                                                     </a>
                                                     @if (!string.IsNullOrEmpty(item.Correo))
@@ -85,7 +92,7 @@
                                             </td>
                                             <td class="text-end pe-4">
                                                 <div class="btn-group">
-                                                    @if (item.EstadoId == 1 || item.EstadoId == 3)
+                                                    @if (puedeEditar && (item.EstadoId == 1 || item.EstadoId == 3))
                                                     {
                                                         <button type="button" class="btn btn-sm btn-light text-success"
                                                                 data-bs-toggle="tooltip"
@@ -95,7 +102,7 @@
                                                         </button>
                                                     }
 
-                                                    @if (item.EstadoId == 2)
+                                                    @if (puedeEliminar && item.EstadoId == 2)
                                                     {
                                                         <button type="button" class="btn btn-sm btn-light text-danger"
                                                                 data-bs-toggle="tooltip" title="Desactivar Empleado"
@@ -104,11 +111,14 @@
                                                         </button>
                                                     }
 
-                                                    <a href="@Url.Action("Editar", "Main", new { area = "RecursosHumanos", id = item.Id })"
-                                                       class="btn btn-sm btn-light text-primary"
-                                                       data-bs-toggle="tooltip" title="Editar Expediente">
-                                                        <i class="fas fa-pencil-alt fs-5"></i>
-                                                    </a>
+                                                    @if (puedeEditar)
+                                                    {
+                                                        <a href="@Url.Action("Editar", "Main", new { area = "RecursosHumanos", id = item.Id })"
+                                                           class="btn btn-sm btn-light text-primary"
+                                                           data-bs-toggle="tooltip" title="Editar Expediente">
+                                                            <i class="fas fa-pencil-alt fs-5"></i>
+                                                        </a>
+                                                    }
                                                     <a href="@Url.Action("Detalles", "Main", new { area = "RecursosHumanos", id = item.Id })"
                                                        class="btn btn-sm btn-light text-primary"
                                                        data-bs-toggle="tooltip" title="Ver expediente">

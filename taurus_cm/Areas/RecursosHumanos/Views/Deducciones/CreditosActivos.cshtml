@@ -5,6 +5,8 @@
 @{
     ViewBag.Title = "Creditos activos";
     var culture = CultureInfo.InvariantCulture;
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+    var puedeEditar = securityModel?.PermisoPorRecurso.PuedeEditar == true;
 }
 
 @section styles
@@ -186,7 +188,7 @@
                                     <td class="text-end fw-semibold @netoClass">C$ @item.NetoProyectado.ToString("N2")</td>
                                     <td>@(item.FechaCuota?.ToString("dd/MM/yyyy") ?? "-")</td>
                                     <td class="text-end">
-                                        @if (Model.PuedeCrearRegistro)
+                                        @if (Model.PuedeCrearRegistro && puedeEditar)
                                         {
                                             <button type="button"
                                                     class="btn btn-sm btn-danger btn-crear-deduccion"

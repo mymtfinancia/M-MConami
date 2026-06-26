@@ -34,16 +34,30 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             return View(empleados);
         }
 
+        [SecurityFilter("Index")]
         public async Task<IActionResult> NuevoEmpleado()
         {
+            if (!PuedeEditarRecurso())
+            {
+                TempData["error"] = "No tienes permiso para crear colaboradores.";
+                return RedirectToAction("Index");
+            }
+
             await CargarListasDesplegables();
 
             var empleado = new Empleados();
             return View(empleado);
         }
         [HttpGet]
+        [SecurityFilter("Index")]
         public async Task<IActionResult> Editar(int id)
         {
+            if (!PuedeEditarRecurso())
+            {
+                TempData["error"] = "No tienes permiso para editar colaboradores.";
+                return RedirectToAction("Index");
+            }
+
             var empleado = await _context.Empleados
                 .Include(e => e.Estudios)
                 .Include(e => e.Familiares)
@@ -149,10 +163,14 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         }
 
         [HttpPost]
+        [SecurityFilter("Index")]
         public async Task<IActionResult> CrearEmpleado([FromBody] EmpleadoSPDto empleadoSPDto)
         {
             try
             {
+                if (!PuedeEditarRecurso())
+                    return JsonPermisoDenegado("crear o editar colaboradores");
+
                 var options = new JsonSerializerOptions
                 {
                     ReferenceHandler = ReferenceHandler.IgnoreCycles,
@@ -215,8 +233,15 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         }
 
         [HttpPost]
+        [SecurityFilter("Index")]
         public async Task<IActionResult> ActivarEmpleado(int id)
         {
+            if (!PuedeEditarRecurso())
+            {
+                TempData["error"] = "No tienes permiso para activar colaboradores.";
+                return RedirectToAction("Index");
+            }
+
             var empleado = await _context.Empleados.FindAsync(id);
 
             if (empleado == null) throw new KeyNotFoundException($"No se encontró el empleado con ID {id}");
@@ -232,8 +257,15 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             return RedirectToAction("Index");
         }
         [HttpPost]
+        [SecurityFilter("Index")]
         public async Task<IActionResult> DesactivarEmpleado(int id)
         {
+            if (!PuedeEliminarRecurso())
+            {
+                TempData["error"] = "No tienes permiso para desactivar colaboradores.";
+                return RedirectToAction("Index");
+            }
+
             var empleado = await _context.Empleados.FindAsync(id);
 
             if (empleado == null) throw new KeyNotFoundException($"No se encontró el empleado con ID {id}");

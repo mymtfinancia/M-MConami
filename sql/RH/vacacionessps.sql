@@ -118,6 +118,12 @@ BEGIN
         DECLARE @DiasDelMes INT = DAY(@FechaFinMes);
         DECLARE @DiasVacacionesMes DECIMAL(10,4) = 2.5;
         DECLARE @DiasDiarios DECIMAL(10,8);
+        DECLARE @BitacoraId INT = NULL;
+        DECLARE @NumeroEjecucion INT = 1;
+        DECLARE @EmpleadosElegibles INT = 0;
+        DECLARE @RegistrosVacacionCreados INT = 0;
+        DECLARE @MovimientosEliminados INT = 0;
+        DECLARE @MovimientosInsertados INT = 0;
 
         SELECT TOP 1 @DiasVacacionesMes = ISNULL(ValorDecimal, 2.5)
         FROM RH.ConfiguracionNomina
@@ -125,6 +131,48 @@ BEGIN
           AND Activo = 1;
 
         SET @DiasDiarios = @DiasVacacionesMes / NULLIF(@DiasDelMes, 0);
+
+        SELECT
+            @NumeroEjecucion = ISNULL(MAX(NumeroEjecucion), 0) + 1
+        FROM RH.VacacionProcesoDiarioBitacora WITH (UPDLOCK, HOLDLOCK)
+        WHERE FechaProceso = @FechaProceso;
+
+        INSERT INTO RH.VacacionProcesoDiarioBitacora
+        (
+            FechaProceso,
+            Anio,
+            Mes,
+            DiasDelMes,
+            DiasVacacionesMes,
+            DiasDiarios,
+            NumeroEjecucion,
+            EmpleadosElegibles,
+            RegistrosVacacionCreados,
+            MovimientosEliminados,
+            MovimientosInsertados,
+            Estado,
+            Mensaje,
+            EjecutadoPorId
+        )
+        VALUES
+        (
+            @FechaProceso,
+            @Anio,
+            @Mes,
+            @DiasDelMes,
+            @DiasVacacionesMes,
+            @DiasDiarios,
+            @NumeroEjecucion,
+            0,
+            0,
+            0,
+            0,
+            'EN_PROCESO',
+            N'Proceso iniciado.',
+            @UsuarioId
+        );
+
+        SET @BitacoraId = SCOPE_IDENTITY();
 
         BEGIN TRAN;
 
@@ -147,7 +195,20 @@ BEGIN
           AND (E.FechaFinalizacion IS NULL OR CONVERT(DATE, E.FechaFinalizacion) >= @FechaProceso)
           AND ISNULL(E.EstadoId, 2) = 2;
 
+        SELECT @EmpleadosElegibles = COUNT(1)
+        FROM #EmpleadosActivos;
+
         DECLARE @VacacionEmpleadoIds TABLE
+        (
+            VacacionEmpleadoId INT NOT NULL PRIMARY KEY
+        );
+
+        DECLARE @VacacionesAfectadas TABLE
+        (
+            VacacionEmpleadoId INT NOT NULL
+        );
+
+        DECLARE @VacacionesCreadas TABLE
         (
             VacacionEmpleadoId INT NOT NULL PRIMARY KEY
         );
@@ -175,7 +236,22 @@ BEGIN
                 S.EmpleadoId,
                 S.Anio,
                 0, 0, 0, 0
-            );
+            )
+        OUTPUT INSERTED.Id INTO @VacacionesCreadas(VacacionEmpleadoId);
+
+        SELECT @RegistrosVacacionCreados = COUNT(1)
+        FROM @VacacionesCreadas;
+
+        DELETE VM
+        OUTPUT DELETED.VacacionEmpleadoId INTO @VacacionesAfectadas(VacacionEmpleadoId)
+        FROM RH.VacacionMovimiento VM
+        INNER JOIN RH.VacacionEmpleado VE
+            ON VE.Id = VM.VacacionEmpleadoId
+        WHERE VM.TipoMovimiento = 'GANADO_DIARIO'
+          AND VM.FechaMovimiento = @FechaProceso
+          AND VE.Anio = @Anio;
+
+        SET @MovimientosEliminados = @@ROWCOUNT;
 
         INSERT INTO RH.VacacionMovimiento
         (
@@ -201,15 +277,20 @@ BEGIN
         FROM RH.VacacionEmpleado VE
         INNER JOIN #EmpleadosActivos EA
             ON EA.EmpleadoId = VE.EmpleadoId
-        WHERE VE.Anio = @Anio
-          AND NOT EXISTS
-          (
-              SELECT 1
-              FROM RH.VacacionMovimiento VM
-              WHERE VM.VacacionEmpleadoId = VE.Id
-                AND VM.TipoMovimiento = 'GANADO_DIARIO'
-                AND VM.FechaMovimiento = @FechaProceso
-          );
+        WHERE VE.Anio = @Anio;
+
+        SET @MovimientosInsertados = @@ROWCOUNT;
+
+        INSERT INTO @VacacionEmpleadoIds (VacacionEmpleadoId)
+        SELECT DISTINCT VA.VacacionEmpleadoId
+        FROM @VacacionesAfectadas
+        AS VA
+        WHERE NOT EXISTS
+        (
+            SELECT 1
+            FROM @VacacionEmpleadoIds X
+            WHERE X.VacacionEmpleadoId = VA.VacacionEmpleadoId
+        );
 
         DECLARE @VacacionEmpleadoId INT;
         DECLARE recalc_cursor CURSOR LOCAL FAST_FORWARD FOR
@@ -229,10 +310,47 @@ BEGIN
         DEALLOCATE recalc_cursor;
 
         COMMIT;
+
+        UPDATE RH.VacacionProcesoDiarioBitacora
+        SET
+            EmpleadosElegibles = @EmpleadosElegibles,
+            RegistrosVacacionCreados = @RegistrosVacacionCreados,
+            MovimientosEliminados = @MovimientosEliminados,
+            MovimientosInsertados = @MovimientosInsertados,
+            Estado = 'COMPLETADO',
+            Mensaje = CONCAT(
+                N'Proceso completado. Dia mensual: ',
+                CONVERT(NVARCHAR(30), CAST(@DiasDiarios AS DECIMAL(10,8))),
+                N'. Reejecucion segura aplicada.'
+            ),
+            FinalizadoEn = SYSDATETIME()
+        WHERE Id = @BitacoraId;
+
+        SELECT
+            @FechaProceso AS FechaProceso,
+            @NumeroEjecucion AS NumeroEjecucion,
+            @DiasDelMes AS DiasDelMes,
+            @DiasVacacionesMes AS DiasVacacionesMes,
+            @DiasDiarios AS DiasDiarios,
+            @EmpleadosElegibles AS EmpleadosElegibles,
+            @RegistrosVacacionCreados AS RegistrosVacacionCreados,
+            @MovimientosEliminados AS MovimientosEliminados,
+            @MovimientosInsertados AS MovimientosInsertados;
     END TRY
     BEGIN CATCH
         IF @@TRANCOUNT > 0
             ROLLBACK;
+
+        IF @BitacoraId IS NOT NULL
+        BEGIN
+            UPDATE RH.VacacionProcesoDiarioBitacora
+            SET
+                Estado = 'ERROR',
+                Mensaje = ERROR_MESSAGE(),
+                FinalizadoEn = SYSDATETIME()
+            WHERE Id = @BitacoraId;
+        END
+
         THROW;
     END CATCH
 END

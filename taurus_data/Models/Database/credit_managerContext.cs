@@ -875,14 +875,16 @@ public partial class credit_managerContext : DbContext
 
             entity.ToTable("Bonificaciones", "RH");
 
+            entity.HasIndex(e => new { e.EmpleadoId, e.Activa, e.Aprobado, e.TipoBonificacion, e.Fecha, e.FechaInicio, e.FechaFin }, "IX_Bonificaciones_Empleado_Estado_Tipo_Fecha");
+
+            entity.Property(e => e.Activa)
+                .HasDefaultValue(true)
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_Bonificaciones_Activa_Temporal");
             entity.Property(e => e.AfectaInss).HasColumnName("AfectaINSS");
             entity.Property(e => e.AfectaIr).HasColumnName("AfectaIR");
             entity.Property(e => e.AfectaPrestaciones)
                 .HasDefaultValue(true)
                 .HasAnnotation("Relational:DefaultConstraintName", "DF_Bonificaciones_AfectaPrestaciones");
-            entity.Property(e => e.Activa)
-                .HasDefaultValue(true)
-                .HasAnnotation("Relational:DefaultConstraintName", "DF_Bonificaciones_Activa");
             entity.Property(e => e.Aprobado).HasDefaultValue(false);
             entity.Property(e => e.Concepto).HasMaxLength(200);
             entity.Property(e => e.Fecha).HasColumnType("date");
@@ -901,13 +903,13 @@ public partial class credit_managerContext : DbContext
                 .HasMaxLength(20)
                 .IsUnicode(false)
                 .HasDefaultValue("UNICA")
-                .HasAnnotation("Relational:DefaultConstraintName", "DF_Bonificaciones_TipoBonificacion");
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_Bonificaciones_TipoBonificacion_Temporal");
             entity.Property(e => e.TipoNomina)
                 .IsRequired()
                 .HasMaxLength(20)
                 .IsUnicode(false)
                 .HasDefaultValue("EMPLEADO")
-                .HasAnnotation("Relational:DefaultConstraintName", "DF_Bonificaciones_TipoNomina");
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_Bonificaciones_TipoNomina_Temporal");
 
             entity.HasOne(d => d.Empleado).WithMany(p => p.Bonificaciones)
                 .HasForeignKey(d => d.EmpleadoId)
@@ -2393,6 +2395,9 @@ public partial class credit_managerContext : DbContext
                 .HasAnnotation("Relational:DefaultConstraintName", "DF__DatosInst__Frecu__12E8C319");
             entity.Property(e => e.Geolocalizacion).HasAnnotation("Relational:DefaultConstraintName", "DF__DatosInst__Geolo__13DCE752");
             entity.Property(e => e.ImprimirCopiaRecibo).HasAnnotation("Relational:DefaultConstraintName", "DF__DatosInst__Impri__7C055DC1");
+            entity.Property(e => e.MandarColillaInterna)
+                .HasDefaultValue(true)
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_DatosInstitucion_MandarColillaInterna");
             entity.Property(e => e.MetaSucursal400Clientes)
                 .HasDefaultValue(1000.00m)
                 .HasColumnType("decimal(10, 2)");
@@ -2413,6 +2418,9 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.PorMetaMora).HasAnnotation("Relational:DefaultConstraintName", "DF__DatosInst__PorMe__3F1C4B12");
             entity.Property(e => e.PorMetaMoraDia).HasAnnotation("Relational:DefaultConstraintName", "DF__DatosInst__PorMe__5CACADF9");
             entity.Property(e => e.PorMetaMoraVencida).HasAnnotation("Relational:DefaultConstraintName", "DF__DatosInst__PorMe__40106F4B");
+            entity.Property(e => e.PorcentageMinimoNomina)
+                .HasDefaultValue(100)
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_DatosInstitucion_PorcentageMinimoNomina");
             entity.Property(e => e.PorcentageReprestamos)
                 .HasDefaultValue(35m)
                 .HasAnnotation("Relational:DefaultConstraintName", "DF__DatosInst__Porce__5E3FF0B0")
@@ -2487,6 +2495,8 @@ public partial class credit_managerContext : DbContext
             entity.HasKey(e => e.Id).HasName("PK__Deduccio__3214EC07519291EA");
 
             entity.ToTable("Deducciones", "RH");
+
+            entity.HasIndex(e => new { e.EmpleadoId, e.Activa, e.Aprobado, e.TipoDeduccion, e.Fecha }, "IX_Deducciones_Empleado_Estado_Tipo_Fecha");
 
             entity.Property(e => e.Activa)
                 .HasDefaultValue(true)
@@ -4387,7 +4397,8 @@ public partial class credit_managerContext : DbContext
                 .IsRequired()
                 .HasMaxLength(20)
                 .IsUnicode(false)
-                .HasDefaultValue("EMPLEADO");
+                .HasDefaultValue("EMPLEADO")
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_NominaPeriodos_TipoNomina_Temporal");
 
             entity.HasOne(d => d.CicloSalarial).WithMany(p => p.NominaPeriodos)
                 .HasForeignKey(d => d.CicloSalarialId)

@@ -37,10 +37,14 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [SecurityFilter("Index")]
         public async Task<IActionResult> Generar(int anio, string? observacion)
         {
             try
             {
+                if (!PuedeEditarRecurso())
+                    return JsonPermisoDenegado("generar aguinaldos");
+
                 var usuarioId = this._userLoggedId;
 
                 await _aguinaldoDataAccess.GenerarAsync(anio, usuarioId, observacion);
@@ -71,10 +75,14 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         }
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [SecurityFilter("Index")]
         public async Task<IActionResult> Aprobar(int id)
         {
             try
             {
+                if (!PuedeEditarRecurso())
+                    return JsonPermisoDenegado("aprobar aguinaldos");
+
                 var usuarioId = this._userLoggedId;
                 await _aguinaldoDataAccess.AprobarAsync(id, usuarioId);
 
@@ -98,10 +106,14 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [SecurityFilter("Index")]
         public async Task<IActionResult> Anular(int id)
         {
             try
             {
+                if (!PuedeEliminarRecurso())
+                    return JsonPermisoDenegado("anular aguinaldos");
+
                 var usuarioId = this._userLoggedId;
                 await _aguinaldoDataAccess.AnularAsync(id, usuarioId);
 

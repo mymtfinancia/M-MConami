@@ -5,6 +5,7 @@
 }
 
 <link href="~/plugins/select2/select2.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
 
 <style>
 
@@ -106,6 +107,10 @@
         border-radius: 14px;
         padding-inline: 1.5rem;
         font-weight: 600;
+    }
+
+    .datepicker {
+        z-index: 2055 !important;
     }
 
 </style>
@@ -351,9 +356,10 @@
 
                         </label>
 
-                        <input type="date"
+                        <input type="text"
                                id="FechaInicio"
-                               class="form-control"
+                               class="form-control rh-datepicker"
+                               autocomplete="off"
                                value="@DateTime.Now.ToString("yyyy-MM-dd")" />
 
                     </div>
@@ -368,9 +374,10 @@
 
                         </label>
 
-                        <input type="date"
+                        <input type="text"
                                id="FechaFin"
-                               class="form-control" />
+                               class="form-control rh-datepicker"
+                               autocomplete="off" />
 
                     </div>
 
@@ -432,11 +439,19 @@
 @section Scripts {
 
     <script src="~/plugins/select2/select2.min.js"></script>
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
 
     <script>
 
         $('.select2').select2({
             width: '100%'
+        });
+
+        $('.rh-datepicker').datepicker({
+            format: 'yyyy-mm-dd',
+            autoclose: true,
+            todayHighlight: true,
+            orientation: 'bottom auto'
         });
 
         /* =========================================================

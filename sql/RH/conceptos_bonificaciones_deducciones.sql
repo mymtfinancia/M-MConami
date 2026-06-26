@@ -79,7 +79,6 @@ USING
 (
     SELECT 'BONIFICACION' AS TipoMovimiento, 'BONO' AS Codigo, N'Bono' AS Nombre, 1 AS Orden
     UNION ALL SELECT 'BONIFICACION', 'COMISION', N'Comision', 2
-    UNION ALL SELECT 'BONIFICACION', 'DEPRECIACION', N'Depreciacion', 3
     UNION ALL SELECT 'DEDUCCION', 'ADELANTO', N'Adelanto salarial', 1
     UNION ALL SELECT 'DEDUCCION', 'DEDUCCION_INTERNA', N'Deduccion interna', 2
     UNION ALL SELECT 'DEDUCCION', 'EMBARGO', N'Embargo', 3
@@ -102,4 +101,10 @@ UPDATE RH.ConceptosMovimientoRH
 SET Activo = 0
 WHERE TipoMovimiento = 'DEDUCCION'
   AND Codigo = 'CREDITO_EMPLEADO';
+GO
+
+UPDATE RH.ConceptosMovimientoRH
+SET Activo = 0
+WHERE TipoMovimiento = 'BONIFICACION'
+  AND Codigo = 'DEPRECIACION';
 GO

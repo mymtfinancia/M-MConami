@@ -350,6 +350,84 @@ END
 GO
 
 /* ==========================================
+   2.1 BITACORA DE ACUMULACION DIARIA
+   ========================================== */
+
+IF OBJECT_ID('RH.VacacionProcesoDiarioBitacora', 'U') IS NULL
+BEGIN
+    CREATE TABLE [RH].[VacacionProcesoDiarioBitacora]
+    (
+        [Id] [int] IDENTITY(1,1) NOT NULL,
+        [FechaProceso] [date] NOT NULL,
+        [Anio] [int] NOT NULL,
+        [Mes] [int] NOT NULL,
+        [DiasDelMes] [int] NOT NULL,
+        [DiasVacacionesMes] [decimal](10,4) NOT NULL,
+        [DiasDiarios] [decimal](10,8) NOT NULL,
+        [NumeroEjecucion] [int] NOT NULL,
+        [EmpleadosElegibles] [int] NOT NULL,
+        [RegistrosVacacionCreados] [int] NOT NULL,
+        [MovimientosEliminados] [int] NOT NULL,
+        [MovimientosInsertados] [int] NOT NULL,
+        [Estado] [varchar](20) NOT NULL,
+        [Mensaje] [nvarchar](1000) NULL,
+        [EjecutadoPorId] [uniqueidentifier] NULL,
+        [EjecutadoEn] [datetime2](0) NOT NULL,
+        [FinalizadoEn] [datetime2](0) NULL,
+        CONSTRAINT [PK_VacacionProcesoDiarioBitacora] PRIMARY KEY CLUSTERED ([Id] ASC)
+    );
+END
+GO
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.default_constraints dc
+    INNER JOIN sys.columns c ON c.default_object_id = dc.object_id
+    INNER JOIN sys.tables t ON t.object_id = c.object_id
+    INNER JOIN sys.schemas s ON s.schema_id = t.schema_id
+    WHERE s.name = 'RH'
+      AND t.name = 'VacacionProcesoDiarioBitacora'
+      AND c.name = 'EjecutadoEn'
+)
+BEGIN
+    ALTER TABLE [RH].[VacacionProcesoDiarioBitacora]
+        ADD CONSTRAINT [DF_VacacionProcesoDiarioBitacora_EjecutadoEn]
+            DEFAULT (sysdatetime()) FOR [EjecutadoEn];
+END
+GO
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.check_constraints ck
+    INNER JOIN sys.tables t ON t.object_id = ck.parent_object_id
+    INNER JOIN sys.schemas s ON s.schema_id = t.schema_id
+    WHERE ck.name = 'CK_VacacionProcesoDiarioBitacora_Estado'
+      AND s.name = 'RH'
+      AND t.name = 'VacacionProcesoDiarioBitacora'
+)
+BEGIN
+    ALTER TABLE [RH].[VacacionProcesoDiarioBitacora] WITH CHECK
+        ADD CONSTRAINT [CK_VacacionProcesoDiarioBitacora_Estado]
+            CHECK ([Estado] IN ('EN_PROCESO', 'COMPLETADO', 'ERROR'));
+END
+GO
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.indexes
+    WHERE name = 'IX_VacacionProcesoDiarioBitacora_Fecha'
+      AND object_id = OBJECT_ID('RH.VacacionProcesoDiarioBitacora')
+)
+BEGIN
+    CREATE INDEX [IX_VacacionProcesoDiarioBitacora_Fecha]
+        ON [RH].[VacacionProcesoDiarioBitacora]([FechaProceso], [NumeroEjecucion]);
+END
+GO
+
+/* ==========================================
    3. CIERRE MENSUAL
    ========================================== */
 

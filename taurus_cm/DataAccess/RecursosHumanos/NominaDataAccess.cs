@@ -58,10 +58,14 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 .FirstOrDefault(x => x.Id == id);
         }
 
-        public NominaPeriodos? ObtenerUltimoPeriodo()
+        public NominaPeriodos? ObtenerUltimoPeriodo(string tipoNomina = "EMPLEADO")
         {
+            tipoNomina = string.IsNullOrWhiteSpace(tipoNomina)
+                ? "EMPLEADO"
+                : tipoNomina.Trim().ToUpperInvariant();
+
             return _context.NominaPeriodos
-                .Where(x => x.TipoNomina == "EMPLEADO")
+                .Where(x => (x.TipoNomina ?? "EMPLEADO") == tipoNomina)
                 .OrderByDescending(x => x.FechaFin)
                 .FirstOrDefault();
         }

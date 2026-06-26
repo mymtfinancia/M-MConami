@@ -165,6 +165,128 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public bool TieneBono => BonoFijo > 0 || BonificacionesActivas > 0;
     }
 
+    public class DeduccionesAdelantoSalarioViewModel
+    {
+        public int? SucursalTrabajoId { get; set; }
+        public DateTime FechaProceso { get; set; } = DateTime.Today;
+        public DateTime? FechaInicio { get; set; }
+        public DateTime? FechaFin { get; set; }
+        public bool PuedeCrearRegistro { get; set; }
+        public List<DeduccionSucursalFiltroViewModel> Sucursales { get; set; } = new();
+        public List<DeduccionAdelantoSalarioRowViewModel> Empleados { get; set; } = new();
+        public decimal TotalSalarioBase => Empleados.Sum(x => x.SalarioBase);
+        public decimal TotalBonoFijo => Empleados.Sum(x => x.BonoFijo);
+        public decimal TotalBonificaciones => Empleados.Sum(x => x.BonificacionesBase + x.BonificacionesBono);
+        public decimal TotalINSS => Empleados.Sum(x => x.INSS);
+        public decimal TotalIR => Empleados.Sum(x => x.IR);
+        public decimal TotalDeduccionesBase => Empleados.Sum(x => x.DeduccionesBase);
+        public decimal TotalDeduccionesBono => Empleados.Sum(x => x.DeduccionesBono);
+        public decimal TotalNetoDisponible => Empleados.Sum(x => x.NetoDisponible);
+        public decimal TotalAdelantosActivos => Empleados.Sum(x => x.AdelantoActual);
+    }
+
+    public class DeduccionCargoFiltroViewModel
+    {
+        public int Id { get; set; }
+        public string Nombre { get; set; } = string.Empty;
+    }
+
+    public class DeduccionSucursalFiltroViewModel
+    {
+        public int Id { get; set; }
+        public string Nombre { get; set; } = string.Empty;
+    }
+
+    public class DeduccionAdelantoSalarioRowViewModel
+    {
+        public int EmpleadoId { get; set; }
+        public int NominaEmpleadoId { get; set; }
+        public int NominaPeriodoId { get; set; }
+        public string CodigoEmpleado { get; set; } = string.Empty;
+        public string NombreEmpleado { get; set; } = string.Empty;
+        public int? CargoId { get; set; }
+        public string Cargo { get; set; } = string.Empty;
+        public int? SucursalTrabajoId { get; set; }
+        public string Sucursal { get; set; } = string.Empty;
+        public string FrecuenciaPago { get; set; } = "QUINCENAL";
+        public DateTime? FechaInicio { get; set; }
+        public DateTime? FechaFin { get; set; }
+        public decimal SalarioBase { get; set; }
+        public decimal BonoFijo { get; set; }
+        public decimal BonificacionesBase { get; set; }
+        public decimal BonificacionesBono { get; set; }
+        public decimal IngresosBase { get; set; }
+        public decimal IngresosBono { get; set; }
+        public decimal INSS { get; set; }
+        public decimal IR { get; set; }
+        public decimal DeduccionesBase { get; set; }
+        public decimal DeduccionesBono { get; set; }
+        public decimal NetoBase { get; set; }
+        public decimal NetoBono { get; set; }
+        public decimal AdelantoActual { get; set; }
+        public int? AdelantoDeduccionId { get; set; }
+        public bool TieneAdelantoActivo => AdelantoActual > 0 && AdelantoDeduccionId.HasValue;
+        public bool TieneBono => BonoFijo > 0 || IngresosBono > 0 || NetoBono > 0;
+        public decimal NetoDisponible => NetoBase + NetoBono;
+    }
+
+    public class AdelantoSalarioEmpleadoDetalleViewModel
+    {
+        public int EmpleadoId { get; set; }
+        public string CodigoEmpleado { get; set; } = string.Empty;
+        public string NombreEmpleado { get; set; } = string.Empty;
+        public string Cargo { get; set; } = string.Empty;
+        public string Sucursal { get; set; } = string.Empty;
+        public DateTime? FechaIngreso { get; set; }
+        public decimal SalarioBase { get; set; }
+        public decimal BonoFijo { get; set; }
+        public bool PuedeCrearRegistro { get; set; }
+        public bool PuedeInactivarRegistro { get; set; }
+        public List<AdelantoSalarioRegistroViewModel> Registros { get; set; } = new();
+        public int TotalActivos => Registros.Count(x => x.Activa);
+        public int TotalInactivos => Registros.Count(x => !x.Activa);
+        public decimal MontoActivo => Registros.Where(x => x.Activa).Sum(x => x.Monto);
+    }
+
+    public class AdelantoSalarioRegistroViewModel
+    {
+        public int Id { get; set; }
+        public int EmpleadoId { get; set; }
+        public string CodigoEmpleado { get; set; } = string.Empty;
+        public string NombreEmpleado { get; set; } = string.Empty;
+        public string Cargo { get; set; } = string.Empty;
+        public string Sucursal { get; set; } = string.Empty;
+        public DateTime Fecha { get; set; }
+        public decimal Monto { get; set; }
+        public string TipoAplicacion { get; set; } = string.Empty;
+        public bool Aprobado { get; set; }
+        public bool Activa { get; set; }
+        public string Observacion { get; set; } = string.Empty;
+        public bool PuedeInactivar { get; set; }
+    }
+
+    public class CrearAdelantoSalarioViewModel
+    {
+        [Required]
+        public int EmpleadoId { get; set; }
+
+        public DateTime? FechaProceso { get; set; }
+
+        [Range(0.01, double.MaxValue)]
+        public decimal Monto { get; set; }
+
+        [Required]
+        public string TipoAplicacion { get; set; } = "BASE";
+    }
+
+    public class InactivarAdelantoSalarioViewModel
+    {
+        [Required]
+        public int DeduccionId { get; set; }
+
+        public string? Motivo { get; set; }
+    }
+
     public class EmpleadoSelectVM
     {
         public int Id { get; set; }

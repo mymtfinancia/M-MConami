@@ -44,6 +44,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [SecurityFilter("Index")]
         public async Task<IActionResult> Generar(
             int empleadoId,
             DateTime fechaSalida,
@@ -53,6 +54,9 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         {
             try
             {
+                if (!PuedeEditarRecurso())
+                    return JsonPermisoDenegado("generar liquidaciones");
+
                 await _liquidacionDataAccess.GenerarAsync(
                     empleadoId,
                     fechaSalida,
@@ -82,6 +86,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [SecurityFilter("Index")]
         public async Task<IActionResult> Calcular(
             int empleadoId,
             DateTime fechaSalida,
@@ -125,8 +130,15 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             return View(modelo);
         }
 
+        [SecurityFilter("Index")]
         public async Task<IActionResult> Comprobante(int id)
         {
+            if (!PuedeDescargarRecurso())
+            {
+                TempData["error"] = "No tienes permiso para descargar comprobantes en este modulo.";
+                return RedirectToAction("Index");
+            }
+
             var modelo = await _liquidacionDataAccess.ObtenerDetalleAsync(id);
 
             if (modelo == null)
@@ -142,10 +154,14 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [SecurityFilter("Index")]
         public async Task<IActionResult> Aprobar(int id)
         {
             try
             {
+                if (!PuedeEditarRecurso())
+                    return JsonPermisoDenegado("aprobar liquidaciones");
+
                 await _liquidacionDataAccess.AprobarAsync(id, this._userLoggedId);
 
                 return Json(new
@@ -168,10 +184,14 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [SecurityFilter("Index")]
         public async Task<IActionResult> Rechazar(int id, string? observacion)
         {
             try
             {
+                if (!PuedeEliminarRecurso())
+                    return JsonPermisoDenegado("rechazar liquidaciones");
+
                 await _liquidacionDataAccess.RechazarAsync(id, this._userLoggedId, observacion);
 
                 return Json(new

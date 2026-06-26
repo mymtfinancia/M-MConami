@@ -3,6 +3,8 @@
 
 @{
     ViewBag.Title = "Reporte INSS";
+    var securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+    var puedeDescargar = securityModel?.PermisoPorRecurso.DescargaReportes == true;
 }
 
 @section styles {
@@ -22,9 +24,12 @@
                         <a href="@Url.Action("CrearNomina", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })" class="btn btn-outline-secondary">
                             <i class="fas fa-arrow-left me-2"></i>Volver
                         </a>
-                        <a href="@Url.Action("ExcelReporteInss", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })" class="btn btn-success">
-                            <i class="fas fa-file-excel me-2"></i>Excel
-                        </a>
+                        @if (puedeDescargar)
+                        {
+                            <a href="@Url.Action("ExcelReporteInss", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })" class="btn btn-success">
+                                <i class="fas fa-file-excel me-2"></i>Excel
+                            </a>
+                        }
                     </div>
                 </div>
 

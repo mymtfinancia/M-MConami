@@ -65,6 +65,9 @@ namespace taurus_cm.Areas.Core.Controllers
                 model.RecuperacionSupervisor = data.RecuperacionSupervisor;
                 model.MetaSucursal400Clientes = data.MetaSucursal400Clientes;
                 model.MetaSucursal700Clientes = data.MetaSucursal700Clientes;
+                model.PorcentageActivo = data.porcentageActivo;
+                model.PorcentageMinimoNomina = Math.Clamp(data.porcentageMinimoNomina, 0, 100);
+                model.MandarColillaInterna = data.mandarColillaInterna;
                 await _context.SaveChangesAsync();
                 await _context.DisposeAsync();
                 return Json(new { Success = true, Message = "OK" });

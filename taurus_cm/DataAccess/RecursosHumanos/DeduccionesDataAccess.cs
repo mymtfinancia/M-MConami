@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Data.SqlClient;
 using taurus_cm.Models.RecursosHumanos.ViewModel;
 using taurus_data.Constants;
 using taurus_data.Interfaces;
@@ -436,6 +437,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             var empleadoId = await ResolverEmpleadoIdAsync(vm.EmpleadoId);
 
             ValidarModelo(vm);
+            await ValidarProteccionMinimaNominaAsync(empleadoId, vm.FechaInicio.Date, vm.TipoAplicacion, vm.Monto);
 
             switch (vm.TipoDeduccion)
             {
@@ -497,6 +499,64 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 EXEC RH.SP_DescartarDeduccion
                     @DeduccionId={deduccionId},
                     @Motivo={motivo}");
+        }
+
+        private async Task ValidarProteccionMinimaNominaAsync(
+            int empleadoId,
+            DateTime fechaProceso,
+            string tipoAplicacion,
+            decimal monto)
+        {
+            var proyecciones = await _context.SqlQueryAsync<DeduccionAdelantoSalarioRowViewModel>(
+                "EXEC RH.SP_ProyectarAdelantoSalario @FechaProceso, @SucursalTrabajoId, @EmpleadoId",
+                new object[]
+                {
+                    new SqlParameter("@FechaProceso", fechaProceso.Date),
+                    new SqlParameter("@SucursalTrabajoId", DBNull.Value),
+                    new SqlParameter("@EmpleadoId", empleadoId)
+                });
+
+            var proyeccion = proyecciones.FirstOrDefault();
+
+            if (proyeccion == null)
+                throw new InvalidOperationException("No se pudo proyectar el disponible del colaborador para validar la deduccion.");
+
+            var disponiblePorAplicacion = tipoAplicacion switch
+            {
+                "BASE" => proyeccion.NetoBase,
+                "BONO" => proyeccion.NetoBono,
+                "MIXTO" => proyeccion.NetoDisponible,
+                _ => 0
+            };
+
+            if (monto > disponiblePorAplicacion)
+                throw new InvalidOperationException("El monto supera el disponible del tipo de aplicacion seleccionado.");
+
+            var configuracion = await _context.DatosInstitucion
+                .AsNoTracking()
+                .Select(x => new
+                {
+                    x.PorcentageActivo,
+                    x.PorcentageMinimoNomina
+                })
+                .FirstOrDefaultAsync();
+
+            if (configuracion?.PorcentageActivo != true)
+                return;
+
+            var porcentajeMinimo = Math.Clamp(configuracion.PorcentageMinimoNomina, 0, 100);
+            var ingresosPeriodo = proyeccion.IngresosBase + proyeccion.IngresosBono;
+            var minimoRetenido = Math.Round(ingresosPeriodo * porcentajeMinimo / 100m, 2);
+            var disponibleGlobal = proyeccion.NetoDisponible - minimoRetenido;
+
+            if (disponibleGlobal < 0)
+                disponibleGlobal = 0;
+
+            if (monto > disponibleGlobal)
+            {
+                throw new InvalidOperationException(
+                    $"El monto supera el disponible permitido. La configuracion exige dejar al colaborador al menos el {porcentajeMinimo}% de su nomina proyectada (C$ {minimoRetenido:N2}). Disponible maximo: C$ {disponibleGlobal:N2}.");
+            }
         }
 
         private async Task<int> ResolverEmpleadoIdAsync(int empleadoId)
@@ -575,6 +635,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     FROM RH.ConceptosMovimientoRH
                     WHERE TipoMovimiento = 'DEDUCCION'
                       AND Activo = 1
+                      AND Codigo <> 'PRESTAMO'
+                      AND Codigo <> 'ADELANTO'
                     ORDER BY Orden, Nombre;
                 END";
 
@@ -585,10 +647,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
 
             return new List<ConceptoMovimientoRhViewModel>
             {
-                new() { TipoMovimiento = "DEDUCCION", Codigo = "ADELANTO", Nombre = "Adelanto salarial", Orden = 1 },
                 new() { TipoMovimiento = "DEDUCCION", Codigo = "DEDUCCION_INTERNA", Nombre = "Deduccion interna", Orden = 2 },
                 new() { TipoMovimiento = "DEDUCCION", Codigo = "EMBARGO", Nombre = "Embargo", Orden = 3 },
-                new() { TipoMovimiento = "DEDUCCION", Codigo = "PRESTAMO", Nombre = "Pago de prestamo", Orden = 4 },
                 new() { TipoMovimiento = "DEDUCCION", Codigo = "OTROS", Nombre = "Otros", Orden = 99 }
             };
         }

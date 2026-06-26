@@ -42,25 +42,38 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         }
         public IActionResult PeriodosNomina()
         {
-            var lista = _nominaComponent.ObtenerListadoPeriodos();
+            var lista = _nominaComponent.ObtenerListadoPeriodos()
+                .Where(x => x.TipoNominaCodigo == "EMPLEADO")
+                .ToList();
             ViewBag.Title = "Listado de nómina por periodos";
+            ViewBag.EsComision = false;
             return View(lista);
         }
 
+        [SecurityFilter("PeriodosNomina")]
         public IActionResult CrearPeriodoNomina()
         {
+            if (!PuedeEditarRecurso())
+            {
+                TempData["Error"] = "No tienes permiso para crear periodos de nomina.";
+                return RedirectToAction("PeriodosNomina");
+            }
+
             CargarViewBagsCreacion();
             var modelo = new NominaViewModels.CrearPeriodoViewModel
             {
                 Anio = DateTime.Now.Year,
                 Mes = DateTime.Now.Month,
                 FechaInicio = DateOnly.FromDateTime(DateTime.Now),
-                FechaFin = DateOnly.FromDateTime(DateTime.Now)
+                FechaFin = DateOnly.FromDateTime(DateTime.Now),
+                TipoNomina = "EMPLEADO"
             };
+            ViewBag.EsComision = false;
             return View(modelo);
         }
 
         [HttpPost]
+        [SecurityFilter("PeriodosNomina")]
         public IActionResult CrearPeriodoNomina(NominaViewModels.CrearPeriodoViewModel modelo)
         {
             try
@@ -68,9 +81,17 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 if (!ModelState.IsValid)
                 {
                     CargarViewBagsCreacion();
+                    ViewBag.EsComision = false;
                     return View(modelo);
                 }
 
+                if (!PuedeEditarRecurso())
+                {
+                    TempData["Error"] = "No tienes permiso para crear periodos de nomina.";
+                    return RedirectToAction("PeriodosNomina");
+                }
+
+                modelo.TipoNomina = "EMPLEADO";
                 _nominaComponent.CrearNuevoPeriodo(modelo);
                 TempData["MensajeExito"] = "El período de nómina se ha creado correctamente.";
                 return RedirectToAction("PeriodosNomina");
@@ -79,15 +100,19 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             {
                 ModelState.AddModelError("", ex.Message);
                 CargarViewBagsCreacion();
+                ViewBag.EsComision = false;
                 return View(modelo);
             }
         }
-
-        public IActionResult CrearNomina(int id)
+        [SecurityFilter("PeriodosNomina")]
+        public async Task<IActionResult> CrearNomina(int id)
         {
             try
             {
                 if (id <= 0) return RedirectToAction("PeriodosNomina");
+                if (!await EsNominaEmpleadoAsync(id))
+                    return RedirectToAction("GestionComision", "NominaComision", new { area = "RecursosHumanos", id });
+
                 var modelo = _nominaComponent.ObtenerGestionNomina(id);
                 return View(modelo);
             }
@@ -98,10 +123,20 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         }
 
         [HttpPost]
+        [SecurityFilter("PeriodosNomina")]
         public async Task<IActionResult> GenerarNomina(int id)
         {
             try
             {
+                if (!await EsNominaEmpleadoAsync(id))
+                    return RedirectToAction("GestionComision", "NominaComision", new { area = "RecursosHumanos", id });
+
+                if (!PuedeEditarRecurso())
+                {
+                    TempData["Error"] = "No tienes permiso para generar nomina.";
+                    return RedirectToAction("CrearNomina", new { id });
+                }
+
                 await _nominaComponent.GenerarNominaAsync(id);
                 TempData["MensajeExito"] = "La nómina se ha generado y calculado correctamente.";
             }
@@ -113,11 +148,15 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             return RedirectToAction("CrearNomina", new { id });
         }
 
-        public IActionResult ConfirmarCierreNomina(int id)
+        [SecurityFilter("PeriodosNomina")]
+        public async Task<IActionResult> ConfirmarCierreNomina(int id)
         {
             try
             {
                 if (id <= 0) return RedirectToAction("PeriodosNomina");
+                if (!await EsNominaEmpleadoAsync(id))
+                    return RedirectToAction("ConfirmarCierreComision", "NominaComision", new { area = "RecursosHumanos", id });
+
                 var modelo = _nominaComponent.ObtenerGestionNomina(id);
                 return View(modelo);
             }
@@ -128,10 +167,20 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         }
 
         [HttpPost]
+        [SecurityFilter("PeriodosNomina")]
         public async Task<IActionResult> CerrarNomina(int id)
         {
             try
             {
+                if (!await EsNominaEmpleadoAsync(id))
+                    return RedirectToAction("ConfirmarCierreComision", "NominaComision", new { area = "RecursosHumanos", id });
+
+                if (!PuedeEditarRecurso())
+                {
+                    TempData["Error"] = "No tienes permiso para cerrar nomina.";
+                    return RedirectToAction("CrearNomina", new { id });
+                }
+
                 await _nominaComponent.CerrarNominaAsync(id);
                 TempData["MensajeExito"] = "El período de nómina se ha CERRADO correctamente.";
                 return RedirectToAction("PeriodosNomina");
@@ -144,6 +193,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         }
 
         [HttpPost]
+        [SecurityFilter("PeriodosNomina")]
         public async Task<IActionResult> EncolarColillas(int id)
         {
             try
@@ -151,6 +201,12 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 if (!await EsNominaEmpleadoAsync(id))
                 {
                     TempData["Error"] = "Las colillas solo se generan para nómina de empleado.";
+                    return RedirectToAction("CrearNomina", new { id });
+                }
+
+                if (!PuedeEditarRecurso())
+                {
+                    TempData["Error"] = "No tienes permiso para enviar colillas.";
                     return RedirectToAction("CrearNomina", new { id });
                 }
 
@@ -163,7 +219,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
                 var result = await _colillaWhatsappQueueService.EnqueuePeriodoAsync(id, userId);
                 TempData["MensajeExito"] =
-                    $"Colas generadas: {result.Creados}. Saltadas: {result.Saltados}. Sin telefono: {result.SinTelefono}.";
+                    $"Colas generadas: {result.Creados}. Saltadas: {result.Saltados}. Sin telefono: {result.SinTelefono}. Sin correo: {result.SinCorreo}.";
             }
             catch (Exception ex)
             {
@@ -172,7 +228,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
             return RedirectToAction("CrearNomina", new { id });
         }
-
+        [SecurityFilter("PeriodosNomina")]
         public async Task<IActionResult> DetNominaEmpleado(int id)
         {
             try
@@ -188,7 +244,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 return RedirectToAction("PeriodosNomina");
             }
         }
-
+        [SecurityFilter("PeriodosNomina")]
         public async Task<IActionResult> ReporteInss(int id)
         {
             try
@@ -197,6 +253,12 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 if (!await EsNominaEmpleadoAsync(id))
                 {
                     TempData["Error"] = "Los reportes solo estan disponibles para nómina de empleado.";
+                    return RedirectToAction("CrearNomina", new { id });
+                }
+
+                if (!PuedeDescargarRecurso())
+                {
+                    TempData["Error"] = "No tienes permiso para exportar reportes.";
                     return RedirectToAction("CrearNomina", new { id });
                 }
 
@@ -210,7 +272,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 return RedirectToAction("CrearNomina", new { id });
             }
         }
-
+        [SecurityFilter("PeriodosNomina")]
         public async Task<IActionResult> ReporteBaseBono(int id, int? sucursalId = null)
         {
             try
@@ -219,6 +281,12 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 if (!await EsNominaEmpleadoAsync(id))
                 {
                     TempData["Error"] = "Los reportes solo estan disponibles para nómina de empleado.";
+                    return RedirectToAction("CrearNomina", new { id });
+                }
+
+                if (!PuedeDescargarRecurso())
+                {
+                    TempData["Error"] = "No tienes permiso para exportar reportes.";
                     return RedirectToAction("CrearNomina", new { id });
                 }
 
@@ -232,12 +300,13 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 return RedirectToAction("CrearNomina", new { id });
             }
         }
-
+        [SecurityFilter("PeriodosNomina")]
         public IActionResult ReporteCompleto(int id, int? sucursalId = null)
         {
             return RedirectToAction("ReporteBaseBono", new { id, sucursalId });
         }
 
+        [SecurityFilter("PeriodosNomina")]
         public async Task<IActionResult> ExcelReporteInss(int id)
         {
             try
@@ -246,6 +315,12 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 if (!await EsNominaEmpleadoAsync(id))
                 {
                     TempData["Error"] = "Los reportes solo estan disponibles para nómina de empleado.";
+                    return RedirectToAction("CrearNomina", new { id });
+                }
+
+                if (!PuedeDescargarRecurso())
+                {
+                    TempData["Error"] = "No tienes permiso para exportar reportes.";
                     return RedirectToAction("CrearNomina", new { id });
                 }
 
@@ -259,6 +334,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             }
         }
 
+        [SecurityFilter("PeriodosNomina")]
         public async Task<IActionResult> ExcelReporteBaseBono(int id, int? sucursalId = null)
         {
             try
@@ -267,6 +343,12 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 if (!await EsNominaEmpleadoAsync(id))
                 {
                     TempData["Error"] = "Los reportes solo estan disponibles para nómina de empleado.";
+                    return RedirectToAction("CrearNomina", new { id });
+                }
+
+                if (!PuedeDescargarRecurso())
+                {
+                    TempData["Error"] = "No tienes permiso para exportar reportes.";
                     return RedirectToAction("CrearNomina", new { id });
                 }
 
@@ -280,16 +362,24 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             }
         }
 
+        [SecurityFilter("PeriodosNomina")]
         public IActionResult ExcelReporteCompleto(int id, int? sucursalId = null)
         {
             return RedirectToAction("ExcelReporteBaseBono", new { id, sucursalId });
         }
 
+        [SecurityFilter("PeriodosNomina")]
         public IActionResult ExcelNominaPeriodo(int id, int? sucursalId = null)
         {
             try
             {
                 if (id <= 0) return RedirectToAction("PeriodosNomina");
+
+                if (!PuedeDescargarRecurso())
+                {
+                    TempData["Error"] = "No tienes permiso para exportar nomina.";
+                    return RedirectToAction("CrearNomina", new { id });
+                }
 
                 var modelo = _nominaComponent.ObtenerGestionNomina(id);
                 return DescargarExcelNominaPeriodo(modelo, sucursalId);
@@ -304,12 +394,13 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         private void CargarViewBagsCreacion()
         {
             ViewBag.Title = "Crear Periodo nomina";
-            ViewBag.UltimoPeriodo = _nominaComponent.ObtenerTextoUltimoPeriodo();
-            var ultimaFecha = _nominaComponent.ObtenerFechaFinUltimoPeriodo();
+            ViewBag.EsComision = false;
+            ViewBag.UltimoPeriodo = _nominaComponent.ObtenerTextoUltimoPeriodo("EMPLEADO");
+            var ultimaFecha = _nominaComponent.ObtenerFechaFinUltimoPeriodo("EMPLEADO");
             ViewBag.UltimaFechaFinStr = ultimaFecha.HasValue ? ultimaFecha.Value.ToString("yyyy-MM-dd") : "";
             ViewBag.Ciclos = _nominaComponent.ObtenerSelectorCiclos();
         }
-
+        [SecurityFilter("PeriodosNomina")]
         public IActionResult ListadoNomina()
         {
             return View();
