@@ -41,5 +41,17 @@ public partial class Deducciones
 
     public bool Activa { get; set; }
 
+    public int? EstadoProcesoId { get; set; }
+
+    public Guid? CreadoPorId { get; set; }
+
+    public DateTime? CreadoEn { get; set; }
+
+    public Guid? RevisadoPorId { get; set; }
+
+    public DateTime? RevisadoEn { get; set; }
+
+    public string ObservacionRevision { get; set; }
+
     public virtual Empleados Empleado { get; set; }
 }

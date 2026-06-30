@@ -2395,9 +2395,6 @@ public partial class credit_managerContext : DbContext
                 .HasAnnotation("Relational:DefaultConstraintName", "DF__DatosInst__Frecu__12E8C319");
             entity.Property(e => e.Geolocalizacion).HasAnnotation("Relational:DefaultConstraintName", "DF__DatosInst__Geolo__13DCE752");
             entity.Property(e => e.ImprimirCopiaRecibo).HasAnnotation("Relational:DefaultConstraintName", "DF__DatosInst__Impri__7C055DC1");
-            entity.Property(e => e.MandarColillaInterna)
-                .HasDefaultValue(true)
-                .HasAnnotation("Relational:DefaultConstraintName", "DF_DatosInstitucion_MandarColillaInterna");
             entity.Property(e => e.MetaSucursal400Clientes)
                 .HasDefaultValue(1000.00m)
                 .HasColumnType("decimal(10, 2)");
@@ -2506,6 +2503,10 @@ public partial class credit_managerContext : DbContext
                 .HasColumnName("AfectaIR");
             entity.Property(e => e.Aprobado).HasDefaultValue(false);
             entity.Property(e => e.Concepto).HasMaxLength(200);
+            entity.Property(e => e.CreadoEn)
+                .HasPrecision(0)
+                .HasDefaultValueSql("(sysdatetime())")
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_Deducciones_CreadoEn_Temporal");
             entity.Property(e => e.Fecha).HasColumnType("date");
             entity.Property(e => e.FechaFin).HasColumnType("date");
             entity.Property(e => e.FechaInicio).HasColumnType("date");
@@ -2517,8 +2518,10 @@ public partial class credit_managerContext : DbContext
                 .HasDefaultValue(0m)
                 .HasColumnType("decimal(18, 2)");
             entity.Property(e => e.Observacion).HasMaxLength(500);
+            entity.Property(e => e.ObservacionRevision).HasMaxLength(500);
             entity.Property(e => e.Porcentaje).HasColumnType("decimal(10, 4)");
             entity.Property(e => e.Referencia).HasMaxLength(100);
+            entity.Property(e => e.RevisadoEn).HasPrecision(0);
             entity.Property(e => e.TipoAplicacion)
                 .IsRequired()
                 .HasMaxLength(20)

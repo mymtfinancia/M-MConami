@@ -7,6 +7,7 @@
     var fechaProceso = Model.FechaProceso.ToString("yyyy-MM-dd");
     var securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
     var puedeEditar = securityModel?.PermisoPorRecurso.PuedeEditar == true;
+    var puedeEliminar = securityModel?.PermisoPorRecurso.PuedeEliminar == true;
 }
 
 @section styles
@@ -21,6 +22,7 @@
         .projection-box { border: 1px dashed rgba(13,110,253,.35); background: #f8fbff; border-radius: 12px; padding: 1rem; }
         .soft-chip { display: inline-flex; align-items: center; padding: .35rem .65rem; border-radius: 999px; font-size: .78rem; font-weight: 700; }
         .soft-info { background: rgba(13,110,253,.1); color: #0d6efd; }
+        .request-hero { background: linear-gradient(135deg, #f7fbff 0%, #eef6ef 100%); border: 1px solid rgba(13,110,253,.08); }
     </style>
 }
 
@@ -39,15 +41,19 @@
                 <div class="card-header bg-white border-0 py-3">
                     <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
                         <div>
-                            <h4 class="mb-1 text-primary">@ViewBag.Title</h4>
-                            <div class="text-muted">Listado de colaboradores activos y registro de adelantos por proyeccion quincenal.</div>
+                            <h4 class="mb-1 text-primary">Solicitudes de adelanto de salario</h4>
+                            <div class="text-muted">Crea solicitudes, revisa el disponible proyectado y aprueba antes de que afecten la nomina.</div>
                         </div>
                         <div class="d-flex flex-wrap gap-2">
+                            <a href="@Url.Action("Historial", "AdelantoSalario", new { area = "RecursosHumanos" })" class="btn btn-outline-primary">
+                                <i class="fas fa-history me-2"></i>
+                                Historial
+                            </a>
                             @if (Model.PuedeCrearRegistro && puedeEditar)
                             {
                                 <button type="button" class="btn btn-primary" id="btnNuevoAdelanto">
                                     <i class="fas fa-plus me-2"></i>
-                                    Crear adelanto
+                                    Crear solicitud
                                 </button>
                             }
                             <a href="@Url.Action("Index", "Deducciones", new { area = "RecursosHumanos" })" class="btn btn-light">
@@ -93,9 +99,32 @@
                 </div>
             </div>
 
+            <div class="card shadow-sm border-0 request-hero mb-3">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <div class="metric-label">Colaboradores visibles</div>
+                            <div class="metric-value">@Model.Empleados.Count</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="metric-label">Neto disponible proyectado</div>
+                            <div class="metric-value text-success">C$ @Model.TotalNetoDisponible.ToString("N2")</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="metric-label">Adelantos aprobados activos</div>
+                            <div class="metric-value text-danger">C$ @Model.TotalAdelantosActivos.ToString("N2")</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="metric-label">Acciones disponibles</div>
+                            <div class="metric-value">@(puedeEditar ? "Solicitar/Aprobar" : "Consulta")@(puedeEliminar ? " / Rechazar" : "")</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="card shadow-sm border-0">
                 <div class="card-header bg-white border-0">
-                    <h5 class="mb-0">Colaboradores activos</h5>
+                    <h5 class="mb-0">Colaboradores disponibles para solicitud</h5>
                 </div>
                 <div class="table-responsive p-2">
                     <table id="tblEmpleadosAdelanto" class="table table-hover align-middle mb-0 table-nowrap w-100">
@@ -146,7 +175,7 @@
     <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Crear adelanto de salario</h5>
+                <h5 class="modal-title">Crear solicitud de adelanto</h5>
                 <button type="button" class="btn-close" data-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body">
@@ -183,13 +212,10 @@
                 </div>
 
                 <div id="formAdelanto" class="row g-3 mt-1 d-none">
-                    <div class="col-md-6">
-                        <label class="form-label fw-semibold">Aplicar deduccion a</label>
-                        <select id="tipoAplicacionAdelanto" class="form-control">
-                            <option value="BASE">Salario base</option>
-                            <option value="BONO">Bono fijo</option>
-                            <option value="MIXTO">Mixto</option>
-                        </select>
+                    <div class="col-md-12">
+                        <div class="alert alert-light border mb-0">
+                            La aplicacion a salario base, bono fijo o mixto se define al aprobar la solicitud.
+                        </div>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">Monto</label>
@@ -199,7 +225,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-light" data-dismiss="modal">Cancelar</button>
-                <button type="button" class="btn btn-primary" id="btnGuardarAdelanto" disabled>Guardar adelanto</button>
+                <button type="button" class="btn btn-primary" id="btnGuardarAdelanto" disabled>Enviar solicitud</button>
             </div>
         </div>
     </div>
@@ -222,35 +248,16 @@
             const token = () => $('#antiForgeryAdelantos input[name="__RequestVerificationToken"]').val();
             const minimoRemanente = 0.01;
 
-            function calcularDisponibleMaximo(tipoAplicacion) {
+            function calcularDisponibleMaximo() {
                 if (!proyeccionActual) {
                     return 0;
                 }
 
-                const netoBase = Number(proyeccionActual.netoBase || 0);
-                const netoBono = Number(proyeccionActual.netoBono || 0);
-                const bonoFijo = Number(proyeccionActual.bonoFijo || 0);
-
-                if (tipoAplicacion === 'BASE') {
-                    return Math.max(netoBase - minimoRemanente, 0);
-                }
-
-                if (tipoAplicacion === 'BONO') {
-                    return bonoFijo > 0 ? Math.max(netoBono - minimoRemanente, 0) : 0;
-                }
-
-                if (tipoAplicacion === 'MIXTO') {
-                    return bonoFijo > 0
-                        ? Math.max(netoBase + netoBono - (minimoRemanente * 2), 0)
-                        : 0;
-                }
-
-                return 0;
+                return Math.max(Number(proyeccionActual.netoDisponible || 0) - minimoRemanente, 0);
             }
 
             function refrescarMaximoAdelanto() {
-                const tipoAplicacion = $('#tipoAplicacionAdelanto').val();
-                const maximo = calcularDisponibleMaximo(tipoAplicacion);
+                const maximo = calcularDisponibleMaximo();
                 $('#montoAdelanto').attr('max', maximo.toFixed(2));
                 $('#btnGuardarAdelanto').prop('disabled', maximo <= 0);
                 return maximo;
@@ -311,9 +318,6 @@
                     $('#lblInss').text(formatMoney(proyeccionActual.inss));
                     $('#lblDeducciones').text(formatMoney(deducciones));
                     $('#lblNeto').text(formatMoney(netoDisponible));
-                    const tieneBonoFijo = Number(proyeccionActual.bonoFijo || 0) > 0;
-                    $('#tipoAplicacionAdelanto option[value="BONO"], #tipoAplicacionAdelanto option[value="MIXTO"]').prop('disabled', !tieneBonoFijo);
-                    $('#tipoAplicacionAdelanto').val('BASE');
                     $('#proyeccionAdelanto, #formAdelanto').removeClass('d-none');
                     $('#mensajeProyeccion').addClass('d-none');
                     refrescarMaximoAdelanto();
@@ -324,10 +328,6 @@
             }
 
             $('#empleadoAdelantoId, #fechaProcesoModal').on('change', cargarDisponible);
-            $('#tipoAplicacionAdelanto').on('change', function () {
-                $('#montoAdelanto').val('');
-                refrescarMaximoAdelanto();
-            });
 
             $('#btnGuardarAdelanto').on('click', function () {
                 if (!proyeccionActual) {
@@ -335,9 +335,8 @@
                     return;
                 }
 
-                const tipoAplicacion = $('#tipoAplicacionAdelanto').val();
                 const monto = Number($('#montoAdelanto').val() || 0);
-                const disponible = calcularDisponibleMaximo(tipoAplicacion);
+                const disponible = calcularDisponibleMaximo();
 
                 if (monto <= 0) {
                     Swal.fire('Validacion', 'Debes indicar un monto mayor a cero.', 'warning');
@@ -345,11 +344,11 @@
                 }
 
                 if (monto > disponible) {
-                    Swal.fire('Validacion', `El monto supera el disponible permitido (${formatMoney(disponible)}). Debe quedar saldo en salario base y bono fijo cuando aplique.`, 'warning');
+                    Swal.fire('Validacion', `El monto supera el disponible permitido (${formatMoney(disponible)}). Debe quedar saldo disponible al colaborador.`, 'warning');
                     return;
                 }
 
-                Swal.fire({ title: 'Guardando adelanto...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+                Swal.fire({ title: 'Registrando solicitud...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
                 $.ajax({
                     url: '@Url.Action("Crear", "AdelantoSalario", new { area = "RecursosHumanos" })',
@@ -359,11 +358,11 @@
                         EmpleadoId: $('#empleadoAdelantoId').val(),
                         FechaProceso: $('#fechaProcesoModal').val(),
                         Monto: monto,
-                        TipoAplicacion: tipoAplicacion
+                        TipoAplicacion: 'MIXTO'
                     },
                     headers: { 'RequestVerificationToken': token() },
                     success: function (response) {
-                        Swal.fire('Adelanto registrado', response?.message || 'El adelanto fue guardado correctamente.', 'success')
+                        Swal.fire('Solicitud registrada', response?.message || 'La solicitud fue registrada correctamente.', 'success')
                             .then(() => location.reload());
                     },
                     error: function (xhr) {

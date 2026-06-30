@@ -25,13 +25,16 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             var empleadoIds = await ObtenerEmpleadoIdsVisiblesAsync();
             var usuario = ObtenerUsuarioActual();
             var puedeGestionar = PuedeGestionarAdelantos(usuario.IdPuesto);
+            var puedeSolicitar = PuedeSolicitarAdelantos(usuario.IdPuesto);
             var fechaConsulta = (fechaProceso ?? DateTime.Today).Date;
 
             var modelo = new DeduccionesAdelantoSalarioViewModel
             {
                 SucursalTrabajoId = sucursalTrabajoId,
                 FechaProceso = fechaConsulta,
-                PuedeCrearRegistro = puedeGestionar,
+                PuedeCrearRegistro = puedeSolicitar,
+                PuedeAprobarSolicitud = puedeGestionar,
+                PuedeRechazarSolicitud = puedeGestionar,
                 Sucursales = await _context.Sucursal
                     .AsNoTracking()
                     .OrderBy(x => x.Nombre)
@@ -76,6 +79,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
 
             var usuario = ObtenerUsuarioActual();
             var puedeGestionar = PuedeGestionarAdelantos(usuario.IdPuesto);
+            var puedeSolicitar = PuedeSolicitarAdelantos(usuario.IdPuesto);
 
             var empleado = await _context.Empleados
                 .Include(x => x.Cargo)
@@ -123,22 +127,77 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 FechaIngreso = empleado.FechaIngreso,
                 SalarioBase = empleado.SalarioBase,
                 BonoFijo = empleado.Bonofijo ?? 0,
-                PuedeCrearRegistro = puedeGestionar,
+                PuedeCrearRegistro = puedeSolicitar,
                 PuedeInactivarRegistro = puedeGestionar,
+                PuedeAprobarSolicitud = puedeGestionar,
+                PuedeRechazarSolicitud = puedeGestionar,
                 Registros = registros
             };
         }
 
+        public async Task<AdelantoSalarioHistorialViewModel> ObtenerHistorialAsync(int? sucursalTrabajoId, string? estadoCodigo)
+        {
+            var empleadoIds = await ObtenerEmpleadoIdsVisiblesAsync();
+            var usuario = ObtenerUsuarioActual();
+            var puedeGestionar = PuedeGestionarAdelantos(usuario.IdPuesto);
+            var estadoNormalizado = string.IsNullOrWhiteSpace(estadoCodigo)
+                ? null
+                : estadoCodigo.Trim().ToUpperInvariant();
+
+            var modelo = new AdelantoSalarioHistorialViewModel
+            {
+                SucursalTrabajoId = sucursalTrabajoId,
+                EstadoCodigo = estadoNormalizado,
+                PuedeAprobarSolicitud = puedeGestionar,
+                PuedeRechazarSolicitud = puedeGestionar,
+                Sucursales = await _context.Sucursal
+                    .AsNoTracking()
+                    .OrderBy(x => x.Nombre)
+                    .Select(x => new DeduccionSucursalFiltroViewModel
+                    {
+                        Id = x.Id,
+                        Nombre = x.Nombre ?? string.Empty
+                    })
+                    .ToListAsync()
+            };
+
+            if (empleadoIds.Count == 0)
+                return modelo;
+
+            var registros = await ObtenerRegistrosAsync(
+                empleadoIds,
+                sucursalTrabajoId,
+                null,
+                null,
+                puedeGestionar);
+
+            if (!string.IsNullOrWhiteSpace(estadoNormalizado))
+            {
+                registros = estadoNormalizado switch
+                {
+                    "PENDIENTE" => registros.Where(x => x.EsPendiente).ToList(),
+                    "APROBADO" => registros.Where(x => x.EsAprobado).ToList(),
+                    "INACTIVO" => registros.Where(x => !x.Activa).ToList(),
+                    _ => registros.Where(x => x.EstadoCodigo == estadoNormalizado).ToList()
+                };
+            }
+
+            modelo.Registros = registros
+                .OrderByDescending(x => x.EsPendiente)
+                .ThenByDescending(x => x.Fecha)
+                .ThenByDescending(x => x.Id)
+                .ToList();
+
+            return modelo;
+        }
+
         public async Task CrearAsync(CrearAdelantoSalarioViewModel vm, Guid usuarioId)
         {
-            if (!PuedeGestionarAdelantos(ObtenerUsuarioActual().IdPuesto))
-                throw new UnauthorizedAccessException("No tienes permisos para registrar adelantos de salario.");
+            if (!PuedeSolicitarAdelantos(ObtenerUsuarioActual().IdPuesto))
+                throw new UnauthorizedAccessException("No tienes permisos para solicitar adelantos de salario.");
 
             if (vm.Monto <= 0)
                 throw new InvalidOperationException("El monto debe ser mayor a cero.");
-
-            if (vm.TipoAplicacion is not ("BASE" or "BONO" or "MIXTO"))
-                throw new InvalidOperationException("Tipo de aplicacion invalido.");
 
             if (!await PuedeVerEmpleadoAsync(vm.EmpleadoId))
                 throw new UnauthorizedAccessException("No tienes permisos para registrar adelantos para este colaborador.");
@@ -149,19 +208,10 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             if (proyeccion == null)
                 throw new InvalidOperationException("No se pudo proyectar el disponible del colaborador.");
 
-            var disponible = vm.TipoAplicacion switch
-            {
-                "BASE" => proyeccion.NetoBase,
-                "BONO" => proyeccion.NetoBono,
-                "MIXTO" => proyeccion.NetoDisponible,
-                _ => 0
-            };
+            if (vm.Monto >= proyeccion.NetoDisponible)
+                throw new InvalidOperationException("El monto solicitado no puede consumir todo el neto disponible proyectado del colaborador.");
 
-            if (vm.Monto > disponible)
-                throw new InvalidOperationException("El monto del adelanto no puede superar el neto disponible segun el tipo de aplicacion seleccionado.");
-
-            ValidarQueNoConsumaComponentesCompletos(proyeccion, vm.TipoAplicacion, vm.Monto);
-            await ValidarProteccionMinimaNominaAsync(proyeccion, vm.TipoAplicacion, vm.Monto);
+            var estadoPendienteId = await ObtenerEstadoProcesoIdAsync("PENDIENTE", "GENERADO");
 
             await _context.Database.ExecuteSqlInterpolatedAsync($@"
                 INSERT INTO RH.Deducciones
@@ -178,7 +228,10 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     TipoDeduccion,
                     Referencia,
                     Observacion,
-                    Activa
+                    Activa,
+                    EstadoProcesoId,
+                    CreadoPorId,
+                    CreadoEn
                 )
                 VALUES
                 (
@@ -187,14 +240,17 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     {vm.Monto},
                     {"Adelanto salarial"},
                     {false},
-                    {true},
-                    {vm.TipoAplicacion},
+                    {false},
+                    {"MIXTO"},
                     0,
                     0,
                     {"UNICA"},
                     {"ADELANTO_SALARIO"},
-                    {($"Adelanto aplicado desde proyeccion quincenal {proyeccion.FechaInicio:dd/MM/yyyy}-{proyeccion.FechaFin:dd/MM/yyyy}. Usuario: {usuarioId}")},
-                    {true}
+                    {($"Solicitud de adelanto desde proyeccion quincenal {proyeccion.FechaInicio:dd/MM/yyyy}-{proyeccion.FechaFin:dd/MM/yyyy}. Aplicacion pendiente de aprobacion. Usuario: {usuarioId}")},
+                    {true},
+                    {estadoPendienteId},
+                    {usuarioId},
+                    {DateTime.Now}
                 )");
 
             var deduccionId = await _context.Deducciones
@@ -203,7 +259,6 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     && x.Fecha == fechaProceso
                     && x.Monto == vm.Monto
                     && x.Concepto == "Adelanto salarial"
-                    && x.TipoAplicacion == vm.TipoAplicacion
                     && x.Activa)
                 .OrderByDescending(x => x.Id)
                 .Select(x => x.Id)
@@ -262,6 +317,77 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     @Motivo={vm.Motivo}");
         }
 
+        public async Task AprobarAsync(RevisarAdelantoSalarioViewModel vm, Guid usuarioId)
+        {
+            if (!PuedeGestionarAdelantos(ObtenerUsuarioActual().IdPuesto))
+                throw new UnauthorizedAccessException("No tienes permisos para aprobar adelantos de salario.");
+
+            if (vm.TipoAplicacion is not ("BASE" or "BONO" or "MIXTO"))
+                throw new InvalidOperationException("Debes indicar si la deduccion se aplicara a salario base, bono fijo o mixto.");
+
+            var registro = await ObtenerRegistroAdelantoParaRevisionAsync(vm.DeduccionId);
+            if (!await PuedeVerEmpleadoAsync(registro.EmpleadoId))
+                throw new UnauthorizedAccessException("No tienes permisos para aprobar este adelanto.");
+
+            if (!registro.EsPendiente)
+                throw new InvalidOperationException("Solo se pueden aprobar solicitudes pendientes.");
+
+            var proyeccion = await ObtenerProyeccionEmpleadoAsync(registro.EmpleadoId, registro.Fecha);
+
+            if (proyeccion == null)
+                throw new InvalidOperationException("No se pudo proyectar el disponible actual del colaborador.");
+
+            ValidarQueNoConsumaComponentesCompletos(proyeccion, vm.TipoAplicacion, registro.Monto);
+            var (montoBase, montoBono) = DistribuirAdelanto(proyeccion, vm.TipoAplicacion, registro.Monto);
+            var estadoAprobadoId = await ObtenerEstadoProcesoIdAsync("APROBADO");
+            var observacionRevision = ConstruirObservacionRevisionAdelanto(
+                vm.Observacion,
+                vm.TipoAplicacion,
+                proyeccion,
+                montoBase,
+                montoBono);
+
+            await _context.Database.ExecuteSqlInterpolatedAsync($@"
+                UPDATE RH.Deducciones
+                SET
+                    Aprobado = 1,
+                    Activa = 1,
+                    TipoAplicacion = {vm.TipoAplicacion},
+                    MontoAplicadoBase = {montoBase},
+                    MontoAplicadoBono = {montoBono},
+                    EstadoProcesoId = {estadoAprobadoId},
+                    RevisadoPorId = {usuarioId},
+                    RevisadoEn = SYSDATETIME(),
+                    ObservacionRevision = {observacionRevision}
+                WHERE Id = {vm.DeduccionId}");
+        }
+
+        public async Task RechazarAsync(RevisarAdelantoSalarioViewModel vm, Guid usuarioId)
+        {
+            if (!PuedeGestionarAdelantos(ObtenerUsuarioActual().IdPuesto))
+                throw new UnauthorizedAccessException("No tienes permisos para rechazar adelantos de salario.");
+
+            var registro = await ObtenerRegistroAdelantoParaRevisionAsync(vm.DeduccionId);
+            if (!await PuedeVerEmpleadoAsync(registro.EmpleadoId))
+                throw new UnauthorizedAccessException("No tienes permisos para rechazar este adelanto.");
+
+            if (!registro.EsPendiente)
+                throw new InvalidOperationException("Solo se pueden rechazar solicitudes pendientes.");
+
+            var estadoRechazadoId = await ObtenerEstadoProcesoIdAsync("RECHAZADO", "ANULADO");
+
+            await _context.Database.ExecuteSqlInterpolatedAsync($@"
+                UPDATE RH.Deducciones
+                SET
+                    Aprobado = 0,
+                    Activa = 0,
+                    EstadoProcesoId = {estadoRechazadoId},
+                    RevisadoPorId = {usuarioId},
+                    RevisadoEn = SYSDATETIME(),
+                    ObservacionRevision = {vm.Observacion}
+                WHERE Id = {vm.DeduccionId}");
+        }
+
         private async Task<DeduccionAdelantoSalarioRowViewModel?> ObtenerProyeccionEmpleadoAsync(int empleadoId, DateTime fechaProceso)
         {
             var filas = await _context.SqlQueryAsync<DeduccionAdelantoSalarioRowViewModel>(
@@ -274,6 +400,62 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 });
 
             return filas.FirstOrDefault();
+        }
+
+        private async Task<int> ObtenerEstadoProcesoIdAsync(params string[] codigos)
+        {
+            var parametros = string.Join(",", codigos.Select((_, i) => $"@p{i}"));
+            var filas = await _context.SqlQueryAsync<EstadoProcesoIdRow>(
+                $"SELECT TOP 1 Id FROM RH.EstadoProcesoRH WHERE Codigo IN ({parametros}) ORDER BY CASE Codigo {string.Join(" ", codigos.Select((c, i) => $"WHEN @p{i} THEN {i}"))} ELSE 99 END",
+                codigos.Cast<object>().ToArray());
+
+            var estadoId = filas.FirstOrDefault()?.Id ?? 0;
+            if (estadoId <= 0)
+                throw new InvalidOperationException($"No existe estado de proceso RH para: {string.Join(", ", codigos)}.");
+
+            return estadoId;
+        }
+
+        private async Task<AdelantoRevisionRow> ObtenerRegistroAdelantoParaRevisionAsync(int deduccionId)
+        {
+            var filas = await _context.SqlQueryAsync<AdelantoRevisionRow>(
+                @"SELECT
+                      D.Id,
+                      D.EmpleadoId,
+                      D.Fecha,
+                      ISNULL(D.Monto, 0) AS Monto,
+                      ISNULL(D.Activa, 0) AS Activa,
+                      ISNULL(D.Aprobado, 0) AS Aprobado,
+                      ISNULL(E.Codigo, '') AS EstadoCodigo,
+                      CASE WHEN ISNULL(E.Codigo, '') IN ('PENDIENTE','GENERADO') THEN CAST(1 AS bit) ELSE CAST(0 AS bit) END AS EsPendiente
+                  FROM RH.Deducciones D
+                  LEFT JOIN RH.EstadoProcesoRH E
+                    ON E.Id = D.EstadoProcesoId
+                  WHERE D.Id = @DeduccionId
+                    AND UPPER(CONCAT(ISNULL(D.Referencia,''), ' ', ISNULL(D.Concepto,''))) LIKE '%ADELANTO%'",
+                new object[] { new SqlParameter("@DeduccionId", deduccionId) });
+
+            return filas.FirstOrDefault()
+                ?? throw new InvalidOperationException("La solicitud de adelanto no existe.");
+        }
+
+        private static string ConstruirObservacionRevisionAdelanto(
+            string? observacion,
+            string tipoAplicacion,
+            DeduccionAdelantoSalarioRowViewModel proyeccion,
+            decimal montoBase,
+            decimal montoBono)
+        {
+            var saldoBase = proyeccion.NetoBase - montoBase;
+            var saldoBono = proyeccion.NetoBono - montoBono;
+            var textoBase =
+                $"Aprobado {tipoAplicacion}. Base: C$ {montoBase:N2} (queda C$ {saldoBase:N2}). Bono: C$ {montoBono:N2} (queda C$ {saldoBono:N2}).";
+
+            if (string.IsNullOrWhiteSpace(observacion))
+                return textoBase.Length <= 500 ? textoBase : textoBase[..500];
+
+            var texto = $"{textoBase} Nota: {observacion.Trim()}";
+            return texto.Length <= 500 ? texto : texto[..500];
         }
 
         private async Task ValidarProteccionMinimaNominaAsync(
@@ -333,10 +515,13 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             if (proyeccion.SalarioBase > 0 && proyeccion.NetoBase <= minimoRemanente)
                 throw new InvalidOperationException("El colaborador no tiene saldo disponible suficiente en salario base para aplicar adelantos.");
 
-            if (tipoAplicacion == "BONO" && proyeccion.BonoFijo <= 0)
+            if (tipoAplicacion == "BASE" && proyeccion.NetoBase <= minimoRemanente)
+                throw new InvalidOperationException("El colaborador no tiene saldo disponible suficiente en salario base para aplicar este adelanto.");
+
+            if (tipoAplicacion == "BONO" && (proyeccion.BonoFijo <= 0 || proyeccion.NetoBono <= minimoRemanente))
                 throw new InvalidOperationException("El colaborador no tiene bono fijo disponible para aplicar adelantos a bono.");
 
-            if (tipoAplicacion == "MIXTO" && proyeccion.BonoFijo <= 0)
+            if (tipoAplicacion == "MIXTO" && (proyeccion.BonoFijo <= 0 || proyeccion.NetoBono <= minimoRemanente))
                 throw new InvalidOperationException("El adelanto mixto solo aplica cuando el colaborador tiene bono fijo.");
 
             var (montoBase, montoBono) = DistribuirAdelanto(proyeccion, tipoAplicacion, monto);
@@ -407,10 +592,14 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     x.Empleado.SucursalTrabajoId,
                     x.Fecha,
                     x.Monto,
+                    x.MontoAplicadoBase,
+                    x.MontoAplicadoBono,
                     x.TipoAplicacion,
                     x.Aprobado,
                     x.Activa,
-                    x.Observacion
+                    x.EstadoProcesoId,
+                    x.Observacion,
+                    x.ObservacionRevision
                 })
                 .ToListAsync();
 
@@ -425,6 +614,19 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 .Where(x => sucursalIds.Contains(x.Id))
                 .ToDictionaryAsync(x => x.Id, x => x.Nombre);
 
+            var estadoIds = filas
+                .Where(x => x.EstadoProcesoId.HasValue)
+                .Select(x => x.EstadoProcesoId!.Value)
+                .Distinct()
+                .ToList();
+
+            var estados = estadoIds.Count == 0
+                ? new Dictionary<int, EstadoProcesoRow>()
+                : (await _context.SqlQueryAsync<EstadoProcesoRow>(
+                    $"SELECT Id, Codigo, Nombre FROM RH.EstadoProcesoRH WHERE Id IN ({string.Join(",", estadoIds.Select((_, i) => $"@p{i}"))})",
+                    estadoIds.Cast<object>().ToArray()))
+                    .ToDictionary(x => x.Id);
+
             return filas
                 .Select(x => new AdelantoSalarioRegistroViewModel
                 {
@@ -438,11 +640,23 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                         : "Sin sucursal",
                     Fecha = x.Fecha,
                     Monto = x.Monto ?? 0,
+                    MontoAplicadoBase = x.MontoAplicadoBase ?? 0,
+                    MontoAplicadoBono = x.MontoAplicadoBono ?? 0,
                     TipoAplicacion = x.TipoAplicacion ?? string.Empty,
                     Aprobado = x.Aprobado ?? false,
                     Activa = x.Activa,
+                    EstadoProcesoId = x.EstadoProcesoId,
+                    EstadoCodigo = x.EstadoProcesoId.HasValue && estados.TryGetValue(x.EstadoProcesoId.Value, out var estado)
+                        ? estado.Codigo
+                        : ((x.Aprobado ?? false) && x.Activa ? "APROBADO" : (!x.Activa ? "ANULADO" : "PENDIENTE")),
+                    EstadoNombre = x.EstadoProcesoId.HasValue && estados.TryGetValue(x.EstadoProcesoId.Value, out var estadoNombre)
+                        ? estadoNombre.Nombre
+                        : ((x.Aprobado ?? false) && x.Activa ? "Aprobado" : (!x.Activa ? "Anulado" : "Pendiente")),
                     Observacion = x.Observacion ?? string.Empty,
-                    PuedeInactivar = puedeInactivar && x.Activa
+                    ObservacionRevision = x.ObservacionRevision ?? string.Empty,
+                    PuedeInactivar = puedeInactivar && x.Activa && (x.Aprobado ?? false),
+                    PuedeAprobar = puedeInactivar && x.Activa && !(x.Aprobado ?? false),
+                    PuedeRechazar = puedeInactivar && x.Activa && !(x.Aprobado ?? false)
                 })
                 .ToList();
         }
@@ -506,10 +720,39 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 || idPuesto == (int)EnumPuestos.GerenteOperativa;
         }
 
+        private bool PuedeSolicitarAdelantos(int idPuesto)
+        {
+            return PuedeGestionarAdelantos(idPuesto) || idPuesto > 0;
+        }
+
         private async Task<bool> PuedeVerEmpleadoAsync(int empleadoId)
         {
             var visibles = await ObtenerEmpleadoIdsVisiblesAsync();
             return visibles.Contains(empleadoId);
+        }
+
+        public sealed class EstadoProcesoIdRow
+        {
+            public int Id { get; set; }
+        }
+
+        public sealed class EstadoProcesoRow
+        {
+            public int Id { get; set; }
+            public string Codigo { get; set; } = string.Empty;
+            public string Nombre { get; set; } = string.Empty;
+        }
+
+        public sealed class AdelantoRevisionRow
+        {
+            public int Id { get; set; }
+            public int EmpleadoId { get; set; }
+            public DateTime Fecha { get; set; }
+            public decimal Monto { get; set; }
+            public bool Activa { get; set; }
+            public bool Aprobado { get; set; }
+            public string EstadoCodigo { get; set; } = string.Empty;
+            public bool EsPendiente { get; set; }
         }
     }
 }

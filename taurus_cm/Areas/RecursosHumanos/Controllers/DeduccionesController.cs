@@ -22,7 +22,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         {
             _deduccionesDataAccess = new DeduccionesDataAccess(context, applicationUser);
         }
-
+        [SecurityFilter("")]
         public async Task<IActionResult> Index()
         {
             ViewBag.Title = "Gestion de deducciones";
@@ -55,10 +55,8 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         public async Task<IActionResult> CreditosActivos()
         {
-            ViewBag.Title = "Proyeccion de deducciones por prestamos";
-            var modelo = await _deduccionesDataAccess.ObtenerCreditosActivosAsync();
-            modelo.Creditos ??= new List<DeduccionCreditoActivoViewModel>();
-            return View(modelo);
+            TempData["warning"] = "Las deducciones de creditos personales ahora se generan automaticamente al calcular la nomina.";
+            return RedirectToAction(nameof(Index));
         }
 
         [HttpGet]

@@ -49,6 +49,15 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         [HttpGet]
         [SecurityFilter("Index")]
+        public async Task<IActionResult> Historial(int? sucursalTrabajoId = null, string? estadoCodigo = null)
+        {
+            ViewBag.Title = "Historial de adelantos";
+            var modelo = await _adelantoSalarioDataAccess.ObtenerHistorialAsync(sucursalTrabajoId, estadoCodigo);
+            return View(modelo);
+        }
+
+        [HttpGet]
+        [SecurityFilter("Index")]
         public async Task<IActionResult> ObtenerDisponible(int empleadoId, DateTime? fechaProceso = null)
         {
             try
@@ -87,7 +96,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 return Json(new
                 {
                     success = true,
-                    message = "El adelanto de salario fue registrado correctamente."
+                    message = "La solicitud de adelanto fue registrada correctamente."
                 });
             }
             catch (Exception ex)
@@ -117,6 +126,64 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 {
                     success = true,
                     message = "El adelanto fue inactivado correctamente."
+                });
+            }
+            catch (Exception ex)
+            {
+                Response.StatusCode = 500;
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [SecurityFilter("Index")]
+        public async Task<IActionResult> Aprobar(RevisarAdelantoSalarioViewModel vm)
+        {
+            try
+            {
+                if (!PuedeEditarRecurso())
+                    return JsonPermisoDenegado("aprobar adelantos de salario");
+
+                await _adelantoSalarioDataAccess.AprobarAsync(vm, _userLoggedId);
+
+                return Json(new
+                {
+                    success = true,
+                    message = "La solicitud de adelanto fue aprobada correctamente."
+                });
+            }
+            catch (Exception ex)
+            {
+                Response.StatusCode = 500;
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [SecurityFilter("Index")]
+        public async Task<IActionResult> Rechazar(RevisarAdelantoSalarioViewModel vm)
+        {
+            try
+            {
+                if (!PuedeEliminarRecurso())
+                    return JsonPermisoDenegado("rechazar adelantos de salario");
+
+                await _adelantoSalarioDataAccess.RechazarAsync(vm, _userLoggedId);
+
+                return Json(new
+                {
+                    success = true,
+                    message = "La solicitud de adelanto fue rechazada correctamente."
                 });
             }
             catch (Exception ex)

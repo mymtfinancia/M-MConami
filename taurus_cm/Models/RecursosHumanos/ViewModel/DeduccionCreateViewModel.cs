@@ -172,6 +172,8 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public DateTime? FechaInicio { get; set; }
         public DateTime? FechaFin { get; set; }
         public bool PuedeCrearRegistro { get; set; }
+        public bool PuedeAprobarSolicitud { get; set; }
+        public bool PuedeRechazarSolicitud { get; set; }
         public List<DeduccionSucursalFiltroViewModel> Sucursales { get; set; } = new();
         public List<DeduccionAdelantoSalarioRowViewModel> Empleados { get; set; } = new();
         public decimal TotalSalarioBase => Empleados.Sum(x => x.SalarioBase);
@@ -183,6 +185,20 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public decimal TotalDeduccionesBono => Empleados.Sum(x => x.DeduccionesBono);
         public decimal TotalNetoDisponible => Empleados.Sum(x => x.NetoDisponible);
         public decimal TotalAdelantosActivos => Empleados.Sum(x => x.AdelantoActual);
+    }
+
+    public class AdelantoSalarioHistorialViewModel
+    {
+        public int? SucursalTrabajoId { get; set; }
+        public string? EstadoCodigo { get; set; }
+        public bool PuedeAprobarSolicitud { get; set; }
+        public bool PuedeRechazarSolicitud { get; set; }
+        public List<DeduccionSucursalFiltroViewModel> Sucursales { get; set; } = new();
+        public List<AdelantoSalarioRegistroViewModel> Registros { get; set; } = new();
+        public int TotalPendientes => Registros.Count(x => x.EsPendiente);
+        public int TotalAprobados => Registros.Count(x => x.EsAprobado);
+        public int TotalRechazados => Registros.Count(x => x.EstadoCodigo == "RECHAZADO");
+        public decimal MontoAprobadoActivo => Registros.Where(x => x.EsAprobado && x.Activa).Sum(x => x.Monto);
     }
 
     public class DeduccionCargoFiltroViewModel
@@ -242,10 +258,13 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public decimal BonoFijo { get; set; }
         public bool PuedeCrearRegistro { get; set; }
         public bool PuedeInactivarRegistro { get; set; }
+        public bool PuedeAprobarSolicitud { get; set; }
+        public bool PuedeRechazarSolicitud { get; set; }
         public List<AdelantoSalarioRegistroViewModel> Registros { get; set; } = new();
-        public int TotalActivos => Registros.Count(x => x.Activa);
+        public int TotalActivos => Registros.Count(x => x.EsAprobado && x.Activa);
         public int TotalInactivos => Registros.Count(x => !x.Activa);
-        public decimal MontoActivo => Registros.Where(x => x.Activa).Sum(x => x.Monto);
+        public decimal MontoActivo => Registros.Where(x => x.EsAprobado && x.Activa).Sum(x => x.Monto);
+        public int TotalPendientes => Registros.Count(x => x.EstadoCodigo is "PENDIENTE" or "GENERADO");
     }
 
     public class AdelantoSalarioRegistroViewModel
@@ -258,11 +277,21 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public string Sucursal { get; set; } = string.Empty;
         public DateTime Fecha { get; set; }
         public decimal Monto { get; set; }
+        public decimal MontoAplicadoBase { get; set; }
+        public decimal MontoAplicadoBono { get; set; }
         public string TipoAplicacion { get; set; } = string.Empty;
         public bool Aprobado { get; set; }
         public bool Activa { get; set; }
+        public int? EstadoProcesoId { get; set; }
+        public string EstadoCodigo { get; set; } = string.Empty;
+        public string EstadoNombre { get; set; } = string.Empty;
         public string Observacion { get; set; } = string.Empty;
+        public string ObservacionRevision { get; set; } = string.Empty;
         public bool PuedeInactivar { get; set; }
+        public bool PuedeAprobar { get; set; }
+        public bool PuedeRechazar { get; set; }
+        public bool EsPendiente => EstadoCodigo is "PENDIENTE" or "GENERADO";
+        public bool EsAprobado => EstadoCodigo == "APROBADO" || (Aprobado && Activa && string.IsNullOrWhiteSpace(EstadoCodigo));
     }
 
     public class CrearAdelantoSalarioViewModel
@@ -285,6 +314,17 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public int DeduccionId { get; set; }
 
         public string? Motivo { get; set; }
+    }
+
+    public class RevisarAdelantoSalarioViewModel
+    {
+        [Required]
+        public int DeduccionId { get; set; }
+
+        [Required]
+        public string TipoAplicacion { get; set; } = "BASE";
+
+        public string? Observacion { get; set; }
     }
 
     public class EmpleadoSelectVM

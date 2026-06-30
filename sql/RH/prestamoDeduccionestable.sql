@@ -144,6 +144,49 @@ BEGIN
 END
 GO
 
+IF COL_LENGTH('RH.Deducciones', 'EstadoProcesoId') IS NULL
+BEGIN
+    ALTER TABLE RH.Deducciones ADD EstadoProcesoId INT NULL;
+END
+GO
+
+IF COL_LENGTH('RH.Deducciones', 'CreadoPorId') IS NULL
+BEGIN
+    ALTER TABLE RH.Deducciones ADD CreadoPorId UNIQUEIDENTIFIER NULL;
+END
+GO
+
+IF COL_LENGTH('RH.Deducciones', 'CreadoEn') IS NULL
+BEGIN
+    ALTER TABLE RH.Deducciones ADD CreadoEn DATETIME2(0) NULL
+        CONSTRAINT DF_Deducciones_CreadoEn_Temporal DEFAULT (SYSDATETIME());
+END
+GO
+
+IF OBJECT_ID('DF_Deducciones_CreadoEn_Temporal', 'D') IS NOT NULL
+BEGIN
+    ALTER TABLE RH.Deducciones DROP CONSTRAINT DF_Deducciones_CreadoEn_Temporal;
+END
+GO
+
+IF COL_LENGTH('RH.Deducciones', 'RevisadoPorId') IS NULL
+BEGIN
+    ALTER TABLE RH.Deducciones ADD RevisadoPorId UNIQUEIDENTIFIER NULL;
+END
+GO
+
+IF COL_LENGTH('RH.Deducciones', 'RevisadoEn') IS NULL
+BEGIN
+    ALTER TABLE RH.Deducciones ADD RevisadoEn DATETIME2(0) NULL;
+END
+GO
+
+IF COL_LENGTH('RH.Deducciones', 'ObservacionRevision') IS NULL
+BEGIN
+    ALTER TABLE RH.Deducciones ADD ObservacionRevision NVARCHAR(500) NULL;
+END
+GO
+
 IF OBJECT_ID('DF_Deducciones_Activa_Temporal', 'D') IS NOT NULL
 BEGIN
     ALTER TABLE RH.Deducciones DROP CONSTRAINT DF_Deducciones_Activa_Temporal;
@@ -161,6 +204,37 @@ IF NOT EXISTS
 )
 BEGIN
     ALTER TABLE RH.Deducciones ADD CONSTRAINT DF_Deducciones_AfectaIR DEFAULT ((0)) FOR AfectaIR;
+END
+GO
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.default_constraints dc
+    INNER JOIN sys.columns c ON c.default_object_id = dc.object_id
+    INNER JOIN sys.tables t ON t.object_id = c.object_id
+    INNER JOIN sys.schemas s ON s.schema_id = t.schema_id
+    WHERE s.name = 'RH' AND t.name = 'Deducciones' AND c.name = 'CreadoEn'
+)
+BEGIN
+    ALTER TABLE RH.Deducciones ADD CONSTRAINT DF_Deducciones_CreadoEn DEFAULT (SYSDATETIME()) FOR CreadoEn;
+END
+GO
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.foreign_keys fk
+    INNER JOIN sys.tables t ON t.object_id = fk.parent_object_id
+    INNER JOIN sys.schemas s ON s.schema_id = t.schema_id
+    WHERE fk.name = 'FK_Deducciones_EstadoProcesoRH'
+      AND s.name = 'RH'
+      AND t.name = 'Deducciones'
+)
+BEGIN
+    ALTER TABLE RH.Deducciones WITH CHECK
+        ADD CONSTRAINT FK_Deducciones_EstadoProcesoRH
+            FOREIGN KEY(EstadoProcesoId) REFERENCES RH.EstadoProcesoRH(Id);
 END
 GO
 

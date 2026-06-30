@@ -1,3 +1,25 @@
+IF OBJECT_ID('RH.Deducciones', 'U') IS NOT NULL
+BEGIN
+    IF COL_LENGTH('RH.Deducciones', 'EstadoProcesoId') IS NULL
+        ALTER TABLE RH.Deducciones ADD EstadoProcesoId INT NULL;
+
+    IF COL_LENGTH('RH.Deducciones', 'CreadoPorId') IS NULL
+        ALTER TABLE RH.Deducciones ADD CreadoPorId UNIQUEIDENTIFIER NULL;
+
+    IF COL_LENGTH('RH.Deducciones', 'CreadoEn') IS NULL
+        ALTER TABLE RH.Deducciones ADD CreadoEn DATETIME2(0) NULL;
+
+    IF COL_LENGTH('RH.Deducciones', 'RevisadoPorId') IS NULL
+        ALTER TABLE RH.Deducciones ADD RevisadoPorId UNIQUEIDENTIFIER NULL;
+
+    IF COL_LENGTH('RH.Deducciones', 'RevisadoEn') IS NULL
+        ALTER TABLE RH.Deducciones ADD RevisadoEn DATETIME2(0) NULL;
+
+    IF COL_LENGTH('RH.Deducciones', 'ObservacionRevision') IS NULL
+        ALTER TABLE RH.Deducciones ADD ObservacionRevision NVARCHAR(500) NULL;
+END
+GO
+
 ALTER   PROCEDURE [RH].[sp_AplicarCuotaPrestamoNomina]
     @NominaEmpleadoId INT,
     @EmpleadoId INT,
@@ -480,19 +502,208 @@ GO
     END
     GO  
 
-    IF OBJECT_ID('RH.SP_SincronizarDeduccionesCreditoNomina', 'P') IS NOT NULL
-    BEGIN
-        DROP PROCEDURE RH.SP_SincronizarDeduccionesCreditoNomina;
-    END
-    GO
+CREATE OR ALTER PROCEDURE [RH].[SP_LimpiarDeduccionesCreditoNomina]
+(
+    @NominaPeriodoId INT,
+    @EmpleadoId INT = NULL
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
 
-    IF OBJECT_ID('RH.Deducciones', 'U') IS NOT NULL
+    DECLARE
+        @FechaInicio DATE,
+        @FechaFin DATE;
+
+    SELECT
+        @FechaInicio = FechaInicio,
+        @FechaFin = FechaFin
+    FROM RH.NominaPeriodos
+    WHERE Id = @NominaPeriodoId;
+
+    IF @FechaInicio IS NULL OR @FechaFin IS NULL
+        RETURN;
+
+    DELETE D
+    FROM RH.Deducciones D
+    WHERE ISNULL(D.Referencia, '') LIKE N'AUTO_CREDITO_NOMINA:%'
+      AND D.Fecha BETWEEN @FechaInicio AND @FechaFin
+      AND (@EmpleadoId IS NULL OR D.EmpleadoId = @EmpleadoId);
+END
+GO
+
+CREATE OR ALTER PROCEDURE [RH].[SP_SincronizarDeduccionesCreditoNomina]
+(
+    @NominaPeriodoId INT,
+    @EmpleadoId INT,
+    @FechaInicio DATE,
+    @FechaFin DATE,
+    @BonoFijoPeriodo DECIMAL(18,2) = 0,
+    @UsuarioId UNIQUEIDENTIFIER = NULL
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF OBJECT_ID('Credito.Cartera', 'U') IS NULL
+        RETURN;
+
+    DECLARE
+        @CedulaEmpleado NVARCHAR(50),
+        @EstadoAprobadoId INT = NULL,
+        @SaldoColumn SYSNAME,
+        @CuotaColumn SYSNAME,
+        @CodigoColumn SYSNAME,
+        @TipoColumn SYSNAME,
+        @EstadoColumn SYSNAME,
+        @IdEstadoColumn SYSNAME,
+        @Sql NVARCHAR(MAX);
+
+    SELECT
+        @CedulaEmpleado = Cedula
+    FROM RH.Empleados
+    WHERE Id = @EmpleadoId;
+
+    IF ISNULL(@CedulaEmpleado, '') = ''
+        RETURN;
+
+    EXEC RH.SP_LimpiarDeduccionesCreditoNomina
+        @NominaPeriodoId = @NominaPeriodoId,
+        @EmpleadoId = @EmpleadoId;
+
+    SELECT @EstadoAprobadoId = Id
+    FROM RH.EstadoProcesoRH
+    WHERE Codigo = 'APROBADO';
+
+    SET @SaldoColumn =
+        CASE
+            WHEN COL_LENGTH('Credito.Cartera', 'Saldo') IS NOT NULL THEN 'Saldo'
+            WHEN COL_LENGTH('Credito.Cartera', 'SaldoActual') IS NOT NULL THEN 'SaldoActual'
+            ELSE NULL
+        END;
+
+    SET @CuotaColumn =
+        CASE
+            WHEN COL_LENGTH('Credito.Cartera', 'CuotaCalculada') IS NOT NULL THEN 'CuotaCalculada'
+            WHEN COL_LENGTH('Credito.Cartera', 'MontoCuota') IS NOT NULL THEN 'MontoCuota'
+            WHEN COL_LENGTH('Credito.Cartera', 'Cuota') IS NOT NULL THEN 'Cuota'
+            WHEN COL_LENGTH('Credito.Cartera', 'ValorCuota') IS NOT NULL THEN 'ValorCuota'
+            ELSE @SaldoColumn
+        END;
+
+    SET @CodigoColumn =
+        CASE
+            WHEN COL_LENGTH('Credito.Cartera', 'CodCredito') IS NOT NULL THEN 'CodCredito'
+            WHEN COL_LENGTH('Credito.Cartera', 'CodigoCredito') IS NOT NULL THEN 'CodigoCredito'
+            WHEN COL_LENGTH('Credito.Cartera', 'IdCredito') IS NOT NULL THEN 'IdCredito'
+            WHEN COL_LENGTH('Credito.Cartera', 'Id') IS NOT NULL THEN 'Id'
+            ELSE NULL
+        END;
+
+    SET @TipoColumn = CASE WHEN COL_LENGTH('Credito.Cartera', 'TipoCredito') IS NOT NULL THEN 'TipoCredito' ELSE NULL END;
+    SET @EstadoColumn = CASE WHEN COL_LENGTH('Credito.Cartera', 'Estado') IS NOT NULL THEN 'Estado' ELSE NULL END;
+    SET @IdEstadoColumn = CASE WHEN COL_LENGTH('Credito.Cartera', 'IdEstado') IS NOT NULL THEN 'IdEstado' ELSE NULL END;
+
+    IF @SaldoColumn IS NULL OR @CuotaColumn IS NULL OR @CodigoColumn IS NULL
+        RETURN;
+
+    CREATE TABLE #CreditosPersonales
+    (
+        Orden INT NOT NULL,
+        CodigoCredito NVARCHAR(100) NOT NULL,
+        MontoCuota DECIMAL(18,2) NOT NULL,
+        Saldo DECIMAL(18,2) NOT NULL
+    );
+
+    SET @Sql = N'
+        INSERT INTO #CreditosPersonales
+        (
+            Orden,
+            CodigoCredito,
+            MontoCuota,
+            Saldo
+        )
+        SELECT
+            ROW_NUMBER() OVER (ORDER BY CONVERT(NVARCHAR(100), C.' + QUOTENAME(@CodigoColumn) + N')) AS Orden,
+            CONVERT(NVARCHAR(100), C.' + QUOTENAME(@CodigoColumn) + N') AS CodigoCredito,
+            CAST(CASE
+                    WHEN ISNULL(C.' + QUOTENAME(@CuotaColumn) + N', 0) <= 0 THEN ISNULL(C.' + QUOTENAME(@SaldoColumn) + N', 0)
+                    WHEN ISNULL(C.' + QUOTENAME(@CuotaColumn) + N', 0) > ISNULL(C.' + QUOTENAME(@SaldoColumn) + N', 0) THEN ISNULL(C.' + QUOTENAME(@SaldoColumn) + N', 0)
+                    ELSE ISNULL(C.' + QUOTENAME(@CuotaColumn) + N', 0)
+                 END AS DECIMAL(18,2)) AS MontoCuota,
+            CAST(ISNULL(C.' + QUOTENAME(@SaldoColumn) + N', 0) AS DECIMAL(18,2)) AS Saldo
+        FROM Credito.Cartera C
+        WHERE REPLACE(REPLACE(ISNULL(C.Cedula, ''''), ''-'', ''''), '' '', '''')
+            = REPLACE(REPLACE(ISNULL(@CedulaEmpleado, ''''), ''-'', ''''), '' '', '''')
+          AND ISNULL(C.' + QUOTENAME(@SaldoColumn) + N', 0) > 0';
+
+    IF @TipoColumn IS NOT NULL
+        SET @Sql += N'
+          AND UPPER(ISNULL(CONVERT(NVARCHAR(100), C.' + QUOTENAME(@TipoColumn) + N'), '''')) LIKE ''%PERSONAL%''';
+
+    IF @IdEstadoColumn IS NOT NULL OR @EstadoColumn IS NOT NULL
     BEGIN
-        DELETE FROM RH.Deducciones
-        WHERE Concepto = N'Credito empleado'
-          AND Observacion LIKE N'%AUTO_CREDITO_NOMINA%';
-    END
-    GO
+        SET @Sql += N'
+          AND (1 = 0';
+
+        IF @IdEstadoColumn IS NOT NULL
+            SET @Sql += N' OR C.' + QUOTENAME(@IdEstadoColumn) + N' = 4';
+
+        IF @EstadoColumn IS NOT NULL
+            SET @Sql += N' OR UPPER(ISNULL(CONVERT(NVARCHAR(100), C.' + QUOTENAME(@EstadoColumn) + N'), '''')) = ''ACTIVO''';
+
+        SET @Sql += N')';
+    END;
+
+    EXEC sp_executesql
+        @Sql,
+        N'@CedulaEmpleado NVARCHAR(50)',
+        @CedulaEmpleado = @CedulaEmpleado;
+
+    INSERT INTO RH.Deducciones
+    (
+        EmpleadoId,
+        Fecha,
+        Monto,
+        Concepto,
+        AfectaIR,
+        Aprobado,
+        TipoAplicacion,
+        MontoAplicadoBase,
+        MontoAplicadoBono,
+        TipoDeduccion,
+        Referencia,
+        Observacion,
+        Activa,
+        EstadoProcesoId,
+        CreadoPorId,
+        CreadoEn
+    )
+    SELECT
+        @EmpleadoId,
+        @FechaInicio,
+        CP.MontoCuota,
+        N'Pago de prestamo',
+        0,
+        1,
+        CASE
+            WHEN ISNULL(@BonoFijoPeriodo, 0) <= 0 THEN 'BASE'
+            WHEN CP.Orden % 2 = 1 THEN 'BONO'
+            ELSE 'BASE'
+        END,
+        0,
+        0,
+        'UNICA',
+        CONCAT(N'AUTO_CREDITO_NOMINA:', CP.CodigoCredito),
+        CONCAT(N'AUTO_CREDITO_NOMINA | Credito ', CP.CodigoCredito, N' | Saldo: C$ ', CONVERT(NVARCHAR(30), CP.Saldo)),
+        1,
+        @EstadoAprobadoId,
+        @UsuarioId,
+        SYSDATETIME()
+    FROM #CreditosPersonales CP
+    WHERE CP.MontoCuota > 0;
+END
+GO
 
 ALTER   PROCEDURE [RH].[SP_CalcularNominaEmpleado]
 (
@@ -908,6 +1119,19 @@ BEGIN
                 @NominaEmpleadoId,
                 @EmpleadoId,
                 @IR OUTPUT;
+
+            /* =========================================================
+               CREDITOS PERSONALES AUTOMATICOS
+               Se regeneran en cada calculo para reflejar cuotas/saldos
+               actualizados y alimentar tambien la proyeccion de adelantos.
+               ========================================================= */
+            EXEC RH.SP_SincronizarDeduccionesCreditoNomina
+                @NominaPeriodoId = @NominaPeriodoId,
+                @EmpleadoId = @EmpleadoId,
+                @FechaInicio = @FechaInicio,
+                @FechaFin = @FechaFin,
+                @BonoFijoPeriodo = @BonoFijoPeriodo,
+                @UsuarioId = @UsuarioId;
  
             /* =========================================================
                MOTOR DE DEDUCCIONES
@@ -1084,6 +1308,10 @@ BEGIN
     DELETE
     FROM RH.ColillaWhatsappQueue
     WHERE NominaPeriodoId = @NominaPeriodoId;
+
+    -- DEDUCCIONES AUTOMATICAS DE CREDITOS PERSONALES
+    EXEC RH.SP_LimpiarDeduccionesCreditoNomina
+        @NominaPeriodoId = @NominaPeriodoId;
 
     -- NOMINA EMPLEADO
     DELETE
