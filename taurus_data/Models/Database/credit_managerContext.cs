@@ -73,6 +73,8 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<ConsultaCrediticia> ConsultaCrediticia { get; set; }
 
+    public virtual DbSet<CorreosAdministrativos> CorreosAdministrativos { get; set; }
+
     public virtual DbSet<CosechaColocacionV> CosechaColocacionV { get; set; }
 
     public virtual DbSet<CreditosEnCarteraView> CreditosEnCarteraView { get; set; }
@@ -1705,6 +1707,19 @@ public partial class credit_managerContext : DbContext
                 .HasConstraintName("FK_ConsultaCrediticia_SolicitudCredito");
         });
 
+        modelBuilder.Entity<CorreosAdministrativos>(entity =>
+        {
+            entity.ToTable("CorreosAdministrativos", "Core");
+
+            entity.Property(e => e.Correo)
+                .IsRequired()
+                .HasMaxLength(255)
+                .IsUnicode(false);
+            entity.Property(e => e.Estado)
+                .HasDefaultValue(true)
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_CorreosAdministrativos_Estado");
+        });
+
         modelBuilder.Entity<CosechaColocacionV>(entity =>
         {
             entity
@@ -1980,6 +1995,9 @@ public partial class credit_managerContext : DbContext
 
             entity.Property(e => e.Apellidos)
                 .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.Cedula)
+                .HasMaxLength(20)
                 .IsUnicode(false);
             entity.Property(e => e.Celular)
                 .HasMaxLength(16)
@@ -4556,6 +4574,7 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.MontoDeSeguro).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.MontoDesembolsado).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.MontoSolicitado).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.MontoSolicitudOriginal).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.MontoTotalDelCredito).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.MunicipioCliente)
                 .HasMaxLength(100)

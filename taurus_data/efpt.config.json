@@ -147,6 +147,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Core].[CorreosAdministrativos]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Core].[FileData]",
          "ObjectType": 0
       },

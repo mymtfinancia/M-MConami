@@ -118,4 +118,6 @@ public partial class SolicitudCreditoV
     public string Profesion { get; set; }
 
     public string Observaciones { get; set; }
+
+    public decimal? MontoSolicitudOriginal { get; set; }
 }

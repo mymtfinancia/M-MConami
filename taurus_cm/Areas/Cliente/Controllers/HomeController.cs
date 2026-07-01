@@ -630,6 +630,71 @@ namespace taurus_cm.Areas.Cliente.Controllers
             return PartialView(cliente);
         }
 
+        [HttpGet]
+        public async Task<IActionResult> ConsultaCliente(string cedula)
+        {
+            var model = new ConsultaClienteViewModel
+            {
+                Cedula = cedula?.Trim() ?? string.Empty,
+                BusquedaRealizada = !string.IsNullOrWhiteSpace(cedula)
+            };
+
+            if (!model.BusquedaRealizada)
+                return View(model);
+
+            var cedulaNormalizada = model.Cedula.Replace("-", "").Trim();
+
+            model.Cliente = await _context.InformacionClienteV
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.Cedula == model.Cedula || x.Cedula.Replace("-", "") == cedulaNormalizada);
+
+            model.Solicitudes = await _context.SolicitudCreditoV
+                .AsNoTracking()
+                .Where(x => x.Cedula == model.Cedula || x.Cedula.Replace("-", "") == cedulaNormalizada)
+                .OrderByDescending(x => x.FechaSolicitud)
+                .ThenByDescending(x => x.IdSolicitudCredito)
+                .ToListAsync();
+
+            model.SolicitudesDevueltas = model.Solicitudes
+                .Where(x => x.Devuelta == true)
+                .ToList();
+
+            model.Creditos = await _context.EstadoCuentaCartera
+                .AsNoTracking()
+                .Where(x => x.Cedula == model.Cedula || x.Cedula.Replace("-", "") == cedulaNormalizada)
+                .OrderByDescending(x => x.FechaDesembolso)
+                .ToListAsync();
+
+            var idCliente = model.Cliente?.Id ?? model.Solicitudes.Select(x => x.IdCliente).FirstOrDefault();
+            if (idCliente > 0)
+            {
+                model.HistorialCreditos = await _context.HistorialCreditos
+                    .AsNoTracking()
+                    .Where(x => x.IdCliente == idCliente)
+                    .OrderByDescending(x => x.FechaDesembolso)
+                    .ToListAsync();
+            }
+
+            var idsCreditos = model.Creditos
+                .Select(x => x.IdCredito)
+                .Concat(model.HistorialCreditos.Select(x => x.IdCredito))
+                .Distinct()
+                .ToList();
+
+            if (idsCreditos.Count > 0)
+            {
+                model.HistorialPagos = await _context.HistorialPagos
+                    .AsNoTracking()
+                    .Where(x => idsCreditos.Contains(x.IdCredito))
+                    .OrderByDescending(x => x.FechaDePago)
+                    .ThenByDescending(x => x.Id)
+                    .Take(100)
+                    .ToListAsync();
+            }
+
+            return View(model);
+        }
+
         public async Task<IActionResult> RevisarCreditosActuales(string cedula)
         {
             try

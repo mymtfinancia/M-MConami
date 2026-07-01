@@ -123,7 +123,9 @@ namespace taurus_cm.Areas.Usuario.Controllers
                 if (result is not null)
                 {
                     await _unitOfWork.SaveChangesAsync();
-                    _unitOfWork.Dispose();
+                    await NotificarCorreosAdministrativosAsync(
+                        "Colaborador creado",
+                        $"Se creo el colaborador {result.Nombres} {result.Apellidos} ({result.Correo}).");
 
                     return Json(new { Success = true, result.Id });
                 }
@@ -146,6 +148,13 @@ namespace taurus_cm.Areas.Usuario.Controllers
                 if (!ModelState.IsValid)
                     return Json(new { Success = false, Message = "Datos no validos.", ModelState.Values });
 
+                var estadoActual = await _context.DatosGeneralesColaborador
+                    .AsNoTracking()
+                    .Where(x => x.Id == entry.Id)
+                    .Select(x => x.Estado)
+                    .FirstOrDefaultAsync();
+                var colaboradorSeInactivo = estadoActual != false && entry.Estado == 0;
+
                 DatosGeneralesColaborador model = new DatosGeneralesColaborador()
                 {
                     Id = entry.Id,
@@ -167,11 +176,18 @@ namespace taurus_cm.Areas.Usuario.Controllers
                 //Actualizando usuario.
                 if (success)
                 {
-                    if (entry.Estado == 0)
+                    if (colaboradorSeInactivo)
                     {
                         //Cerrar la sesion del usuario que se esta inactivando.
                         var userIdentity = await _userManager.FindByNameAsync(entry.Correo);
-                        await _userManager.UpdateSecurityStampAsync(userIdentity);
+                        if (userIdentity is not null)
+                        {
+                            await _userManager.UpdateSecurityStampAsync(userIdentity);
+                        }
+
+                        await NotificarCorreosAdministrativosAsync(
+                            "Colaborador inactivado",
+                            $"Se inactivo el colaborador {entry.Nombres} {entry.Apellidos} ({entry.Correo}).");
                     }
 
                     return Json(new { Success = true });
@@ -254,6 +270,9 @@ namespace taurus_cm.Areas.Usuario.Controllers
                 }
 
                 _logger.LogInformation("User changed password of another user successfully.");
+                await NotificarCorreosAdministrativosAsync(
+                    "Contrasena de colaborador cambiada",
+                    $"Se cambio la contrasena del colaborador {userColab.Nombres} {userColab.Apellidos} ({userColab.Correo}).");
 
                 return Json(new { Success = true });
             }
@@ -270,6 +289,36 @@ namespace taurus_cm.Areas.Usuario.Controllers
                 throw new NotSupportedException("The default UI requires a user store with email support.");
             }
             return (IUserEmailStore<IdentityUser>)_userStore;
+        }
+
+        private async Task NotificarCorreosAdministrativosAsync(string asunto, string mensaje)
+        {
+            try
+            {
+                var correos = await _context.CorreosAdministrativos
+                    .Where(x => x.Estado)
+                    .Select(x => x.Correo)
+                    .ToListAsync();
+
+                foreach (var correo in correos.Where(c => !string.IsNullOrWhiteSpace(c)).Distinct())
+                {
+                    await _emailSender.SendEmailAsync(correo, asunto, CrearCuerpoNotificacion(mensaje));
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al enviar notificacion administrativa: {Asunto}", asunto);
+            }
+        }
+
+        private string CrearCuerpoNotificacion(string mensaje)
+        {
+            var usuario = User?.Identity?.Name ?? "Sistema";
+
+            return $@"
+                <p>{WebUtility.HtmlEncode(mensaje)}</p>
+                <p><strong>Realizado por:</strong> {WebUtility.HtmlEncode(usuario)}</p>
+                <p><strong>Fecha:</strong> {DateTime.Now:dd/MM/yyyy HH:mm:ss}</p>";
         }
         public async Task<IActionResult> LiberarUsuario([FromBody] ColaboradorRequest entry)
         {
