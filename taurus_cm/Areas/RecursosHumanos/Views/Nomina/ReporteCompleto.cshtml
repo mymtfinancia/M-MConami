@@ -3,6 +3,8 @@
 
 @{
     ViewBag.Title = "Reporte completo de nomina";
+    string TextoConceptoNomina(string valor) =>
+        string.Equals(valor, "Bono Fijo", StringComparison.OrdinalIgnoreCase) ? "Viatico" : valor;
 }
 
 @section styles {
@@ -43,7 +45,7 @@
                 </div>
 
                 <div class="mt-2 mt-md-0 no-print">
-                    <a href="@Url.Action("CrearNomina", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })" class="btn btn-outline-secondary">
+                    <a href="javascript:void(0)" onclick="history.back()" class="btn btn-outline-secondary">
                         <i class="fas fa-arrow-left mr-2"></i>Volver
                     </a>
                     <a href="@Url.Action("ExcelReporteCompleto", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId, sucursalId = Model.SucursalId })" class="btn btn-success">
@@ -177,7 +179,7 @@
                 <div class="modal-body">
                     <div class="row">
                         <div class="col-md-2 mb-3"><div class="metric-box"><div class="metric-title">Salario base</div><div class="metric-value">C$ @item.SalarioBase.ToString("N2")</div></div></div>
-                        <div class="col-md-2 mb-3"><div class="metric-box"><div class="metric-title">Bono fijo</div><div class="metric-value">C$ @item.BonoFijo.ToString("N2")</div></div></div>
+                        <div class="col-md-2 mb-3"><div class="metric-box"><div class="metric-title">Viatico</div><div class="metric-value">C$ @item.BonoFijo.ToString("N2")</div></div></div>
                         <div class="col-md-2 mb-3"><div class="metric-box"><div class="metric-title">Base INSS</div><div class="metric-value">C$ @item.BaseInss.ToString("N2")</div></div></div>
                         <div class="col-md-2 mb-3"><div class="metric-box"><div class="metric-title">INSS laboral</div><div class="metric-value money-danger">C$ @item.InssLaboral.ToString("N2")</div></div></div>
                         <div class="col-md-2 mb-3"><div class="metric-box"><div class="metric-title">INSS patronal</div><div class="metric-value money-warning">C$ @item.InssPatronal.ToString("N2")</div></div></div>
@@ -196,7 +198,7 @@
                                             {
                                                 foreach (var ingreso in item.Ingresos)
                                                 {
-                                                    <tr><td>@ingreso.Nombre</td><td class="money-success">C$ @ingreso.Monto.ToString("N2")</td></tr>
+                                                    <tr><td>@TextoConceptoNomina(ingreso.Nombre)</td><td class="money-success">C$ @ingreso.Monto.ToString("N2")</td></tr>
                                                 }
                                             }
                                             else
@@ -220,7 +222,7 @@
                                             {
                                                 foreach (var deduccion in item.Deducciones)
                                                 {
-                                                    <tr><td>@deduccion.Nombre</td><td class="money-danger">C$ @deduccion.Monto.ToString("N2")</td></tr>
+                                                    <tr><td>@TextoConceptoNomina(deduccion.Nombre)</td><td class="money-danger">C$ @deduccion.Monto.ToString("N2")</td></tr>
                                                 }
                                             }
                                             else
@@ -244,7 +246,7 @@
                                             {
                                                 foreach (var aporte in item.AportesPatronales)
                                                 {
-                                                    <tr><td>@aporte.Nombre</td><td>C$ @aporte.Monto.ToString("N2")</td></tr>
+                                                    <tr><td>@TextoConceptoNomina(aporte.Nombre)</td><td>C$ @aporte.Monto.ToString("N2")</td></tr>
                                                 }
                                             }
                                             else

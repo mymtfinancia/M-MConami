@@ -5,6 +5,7 @@ using taurus_cm.Models.RecursosHumanos.ViewModel;
 using taurus_cm.Utils;
 using taurus_data.Interfaces;
 using taurus_data.Models.Database;
+using taurus_data.Models.Vendor;
 
 namespace taurus_cm.Areas.RecursosHumanos.Controllers
 {
@@ -49,11 +50,30 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         [HttpGet]
         [SecurityFilter("Index")]
-        public async Task<IActionResult> Historial(int? sucursalTrabajoId = null, string? estadoCodigo = null)
+        public async Task<IActionResult> Historial(int? sucursalTrabajoId = null, string? estadoCodigo = null, DateTime? fechaInicio = null, DateTime? fechaFin = null)
         {
             ViewBag.Title = "Historial de adelantos";
-            var modelo = await _adelantoSalarioDataAccess.ObtenerHistorialAsync(sucursalTrabajoId, estadoCodigo);
+            var modelo = await _adelantoSalarioDataAccess.ObtenerHistorialAsync(sucursalTrabajoId, estadoCodigo, fechaInicio, fechaFin);
             return View(modelo);
+        }
+
+        [HttpPost]
+        [SecurityFilter("Index")]
+        public async Task<IActionResult> HistorialTabla(
+            DataTableAjaxRequest dataTableRequest,
+            int? sucursalTrabajoId = null,
+            string? estadoCodigo = null,
+            DateTime? fechaInicio = null,
+            DateTime? fechaFin = null)
+        {
+            var modelo = await _adelantoSalarioDataAccess.ObtenerHistorialDatatableAsync(
+                dataTableRequest,
+                sucursalTrabajoId,
+                estadoCodigo,
+                fechaInicio,
+                fechaFin);
+
+            return Json(modelo);
         }
 
         [HttpGet]

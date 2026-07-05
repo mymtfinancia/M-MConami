@@ -196,6 +196,10 @@ namespace taurus_cm.Component.RecursosHumanos
                 Iniciales = ObtenerIniciales($"{nomina.Empleado.Nombres} {nomina.Empleado.Apellidos}"),
                 NombrePeriodo = periodo?.FechaInicio?.ToString("MMMM yyyy", new CultureInfo("es-NI")).ToUpper() ?? "",
                 FechaPago = periodo?.FechaFin?.ToString("dd/MM/yyyy") ?? "",
+                TotalIngresosBase = nomina.TotalIngresosBase ?? 0,
+                TotalIngresosBono = nomina.TotalIngresosBono ?? 0,
+                TotalDeduccionesBase = nomina.TotalDeduccionesBase ?? 0,
+                TotalDeduccionesBono = nomina.TotalDeduccionesBono ?? 0,
                 TotalIngresos = nomina.TotalIngresos ?? 0,
                 TotalDeducciones = nomina.TotalDeducciones ?? 0
             };
@@ -222,14 +226,20 @@ namespace taurus_cm.Component.RecursosHumanos
                     Monto = b.Monto ?? 0
                 });
 
-            var otrosIngresosConocidos = vm.ListaIngresos.Sum(x => x.Monto);
-            var salarioBaseCalculado = vm.TotalIngresos - otrosIngresosConocidos;
+            var salarioBaseCalculado = nomina.SalarioBase ?? 0;
 
             if (salarioBaseCalculado > 0)
                 vm.ListaIngresos.Insert(0, new NominaViewModels.ConceptoNominaViewModel
                 {
                     Nombre = "Salario Base / Ordinario",
                     Monto = salarioBaseCalculado
+                });
+
+            if (nomina.Bonofijo.GetValueOrDefault() > 0)
+                vm.ListaIngresos.Add(new NominaViewModels.ConceptoNominaViewModel
+                {
+                    Nombre = "Viatico",
+                    Monto = nomina.Bonofijo.GetValueOrDefault()
                 });
 
             var inss = await _nominaData.ObtenerINSSMovimiento(nomina.Id);

@@ -4,6 +4,7 @@ using taurus_cm.Models.RecursosHumanos.ViewModel;
 using taurus_data.Constants;
 using taurus_data.Interfaces;
 using taurus_data.Models.Database;
+using taurus_data.Models.Vendor;
 
 namespace taurus_cm.DataAccess.RecursosHumanos
 {
@@ -43,7 +44,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                         Id = x.Id,
                         Nombre = x.Nombre ?? string.Empty
                     })
-                    .ToListAsync()
+                    .ToListAsync(),
+                CajasDisponibles = await ObtenerCajasDisponiblesAsync()
             };
 
             if (empleadoIds.Count == 0)
@@ -127,6 +129,16 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 FechaIngreso = empleado.FechaIngreso,
                 SalarioBase = empleado.SalarioBase,
                 BonoFijo = empleado.Bonofijo ?? 0,
+                Sucursales = await _context.Sucursal
+                    .AsNoTracking()
+                    .OrderBy(x => x.Nombre)
+                    .Select(x => new DeduccionSucursalFiltroViewModel
+                    {
+                        Id = x.Id,
+                        Nombre = x.Nombre ?? string.Empty
+                    })
+                    .ToListAsync(),
+                CajasDisponibles = await ObtenerCajasDisponiblesAsync(),
                 PuedeCrearRegistro = puedeSolicitar,
                 PuedeInactivarRegistro = puedeGestionar,
                 PuedeAprobarSolicitud = puedeGestionar,
@@ -135,7 +147,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             };
         }
 
-        public async Task<AdelantoSalarioHistorialViewModel> ObtenerHistorialAsync(int? sucursalTrabajoId, string? estadoCodigo)
+        public async Task<AdelantoSalarioHistorialViewModel> ObtenerHistorialAsync(int? sucursalTrabajoId, string? estadoCodigo, DateTime? fechaInicio, DateTime? fechaFin)
         {
             var empleadoIds = await ObtenerEmpleadoIdsVisiblesAsync();
             var usuario = ObtenerUsuarioActual();
@@ -143,11 +155,18 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             var estadoNormalizado = string.IsNullOrWhiteSpace(estadoCodigo)
                 ? null
                 : estadoCodigo.Trim().ToUpperInvariant();
+            var fechaInicioConsulta = (fechaInicio ?? new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1)).Date;
+            var fechaFinConsulta = (fechaFin ?? DateTime.Today).Date;
+
+            if (fechaFinConsulta < fechaInicioConsulta)
+                (fechaInicioConsulta, fechaFinConsulta) = (fechaFinConsulta, fechaInicioConsulta);
 
             var modelo = new AdelantoSalarioHistorialViewModel
             {
                 SucursalTrabajoId = sucursalTrabajoId,
                 EstadoCodigo = estadoNormalizado,
+                FechaInicio = fechaInicioConsulta,
+                FechaFin = fechaFinConsulta,
                 PuedeAprobarSolicitud = puedeGestionar,
                 PuedeRechazarSolicitud = puedeGestionar,
                 Sucursales = await _context.Sucursal
@@ -158,7 +177,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                         Id = x.Id,
                         Nombre = x.Nombre ?? string.Empty
                     })
-                    .ToListAsync()
+                    .ToListAsync(),
+                CajasDisponibles = await ObtenerCajasDisponiblesAsync()
             };
 
             if (empleadoIds.Count == 0)
@@ -167,8 +187,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             var registros = await ObtenerRegistrosAsync(
                 empleadoIds,
                 sucursalTrabajoId,
-                null,
-                null,
+                fechaInicioConsulta,
+                fechaFinConsulta,
                 puedeGestionar);
 
             if (!string.IsNullOrWhiteSpace(estadoNormalizado))
@@ -191,6 +211,79 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             return modelo;
         }
 
+        public async Task<DataTableAjaxResult<AdelantoSalarioRegistroViewModel>> ObtenerHistorialDatatableAsync(
+            DataTableAjaxRequest dataTableRequest,
+            int? sucursalTrabajoId,
+            string? estadoCodigo,
+            DateTime? fechaInicio,
+            DateTime? fechaFin)
+        {
+            var empleadoIds = await ObtenerEmpleadoIdsVisiblesAsync();
+            var usuario = ObtenerUsuarioActual();
+            var puedeGestionar = PuedeGestionarAdelantos(usuario.IdPuesto);
+            var estadoNormalizado = string.IsNullOrWhiteSpace(estadoCodigo)
+                ? null
+                : estadoCodigo.Trim().ToUpperInvariant();
+            var fechaInicioConsulta = (fechaInicio ?? new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1)).Date;
+            var fechaFinConsulta = (fechaFin ?? DateTime.Today).Date;
+
+            if (fechaFinConsulta < fechaInicioConsulta)
+                (fechaInicioConsulta, fechaFinConsulta) = (fechaFinConsulta, fechaInicioConsulta);
+
+            var dataTable = dataTableRequest.GetProcessed();
+
+            var registros = empleadoIds.Count == 0
+                ? new List<AdelantoSalarioRegistroViewModel>()
+                : await ObtenerRegistrosAsync(
+                    empleadoIds,
+                    sucursalTrabajoId,
+                    fechaInicioConsulta,
+                    fechaFinConsulta,
+                    puedeGestionar);
+
+            if (!string.IsNullOrWhiteSpace(estadoNormalizado))
+            {
+                registros = estadoNormalizado == "INACTIVO"
+                    ? registros.Where(x => !x.Activa).ToList()
+                    : registros.Where(x => x.EstadoCodigo == estadoNormalizado).ToList();
+            }
+
+            var totalGlobal = registros.Count;
+
+            if (!string.IsNullOrWhiteSpace(dataTable.Search))
+            {
+                var search = dataTable.Search.Trim();
+                registros = registros
+                    .Where(x =>
+                        (x.NombreEmpleado ?? string.Empty).Contains(search, StringComparison.OrdinalIgnoreCase)
+                        || (x.CodigoEmpleado ?? string.Empty).Contains(search, StringComparison.OrdinalIgnoreCase)
+                        || (x.Sucursal ?? string.Empty).Contains(search, StringComparison.OrdinalIgnoreCase)
+                        || (x.Cargo ?? string.Empty).Contains(search, StringComparison.OrdinalIgnoreCase)
+                        || (x.EstadoNombre ?? string.Empty).Contains(search, StringComparison.OrdinalIgnoreCase)
+                        || (x.Observacion ?? string.Empty).Contains(search, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+
+            var totalFiltered = registros.Count;
+            var totalMonto = registros.Sum(x => x.Monto);
+
+            registros = OrdenarHistorialAdelantos(registros, dataTable.SortColumnName, dataTable.SortAscending);
+
+            var data = registros
+                .Skip(dataTable.Start)
+                .Take(dataTable.Length)
+                .ToList();
+
+            return new DataTableAjaxResult<AdelantoSalarioRegistroViewModel>
+            {
+                Draw = dataTable.Draw,
+                RecordsTotal = totalGlobal,
+                RecordsFiltered = totalFiltered,
+                TotalSum = totalMonto,
+                Data = data
+            };
+        }
+
         public async Task CrearAsync(CrearAdelantoSalarioViewModel vm, Guid usuarioId)
         {
             if (!PuedeSolicitarAdelantos(ObtenerUsuarioActual().IdPuesto))
@@ -210,6 +303,14 @@ namespace taurus_cm.DataAccess.RecursosHumanos
 
             if (vm.Monto >= proyeccion.NetoDisponible)
                 throw new InvalidOperationException("El monto solicitado no puede consumir todo el neto disponible proyectado del colaborador.");
+
+            var maximoSugerido = CalcularMaximoSugeridoAdelanto(proyeccion);
+            var observacionSolicitud = string.IsNullOrWhiteSpace(vm.Observacion)
+                ? null
+                : vm.Observacion.Trim();
+
+            if (vm.Monto > maximoSugerido && string.IsNullOrWhiteSpace(observacionSolicitud))
+                throw new InvalidOperationException($"Debes indicar un motivo cuando el monto solicitado supera el 25% del salario base mas viatico del periodo (C$ {maximoSugerido:N2}).");
 
             var estadoPendienteId = await ObtenerEstadoProcesoIdAsync("PENDIENTE", "GENERADO");
 
@@ -246,7 +347,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     0,
                     {"UNICA"},
                     {"ADELANTO_SALARIO"},
-                    {($"Solicitud de adelanto desde proyeccion quincenal {proyeccion.FechaInicio:dd/MM/yyyy}-{proyeccion.FechaFin:dd/MM/yyyy}. Aplicacion pendiente de aprobacion. Usuario: {usuarioId}")},
+                    {observacionSolicitud},
                     {true},
                     {estadoPendienteId},
                     {usuarioId},
@@ -322,8 +423,11 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             if (!PuedeGestionarAdelantos(ObtenerUsuarioActual().IdPuesto))
                 throw new UnauthorizedAccessException("No tienes permisos para aprobar adelantos de salario.");
 
+            if (!vm.IdCaja.HasValue || vm.IdCaja.Value <= 0)
+                throw new InvalidOperationException("Debes seleccionar la caja desde donde saldra el adelanto.");
+
             if (vm.TipoAplicacion is not ("BASE" or "BONO" or "MIXTO"))
-                throw new InvalidOperationException("Debes indicar si la deduccion se aplicara a salario base, bono fijo o mixto.");
+                throw new InvalidOperationException("Debes indicar si la deduccion se aplicara a salario base, viatico o mixto.");
 
             var registro = await ObtenerRegistroAdelantoParaRevisionAsync(vm.DeduccionId);
             if (!await PuedeVerEmpleadoAsync(registro.EmpleadoId))
@@ -347,6 +451,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 montoBase,
                 montoBono);
 
+            await using var transaction = await _context.Database.BeginTransactionAsync();
+
             await _context.Database.ExecuteSqlInterpolatedAsync($@"
                 UPDATE RH.Deducciones
                 SET
@@ -360,6 +466,14 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     RevisadoEn = SYSDATETIME(),
                     ObservacionRevision = {observacionRevision}
                 WHERE Id = {vm.DeduccionId}");
+
+            await _context.Database.ExecuteSqlInterpolatedAsync($@"
+                EXEC RH.sp_CrearTransaccionCajaAdelantoSalario
+                    @IdCaja = {vm.IdCaja.Value},
+                    @UsuarioId = {usuarioId},
+                    @MontoAprobado = {registro.Monto}");
+
+            await transaction.CommitAsync();
         }
 
         public async Task RechazarAsync(RevisarAdelantoSalarioViewModel vm, Guid usuarioId)
@@ -449,13 +563,18 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             var saldoBase = proyeccion.NetoBase - montoBase;
             var saldoBono = proyeccion.NetoBono - montoBono;
             var textoBase =
-                $"Aprobado {tipoAplicacion}. Base: C$ {montoBase:N2} (queda C$ {saldoBase:N2}). Bono: C$ {montoBono:N2} (queda C$ {saldoBono:N2}).";
+                $"Aprobado {tipoAplicacion}. Base: C$ {montoBase:N2} (queda C$ {saldoBase:N2}). Viatico: C$ {montoBono:N2} (queda C$ {saldoBono:N2}).";
 
             if (string.IsNullOrWhiteSpace(observacion))
                 return textoBase.Length <= 500 ? textoBase : textoBase[..500];
 
             var texto = $"{textoBase} Nota: {observacion.Trim()}";
             return texto.Length <= 500 ? texto : texto[..500];
+        }
+
+        private static decimal CalcularMaximoSugeridoAdelanto(DeduccionAdelantoSalarioRowViewModel proyeccion)
+        {
+            return Math.Round((proyeccion.SalarioBase + proyeccion.BonoFijo) * 0.25m, 2);
         }
 
         private async Task ValidarProteccionMinimaNominaAsync(
@@ -519,10 +638,10 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 throw new InvalidOperationException("El colaborador no tiene saldo disponible suficiente en salario base para aplicar este adelanto.");
 
             if (tipoAplicacion == "BONO" && (proyeccion.BonoFijo <= 0 || proyeccion.NetoBono <= minimoRemanente))
-                throw new InvalidOperationException("El colaborador no tiene bono fijo disponible para aplicar adelantos a bono.");
+                throw new InvalidOperationException("El colaborador no tiene viatico disponible para aplicar adelantos a viatico.");
 
             if (tipoAplicacion == "MIXTO" && (proyeccion.BonoFijo <= 0 || proyeccion.NetoBono <= minimoRemanente))
-                throw new InvalidOperationException("El adelanto mixto solo aplica cuando el colaborador tiene bono fijo.");
+                throw new InvalidOperationException("El adelanto mixto solo aplica cuando el colaborador tiene viatico.");
 
             var (montoBase, montoBono) = DistribuirAdelanto(proyeccion, tipoAplicacion, monto);
 
@@ -535,7 +654,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             if (montoBono > 0 && proyeccion.BonoFijo > 0 && proyeccion.NetoBono - montoBono <= 0)
             {
                 throw new InvalidOperationException(
-                    $"El adelanto no puede consumir todo el bono fijo disponible. Maximo permitido en bono: C$ {Math.Max(proyeccion.NetoBono - minimoRemanente, 0):N2}.");
+                    $"El adelanto no puede consumir todo el viatico disponible. Maximo permitido en viatico: C$ {Math.Max(proyeccion.NetoBono - minimoRemanente, 0):N2}.");
             }
         }
 
@@ -632,6 +751,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 {
                     Id = x.Id,
                     EmpleadoId = x.EmpleadoId,
+                    SucursalTrabajoId = x.SucursalTrabajoId,
                     CodigoEmpleado = x.CodigoEmpleado ?? string.Empty,
                     NombreEmpleado = $"{x.Nombres} {x.Apellidos}".Trim(),
                     Cargo = x.Cargo ?? "Sin cargo",
@@ -658,6 +778,30 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     PuedeAprobar = puedeInactivar && x.Activa && !(x.Aprobado ?? false),
                     PuedeRechazar = puedeInactivar && x.Activa && !(x.Aprobado ?? false)
                 })
+                .ToList();
+        }
+
+        private static List<AdelantoSalarioRegistroViewModel> OrdenarHistorialAdelantos(
+            List<AdelantoSalarioRegistroViewModel> registros,
+            string sortColumn,
+            bool ascending)
+        {
+            IOrderedEnumerable<AdelantoSalarioRegistroViewModel> ordenado = (sortColumn ?? string.Empty) switch
+            {
+                "fecha" => ascending ? registros.OrderBy(x => x.Fecha) : registros.OrderByDescending(x => x.Fecha),
+                "nombreEmpleado" => ascending ? registros.OrderBy(x => x.NombreEmpleado) : registros.OrderByDescending(x => x.NombreEmpleado),
+                "sucursal" => ascending ? registros.OrderBy(x => x.Sucursal) : registros.OrderByDescending(x => x.Sucursal),
+                "cargo" => ascending ? registros.OrderBy(x => x.Cargo) : registros.OrderByDescending(x => x.Cargo),
+                "tipoAplicacion" => ascending ? registros.OrderBy(x => x.TipoAplicacion) : registros.OrderByDescending(x => x.TipoAplicacion),
+                "monto" => ascending ? registros.OrderBy(x => x.Monto) : registros.OrderByDescending(x => x.Monto),
+                "montoAplicadoBase" => ascending ? registros.OrderBy(x => x.MontoAplicadoBase) : registros.OrderByDescending(x => x.MontoAplicadoBase),
+                "montoAplicadoBono" => ascending ? registros.OrderBy(x => x.MontoAplicadoBono) : registros.OrderByDescending(x => x.MontoAplicadoBono),
+                "estadoNombre" => ascending ? registros.OrderBy(x => x.EstadoNombre) : registros.OrderByDescending(x => x.EstadoNombre),
+                _ => ascending ? registros.OrderBy(x => x.Id) : registros.OrderByDescending(x => x.Id)
+            };
+
+            return ordenado
+                .ThenByDescending(x => x.Id)
                 .ToList();
         }
 
@@ -709,6 +853,36 @@ namespace taurus_cm.DataAccess.RecursosHumanos
 
             var empleadoActual = await ObtenerEmpleadoActualAsync();
             return empleadoActual != null ? new HashSet<int> { empleadoActual.Id } : new HashSet<int>();
+        }
+
+        private async Task<List<AdelantoCajaDisponibleViewModel>> ObtenerCajasDisponiblesAsync()
+        {
+            var usuario = ObtenerUsuarioActual();
+            var query = _context.Cajas
+                .AsNoTracking()
+                .Where(x => x.IdTipoCaja == 1 && x.IdEstado == 1);//estado activo y caja sucursal
+
+            if (usuario.IdPuesto == (int)EnumPuestos.GerenteRegional)
+            {
+                var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+                var idsSucursal = sucursalesAsignadas.Select(x => x.IdSucursal).ToList();
+                query = query.Where(x => idsSucursal.Contains(x.IdSucursal));
+            }
+            else if (usuario.IdPuesto != (int)EnumPuestos.GerenteGeneral
+                && usuario.IdPuesto != (int)EnumPuestos.SuperAdministrador)
+            {
+                query = query.Where(x => x.IdSucursal == usuario.IdSucursal);
+            }
+
+            return await query
+                .OrderBy(x => x.IdSucursalNavigation.Nombre)
+                .Select(x => new AdelantoCajaDisponibleViewModel
+                {
+                    IdCaja = x.Id,
+                    IdSucursal = x.IdSucursal,
+                    Sucursal = x.IdSucursalNavigation.Nombre ?? $"Sucursal {x.IdSucursal}"
+                })
+                .ToListAsync();
         }
 
         private bool PuedeGestionarAdelantos(int idPuesto)

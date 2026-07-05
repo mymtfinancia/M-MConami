@@ -1,0 +1,209 @@
+@using taurus_cm.Models.RecursosHumanos.ViewModel
+@model VacacionesControlMensualViewModel
+
+@{
+    ViewBag.Title = "Control mensual de vacaciones";
+}
+
+@section styles
+{
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+
+    <style>
+        .page-subtitle { color: rgba(0,0,0,.6); }
+        .metric-card {
+            border: 1px solid rgba(0,0,0,.06);
+            border-radius: 14px;
+            background: #fff;
+            padding: 1rem;
+        }
+        .metric-label {
+            color: #6c757d;
+            font-size: .72rem;
+            font-weight: 700;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+        .metric-value {
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin-top: .25rem;
+        }
+        .table-nowrap td, .table-nowrap th { white-space: nowrap; }
+    </style>
+}
+
+<div class="container-fluid mt-2">
+    <div class="row justify-content-center p-2">
+        <div class="col-lg-12">
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-header bg-white border-0 py-3">
+                    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-circle d-inline-flex align-items-center justify-content-center"
+                                 style="width:48px;height:48px;background:rgba(25,135,84,.1);">
+                                <i class="fas fa-calendar-check text-success"></i>
+                            </div>
+                            <div>
+                                <h4 class="mb-0 text-success">@ViewBag.Title</h4>
+                                <div class="page-subtitle">
+                                    Movimiento mensual de días recibidos, solicitados y tomados
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="javascript:void(0)" onclick="history.back()" class="btn btn-light border">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                Volver
+                            </a>
+                            <a href="@Url.Action("Bandeja", "Vacaciones", new { area = "RecursosHumanos" })"
+                               class="btn btn-outline-primary">
+                                <i class="fas fa-history me-2"></i>
+                                Historial
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-top bg-light bg-opacity-50 px-4 py-3">
+                    <form method="get" class="row g-3 align-items-end">
+                        <div class="col-md-2">
+                            <label class="form-label text-uppercase text-muted-2" style="font-size: .75rem;">Año</label>
+                            <input type="number" name="anio" class="form-control" value="@Model.Anio" min="2020" max="2100">
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label text-uppercase text-muted-2" style="font-size: .75rem;">Mes</label>
+                            <select name="mes" class="form-control">
+                                @for (var i = 1; i <= 12; i++)
+                                {
+                                    <option value="@i" selected="@(Model.Mes == i)">
+                                        @System.Globalization.CultureInfo.GetCultureInfo("es-NI").DateTimeFormat.GetMonthName(i)
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-uppercase text-muted-2" style="font-size: .75rem;">Sucursal</label>
+                            <select name="sucursalId" class="form-control">
+                                <option value="">Todas</option>
+                                @foreach (var sucursal in Model.Sucursales)
+                                {
+                                    <option value="@sucursal.Id" selected="@(Model.SucursalId == sucursal.Id)">
+                                        @sucursal.Nombre
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-4 d-flex gap-2">
+                            <button class="btn btn-success" type="submit">
+                                <i class="fas fa-filter me-2"></i>
+                                Aplicar
+                            </button>
+                            <a href="@Url.Action("ControlMensual", "Vacaciones", new { area = "RecursosHumanos" })"
+                               class="btn btn-light border">
+                                Limpiar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-3">
+                    <div class="metric-card">
+                        <div class="metric-label">Periodo</div>
+                        <div class="metric-value text-dark">@Model.NombreMes</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="metric-card">
+                        <div class="metric-label">Recibidos en el mes</div>
+                        <div class="metric-value text-primary">@Model.TotalRecibido.ToString("N2")</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="metric-card">
+                        <div class="metric-label">Solicitados</div>
+                        <div class="metric-value text-warning">@Model.TotalSolicitado.ToString("N2")</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="metric-card">
+                        <div class="metric-label">Saldo actual</div>
+                        <div class="metric-value text-success">@Model.TotalSaldo.ToString("N2")</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white border-0 py-3">
+                    <h5 class="mb-0">Detalle por colaborador</h5>
+                </div>
+                <div class="table-responsive p-2">
+                    <table id="tblControlMensual" class="table table-hover align-middle mb-0 table-nowrap w-100">
+                        <thead class="bg-light">
+                            <tr>
+                                <th>Colaborador</th>
+                                <th>Sucursal</th>
+                                <th>Cargo</th>
+                                <th class="text-end">Recibidos</th>
+                                <th class="text-end">Solicitados</th>
+                                <th class="text-end">Tomados</th>
+                                <th class="text-end">Saldo</th>
+                                <th class="text-end">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Filas)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">@item.NombreEmpleado</div>
+                                        <div class="small text-muted">@item.CodigoEmpleado</div>
+                                    </td>
+                                    <td>@item.Sucursal</td>
+                                    <td>@item.Cargo</td>
+                                    <td class="text-end text-primary fw-semibold">@item.DiasRecibidos.ToString("N2")</td>
+                                    <td class="text-end text-warning fw-semibold">@item.DiasSolicitados.ToString("N2")</td>
+                                    <td class="text-end">@item.DiasTomados.ToString("N2")</td>
+                                    <td class="text-end text-success fw-semibold">@item.SaldoDisponible.ToString("N2")</td>
+                                    <td class="text-end">
+                                        <a href="@Url.Action("DetalleEmpleado", "Vacaciones", new { area = "RecursosHumanos", id = item.EmpleadoId })"
+                                           class="btn btn-sm btn-light border">
+                                            <i class="fas fa-eye me-1"></i>
+                                            Ver
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot>
+                            <tr class="fw-bold">
+                                <th colspan="3" class="text-end">Totales</th>
+                                <th class="text-end">@Model.TotalRecibido.ToString("N2")</th>
+                                <th class="text-end">@Model.TotalSolicitado.ToString("N2")</th>
+                                <th class="text-end">@Model.TotalTomado.ToString("N2")</th>
+                                <th class="text-end">@Model.TotalSaldo.ToString("N2")</th>
+                                <th></th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('#tblControlMensual').DataTable({
+                pageLength: 25,
+                ordering: false
+            });
+        });
+    </script>
+}

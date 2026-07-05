@@ -2,7 +2,7 @@
 @model NominaViewModels.ReporteNominaBaseBonoViewModel
 
 @{
-    ViewBag.Title = "Planilla base y bono fijo";
+    ViewBag.Title = "Planilla base y viatico";
     var filasBase = Model.Filas.Where(x => x.BaseTotalIngresos > 0).ToList();
     var filasBono = Model.Filas.Where(x => x.BonoTotalIngresos > 0).ToList();
     taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
@@ -44,11 +44,11 @@
             <div class="card shadow-sm border-0">
                 <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <div>
-                        <h4 class="mb-1 text-success">Planilla salarial base y bono fijo</h4>
+                        <h4 class="mb-1 text-success">Planilla salarial base y viatico</h4>
                         <div class="text-muted">@Model.NombrePeriodo | @Model.RangoFechas | @Model.EstadoNombre</div>
                     </div>
                     <div class="d-flex gap-2">
-                        <a href="@Url.Action("CrearNomina", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })" class="btn btn-outline-secondary">
+                        <a href="javascript:void(0)" onclick="history.back()" class="btn btn-outline-secondary">
                             <i class="fas fa-arrow-left me-2"></i>Volver
                         </a>
                         @if (puedeDescargar)
@@ -100,7 +100,7 @@
                         </li>
                         <li class="nav-item">
                             <a class="nav-link" data-toggle="pill" href="#tab-bono" role="tab">
-                                Bono fijo <span class="badge bg-light text-dark ms-1">@filasBono.Count</span>
+                                Viatico <span class="badge bg-light text-dark ms-1">@filasBono.Count</span>
                             </a>
                         </li>
                     </ul>
@@ -171,7 +171,7 @@
                                             <th>Nombre</th>
                                             <th>Sucursal</th>
                                             <th>Cargo</th>
-                                            <th class="text-end">Bono fijo</th>
+                                            <th class="text-end">Viatico</th>
                                             <th class="text-end">Ingresos</th>
                                             <th class="text-end">Otras ded.</th>
                                             <th class="text-end">Adelanto</th>

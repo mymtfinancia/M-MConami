@@ -175,6 +175,7 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public bool PuedeAprobarSolicitud { get; set; }
         public bool PuedeRechazarSolicitud { get; set; }
         public List<DeduccionSucursalFiltroViewModel> Sucursales { get; set; } = new();
+        public List<AdelantoCajaDisponibleViewModel> CajasDisponibles { get; set; } = new();
         public List<DeduccionAdelantoSalarioRowViewModel> Empleados { get; set; } = new();
         public decimal TotalSalarioBase => Empleados.Sum(x => x.SalarioBase);
         public decimal TotalBonoFijo => Empleados.Sum(x => x.BonoFijo);
@@ -191,14 +192,24 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
     {
         public int? SucursalTrabajoId { get; set; }
         public string? EstadoCodigo { get; set; }
+        public DateTime FechaInicio { get; set; } = new(DateTime.Today.Year, DateTime.Today.Month, 1);
+        public DateTime FechaFin { get; set; } = DateTime.Today;
         public bool PuedeAprobarSolicitud { get; set; }
         public bool PuedeRechazarSolicitud { get; set; }
         public List<DeduccionSucursalFiltroViewModel> Sucursales { get; set; } = new();
+        public List<AdelantoCajaDisponibleViewModel> CajasDisponibles { get; set; } = new();
         public List<AdelantoSalarioRegistroViewModel> Registros { get; set; } = new();
         public int TotalPendientes => Registros.Count(x => x.EsPendiente);
         public int TotalAprobados => Registros.Count(x => x.EsAprobado);
         public int TotalRechazados => Registros.Count(x => x.EstadoCodigo == "RECHAZADO");
         public decimal MontoAprobadoActivo => Registros.Where(x => x.EsAprobado && x.Activa).Sum(x => x.Monto);
+    }
+
+    public class AdelantoCajaDisponibleViewModel
+    {
+        public int IdCaja { get; set; }
+        public int IdSucursal { get; set; }
+        public string Sucursal { get; set; } = string.Empty;
     }
 
     public class DeduccionCargoFiltroViewModel
@@ -256,6 +267,8 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public DateTime? FechaIngreso { get; set; }
         public decimal SalarioBase { get; set; }
         public decimal BonoFijo { get; set; }
+        public List<DeduccionSucursalFiltroViewModel> Sucursales { get; set; } = new();
+        public List<AdelantoCajaDisponibleViewModel> CajasDisponibles { get; set; } = new();
         public bool PuedeCrearRegistro { get; set; }
         public bool PuedeInactivarRegistro { get; set; }
         public bool PuedeAprobarSolicitud { get; set; }
@@ -271,6 +284,7 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
     {
         public int Id { get; set; }
         public int EmpleadoId { get; set; }
+        public int? SucursalTrabajoId { get; set; }
         public string CodigoEmpleado { get; set; } = string.Empty;
         public string NombreEmpleado { get; set; } = string.Empty;
         public string Cargo { get; set; } = string.Empty;
@@ -306,6 +320,8 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
 
         [Required]
         public string TipoAplicacion { get; set; } = "BASE";
+
+        public string? Observacion { get; set; }
     }
 
     public class InactivarAdelantoSalarioViewModel
@@ -320,6 +336,8 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
     {
         [Required]
         public int DeduccionId { get; set; }
+
+        public int? IdCaja { get; set; }
 
         [Required]
         public string TipoAplicacion { get; set; } = "BASE";

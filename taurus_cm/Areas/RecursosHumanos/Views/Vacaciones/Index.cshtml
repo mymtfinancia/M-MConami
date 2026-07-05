@@ -121,17 +121,12 @@
                         </div>
 
                         <div class="d-flex flex-wrap gap-2 align-items-center">
-                            <span class="kpi-pill">
-                                <i class="fas fa-users me-1"></i>
-                                <span id="lblTotal">@Model.Empleados.Count colaboradores</span>
-                            </span>
-
                             @if (Model.PuedeVerBandeja)
                             {
-                                <a href="@Url.Action("Bandeja", "Vacaciones", new { area = "RecursosHumanos" })"
-                                   class="btn btn-outline-primary">
-                                    <i class="fas fa-inbox me-2"></i>
-                                    Bandeja de solicitudes
+                                <a href="@Url.Action("ControlMensual", "Vacaciones", new { area = "RecursosHumanos" })"
+                                   class="btn btn-outline-success">
+                                    <i class="fas fa-calendar-check me-2"></i>
+                                    Control mensual
                                 </a>
                             }
 
@@ -242,6 +237,57 @@
                     </table>
                 </div>
             </div>
+
+            @if (Model.TopSaldosAltos.Any())
+            {
+                <div class="card shadow-sm border-0 mt-3">
+                    <div class="card-header bg-white border-0 py-3">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <h5 class="mb-0 text-primary">Top 10 saldos más altos</h5>
+                                <div class="page-subtitle">Colaboradores que conviene revisar para planificación de vacaciones</div>
+                            </div>
+                            <i class="fas fa-ranking-star text-warning fs-4"></i>
+                        </div>
+                    </div>
+                    <div class="table-responsive p-2">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Colaborador</th>
+                                    <th>Sucursal</th>
+                                    <th>Cargo</th>
+                                    <th class="text-end">Saldo</th>
+                                    <th class="text-end">Ganados</th>
+                                    <th class="text-end">Tomados</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    var topIndex = 1;
+                                }
+                                @foreach (var item in Model.TopSaldosAltos)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@topIndex</td>
+                                        <td>
+                                            <div class="fw-semibold">@item.NombreEmpleado</div>
+                                            <div class="small text-muted">@item.CodigoEmpleado</div>
+                                        </td>
+                                        <td>@item.Sucursal</td>
+                                        <td>@item.Cargo</td>
+                                        <td class="text-end fw-semibold text-success">@item.SaldoDisponible.ToString("N2")</td>
+                                        <td class="text-end">@item.DiasGanados.ToString("N2")</td>
+                                        <td class="text-end">@item.DiasTomados.ToString("N2")</td>
+                                    </tr>
+                                    topIndex++;
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
 
             @if (!Model.TieneEmpleadoVinculado && !Model.PuedeSeleccionarEmpleado)
             {

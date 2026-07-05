@@ -539,6 +539,8 @@ CREATE OR ALTER PROCEDURE [RH].[SP_SincronizarDeduccionesCreditoNomina]
     @FechaInicio DATE,
     @FechaFin DATE,
     @BonoFijoPeriodo DECIMAL(18,2) = 0,
+    @DisponibleBase DECIMAL(18,2) = NULL,
+    @DisponibleBono DECIMAL(18,2) = NULL,
     @UsuarioId UNIQUEIDENTIFIER = NULL
 )
 AS
@@ -558,6 +560,9 @@ BEGIN
         @EstadoColumn SYSNAME,
         @IdEstadoColumn SYSNAME,
         @Sql NVARCHAR(MAX);
+    DECLARE
+        @DisponibleBaseActual DECIMAL(18,2),
+        @DisponibleBonoActual DECIMAL(18,2);
 
     SELECT
         @CedulaEmpleado = Cedula
@@ -606,6 +611,9 @@ BEGIN
 
     IF @SaldoColumn IS NULL OR @CuotaColumn IS NULL OR @CodigoColumn IS NULL
         RETURN;
+
+    SET @DisponibleBaseActual = CASE WHEN ISNULL(@DisponibleBase, 999999999.00) < 0 THEN 0 ELSE ISNULL(@DisponibleBase, 999999999.00) END;
+    SET @DisponibleBonoActual = CASE WHEN ISNULL(@DisponibleBono, @BonoFijoPeriodo) < 0 THEN 0 ELSE ISNULL(@DisponibleBono, @BonoFijoPeriodo) END;
 
     CREATE TABLE #CreditosPersonales
     (
@@ -660,6 +668,114 @@ BEGIN
         N'@CedulaEmpleado NVARCHAR(50)',
         @CedulaEmpleado = @CedulaEmpleado;
 
+    CREATE TABLE #DeduccionesCredito
+    (
+        CodigoCredito NVARCHAR(100) NOT NULL,
+        Monto DECIMAL(18,2) NOT NULL,
+        TipoAplicacion VARCHAR(20) NOT NULL,
+        Saldo DECIMAL(18,2) NOT NULL
+    );
+
+    DECLARE
+        @OrdenCredito INT,
+        @CodigoCredito NVARCHAR(100),
+        @MontoCuota DECIMAL(18,2),
+        @SaldoCredito DECIMAL(18,2),
+        @TipoPreferido VARCHAR(20),
+        @MontoAplicar DECIMAL(18,2),
+        @MontoPendiente DECIMAL(18,2);
+
+    DECLARE curCreditos CURSOR LOCAL FAST_FORWARD FOR
+        SELECT Orden, CodigoCredito, MontoCuota, Saldo
+        FROM #CreditosPersonales
+        WHERE MontoCuota > 0
+        ORDER BY Orden;
+
+    OPEN curCreditos;
+
+    FETCH NEXT FROM curCreditos
+    INTO @OrdenCredito, @CodigoCredito, @MontoCuota, @SaldoCredito;
+
+    WHILE @@FETCH_STATUS = 0
+    BEGIN
+        SET @MontoPendiente = @MontoCuota;
+        SET @TipoPreferido =
+            CASE
+                WHEN ISNULL(@BonoFijoPeriodo, 0) <= 0 THEN 'BASE'
+                WHEN @OrdenCredito % 2 = 1 THEN 'BONO'
+                ELSE 'BASE'
+            END;
+
+        IF @TipoPreferido = 'BONO'
+        BEGIN
+            SET @MontoAplicar =
+                CASE
+                    WHEN @MontoPendiente <= @DisponibleBonoActual THEN @MontoPendiente
+                    ELSE @DisponibleBonoActual
+                END;
+
+            IF @MontoAplicar > 0
+            BEGIN
+                INSERT INTO #DeduccionesCredito (CodigoCredito, Monto, TipoAplicacion, Saldo)
+                VALUES (@CodigoCredito, @MontoAplicar, 'BONO', @SaldoCredito);
+
+                SET @DisponibleBonoActual = @DisponibleBonoActual - @MontoAplicar;
+                SET @MontoPendiente = @MontoPendiente - @MontoAplicar;
+            END;
+
+            SET @MontoAplicar =
+                CASE
+                    WHEN @MontoPendiente <= @DisponibleBaseActual THEN @MontoPendiente
+                    ELSE @DisponibleBaseActual
+                END;
+
+            IF @MontoAplicar > 0
+            BEGIN
+                INSERT INTO #DeduccionesCredito (CodigoCredito, Monto, TipoAplicacion, Saldo)
+                VALUES (@CodigoCredito, @MontoAplicar, 'BASE', @SaldoCredito);
+
+                SET @DisponibleBaseActual = @DisponibleBaseActual - @MontoAplicar;
+            END;
+        END
+        ELSE
+        BEGIN
+            SET @MontoAplicar =
+                CASE
+                    WHEN @MontoPendiente <= @DisponibleBaseActual THEN @MontoPendiente
+                    ELSE @DisponibleBaseActual
+                END;
+
+            IF @MontoAplicar > 0
+            BEGIN
+                INSERT INTO #DeduccionesCredito (CodigoCredito, Monto, TipoAplicacion, Saldo)
+                VALUES (@CodigoCredito, @MontoAplicar, 'BASE', @SaldoCredito);
+
+                SET @DisponibleBaseActual = @DisponibleBaseActual - @MontoAplicar;
+                SET @MontoPendiente = @MontoPendiente - @MontoAplicar;
+            END;
+
+            SET @MontoAplicar =
+                CASE
+                    WHEN @MontoPendiente <= @DisponibleBonoActual THEN @MontoPendiente
+                    ELSE @DisponibleBonoActual
+                END;
+
+            IF @MontoAplicar > 0
+            BEGIN
+                INSERT INTO #DeduccionesCredito (CodigoCredito, Monto, TipoAplicacion, Saldo)
+                VALUES (@CodigoCredito, @MontoAplicar, 'BONO', @SaldoCredito);
+
+                SET @DisponibleBonoActual = @DisponibleBonoActual - @MontoAplicar;
+            END;
+        END;
+
+        FETCH NEXT FROM curCreditos
+        INTO @OrdenCredito, @CodigoCredito, @MontoCuota, @SaldoCredito;
+    END;
+
+    CLOSE curCreditos;
+    DEALLOCATE curCreditos;
+
     INSERT INTO RH.Deducciones
     (
         EmpleadoId,
@@ -682,26 +798,22 @@ BEGIN
     SELECT
         @EmpleadoId,
         @FechaInicio,
-        CP.MontoCuota,
+        DC.Monto,
         N'Pago de prestamo',
         0,
         1,
-        CASE
-            WHEN ISNULL(@BonoFijoPeriodo, 0) <= 0 THEN 'BASE'
-            WHEN CP.Orden % 2 = 1 THEN 'BONO'
-            ELSE 'BASE'
-        END,
+        DC.TipoAplicacion,
         0,
         0,
         'UNICA',
-        CONCAT(N'AUTO_CREDITO_NOMINA:', CP.CodigoCredito),
-        CONCAT(N'AUTO_CREDITO_NOMINA | Credito ', CP.CodigoCredito, N' | Saldo: C$ ', CONVERT(NVARCHAR(30), CP.Saldo)),
+        CONCAT(N'AUTO_CREDITO_NOMINA:', DC.CodigoCredito),
+        CONCAT(N'AUTO_CREDITO_NOMINA | Credito ', DC.CodigoCredito, N' | Aplicado a ', DC.TipoAplicacion, N' | Saldo: C$ ', CONVERT(NVARCHAR(30), DC.Saldo)),
         1,
         @EstadoAprobadoId,
         @UsuarioId,
         SYSDATETIME()
-    FROM #CreditosPersonales CP
-    WHERE CP.MontoCuota > 0;
+    FROM #DeduccionesCredito DC
+    WHERE DC.Monto > 0;
 END
 GO
 
@@ -1131,6 +1243,8 @@ BEGIN
                 @FechaInicio = @FechaInicio,
                 @FechaFin = @FechaFin,
                 @BonoFijoPeriodo = @BonoFijoPeriodo,
+                @DisponibleBase = @TotalIngresosBase - ISNULL(@INSS,0) - ISNULL(@IR,0),
+                @DisponibleBono = @TotalIngresosBono,
                 @UsuarioId = @UsuarioId;
  
             /* =========================================================

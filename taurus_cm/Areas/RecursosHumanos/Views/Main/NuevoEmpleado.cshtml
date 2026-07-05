@@ -609,7 +609,7 @@
 
                                         <div class="col-md-3">
                                             <label for="BonoFijo" class="form-label fw-medium">
-                                                Bono fijo
+                                                Viatico
                                             </label>
                                             <div class="input-group">
                                                 <span class="input-group-text"><i class="fas fa-coins"></i></span>
@@ -1337,7 +1337,7 @@
                 if (!$('#SalarioBase').val()?.trim() || parseFloat($('#SalarioBase').val()) <= 0)
                     errores.push('El campo <b>Salario Base</b> es obligatorio y debe ser mayor a 0.');
                 if ($('#BonoFijo').val()?.trim() && parseFloat($('#BonoFijo').val()) < 0)
-                    errores.push('El campo <b>Bono Fijo</b> no puede ser menor a 0.');
+                    errores.push('El campo <b>Viatico</b> no puede ser menor a 0.');
                 if (!$('#CicloSalarialId').val()) errores.push('El campo <b>Frecuencia Pago</b> es obligatorio.');
 
                 // Bancarios si aplica (transferencia, según el texto del select)

@@ -7,7 +7,6 @@
     var culture = CultureInfo.InvariantCulture;
     var securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
     var puedeEditar = securityModel?.PermisoPorRecurso.PuedeEditar == true;
-    var puedeEliminar = securityModel?.PermisoPorRecurso.PuedeEliminar == true;
 }
 
 @section styles
@@ -23,6 +22,19 @@
         .soft-secondary { background: rgba(108,117,125,.12); color: #6c757d; }
         .soft-warning { background: rgba(255,193,7,.18); color: #8a6400; }
         .soft-danger { background: rgba(220,53,69,.12); color: #dc3545; }
+        .swal-adelanto-wide { width: min(1180px, 97vw) !important; }
+        .swal-adelanto-layout { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; align-items: stretch; }
+        .swal-adelanto-card { border: 1px solid rgba(0,0,0,.08); border-radius: 12px; padding: .9rem; background: #f8fafc; min-height: 112px; }
+        .swal-adelanto-card-wide { grid-column: span 2; }
+        .swal-adelanto-card-full { grid-column: 1 / -1; min-height: auto; }
+        .swal-adelanto-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+        .swal-adelanto-select { min-width: 0; }
+        @@media (max-width: 768px) {
+            .swal-adelanto-layout,
+            .swal-adelanto-summary { grid-template-columns: 1fr; }
+            .swal-adelanto-card-wide,
+            .swal-adelanto-card-full { grid-column: 1; }
+        }
     </style>
 }
 
@@ -41,7 +53,7 @@
                                 <i class="fas fa-history me-2"></i>
                                 Historial
                             </a>
-                            <a href="@Url.Action("Index", "AdelantoSalario", new { area = "RecursosHumanos" })" class="btn btn-light">
+                            <a href="javascript:void(0)" onclick="history.back()" class="btn btn-light">
                                 <i class="fas fa-arrow-left me-2"></i>
                                 Volver
                             </a>
@@ -64,7 +76,7 @@
                         </div>
                         <div class="col-md-2">
                             <div class="metric-card">
-                                <div class="metric-label">Bono fijo</div>
+                                <div class="metric-label">Viatico</div>
                                 <div class="metric-value text-info">C$ @Model.BonoFijo.ToString("N2")</div>
                             </div>
                         </div>
@@ -103,11 +115,10 @@
                                 <th>Aplicacion</th>
                                 <th class="text-end">Monto</th>
                                 <th class="text-end">Deduc. base</th>
-                                <th class="text-end">Deduc. bono</th>
+                                <th class="text-end">Deduc. viatico</th>
                                 <th>Estado solicitud</th>
                                 <th>Observacion</th>
                                 <th>Revision</th>
-                                <th class="text-end">Acciones</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -140,44 +151,6 @@
                                     </td>
                                     <td class="text-muted small">@item.Observacion</td>
                                     <td class="text-muted small">@item.ObservacionRevision</td>
-                                    <td class="text-end">
-                                        @if (item.PuedeAprobar && puedeEditar)
-                                        {
-                                            <button type="button"
-                                                    class="btn btn-sm btn-success btn-revisar-adelanto"
-                                                    data-accion="aprobar"
-                                                    data-deduccion-id="@item.Id"
-                                                    data-empleado-id="@item.EmpleadoId"
-                                                    data-empleado="@Model.NombreEmpleado"
-                                                    data-fecha-proceso="@item.Fecha.ToString("yyyy-MM-dd")"
-                                                    data-monto="@item.Monto.ToString(culture)">
-                                                Aprobar
-                                            </button>
-                                        }
-                                        @if (item.PuedeRechazar && puedeEliminar)
-                                        {
-                                            <button type="button"
-                                                    class="btn btn-sm btn-outline-danger btn-revisar-adelanto"
-                                                    data-accion="rechazar"
-                                                    data-deduccion-id="@item.Id"
-                                                    data-empleado-id="@item.EmpleadoId"
-                                                    data-empleado="@Model.NombreEmpleado"
-                                                    data-fecha-proceso="@item.Fecha.ToString("yyyy-MM-dd")"
-                                                    data-monto="@item.Monto.ToString(culture)">
-                                                Rechazar
-                                            </button>
-                                        }
-                                        @if (item.PuedeInactivar && puedeEliminar)
-                                        {
-                                            <button type="button"
-                                                    class="btn btn-sm btn-outline-danger btn-inactivar-adelanto"
-                                                    data-deduccion-id="@item.Id"
-                                                    data-empleado="@Model.NombreEmpleado"
-                                                    data-monto="@item.Monto.ToString(culture)">
-                                                Inactivar
-                                            </button>
-                                        }
-                                    </td>
                                 </tr>
                             }
                         </tbody>
@@ -199,8 +172,25 @@
                 const number = Number(value || 0);
                 return `C$ ${number.toLocaleString('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
             };
+            const escapeHtml = value => $('<div/>').text(value || '').html();
             const token = () => $('#antiForgeryAdelantos input[name="__RequestVerificationToken"]').val();
             const minimoRemanente = 0.01;
+            const sucursalesCaja = [
+                @foreach (var caja in Model.CajasDisponibles)
+                {
+                    <text>{ idCaja: @caja.IdCaja, idSucursal: @caja.IdSucursal, nombre: '@System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(caja.Sucursal)' },</text>
+                }
+            ];
+
+            const construirOpcionesSucursalCaja = sucursalSeleccionadaId => {
+                const seleccionado = Number(sucursalSeleccionadaId || 0);
+                const opciones = sucursalesCaja.map(caja => {
+                    const selected = caja.idSucursal === seleccionado ? 'selected' : '';
+                    return `<option value="${caja.idCaja}" ${selected}>${escapeHtml(caja.nombre)}</option>`;
+                }).join('');
+
+                return `<option value="">Seleccione caja/sucursal...</option>${opciones}`;
+            };
 
             const distribuirAdelanto = (proyeccion, tipoAplicacion, monto) => {
                 const netoBase = Math.max(Number(proyeccion?.netoBase || 0), 0);
@@ -299,6 +289,8 @@
                 const esAprobar = accion === 'aprobar';
                 let proyeccionRevision = null;
                 const monto = Number(btn.data('monto') || 0);
+                const observacionSolicitud = btn.data('observacion') || '';
+                const sucursalSeleccionadaId = btn.data('sucursal-id') || '';
 
                 if (esAprobar) {
                     Swal.fire({ title: 'Calculando proyeccion actual...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
@@ -315,33 +307,70 @@
 
                 const html = `
                     <div class="text-start">
-                        <div class="mb-2"><strong>Colaborador:</strong> ${btn.data('empleado')}</div>
-                        <div class="mb-3"><strong>Monto solicitado:</strong> ${formatMoney(monto)}</div>
-                        ${esAprobar ? `
-                            <label class="form-label fw-semibold">Aplicar deduccion a</label>
-                            <select id="swalTipoAplicacionAdelanto" class="form-control mb-3">
-                                <option value="BASE">Salario base</option>
-                                <option value="BONO" ${Number(proyeccionRevision?.bonoFijo || 0) <= 0 ? 'disabled' : ''}>Bono fijo</option>
-                                <option value="MIXTO" ${Number(proyeccionRevision?.bonoFijo || 0) <= 0 ? 'disabled' : ''}>Mixto</option>
-                            </select>
-                            <div class="border rounded p-2 mb-3 small bg-light">
-                                <div class="row g-2">
-                                    <div class="col-6"><strong>Neto base actual</strong><br>${formatMoney(proyeccionRevision?.netoBase)}</div>
-                                    <div class="col-6"><strong>Neto bono actual</strong><br>${formatMoney(proyeccionRevision?.netoBono)}</div>
-                                    <div class="col-6"><strong>Deduccion base</strong><br><span id="swalDeduccionBase">C$ 0.00</span></div>
-                                    <div class="col-6"><strong>Deduccion bono</strong><br><span id="swalDeduccionBono">C$ 0.00</span></div>
-                                    <div class="col-6"><strong>Queda base</strong><br><span id="swalQuedaBase">C$ 0.00</span></div>
-                                    <div class="col-6"><strong>Queda bono</strong><br><span id="swalQuedaBono">C$ 0.00</span></div>
-                                </div>
-                            </div>` : ''}
-                        <label class="form-label fw-semibold">Observacion</label>
-                        <textarea id="swalObservacionRevision" class="form-control" rows="3" placeholder="Opcional"></textarea>
+                        <div class="swal-adelanto-layout">
+                            <div class="swal-adelanto-card">
+                                <div class="metric-label mb-1">Colaborador</div>
+                                <div class="fw-bold mb-1">${escapeHtml(btn.data('empleado'))}</div>
+                                <div class="small text-muted">Solicitud de adelanto</div>
+                            </div>
+                            <div class="swal-adelanto-card">
+                                <div class="metric-label mb-1">Monto solicitado</div>
+                                <div class="fs-4 fw-bold text-primary">${formatMoney(monto)}</div>
+                                <div class="small text-muted">Monto requerido</div>
+                            </div>
+                            <div class="swal-adelanto-card">
+                                ${esAprobar ? `
+                                    <label class="form-label fw-semibold">Monto saldra de caja correspondiente</label>
+                                    <select id="swalSucursalCajaAdelanto" class="form-control swal-adelanto-select" required>
+                                        ${construirOpcionesSucursalCaja(sucursalSeleccionadaId)}
+                                    </select>` : `
+                                    <div class="metric-label mb-1">Accion</div>
+                                    <div class="fw-bold text-danger">Rechazar solicitud</div>
+                                    <div class="small text-muted">La solicitud quedara sin efecto.</div>`}
+                            </div>
+                            <div class="swal-adelanto-card">
+                                ${esAprobar ? `
+                                    <label class="form-label fw-semibold">Aplicar deduccion a</label>
+                                    <select id="swalTipoAplicacionAdelanto" class="form-control swal-adelanto-select">
+                                        <option value="BASE">Salario base</option>
+                                        <option value="BONO" ${Number(proyeccionRevision?.bonoFijo || 0) <= 0 ? 'disabled' : ''}>Viatico</option>
+                                        <option value="MIXTO" ${Number(proyeccionRevision?.bonoFijo || 0) <= 0 ? 'disabled' : ''}>Mixto</option>
+                                    </select>` : `
+                                    <div class="metric-label mb-1">Estado destino</div>
+                                    <div class="fw-bold">Rechazado</div>
+                                    <div class="small text-muted">Se registrara la observacion.</div>`}
+                            </div>
+                            <div class="swal-adelanto-card swal-adelanto-card-wide">
+                                <div class="metric-label mb-2">Motivo de la solicitud</div>
+                                ${observacionSolicitud ? escapeHtml(observacionSolicitud) : '<span class="text-muted">Sin motivo registrado.</span>'}
+                            </div>
+                            <div class="swal-adelanto-card swal-adelanto-card-wide">
+                                ${esAprobar ? `
+                                    <div class="metric-label mb-2">Como quedara la deduccion</div>
+                                    <div class="swal-adelanto-summary small">
+                                        <div><strong>Disponible en salario base</strong><br>${formatMoney(proyeccionRevision?.netoBase)}</div>
+                                        <div><strong>Disponible en viatico</strong><br>${formatMoney(proyeccionRevision?.netoBono)}</div>
+                                        <div><strong>Descuento al salario base</strong><br><span id="swalDeduccionBase">C$ 0.00</span></div>
+                                        <div><strong>Descuento al viatico</strong><br><span id="swalDeduccionBono">C$ 0.00</span></div>
+                                        <div><strong>Saldo base despues</strong><br><span id="swalQuedaBase">C$ 0.00</span></div>
+                                        <div><strong>Saldo viatico despues</strong><br><span id="swalQuedaBono">C$ 0.00</span></div>
+                                    </div>` : `
+                                    <div class="metric-label mb-2">Confirmacion</div>
+                                    <div class="alert alert-danger mb-0">Esta accion rechazara la solicitud seleccionada.</div>`}
+                            </div>
+                            <div class="swal-adelanto-card swal-adelanto-card-full">
+                                <label class="form-label fw-semibold">Observacion</label>
+                                <textarea id="swalObservacionRevision" class="form-control" rows="3" placeholder="Opcional"></textarea>
+                                <div class="small text-muted mt-2">La sucursal de caja se solicita para proceso futuro; todavia no se guarda.</div>
+                            </div>
+                        </div>
                     </div>`;
 
                 const result = await Swal.fire({
                     icon: esAprobar ? 'question' : 'warning',
                     title: esAprobar ? 'Aprobar solicitud' : 'Rechazar solicitud',
                     html: html,
+                    customClass: { popup: 'swal-adelanto-wide' },
                     showCancelButton: true,
                     confirmButtonText: esAprobar ? 'Aprobar' : 'Rechazar',
                     cancelButtonText: 'Cancelar',
@@ -352,10 +381,18 @@
                             $('#swalTipoAplicacionAdelanto').on('change', () => refrescarResumenAprobacion(proyeccionRevision, monto));
                         }
                     },
-                    preConfirm: () => ({
-                        observacion: document.getElementById('swalObservacionRevision').value || '',
-                        tipoAplicacion: esAprobar ? document.getElementById('swalTipoAplicacionAdelanto').value : 'BASE'
-                    })
+                    preConfirm: () => {
+                        if (esAprobar && !document.getElementById('swalSucursalCajaAdelanto').value) {
+                            Swal.showValidationMessage('Debes seleccionar la sucursal de caja.');
+                            return false;
+                        }
+
+                        return {
+                            observacion: document.getElementById('swalObservacionRevision').value || '',
+                            tipoAplicacion: esAprobar ? document.getElementById('swalTipoAplicacionAdelanto').value : 'BASE',
+                            idCaja: esAprobar ? document.getElementById('swalSucursalCajaAdelanto').value : ''
+                        };
+                    }
                 });
 
                 if (!result.isConfirmed) {
@@ -372,6 +409,7 @@
                     data: {
                         __RequestVerificationToken: token(),
                         DeduccionId: btn.data('deduccion-id'),
+                        IdCaja: result.value.idCaja,
                         TipoAplicacion: result.value.tipoAplicacion,
                         Observacion: result.value.observacion
                     },

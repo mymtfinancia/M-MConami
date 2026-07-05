@@ -118,6 +118,12 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
             public string Estado { get; set; }
             public List<ConceptoNominaViewModel> ListaIngresos { get; set; } = new();
             public List<ConceptoNominaViewModel> ListaDeducciones { get; set; } = new();
+            public decimal TotalIngresosBase { get; set; }
+            public decimal TotalIngresosBono { get; set; }
+            public decimal TotalDeduccionesBase { get; set; }
+            public decimal TotalDeduccionesBono { get; set; }
+            public decimal NetoBase => TotalIngresosBase - TotalDeduccionesBase;
+            public decimal NetoBono => TotalIngresosBono - TotalDeduccionesBono;
             public decimal TotalIngresos { get; set; }
             public decimal TotalDeducciones { get; set; }
             public decimal NetoPagar => TotalIngresos - TotalDeducciones;

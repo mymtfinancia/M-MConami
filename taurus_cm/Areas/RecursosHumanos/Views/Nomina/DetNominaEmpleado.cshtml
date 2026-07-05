@@ -2,6 +2,8 @@
 @model NominaViewModels.VerDetalleNominaViewModel
 @{
     ViewData["Title"] = "Detalle de Nómina";
+    string TextoConceptoNomina(string valor) =>
+        string.Equals(valor, "Bono Fijo", StringComparison.OrdinalIgnoreCase) ? "Viatico" : valor;
 }
 
 <style>
@@ -192,7 +194,7 @@
                     <div class="row g-3 align-items-center w-100">
                         <div class="col-lg-6">
                             <div class="d-flex align-items-center gap-3 flex-grow-1 min-w-0">
-                                <a href="@Url.Action("CrearNomina", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })"
+                                <a href="javascript:void(0)" onclick="history.back()"
                                    class="btn btn-sm btn-outline-secondary flex-shrink-0" title="Volver">
                                     <i class="ti ti-arrow-left"></i>
                                 </a>
@@ -260,7 +262,7 @@
                                         {
                                             <tr>
                                                 <td class="ps-0 py-1 text-dark">
-                                                    @ing.Nombre
+                                                    @TextoConceptoNomina(ing.Nombre)
                                                     @if (!string.IsNullOrEmpty(ing.Detalle))
                                                     {
                                                         <span class="ms-1  text-muted">(@ing.Detalle)</span>
@@ -295,7 +297,7 @@
                                         {
                                             <tr>
                                                 <td class="ps-0 py-1 text-dark">
-                                                    @ded.Nombre
+                                                    @TextoConceptoNomina(ded.Nombre)
                                                     @if (!string.IsNullOrEmpty(ded.Detalle))
                                                     {
                                                         <span class="ms-1  text-muted">@ded.Detalle</span>
@@ -333,7 +335,7 @@
                                     @foreach (var pat in Model.AportesPatronales)
                                     {
                                         <div style="margin-right: 10px;">
-                                            <span>@pat.Nombre:</span>
+                                            <span>@TextoConceptoNomina(pat.Nombre):</span>
                                             <span class="fw-medium text-dark">@pat.Monto.ToString("N2")</span>
                                         </div>
                                     }

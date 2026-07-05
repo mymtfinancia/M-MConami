@@ -37,12 +37,28 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             return View(modelo);
         }
         #endregion
+        [SecurityFilter("Index")]
         public async Task<IActionResult> Bandeja(int? empleadoId = null)
         {
             try
             {
-                ViewBag.Title = "Bandeja de solicitudes";
+                ViewBag.Title = "Historial y gestión de solicitudes";
                 var modelo = await _vacacionesDataAccess.ObtenerBandejaAsync(empleadoId);
+                return View(modelo);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                TempData["error"] = ex.Message;
+                return RedirectToAction("Index");
+            }
+        }
+
+        public async Task<IActionResult> ControlMensual(int? anio = null, int? mes = null, int? sucursalId = null)
+        {
+            try
+            {
+                ViewBag.Title = "Control mensual de vacaciones";
+                var modelo = await _vacacionesDataAccess.ObtenerControlMensualAsync(anio, mes, sucursalId);
                 return View(modelo);
             }
             catch (UnauthorizedAccessException ex)
@@ -74,7 +90,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             }
         }
 
-        [SecurityFilter("Bandeja")]
+        [SecurityFilter("Index")]
         public async Task<IActionResult> Comprobante(int id)
         {
             if (!PuedeDescargarRecurso())
@@ -150,7 +166,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [SecurityFilter("Bandeja")]
+        [SecurityFilter("Index")]
         public async Task<IActionResult> Aprobar(int id, string? observacionRevision)
         {
             try
@@ -179,7 +195,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [SecurityFilter("Bandeja")]
+        [SecurityFilter("Index")]
         public async Task<IActionResult> Rechazar(int id, string? observacionRevision)
         {
             try
@@ -208,7 +224,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        [SecurityFilter("Bandeja")]
+        [SecurityFilter("Index")]
         public async Task<IActionResult> Anular(int id, string? observacionRevision)
         {
             try

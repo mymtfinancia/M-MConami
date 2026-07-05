@@ -2,6 +2,8 @@
 @model NominaViewModels.VerDetalleNominaViewModel
 @{
     Layout = null;
+    string TextoConceptoNomina(string valor) =>
+        string.Equals(valor, "Bono Fijo", StringComparison.OrdinalIgnoreCase) ? "Viatico" : valor;
 }
 <!DOCTYPE html>
 <html lang="es">
@@ -204,7 +206,7 @@
                                 {
                                     <tr>
                                         <td>
-                                            @item.Nombre
+                                            @TextoConceptoNomina(item.Nombre)
                                             @if (!string.IsNullOrWhiteSpace(item.Detalle))
                                             {
                                                 <span class="muted">(@item.Detalle)</span>
@@ -239,7 +241,7 @@
                                 {
                                     <tr>
                                         <td>
-                                            @item.Nombre
+                                            @TextoConceptoNomina(item.Nombre)
                                             @if (!string.IsNullOrWhiteSpace(item.Detalle))
                                             {
                                                 <span class="muted">(@item.Detalle)</span>

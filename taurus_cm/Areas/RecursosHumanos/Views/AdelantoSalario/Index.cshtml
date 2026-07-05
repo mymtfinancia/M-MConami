@@ -45,10 +45,6 @@
                             <div class="text-muted">Crea solicitudes, revisa el disponible proyectado y aprueba antes de que afecten la nomina.</div>
                         </div>
                         <div class="d-flex flex-wrap gap-2">
-                            <a href="@Url.Action("Historial", "AdelantoSalario", new { area = "RecursosHumanos" })" class="btn btn-outline-primary">
-                                <i class="fas fa-history me-2"></i>
-                                Historial
-                            </a>
                             @if (Model.PuedeCrearRegistro && puedeEditar)
                             {
                                 <button type="button" class="btn btn-primary" id="btnNuevoAdelanto">
@@ -56,10 +52,6 @@
                                     Crear solicitud
                                 </button>
                             }
-                            <a href="@Url.Action("Index", "Deducciones", new { area = "RecursosHumanos" })" class="btn btn-light">
-                                <i class="fas fa-arrow-left me-2"></i>
-                                Volver
-                            </a>
                         </div>
                     </div>
                 </div>
@@ -80,7 +72,8 @@
                         </div>
                         <div class="col-md-4 col-lg-2">
                             <label class="form-label fw-semibold">Fecha proyeccion</label>
-                            <input type="date" class="form-control" name="fechaProceso" id="fechaProcesoFiltro" value="@fechaProceso" />
+                            <input type="hidden" name="fechaProceso" value="@fechaProceso" />
+                            <input type="date" class="form-control" id="fechaProcesoFiltro" value="@fechaProceso" disabled />
                         </div>
                         <div class="col-md-4 col-lg-3">
                             <label class="form-label fw-semibold">Quincena detectada</label>
@@ -135,7 +128,7 @@
                                 <th>Cargo</th>
                                 <th>Frecuencia</th>
                                 <th class="text-end">Salario base</th>
-                                <th class="text-end">Bono fijo</th>
+                                <th class="text-end">Viatico</th>
                                 <th class="text-end">Neto disponible</th>
                                 <th class="text-end">Acciones</th>
                             </tr>
@@ -192,7 +185,7 @@
                     </div>
                     <div class="col-md-4">
                         <label class="form-label fw-semibold">Fecha proyeccion</label>
-                        <input id="fechaProcesoModal" type="date" class="form-control" value="@fechaProceso" />
+                        <input id="fechaProcesoModal" type="date" class="form-control" value="@fechaProceso" disabled />
                     </div>
                 </div>
 
@@ -201,25 +194,34 @@
                 </div>
 
                 <div id="proyeccionAdelanto" class="projection-box mt-3 d-none">
-                    <div class="row g-3 small">
-                        <div class="col-md-4"><strong>Salario base</strong><div id="lblSalarioBase">C$ 0.00</div></div>
-                        <div class="col-md-4"><strong>Bono fijo</strong><div id="lblBonoFijo">C$ 0.00</div></div>
-                        <div class="col-md-4"><strong>Bonificaciones</strong><div id="lblBonificaciones">C$ 0.00</div></div>
-                        <div class="col-md-4"><strong>INSS estimado</strong><div id="lblInss">C$ 0.00</div></div>
-                        <div class="col-md-4"><strong>Otras deducciones</strong><div id="lblDeducciones">C$ 0.00</div></div>
-                        <div class="col-md-4"><strong>Neto disponible</strong><div id="lblNeto" class="fw-bold text-success">C$ 0.00</div></div>
+                    <div class="row g-3 align-items-center">
+                        <div class="col-md-7">
+                            <div class="metric-label">Monto sugerido para solicitar</div>
+                            <div id="lblMaximoSugerido" class="metric-value text-success">C$ 0.00</div>
+                            <div class="small text-muted">Equivale al 25% de salario base mas viatico del periodo proyectado.</div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="metric-label">Neto disponible proyectado</div>
+                            <div id="lblNeto" class="metric-value">C$ 0.00</div>
+                            <div class="small text-muted">No se permite consumir todo el neto disponible.</div>
+                        </div>
                     </div>
                 </div>
 
                 <div id="formAdelanto" class="row g-3 mt-1 d-none">
                     <div class="col-md-12">
                         <div class="alert alert-light border mb-0">
-                            La aplicacion a salario base, bono fijo o mixto se define al aprobar la solicitud.
+                            La aplicacion a salario base, viatico o mixto se define al aprobar la solicitud.
                         </div>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-semibold">Monto</label>
                         <input id="montoAdelanto" type="number" min="0.01" step="0.01" class="form-control" placeholder="0.00" />
+                    </div>
+                    <div id="motivoExcesoContainer" class="col-md-12 d-none">
+                        <label class="form-label fw-semibold">Motivo del monto solicitado</label>
+                        <textarea id="observacionAdelanto" class="form-control" rows="3" maxlength="500" placeholder="Explica por que necesita solicitar mas del monto sugerido."></textarea>
+                        <div class="small text-muted mt-1">Este motivo se mostrara al aprobar la solicitud.</div>
                     </div>
                 </div>
             </div>
@@ -248,7 +250,17 @@
             const token = () => $('#antiForgeryAdelantos input[name="__RequestVerificationToken"]').val();
             const minimoRemanente = 0.01;
 
-            function calcularDisponibleMaximo() {
+            function calcularMaximoSugerido() {
+                if (!proyeccionActual) {
+                    return 0;
+                }
+
+                const salarioBase = Number(proyeccionActual.salarioBase || 0);
+                const bonoFijo = Number(proyeccionActual.bonoFijo || 0);
+                return Math.round(((salarioBase + bonoFijo) * 0.25) * 100) / 100;
+            }
+
+            function calcularDisponiblePermitido() {
                 if (!proyeccionActual) {
                     return 0;
                 }
@@ -256,11 +268,17 @@
                 return Math.max(Number(proyeccionActual.netoDisponible || 0) - minimoRemanente, 0);
             }
 
-            function refrescarMaximoAdelanto() {
-                const maximo = calcularDisponibleMaximo();
-                $('#montoAdelanto').attr('max', maximo.toFixed(2));
-                $('#btnGuardarAdelanto').prop('disabled', maximo <= 0);
-                return maximo;
+            function refrescarEstadoMonto() {
+                const maximoSugerido = calcularMaximoSugerido();
+                const disponible = calcularDisponiblePermitido();
+                const monto = Number($('#montoAdelanto').val() || 0);
+                const requiereMotivo = monto > maximoSugerido;
+
+                $('#motivoExcesoContainer').toggleClass('d-none', !requiereMotivo);
+                $('#observacionAdelanto').prop('required', requiereMotivo);
+                $('#btnGuardarAdelanto').prop('disabled', disponible <= 0);
+
+                return { maximoSugerido, disponible, requiereMotivo };
             }
 
             $('#tblEmpleadosAdelanto').DataTable({
@@ -280,6 +298,8 @@
                 $('#empleadoAdelantoId').val('').trigger('change');
                 $('#fechaProcesoModal').val($('#fechaProcesoFiltro').val());
                 $('#montoAdelanto').val('');
+                $('#observacionAdelanto').val('').prop('required', false);
+                $('#motivoExcesoContainer').addClass('d-none');
                 $('#proyeccionAdelanto, #formAdelanto').addClass('d-none');
                 $('#mensajeProyeccion').removeClass('d-none alert-danger').addClass('alert-info').text('Selecciona un colaborador para cargar su informacion.');
                 $('#btnGuardarAdelanto').prop('disabled', true);
@@ -308,26 +328,22 @@
                     });
 
                     proyeccionActual = response.data;
-                    const bonificaciones = Number(proyeccionActual.bonificacionesBase || 0) + Number(proyeccionActual.bonificacionesBono || 0);
-                    const deducciones = Number(proyeccionActual.deduccionesBase || 0) + Number(proyeccionActual.deduccionesBono || 0);
                     const netoDisponible = Number(proyeccionActual.netoDisponible || 0);
+                    const maximoSugerido = calcularMaximoSugerido();
 
-                    $('#lblSalarioBase').text(formatMoney(proyeccionActual.salarioBase));
-                    $('#lblBonoFijo').text(formatMoney(proyeccionActual.bonoFijo));
-                    $('#lblBonificaciones').text(formatMoney(bonificaciones));
-                    $('#lblInss').text(formatMoney(proyeccionActual.inss));
-                    $('#lblDeducciones').text(formatMoney(deducciones));
+                    $('#lblMaximoSugerido').text(formatMoney(maximoSugerido));
                     $('#lblNeto').text(formatMoney(netoDisponible));
                     $('#proyeccionAdelanto, #formAdelanto').removeClass('d-none');
                     $('#mensajeProyeccion').addClass('d-none');
-                    refrescarMaximoAdelanto();
+                    refrescarEstadoMonto();
                 } catch (xhr) {
                     const response = xhr.responseJSON;
                     $('#mensajeProyeccion').removeClass('d-none alert-info').addClass('alert-danger').text(response?.message || 'No se pudo cargar la informacion.');
                 }
             }
 
-            $('#empleadoAdelantoId, #fechaProcesoModal').on('change', cargarDisponible);
+            $('#empleadoAdelantoId').on('change', cargarDisponible);
+            $('#montoAdelanto').on('input', refrescarEstadoMonto);
 
             $('#btnGuardarAdelanto').on('click', function () {
                 if (!proyeccionActual) {
@@ -336,15 +352,20 @@
                 }
 
                 const monto = Number($('#montoAdelanto').val() || 0);
-                const disponible = calcularDisponibleMaximo();
+                const estadoMonto = refrescarEstadoMonto();
 
                 if (monto <= 0) {
                     Swal.fire('Validacion', 'Debes indicar un monto mayor a cero.', 'warning');
                     return;
                 }
 
-                if (monto > disponible) {
-                    Swal.fire('Validacion', `El monto supera el disponible permitido (${formatMoney(disponible)}). Debe quedar saldo disponible al colaborador.`, 'warning');
+                if (monto > estadoMonto.disponible) {
+                    Swal.fire('Validacion', `El monto supera el disponible permitido (${formatMoney(estadoMonto.disponible)}). Debe quedar saldo disponible al colaborador.`, 'warning');
+                    return;
+                }
+
+                if (estadoMonto.requiereMotivo && !$('#observacionAdelanto').val().trim()) {
+                    Swal.fire('Validacion', `Debes indicar un motivo porque el monto supera el sugerido (${formatMoney(estadoMonto.maximoSugerido)}).`, 'warning');
                     return;
                 }
 
@@ -358,7 +379,8 @@
                         EmpleadoId: $('#empleadoAdelantoId').val(),
                         FechaProceso: $('#fechaProcesoModal').val(),
                         Monto: monto,
-                        TipoAplicacion: 'MIXTO'
+                        TipoAplicacion: 'MIXTO',
+                        Observacion: $('#observacionAdelanto').val().trim()
                     },
                     headers: { 'RequestVerificationToken': token() },
                     success: function (response) {

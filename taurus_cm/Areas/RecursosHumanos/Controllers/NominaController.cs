@@ -291,12 +291,12 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 }
 
                 var modelo = await _nominaComponent.ObtenerReporteBaseBonoAsync(id, sucursalId);
-                ViewBag.Title = "Reporte nómina base y bono";
+                ViewBag.Title = "Reporte nómina base y viatico";
                 return View(modelo);
             }
             catch (Exception ex)
             {
-                TempData["Error"] = "No se pudo cargar el reporte base/bono: " + ex.Message;
+                TempData["Error"] = "No se pudo cargar el reporte base/viatico: " + ex.Message;
                 return RedirectToAction("CrearNomina", new { id });
             }
         }
@@ -357,7 +357,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             }
             catch (Exception ex)
             {
-                TempData["Error"] = "No se pudo exportar el reporte base/bono: " + ex.Message;
+                TempData["Error"] = "No se pudo exportar el reporte base/viatico: " + ex.Message;
                 return RedirectToAction("CrearNomina", new { id });
             }
         }
@@ -481,10 +481,10 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
             var headersBase = new List<string>
             {
-                "Codigo", "Empleado", "Sucursal", "Cargo", "Salario Base", "Bono Fijo",
-                "Ingresos Base", "Ingresos Bono", "Total Ingresos",
-                "Deducciones Base", "Deducciones Bono", "Total Deducciones",
-                "INSS", "IR", "Neto Base", "Neto Bono", "Neto Pagar"
+                "Codigo", "Empleado", "Sucursal", "Cargo", "Salario Base", "Viatico",
+                "Ingresos Base", "Ingresos Viatico", "Total Ingresos",
+                "Deducciones Base", "Deducciones Viatico", "Total Deducciones",
+                "INSS", "IR", "Neto Base", "Neto Viatico", "Neto Pagar"
             };
 
             var headers = headersBase.ToArray();
@@ -678,10 +678,10 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         {
             using var package = new ExcelPackage();
             CrearHojaPlanilla(package, modelo, "Base", false);
-            CrearHojaPlanilla(package, modelo, "Bono Fijo", true);
+            CrearHojaPlanilla(package, modelo, "Viatico", true);
 
             var sufijoSucursal = modelo.SucursalId.HasValue ? $"_Sucursal_{modelo.SucursalId}" : string.Empty;
-            return ArchivoExcel(package, $"Reporte_Base_Bono_Nomina_{modelo.PeriodoId}{sufijoSucursal}.xlsx");
+            return ArchivoExcel(package, $"Reporte_Base_Viatico_Nomina_{modelo.PeriodoId}{sufijoSucursal}.xlsx");
         }
 
         private static void CrearHojaPlanilla(ExcelPackage package, NominaViewModels.ReporteNominaBaseBonoViewModel modelo, string nombreHoja, bool esBono)
@@ -694,7 +694,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             sheet.Cells[2, 1, 2, totalColumns].Merge = true;
             sheet.Cells[2, 1].Value = $"PLANILLA SALARIAL DEL {modelo.RangoFechas}".ToUpperInvariant();
             sheet.Cells[3, 1, 3, totalColumns].Merge = true;
-            sheet.Cells[3, 1].Value = esBono ? "BONO FIJO" : "SALARIO BASE";
+            sheet.Cells[3, 1].Value = esBono ? "VIATICO" : "SALARIO BASE";
 
             sheet.Cells[1, 1, 3, totalColumns].Style.Font.Bold = true;
             sheet.Cells[1, 1, 3, totalColumns].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
@@ -809,7 +809,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
             var headers = new[]
             {
-                "Codigo", "Empleado", "Cargo", "Sucursal", "Salario Base", "Bono Fijo",
+                "Codigo", "Empleado", "Cargo", "Sucursal", "Salario Base", "Viatico",
                 "Total Ingresos", "Total Deducciones", "Neto Pagar",
                 "Base INSS", "INSS Laboral", "INSS Patronal", "IR"
             };

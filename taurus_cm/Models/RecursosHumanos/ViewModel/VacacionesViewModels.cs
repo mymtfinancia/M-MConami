@@ -3,6 +3,10 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
     public class VacacionesIndexViewModel
     {
         public List<VacacionEmpleadoListadoViewModel> Empleados { get; set; } = new();
+        public List<VacacionEmpleadoListadoViewModel> TopSaldosAltos => Empleados
+            .OrderByDescending(x => x.SaldoDisponible)
+            .Take(10)
+            .ToList();
         public bool PuedeCrearSolicitud { get; set; }
         public bool PuedeVerBandeja { get; set; }
         public bool PuedeSeleccionarEmpleado { get; set; }
@@ -38,6 +42,39 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public bool PuedeGestionar { get; set; }
         public int? EmpleadoFiltroId { get; set; }
         public string EmpleadoFiltroNombre { get; set; } = string.Empty;
+    }
+
+    public class VacacionesControlMensualViewModel
+    {
+        public int Anio { get; set; }
+        public int Mes { get; set; }
+        public int? SucursalId { get; set; }
+        public string NombreMes { get; set; } = string.Empty;
+        public List<SucursalFiltroVacacionesViewModel> Sucursales { get; set; } = new();
+        public List<VacacionesControlMensualFilaViewModel> Filas { get; set; } = new();
+        public decimal TotalRecibido => Filas.Sum(x => x.DiasRecibidos);
+        public decimal TotalSolicitado => Filas.Sum(x => x.DiasSolicitados);
+        public decimal TotalTomado => Filas.Sum(x => x.DiasTomados);
+        public decimal TotalSaldo => Filas.Sum(x => x.SaldoDisponible);
+    }
+
+    public class SucursalFiltroVacacionesViewModel
+    {
+        public int Id { get; set; }
+        public string Nombre { get; set; } = string.Empty;
+    }
+
+    public class VacacionesControlMensualFilaViewModel
+    {
+        public int EmpleadoId { get; set; }
+        public string CodigoEmpleado { get; set; } = string.Empty;
+        public string NombreEmpleado { get; set; } = string.Empty;
+        public string Cargo { get; set; } = string.Empty;
+        public string Sucursal { get; set; } = string.Empty;
+        public decimal DiasRecibidos { get; set; }
+        public decimal DiasSolicitados { get; set; }
+        public decimal DiasTomados { get; set; }
+        public decimal SaldoDisponible { get; set; }
     }
 
     public class VacacionEmpleadoDetalleViewModel

@@ -73,8 +73,7 @@
                                 <i class="fas fa-sync-alt me-2"></i>
                                 Refrescar
                             </button>
-                            <a href="@Url.Action("Index", "Deducciones", new { area = "RecursosHumanos" })"
-                               class="btn btn-light">
+                            <a href="javascript:void(0)" onclick="history.back()" class="btn btn-light">
                                 <i class="fas fa-arrow-left me-2"></i>
                                 Volver
                             </a>
@@ -94,7 +93,7 @@
                     {
                         <div class="alert alert-info mb-3">
                             <strong>La nomina esta abierta, pero aun no esta calculada.</strong>
-                            Primero genera/calcula la nomina para que esta pantalla pueda leer salario base, bono, INSS, bonificaciones y deducciones reales del periodo.
+                            Primero genera/calcula la nomina para que esta pantalla pueda leer salario base, viatico, INSS, bonificaciones y deducciones reales del periodo.
                         </div>
                     }
                     else if (!Model.Creditos.Any())
@@ -147,7 +146,7 @@
                                 <th>Nomina</th>
                                 <th>Credito</th>
                                 <th class="text-end">Salario base</th>
-                                <th class="text-end">Bono</th>
+                                <th class="text-end">Viatico</th>
                                 <th class="text-end">Bonif.</th>
                                 <th class="text-end">Deducc.</th>
                                 <th class="text-end">Neto actual</th>
@@ -255,7 +254,7 @@
                 const proyectado = Number(btn.data('proyectado') || 0);
                 const fecha = btn.data('nomina-fecha') || new Date().toISOString().substring(0, 10);
                 const opcionesAplicacion = tieneBono
-                    ? `<option value="MIXTO">Mixto</option><option value="BASE">Salario base</option><option value="BONO">Bono</option>`
+                    ? `<option value="MIXTO">Mixto</option><option value="BASE">Salario base</option><option value="BONO">Viatico</option>`
                     : `<option value="BASE">Salario base</option>`;
 
                 const html = `
@@ -267,7 +266,7 @@
                         </div>
                         <div class="row g-2 small">
                             <div class="col-6"><strong>Salario base:</strong><br>${formatMoney(btn.data('salario'))}</div>
-                            <div class="col-6"><strong>Bono/bonificaciones:</strong><br>${formatMoney(bonoTotal)}</div>
+                            <div class="col-6"><strong>Viatico/bonificaciones:</strong><br>${formatMoney(bonoTotal)}</div>
                             <div class="col-6"><strong>Deducciones actuales:</strong><br>${formatMoney(btn.data('deducciones'))}</div>
                             <div class="col-6"><strong>Neto actual:</strong><br>${formatMoney(btn.data('neto'))}</div>
                             <div class="col-6"><strong>Cuota a deducir:</strong><br><span class="text-danger fw-bold">${formatMoney(cuota)}</span></div>

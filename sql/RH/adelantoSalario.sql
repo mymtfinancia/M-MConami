@@ -236,3 +236,75 @@ BEGIN
     ORDER BY E.Sucursal, E.Cargo, E.NombreEmpleado;
 END
 GO
+
+/* ============================================================
+   ADELANTO DE SALARIO - TRANSACCION DE CAJA
+   Registra el egreso en caja usando el SP central de Caja.
+   ============================================================ */
+
+CREATE OR ALTER PROCEDURE [RH].[sp_CrearTransaccionCajaAdelantoSalario]
+(
+    @IdCaja INT,
+    @UsuarioId UNIQUEIDENTIFIER,
+    @MontoAprobado DECIMAL(12,2)
+)
+AS
+BEGIN
+    SET NOCOUNT ON;
+    SET XACT_ABORT ON;
+
+    DECLARE
+        @MovimientoId INT = 2, -- Egreso
+        @IdMoneda INT = 2, -- Cordobas
+        @TipoTransaccionId INT = NULL,
+        @Descripcion VARCHAR(100) = 'Adelanto de salario aprobado',
+        @Referencia VARCHAR(50) = 'RH_ADELANTO',
+        @FechaTransaccion DATETIME = GETDATE();
+
+    IF ISNULL(@MontoAprobado, 0) <= 0
+        THROW 52720, 'El monto aprobado debe ser mayor a cero.', 1;
+
+    IF NOT EXISTS
+    (
+        SELECT 1
+        FROM Caja.Cajas C
+        WHERE C.Id = @IdCaja
+          AND C.IdEstado = 3
+    )
+        THROW 52722, 'La caja seleccionada no existe o no esta abierta.', 1;
+
+    SELECT TOP 1
+        @TipoTransaccionId = TT.Id
+    FROM Catalogo.TipoTransaccion TT
+    WHERE TT.Movimiento_id = @MovimientoId
+      AND
+      (
+            UPPER(ISNULL(TT.Codigo, '')) IN ('RH_ADELANTO', 'ADELANTO', 'ADELANTO_SALARIO')
+         OR UPPER(ISNULL(TT.Nombre, '')) LIKE '%ADELANTO%'
+         OR UPPER(ISNULL(TT.Descripcion, '')) LIKE '%ADELANTO%'
+      )
+    ORDER BY
+        CASE
+            WHEN UPPER(ISNULL(TT.Codigo, '')) = 'RH_ADELANTO' THEN 1
+            WHEN UPPER(ISNULL(TT.Codigo, '')) = 'ADELANTO_SALARIO' THEN 2
+            WHEN UPPER(ISNULL(TT.Codigo, '')) = 'ADELANTO' THEN 3
+            ELSE 9
+        END,
+        TT.Id;
+
+    IF @TipoTransaccionId IS NULL
+        THROW 52721, 'No existe un tipo de transaccion de caja para adelanto de salario.', 1;
+
+    EXEC [Caja].[CrearTransaccion]
+        @IdCaja = @IdCaja,
+        @MontoTransaccion = @MontoAprobado,
+        @MovimientoId = @MovimientoId,
+        @IdMoneda = @IdMoneda,
+        @Descripcion = @Descripcion,
+        @Referencia = @Referencia,
+        @FechaTransaccion = @FechaTransaccion,
+        @TipoTransaccionId = @TipoTransaccionId,
+        @UsuarioId = @UsuarioId,
+        @IdRerencia = NULL;
+END
+GO

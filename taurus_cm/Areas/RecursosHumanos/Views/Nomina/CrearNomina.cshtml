@@ -108,7 +108,7 @@
                         </div>
 
                         <div class="d-flex flex-wrap gap-2 align-items-end">
-                            <a href="@Url.Action(actionListado, controllerGestion, new { area = "RecursosHumanos" })" class="btn btn-outline-secondary">
+                            <a href="javascript:void(0)" onclick="history.back()" class="btn btn-outline-secondary">
                                 <i class="fas fa-arrow-left me-2"></i>Volver al listado
                             </a>
                         </div>
@@ -198,14 +198,14 @@
                                                href="@Url.Action("ReporteBaseBono", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })">
 
                                                 <i class="fas fa-columns mr-2 text-info"></i>
-                                                Nómina base y bono
+                                                Nómina base y viatico
                                             </a>
 
                                             <a class="dropdown-item"
                                                href="@Url.Action("ExcelReporteBaseBono", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })">
 
                                                 <i class="fas fa-file-excel mr-2 text-success"></i>
-                                                Excel base y bono
+                                                Excel base y viatico
                                             </a>
 
                                             </div>
@@ -260,7 +260,8 @@
                                     <th class="text-uppercase text-muted-2">Empleado</th>
                                     <th class="text-uppercase text-muted-2">Cargo</th>
                                     <th class="text-uppercase text-muted-2">Sucursal</th>
-                                    <th class="text-end text-uppercase text-muted-2">Ingresos</th>
+                                    <th class="text-end text-uppercase text-muted-2">Ingresos base</th>
+                                    <th class="text-end text-uppercase text-muted-2">Ingresos viatico</th>
                                     <th class="text-end text-uppercase text-muted-2">Deducciones</th>
                                     <th class="text-end text-uppercase text-muted-2 pe-4">Neto a pagar</th>
                                     <th class="text-center text-uppercase text-muted-2" style="width:90px;">Acciones</th>
@@ -303,13 +304,16 @@
                                             </td>
 
                                             <td class="text-end text-secondary">
-                                                C$ @item.Ingresos.ToString("N2")
-                                                <div class="small text-muted">Base: @item.IngresosBase.ToString("N2") | Bono: @item.IngresosBono.ToString("N2")</div>
+                                                C$ @item.IngresosBase.ToString("N2")
+                                            </td>
+
+                                            <td class="text-end text-secondary">
+                                                C$ @item.IngresosBono.ToString("N2")
                                             </td>
 
                                             <td class="text-end text-danger opacity-75">
                                                 C$ @item.Deducciones.ToString("N2")
-                                                <div class="small text-muted">Base: @item.DeduccionesBase.ToString("N2") | Bono: @item.DeduccionesBono.ToString("N2")</div>
+                                                <div class="small text-muted">Base: @item.DeduccionesBase.ToString("N2") | Viatico: @item.DeduccionesBono.ToString("N2")</div>
                                             </td>
 
                                             <td class="text-end pe-4">
@@ -329,7 +333,7 @@
                                 else
                                 {
                                     <tr>
-                                        <td colspan="8" class="text-center py-5 text-muted">
+                                        <td colspan="9" class="text-center py-5 text-muted">
                                             <i class="fas fa-info-circle me-2"></i>
                                             No hay empleados en esta nómina. Pulsa <strong>Generar nómina</strong> para calcular.
                                         </td>
@@ -345,7 +349,10 @@
                                             Totales generales
                                         </td>
                                         <td class="text-end py-3 text-secondary">
-                                            C$ @Model.TotalIngresosGeneral.ToString("N2")
+                                            C$ @Model.Detalles.Sum(x => x.IngresosBase).ToString("N2")
+                                        </td>
+                                        <td class="text-end py-3 text-secondary">
+                                            C$ @Model.Detalles.Sum(x => x.IngresosBono).ToString("N2")
                                         </td>
                                         <td class="text-end py-3 text-danger">
                                             C$ @Model.TotalDeduccionesGeneral.ToString("N2")

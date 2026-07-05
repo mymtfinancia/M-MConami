@@ -5,8 +5,6 @@
     ViewBag.Title = "Detalle de vacaciones";
     var securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
     var puedeEditar = securityModel?.PermisoPorRecurso.PuedeEditar == true;
-    var puedeEliminar = securityModel?.PermisoPorRecurso.PuedeEliminar == true;
-    var puedeDescargar = securityModel?.PermisoPorRecurso.DescargaReportes == true;
 }
 
 @section styles
@@ -87,31 +85,10 @@
                         </div>
 
                         <div class="d-flex flex-wrap gap-2">
-                            <a href="@Url.Action("Index", "Vacaciones", new { area = "RecursosHumanos" })"
-                               class="btn btn-light border">
+                            <a href="javascript:void(0)" onclick="history.back()" class="btn btn-light border">
                                 <i class="fas fa-arrow-left me-2"></i>
                                 Volver
                             </a>
-
-                            @if (Model.Solicitudes.Any(x =>
-                                x.EstadoCodigo == "PENDIENTE"
-                                || x.EstadoCodigo == "GENERADO"
-                                || x.EstadoCodigo == "APROBADO"))
-                            {
-                                <a href="@Url.Action("Bandeja", "Vacaciones", new { area = "RecursosHumanos", empleadoId = Model.EmpleadoId })"
-                                   class="btn btn-outline-primary">
-                                    <i class="fas fa-gavel me-2"></i>
-                                    Gestionar solicitudes
-                                </a>
-                            }
-
-                            @if (Model.PuedeCrearSolicitud && puedeEditar)
-                            {
-                                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalSolicitud">
-                                    <i class="fas fa-plus me-2"></i>
-                                    Crear solicitud
-                                </button>
-                            }
                         </div>
                     </div>
                 </div>
@@ -206,6 +183,30 @@
                 <div class="card-header bg-white border-0 py-3">
                     <h5 class="mb-0">Solicitudes del colaborador</h5>
                 </div>
+                <div class="border-top border-bottom bg-light bg-opacity-50 px-4 py-3">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-5 col-lg-4">
+                            <label class="form-label text-uppercase text-muted-2" style="font-size: 0.75rem;">Buscar</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0">
+                                    <i class="fas fa-search text-muted"></i>
+                                </span>
+                                <input type="text" id="inputSearchDetalle" class="form-control border-start-0 ps-0" placeholder="Buscar estado u observación...">
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-lg-4">
+                            <label class="form-label text-uppercase text-muted-2" style="font-size: 0.75rem;">Rango de solicitud</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control rh-filter-datepicker" id="fechaDesdeDetalleTabla" placeholder="Desde" autocomplete="off">
+                                <span class="input-group-text bg-white">al</span>
+                                <input type="text" class="form-control rh-filter-datepicker" id="fechaHastaDetalleTabla" placeholder="Hasta" autocomplete="off">
+                                <button class="btn btn-light border" type="button" id="btnLimpiarFechasDetalleTabla">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 <div class="table-responsive p-2">
                     <table id="tblSolicitudesDetalle" class="table table-hover align-middle mb-0 w-100">
                         <thead class="bg-light">
@@ -216,13 +217,12 @@
                                 <th class="text-end">Días</th>
                                 <th class="text-center">Estado</th>
                                 <th>Observación</th>
-                                <th class="text-end">Acciones</th>
                             </tr>
                         </thead>
                         <tbody>
                             @foreach (var item in Model.Solicitudes)
                             {
-                                <tr>
+                                <tr data-fecha-solicitud="@item.FechaSolicitud.ToString("yyyy-MM-dd")">
                                     <td>#@item.Id</td>
                                     <td>@item.FechaSolicitud.ToString("dd/MM/yyyy")</td>
                                     <td>@item.FechaInicio.ToString("dd/MM/yyyy") - @item.FechaFin.ToString("dd/MM/yyyy")</td>
@@ -236,41 +236,6 @@
                                             @if (!string.IsNullOrWhiteSpace(item.ObservacionRevision))
                                             {
                                                 <span class="small text-muted">Revisión: @item.ObservacionRevision</span>
-                                            }
-                                        </div>
-                                    </td>
-                                    <td class="text-end">
-                                        @{
-                                            var estadoCodigo = (item.EstadoCodigo ?? string.Empty).ToUpperInvariant();
-                                            var esPendiente = estadoCodigo == "PENDIENTE" || estadoCodigo == "GENERADO";
-                                            var esAprobado = estadoCodigo == "APROBADO";
-                                        }
-                                        <div class="d-flex justify-content-end gap-1">
-                                            @if (esPendiente && puedeEditar)
-                                            {
-                                                <button type="button" class="btn btn-sm btn-success btn-accion" data-action="aprobar" data-id="@item.Id">
-                                                    <i class="fas fa-check"></i>
-                                                </button>
-                                            }
-                                            @if (esPendiente && puedeEliminar)
-                                            {
-                                                <button type="button" class="btn btn-sm btn-warning btn-accion" data-action="rechazar" data-id="@item.Id">
-                                                    <i class="fas fa-ban"></i>
-                                                </button>
-                                            }
-                                            @if (esAprobado && puedeEliminar)
-                                            {
-                                                <button type="button" class="btn btn-sm btn-danger btn-accion" data-action="anular" data-id="@item.Id">
-                                                    <i class="fas fa-times-circle"></i>
-                                                </button>
-                                            }
-                                            @if (esAprobado && puedeDescargar)
-                                            {
-                                                <a class="btn btn-sm btn-primary"
-                                                   target="_blank"
-                                                   href="@Url.Action("Comprobante", "Vacaciones", new { area = "RecursosHumanos", id = item.Id })">
-                                                    <i class="fas fa-file-download"></i>
-                                                </a>
                                             }
                                         </div>
                                     </td>
@@ -373,7 +338,58 @@
 
     <script>
         $(document).ready(function () {
-            $('#tblSolicitudesDetalle').DataTable({ pageLength: 10, ordering: false, lengthChange: false });
+            $.fn.dataTable.ext.search.push(function (settings, data, dataIndex) {
+                if (settings.nTable.id !== 'tblSolicitudesDetalle') {
+                    return true;
+                }
+
+                const desde = $('#fechaDesdeDetalleTabla').val();
+                const hasta = $('#fechaHastaDetalleTabla').val();
+
+                if (!desde && !hasta) {
+                    return true;
+                }
+
+                const fechaSolicitud = $(settings.aoData[dataIndex].nTr).data('fecha-solicitud');
+
+                if (!fechaSolicitud) {
+                    return true;
+                }
+
+                if (desde && fechaSolicitud < desde) {
+                    return false;
+                }
+
+                if (hasta && fechaSolicitud > hasta) {
+                    return false;
+                }
+
+                return true;
+            });
+
+            const tablaDetalle = $('#tblSolicitudesDetalle').DataTable({ pageLength: 10, ordering: false, lengthChange: false });
+
+            $('#inputSearchDetalle').on('keyup', function () {
+                tablaDetalle.search(this.value).draw();
+            });
+
+            $('.rh-filter-datepicker').datepicker({
+                format: 'yyyy-mm-dd',
+                autoclose: true,
+                todayHighlight: true,
+                orientation: 'bottom auto'
+            }).on('changeDate', function () {
+                tablaDetalle.draw();
+            });
+
+            $('#fechaDesdeDetalleTabla, #fechaHastaDetalleTabla').on('change keyup', function () {
+                tablaDetalle.draw();
+            });
+
+            $('#btnLimpiarFechasDetalleTabla').on('click', function () {
+                $('#fechaDesdeDetalleTabla, #fechaHastaDetalleTabla').val('');
+                tablaDetalle.draw();
+            });
 
             $('.rh-datepicker').datepicker({
                 format: 'yyyy-mm-dd',
