@@ -21,6 +21,7 @@ using taurus_reports.Service;
 using WebEssentials.AspNetCore.Pwa;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -128,6 +129,7 @@ builder.Host.UseSerilog(((ctx, lc) => lc
 builder.Services.AddScoped<IApplicationUser, ApplicationUser>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 builder.Services.AddScoped<IReportsRepository, ReportsRepository>();
+builder.Services.AddTransient<IEmailSender, EmailSender>();
 
 //Tratamiento de imagenes
 builder.Services.AddScoped<IImageSharpDependency, ImageSharpDependency>();

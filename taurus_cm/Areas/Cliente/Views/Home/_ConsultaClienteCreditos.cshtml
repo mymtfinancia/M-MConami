@@ -1,0 +1,56 @@
+@model List<EstadoCuentaCartera>
+
+@{
+    string Money(decimal value) => value.ToString("N2");
+    string MoneyN(decimal? value) => value?.ToString("N2") ?? "0.00";
+    string DateN(DateTime? value) => value?.ToString("dd/MM/yyyy") ?? "";
+}
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info mb-0 text-center">
+        <div class="h3 text-muted mb-2"><i class="far fa-folder-open"></i></div>
+        <strong>No hay creditos registrados</strong>
+    </div>
+}
+else
+{
+    <table class="table table-bordered table-hover consulta-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Codigo</th>
+                <th>Estado</th>
+                <th>Situacion</th>
+                <th>Desembolso</th>
+                <th>Capital</th>
+                <th>Saldo</th>
+                <th>Mora</th>
+                <th>Cuotas mora</th>
+                <th>Ultimo pago</th>
+                <th>Oficial</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (var index = 0; index < Model.Count; index++)
+            {
+                var item = Model[index];
+                <tr>
+                    <td>@(index + 1)</td>
+                    <td>
+                        <a href="@Url.Action("EstadoDeCuentaComite", "Credito", new { area = "Reports", Id = item.IdCredito })">@item.CodigoCredito</a>
+                    </td>
+                    <td><span class="badge @(item.IdSituacion == 1 ? "badge-success" : "badge-secondary")">@item.Estado</span></td>
+                    <td>@item.Situacion</td>
+                    <td>@item.FechaDesembolso.ToString("dd/MM/yyyy")</td>
+                    <td>@Money(item.MontoDesembolsado)</td>
+                    <td>@Money(item.Saldo)</td>
+                    <td>@MoneyN(item.MontoEnMora)</td>
+                    <td>@item.CuotasEnMora</td>
+                    <td>@DateN(item.FechaDelUltimoPago)</td>
+                    <td>@item.Promotor</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

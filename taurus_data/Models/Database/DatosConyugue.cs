@@ -34,5 +34,7 @@ public partial class DatosConyugue
 
     public string Celular { get; set; }
 
+    public string Cedula { get; set; }
+
     public virtual DatosGeneralesCliente IdClienteNavigation { get; set; }
 }

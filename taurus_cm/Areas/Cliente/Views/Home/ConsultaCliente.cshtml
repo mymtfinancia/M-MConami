@@ -1,0 +1,532 @@
+@model ConsultaClienteViewModel
+
+@{
+    ViewData["Title"] = "Consulta de cliente";
+
+    string Money(decimal value) => value.ToString("N2");
+    string MoneyN(decimal? value) => value?.ToString("N2") ?? "0.00";
+    string DateN(DateTime? value) => value?.ToString("dd/MM/yyyy") ?? "";
+    string TextN(string? value) => string.IsNullOrWhiteSpace(value) ? "No especificado" : value;
+
+    var ultimoPago = Model.HistorialPagos.FirstOrDefault()?.FechaDePago;
+    var clienteNombre = Model.Cliente is null ? "Cliente no identificado" : $"{Model.Cliente.Nombres} {Model.Cliente.Apellidos}";
+}
+
+<style>
+    .consulta-page {
+        color: #22304a;
+    }
+
+    .consulta-title {
+        font-weight: 700;
+        color: #0d6efd;
+        letter-spacing: 0;
+    }
+
+    .consulta-shell {
+        border: 1px solid #dfe5ee;
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: 0 8px 24px rgba(33, 37, 41, .04);
+    }
+
+    .consulta-card {
+        border: 1px solid #e5eaf2;
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: 0 5px 16px rgba(33, 37, 41, .035);
+    }
+
+    .metric-icon {
+        width: 46px;
+        height: 46px;
+        border-radius: 8px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+    }
+
+    .info-grid dt {
+        font-size: .82rem;
+        margin-bottom: .15rem;
+        color: #202a3d;
+    }
+
+    .info-grid dd {
+        margin-bottom: .65rem;
+        color: #33405c;
+    }
+
+    .consulta-tabs .nav-link {
+        border: 0;
+        color: #34405a;
+        font-weight: 600;
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    .consulta-tabs .nav-link.active {
+        color: #0d6efd;
+        border-bottom: 2px solid #0d6efd;
+        background: transparent;
+    }
+
+    .consulta-table {
+        min-width: 980px;
+    }
+
+    .consulta-table th {
+        color: #202a3d;
+        font-size: .78rem;
+        border-top: 0;
+        background: #f8f9fa;
+    }
+
+    .consulta-table td {
+        vertical-align: middle;
+        color: #33405c;
+    }
+</style>
+
+<div class="container-fluid flex-grow-1 container-p-y consulta-page">
+    <div class="consulta-shell mb-4">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-lg-7">
+                    <h4 class="consulta-title mb-1">
+                        <i class="fas fa-id-card mr-2"></i> Consulta de cliente por cedula
+                    </h4>
+                    <div class="text-muted mb-4">Informacion consolidada del cliente</div>
+
+                    <form method="get" asp-action="ConsultaCliente" asp-controller="Home" asp-area="Cliente" class="js-form-consulta-cliente">
+                        <label class="form-label font-weight-semibold">Cedula del cliente</label>
+                        <div class="form-row">
+                            <div class="col-md-7 mb-2">
+                                <input name="cedula" value="@Model.Cedula" class="form-control form-control-lg js-cedula-consulta" placeholder="001-000000-0000A" autocomplete="off" autofocus />
+                            </div>
+                            <div class="col-md-auto mb-2">
+                                <button class="btn btn-primary btn-lg px-4 js-btn-consultar" type="submit">
+                                    <span class="js-normal"><i class="ion ion-ios-search"></i>&nbsp; Consultar</span>
+                                    <span class="js-loading d-none"><span class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>Consultando...</span>
+                                </button>
+                            </div>
+                            <div class="col-md-auto mb-2">
+                                <a class="btn btn-outline-secondary btn-lg px-4 js-btn-limpiar" href="@Url.Action("ConsultaCliente", "Home", new { area = "Cliente" })">
+                                    <span class="js-normal"><i class="fas fa-undo-alt"></i>&nbsp; Limpiar</span>
+                                    <span class="js-loading d-none"><span class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>Limpiando...</span>
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="col-lg-5 mt-3 mt-lg-0">
+                    @if (Model.Cliente is not null)
+                    {
+                        <div class="alert alert-primary mb-0 d-flex align-items-center">
+                            <span class="metric-icon bg-primary text-white mr-3">
+                                <i class="fas fa-user-check"></i>
+                            </span>
+                            <span>
+                                <strong>Cliente encontrado</strong><br />
+                                @clienteNombre<br />
+                                <span class="text-primary font-weight-semibold">Cedula:</span> @Model.Cliente.Cedula
+                            </span>
+                        </div>
+                    }
+                    else if (Model.BusquedaRealizada)
+                    {
+                        <div class="alert alert-warning mb-0">
+                            <strong>Sin coincidencias directas.</strong><br />
+                            Cedula consultada: @Model.Cedula
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (Model.BusquedaRealizada && !Model.TieneResultados)
+    {
+        <div class="alert alert-warning">
+            No se encontro informacion para la cedula <strong>@Model.Cedula</strong>.
+        </div>
+    }
+
+    @if (Model.TieneResultados)
+    {
+        <div class="row mb-4">
+            <div class="col-md-6 col-xl-2 mb-3">
+                <div class="consulta-card h-100">
+                    <div class="card-body d-flex align-items-center">
+                        <span class="metric-icon bg-primary text-white mr-3"><i class="far fa-folder-open"></i></span>
+                        <div>
+                            <div class="text-muted small">Solicitudes</div>
+                            <div class="h4 mb-0">@Model.Solicitudes.Count</div>
+                            <div class="text-muted small">Total realizadas</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-2 mb-3">
+                <div class="consulta-card h-100">
+                    <div class="card-body d-flex align-items-center">
+                        <span class="metric-icon bg-success text-white mr-3"><i class="fas fa-history"></i></span>
+                        <div>
+                            <div class="text-muted small">Devueltas</div>
+                            <div class="h4 mb-0">@Model.SolicitudesDevueltas.Count</div>
+                            <div class="text-muted small">Total devueltas</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-2 mb-3">
+                <div class="consulta-card h-100">
+                    <div class="card-body d-flex align-items-center">
+                        <span class="metric-icon bg-info text-white mr-3"><i class="fas fa-wallet"></i></span>
+                        <div>
+                            <div class="text-muted small">Creditos</div>
+                            <div class="h4 mb-0">@Model.Creditos.Count</div>
+                            <div class="text-muted small">Activos y cerrados</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-2 mb-3">
+                <div class="consulta-card h-100">
+                    <div class="card-body d-flex align-items-center">
+                        <span class="metric-icon bg-warning text-white mr-3"><i class="far fa-file-alt"></i></span>
+                        <div>
+                            <div class="text-muted small">Historial</div>
+                            <div class="h4 mb-0">@Model.HistorialCreditos.Count</div>
+                            <div class="text-muted small">Registros historicos</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-2 mb-3">
+                <div class="consulta-card h-100">
+                    <div class="card-body d-flex align-items-center">
+                        <span class="metric-icon bg-secondary text-white mr-3"><i class="fas fa-hand-holding-usd"></i></span>
+                        <div>
+                            <div class="text-muted small">Saldo total</div>
+                            <div class="h4 mb-0">@Money(Model.Creditos.Sum(x => x.Saldo))</div>
+                            <div class="text-muted small">Suma de saldos</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-2 mb-3">
+                <div class="consulta-card h-100">
+                    <div class="card-body d-flex align-items-center">
+                        <span class="metric-icon bg-danger text-white mr-3"><i class="far fa-calendar-check"></i></span>
+                        <div>
+                            <div class="text-muted small">Ultimo pago</div>
+                            <div class="h4 mb-0">@(ultimoPago?.ToString("dd/MM/yyyy") ?? "N/D")</div>
+                            <div class="text-muted small">Pago mas reciente</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <ul class="nav nav-tabs consulta-tabs mb-4">
+            <li class="nav-item">
+                <a class="nav-link active" data-toggle="tab" href="#resumen"><i class="fas fa-home mr-1"></i> Resumen</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#solicitudes"><i class="far fa-folder-open mr-1"></i> Solicitudes (@Model.Solicitudes.Count)</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#devueltas"><i class="fas fa-undo-alt mr-1"></i> Devueltas (@Model.SolicitudesDevueltas.Count)</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#creditos"><i class="fas fa-wallet mr-1"></i> Creditos (@Model.Creditos.Count)</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#historial"><i class="far fa-list-alt mr-1"></i> Historial (@Model.HistorialCreditos.Count)</a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" data-toggle="tab" href="#pagos"><i class="far fa-flag mr-1"></i> Pagos recientes (@Model.HistorialPagos.Count)</a>
+            </li>
+        </ul>
+
+        <div class="tab-content">
+            <div class="tab-pane fade active show" id="resumen">
+                <div class="consulta-card mb-4">
+                    <div class="card-body">
+                        @if (Model.Cliente is null)
+                        {
+                            <div class="alert alert-info mb-0">No hay datos generales del cliente, pero existen registros relacionados.</div>
+                        }
+                        else
+                        {
+                            <div class="row info-grid">
+                                <div class="col-lg-4 border-right">
+                                    <h5 class="text-primary mb-3"><i class="far fa-user mr-2"></i>Informacion general</h5>
+                                    <dl>
+                                        <dt>Cliente</dt>
+                                        <dd>@clienteNombre</dd>
+                                        <dt>Cedula</dt>
+                                        <dd>@Model.Cliente.Cedula</dd>
+                                        <dt>Celular</dt>
+                                        <dd>@TextN(Model.Cliente.Celular)</dd>
+                                        <dt>Estado civil</dt>
+                                        <dd>@TextN(Model.Cliente.EstadoCivil)</dd>
+                                        <dt>Profesion</dt>
+                                        <dd>@TextN(Model.Cliente.Profesion)</dd>
+                                    </dl>
+                                </div>
+                                <div class="col-lg-4 border-right">
+                                    <h5 class="text-primary mb-3"><i class="fas fa-map-marker-alt mr-2"></i>Ubicacion</h5>
+                                    <dl>
+                                        <dt>Sucursal</dt>
+                                        <dd>@TextN(Model.Cliente.Sucursal)</dd>
+                                        <dt>Oficial de credito</dt>
+                                        <dd>@TextN(Model.Cliente.Promotor)</dd>
+                                        <dt>Departamento</dt>
+                                        <dd>@TextN(Model.Cliente.Departamento)</dd>
+                                        <dt>Municipio</dt>
+                                        <dd>@TextN(Model.Cliente.Municipio)</dd>
+                                        <dt>Direccion</dt>
+                                        <dd>@TextN(Model.Cliente.DireccionDomicilio)</dd>
+                                    </dl>
+                                </div>
+                                <div class="col-lg-4">
+                                    <h5 class="text-primary mb-3"><i class="fas fa-store mr-2"></i>Negocio</h5>
+                                    <dl>
+                                        <dt>Actividad economica</dt>
+                                        <dd>@TextN(Model.Cliente.ActividadEconomica)</dd>
+                                        <dt>Tipo de negocio</dt>
+                                        <dd>@TextN(Model.Cliente.TipoNegocio)</dd>
+                                        <dt>Direccion del negocio</dt>
+                                        <dd>@TextN(Model.Cliente.DireccionNegocio)</dd>
+                                        <dt>Cantidad de creditos</dt>
+                                        <dd>@Model.Cliente.CantidadDeCreditos</dd>
+                                    </dl>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="solicitudes">
+                @await Html.PartialAsync("_ConsultaClienteSolicitudes", Model.Solicitudes)
+            </div>
+
+            <div class="tab-pane fade" id="devueltas">
+                @await Html.PartialAsync("_ConsultaClienteSolicitudes", Model.SolicitudesDevueltas)
+            </div>
+
+            <div class="tab-pane fade" id="creditos">
+                <div class="consulta-card">
+                    <div class="card-body" style="overflow-x:auto;">
+                        @await Html.PartialAsync("_ConsultaClienteCreditos", Model.Creditos)
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="historial">
+                <div class="consulta-card">
+                    <div class="card-body" style="overflow-x:auto;">
+                        @if (Model.HistorialCreditos.Count == 0)
+                        {
+                            <div class="alert alert-info mb-0">No hay historial de creditos registrado.</div>
+                        }
+                        else
+                        {
+                            <table class="table table-bordered table-hover consulta-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ciclo</th>
+                                        <th>Codigo</th>
+                                        <th>Estado</th>
+                                        <th>Desembolso</th>
+                                        <th>Cancelacion</th>
+                                        <th>Capital</th>
+                                        <th>Total credito</th>
+                                        <th>Atraso</th>
+                                        <th>Plazo</th>
+                                        <th>Tasa</th>
+                                        <th>Forma pago</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.HistorialCreditos)
+                                    {
+                                        <tr>
+                                            <td>@item.NumCiclo</td>
+                                            <td>@item.CodigoCredito</td>
+                                            <td><span class="badge badge-secondary">@item.EstadoActualCredito</span></td>
+                                            <td>@item.FechaDesembolso.ToString("dd/MM/yyyy")</td>
+                                            <td>@DateN(item.FechaCancelacion)</td>
+                                            <td>@Money(item.Capital)</td>
+                                            <td>@Money(item.MontoTotalDelCredito)</td>
+                                            <td>@item.TotalAtraso</td>
+                                            <td>@item.Plazo</td>
+                                            <td>@item.Tasa</td>
+                                            <td>@item.FormaDePago</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="tab-pane fade" id="pagos">
+                <div class="consulta-card">
+                    <div class="card-body" style="overflow-x:auto;">
+                        @if (Model.HistorialPagos.Count == 0)
+                        {
+                            <div class="alert alert-info mb-0">No hay pagos recientes para mostrar.</div>
+                        }
+                        else
+                        {
+                            <table class="table table-bordered table-hover consulta-table">
+                                <thead>
+                                    <tr>
+                                        <th>Fecha pago</th>
+                                        <th>Recibo</th>
+                                        <th>Credito</th>
+                                        <th>Monto</th>
+                                        <th>Saldo anterior</th>
+                                        <th>Nuevo saldo</th>
+                                        <th>Dias mora</th>
+                                        <th>Cobrado por</th>
+                                        <th>Sucursal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.HistorialPagos)
+                                    {
+                                        <tr>
+                                            <td>@item.FechaDePago.ToString("dd/MM/yyyy")</td>
+                                            <td>@item.NumReciboDia</td>
+                                            <td>@item.CodigoCredito</td>
+                                            <td>@Money(item.MontoRecibido)</td>
+                                            <td>@MoneyN(item.SaldoAnterior)</td>
+                                            <td>@Money(item.NuevoSaldoAlPagar)</td>
+                                            <td>@item.DiasMora</td>
+                                            <td>@item.CobradoPor</td>
+                                            <td>@item.Sucursal</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-primary mt-3 mb-0 d-flex justify-content-between align-items-center">
+            <span><i class="fas fa-info-circle mr-2"></i> La informacion mostrada es confidencial y solo puede ser utilizada por personal autorizado.</span>
+            <span class="text-muted">Fecha de consulta: @DateTime.Now.ToString("dd/MM/yyyy hh:mm tt")</span>
+        </div>
+    }
+</div>
+
+<div class="modal fade" id="modalDetalleSolicitud" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-primary">
+                    <i class="far fa-comment-dots mr-2"></i><span class="js-modal-titulo">Detalle de solicitud</span>
+                </h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-2">
+                    <span class="text-muted small">Codigo</span>
+                    <div class="font-weight-bold js-modal-codigo"></div>
+                </div>
+                <div class="mb-3">
+                    <span class="text-muted small">Estado</span>
+                    <div><span class="badge badge-secondary js-modal-estado"></span></div>
+                </div>
+                <div>
+                    <span class="text-muted small">Motivo / comentario</span>
+                    <div class="border rounded bg-light p-3 mt-1 js-modal-motivo"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <a href="#" class="btn btn-outline-primary js-modal-url">Ver solicitud</a>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/assets/vendor/libs/input-mask/jquery.inputmask.js"></script>
+    <script>
+        $('.js-cedula-consulta').inputmask({
+            "mask": "999-999999-9999A",
+            "clearIncomplete": true
+        });
+
+        $('.js-form-consulta-cliente').on('submit', function (event) {
+            const cedula = $('.js-cedula-consulta').val();
+
+            if (!cedulaEsValidaConsulta(cedula)) {
+                event.preventDefault();
+                toastr.warning('Debe ingresar una cedula valida.');
+                return;
+            }
+
+            mostrarCargaBoton($('.js-btn-consultar'));
+        });
+
+        $('.js-btn-limpiar').on('click', function () {
+            mostrarCargaBoton($(this));
+        });
+
+        function mostrarCargaBoton(btn) {
+            btn.addClass('disabled').attr('aria-disabled', 'true');
+            btn.find('.js-normal').addClass('d-none');
+            btn.find('.js-loading').removeClass('d-none');
+        }
+
+        function cedulaEsValidaConsulta(cedula) {
+            if (cedula == undefined || cedula == null)
+                return false;
+
+            cedula = cedula.trim().replaceAll('_', '').toUpperCase();
+
+            if (!/^\d{3}-?\d{6}-?\d{4}[A-Z]$/.test(cedula))
+                return false;
+
+            const letras = [
+                { key: 'A', val: 0 }, { key: 'B', val: 1 }, { key: 'C', val: 2 },
+                { key: 'D', val: 3 }, { key: 'E', val: 4 }, { key: 'F', val: 5 },
+                { key: 'G', val: 6 }, { key: 'H', val: 7 }, { key: 'J', val: 8 },
+                { key: 'K', val: 9 }, { key: 'L', val: 10 }, { key: 'M', val: 11 },
+                { key: 'N', val: 12 }, { key: 'P', val: 13 }, { key: 'Q', val: 14 },
+                { key: 'R', val: 15 }, { key: 'S', val: 16 }, { key: 'T', val: 17 },
+                { key: 'U', val: 18 }, { key: 'V', val: 19 }, { key: 'W', val: 20 },
+                { key: 'X', val: 21 }, { key: 'Y', val: 22 }
+            ];
+            const numeroCedula = cedula.match(/\d+/g).toString().replaceAll(',', '');
+            const valorEntero = parseInt(numeroCedula / letras.length);
+            const numeroPorLetra = numeroCedula - (valorEntero * letras.length);
+            const letraCedula = cedula.match(/[A-Z]+/g).toString();
+
+            return letras.some(item => item.key == letraCedula && item.val == numeroPorLetra);
+        }
+
+        $(document).on('click', '.js-detalle-solicitud', function () {
+            const btn = $(this);
+            $('#modalDetalleSolicitud .js-modal-titulo').text(btn.data('titulo') || 'Detalle de solicitud');
+            $('#modalDetalleSolicitud .js-modal-codigo').text(btn.data('codigo') || 'Sin codigo');
+            $('#modalDetalleSolicitud .js-modal-estado').text(btn.data('estado') || 'Sin estado');
+            $('#modalDetalleSolicitud .js-modal-motivo').text(btn.data('motivo') || 'Sin motivo registrado.');
+            $('#modalDetalleSolicitud .js-modal-url').attr('href', btn.data('url') || '#');
+        });
+    </script>
+}
