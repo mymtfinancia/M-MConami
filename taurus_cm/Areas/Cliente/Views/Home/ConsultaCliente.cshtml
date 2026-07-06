@@ -99,20 +99,22 @@
                     </h4>
                     <div class="text-muted mb-4">Informacion consolidada del cliente</div>
 
-                    <form method="get" asp-action="ConsultaCliente" asp-controller="Home" asp-area="Cliente">
+                    <form method="get" asp-action="ConsultaCliente" asp-controller="Home" asp-area="Cliente" class="js-form-consulta-cliente">
                         <label class="form-label font-weight-semibold">Cedula del cliente</label>
                         <div class="form-row">
                             <div class="col-md-7 mb-2">
-                                <input name="cedula" value="@Model.Cedula" class="form-control form-control-lg" placeholder="001-000000-0000A" autocomplete="off" autofocus />
+                                <input name="cedula" value="@Model.Cedula" class="form-control form-control-lg js-cedula-consulta" placeholder="001-000000-0000A" autocomplete="off" autofocus />
                             </div>
                             <div class="col-md-auto mb-2">
-                                <button class="btn btn-primary btn-lg px-4" type="submit">
-                                    <i class="ion ion-ios-search"></i>&nbsp; Consultar
+                                <button class="btn btn-primary btn-lg px-4 js-btn-consultar" type="submit">
+                                    <span class="js-normal"><i class="ion ion-ios-search"></i>&nbsp; Consultar</span>
+                                    <span class="js-loading d-none"><span class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>Consultando...</span>
                                 </button>
                             </div>
                             <div class="col-md-auto mb-2">
-                                <a class="btn btn-outline-secondary btn-lg px-4" href="@Url.Action("ConsultaCliente", "Home", new { area = "Cliente" })">
-                                    <i class="fas fa-undo-alt"></i>&nbsp; Limpiar
+                                <a class="btn btn-outline-secondary btn-lg px-4 js-btn-limpiar" href="@Url.Action("ConsultaCliente", "Home", new { area = "Cliente" })">
+                                    <span class="js-normal"><i class="fas fa-undo-alt"></i>&nbsp; Limpiar</span>
+                                    <span class="js-loading d-none"><span class="spinner-border spinner-border-sm mr-2" role="status" aria-hidden="true"></span>Limpiando...</span>
                                 </a>
                             </div>
                         </div>
@@ -462,7 +464,62 @@
 </div>
 
 @section Scripts {
+    <script src="~/assets/vendor/libs/input-mask/jquery.inputmask.js"></script>
     <script>
+        $('.js-cedula-consulta').inputmask({
+            "mask": "999-999999-9999A",
+            "clearIncomplete": true
+        });
+
+        $('.js-form-consulta-cliente').on('submit', function (event) {
+            const cedula = $('.js-cedula-consulta').val();
+
+            if (!cedulaEsValidaConsulta(cedula)) {
+                event.preventDefault();
+                toastr.warning('Debe ingresar una cedula valida.');
+                return;
+            }
+
+            mostrarCargaBoton($('.js-btn-consultar'));
+        });
+
+        $('.js-btn-limpiar').on('click', function () {
+            mostrarCargaBoton($(this));
+        });
+
+        function mostrarCargaBoton(btn) {
+            btn.addClass('disabled').attr('aria-disabled', 'true');
+            btn.find('.js-normal').addClass('d-none');
+            btn.find('.js-loading').removeClass('d-none');
+        }
+
+        function cedulaEsValidaConsulta(cedula) {
+            if (cedula == undefined || cedula == null)
+                return false;
+
+            cedula = cedula.trim().replaceAll('_', '').toUpperCase();
+
+            if (!/^\d{3}-?\d{6}-?\d{4}[A-Z]$/.test(cedula))
+                return false;
+
+            const letras = [
+                { key: 'A', val: 0 }, { key: 'B', val: 1 }, { key: 'C', val: 2 },
+                { key: 'D', val: 3 }, { key: 'E', val: 4 }, { key: 'F', val: 5 },
+                { key: 'G', val: 6 }, { key: 'H', val: 7 }, { key: 'J', val: 8 },
+                { key: 'K', val: 9 }, { key: 'L', val: 10 }, { key: 'M', val: 11 },
+                { key: 'N', val: 12 }, { key: 'P', val: 13 }, { key: 'Q', val: 14 },
+                { key: 'R', val: 15 }, { key: 'S', val: 16 }, { key: 'T', val: 17 },
+                { key: 'U', val: 18 }, { key: 'V', val: 19 }, { key: 'W', val: 20 },
+                { key: 'X', val: 21 }, { key: 'Y', val: 22 }
+            ];
+            const numeroCedula = cedula.match(/\d+/g).toString().replaceAll(',', '');
+            const valorEntero = parseInt(numeroCedula / letras.length);
+            const numeroPorLetra = numeroCedula - (valorEntero * letras.length);
+            const letraCedula = cedula.match(/[A-Z]+/g).toString();
+
+            return letras.some(item => item.key == letraCedula && item.val == numeroPorLetra);
+        }
+
         $(document).on('click', '.js-detalle-solicitud', function () {
             const btn = $(this);
             $('#modalDetalleSolicitud .js-modal-titulo').text(btn.data('titulo') || 'Detalle de solicitud');
