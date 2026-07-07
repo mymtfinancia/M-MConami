@@ -44,6 +44,18 @@ namespace taurus_data.Repositories
                     cliente.GuidId = Guid.NewGuid();
                     cliente.IdSucursal = idSucursal;
 
+                    if (cliente.DatosConyugue != null)
+                    {
+                        DateTime ahora = DateTime.Now;
+                        foreach (var item in cliente.DatosConyugue)
+                        {
+                            item.IdCreadoPor = _userId;
+                            item.CreadoEn = ahora;
+                            item.IdModificadoPor = _userId;
+                            item.ModificadoEn = ahora;
+                        }
+                    }
+
                     await this._dbContext.DatosGeneralesCliente.AddAsync(cliente);
                     await _dbContext.SaveChangesAsync();
 
@@ -160,7 +172,7 @@ namespace taurus_data.Repositories
                     if (credito.ReferenciasPersonales != null && credito.ReferenciasPersonales.Any())
                     {
                         foreach (var item in credito.ReferenciasPersonales)
-                        {                            
+                        {
                             if (!string.IsNullOrEmpty(item.Nombres))
                             {
                                 item.IdSolicitudCredito = credito.Id;
@@ -553,11 +565,14 @@ namespace taurus_data.Repositories
 
             if (existente == null)
             {
+                DateTime ahora = DateTime.Now;
                 existente = new DatosConyugue
                 {
                     IdCliente = cliente.Id,
                     IdCreadoPor = _userId,
-                    CreadoEn = DateTime.Now
+                    CreadoEn = ahora,
+                    IdModificadoPor = _userId,
+                    ModificadoEn = ahora
                 };
 
                 await _dbContext.DatosConyugue.AddAsync(existente);
