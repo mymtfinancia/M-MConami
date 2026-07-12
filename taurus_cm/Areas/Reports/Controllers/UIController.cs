@@ -1982,8 +1982,8 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             return Json(new { success = true, data = detalle });
         }
-    }
-}  
+    
+
         public sealed class WhatsAppMassiveRequest
         {
             public string PhoneNumber { get; set; } = string.Empty;
