@@ -171,6 +171,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Core].[CorreosAdministrativos]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Core].[FileData]",
          "ObjectType": 0
       },
@@ -535,7 +539,15 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Credito].[CosechaColocacion_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Credito].[DatosClientesSMS]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Credito].[Desembolso_V]",
          "ObjectType": 3
       },
       {

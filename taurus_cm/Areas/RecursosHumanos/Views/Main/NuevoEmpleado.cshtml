@@ -299,7 +299,7 @@
                                 <label for="ddlDepartamentos" class="form-label fw-medium">
                                     <span class="text-danger">*</span> Depto. Residencia
                                 </label>
-                                <select id="ddlDepartamentos" name="DepartamentoResidenciaId" class="form-control"
+                                <select id="ddlDepartamentos" name="DepartamentoResidenciaId" class="form-control select2"
                                         required>
                                     <option value="">-- Seleccione --</option>
                                     @if (ViewBag.DepartamentosGeo != null)
@@ -417,7 +417,7 @@
                                             <label for="DepartamentoId" class="form-label fw-medium">
                                                 <span class="text-danger">*</span> Departamento (Interno)
                                             </label>
-                                            <select id="DepartamentoId" name="DepartamentoId" class="form-control"
+                                            <select id="DepartamentoId" name="DepartamentoId" class="form-control select2"
                                                     required>
                                                 <option value="">-- Seleccione --</option>
                                                 @if (ViewBag.DepartamentosInternos != null)
@@ -434,7 +434,7 @@
                                                 <span class="text-danger">*</span>
                                                 Cargo / Puesto
                                             </label>
-                                            <select id="CargoId" name="CargoId" class="form-control" required>
+                                            <select id="CargoId" name="CargoId" class="form-control select2" required>
                                                 <option value="">-- Seleccione --</option>
                                                 @if (ViewBag.Cargos != null)
                                                 {
@@ -451,7 +451,7 @@
                                             <label for="TipoContratoId" class="form-label fw-medium">
                                                 <span class="text-danger">*</span> Tipo Contrato
                                             </label>
-                                            <select id="TipoContratoId" name="TipoContratoId" class="form-control"
+                                            <select id="TipoContratoId" name="TipoContratoId" class="form-control select2"
                                                     required>
                                                 <option value="">-- Seleccione --</option>
                                                 @if (ViewBag.TiposContratos != null)
@@ -594,7 +594,7 @@
                                             <label for="CicloSalarialId" class="form-label fw-medium">
                                                 <span class="text-danger">*</span> Frecuencia Pago
                                             </label>
-                                            <select id="CicloSalarialId" name="CicloSalarialId" class="form-control"
+                                            <select id="CicloSalarialId" name="CicloSalarialId" class="form-control select2"
                                                     required>
                                                 <option value="">-- Seleccione --</option>
                                                 @if (ViewBag.CiclosSalariales != null)
