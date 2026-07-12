@@ -76,4 +76,30 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(function () {
+            var $form = $('#account');
+            var $btn = $('#login-submit');
+            var originalHtml = $btn.html();
+
+            function resetButton() {
+                $btn.prop('disabled', false)
+                    .removeClass('disabled')
+                    .html(originalHtml);
+            }
+            window.addEventListener('pageshow', resetButton);
+
+            $form.on('submit', function (e) {
+
+                if ($form.data('validator') && !$form.valid()) {
+                    resetButton();
+                    return;
+                }
+
+                $btn.prop('disabled', true)
+                    .addClass('disabled')
+                    .html('Ingresando...');
+            });
+        });
+    </script>
 }

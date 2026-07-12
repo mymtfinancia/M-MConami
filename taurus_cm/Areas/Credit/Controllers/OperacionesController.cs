@@ -31,7 +31,7 @@ namespace taurus_cm.Areas.Credit.Controllers
         {
             return View();
         }
-
+        [SecurityFilter("Desembolsos", "UI","Reports")]
         public async Task<IActionResult> Desembolso(int idCliente, int idSolicitud,bool? desdeTabla = false, int? idRegistro = 0)
         {
             bool esAdmin = false;
@@ -46,6 +46,8 @@ namespace taurus_cm.Areas.Credit.Controllers
             List<DatosGeneralesColaborador> colaboradores = _context.DatosGeneralesColaborador
                 .Where(dc => dc.Estado == true && puestos.Contains(dc.Puesto) && dc.Sucursal == credito.IdSucursal).OrderBy(c=> c.Sucursal)
                 .ToList();
+
+            var gestores_promotores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
 
             InformacionClienteV cliente = _context.InformacionClienteV.Where(a => a.Id == idCliente).FirstOrDefault();
             List<FileData> totalFileData = new();
@@ -82,12 +84,54 @@ namespace taurus_cm.Areas.Credit.Controllers
             this.ViewBag.desdeTabla = desdeTabla;
             this.ViewBag.esAdmin = esAdmin;
             this.ViewBag.Colaboradores = colaboradores;
+            this.ViewBag.GestoresPromotores = gestores_promotores;
             this.ViewBag.IdDesembolsador = IdDesembolsador;
             this.ViewBag.estado = estado;
             this.ViewBag.idRegistro = idRegistro;
             this.ViewBag.cajaAbierta = cajaAbierta;
 
             return View(credito);
+        }
+        [HttpPost]
+        public async Task<IActionResult> ActualizarCelularCliente(int idCliente, string celular)
+        {
+            try
+            {
+                if (idCliente <= 0)
+                    return Json(new { success = false, message = "IdCliente inválido." });
+
+                celular = (celular ?? string.Empty).Trim();
+
+                if (string.IsNullOrWhiteSpace(celular))
+                    return Json(new { success = false, message = "Debe indicar un número de celular." });
+
+                // Opcional: normalizar a solo dígitos (igual que en MobilController)
+                string celularNormalizado = new string(celular.Where(char.IsDigit).ToArray());
+                if (string.IsNullOrWhiteSpace(celularNormalizado))
+                    return Json(new { success = false, message = "Número de celular inválido." });
+
+                var cliente = await _context.DatosGeneralesCliente
+                    .FirstOrDefaultAsync(c => c.Id == idCliente);
+
+                if (cliente == null)
+                    return Json(new { success = false, message = "Cliente no encontrado." });
+
+                cliente.Celular = celularNormalizado;
+                cliente.ModificadoEn = DateTime.Now;
+                cliente.IdModificadoPor = _userLoggedId;
+
+                await _context.SaveChangesAsync();
+
+                // Sincronizar desembolsos del día (SP)
+                await _context.Procedures.SincronizarDesembolsosDelDiaAsync();
+
+                return Json(new { success = true, message = "Número actualizado y desembolsos sincronizados." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error actualizando celular. IdCliente={IdCliente}", idCliente);
+                return Json(new { success = false, message = ex.Message });
+            }
         }
         [HttpGet]
         public async Task<IActionResult> DesembolsoArchivos(Guid guid)

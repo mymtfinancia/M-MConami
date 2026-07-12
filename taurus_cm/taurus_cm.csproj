@@ -91,6 +91,7 @@
     <PackageReference Include="Dapper" Version="2.1.35" />
     <PackageReference Include="EPPlus" Version="7.1.2" />
     <PackageReference Include="FreeSpire.Doc" Version="12.2.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.9" />
     <PackageReference Include="Microsoft.AspNetCore.Diagnostics.EntityFrameworkCore" Version="9.0.9" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="9.0.9" />
     <PackageReference Include="Microsoft.AspNetCore.Identity.UI" Version="9.0.9" />
@@ -128,7 +129,6 @@
     <Folder Include="Areas\Cdr\Models\" />
     <Folder Include="Areas\Notificaciones\Data\" />
     <Folder Include="Areas\Notificaciones\Models\" />
-    <Folder Include="Areas\Notificaciones\Views\" />
     <Folder Include="Script\" />
     <Folder Include="wwwroot\Areas\Credito\Bandeja\" />
 	  

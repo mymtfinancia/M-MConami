@@ -505,7 +505,7 @@
                                     $('.btn-completar, .btn-liberar, .btn-refrescar').hide();
                                 } else {
                                     console.log(response)
-                                    toastr.error("Se produjo un error al guardar.");
+                                    toastr.error(response.message || "Se produjo un error al guardar.");
                                 }
                             },
                             error: function () {

@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using OfficeOpenXml;
 using OfficeOpenXml.Style;
 using OfficeOpenXml.Table;
+using System.Data;
 using System.Linq;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Helpers;
@@ -416,7 +417,9 @@ namespace taurus_cm.Areas.Reports.Controllers
                     d.FechaCreacion,
                     d.EntregadoEnCaja,
                     d.ComentarioDevolucion,
-                    d.IdEstado
+                    d.IdEstado,
+                    d.FechaAccion,
+                    d.ModificadoPor,
                 }).ToList();
                 //pendientes completados
                 var desemPC = filteredData.Where(d => d.IdEstado != 3 && d.IdEstado != 4).ToList();
@@ -441,7 +444,7 @@ namespace taurus_cm.Areas.Reports.Controllers
 
                 //Columnas.
                 int[] numberColumns = new[] { 10, 11, 12, 13, 14,15, 16,17 };
-                int[] dateColumns = new[] { 18, 19,24};
+                int[] dateColumns = new[] { 18, 19,24,28};
 
                 //Formato de columnas de tabla.
                 if (table is not null)
@@ -453,7 +456,7 @@ namespace taurus_cm.Areas.Reports.Controllers
                 }
                 //Columnas.
                 int[] numberColumns2 = new[] { 10, 11, 12, 13, 14, 15, 16, 17 };
-                int[] dateColumns2 = new[] { 18, 19, 24 };
+                int[] dateColumns2 = new[] { 18, 19, 24,28 };
 
                 //Formato de columnas de tabla.
                 if (table2 is not null)
@@ -667,14 +670,16 @@ namespace taurus_cm.Areas.Reports.Controllers
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Historial_Pagos_NotaDeCredito {DateTime.Now}.xlsx");
 
         }
-        public async Task<IActionResult> RepClientes(DateTime? fecInicio, DateTime? fecFinal, string estado, int idOficialCredito,int idSucursal)
+        public async Task<IActionResult> RepClientes(DateTime? fecInicio, DateTime? fecFinal, string estado, int idOficialCredito,int idSucursal, int? estadoCartera = null)
         {
             var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
             var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
 
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
-            var model = _context.Clientes.Select(a => new
+            var model = _context.Clientes
+            .Where(c => estadoCartera == null || c.IdEstadoEnCartera == estadoCartera)
+            .Select(a => new
             {
                 a.IdCliente,
                 a.Cliente,
@@ -898,6 +903,55 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             sheet.Cells["C1"].Value = (ViewData[this.SecurityKey] as SecurityFilterModel).PerfilEmpresa.NombreEmpresa;
             sheet.Cells["C2"].Value = $"RECUPERACIONES POR ESTADO DE CREDITO - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
+
+            //Cargando tabla.
+            var range = sheet.Cells["A4"].LoadFromCollection(model, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            if (table is not null)
+            {
+                //Columnas para sumatoria
+                int[] numberColumns = new[] { 5, 6, 7, 8, 9 };
+                table.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+            }
+
+            //Ajustando todas las columnas.
+            range.AutoFitColumns();
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Recuperaciones {DateTime.Now}.xlsx");
+        }
+        public async Task<IActionResult> RecPorPromotor(DateTime fecInicio, DateTime fecFinal, int idAnalista = 0, int idSucursal = 0)
+        {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            List<RecuperacionesGestorResult> model = await _context.Procedures.RecuperacionesGestorAsync(fecInicio, fecFinal);
+
+            model = RestriccionesHelper.AplicarRestricciones_SP(
+               model,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList(),
+                data => data.Where(a => idsSucursales.Contains(a.IdSucursal)).ToList(),
+               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList());
+
+            if (idSucursal > 0)
+            {
+                model = model.Where(a => a.IdSucursal == idSucursal).ToList();
+            }
+            if (idAnalista > 0)
+            {
+                model = model.Where(a => a.IdPromotor == idAnalista).ToList();
+            }
+
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Datos");
+
+            sheet.Cells["C1"].Value = (ViewData[this.SecurityKey] as SecurityFilterModel).PerfilEmpresa.NombreEmpresa;
+            sheet.Cells["C2"].Value = $"RECUPERACIONES POR GESTOR DE CREDITO - GENERADO EL {DateTime.Now:dd/MM/yyyy hh:mm tt}";
 
             //Cargando tabla.
             var range = sheet.Cells["A4"].LoadFromCollection(model, true, TableStyles.Light20);
@@ -2255,7 +2309,81 @@ namespace taurus_cm.Areas.Reports.Controllers
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Desglose_Cartera {DateTime.Now}.xlsx");
 
         }
+
+        public async Task<IActionResult> DescargaExcelArreglosDias(DateTime start, int sucursal, int idgestor,int idsupervisor)
+        {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+              .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            var data = await _context.Procedures.SP_ArreglosCobro_FechaPagoAsync(start.Date);
+
+            data = RestriccionesHelper.AplicarRestricciones_SP(
+               data,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList(),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal)).ToList(),
+               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList());
+
+            data = data.OrderBy(c => c.Cliente).ToList();
+
+            if (sucursal != 0)
+            {
+                data = data.Where(a => a.IdSucursal == sucursal).ToList();
+            }
+            if (idsupervisor != 0)
+            {
+                //obtener infomacion de supervisor los gestores
+                var listaGestores = _context.GrupoSupervisoresV.Where(c => c.IdSupervisor == idsupervisor).ToList().Select(c => c.IdGestor);
+                data = data.Where(a => listaGestores.Contains(a.IdPromotor)).ToList();
+            }
+            if (idgestor != 0)
+            {
+                data = data.Where(a => a.IdPromotor == idgestor).ToList();
+            }
+
+            var result = data.Select(c => new {
+                c.CodigoCredito,
+                c.Cliente,
+                c.TipoCredito,
+                c.Estado,
+                c.Sucursal,
+                c.Promotor,
+
+                c.FechaCancelacion,
+                c.Saldo,
+                c.FechaDelUltimoPago,
+                c.DiasMora,
+
+                c.Telefono
+
+            }).ToList();
+            using var package = new ExcelPackage();
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Datos");
+
+            sheet.Cells["C1"].Value = (ViewData[this.SecurityKey] as SecurityFilterModel).PerfilEmpresa.NombreEmpresa;
+            sheet.Cells["C2"].Value = $"REPORTE ARREGLOS DEL DIA  {DateTime.Now:dd/MM/yyyy hh:mm tt}";
+
+            //Cargando tabla.
+            var range = sheet.Cells["A4"].LoadFromCollection(result, true, TableStyles.Light20);
+            var table = sheet.Tables.FirstOrDefault();
+
+            if (table is not null)
+            {
+                //Columnas para sumatoria
+                int[] numberColumns = new[] { 8,11};
+                int[] dateColumns = new[] { 7, 9 };
+                table.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, dateColumns, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+
+            //Ajustando todas las columnas.
+            range.AutoFitColumns();
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Arreglos_dia {DateTime.Now}.xlsx");
+        }
     }
-
-
 }

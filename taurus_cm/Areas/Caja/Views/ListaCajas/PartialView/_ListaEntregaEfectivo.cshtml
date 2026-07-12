@@ -1,5 +1,7 @@
 ﻿@model List<EntregaEfectivo>
-
+@{
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+}
 @{
     foreach (var item in Model)
     {
@@ -9,8 +11,14 @@
             <td>@item.NombreDesembolsador</td>
             <td>@item.CreadoEn.ToString("dd/MM/yyyy")</td>
             <td>@item.CreadoEn.ToString("t")</td>
-            
-            <td><button class="btn btn-info btn-sm btnExportar" id="btnExportar-@item.Id" data-id="@item.Id"><i class="fa fa-file-pdf"></i> Exportar</button></td>
+
+            <td class="text-nowrap">
+                <button class="btn btn-info btn-sm btnExportar" id="btnExportar-@item.Id" data-id="@item.Id"><i class="fa fa-file-pdf"></i> Exportar</button>
+                @if (securityModel.PermisoPorRecurso.PuedeEliminar == true)
+                { 
+                    <button class="btn btn-danger btn-sm btnEliminarEntrega" data-id="@item.Id"><i class="fa fa-trash"></i> Eliminar</button>
+                }
+            </td>
 
         </tr>
     }

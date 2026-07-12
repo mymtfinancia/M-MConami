@@ -11,6 +11,7 @@
     var cajaAbierta = this.ViewBag.cajaAbierta;
     List<Excusas> excusas = this.ViewBag.Excusas;
     int Escumple = ViewBag.EsCumple;
+    SP_ArreglosCobro_FechaPagoResult Arreglo = ViewBag.Arreglo;
     SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
 
     //Verificar si al cliente le toca hoy un pago. Independientemente si la cuota esta o no aplicada.
@@ -224,10 +225,24 @@
                                         <label class="form-label">Cuota del día</label>
                                         <input type="text" class="form-control" value="@cuotaDelDia.ToString("N")" disabled>
                                     </div>
-                                    <div class="form-group col-6">
-                                        <label class="form-label">Cuota total del día</label>
-                                        <input inputmode="numeric" value="@(CuotaTotalDelDia?.ToString("N"))" disabled class="form-control">
-                                    </div>
+                                    @if(Arreglo != null)
+                                    {
+                                        <div class="form-group col-3">
+                                            <label class="form-label">Cuota total del día</label>
+                                            <input inputmode="numeric" value="@(CuotaTotalDelDia?.ToString("N"))" disabled class="form-control">
+                                        </div>
+                                        <div class="form-group col-3">
+                                            <label class="form-label">Monto del arreglo</label>
+                                            <input inputmode="numeric" value="@(Arreglo.MontoPago?.ToString("N"))" disabled class="form-control">
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <div class="form-group col-6">
+                                            <label class="form-label">Cuota total del día</label>
+                                            <input inputmode="numeric" value="@(CuotaTotalDelDia?.ToString("N"))" disabled class="form-control">
+                                        </div>
+                                    }
                                 </div>
 
                                 <div class="form-row">
@@ -484,6 +499,7 @@
 
         <script>
             $(document).ready(function () {
+                let pagoEnProceso = false;
 
                 const numeroOrigen = "@securityModel.TelefonoSucursal";
 
@@ -495,7 +511,29 @@
                 let geoLocationCredit = null;
                 const saldoCliente = parseFloat("@Model.Saldo");
 
+                function bloquearPago() {
+                    pagoEnProceso = true;
+                    $('.btn-pagar').prop('disabled', true).addClass('disabled');
+                    Swal.fire({
+                        title: 'Procesando pago',
+                        text: 'Espere un momento por favor...',
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        showConfirmButton: false,
+                        didOpen: () => Swal.showLoading()
+                    });
+                }
+
+                function desbloquearPago() {
+                    pagoEnProceso = false;
+                    $('.btn-pagar').prop('disabled', false).removeClass('disabled');
+                    Swal.close();
+                }
+
                 $('.btn-pagar').click(function () {
+                    if (pagoEnProceso) {
+                        return;
+                    }
 
                     let elem = $(this);
                     let totalAPagar = $('.total-pagar').val().replace(",", "");
@@ -566,8 +604,11 @@
                 });
 
                 function ejecutarAbono(element, totalAPagar, notaDeCredito) {
+                    if (pagoEnProceso) {
+                        return;
+                    }
 
-                    $(element).hide();
+                    bloquearPago();
                     const xhr = $.ajax({
                         url: "@Url.Action("AccionAplicarPago")",
                         type: "POST",
@@ -600,11 +641,13 @@
                             }
                         }
                         else {
-                            toastr.error("Se produjo un error al procesar el pago");
+                            desbloquearPago();
+                            toastr.error(response.sendSMSMessage || "Se produjo un error al procesar el pago");
                         }
                     });
-                    xhr.fail(function (data, textStatus) { });
-                    xhr.always(function () {
+                    xhr.fail(function () {
+                        desbloquearPago();
+                        toastr.error("Ocurrió un error durante la solicitud.");
                     });
                 }
 

@@ -78,7 +78,7 @@ $(document).ready(function () {
      * Inicializacion de elementos
      *****************************************************************/
     $('.profesion, .tipo-negocio, .profesion-oficio').select2();
-    $(".cedula-cliente, .cedula-fiador").inputmask({ "mask": "999-999999-9999A" });
+    $(".cedula-cliente, .cedula-fiador, .cedula-conyugue").inputmask({ "mask": "999-999999-9999A" });
     $(".fecha-solicitud").inputmask({ "mask": "99/99/9999" });
     $(".telefono, .celular").inputmask({ "mask": "9999-9999" });
     autosize($('.direccion-negocio, .direccion-domiciliar, .observaciones, .direccion-fiador, .observaciones-credito, .barrio-comarca'));
@@ -344,6 +344,8 @@ $(document).ready(function () {
         else {
             $('.seccion-conyugue').hide();
         }
+
+        actualizarCedulaConyugueRequerida();
     });
     $('.requiere-fiador').change(function () {
         let selectedValue = $(this).val();
@@ -387,6 +389,8 @@ $(document).ready(function () {
         }
 
         //Inicio Validaciones.
+        actualizarCedulaConyugueRequerida();
+
         let emptyField = 0;
         $('.required-field').each(function () {
             if ($(this).val() == "") {
@@ -407,6 +411,10 @@ $(document).ready(function () {
         }
         if (!cedulaEsValida(valorCedula)) {
             toastr.warning("ALERTA: Debe ingresar una cédula válida!");
+            return;
+        }
+        if (cedulaConyugueAplica() && !cedulaEsValida($('.cedula-conyugue').val())) {
+            toastr.warning("ALERTA: Debe ingresar una cédula válida para el conyugue!");
             return;
         }
         //FIn Validaciones.
@@ -635,6 +643,22 @@ $(document).ready(function () {
 /******************************************************************
 * Funciones
 *****************************************************************/
+function cedulaConyugueAplica() {
+    const estadoCivil = parseInt($('.estado-civil').val());
+    return estadoCivil === 1 || estadoCivil === 3;
+}
+
+function actualizarCedulaConyugueRequerida() {
+    const cedulaConyugue = $('.cedula-conyugue');
+
+    if (cedulaConyugueAplica() && cedulaConyugue.val() == "") {
+        cedulaConyugue.addClass("required-field");
+    }
+    else {
+        cedulaConyugue.removeClass("required-field");
+    }
+}
+
 function crearObjetoNuevoCliente() {
 
     const model = {
@@ -705,11 +729,13 @@ function crearObjetoNuevoCliente() {
     cliente.DatosConyugue.push({
         Id: document.querySelector('#form-datos-conyugue').attributes['data-id'].value,
         IdCliente: cliente.Id,
-        Nombres: document.querySelector('.nombres-conyugue').value.toUpperCase(),
-        Apellidos: document.querySelector('.apellidos-conyugue').value.toUpperCase(),
-        LugarTrabajo: document.querySelector('.lugar-trabajo-conyugue').value.toUpperCase(),
-        IngresosMensuales: document.querySelector('.ingresos-conyugue').value,
-        Puesto: document.querySelector('.puesto-conyugue').value.toUpperCase()
+        Nombres: document.querySelector('.nombres-conyugue').value.trim().toUpperCase(),
+        Apellidos: document.querySelector('.apellidos-conyugue').value.trim().toUpperCase(),
+        Cedula: document.querySelector('.cedula-conyugue').value.replaceAll('_', ''),
+        LugarTrabajo: document.querySelector('.lugar-trabajo-conyugue').value.trim().toUpperCase(),
+        IngresosMensuales: document.querySelector('.ingresos-conyugue').value.replaceAll(',', '').trim(),
+        Puesto: document.querySelector('.puesto-conyugue').value.trim().toUpperCase(),
+        Celular: document.querySelector('.celular-conyugue').value.trim(),
     });
 
     /************************************

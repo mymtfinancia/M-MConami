@@ -79,7 +79,7 @@
                                             <tr>
                                                 <td class="text-muted">Oficial de crédito:</td>
                                                 <td>
-                                                    <select class="form-control oficiales-credito required-field" id="colaboradores">
+                                                    <select class="form-control oficiales-credito select2 required-field" id="colaboradores">
                                                         <option value="0">--</option>
                                                         @{
                                                             foreach (var item in colaboradores)
@@ -93,7 +93,18 @@
                                             </tr>
                                             <tr>
                                                 <td class="text-muted">Promotor:</td>
-                                                <td>@Model.PromotorOriginal</td>
+                                                <td>
+                                                    <select class="form-control promotor-credito select2 required-field">
+                                                        <option value="0">--</option>
+                                                        @{
+                                                            foreach (var item in colaboradores)
+                                                            {
+                                                                <option value="@item.Id"
+                                                                        @(Model.IdPromotorOriginal == item.Id ? "selected" : "")>@(item.Nombre + " " + item.Apellido)</option>
+                                                            }
+                                                        }
+                                                    </select>
+                                                </td>
                                             </tr>
                                             <tr>
                                                 <td class="text-muted">Cédula:</td>
@@ -635,6 +646,7 @@
 
         initPhotoSwipeFromDOM('#photoswipe-section, #photoswipe-section-cedula, #photoswipe-section-negocio');
         let cambioOficialCredito = false;
+        let cambioPromotorCredito = false;
         const localeDate = {
             "format": "DD/MM/YYYY",
             "separator": " - ",
@@ -668,7 +680,7 @@
         }
 
         $(document).ready(function () {
-            $('#colaboradores').select2({
+            $('.select2').select2({
                 placeholder: "--",
                 minimumResultsForSearch: 0, // activa buscador siempre
                 dropdownAutoWidth: true,
@@ -678,6 +690,9 @@
 
             $('.oficiales-credito').change(function () {
                 cambioOficialCredito = true;
+            })
+            $('.promotor-credito').change(function () {
+                cambioPromotorCredito = true;
             })
             $('.fecha-primer-cuota').daterangepicker({
                 singleDatePicker: true,
@@ -705,12 +720,17 @@
             $('.btn-aprobar').click(function () {
 
                 const idOficialCredito = $('.oficiales-credito').val();
+                const idPromotorOriginalCredito = $('.promotor-credito').val()
 
                 if (idOficialCredito == "0") {
                     toastr.warning("Antes de aprobar, debe seleccionar el oficial de crédito y guardar los cambios");
                     return;
                 }
-                if (cambioOficialCredito) {
+                if (idPromotorOriginalCredito == "0") {
+                    toastr.warning("Antes de aprobar, debe seleccionar el promotor de crédito y guardar los cambios");
+                    return;
+                }
+                if (cambioOficialCredito || cambioPromotorCredito) {
                     toastr.warning("Antes de aprobar, debe guardar los cambios");
                     return;
                 }
@@ -798,6 +818,7 @@
 
                 let fechaCuota = $('.fecha-primer-cuota').val().ToServerStringDate();
                 const idOficialCredito = $('.oficiales-credito').val();
+                const idPromotorOriginalCredito = $('.promotor-credito').val()
 
                 if (idOficialCredito == "0") {
                     toastr.warning("Primero debe seleccionar el oficial de crédito");
@@ -823,6 +844,7 @@
                     CuotaCalculada: cuotaEditada ? $('.monto-cuota').val() : 0,
                     DiasCredito: $('.dias-credito').val(),
                     IdPromotor: idOficialCredito,
+                    IdPromotorOriginal:idPromotorOriginalCredito,
                     IdCliente: "@Model.IdCliente"
                 }
 

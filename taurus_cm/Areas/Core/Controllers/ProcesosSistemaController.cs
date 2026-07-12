@@ -43,14 +43,26 @@ namespace taurus_cm.Areas.Core.Controllers
         {
             try
             {
-                if (seguridadMenu != null && seguridadMenu.Count() > 0)
+                if (seguridadMenu != null && seguridadMenu.Count > 0)
                 {
                     List<PermisosUsuario> newList = new List<PermisosUsuario>();
-                    List<PermisosUsuario> permisos = await _context.PermisosUsuario.Where(a => a.IdUsuario == seguridadMenu[0].IdUsuario).ToListAsync();
+
+                    List<PermisosUsuario> permisos = await _context.PermisosUsuario
+                        .Where(a => a.IdUsuario == seguridadMenu[0].IdUsuario)
+                        .ToListAsync();
+
+                    // Guardar favoritos
+                    var favoritos = permisos.ToDictionary(x => x.IdProcesoSistema, x => x.Favorito ?? null);
+
                     _context.PermisosUsuario.RemoveRange(permisos);
 
                     foreach (var item in seguridadMenu)
                     {
+                        bool? favorito = null;
+
+                        if (favoritos.ContainsKey(item.IdProcesoSistema))
+                            favorito = favoritos[item.IdProcesoSistema];
+
                         newList.Add(new PermisosUsuario()
                         {
                             IdProcesoSistema = item.IdProcesoSistema,
@@ -59,22 +71,24 @@ namespace taurus_cm.Areas.Core.Controllers
                             PuedeEliminar = item.PuedeEliminar,
                             IdUsuario = item.IdUsuario,
                             CreadoEn = DateTime.Now,
-                            CreadoPorId = this._userLoggedId
+                            CreadoPorId = this._userLoggedId,
+                            Favorito = favorito 
                         });
                     }
 
                     await _context.PermisosUsuario.AddRangeAsync(newList);
                     await _context.SaveChangesAsync();
                 }
-                
+
                 return Json(new
                 {
                     success = true
                 });
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 _logger.LogError(ex, "Error al crear la asignacion de permisos por usuario");
+
                 return Json(new
                 {
                     success = false,
@@ -82,5 +96,6 @@ namespace taurus_cm.Areas.Core.Controllers
                 });
             }
         }
+
     }
 }

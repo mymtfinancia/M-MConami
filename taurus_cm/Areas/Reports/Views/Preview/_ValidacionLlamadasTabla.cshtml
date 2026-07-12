@@ -1,0 +1,87 @@
+﻿@using taurus_data.Models.ModelDTO
+@model List<ValidacionLlamadaDesembolsoV>
+
+@{
+    var tableId = "validacion-desembolso-table-" + Guid.NewGuid().ToString("N");
+}
+
+<div class="card-datatable pt-3 pb-0" style="overflow-x:auto">
+    <table id="@tableId" class="table display text-nowrap js-validacion-desembolso-dt">
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Fecha</th>
+                <th>Cliente</th>
+                <th>Sucursal</th>
+                <th>Oficial</th>
+                <th>Teléfono</th>
+                <th>Monto</th>
+                <th>Validación</th>
+                <th>Contestó</th>
+                <th>Verificó fecha pago</th>
+                <th>Acción</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.CodigoCredito</td>
+                    <td>@item.FechaDesembolso?.ToString("dd/MM/yyyy")</td>
+                    <td>@item.Cliente</td>
+                    <td>@item.Sucursal</td>
+                    <td>@item.Oficial</td>
+                    <td>@item.Telefono</td>
+                    <td>@(item.MontoEntregar?.ToString("N2") ?? "0.00")</td>
+                    <td>@item.EstadoValidacion</td>
+
+                    <td>
+                        @if (item.Contesto is null)
+                        {
+                            <span class="badge bg-secondary">N/A</span>
+                        }
+                        else if (item.Contesto.Value)
+                        {
+                            <span class="badge bg-success">Sí</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">No</span>
+                        }
+                    </td>
+
+                    <td>
+                        @if (item.VerificoFechaPago is null)
+                        {
+                            <span class="badge bg-secondary">N/A</span>
+                        }
+                        else if (item.VerificoFechaPago.Value)
+                        {
+                            <span class="badge bg-success">Sí</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">No</span>
+                        }
+                    </td>
+
+                    <td>
+                        @if (item.IdValidacion.HasValue)
+                        {
+                            <button type="button"
+                                    class="btn btn-sm btn-info js-ver-llamada"
+                                    data-id="@item.IdValidacion"
+                                    data-codigo="@item.CodigoCredito">
+                                Ver
+                            </button>
+                        }
+                        else
+                        {
+                            <span class="text-muted">-</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,6 +1,8 @@
-﻿@model EstadoCuentaCartera
+﻿@using taurus_data.Models.Credito.ArreglosCredito.VM
+@model EstadoCuentaCartera
 
 @{
+    List<ArregloCobroHistItemVm> arreglos = ViewBag.Arreglos ?? new ArregloCobroHistItemVm();
     ViewData["Title"] = "Informacion de credito";
     taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
     List<PlanDePago> planPago = this.ViewBag.PlanPago;
@@ -9,6 +11,9 @@
     DatosDelFiador datosDelFiador = this.ViewBag.DatosFiador;
     List<Departamentos> departamentos = this.ViewBag.Departamentos;
     List<Municipios> municipios = this.ViewBag.Municipios;
+    bool tieneArreglos = ViewBag.TieneArreglos ?? false;
+    int cantidadArreglos = ViewBag.CantidadArreglos ?? 0;
+    bool tieneArregloActivo = ViewBag.TieneArregloActivo ?? false;
 }
 
 <style>
@@ -55,6 +60,20 @@
             color: white;
             background-color: #1abc9c;
         }
+
+    .arreglos-table-wrap {
+        border: 1px solid #dbe7f3;
+        border-radius: 14px;
+        overflow: hidden;
+        background-color: #fff;
+    }
+
+    .arreglos-summary {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
 </style>
 
 <div id="app" class="container-fluid flex-grow-1 container-p-y">
@@ -76,6 +95,12 @@
                     <li class="nav-item">
                         <a class="nav-link" data-toggle="tab" href="#pagos">Pagos</a>
                     </li>
+                    @if (tieneArreglos)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#arreglos">Arreglos</a>
+                        </li>
+                    }
                     <li class="nav-item">
                         <a class="nav-link" data-toggle="tab" href="#acciones">Reportes</a>
                     </li>
@@ -364,6 +389,65 @@
                             }
                         }
                     </div>
+                    @if (tieneArreglos)
+                    {
+                        <div class="tab-pane fade" id="arreglos">
+                            <div class="row mb-3">
+                                <div class="col-12">
+                                    <div class="arreglos-summary">
+                                        <h4 class="text-info mb-0">Arreglos de pago</h4>
+                                        <span class="badge badge-primary">@cantidadArreglos registrados</span>
+                                        <span class="badge @(tieneArregloActivo ? "badge-success" : "badge-secondary")">@(tieneArregloActivo ? "Con arreglo activo" : "Sin arreglo activo")</span>
+                                    </div>
+                                    <p class="text-muted mt-2 mb-0">Lista de arreglos del credito con su estado y acceso rapido al detalle.</p>
+                                </div>
+                            </div>
+                            <div class="arreglos-table-wrap">
+                                <div class="table-responsive">
+                                    <table class="table table-hover mb-0">
+                                        <thead class="thead-light">
+                                            <tr>
+                                                <th>#</th>
+                                                <th>Estado</th>
+                                                <th>Fecha arreglo</th>
+                                                <th>Modalidad</th>
+                                                <th>Fecha inactivacion</th>
+                                                <th class="text-center">Accion</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var arreglo in arreglos)
+                                            {
+                                                <tr>
+                                                    <td>@arreglo.IdArreglo</td>
+                                                    <td>
+                                                        @if (arreglo.Activo)
+                                                        {
+                                                            <span class="badge badge-success">Activo</span>
+                                                        }
+                                                        else
+                                                        {
+                                                            <span class="badge badge-secondary">Inactivo</span>
+                                                        }
+                                                    </td>
+                                                    <td>@arreglo.FechaArreglo.ToString("dd/MM/yyyy")</td>
+                                                    <td>@(arreglo.IdModalidad == 1 ? "Dia" : "Fecha(s)")</td>
+                                                    <td>@(arreglo.InactivadoEn?.ToString("dd/MM/yyyy") ?? "-")</td>
+                                                    <td class="text-center">
+                                                        <button type="button"
+                                                                class="btn btn-sm btn-outline-primary btn-ver-detalle-arreglo"
+                                                                data-idarreglo="@arreglo.IdArreglo">
+                                                            Ver detalle
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    }
                     <div class="tab-pane fade" id="acciones">
                         <h3>Reportes</h3>
                         <hr />
@@ -614,6 +698,25 @@
     </div>
 </div>
 
+<div class="modal modal-top fade" id="modal-arreglos-credito" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title text-primary">Arreglos de pago</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center text-muted py-5">Cargando arreglos...</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="~/assets/vendor/libs/input-mask/jquery.inputmask.js"></script>
@@ -638,6 +741,27 @@
                     initPhotoSwipeFromDOM('.photoswipe-section');
                     $(".telefono, .celular").inputmask({ "mask": "9999-9999" });
                     $(".cedula-cliente, .cedula-fiador").inputmask({ "mask": "999-999999-9999A" });
+
+                    $(document).on('click', '.btn-ver-detalle-arreglo', function () {
+                        const idArreglo = $(this).data('idarreglo');
+                        const $modal = $('#modal-arreglos-credito');
+                        const $body = $modal.find('.modal-body');
+
+                        $body.html('<div class="text-center text-muted py-5">Cargando detalle del arreglo...</div>');
+                        $modal.modal('show');
+
+                        $.ajax({
+                            url: `@Url.Action("DetalleItemModal", "ArregloCredito", new { area = "Credit" })?idArreglo=${idArreglo}`,
+                            type: 'GET',
+                            success: function (html) {
+                                $body.html(html);
+                            },
+                            error: function () {
+                                $body.html('<div class="alert alert-danger mb-0">No se pudo cargar el detalle del arreglo seleccionado.</div>');
+                            }
+                        });
+                    });
+
                     $('.btn-ret-desemb').click(function () {
                         Swal.fire({
                             title: '¿Estás seguro?',

@@ -4,7 +4,9 @@ using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Utils;
 using taurus_data.Constants;
 using taurus_data.Interfaces;
+using taurus_data.Models.Credito.ArreglosCredito.VM;
 using taurus_data.Models.Database;
+using Wangkanai.Extensions;
 
 namespace taurus_cm.Areas.Credit.Controllers
 {
@@ -38,6 +40,20 @@ namespace taurus_cm.Areas.Credit.Controllers
             EstadoCuentaCartera cartera = _context.EstadoCuentaCartera.Where(a => a.IdCredito == idCredito).FirstOrDefault();
             List<PlanDePago> planPago = _context.PlanDePago.Where(a => a.IdCredito == idCredito).OrderBy(a => a.Id).ToList();
             List<Pagos> pagos = _context.Pagos.Where(a => a.IdCredito == idCredito).OrderBy(a => a.Id).ToList();
+            var arreglos = await _context.ArregloCobro
+                .AsNoTracking()
+                .Where(a => a.IdCredito == idCredito)
+                .OrderByDescending(a => a.Activo)
+                .ThenByDescending(a => a.FechaArreglo)
+                .Select(a => new ArregloCobroHistItemVm
+                {
+                    IdArreglo = a.IdArreglo,
+                    Activo = a.Activo,
+                    FechaArreglo = a.FechaArreglo,
+                    IdModalidad = a.IdModalidad,
+                    InactivadoEn = a.InactivadoEn
+                })
+                .ToListAsync();
             DatosDelFiador datosDelFiador = _context.DatosDelFiador.Where(a => a.IdSolicitudCredito == idCredito).FirstOrDefault();
             List<Departamentos> departamento = _context.Departamentos.ToList();
             List<Municipios> municipios = _context.Municipios.ToList();
@@ -60,6 +76,10 @@ namespace taurus_cm.Areas.Credit.Controllers
             this.ViewBag.DatosFiador = datosDelFiador;
             this.ViewBag.departamentos = departamento;
             this.ViewBag.municipios = municipios;
+            this.ViewBag.TieneArreglos = arreglos.Any();
+            this.ViewBag.CantidadArreglos = arreglos.Count;
+            this.ViewBag.TieneArregloActivo = arreglos.Any(a => a.Activo);
+            this.ViewBag.Arreglos = arreglos;
 
             return View(cartera);
         }
@@ -112,6 +132,12 @@ namespace taurus_cm.Areas.Credit.Controllers
                     return BadRequest();
                 }
 
+                if (credito.IdPromotorOriginal == null)
+                {
+                    _logger.LogError("La solicitud no cuenta con el promotor #{idCredito}", idCredito);
+                    return BadRequest();
+                }
+
                 if (credito.IdEstado != 1)
                 {
                     return Json(new { Success = false, Message = "El crédito debe estar en estado Pendiente" });
@@ -145,6 +171,9 @@ namespace taurus_cm.Areas.Credit.Controllers
                 {
                     _logger.LogError("No se encontro la solicitud de credito #{idCredito}", idCredito);
                     return BadRequest();
+                }
+                if(comentario.IsNullOrEmpty()){
+                    return Json(new { Success = false, Message = "El comentario es obligatorio. Por favor, ingrese un comentario para continuar." });
                 }
 
                 if (credito.IdEstado != 1)
@@ -222,6 +251,12 @@ namespace taurus_cm.Areas.Credit.Controllers
                     return BadRequest();
                 }
 
+                if (credito.IdPromotorOriginal == null || credito.IdPromotorOriginal == 0)
+                {
+                    _logger.LogError("La solicitud de credito no cuenta con el promotor #{Id}", credito.Id);
+                    return BadRequest();
+                }
+
                 //Recalcular la informacion de las cuotas.
                 SP_CalcularCuotaResult modelCuota = await _unitOfWork.DatosGeneralesCliente.CalcularCuota(credito.IdFormaPago.Value, credito.MontoSolicitado.Value,
                     credito.MontoDeSeguro.Value, credito.TasaMensual.Value, credito.PlazoMeses.Value, credito.CuotaCalculada.Value, credito.DiasCredito);
@@ -241,6 +276,7 @@ namespace taurus_cm.Areas.Credit.Controllers
                 dCredito.FecDesembolsoSolicitada = credito.FecDesembolsoSolicitada;
                 dCredito.DiasCredito = credito.DiasCredito;
                 dCredito.IdPromotor = credito.IdPromotor;
+                dCredito.IdPromotorOriginal = credito.IdPromotorOriginal;
 
                 //Las tablas de cliente y credito siempre deben tener el mismo oficial de credito asignado.
                 cliente.IdPromotor = credito.IdPromotor;
@@ -323,5 +359,5 @@ namespace taurus_cm.Areas.Credit.Controllers
             return PartialView("_ReferenciasPersonales", referencias);
         }
 
-    }
-}
+        }
+        }

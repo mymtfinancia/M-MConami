@@ -143,6 +143,17 @@
     <script>
 
         $(document).ready(function () {
+            const arqueoDesembolsadorError = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(TempData["ArqueoDesembolsadorError"]?.ToString()));
+
+            if (arqueoDesembolsadorError) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'No se puede iniciar el arqueo',
+                    text: arqueoDesembolsadorError,
+                    confirmButtonText: 'Entendido',
+                    confirmButtonColor: '#3085d6'
+                });
+            }
 
             $('.liberar-usuario').click(function () {
                 const idUsuario = $(this).attr('data-id');

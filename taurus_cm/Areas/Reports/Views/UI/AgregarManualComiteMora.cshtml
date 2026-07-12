@@ -1,0 +1,231 @@
+﻿@{
+    ViewData["Title"] = "Agregar clientes a comité (manual)";
+    var sucursales = ViewBag.Sucursal as List<Sucursal>;
+    List<ObtenerUsuariosConCarteraResult> colaboradores = ViewBag.Colaboradores;
+}
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="card">
+        <div class="card-header text-info d-flex justify-content-between align-items-center">
+            <div class="fw-bold">Agregar clientes a comité (manual)</div>
+            <a class="btn btn-outline-secondary"
+               href="@Url.Action("ComiteMora", "UI", new { area = "Reports" })">Volver</a>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label">Sucursal</label>
+                    <select class="form-control" id="sucursal">
+                        <option value="0">Todas las sucursales</option>
+                        @foreach (var s in sucursales ?? new List<Sucursal>())
+                        {
+                            <option value="@s.Id">@s.Nombre</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Gestor</label>
+                    <select class="form-control" id="IdOficial">
+                        <option value="0">Todas los oficiales</option>
+                        @foreach (var s in colaboradores ?? new List<ObtenerUsuariosConCarteraResult>())
+                        {
+                            <option value="@s.Id">@(s.Nombre + " " + s.Apellido)</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-4 text-end mt-2">
+                    <button type="button" class="btn btn-primary btn-confirmar-agregar-comite w-100 w-md-50">
+                        Agregar al comité
+                    </button>
+                </div>
+            </div>
+
+            <hr />
+
+            <div class="text-center h-100 p-3 loading" style="display:none;">
+                <div class="spinner-border text-primary mt-2 mb-2" style="height: 2.5rem; width: 2.5rem" role="status"></div>
+                <h5 class="text-primary mb-0">Cargando...</h5>
+            </div>
+
+            <div class="table-responsive">
+                <table id="dtPendientesComite" class="table table-striped table-bordered w-100 text-nowrap">
+                    <thead>
+                        <tr>
+                            <th style="width:60px;">Sel.</th>
+                            <th>Cliente</th>
+                            <th>Promotor</th>
+                            <th>Sucursal</th>
+                            <th>Saldo</th>
+                            <th>Estado</th>
+                            <th>Fecha arreglo</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
+
+}
+
+@section Scripts {
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            const table = $('#dtPendientesComite').DataTable({
+                pageLength: 10,
+                order: [[1, 'asc']],
+                columns: [
+                    { data: null, orderable: false },
+                    { data: "cliente" },
+                    { data: "promotor" },
+                    { data: "sucursal" },
+                    { data: "saldo" },
+                    { data: "estado" },
+                    { data: "fechaArreglo" }
+                ],
+                columnDefs: [{
+                    targets: 0,
+                    className: "text-center",
+                    render: function (data, type, row) {
+                        const disabled = !row.idCredito ? "disabled" : "";
+                        return `<input type="checkbox"
+                                    class="form-check-input chk-comite"
+                                    style="transform: scale(1.5); cursor:pointer;"
+                                    data-idcredito="${row.idCredito ?? 0}"
+                                    data-idpromotor="${row.idPromotor ?? 0}" ${disabled} />`;
+
+                    }
+                }]
+            });
+
+            function cargarTabla() {
+                $('.loading').show();
+
+                const sucursal = $('#sucursal').val();
+                const idOficial = $('#IdOficial').val();
+
+                $.ajax({
+                    url: '@Url.Action("AgregarManualComiteMoraData", "UI", new { area = "Reports" })',
+                    type: 'GET',
+                    data: { sucursal: sucursal, idOficial: idOficial }
+                }).done(function (json) {
+                    table.clear().rows.add(json).draw();
+                }).fail(function () {
+                    toastr.error("No se pudo cargar la información.");
+                }).always(function () {
+                    $('.loading').hide();
+                });
+            }
+
+            $('#IdOficial, #sucursal').on('change', function () {
+                cargarTabla();
+            });
+
+            $('.btn-confirmar-agregar-comite').on('click', function () {
+
+                const btn = $(this);
+                const items = [];
+
+                $('#dtPendientesComite .chk-comite:checked').each(function () {
+                    const idCredito = parseInt($(this).data('idcredito'), 10);
+                    const idPromotor = parseInt($(this).data('idpromotor'), 10);
+
+                    if (idCredito > 0 && idPromotor > 0) {
+                        items.push({ idCredito: idCredito, idPromotor: idPromotor });
+                    }
+                });
+
+                if (items.length === 0) {
+                    toastr.warning("Selecciona al menos un cliente.");
+                    return;
+                }
+
+                Swal.fire({
+                    title: '¿Agregar al comité?',
+                    text: `Se agregarán ${items.length} cliente(s) al comité de mora.`,
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Sí, agregar',
+                    cancelButtonText: 'Cancelar',
+                    confirmButtonColor: '#3085d6',
+                    cancelButtonColor: '#d33'
+                }).then((result) => {
+
+                    if (!result.isConfirmed) return;
+
+                    btn.prop('disabled', true);
+
+                    $.ajax({
+                        url: '@Url.Action("AgregarClienteComiteManualGuardar", "UI", new { area = "Reports" })',
+                        type: 'POST',
+                        contentType: 'application/json; charset=utf-8',
+                        data: JSON.stringify(items)
+                    })
+                    .done(function (json) {
+
+                        if (!json) {
+                            toastr.error("Respuesta inválida del servidor.");
+                            return;
+                        }
+
+                        if (json.results && json.results.length > 0) {
+
+                            json.results.forEach(function (item) {
+
+                                if (item.success) {
+                                    toastr.success(`Crédito ${item.idCredito}: ${item.message}`);
+                                } else {
+                                    toastr.warning(`Crédito ${item.idCredito}: ${item.message}`);
+                                }
+
+                            });
+
+                        }
+
+                        if (json.ok > 0) {
+                            toastr.success(`${json.ok} cliente(s) agregado(s) al comité.`);
+                        }
+
+                        if (json.fail > 0) {
+                            toastr.warning(`${json.fail} cliente(s) no pudieron agregarse.`);
+                        }
+
+                        cargarTabla();
+
+                    })
+                    .fail(function (xhr) {
+                        toastr.error(xhr.responseText || "Error al agregar manualmente al comité.");
+                    })
+                    .always(function () {
+                        btn.prop('disabled', false);
+                    });
+
+                });
+
+            });
+
+            // carga inicial
+            cargarTabla();
+
+            $('#IdOficial').select2({
+                placeholder: "**Todos los oficiales de crédito**",
+                minimumResultsForSearch: 0, // activa buscador siempre
+                dropdownAutoWidth: true,
+                width: '100%',
+                dropdownCssClass: "select2-limit-height"
+            });
+        });
+    </script>
+}

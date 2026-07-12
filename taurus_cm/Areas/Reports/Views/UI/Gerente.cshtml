@@ -1,4 +1,5 @@
-﻿@using taurus_data.Models.ModelDTO
+﻿@using taurus_data.Constants
+@using taurus_data.Models.ModelDTO
 @model List<AnalistaDTO>
 @{
     ViewData["Title"] = "Reportes en excel";
@@ -185,7 +186,7 @@
                         <li class="nav-item">
                             <a class="nav-link" data-toggle="tab" href="#navs-top-sucursalE">Estadísticas por Sucursales</a>
                         </li>
-                        @if (PuestoUsuario == 2 || PuestoUsuario == 4)
+                        @if (PuestoUsuario == (int)EnumPuestos.SuperAdministrador || PuestoUsuario == (int)EnumPuestos.GerenteGeneral || PuestoUsuario == (int)EnumPuestos.GerenteRegional)
                         {
                             <li class="nav-item">
                                 <a class="nav-link" data-toggle="tab" href="#navs-top-global">Global</a>
@@ -193,8 +194,11 @@
                             <li class="nav-item">
                                 <a class="nav-link" data-toggle="tab" href="#navs-top-globalE">Estadísticas Globales</a>
                             </li>
+                        }
+                        @if (PuestoUsuario == (int)EnumPuestos.SuperAdministrador || PuestoUsuario == (int)EnumPuestos.GerenteGeneral)
+                        {
                             <li class="nav-item">
-                                <a class="nav-link" data-toggle="tab" href="#navs-top-CreditosPersonales">Creditos Personales</a>
+                                    <a class="nav-link" data-toggle="tab" href="#navs-top-CreditosPersonales">Creditos Personales</a>
                             </li>
                         }
                     </ul>

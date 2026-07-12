@@ -90,14 +90,23 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            var sucursales = await _context.Sucursal.ToListAsync();
+
+            sucursales = RestriccionesHelper.AplicarRestricciones_SP(
+              sucursales,
+              _applicationUser.UsuarioLogeado,
+              data => data.Where(a => a.Id == usuarioLogeado.Sucursal).ToList(),
+              data => data.Where(a => idsSucursales.Contains(a.Id)).ToList(),
+              data => data.Where(a => a.Id == usuarioLogeado.Id).ToList());
+
+            var sucursalesPermitidasIds = sucursales
+            .Select(s => s.Id)
+            .ToList();
+
             List<ObtenerUsuariosConCarteraResult> oficial = await _context.Procedures.ObtenerUsuariosConCarteraAsync(this._userLoggedId);
 
-            oficial = RestriccionesHelper.AplicarRestricciones_SP(
-              oficial,
-              _applicationUser.UsuarioLogeado,
-              data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList(),
-              data => data.Where(a => idsSucursales.Contains(a.IdSucursal)).ToList(),
-              data => data.Where(a => a.Id == usuarioLogeado.Id).ToList());
+            oficial = oficial.Where(c => sucursalesPermitidasIds.Contains(c.IdSucursal)).ToList();
 
             IQueryable<CobroDelDia> data = _context.CobroDelDia;//.OrderBy(a => a.Cliente).ToListAsync();
 
@@ -109,10 +118,11 @@ namespace taurus_cm.Areas.Reports.Controllers
                data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             ViewBag.oficiales = oficial;
+            ViewBag.sucursales = sucursales;
             return View(data.OrderBy(a => a.Cliente).ToList());
         }
 
-        public async Task<IActionResult> DescargaExcel( int idPromotor)
+        public async Task<IActionResult> DescargaExcel( int idPromotor, int idSucursal)
         {
             var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
             var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
@@ -121,28 +131,23 @@ namespace taurus_cm.Areas.Reports.Controllers
                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
             using var package = new ExcelPackage();
-            List<CobroDelDia> data = new List<CobroDelDia>();
+            IQueryable<CobroDelDia> data = _context.CobroDelDia;
 
-            if (idPromotor > 0)
-            {
-                data = await _context.CobroDelDia
-                    .Where(a => a.IdPromotor == idPromotor )
-                    .OrderBy(a => a.Cliente)
-                    .ToListAsync();
-            }
-            else
-            {
-                data = await _context.CobroDelDia
-                    .OrderBy(a => a.Cliente)
-                    .ToListAsync();
-            }
-
-            data = RestriccionesHelper.AplicarRestricciones_SP(
+            data = RestriccionesHelper.AplicarRestricciones(
               data,
               _applicationUser.UsuarioLogeado,
-              data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal).ToList(),
-              data => data.Where(a => idsSucursales.Contains(a.IdSucursal.Value)).ToList(),
-              data => data.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList());
+              data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+              data => data.Where(a => idsSucursales.Contains(a.IdSucursal.Value)),
+              data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
+
+            if (idSucursal > 0)
+            {
+                data = data.Where(a => a.IdSucursal == idSucursal);
+            }
+            if (idPromotor > 0)
+                data = data.Where(a => a.IdPromotor == idPromotor);
+
+            List<CobroDelDia> result = data.ToList();
 
             //Nombre de la hoja excel
             using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("CobrosDelDia");
@@ -152,12 +157,10 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             //sheet.Cells["C1"].Value = (ViewData[this.SecurityKey] as SecurityFilterModel).proyeccionrecuperaciones.CodigoCredito;
 
-            var range = sheet.Cells["A4"].LoadFromCollection(data, true, TableStyles.Light20);
+            var range = sheet.Cells["A4"].LoadFromCollection(result, true, TableStyles.Light20);
             var table = sheet.Tables.FirstOrDefault();
 
             int[] numberColumns = new[] {11,12,13,14};
-
-
 
             //Formato de columnas de tabla.
             if (table is not null)
@@ -165,9 +168,6 @@ namespace taurus_cm.Areas.Reports.Controllers
                 table.ShowTotal = true;
 
                 ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
-                
-
-
             }
 
             //Ajustando todas las columnas.
@@ -175,7 +175,7 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_CobrosDelDia {DateTime.Now}.xlsx");
         }
-        public async Task<IActionResult> FiltroReporteCobrosDelDia(int idpromotor)
+        public async Task<IActionResult> FiltroReporteCobrosDelDia(int idpromotor, int idSucursal)
         {
             var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
             var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
@@ -194,6 +194,10 @@ namespace taurus_cm.Areas.Reports.Controllers
 
             List<CobroDelDia> filtered = data.ToList();
 
+            if (idSucursal > 0)
+            {
+                filtered = filtered.Where(a => a.IdSucursal == idSucursal).ToList();
+            }
             if (idpromotor > 0)
                 filtered = filtered.Where(a => a.IdPromotor == idpromotor).ToList();
 
