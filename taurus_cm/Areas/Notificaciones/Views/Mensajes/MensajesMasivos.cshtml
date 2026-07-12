@@ -1,0 +1,255 @@
+﻿@using taurus_data.Models.Database
+@{
+    ViewData["Title"] = "Envío masivo de mensajes";
+    List<Sucursal> sucu = ViewBag.Sucursal;
+}
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="card">
+        <h4 class="card-header text-info">Envío masivo de mensajes</h4>
+
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">Sucursal</label>
+                    <select class="form-control" id="sms-sucursal">
+                        <option value="0">Todas</option>
+                        @foreach (var item in sucu)
+                        {
+                            <option value="@item.Id">@item.Nombre</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Gestor (opcional)</label>
+                    <select class="form-control" id="sms-gestor" disabled>
+                        <option value="0">Todos</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Estado</label>
+                    <select class="form-control" id="sms-estado">
+                        <option value="">Todos</option>
+                        <option value="Activo" selected>Activo</option>
+                        <option value="Inactivo">Inactivo</option>
+                    </select>
+                </div>
+                <div class="col-md-3 mt-4">
+                    <button class="btn btn-success" id="sms-enviar">Enviar</button>
+                </div>
+
+                <div class="col-12 mt-2">
+                    <label class="form-label">Mensaje</label>
+                    <textarea class="form-control" id="sms-mensaje" rows="4" maxlength="160"></textarea>
+                    <div class="mt-2">
+                        <ul class="mb-0">
+                            <li>Codificación: <strong id="sms-encoding">GSM_7BIT</strong></li>
+                            <li>Longitud: <strong id="sms-length">0</strong></li>
+                            <li>Mensajes: <strong id="sms-parts">1</strong></li>
+                            <li>Por mensaje: <strong id="sms-perpart">160</strong></li>
+                            <li>Restante: <strong id="sms-remaining">160</strong></li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+
+            <hr />
+
+            <div class="alert alert-info d-none" id="sms-status"></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
+    <script>
+        $(document).ready(function () {
+
+            //valor maximo de mensaje
+            const MAX_LEN = 160;
+
+            const $suc = $("#sms-sucursal");
+            const $ges = $("#sms-gestor");
+            const $estado = $("#sms-estado");
+            const $msg = $("#sms-mensaje");
+            const $status = $("#sms-status");
+
+            function setStatus(text, isError) {
+                $status.removeClass("d-none alert-info alert-danger alert-success");
+                $status.addClass(isError ? "alert-danger" : "alert-success");
+                $status.text(text);
+            }
+
+            function sanitizeGsm7(input) {
+                if (!input) return "";
+                let s = input.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                s = s.replace(/ñ/gi, "n");
+                s = s.replace(/[^\x20-\x7E]/g, "");
+                if (s.length > MAX_LEN) s = s.substring(0, MAX_LEN);
+                return s;
+            }
+
+            function updateCounters() {
+                const len = ($msg.val() || "").length;
+                $("#sms-encoding").text("GSM_7BIT");
+                $("#sms-length").text(len);
+                $("#sms-parts").text(1);
+                $("#sms-perpart").text(MAX_LEN);
+                $("#sms-remaining").text(Math.max(0, MAX_LEN - len));
+            }
+
+            $msg.on("input", function () {
+                const sanitized = sanitizeGsm7($msg.val());
+                if ($msg.val() !== sanitized) {
+                    const pos = this.selectionStart;
+                    $msg.val(sanitized);
+                    this.selectionStart = this.selectionEnd = Math.min(pos, sanitized.length);
+                }
+                updateCounters();
+            });
+
+            $msg.on("paste", function () {
+                setTimeout(() => {
+                    const sanitized = sanitizeGsm7($msg.val());
+                    $msg.val(sanitized);
+                    updateCounters();
+                }, 0);
+            });
+
+            async function cargarGestores(idSucursal) {
+                $ges.prop("disabled", true);
+                $ges.html(`<option value="0">Todos</option>`);
+
+                if (!idSucursal || idSucursal === "0") return;
+
+                const url = "@Url.Action("GestoresConCreditosPorSucursal")" + `?idSucursal=${idSucursal}`;
+                const data = await $.getJSON(url);
+
+                for (const g of data) {
+                    $ges.append(`<option value="${g.id}">${g.nombre}</option>`);
+                }
+
+                $ges.prop("disabled", false);
+            }
+
+            $suc.on("change", function () {
+                cargarGestores(this.value);
+            });
+
+            $("#sms-enviar").on("click", async function () {
+                const idSucursal = parseInt($suc.val() || "0");
+                const idGestor = parseInt($ges.val() || "0");
+                const estadoCliente = $estado.val() || "";
+                const mensaje = sanitizeGsm7($msg.val());
+
+                if (!mensaje || !mensaje.trim()) {
+                    Swal.fire({ icon: "warning", title: "Validación", text: "Debe escribir un mensaje." });
+                    return;
+                }
+
+                // Refrescar textarea por si había algo “no permitido”
+                $msg.val(mensaje);
+                updateCounters();
+
+                const confirmado = await Swal.fire({
+                    icon: "question",
+                    title: "Confirmar envío",
+                    html: `
+                        <div class="text-left">
+                            <div><strong>Sucursal:</strong> ${idSucursal > 0 ? $("#sms-sucursal option:selected").text() : "Todas"}</div>
+                            <div><strong>Gestor:</strong> ${idGestor > 0 ? $("#sms-gestor option:selected").text() : "Todos"}</div>
+                            <div><strong>Estado:</strong> ${estadoCliente || "Todos"}</div>
+                            <div class="mt-2"><strong>Mensaje:</strong></div>
+                            <pre style="white-space:pre-wrap;margin:0">${mensaje}</pre>
+                        </div>
+                    `,
+                    showCancelButton: true,
+                    confirmButtonText: "Sí, enviar",
+                    cancelButtonText: "Cancelar",
+                    reverseButtons: true,
+                    allowOutsideClick: false
+                });
+
+                if (!confirmado.isConfirmed)
+                    return;
+
+                const payload = {
+                    IdSucursal: idSucursal,
+                    IdGestor: idGestor > 0 ? idGestor : null,
+                    EstadoCliente: estadoCliente,
+                    Mensaje: mensaje
+                };
+
+                // Loading modal
+                Swal.fire({
+                    title: "Enviando...",
+                    text: "Por favor espere mientras se encolan los mensajes.",
+                    allowOutsideClick: false,
+                    allowEscapeKey: false,
+                    didOpen: () => Swal.showLoading()
+                });
+
+                try {
+                    const res = await $.ajax({
+                        url: "@Url.Action("EnviarMensajesMasivos")",
+                        method: "POST",
+                        contentType: "application/json; charset=utf-8",
+                        dataType: "json",
+                        data: JSON.stringify(payload)
+                    });
+
+                    Swal.close();
+
+                    if (res && res.success) {
+                        await Swal.fire({
+                            icon: "success",
+                            title: "Envío completado",
+                            html: `
+                                <div class="text-left">
+                                    <div><strong>Mensaje:</strong> ${res.message ?? "OK"}</div>
+                                    <div><strong>Clientes:</strong> ${res.totalClientes ?? 0}</div>
+                                    <div><strong>Con celular:</strong> ${res.totalConCelular ?? 0}</div>
+                                    <div><strong>Encolados:</strong> ${res.totalEncolados ?? 0}</div>
+                                </div>
+                            `,
+                            allowOutsideClick: false
+                        });
+
+                        setStatus(`${res.message}. Clientes: ${res.totalClientes}. Con celular: ${res.totalConCelular}. Encolados: ${res.totalEncolados}.`, false);
+                    } else {
+                        await Swal.fire({
+                            icon: "error",
+                            title: "Error",
+                            text: res?.message || "Error enviando mensajes.",
+                            allowOutsideClick: false
+                        });
+
+                        setStatus(res?.message || "Error enviando mensajes.", true);
+                    }
+                } catch (xhr) {
+                    Swal.close();
+
+                    const backendMsg =
+                        xhr?.responseJSON?.message ||
+                        xhr?.responseJSON?.Message ||
+                        xhr?.responseText ||
+                        "Error enviando mensajes.";
+
+                    await Swal.fire({
+                        icon: "error",
+                        title: "Error",
+                        text: backendMsg,
+                        allowOutsideClick: false
+                    });
+
+                    setStatus(backendMsg, true);
+                }
+            });
+
+            // init
+            updateCounters();
+        });
+    </script>
+}

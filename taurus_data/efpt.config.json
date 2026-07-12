@@ -27,6 +27,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Caja].[EntregaEfectivoDetalle]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Caja].[HistorialCierresCaja]",
          "ObjectType": 0
       },
@@ -164,6 +168,7 @@
       },
       {
          "Name": "[Contabilidad].[Monedas]",
+         "Name": "[Core].[CorreosAdministrativos]",
          "ObjectType": 0
       },
       {
@@ -191,11 +196,27 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Core].[ValidacionLlamadas]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Credito].[ArqueoDesembolsador]",
          "ObjectType": 0
       },
       {
          "Name": "[Credito].[Arqueos]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Credito].[ArregloCobro]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Credito].[ArregloModalidadDia]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Credito].[ArregloModalidadFecha]",
          "ObjectType": 0
       },
       {
@@ -483,6 +504,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Core].[ValidacionLlamadaDesembolso_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Credito].[AbonosDelDia_V]",
          "ObjectType": 3
       },
@@ -492,6 +517,10 @@
       },
       {
          "Name": "[Credito].[Arqueos_v]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Credito].[ArreglosPago_V]",
          "ObjectType": 3
       },
       {
@@ -507,7 +536,15 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Credito].[CosechaColocacion_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Credito].[DatosClientesSMS]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Credito].[Desembolso_V]",
          "ObjectType": 3
       },
       {
@@ -552,6 +589,10 @@
       },
       {
          "Name": "[Reporte].[ActaComite]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[ArreglosPendientesComite_V]",
          "ObjectType": 3
       },
       {
@@ -636,6 +677,10 @@
       },
       {
          "Name": "[Reporte].[PrimerasCuotas]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[PrimerPago_V]",
          "ObjectType": 3
       },
       {
@@ -739,6 +784,10 @@
          "ObjectType": 1
       },
       {
+         "Name": "[Credito].[EficienciaCosecha_SP]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Credito].[EliminarAbono]",
          "ObjectType": 1
       },
@@ -772,6 +821,10 @@
       },
       {
          "Name": "[Credito].[SP_ActualizarCredito]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Credito].[SP_ArreglosCobro_FechaPago]",
          "ObjectType": 1
       },
       {
@@ -827,6 +880,10 @@
          "ObjectType": 1
       },
       {
+         "Name": "[Reporte].[RecuperacionesGestor]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Reporte].[RecuperacionPorEstado]",
          "ObjectType": 1
       },
@@ -836,6 +893,10 @@
       },
       {
          "Name": "[Reporte].[Retencion]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Reporte].[SP_ComiteMora_AgregarManual]",
          "ObjectType": 1
       },
       {

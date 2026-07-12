@@ -14,6 +14,8 @@
     int estado = this.ViewBag.estado;
     int idRegistro = this.ViewBag.idRegistro;
     var cajaAbierta = this.ViewBag.cajaAbierta;
+    int? IdPromotorOriginal = Model.IdPromotorOriginal ?? null;
+    List<ObtenerUsuariosResult> gestoresPromotores = ViewBag.GestoresPromotores;
 }
 
 <style>
@@ -78,7 +80,33 @@
                                                         </tr>
                                                         <tr>
                                                             <td class="text-muted">Celular:</td>
-                                                            <td>@cliente.Celular</td>
+                                                            <td>
+                                                                @if (desdeTabla)
+                                                                {
+                                                                    <div class="input-group" style="max-width: 320px;">
+                                                                        <input type="text"
+                                                                               class="form-control js-celular-cliente celular"
+                                                                               value="@cliente.Celular"
+                                                                               inputmode="numeric"
+                                                                               autocomplete="off"
+                                                                               data-id-cliente="@Model.IdCliente" />
+
+                                                                        <div class="input-group-append">
+                                                                            <button type="button" class="btn btn-info js-actualizar-celular">
+                                                                                Actualizar
+                                                                            </button>
+                                                                        </div>
+                                                                    </div>
+                                                                }
+                                                                else
+                                                                {
+                                                                    <input type="text"
+                                                                           class="form-control"
+                                                                           style="max-width: 320px;"
+                                                                           value="@cliente.Celular"
+                                                                           readonly />
+                                                                }
+                                                            </td>
                                                         </tr>
                                                         <tr>
                                                             <td><span class="text-muted">Municipio:</span></td>
@@ -221,7 +249,7 @@
                                         </div>
                                         <div class="tab-pane fade" :class="{'active': false, 'show': true}"
                                              id="tab-gallery-desembolso">
-                                            <gallery-desem :thumb-width="300" :files="Fotos.Desembolso" v-on:delete="eliminarFoto" class="m-0 p-3"></gallery-desem>
+                                            <gallery-desem :thumb-width="300" :files="Fotos.Desembolso" :puede-eliminar="Permisos.PuedeEliminar" v-on:delete="eliminarFoto" class="m-0 p-3"></gallery-desem>
                                         </div>
                                     </div>
                                 </div>
@@ -532,6 +560,30 @@
                         <input class="form-control monto-cuota" type="text" inputmode="numeric"
                                value="@Model.CuotaCalculada.Value.ToString("N")" />
                     </div>
+                    <div class="form-group col-lg-6">
+                        <label class="text-muted">Gestor / Oficial de crédito</label>
+                        <select class="form-control oficial-credito-modal select2">
+                            <option value="0">--</option>
+                            @foreach (var item in gestoresPromotores)
+                            {
+                                <option value="@item.Id" @(Model.IdPromotor == item.Id ? "selected" : "")>
+                                    @(item.Nombre + " " + item.Apellido)
+                                </option>
+                            }
+                        </select>
+                    </div>
+                    <div class="form-group col-lg-6">
+                        <label class="text-muted">Promotor</label>
+                        <select class="form-control promotor-credito-modal select2">
+                            <option value="0">--</option>
+                            @foreach (var item in gestoresPromotores)
+                            {
+                                <option value="@item.Id" @(IdPromotorOriginal == item.Id ? "selected" : "")>
+                                    @(item.Nombre + " " + item.Apellido)
+                                </option>
+                            }
+                        </select>
+                    </div>
                 </div>
 
                 <div class="form-row mt-2">
@@ -563,6 +615,7 @@
 @section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/dropzone/dropzone.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/toastr/toastr.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
     <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
 }
 
@@ -572,7 +625,9 @@
     <script src="~/assets/vendor/libs/blueimp-gallery/gallery-fullscreen.js"></script>
     <script src="~/assets/vendor/libs/blueimp-gallery/gallery-indicator.js"></script>
     <script src="~/assets/vendor/libs/dropzone/dropzone.js"></script>
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
     <script src="~/Areas/Credit/Home/historial.js?v=1.0.4"></script>
+    <script src="~/assets/vendor/libs/input-mask/jquery.inputmask.js"></script>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
     <script type="module">
         const { createApp, nextTick, ref, onMounted } = Vue;
@@ -584,9 +639,65 @@
                 GalleryDesem
             },
             setup() {
+                const Permisos = ref({
+                    PuedeEliminar: globalSecurityModel.puedeEliminar
+                });
 
                 $(document).ready(function () {
+                    function mostrarSwalProceso(titulo, mensaje) {
+                        Swal.fire({
+                            title: titulo,
+                            text: mensaje,
+                            allowOutsideClick: false,
+                            allowEscapeKey: false,
+                            showConfirmButton: false,
+                            didOpen: () => Swal.showLoading()
+                        });
+                    }
+
+                    function cerrarSwalProceso() {
+                        Swal.close();
+                    }
+
+                      $(".celular").inputmask({ "mask": "9999-9999" });
                     initPhotoSwipeFromDOM('#photoswipe-section, #photoswipe-section-cedula, #photoswipe-section-negocio');
+
+                    $('.select2').not('.oficial-credito-modal, .promotor-credito-modal').select2({
+                        placeholder: "--",
+                        minimumResultsForSearch: 0,
+                        dropdownAutoWidth: true,
+                        width: '100%',
+                        dropdownCssClass: "select2-limit-height"
+                    });
+
+                    function initActualizarCreditoSelects() {
+                        const $modal = $('#modalActualizarCredito');
+
+                        $modal.find('.oficial-credito-modal, .promotor-credito-modal').each(function () {
+                            const $select = $(this);
+                            const currentValue = $select.val();
+
+                            if ($select.hasClass('select2-hidden-accessible')) {
+                                $select.select2('destroy');
+                            }
+
+                            $select.select2({
+                                placeholder: "--",
+                                minimumResultsForSearch: 0,
+                                dropdownAutoWidth: true,
+                                width: '100%',
+                                dropdownParent: $modal
+                            });
+
+                            if (currentValue != null) {
+                                $select.val(currentValue).trigger('change.select2');
+                            }
+                        });
+                    }
+
+                    $('#modalActualizarCredito').on('shown.bs.modal', function () {
+                        initActualizarCreditoSelects();
+                    });
                     const localeDate = {
                         "format": "DD/MM/YYYY",
                         "separator": " - ",
@@ -661,14 +772,117 @@
                         }
 
                     });
+                    $(document).on('click', '.js-actualizar-celular', function () {
+                        const $btn = $(this);
+                        const $input = $('.js-celular-cliente');
+                        const idCliente = parseInt($input.data('id-cliente'), 10);
+                        const celular = ($input.val() || '').toString().trim();
+
+                        if (!idCliente || !celular) {
+                            toastr.warning('Debe indicar un número de celular válido.');
+                            return;
+                        }
+
+                        Swal.fire({
+                            title: "¿Actualizar celular?",
+                            text: "Se modificará el número del cliente.",
+                            icon: "question",
+                            showCancelButton: true,
+                            confirmButtonColor: "#3085d6",
+                            cancelButtonColor: "#d33",
+                            confirmButtonText: "Sí, actualizar",
+                            cancelButtonText: "Cancelar"
+                        }).then((result) => {
+
+                            if (!result.isConfirmed) return;
+
+                            Swal.fire({
+                                title: "Actualizando...",
+                                text: "Por favor espere",
+                                allowOutsideClick: false,
+                                allowEscapeKey: false,
+                                didOpen: () => {
+                                    Swal.showLoading();
+                                }
+                            });
+
+                            $btn.prop('disabled', true);
+
+                            $.ajax({
+                                url: '@Url.Action("ActualizarCelularCliente", "Operaciones", new { Area = "Credit" })',
+                                type: 'POST',
+                                dataType: 'json',
+                                data: {
+                                    idCliente: idCliente,
+                                    celular: celular
+                                }
+                            })
+                            .done(function (res) {
+
+                                if (res && res.success) {
+
+                                    Swal.fire({
+                                        icon: "success",
+                                        title: "Actualizado",
+                                        text: res.message || "Celular actualizado correctamente",
+                                        confirmButtonColor: "#3085d6"
+                                    });
+
+                                    setTimeout(() => location.reload(), 800);
+
+                                } else {
+                                    Swal.fire({
+                                        icon: "warning",
+                                        title: "Atención",
+                                        text: res?.message || "No se pudo actualizar el celular"
+                                    });
+                                }
+
+                            })
+                            .fail(function (xhr) {
+
+                                const msg =
+                                    xhr?.responseJSON?.message ||
+                                    xhr?.responseJSON?.Message ||
+                                    xhr?.responseText ||
+                                    'Error actualizando el celular.';
+
+                                Swal.fire({
+                                    icon: "error",
+                                    title: "Error",
+                                    text: msg
+                                });
+
+                            })
+                            .always(function () {
+                                $btn.prop('disabled', false);
+                            });
+
+                        });
+
+                    });
+
                     $('.btn-guardar').click(function () {
+                        if ($(this).hasClass('disabled')) {
+                            return;
+                        }
 
                         let fechaCuota = $('.fecha-primer-cuota').val().ToServerStringDate();
+                        const idOficialCredito = $('.oficial-credito-modal').val();
+                        const idPromotorOriginalCredito = $('.promotor-credito-modal').val();
 
-                        console.log(fechaCuota)
-                        const idOficialCredito = '@Model.IdPromotor';
+                        if (idOficialCredito == "0") {
+                            toastr.warning("Primero debe seleccionar el gestor u oficial de crédito.");
+                            return;
+                        }
+
+                        if (idPromotorOriginalCredito == "0") {
+                            toastr.warning("Primero debe seleccionar el promotor.");
+                            return;
+                        }
 
                         $('.btn-guardar').addClass('disabled');
+                        mostrarSwalProceso('Procesando', 'Guardando datos del desembolso...');
 
                         const modelo = {
                             Id: '@Model.IdSolicitudCredito',
@@ -683,6 +897,7 @@
                             CuotaCalculada: cuotaEditada ? $('.monto-cuota').val() : 0,
                             DiasCredito: $('.dias-credito').val(),
                             IdPromotor: idOficialCredito,
+                            IdPromotorOriginal: idPromotorOriginalCredito,
                             IdCliente: "@Model.IdCliente"
                         }
 
@@ -698,14 +913,22 @@
                             if (response.success && response.message == "OK") {
                                 toastr.success("Datos guardados correctamente!");
                                 setTimeout(function () {
+                                    cerrarSwalProceso();
                                     location.reload();
                                 }, 1000);
                             }
                             if (!response.success) {
+                                cerrarSwalProceso();
+                                $('.btn-guardar').removeClass('disabled');
                                 toastr.warning(response.message);
                             }
                         });
-                        xhr.always(function (response) {
+                        xhr.fail(function () {
+                            cerrarSwalProceso();
+                            $('.btn-guardar').removeClass('disabled');
+                            toastr.error("Error al guardar los datos del desembolso.");
+                        });
+                        xhr.always(function () {
                         });
                     });
 
@@ -730,8 +953,13 @@
 
                     // Enviar los datos por AJAX
                     $btnEnviar.on('click', function () {
+                        if ($btnEnviar.prop('disabled')) {
+                            return;
+                        }
+
                         const comentario = $textarea.val().trim();
                         $btnEnviar.addClass("desable").attr("disabled", true);
+                        mostrarSwalProceso('Procesando', 'Enviando a reaprobación...');
 
                         // 1. Cambiar estado del desembolso
                         $.ajax({
@@ -755,17 +983,24 @@
                                             $('#modal-devolucion').modal('hide');
                                             toastr.success(response.message);
                                             setTimeout(() => {
+                                                cerrarSwalProceso();
                                                 window.location.href = '@Url.Action("Desembolsos", "UI", new { Area = "Reports" })'
                                             },1000)
+                                        } else {
+                                            cerrarSwalProceso();
+                                            toastr.error(response.message || 'No se pudo guardar el comentario.');
+                                            $btnEnviar.removeClass("desable").attr("disabled", false);
                                         }
                                     },
                                     error: function () {
+                                        cerrarSwalProceso();
                                         toastr.error('Error al guardar el comentario.');
                                         $btnEnviar.removeClass("desable").attr("disabled", false);
                                     }
                                 });
                             },
                             error: function () {
+                                cerrarSwalProceso();
                                 toastr.error('Error al cambiar el estado del desembolso.');
                                 $btnEnviar.removeClass("desable").attr("disabled", false);
                             }
@@ -808,7 +1043,19 @@
                 
                 //Desembolso.
                 function desembolsar(ev) {
+                    if (UI.value.SaveLoading) {
+                        return;
+                    }
+
                     UI.value.SaveLoading = true;
+                    Swal.fire({
+                        title: 'Procesando',
+                        text: 'Confirmando desembolso...',
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        showConfirmButton: false,
+                        didOpen: () => Swal.showLoading()
+                    });
 
                     var idColaborador = $(".Colaboradores option:selected").val();
 
@@ -827,14 +1074,19 @@
 
                                 nextTick(() => {
                                     setTimeout(function () {
+                                        Swal.close();
                                         location.href = "@Url.Action("Aprobados", "Bandejas", new { Area = "Credit" })"
                                     }, 1200);
                                 });
                             } else {
+                                Swal.close();
                                 toastr.warning(json.message);
                             }
                         })
-                        .catch(response => toastr.error("Error al desembolsar el credito."))
+                        .catch(response => {
+                            Swal.close();
+                            toastr.error("Error al desembolsar el credito.");
+                        })
                         .finally(() => UI.value.SaveLoading = false)
                 }
 
@@ -885,7 +1137,19 @@
                     });
                 }
                 function retornar(ev) {
+                    if (UI.value.SaveLoading) {
+                        return;
+                    }
+
                     UI.value.SaveLoading = true;
+                    Swal.fire({
+                        title: 'Procesando',
+                        text: 'Enviando el crédito a reaprobación...',
+                        allowOutsideClick: false,
+                        allowEscapeKey: false,
+                        showConfirmButton: false,
+                        didOpen: () => Swal.showLoading()
+                    });
 
                     fetch("@Url.Action("RetornarEstadoPendiente")", {
                         method: 'POST',
@@ -901,14 +1165,19 @@
 
                                 nextTick(() => {
                                     setTimeout(function () {
+                                        Swal.close();
                                         location.href = "@Url.Action("Aprobados", "Bandejas", new { Area = "Credit" })"
                                     }, 1200);
                                 });
                             } else {
+                                Swal.close();
                                 toastr.warning(json.message);
                             }
                         })
-                        .catch(response => toastr.error("Error al enviar el credito a reaprobación."))
+                        .catch(response => {
+                            Swal.close();
+                            toastr.error("Error al enviar el credito a reaprobación.");
+                        })
                         .finally(() => UI.value.SaveLoading = false)
                 }
 
@@ -920,6 +1189,7 @@
                 return {
                     UI,
                     Fotos,
+                    Permisos,
                     imageUpload,
                     imageSuccess,
                     desembolsar,

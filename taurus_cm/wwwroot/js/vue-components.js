@@ -280,6 +280,7 @@ export const GalleryDesem = {
                     <img :src='GetImageUrl(image, true)' itemprop="thumbnail" alt="Foto">
                 </a>
                <span
+            v-if="puedeEliminar"
             @click="deleteImage(image)"
             class="btn btn-outline-danger eliminar-foto mt-2"
             style="cursor:pointer;">
@@ -296,7 +297,8 @@ export const GalleryDesem = {
         },
         images: Array,
         files: Array,
-        thumbWidth: Number
+        thumbWidth: Number,
+        puedeEliminar: Boolean
     },
     emits: ['delete'],
     setup(props, { emit }) {

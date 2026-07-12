@@ -166,6 +166,13 @@ namespace taurus_cm.Areas.Arqueo.Controllers
             
             ArqueoDesembolsador arqueoDeHoy = _context.ArqueoDesembolsador.Where(a => a.IdColaborador == userId && a.CreadoEn.Date == DateTime.Now.Date).FirstOrDefault();
 
+            var desembolsosPendientes = await ObtenerDesembolsosPendientesArqueoDesembolsador(userId, sucursal);
+            if (desembolsosPendientes.Any())
+            {
+                TempData["ArqueoDesembolsadorError"] = CrearMensajeDesembolsosPendientes(desembolsosPendientes);
+                return RedirectToAction(nameof(Index));
+            }
+
             var desembolsos = await _context.Desembolso.ToListAsync();
 
             var TotalDesembolsos = desembolsos.Count(d => d.FechaCreacion.Value.Date == DateTime.Now.Date && d.IdDesembolsador == userId);
@@ -280,6 +287,20 @@ namespace taurus_cm.Areas.Arqueo.Controllers
             try
             {
                 DatosGeneralesColaborador colaborador = _context.DatosGeneralesColaborador.Where(a => a.Id == modelo.IdColaborador).FirstOrDefault();
+                if (colaborador == null)
+                    return Json(new { success = false, message = "No se encontro el desembolsador a arquear.", Id = 0 });
+
+                var desembolsosPendientes = await ObtenerDesembolsosPendientesArqueoDesembolsador(modelo.IdColaborador, colaborador.Sucursal);
+                if (desembolsosPendientes.Any())
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = CrearMensajeDesembolsosPendientes(desembolsosPendientes),
+                        Id = 0
+                    });
+                }
+
                 if (modelo.Id > 0)
                 {
                     ArqueoDesembolsador temp = _context.ArqueoDesembolsador.Where(a => a.Id == modelo.Id).FirstOrDefault();
@@ -324,6 +345,33 @@ namespace taurus_cm.Areas.Arqueo.Controllers
                 _logger.LogError(ex, "Error al crear un arqueo de desembolsador");
                 return Json(new { success = false, message = ex.Message, Id = 0 });
             }
+        }
+
+        private async Task<List<Desembolso>> ObtenerDesembolsosPendientesArqueoDesembolsador(int userId, int sucursal)
+        {
+            DateTime hoy = DateTime.Now.Date;
+
+            return await _context.Desembolso
+                .Where(d => d.FechaCreacion.HasValue
+                    && d.FechaCreacion.Value.Date == hoy
+                    && d.IdDesembolsador == userId
+                    && d.IdSucursal == sucursal
+                    && d.IdEstado != 2
+                    && d.IdEstado != 3)
+                .OrderBy(d => d.CodigoCredito)
+                .ToListAsync();
+        }
+
+        private static string CrearMensajeDesembolsosPendientes(List<Desembolso> desembolsosPendientes)
+        {
+            string codigos = string.Join(", ", desembolsosPendientes
+                .Take(8)
+                .Select(d => string.IsNullOrWhiteSpace(d.CodigoCredito) ? $"Registro #{d.Id}" : d.CodigoCredito));
+
+            if (desembolsosPendientes.Count > 8)
+                codigos += $" y {desembolsosPendientes.Count - 8} mas";
+
+            return $"No se puede arquear al desembolsador. Tiene {desembolsosPendientes.Count} desembolso(s) pendiente(s) del dia. Todos deben estar completados/aprobados o devueltos. Pendientes: {codigos}.";
         }
         public async Task<ActionResult> DevolverArqueoGestor(int idArqueo)
         {

@@ -1,0 +1,151 @@
+@model taurus_data.Models.Credito.ArreglosCredito.VM.ArregloCobroFormVm
+
+@{
+    bool arregloActivo = ViewBag.ArregloActivo ?? false;
+    DateTime? inactivadoEn = ViewBag.InactivadoEn != null ? (DateTime?)ViewBag.InactivadoEn : null;
+}
+
+@functions {
+    private static string DiaSemanaTexto(byte d)
+        => d switch
+        {
+            1 => "Lunes",
+            2 => "Martes",
+            3 => "Miercoles",
+            4 => "Jueves",
+            5 => "Viernes",
+            6 => "Sabado",
+            _ => d.ToString()
+        };
+}
+
+<div class="container-fluid px-0">
+    <div class="row mb-3">
+        <div class="col-md-8">
+            <h4 class="mb-1">Arreglo #@Model.IdArreglo</h4>
+            <p class="text-muted mb-0">@Model.ClienteNombre</p>
+        </div>
+        <div class="col-md-4 text-md-right">
+            @if (arregloActivo)
+            {
+                <span class="badge badge-success">Activo</span>
+            }
+            else
+            {
+                <span class="badge badge-secondary">Inactivo</span>
+            }
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label class="text-muted d-block">Fecha del arreglo</label>
+            <div>@Model.FechaArreglo.ToString("dd/MM/yyyy")</div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label class="text-muted d-block">Modalidad</label>
+            <div>@(Model.IdModalidad == 1 ? "Dia" : "Fecha(s)")</div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label class="text-muted d-block">Fecha inactivacion</label>
+            <div>@(inactivadoEn?.ToString("dd/MM/yyyy") ?? "-")</div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label class="text-muted d-block">Monto en atraso</label>
+            <div>C$ @(Model.MontoAtraso?.ToString("N2") ?? "-")</div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label class="text-muted d-block">Cuotas pendientes</label>
+            <div>@(Model.CuotasPendientes?.ToString() ?? "-")</div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label class="text-muted d-block">Dias en atraso</label>
+            <div>@(Model.DiasEnAtraso?.ToString() ?? "-")</div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label class="text-muted d-block">Telefono</label>
+            <div>@(string.IsNullOrWhiteSpace(Model.Telefono) ? "-" : Model.Telefono)</div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label class="text-muted d-block">Codigo credito</label>
+            <div>@Model.CodigoCredito</div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label class="text-muted d-block">Ultimo pago</label>
+            <div>@(Model.FechaUltimoPago?.ToString("dd/MM/yyyy") ?? "-")</div>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label class="font-weight-bold d-block">Detalle de modalidad</label>
+        @if (Model.IdModalidad == 1)
+        {
+            if (Model.DiasPago != null && Model.DiasPago.Count > 0)
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered mb-0">
+                        <thead>
+                            <tr>
+                                <th>Dia</th>
+                                <th class="text-right">Monto</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.DiasPago.OrderBy(x => x.diaSemana))
+                            {
+                                <tr>
+                                    <td>@DiaSemanaTexto(item.diaSemana)</td>
+                                    <td class="text-right">C$ @item.monto.ToString("N2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-muted">Sin detalle registrado.</div>
+            }
+        }
+        else
+        {
+            if (Model.PagosFecha != null && Model.PagosFecha.Count > 0)
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered mb-0">
+                        <thead>
+                            <tr>
+                                <th>Fecha</th>
+                                <th class="text-right">Monto</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.PagosFecha.OrderBy(x => x.fecha))
+                            {
+                                <tr>
+                                    <td>@item.fecha.ToString("dd/MM/yyyy")</td>
+                                    <td class="text-right">C$ @item.monto.ToString("N2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-muted">Sin detalle registrado.</div>
+            }
+        }
+    </div>
+
+    <div>
+        <label class="font-weight-bold d-block">Motivo del atraso</label>
+        <div class="border rounded p-3 bg-light">@(string.IsNullOrWhiteSpace(Model.MotivoAtraso) ? "Sin motivo registrado." : Model.MotivoAtraso)</div>
+    </div>
+</div>

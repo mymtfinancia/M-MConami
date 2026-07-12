@@ -16,7 +16,6 @@ using OfficeOpenXml.Table;
 using SinRiesgoServices;
 using System.Data;
 using System.Globalization;
-using System.Text.Json;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Helpers;
 using taurus_cm.Utils;
@@ -26,6 +25,7 @@ using taurus_data.Interfaces;
 using taurus_data.Models.Database;
 using taurus_data.Models.ModelDTO;
 using taurus_data.Models.Reporte;
+using taurus_data.Models.Reporte.UI.DTO;
 using taurus_data.Models.Vendor;
 using taurus_data.Models.ViewModels;
 using Telerik.Reporting;
@@ -948,7 +948,7 @@ namespace taurus_cm.Areas.Reports.Controllers
         [HttpGet]
         public async Task<JsonResult> OficialSucursal(int idSucursal)
         {
-            List<ObtenerUsuariosResult> colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+            List<ObtenerUsuariosConCarteraResult> colaboradores = await _context.Procedures.ObtenerUsuariosConCarteraAsync(this._userLoggedId);
 
             var oficial = colaboradores.Where(c => c.IdSucursal == idSucursal)
                             .Select(c => new { c.Id, c.Nombre, c.Apellido })
@@ -1870,3 +1870,325 @@ namespace taurus_cm.Areas.Reports.Controllers
         }
     }
 }
+
+        public async Task<IActionResult> RepClientesVencidos()
+        {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+
+            List<ObtenerUsuariosConCarteraResult> colaboradores = await _context.Procedures.ObtenerUsuariosConCarteraAsync(this._userLoggedId);
+
+            colaboradores = RestriccionesHelper.AplicarRestricciones_SP(
+              colaboradores,
+              _applicationUser.UsuarioLogeado,
+              data => data.Where(a => a.Sucursal == _applicationUser.UsuarioLogeado.Sucursal).ToList(),
+              data => data.Where(a => sucursalesAsignadas.Any(s => s.Nombre.Equals(a.Sucursal))).ToList(),
+              data => data.Where(a => a.Id == _applicationUser.UsuarioLogeado.Id).ToList());
+
+            var sucursales = await _context.Sucursal.ToListAsync();
+
+            ViewBag.Sucursal = sucursales;
+            return View(colaboradores);
+        }
+
+        public async Task<IActionResult> RepClientesVencidosTable(DataTableAjaxRequest dataTableRequest, int idOficialCredito, int idSucursal)
+        {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
+            var dataTable = dataTableRequest.GetProcessed();
+            IQueryable<Clientes> model = _context.Clientes.Where(c => c.IdEstadoEnCartera == (int)EnumEstadoCredito.Vencido)
+                .OrderBy(c => c.Sucursal).ThenBy(c => c.Cliente).ThenBy(c => c.FechaVencimiento);
+
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            //Filtros personalizados
+            if (idSucursal != 0)
+            {
+                model = model.Where(a => a.IdSucursal == idSucursal);
+            }
+            if (idOficialCredito > 0)
+            {
+                model = model.Where(a => a.IdPromotor == idOficialCredito);
+            }
+
+            model = RestriccionesHelper.AplicarRestricciones(
+               model,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal)),
+               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
+
+            var dataTableResult = await model.GetPaginatedForDataTable(dataTable,
+                (x => x.Cliente.Contains(dataTable.Search) || x.Cedula.Contains(dataTable.Search)),
+                x => x.SaldoCliente);
+
+            await _context.DisposeAsync();
+            return Json(dataTableResult);
+        }
+        [HttpGet]
+        [SecurityFilter("ComiteMora")]
+        public async Task<IActionResult> AgregarManualComiteMora()
+        {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var sucursales = await _context.Sucursal.ToListAsync();
+
+            List<ObtenerUsuariosConCarteraResult> colaboradores = await _context.Procedures.ObtenerUsuariosConCarteraAsync(this._userLoggedId);
+
+            colaboradores = RestriccionesHelper.AplicarRestricciones_SP(
+              colaboradores,
+              _applicationUser.UsuarioLogeado,
+              data => data.Where(a => a.Sucursal == _applicationUser.UsuarioLogeado.Sucursal).ToList(),
+              data => data.Where(a => sucursalesAsignadas.Any(s => s.Nombre.Equals(a.Sucursal))).ToList(),
+              data => data.Where(a => a.Id == _applicationUser.UsuarioLogeado.Id).ToList());
+
+            ViewBag.Sucursal = sucursales;
+            ViewBag.Colaboradores = colaboradores;
+
+            return View();
+        }
+        [HttpGet]
+        [SecurityFilter("ComiteMora")]
+        public async Task<IActionResult> AgregarManualComiteMoraData(int sucursal = 0, int idOficial = 0)
+        {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
+            var usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .FirstOrDefaultAsync(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()));
+
+            IQueryable<ArreglosPendientesComiteV> query = _context.ArreglosPendientesComiteV;
+
+            query = RestriccionesHelper.AplicarRestricciones(
+               query,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal)),
+               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
+
+            if (sucursal != 0)
+                query = query.Where(x => x.IdSucursal == sucursal);
+
+            if (idOficial != 0)
+                query = query.Where(x => x.IdPromotor == idOficial);
+
+            var data = await query
+                .OrderBy(x => x.Sucursal)
+                .ThenBy(x => x.Cliente)
+                .Select(x => new
+                {
+                    idCredito = x.IdCredito,
+                    idPromotor = x.IdPromotor,
+                    cliente = x.Cliente,
+                    promotor = x.Promotor,
+                    sucursal = x.Sucursal,
+                    saldo = x.Saldo.ToString("N2"),
+                    estado = x.Estado,
+                    fechaArreglo = x.FechaArreglo.ToString("dd/MM/yyyy")
+                })
+                .ToListAsync();
+
+            return Json(data);
+        }
+
+        [HttpPost]
+        [SecurityFilter("ComiteMora")]
+        public async Task<IActionResult> AgregarClienteComiteManualGuardar([FromBody] List<ComiteMoraManualItemDto> items)
+        {
+            if (items == null || items.Count == 0)
+                return BadRequest("Lista vacía.");
+
+            var invalid = items.Any(x => x.IdCredito <= 0 || x.IdPromotor <= 0);
+            if (invalid)
+                return BadRequest("La lista contiene elementos inválidos.");
+
+            items = items
+                .GroupBy(x => new { x.IdCredito, x.IdPromotor })
+                .Select(g => g.First())
+                .ToList();
+
+            int ok = 0;
+            int fail = 0;
+
+            var resultados = new List<object>();
+
+            foreach (var it in items)
+            {
+                try
+                {
+                    var result = await _context.Procedures
+                        .SP_ComiteMora_AgregarManualAsync(it.IdPromotor, it.IdCredito);
+
+                    var spResult = result?.FirstOrDefault();
+
+                    if (spResult != null && spResult.Success == 1)
+                    {
+                        ok++;
+
+                        resultados.Add(new
+                        {
+                            idCredito = it.IdCredito,
+                            idPromotor = it.IdPromotor,
+                            success = true,
+                            message = spResult.Message
+                        });
+                    }
+                    else
+                    {
+                        fail++;
+
+                        resultados.Add(new
+                        {
+                            idCredito = it.IdCredito,
+                            idPromotor = it.IdPromotor,
+                            success = false,
+                            message = spResult?.Message ?? "Error desconocido del SP"
+                        });
+                    }
+                }
+                catch (Exception ex)
+                {
+                    fail++;
+
+                    _logger.LogError(ex,
+                        "Error agregando manualmente al comité. IdCredito={IdCredito}, IdPromotor={IdPromotor}",
+                        it.IdCredito, it.IdPromotor);
+
+                    resultados.Add(new
+                    {
+                        idCredito = it.IdCredito,
+                        idPromotor = it.IdPromotor,
+                        success = false,
+                        message = ex.Message
+                    });
+                }
+            }
+
+            return Json(new
+            {
+                success = fail == 0,
+                total = items.Count,
+                ok,
+                fail,
+                results = resultados
+            });
+        }
+
+        public async Task<IActionResult> ValidacionLlamadaDesembolso() 
+        {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
+
+            var sucursales = await _context.Sucursal.ToListAsync();
+
+
+            sucursales = RestriccionesHelper.AplicarRestricciones_SP(
+              sucursales,
+              _applicationUser.UsuarioLogeado,
+              data => data.Where(a => a.Id == usuarioLogeado.Sucursal).ToList(),
+              data => data.Where(a => idsSucursales.Contains(a.Id)).ToList(),
+              data => data.Where(a => a.Id == usuarioLogeado.Id).ToList());
+
+            var sucursalesPermitidasIds = sucursales
+            .Select(s => s.Id)
+            .ToList();
+
+            List<ObtenerUsuariosConCarteraResult> oficial = await _context.Procedures.ObtenerUsuariosConCarteraAsync(this._userLoggedId);
+
+            oficial = oficial.Where(c => sucursalesPermitidasIds.Contains(c.IdSucursal)).ToList();
+
+            var supervisores = await _context.DatosGeneralesColaboradorV
+                .Where(s => s.Puesto == (int)EnumPuestos.SupervisorDeCreditos && s.Estado == true)
+                .ToListAsync();
+
+            supervisores = supervisores.Where(c => sucursalesPermitidasIds.Contains(c.Sucursal)).ToList();
+
+            ViewBag.Sucursal = sucursales;
+            ViewBag.oficiales = oficial;
+            return View();
+        }
+        [HttpGet]
+        [SecurityFilter("ValidacionLlamadaDesembolso")]
+        public async Task<IActionResult> FiltroValidacionLlamadasDesembolso(
+            DateTime initDate,
+            DateTime endDate,
+            int idSucursal = 0,
+            int idOficial = 0)
+        {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
+            var usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .FirstOrDefaultAsync(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()));
+
+            // Base: desembolsos verificados/aprobados en rango
+            IQueryable<ValidacionLlamadaDesembolsoV> baseQuery = _context.ValidacionLlamadaDesembolsoV
+                .AsNoTracking()
+                .Where(d =>
+                    d.FechaDesembolso.Value.Date >= initDate.Date &&
+                    d.FechaDesembolso.Value.Date <= endDate.Date);
+
+            List<ValidacionLlamadaDesembolsoV> prueba = await _context.ValidacionLlamadaDesembolsoV
+                .AsNoTracking()
+                .Where(d =>
+                    d.FechaDesembolso.Value.Date >= initDate.Date &&
+                    d.FechaDesembolso.Value.Date <= endDate.Date).ToListAsync();
+
+            // Restricciones
+            baseQuery = RestriccionesHelper.AplicarRestricciones(
+                baseQuery,
+                _applicationUser.UsuarioLogeado,
+                q => q.Where(d => d.IdSucursal == usuarioLogeado.Sucursal),
+                q => q.Where(d => d.IdSucursal.HasValue && idsSucursales.Contains(d.IdSucursal.Value)),
+                q => q.Where(d => d.IdOficial.HasValue && d.IdOficial.Value == usuarioLogeado.Id));
+
+            // Filtros UI
+            if (idSucursal != 0)
+                baseQuery = baseQuery.Where(d => d.IdSucursal == idSucursal);
+
+            if (idOficial != 0)
+                baseQuery = baseQuery.Where(d => d.IdOficial == idOficial);
+
+            var data = await baseQuery
+                .OrderByDescending(x => x.FechaDesembolso)
+                .ThenBy(x => x.Sucursal)
+                .ThenBy(x => x.Cliente)
+                .ToListAsync();
+
+            return PartialView("../Preview/_ValidacionLlamadas", data);
+        }
+        [HttpGet]
+        [SecurityFilter("ValidacionLlamadaDesembolso")]
+        public async Task<IActionResult> ObtenerDetalleValidacionLlamada(int idValidacion)
+        {
+            if (idValidacion <= 0)
+                return BadRequest(new { success = false, message = "IdValidacion inválido." });
+
+            var detalle = await _context.ValidacionLlamadaDesembolsoV
+            .AsNoTracking()
+            .Where(x => x.IdValidacion == idValidacion)
+            .Select(x => new
+            {
+                x.IdValidacion,
+                x.CodigoCredito,
+                x.NumeroMarcado,
+                x.FechaHoraInicio,
+                x.FechaHoraFin,
+                x.DuracionSegundos,
+                x.Contesto,
+                x.VerificoFechaPago,
+                x.Comentario,
+                x.EstadoValidacion
+            })
+            .FirstOrDefaultAsync();
+
+            if (detalle == null)
+                return NotFound(new { success = false, message = "No se encontró detalle para la validación indicada." });
+
+            return Json(new { success = true, data = detalle });
+        }
+    }
+}  

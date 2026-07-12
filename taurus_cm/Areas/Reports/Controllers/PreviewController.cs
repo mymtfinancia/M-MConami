@@ -58,7 +58,13 @@ namespace taurus_cm.Areas.Reports.Controllers
               .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
             bool esAdmin = false;
 
-            if ((usuarioLogeado.Puesto == (int)EnumPuestos.GerenteGeneral || usuarioLogeado.Puesto == (int)EnumPuestos.SuperAdministrador))
+            List<int> PuestosAdmin = new List<int> {
+                (int)EnumPuestos.SuperAdministrador,
+                (int)EnumPuestos.GerenteGeneral,
+                (int)EnumPuestos.GerenteRegional
+            };
+
+            if (PuestosAdmin.Contains(usuarioLogeado.Puesto))
                 esAdmin = true;
 
 
@@ -113,6 +119,11 @@ namespace taurus_cm.Areas.Reports.Controllers
                     desembolso.ComentarioDevolucion = null;
                 }
                 desembolso.IdEstado = nuevoEstado;
+
+                // Guardar quién hizo la acción y la hora
+                desembolso.IdUsuarioAccion = _applicationUser.UsuarioLogeado.Id;
+                desembolso.FechaAccion = DateTime.Now;
+
                 await _context.SaveChangesAsync();
 
                 return RedirectToAction("Desembolsos", "UI", new { Area = "Reports" });

@@ -1,0 +1,267 @@
+﻿@using taurus_data.Models.Credito.ArreglosCredito.VM
+@model ArregloCobroDetalleVm
+
+@{
+    ViewData["Title"] = "Detalle de arreglo";
+    var a = Model.Actual;
+
+}
+@functions {
+    private static string DiaSemanaTexto(byte d)
+        => d switch
+        {
+            1 => "Lunes",
+            2 => "Martes",
+            3 => "Miércoles",
+            4 => "Jueves",
+            5 => "Viernes",
+            6 => "Sábado",
+            _ => d.ToString()
+        };
+}
+
+<div class="container-fluid">
+    <div class="card shadow-sm mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-10">
+                    <h4 class="mb-1">@ViewData["Title"]</h4>
+                    <small class="text-muted">Información del arreglo (solo lectura) e historial</small>
+                </div>
+                <div class="col-md-2 text-right">
+                    <a href="@Url.Action("Index")" class="btn btn-secondary btn-sm">Volver</a>
+                </div>
+            </div>
+
+            <hr />
+
+            <div class="row mt-2">
+                <div class="col-md-4">
+                    <div class="card bg-light">
+                        <div class="card-body py-2">
+                            <h6 class="font-weight-bold mb-1">Cliente</h6>
+                            <div class="text-truncate">@a.ClienteNombre</div>
+                            <small class="text-muted">@a.ClienteCedula</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card bg-light">
+                        <div class="card-body py-2">
+                            <h6 class="font-weight-bold mb-1">Sucursal</h6>
+                            <div>@a.Sucursal</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card bg-light">
+                        <div class="card-body py-2">
+                            <h6 class="font-weight-bold mb-1">Saldo / Vencimiento</h6>
+                            <div class="d-flex align-items-center">
+                                <div class="mr-3">
+                                    <strong class="h6 mb-0">@((a.SaldoCliente.HasValue) ? a.SaldoCliente.Value.ToString("N2") : "-")</strong>
+                                </div>
+                                <div class="text-muted small">Vence: @(!string.IsNullOrEmpty(a.FechaVencimientoTexto) ? a.FechaVencimientoTexto : "-")</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr />
+
+            <div class="form-row">
+                <div class="form-group col-md-4">
+                    <label class="col-form-label font-weight-bold">Tel. actualizado</label>
+                    <input class="form-control" value="@a.Telefono" readonly />
+                </div>
+
+                <div class="form-group col-md-4">
+                    <label class="col-form-label font-weight-bold">Fecha último pago</label>
+                    <input class="form-control" value="@a.FechaUltimoPago?.ToString("yyyy-MM-dd")" readonly />
+                </div>
+
+                <div class="form-group col-md-4">
+                    <label class="col-form-label font-weight-bold">Días en atraso</label>
+                    <input class="form-control" value="@a.DiasEnAtraso" readonly />
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group col-md-4">
+                    <label class="col-form-label font-weight-bold">Fecha del arreglo</label>
+                    <input class="form-control" value="@a.FechaArreglo.ToString("yyyy-MM-dd")" readonly />
+                </div>
+
+                <div class="form-group col-md-4">
+                    <label class="col-form-label font-weight-bold">Monto atraso</label>
+                    <input class="form-control" value="@(a.MontoAtraso?.ToString("N2") ?? "-")" readonly />
+                </div>
+
+                <div class="form-group col-md-4">
+                    <label class="col-form-label font-weight-bold"># Ctas pendientes</label>
+                    <input class="form-control" value="@(a.CuotasPendientes?.ToString() ?? "-")" readonly />
+                </div>
+            </div>
+
+            <div class="form-row">
+                @*  <div class="form-group col-md-4">
+                    <label class="col-form-label font-weight-bold">Monto arreglo</label>
+                    <input class="form-control" value="@a.MontoArreglo.ToString("N2")" readonly />
+                </div> *@
+
+                <div class="form-group col-md-4">
+                    <label class="col-form-label font-weight-bold">Modalidad</label>
+                    <input class="form-control" value="@(a.IdModalidad == 1 ? "Día (L..S)" : "Fecha(s)")" readonly />
+                </div>
+            </div>
+
+            <div class="mb-2">
+                <label class="font-weight-bold d-block">Detalle de modalidad</label>
+
+                @if (a.IdModalidad == 1)
+                {
+                    if (a.DiasPago != null && a.DiasPago.Count > 0)
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Día</th>
+                                        <th class="text-right">Monto</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in a.DiasPago.OrderBy(x => x.diaSemana))
+                                    {
+                                        <tr>
+                                            <td>@DiaSemanaTexto(item.diaSemana)</td>
+                                            <td class="text-right">@(item.monto.ToString("N2"))</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-muted">-</div>
+                    }
+                }
+                else
+                {
+                    if (a.PagosFecha != null && a.PagosFecha.Count > 0)
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th class="text-right">Monto</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in a.PagosFecha.OrderBy(x => x.fecha))
+                                    {
+                                        <tr>
+                                            <td>@item.fecha.ToString("dd/MM/yyyy")</td>
+                                            <td class="text-right">@(item.monto.ToString("N2"))</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot>
+                                    <tr class="table-light">
+                                        <td class="text-right font-weight-bold">Total</td>
+                                        <td class="text-right font-weight-bold">@a.PagosFecha.Sum(x => x.monto).ToString("N2")</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-muted">-</div>
+                    }
+                }
+            </div>
+
+            <div class="form-group">
+                <label class="col-form-label font-weight-bold">Motivo del atraso</label>
+                <textarea class="form-control" rows="4" readonly>@a.MotivoAtraso</textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h5 class="mb-3">Historial de arreglos</h5>
+
+            <div class="table-responsive">
+                <table class="table table-sm table-striped text-nowrap">
+                    <thead>
+                        <tr>
+                            <th>Id</th>
+                            <th>Estado</th>
+                            <th>Fecha</th>
+                            <th>Modalidad</th>
+                            <th>Detalle</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var h in Model.Historial)
+                        {
+                            <tr>
+                                <td>@h.IdArreglo</td>
+                                <td>
+                                    @if (h.Activo)
+                                    {
+                                        <span class="badge badge-success">Activo</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-secondary">Inactivo</span>
+                                    }
+                                </td>
+                                <td>@h.FechaArreglo.ToString("dd/MM/yyyy")</td>
+                                <td>@(h.IdModalidad == 1 ? "Día" : "Fecha(s)")</td>
+                                <td class="text-muted">
+                                    @if (h.IdModalidad == 1)
+                                    {
+                                        if (h.DiasPago != null && h.DiasPago.Count > 0)
+                                        {
+                                <div>
+                                    @string.Join(" | ", h.DiasPago.OrderBy(x => x.DiaSemana)
+                                                                        .Select(x => $"{DiaSemanaTexto(x.DiaSemana)}: C$ {x.Monto:N2}"))
+                                </div>
+                                                                }
+                                        else
+                                        {
+                                            @:-
+                                        }
+                                    }
+                                    else
+                                    {
+                                        if (h.PagosFecha != null && h.PagosFecha.Count > 0)
+                                        {
+                                <div>
+                                    @string.Join(" | ", h.PagosFecha.OrderBy(x => x.FechaPago)
+                                                                        .Select(x => $"{x.FechaPago:dd/MM/yyyy}: C$ {x.Monto:N2}"))
+                                </div>
+                                                                }
+                                        else
+                                        {
+                                            @:-
+                                        }
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+</div>

@@ -5,6 +5,7 @@
     List<Sucursal> sucu = ViewBag.Sucursal;
     List<ObtenerUsuariosResult> gestores = ViewBag.ObtenerUsuariosResult;
     List<SP_EstadisticasResult> data = ViewBag.SP_EstadisticasResult;
+    List<PrimerPagoV> primerPagoVs = ViewBag.PrimerosPagos;
     taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
 
     bool tienePermisoIndicadores = securityModel.ListaMenu.Any(menu => menu.IdMenu == 21);
@@ -221,6 +222,11 @@
                             <span class="text-primary">Oficiales de crédito</span>
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link" data-toggle="tab" href="#tab-5">
+                            <span class="text-primary">Primeros pagos</span>
+                        </a>
+                    </li>
                 </ul>
                 <div class="tab-content">
                     <div class="tab-pane fade active show" id="tab-2" style="overflow:scroll;">
@@ -356,6 +362,91 @@
                                         <th></th>
                                         <th>@Model.Sum(a => a.CobrosArealizar) &nbsp;<b>(@Model.Sum(a => a.TotalRecuperarDia).ToString("N"))</b></th>
                                         <th>@Model.Sum(a => a.CobrosHechos) &nbsp;<b>(@Model.Sum(a => a.TotalRecuperadoDia).ToString("N"))</b></th>
+                                        <th></th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="tab-pane fade" id="tab-5" style="overflow:scroll;">
+                        <div class="row d-flex justify-content-between align-items-center my-3">
+                            <div class="col-md-4 mb-3">
+                                @* <label class="form-label">Filtro por Oficial De Crédito</label>
+                                <select id="gestor" class="form-control">
+                                    <option value="0">Todos los oficiales</option>
+                                    @foreach (var gestor in gestores)
+                                    {
+                                        <option value="@gestor.Id" @(ViewBag.IdOficialSeleccionado == gestor.Id ? "selected" : "")>
+                                            @gestor.Nombre @gestor.Apellido
+                                        </option>
+                                    }
+                                </select> *@
+                            </div>
+                            <!-- Botón dropdown -->
+                            <div class="col-md-3 mt-2 d-flex">
+                                <div class="btn-group w-100">
+                                    <button type="button" class="btn btn-success dropdown-toggle w-100" data-toggle="dropdown" aria-expanded="false">
+                                        <i class="far fa-file-excel me-1"></i> Acciones
+                                    </button>
+                                    <ul class="dropdown-menu dropdown-menu-end shadow-sm w-100">
+                                        <li>
+                                            <a class="dropdown-item" href="javascript:void(0);" id="primerosPagos" data-url="@Url.Action("ExcelPrimerosPagos")">
+                                                <i class="far fa-file-excel me-1"></i> Descargar Reporte
+                                            </a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="min-width:740px;">
+                            <table class="table table-reportes text-nowrap">
+                                <thead>
+                                    <tr>
+                                        <th>Gestor de Cobro</th>
+                                        <th>Sucursal</th>
+                                        <th># Recibo</th>
+                                        <th>Cliente</th>
+                                        <th>Pago</th>
+                                        <th>Hora</th>
+                                        <th>Estado</th>
+                                        <th>Saldo Actual</th>
+                                        <th>Dias Mora</th>
+                                        <th>Monto/Mora</th>
+                                        <th>Fecha Venc.</th>
+                                        <th>Tipo/Pago</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in primerPagoVs.OrderBy(a => a.Sucursal).ThenBy(a => a.GestorDeCobro))
+                                    {
+                                        <tr>
+                                            <td><span class="text-facebook">@item.GestorDeCobro</span></td>
+                                            <td><span class="text-facebook">@item.Sucursal</span></td>
+                                            <td><span class="text-facebook">@item.Recibo</span></td>
+                                            <td><span class="text-facebook">@item.Cliente</span></td>
+                                            <td><span class="text-facebook">@item.Pago?.ToString("N")</span></td>
+                                            <td><span class="text-facebook">@item.Hora</span></td>
+                                            <td><span class="text-facebook">@item.Estado</span></td>
+                                            <td><span class="text-facebook">@item.SaldoActual?.ToString("N")</span></td>
+                                            <td><span class="text-facebook">@item.DiasAtraso?.ToString("")</span></td>
+                                            <td><span class="text-facebook">@item.MontoEnMora?.ToString("N")</span></td>
+                                            <td><span class="text-facebook">@item.FechaVenc?.ToString("dd/MM/yyyy")</span></td>
+                                            <td><span class="text-facebook">@item.TipoPago</span></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot>
+                                    <tr>
+                                        <th>Totales</th>
+                                        <th></th>
+                                        <th></th>
+                                        <th></th>
+                                        <th>@primerPagoVs.Sum(a => a.Pago)?.ToString("N")</th>
+                                        <th></th>
+                                        <th></th>
+                                        <th>@primerPagoVs.Sum(a => a.SaldoActual)?.ToString("N")</th>
+                                        <th>@primerPagoVs.Average(a => a.DiasAtraso)?.ToString("N")</th>
+                                        <th>@primerPagoVs.Sum(a => a.MontoEnMora)?.ToString("N")</th>
                                         <th></th>
                                     </tr>
                                 </tfoot>
@@ -511,6 +602,14 @@
                 window.open(`${baseUrl}?idSucursal=${idSucursal}`);
             })
             $("#metasGestor , #metasGestorAvances").click(function () {
+                const baseUrl = $(this).attr("data-url");
+                const idOficial = $("#gestor").val();
+                const idSucursal = $("#sucursal").val();
+
+                window.open(`${baseUrl}?idSucursal=${idSucursal}&idOficial=${idOficial}`);
+            })
+
+            $("#primerosPagos").click(function () {
                 const baseUrl = $(this).attr("data-url");
                 const idOficial = $("#gestor").val();
                 const idSucursal = $("#sucursal").val();

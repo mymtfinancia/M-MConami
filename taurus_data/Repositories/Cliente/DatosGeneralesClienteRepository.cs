@@ -26,6 +26,10 @@ namespace taurus_data.Repositories
         {
             try
             {
+                DatosConyugue temDatosConyugue = cliente.Id > 0
+                    ? _dbContext.DatosConyugue.Where(c => c.IdCliente == cliente.Id).FirstOrDefault()
+                    : null;
+
                 if (cliente.Id == 0)
                 {
                     int idSucursal = _dbContext
@@ -40,25 +44,24 @@ namespace taurus_data.Repositories
                     cliente.GuidId = Guid.NewGuid();
                     cliente.IdSucursal = idSucursal;
 
-                    await this._dbContext.DatosGeneralesCliente.AddAsync(cliente);
-
                     if (cliente.DatosConyugue != null)
                     {
+                        DateTime ahora = DateTime.Now;
                         foreach (var item in cliente.DatosConyugue)
                         {
-                            item.IdCliente = cliente.Id;
                             item.IdCreadoPor = _userId;
-                            item.CreadoEn = DateTime.Now;
+                            item.CreadoEn = ahora;
                             item.IdModificadoPor = _userId;
-                            item.ModificadoEn = DateTime.Now;
-
-                            await this._dbContext.DatosConyugue.AddAsync(item);
+                            item.ModificadoEn = ahora;
                         }
                     }
 
+                    await this._dbContext.DatosGeneralesCliente.AddAsync(cliente);
                     await _dbContext.SaveChangesAsync();
+
+                    await GuardarDatosConyugueAsync(cliente, null);
                 }
-                if (cliente.Id > 0)
+                else if (cliente.Id > 0)
                 {
                     DatosGeneralesCliente temCliente = _dbContext.DatosGeneralesCliente.Where(c => c.Id == cliente.Id).FirstOrDefault();
 
@@ -93,6 +96,8 @@ namespace taurus_data.Repositories
                     temCliente.ExperienciaCredito = cliente.ExperienciaCredito;
 
                     await _dbContext.SaveChangesAsync();
+
+                    await GuardarDatosConyugueAsync(cliente, temDatosConyugue);
                 }
                 if (credito != null)
                 {
@@ -109,6 +114,7 @@ namespace taurus_data.Repositories
                     credito.ModificadoEn = DateTime.Now;
                     credito.GuidId = Guid.NewGuid();
                     credito.IdSucursal = idSucursal;
+                    credito.MontoSolicitudOriginal = credito.MontoSolicitado;
 
                     await this._dbContext.SolicitudCredito.AddAsync(credito);
 
@@ -166,7 +172,7 @@ namespace taurus_data.Repositories
                     if (credito.ReferenciasPersonales != null && credito.ReferenciasPersonales.Any())
                     {
                         foreach (var item in credito.ReferenciasPersonales)
-                        {                            
+                        {
                             if (!string.IsNullOrEmpty(item.Nombres))
                             {
                                 item.IdSolicitudCredito = credito.Id;
@@ -235,23 +241,7 @@ namespace taurus_data.Repositories
 
                     await _dbContext.SaveChangesAsync();
                 }
-                if (temDatosConyugue != null)
-                {
-                    DatosConyugue conyugue = cliente.DatosConyugue.FirstOrDefault();
-
-                    if (conyugue != null)
-                    {
-                        temDatosConyugue.Nombres = conyugue.Nombres;
-                        temDatosConyugue.Apellidos = conyugue.Apellidos;
-                        temDatosConyugue.LugarTrabajo = conyugue.LugarTrabajo;
-                        temDatosConyugue.IngresosMensuales = conyugue.IngresosMensuales;
-                        temDatosConyugue.Puesto = conyugue.Puesto;
-                        temDatosConyugue.ModificadoEn = DateTime.Now;
-                        temDatosConyugue.IdModificadoPor = _userId;
-
-                        await _dbContext.SaveChangesAsync();
-                    }
-                }
+                await GuardarDatosConyugueAsync(cliente, temDatosConyugue);
 
                 if (temSolicitudCredito != null)
                 {
@@ -430,6 +420,7 @@ namespace taurus_data.Repositories
                     };
                     await _dbContext.SqlQueryAsync<CambiarPromotorResult>("EXEC Credito.CambiarPromotor @IdCliente", sqlParameters);
                 }
+                await _dbContext.Procedures.SincronizarDesembolsosDelDiaAsync();
             }
             catch (Exception ex)
             {
@@ -559,6 +550,50 @@ namespace taurus_data.Repositories
         public async Task<InformacionClienteV> ObtenerInfoCliente(int id)
         {
             return await _dbContext.InformacionClienteV.Where(a => a.Id == id).FirstOrDefaultAsync();
+        }
+
+        private async Task GuardarDatosConyugueAsync(DatosGeneralesCliente cliente, DatosConyugue? existente)
+        {
+            DatosConyugue conyugue = cliente.DatosConyugue?.FirstOrDefault();
+
+            if (conyugue == null)
+            {
+                conyugue = new DatosConyugue();
+            }
+
+            existente ??= _dbContext.DatosConyugue.Where(c => c.IdCliente == cliente.Id).FirstOrDefault();
+
+            if (existente == null)
+            {
+                DateTime ahora = DateTime.Now;
+                existente = new DatosConyugue
+                {
+                    IdCliente = cliente.Id,
+                    IdCreadoPor = _userId,
+                    CreadoEn = ahora,
+                    IdModificadoPor = _userId,
+                    ModificadoEn = ahora
+                };
+
+                await _dbContext.DatosConyugue.AddAsync(existente);
+            }
+
+            existente.Nombres = NormalizarTexto(conyugue.Nombres);
+            existente.Apellidos = NormalizarTexto(conyugue.Apellidos);
+            existente.Cedula = NormalizarTexto(conyugue.Cedula);
+            existente.LugarTrabajo = NormalizarTexto(conyugue.LugarTrabajo);
+            existente.IngresosMensuales = conyugue.IngresosMensuales;
+            existente.Celular = NormalizarTexto(conyugue.Celular);
+            existente.Puesto = NormalizarTexto(conyugue.Puesto);
+            existente.ModificadoEn = DateTime.Now;
+            existente.IdModificadoPor = _userId;
+
+            await _dbContext.SaveChangesAsync();
+        }
+
+        private static string? NormalizarTexto(string valor)
+        {
+            return string.IsNullOrWhiteSpace(valor) ? null : valor.Trim();
         }
 
         /// <summary>

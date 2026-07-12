@@ -1,0 +1,277 @@
+﻿@using taurus_data.Models.Database
+@{
+    ViewData["Title"] = "Reporte Cosecha / Colocación";
+
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+    var sucursales = ViewBag.Sucursales as List<Sucursal> ?? new();
+    var Promotores = ViewBag.Promotores as List<ObtenerUsuariosResult> ?? new();
+
+    int currentYear = DateTime.Now.Year;
+    int currentMonth = DateTime.Now.Month;
+    int lastDay = DateTime.DaysInMonth(currentYear, currentMonth);
+}
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="card">
+        <div class="card-header">
+            <div class="row g-2 align-items-end">
+                <div class="col-md-2">
+                    <label class="form-label">Fecha inicio</label>
+                    <input type="text" class="form-control" id="date-init" readonly value="@(new DateTime(currentYear, currentMonth, 1).ToString("dd/MM/yyyy"))" autocomplete="off" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Fecha fin</label>
+                    <input type="text" class="form-control" id="date-end" readonly value="@(new DateTime(currentYear, currentMonth, lastDay).ToString("dd/MM/yyyy"))" autocomplete="off" />
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Sucursal</label>
+                    <select class="form-control" id="f-sucursal">
+                        <option value="0">Todas</option>
+                        @foreach (var s in sucursales)
+                        {
+                            <option value="@s.Id">@s.Nombre</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2">
+                    <label class="form-label">Promotor</label>
+                    <select class="form-control" id="f-promotores">
+                        <option value="0">Todos</option>
+                        @foreach (var g in Promotores)
+                        {
+                            <option value="@g.Id">@(g.Nombre + " " + g.Apellido)</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2 text-end">
+                    @if (securityModel.PermisoPorRecurso.DescargaReportes)
+                    {
+                        <a href="javascript:void(0);" data-url="@Url.Action("ExcelCosechaColocacion", "CosechaColocacion")" class="btn btn-success w-100" id="descargar-excel">Descargar Reporte</a>
+                    }
+                </div>
+
+            </div>
+
+            <hr />
+
+            <ul class="nav nav-tabs" id="tabsReporte" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="tab-vista-tab" data-toggle="tab" data-target="#tab-vista" type="button" role="tab">
+                        Cosecha Colocación
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="tab-sp-tab" data-toggle="tab" data-target="#tab-sp" type="button" role="tab">
+                        Análisis por promotor
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content pt-3">
+                <div class="tab-pane show active" id="tab-vista" role="tabpanel">
+                    <div class="card-datatable">
+                        <div style="overflow-x:scroll; min-height:500%;">
+                            <table class="table table-bordered display text-nowrap" id="dt-vista" style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th>Cliente</th>
+                                        <th>Gestor</th>
+                                        <th>Promotor</th>
+                                        <th>Sucursal</th>
+                                        <th>Tipo</th>
+                                        <th>Estado</th>
+                                        <th>Solicitud</th>
+                                        <th>Aprobación</th>
+                                        <th>Desembolso</th>
+                                        <th>Saldo</th>
+                                        <th>Días mora</th>
+                                        <th>Mora</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="tab-sp" role="tabpanel">
+                    <div class=" card-datatable">
+                        <div style="overflow-x:scroll; min-height:500%;">
+                            <table class="table table-bordered display text-nowrap w-100" id="dt-sp">
+                                <thead>
+                                    <tr>
+                                        <th>Promotor</th>
+                                        <th>Sucursal</th>
+
+                                        <th>Nuevo Col.</th>
+                                        <th>Nuevo Mora</th>
+                                        <th>Nuevo Al día</th>
+                                        <th>% Nuevo</th>
+
+                                        <th>Repr. Col.</th>
+                                        <th>Repr. Mora</th>
+                                        <th>Repr. Al día</th>
+                                        <th>% Repr.</th>
+
+                                        <th>React. Col.</th>
+                                        <th>React. Mora</th>
+                                        <th>React. Al día</th>
+                                        <th>% React.</th>
+                                    </tr>
+                                </thead>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
+}
+
+@section Scripts {
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
+
+    <script>
+        $(function () {
+
+            $('#f-promotores').select2({
+                placeholder: "**Todos los promotores **",
+                minimumResultsForSearch: 0,
+                dropdownAutoWidth: true,
+                width: '100%',
+                dropdownCssClass: "select2-limit-height"
+            });
+
+            $('#date-init, #date-end').datepicker({
+                format: 'dd/mm/yyyy',
+                autoclose: true
+            });
+
+            function getFiltros() {
+                return {
+                    idSucursal: parseInt($('#f-sucursal').val() || '0'),
+                    idGestor: parseInt($('#f-promotores').val() || '0'),
+                    fechaInicio: $("#date-init").val().ToServerStringDate(),
+                    fechaFin: $("#date-end").val().ToServerStringDate()
+                };
+            }
+
+            const dtVista = $('#dt-vista').DataTable({
+                serverSide: true,
+                processing: true,
+                pageLength: 50,
+                lengthMenu: [50, 75, 100],
+                ajax: function (data, callback, setting) {
+                    const f = getFiltros();
+                    $.ajax({
+                        url: "@Url.Action("TablaCosechaColocacion", "CosechaColocacion", new { area = "Reports" })",
+                        type: "POST",
+                        data: { ...data, ...f },
+                        success: callback
+                    });
+                },
+                columns: [
+                    { data: 'cliente' },
+                    { data: 'oficialCredito' },
+                    { data: 'promotor' },
+                    { data: 'sucursal' },
+                    { data: 'tipoCredito' },
+                    { data: 'estado' },
+                    { data: 'solicitud', render: renderMoney0 },
+                    { data: 'aprobacion', render: renderMoney0 },
+                    { data: 'fechaDesembolso', render: renderFecha },
+                    { data: 'saldo', render: renderMoney0 },
+                    { data: 'diasMora' },
+                    { data: 'montoEnMora', render: renderMoney0 }
+                ],
+                order: [[7, 'desc']]
+            });
+
+            const dtSp = $('#dt-sp').DataTable({
+                serverSide: true,
+                processing: true,
+                pageLength: 50,
+                lengthMenu: [50, 75, 100],
+                ajax: function (data, callback, setting) {
+                    const f = getFiltros();
+                    $.ajax({
+                        url: "@Url.Action("TablaEficienciaGestor", "CosechaColocacion", new { area = "Reports" })",
+                        type: "POST",
+                        data: { ...data, ...f },
+                        success: callback
+                    });
+                },
+                columns: [
+                    { data: 'promotor' },
+                    { data: 'sucursal' },
+
+                    { data: 'clientesColocadosNuevo' },
+                    { data: 'enMoraNuevos' },
+                    { data: 'aldiaNuevos' },
+                    { data: 'porNuevos', render: renderPct },
+
+                    { data: 'clientesColocadosReprestamos' },
+                    { data: 'enMoraReprestamos' },
+                    { data: 'aldiaReprestamos' },
+                    { data: 'porReprestamos', render: renderPct },
+
+                    { data: 'clientesColocadosReactivacion' },
+                    { data: 'enMoraReactivacion' },
+                    { data: 'aldiaReactivacion' },
+                    { data: 'porReactivacion', render: renderPct }
+                ],
+                order: [[0, 'asc']]
+            });
+
+            $('#date-init, #date-end, #f-sucursal, #f-promotores').on('change', function () {
+                dtVista.ajax.reload(null, false);
+                dtSp.ajax.reload(null, false);
+            });
+            $('#descargar-excel').click(function () {
+
+                const baseUrl = $(this).attr("data-url");
+                const sucursal = $("#f-sucursal").val();
+                const prmotor = $("#f-promotores").val();
+                const fecInicio = $("#date-init").val().ToServerStringDate();
+                const fecFinal = $("#date-end").val().ToServerStringDate();
+
+                window.open(`${baseUrl}?idSucursal=${sucursal}&idPromotor=${prmotor}&fechaInicio=${fecInicio}&fechaFin=${fecFinal}`);
+            });
+
+            // Renderers (sin moment)
+            function renderFecha(data) {
+                if (!data) return '';
+                const d = new Date(data);
+                if (isNaN(d.getTime())) return '';
+                const dd = String(d.getDate()).padStart(2, '0');
+                const mm = String(d.getMonth() + 1).padStart(2, '0');
+                const yyyy = d.getFullYear();
+                return `${dd}/${mm}/${yyyy}`;
+            }
+
+            function renderMoney0(data) {
+                if (data == null || data === '') return '';
+                return Number(data).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            }
+
+            function renderPct(data) {
+                if (data == null || data === '') return '';
+                // si viene 0-100 lo muestra igual; si viene 0-1 lo convierte
+                const n = Number(data);
+                const pct = n <= 1 ? (n * 100) : n;
+                return `${pct.toFixed(2)}%`;
+            }
+        });
+    </script>
+}

@@ -790,6 +790,7 @@
                     });
                     xhr.done(function (response) {
                         if (response.success) {
+                             toastr.success("Cambio realizado exitozamente.");
                         }
                         else {
                             toastr.error("Se produjo un error al guardar");

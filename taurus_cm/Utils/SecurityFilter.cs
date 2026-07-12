@@ -14,12 +14,14 @@ namespace taurus_cm.Utils
     {
         private readonly string _actionName;
         private readonly string _controller;
+        private readonly string _area;
         private string _connString = string.Empty;
 
-        public SecurityFilter(string actionName = "", string controller = "")
+        public SecurityFilter(string actionName = "", string controller = "", string area = null)
         {
             _actionName = actionName;
             _controller = controller;
+            _area = area;
         }
         public override void OnActionExecuting(ActionExecutingContext context)
         {
@@ -29,7 +31,7 @@ namespace taurus_cm.Utils
 
             if (controller != null)
             {
-                string area = context.RouteData.Values["area"] + "";
+                string area = (string.IsNullOrEmpty(_area) ? context.RouteData.Values["area"] + "" : _area);
                 string controlador = (string.IsNullOrEmpty(_controller) ? context.RouteData.Values["controller"] + "" : _controller);
                 string accion = (string.IsNullOrEmpty(_actionName) ? context.RouteData.Values["action"] + "" : _actionName);
 

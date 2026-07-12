@@ -522,6 +522,38 @@ namespace taurus_data.Models.Database
             return _;
         }
 
+        public virtual async Task<List<EficienciaCosecha_SPResult>> EficienciaCosecha_SPAsync(DateTime? fechaInicio, DateTime? fechaFin, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "FechaInicio",
+                    Value = fechaInicio ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "FechaFin",
+                    Value = fechaFin ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.SqlQueryAsync<EficienciaCosecha_SPResult>("EXEC @returnValue = [Credito].[EficienciaCosecha_SP] @FechaInicio = @FechaInicio, @FechaFin = @FechaFin", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
         public virtual async Task<List<EliminarAbonoResult>> EliminarAbonoAsync(int? idPago, Guid? userId, string razonAnulacion, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
@@ -1092,6 +1124,38 @@ namespace taurus_data.Models.Database
             return _;
         }
 
+        public virtual async Task<List<RecuperacionesGestorResult>> RecuperacionesGestorAsync(DateTime? fechaInicio, DateTime? fechaFinal, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "FechaInicio",
+                    Value = fechaInicio ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "FechaFinal",
+                    Value = fechaFinal ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.SqlQueryAsync<RecuperacionesGestorResult>("EXEC @returnValue = [Reporte].[RecuperacionesGestor] @FechaInicio = @FechaInicio, @FechaFinal = @FechaFinal", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
         public virtual async Task<List<RecuperacionPorEstadoResult>> RecuperacionPorEstadoAsync(DateTime? fechaInicio, DateTime? fechaFin, int? idOficialCred, int? idSucursal, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
@@ -1441,6 +1505,32 @@ namespace taurus_data.Models.Database
             return _;
         }
 
+        public virtual async Task<List<SP_ArreglosCobro_FechaPagoResult>> SP_ArreglosCobro_FechaPagoAsync(DateTime? fechaPago, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "FechaPago",
+                    Value = fechaPago ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.SqlQueryAsync<SP_ArreglosCobro_FechaPagoResult>("EXEC @returnValue = [Credito].[SP_ArreglosCobro_FechaPago] @FechaPago = @FechaPago", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
         public virtual async Task<List<SP_CalcularCuotaResult>> SP_CalcularCuotaAsync(int? modalidad, decimal? capital, decimal? seguro, decimal? interesMensual, decimal? plazoMeses, decimal? cuotaDigitada, int? diasDeCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
@@ -1539,6 +1629,38 @@ namespace taurus_data.Models.Database
                 parameterreturnValue,
             };
             var _ = await _context.SqlQueryAsync<sp_clientesCuotasMoraResult>("EXEC @returnValue = [Credito].[sp_clientesCuotasMora] @NumInicio = @NumInicio, @NumFinal = @NumFinal", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
+        public virtual async Task<List<SP_ComiteMora_AgregarManualResult>> SP_ComiteMora_AgregarManualAsync(int? idGestor, int? idCredito, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "IdGestor",
+                    Value = idGestor ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "IdCredito",
+                    Value = idCredito ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.SqlQueryAsync<SP_ComiteMora_AgregarManualResult>("EXEC @returnValue = [Reporte].[SP_ComiteMora_AgregarManual] @IdGestor = @IdGestor, @IdCredito = @IdCredito", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 

@@ -31,6 +31,16 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<ArqueosV> ArqueosV { get; set; }
 
+    public virtual DbSet<ArregloCobro> ArregloCobro { get; set; }
+
+    public virtual DbSet<ArregloModalidadDia> ArregloModalidadDia { get; set; }
+
+    public virtual DbSet<ArregloModalidadFecha> ArregloModalidadFecha { get; set; }
+
+    public virtual DbSet<ArreglosPagoV> ArreglosPagoV { get; set; }
+
+    public virtual DbSet<ArreglosPendientesComiteV> ArreglosPendientesComiteV { get; set; }
+
     public virtual DbSet<AsignacPermisoUsuarioV> AsignacPermisoUsuarioV { get; set; }
 
     public virtual DbSet<AsistenciaEmpleado> AsistenciaEmpleado { get; set; }
@@ -80,6 +90,9 @@ public partial class credit_managerContext : DbContext
     public virtual DbSet<ConsultaCrediticia> ConsultaCrediticia { get; set; }
 
     public virtual DbSet<Contratos> Contratos { get; set; }
+    public virtual DbSet<CorreosAdministrativos> CorreosAdministrativos { get; set; }
+
+    public virtual DbSet<CosechaColocacionV> CosechaColocacionV { get; set; }
 
     public virtual DbSet<CreditosEnCarteraView> CreditosEnCarteraView { get; set; }
 
@@ -117,6 +130,8 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<Desembolso> Desembolso { get; set; }
 
+    public virtual DbSet<DesembolsoV> DesembolsoV { get; set; }
+
     public virtual DbSet<Desembolsos> Desembolsos { get; set; }
 
     public virtual DbSet<DiasLaborales> DiasLaborales { get; set; }
@@ -126,6 +141,8 @@ public partial class credit_managerContext : DbContext
     public virtual DbSet<EmpleadosV> EmpleadosV { get; set; }
 
     public virtual DbSet<EntregaEfectivo> EntregaEfectivo { get; set; }
+
+    public virtual DbSet<EntregaEfectivoDetalle> EntregaEfectivoDetalle { get; set; }
 
     public virtual DbSet<EstadoCaja> EstadoCaja { get; set; }
 
@@ -253,6 +270,8 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<PlantillaSms> PlantillaSms { get; set; }
 
+    public virtual DbSet<PrimerPagoV> PrimerPagoV { get; set; }
+
     public virtual DbSet<PrimerasCuotas> PrimerasCuotas { get; set; }
 
     public virtual DbSet<ProcesoSistema> ProcesoSistema { get; set; }
@@ -332,6 +351,9 @@ public partial class credit_managerContext : DbContext
     public virtual DbSet<VacacionesDetalle> VacacionesDetalle { get; set; }
 
     public virtual DbSet<VacacionesSaldo> VacacionesSaldo { get; set; }
+    public virtual DbSet<ValidacionLlamadaDesembolsoV> ValidacionLlamadaDesembolsoV { get; set; }
+
+    public virtual DbSet<ValidacionLlamadas> ValidacionLlamadas { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -687,6 +709,127 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.TotalDelArqueo).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.TotalDepositos).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.TotalDolares).HasColumnType("decimal(12, 2)");
+        });
+
+        modelBuilder.Entity<ArregloCobro>(entity =>
+        {
+            entity.HasKey(e => e.IdArreglo).HasName("PK__ArregloC__E61B6529444307E5");
+
+            entity.ToTable("ArregloCobro", "Credito");
+
+            entity.Property(e => e.Activo).HasDefaultValue(true);
+            entity.Property(e => e.CodigoCredito)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.CreadoEn)
+                .HasPrecision(0)
+                .HasDefaultValueSql("(sysdatetime())");
+            entity.Property(e => e.FechaArreglo).HasColumnType("date");
+            entity.Property(e => e.FechaUltimoPago).HasColumnType("date");
+            entity.Property(e => e.IdCredito).HasColumnName("idCredito");
+            entity.Property(e => e.InactivadoEn).HasPrecision(0);
+            entity.Property(e => e.ModificadoEn).HasColumnType("datetime");
+            entity.Property(e => e.MontoAtraso).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.MotivoAtraso).HasMaxLength(500);
+            entity.Property(e => e.SaldoActual).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.Telefono).HasMaxLength(25);
+        });
+
+        modelBuilder.Entity<ArregloModalidadDia>(entity =>
+        {
+            entity.HasKey(e => e.IdArregloDia).HasName("PK__ArregloM__1360AF7BD4BAF57A");
+
+            entity.ToTable("ArregloModalidadDia", "Credito");
+
+            entity.HasIndex(e => new { e.IdArreglo, e.DiaSemana }, "UQ_ArregloDia").IsUnique();
+
+            entity.Property(e => e.Monto).HasColumnType("decimal(12, 2)");
+
+            entity.HasOne(d => d.IdArregloNavigation).WithMany(p => p.ArregloModalidadDia)
+                .HasForeignKey(d => d.IdArreglo)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_ArregloDia_Arreglo");
+        });
+
+        modelBuilder.Entity<ArregloModalidadFecha>(entity =>
+        {
+            entity.HasKey(e => e.IdArregloFecha).HasName("PK__ArregloM__149EFC49037CBA9C");
+
+            entity.ToTable("ArregloModalidadFecha", "Credito");
+
+            entity.HasIndex(e => new { e.IdArreglo, e.FechaPago }, "UQ_ArregloFecha").IsUnique();
+
+            entity.Property(e => e.FechaPago).HasColumnType("date");
+            entity.Property(e => e.Monto).HasColumnType("decimal(12, 2)");
+
+            entity.HasOne(d => d.IdArregloNavigation).WithMany(p => p.ArregloModalidadFecha)
+                .HasForeignKey(d => d.IdArreglo)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_ArregloFecha_Arreglo");
+        });
+
+        modelBuilder.Entity<ArreglosPagoV>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("ArreglosPago_V", "Credito");
+
+            entity.Property(e => e.Cliente)
+                .IsRequired()
+                .HasMaxLength(201)
+                .IsUnicode(false);
+            entity.Property(e => e.CodigoCredito)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.CreadoPor)
+                .HasMaxLength(511)
+                .IsUnicode(false);
+            entity.Property(e => e.Estado)
+                .IsRequired()
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.FechaArreglo).HasColumnType("date");
+            entity.Property(e => e.FechaCancelacion).HasColumnType("datetime");
+            entity.Property(e => e.FechaDelUltimoPago).HasColumnType("datetime");
+            entity.Property(e => e.IdCredito).HasColumnName("idCredito");
+            entity.Property(e => e.MotivoAtraso).HasMaxLength(500);
+            entity.Property(e => e.Promotor)
+                .IsRequired()
+                .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.Saldo).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.Sucursal)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.Telefono).HasMaxLength(25);
+            entity.Property(e => e.TipoCredito)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<ArreglosPendientesComiteV>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("ArreglosPendientesComite_V", "Reporte");
+
+            entity.Property(e => e.Cliente)
+                .IsRequired()
+                .HasMaxLength(201)
+                .IsUnicode(false);
+            entity.Property(e => e.Estado)
+                .IsRequired()
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.FechaArreglo).HasColumnType("date");
+            entity.Property(e => e.Promotor)
+                .IsRequired()
+                .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.Saldo).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.Sucursal)
+                .HasMaxLength(50)
+                .IsUnicode(false);
         });
 
         modelBuilder.Entity<AsignacPermisoUsuarioV>(entity =>
@@ -1899,6 +2042,54 @@ public partial class credit_managerContext : DbContext
                 .HasForeignKey(d => d.EmpleadoId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_Contrato_Empleado");
+        modelBuilder.Entity<CorreosAdministrativos>(entity =>
+        {
+            entity.ToTable("CorreosAdministrativos", "Core");
+
+            entity.Property(e => e.Correo)
+                .IsRequired()
+                .HasMaxLength(255)
+                .IsUnicode(false);
+            entity.Property(e => e.Estado)
+                .HasDefaultValue(true)
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_CorreosAdministrativos_Estado");
+        });
+
+        modelBuilder.Entity<CosechaColocacionV>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("CosechaColocacion_V", "Credito");
+
+            entity.Property(e => e.ActividadEconomica)
+                .HasMaxLength(300)
+                .IsUnicode(false);
+            entity.Property(e => e.Aprobacion).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.Cliente)
+                .IsRequired()
+                .HasMaxLength(201)
+                .IsUnicode(false);
+            entity.Property(e => e.Estado)
+                .IsRequired()
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.FechaDesembolso).HasColumnType("datetime");
+            entity.Property(e => e.MontoCuota).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.MontoEnMora).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.OficialCredito)
+                .HasMaxLength(511)
+                .IsUnicode(false);
+            entity.Property(e => e.Promotor)
+                .HasMaxLength(511)
+                .IsUnicode(false);
+            entity.Property(e => e.Saldo).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.Solicitud).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.Sucursal)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.TipoCredito)
+                .HasMaxLength(50)
+                .IsUnicode(false);
         });
 
         modelBuilder.Entity<CreditosEnCarteraView>(entity =>
@@ -2664,6 +2855,46 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.TipoCredito).HasMaxLength(100);
         });
 
+        modelBuilder.Entity<DesembolsoV>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("Desembolso_V", "Credito");
+
+            entity.Property(e => e.Apellidos).HasMaxLength(100);
+            entity.Property(e => e.ApellidosDesembolsador).HasMaxLength(100);
+            entity.Property(e => e.ApellidosElaborador).HasMaxLength(100);
+            entity.Property(e => e.Capital).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.CodigoCredito)
+                .IsRequired()
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.ComentarioDevolucion).HasMaxLength(250);
+            entity.Property(e => e.DireccionDomicilio).HasMaxLength(200);
+            entity.Property(e => e.FechaAccion).HasColumnType("datetime");
+            entity.Property(e => e.FechaCancelacion).HasColumnType("date");
+            entity.Property(e => e.FechaCreacion).HasColumnType("datetime");
+            entity.Property(e => e.FechaDesembolso).HasColumnType("date");
+            entity.Property(e => e.InteresDelCredito).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.ModificadoPor)
+                .IsRequired()
+                .HasMaxLength(511)
+                .IsUnicode(false);
+            entity.Property(e => e.MontoCuota).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.MontoEntregar).HasColumnType("decimal(19, 2)");
+            entity.Property(e => e.MontoNc)
+                .HasColumnType("decimal(18, 2)")
+                .HasColumnName("MontoNC");
+            entity.Property(e => e.Nombres).HasMaxLength(100);
+            entity.Property(e => e.NombresDesembolsador).HasMaxLength(100);
+            entity.Property(e => e.NombresElaborador).HasMaxLength(100);
+            entity.Property(e => e.OficialCredito).HasMaxLength(100);
+            entity.Property(e => e.OtrosGastos).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.Promotor).HasMaxLength(200);
+            entity.Property(e => e.Sucursal).HasMaxLength(100);
+            entity.Property(e => e.TipoCredito).HasMaxLength(100);
+        });
+
         modelBuilder.Entity<Desembolsos>(entity =>
         {
             entity
@@ -2980,6 +3211,31 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.TotalNc)
                 .HasColumnType("decimal(12, 2)")
                 .HasColumnName("TotalNC");
+        });
+
+        modelBuilder.Entity<EntregaEfectivoDetalle>(entity =>
+        {
+            entity.ToTable("EntregaEfectivoDetalle", "Caja");
+
+            entity.HasIndex(e => e.IdDesembolso, "IX_EntregaEfectivoDetalle_IdDesembolso");
+
+            entity.HasIndex(e => e.IdEntregaEfectivo, "IX_EntregaEfectivoDetalle_IdEntregaEfectivo");
+
+            entity.HasIndex(e => new { e.IdEntregaEfectivo, e.IdDesembolso }, "UQ_EntregaEfectivoDetalle_Entrega_Desembolso").IsUnique();
+
+            entity.Property(e => e.CodigoCredito)
+                .IsRequired()
+                .HasMaxLength(30)
+                .IsUnicode(false);
+            entity.Property(e => e.CreadoEn)
+                .HasDefaultValueSql("(getdate())")
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_EntregaEfectivoDetalle_CreadoEn")
+                .HasColumnType("datetime");
+
+            entity.HasOne(d => d.IdEntregaEfectivoNavigation).WithMany(p => p.EntregaEfectivoDetalle)
+                .HasForeignKey(d => d.IdEntregaEfectivo)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_EntregaEfectivoDetalle_EntregaEfectivo");
         });
 
         modelBuilder.Entity<EstadoCaja>(entity =>
@@ -4807,6 +5063,35 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.Plantilla).IsUnicode(false);
         });
 
+        modelBuilder.Entity<PrimerPagoV>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("PrimerPago_V", "Reporte");
+
+            entity.Property(e => e.Cliente)
+                .HasMaxLength(201)
+                .IsUnicode(false);
+            entity.Property(e => e.Estado)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.FechaVenc).HasColumnType("datetime");
+            entity.Property(e => e.GestorDeCobro)
+                .HasMaxLength(511)
+                .IsUnicode(false);
+            entity.Property(e => e.Hora).HasMaxLength(4000);
+            entity.Property(e => e.MontoEnMora).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.Pago).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.SaldoActual).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.Sucursal)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.TipoPago)
+                .HasMaxLength(8)
+                .IsUnicode(false)
+                .HasColumnName("Tipo_Pago");
+        });
+
         modelBuilder.Entity<PrimerasCuotas>(entity =>
         {
             entity
@@ -5813,6 +6098,74 @@ public partial class credit_managerContext : DbContext
                 .HasComputedColumnSql("([DiasAcumulados]-[DiasTomados])", false)
                 .HasColumnType("decimal(6, 2)");
             entity.Property(e => e.DiasTomados).HasColumnType("decimal(5, 2)");
+        modelBuilder.Entity<ValidacionLlamadaDesembolsoV>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("ValidacionLlamadaDesembolso_V", "Core");
+
+            entity.Property(e => e.Cliente).HasMaxLength(201);
+            entity.Property(e => e.CodigoCredito)
+                .IsRequired()
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.Comentario)
+                .HasMaxLength(500)
+                .IsUnicode(false);
+            entity.Property(e => e.EstadoValidacion)
+                .IsRequired()
+                .HasMaxLength(14)
+                .IsUnicode(false);
+            entity.Property(e => e.FechaDesembolso).HasColumnType("date");
+            entity.Property(e => e.FechaHoraFin).HasColumnType("datetime");
+            entity.Property(e => e.FechaHoraInicio).HasColumnType("datetime");
+            entity.Property(e => e.MontoEntregar).HasColumnType("decimal(19, 2)");
+            entity.Property(e => e.NumeroMarcado)
+                .HasMaxLength(30)
+                .IsUnicode(false);
+            entity.Property(e => e.Oficial)
+                .IsRequired()
+                .HasMaxLength(100);
+            entity.Property(e => e.Sucursal)
+                .IsRequired()
+                .HasMaxLength(100);
+            entity.Property(e => e.Telefono)
+                .IsRequired()
+                .HasMaxLength(16)
+                .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<ValidacionLlamadas>(entity =>
+        {
+            entity.ToTable("ValidacionLlamadas", "Core");
+
+            entity.HasIndex(e => e.CodigoCredito, "IX_ValidacionLlamadas_CodigoCredito");
+
+            entity.HasIndex(e => new { e.CodigoCredito, e.DiaLlamada }, "UX_ValidacionLlamadas_CodigoCredito_Dia").IsUnique();
+
+            entity.Property(e => e.CodigoCredito)
+                .IsRequired()
+                .HasMaxLength(30)
+                .IsUnicode(false);
+            entity.Property(e => e.Comentario)
+                .HasMaxLength(500)
+                .IsUnicode(false);
+            entity.Property(e => e.Contesto).HasAnnotation("Relational:DefaultConstraintName", "DF_ValidacionLlamadas_Contesto");
+            entity.Property(e => e.CreadoEn)
+                .HasDefaultValueSql("(getdate())")
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_ValidacionLlamadas_CreadoEn")
+                .HasColumnType("datetime");
+            entity.Property(e => e.DiaLlamada)
+                .HasComputedColumnSql("(CONVERT([date],[FechaHoraInicio]))", true)
+                .HasColumnType("date");
+            entity.Property(e => e.DuracionSegundos).HasAnnotation("Relational:DefaultConstraintName", "DF_ValidacionLlamadas_Duracion");
+            entity.Property(e => e.FechaHoraFin).HasColumnType("datetime");
+            entity.Property(e => e.FechaHoraInicio).HasColumnType("datetime");
+            entity.Property(e => e.ModificadoEn).HasColumnType("datetime");
+            entity.Property(e => e.NumeroMarcado)
+                .IsRequired()
+                .HasMaxLength(30)
+                .IsUnicode(false);
         });
 
         OnModelCreatingPartial(modelBuilder);
