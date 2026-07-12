@@ -154,6 +154,152 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             };
         }
 
+        public async Task<VacacionesCargaInicialViewModel> ObtenerCargaInicialAsync(int? anio = null)
+        {
+            var usuario = ObtenerUsuarioActual();
+
+            if (!PuedeGestionarSolicitudes(usuario.IdPuesto))
+                throw new UnauthorizedAccessException("No tienes permisos para cargar saldos iniciales de vacaciones.");
+
+            var anioConsulta = anio.GetValueOrDefault(DateTime.Today.Year);
+            var referencia = $"SALDO-INICIAL-{anioConsulta}";
+            var empleadoIdsVisibles = await ObtenerEmpleadoIdsVisiblesAsync();
+
+            var empleados = await _context.Empleados
+                .Include(x => x.Cargo)
+                .AsNoTracking()
+                .Where(x => empleadoIdsVisibles.Contains(x.Id) && x.EstadoId == 2)
+                .Select(x => new
+                {
+                    x.Id,
+                    x.CodigoEmpleado,
+                    x.Nombres,
+                    x.Apellidos,
+                    Cargo = x.Cargo != null ? x.Cargo.Nombre : null,
+                    x.SucursalTrabajoId
+                })
+                .ToListAsync();
+
+            var sucursalIds = empleados
+                .Where(x => x.SucursalTrabajoId.HasValue)
+                .Select(x => x.SucursalTrabajoId!.Value)
+                .Distinct()
+                .ToList();
+
+            var sucursales = await _context.Sucursal
+                .AsNoTracking()
+                .Where(x => sucursalIds.Contains(x.Id))
+                .ToDictionaryAsync(x => x.Id, x => x.Nombre);
+
+            var saldos = await _context.VacacionEmpleado
+                .AsNoTracking()
+                .Where(x => empleadoIdsVisibles.Contains(x.EmpleadoId) && x.Anio == anioConsulta)
+                .Select(x => new
+                {
+                    x.Id,
+                    x.EmpleadoId,
+                    SaldoActual = x.SaldoDias ?? 0
+                })
+                .ToListAsync();
+
+            var vacacionEmpleadoIds = saldos.Select(x => x.Id).ToList();
+
+            var cargasIniciales = await _context.VacacionMovimiento
+                .AsNoTracking()
+                .Where(x => vacacionEmpleadoIds.Contains(x.VacacionEmpleadoId)
+                    && x.TipoMovimiento == "SALDO_INICIAL"
+                    && x.Referencia == referencia)
+                .GroupBy(x => x.VacacionEmpleadoId)
+                .Select(x => new
+                {
+                    VacacionEmpleadoId = x.Key,
+                    Dias = x.Sum(y => y.Dias),
+                    Fecha = x.Max(y => y.CreadoEn)
+                })
+                .ToDictionaryAsync(x => x.VacacionEmpleadoId, x => x);
+
+            var saldoPorEmpleado = saldos.ToDictionary(x => x.EmpleadoId, x => x);
+
+            return new VacacionesCargaInicialViewModel
+            {
+                Anio = anioConsulta,
+                Empleados = empleados
+                    .OrderBy(x => sucursales.TryGetValue(x.SucursalTrabajoId ?? 0, out var sucursal) ? sucursal : string.Empty)
+                    .ThenBy(x => x.Nombres)
+                    .ThenBy(x => x.Apellidos)
+                    .Select(x =>
+                    {
+                        saldoPorEmpleado.TryGetValue(x.Id, out var saldo);
+                        var tieneCarga = false;
+                        decimal? diasCargaInicial = null;
+                        DateTime? fechaCargaInicial = null;
+
+                        if (saldo != null && cargasIniciales.TryGetValue(saldo.Id, out var cargaInicial))
+                        {
+                            tieneCarga = true;
+                            diasCargaInicial = cargaInicial.Dias;
+                            fechaCargaInicial = cargaInicial.Fecha;
+                        }
+
+                        return new VacacionCargaInicialEmpleadoViewModel
+                        {
+                            EmpleadoId = x.Id,
+                            CodigoEmpleado = x.CodigoEmpleado ?? string.Empty,
+                            NombreEmpleado = $"{x.Nombres} {x.Apellidos}".Trim(),
+                            Cargo = x.Cargo ?? "Sin cargo",
+                            Sucursal = x.SucursalTrabajoId.HasValue && sucursales.TryGetValue(x.SucursalTrabajoId.Value, out var nombreSucursal)
+                                ? nombreSucursal
+                                : "Sin sucursal",
+                            SaldoActual = saldo?.SaldoActual ?? 0,
+                            TieneCargaInicial = tieneCarga,
+                            DiasCargaInicial = diasCargaInicial,
+                            FechaCargaInicial = fechaCargaInicial
+                        };
+                    })
+                    .ToList()
+            };
+        }
+
+        public async Task CargarSaldoInicialAsync(int empleadoId, int anio, decimal dias, Guid usuarioId, string? observacion)
+        {
+            var usuario = ObtenerUsuarioActual();
+
+            if (!PuedeGestionarSolicitudes(usuario.IdPuesto))
+                throw new UnauthorizedAccessException("No tienes permisos para cargar saldos iniciales de vacaciones.");
+
+            if (empleadoId <= 0)
+                throw new InvalidOperationException("Debes seleccionar un colaborador.");
+
+            if (anio <= 0)
+                throw new InvalidOperationException("El año es requerido.");
+
+            if (dias <= 0)
+                throw new InvalidOperationException("Los días de saldo inicial deben ser mayores a cero.");
+
+            if (!await PuedeVerEmpleadoAsync(empleadoId))
+                throw new UnauthorizedAccessException("No tienes permisos para cargar saldo inicial a este colaborador.");
+
+            var referencia = $"SALDO-INICIAL-{anio}";
+            var existeCargaInicial = await _context.VacacionMovimiento
+                .Include(x => x.VacacionEmpleado)
+                .AsNoTracking()
+                .AnyAsync(x => x.VacacionEmpleado.EmpleadoId == empleadoId
+                    && x.VacacionEmpleado.Anio == anio
+                    && x.TipoMovimiento == "SALDO_INICIAL"
+                    && x.Referencia == referencia);
+
+            if (existeCargaInicial)
+                throw new InvalidOperationException("Este colaborador ya tiene carga inicial para el año seleccionado.");
+
+            await _context.Database.ExecuteSqlInterpolatedAsync($@"
+                EXEC RH.sp_CargarSaldoInicialVacacion
+                    @EmpleadoId = {empleadoId},
+                    @Anio = {anio},
+                    @Dias = {dias},
+                    @UsuarioId = {usuarioId},
+                    @Observacion = {observacion}");
+        }
+
         public async Task<VacacionesControlMensualViewModel> ObtenerControlMensualAsync(int? anio = null, int? mes = null, int? sucursalId = null)
         {
             var usuario = ObtenerUsuarioActual();

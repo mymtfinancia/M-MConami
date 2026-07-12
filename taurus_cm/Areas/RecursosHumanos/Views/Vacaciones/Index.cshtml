@@ -128,6 +128,14 @@
                                     <i class="fas fa-calendar-check me-2"></i>
                                     Control mensual
                                 </a>
+                                @if (puedeEditar)
+                                {
+                                    <a href="@Url.Action("CargaInicial", "Vacaciones", new { area = "RecursosHumanos" })"
+                                       class="btn btn-outline-primary">
+                                        <i class="fas fa-upload me-2"></i>
+                                        Carga inicial
+                                    </a>
+                                }
                             }
 
                             @if (Model.PuedeCrearSolicitud && puedeEditar)

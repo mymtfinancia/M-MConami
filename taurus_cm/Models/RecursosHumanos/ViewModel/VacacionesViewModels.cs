@@ -64,6 +64,29 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public string Nombre { get; set; } = string.Empty;
     }
 
+    public class VacacionesCargaInicialViewModel
+    {
+        public int Anio { get; set; }
+        public string Observacion { get; set; } = "Carga inicial de saldo de vacaciones";
+        public List<VacacionCargaInicialEmpleadoViewModel> Empleados { get; set; } = new();
+        public int TotalEmpleados => Empleados.Count;
+        public int TotalConCargaInicial => Empleados.Count(x => x.TieneCargaInicial);
+        public int TotalDisponibles => Empleados.Count(x => !x.TieneCargaInicial);
+    }
+
+    public class VacacionCargaInicialEmpleadoViewModel
+    {
+        public int EmpleadoId { get; set; }
+        public string CodigoEmpleado { get; set; } = string.Empty;
+        public string NombreEmpleado { get; set; } = string.Empty;
+        public string Cargo { get; set; } = string.Empty;
+        public string Sucursal { get; set; } = string.Empty;
+        public decimal SaldoActual { get; set; }
+        public bool TieneCargaInicial { get; set; }
+        public decimal? DiasCargaInicial { get; set; }
+        public DateTime? FechaCargaInicial { get; set; }
+    }
+
     public class VacacionesControlMensualFilaViewModel
     {
         public int EmpleadoId { get; set; }

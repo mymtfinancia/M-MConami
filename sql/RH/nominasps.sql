@@ -548,17 +548,15 @@ BEGIN
     SET NOCOUNT ON;
 
     IF OBJECT_ID('Credito.Cartera', 'U') IS NULL
+       OR OBJECT_ID('Credito.PlanDePago', 'U') IS NULL
         RETURN;
 
     DECLARE
         @CedulaEmpleado NVARCHAR(50),
         @EstadoAprobadoId INT = NULL,
         @SaldoColumn SYSNAME,
-        @CuotaColumn SYSNAME,
         @CodigoColumn SYSNAME,
-        @TipoColumn SYSNAME,
-        @EstadoColumn SYSNAME,
-        @IdEstadoColumn SYSNAME,
+        @IdCreditoColumn SYSNAME,
         @Sql NVARCHAR(MAX);
     DECLARE
         @DisponibleBaseActual DECIMAL(18,2),
@@ -587,15 +585,6 @@ BEGIN
             ELSE NULL
         END;
 
-    SET @CuotaColumn =
-        CASE
-            WHEN COL_LENGTH('Credito.Cartera', 'CuotaCalculada') IS NOT NULL THEN 'CuotaCalculada'
-            WHEN COL_LENGTH('Credito.Cartera', 'MontoCuota') IS NOT NULL THEN 'MontoCuota'
-            WHEN COL_LENGTH('Credito.Cartera', 'Cuota') IS NOT NULL THEN 'Cuota'
-            WHEN COL_LENGTH('Credito.Cartera', 'ValorCuota') IS NOT NULL THEN 'ValorCuota'
-            ELSE @SaldoColumn
-        END;
-
     SET @CodigoColumn =
         CASE
             WHEN COL_LENGTH('Credito.Cartera', 'CodCredito') IS NOT NULL THEN 'CodCredito'
@@ -605,11 +594,14 @@ BEGIN
             ELSE NULL
         END;
 
-    SET @TipoColumn = CASE WHEN COL_LENGTH('Credito.Cartera', 'TipoCredito') IS NOT NULL THEN 'TipoCredito' ELSE NULL END;
-    SET @EstadoColumn = CASE WHEN COL_LENGTH('Credito.Cartera', 'Estado') IS NOT NULL THEN 'Estado' ELSE NULL END;
-    SET @IdEstadoColumn = CASE WHEN COL_LENGTH('Credito.Cartera', 'IdEstado') IS NOT NULL THEN 'IdEstado' ELSE NULL END;
+    SET @IdCreditoColumn =
+        CASE
+            WHEN COL_LENGTH('Credito.Cartera', 'IdCredito') IS NOT NULL THEN 'IdCredito'
+            WHEN COL_LENGTH('Credito.Cartera', 'Id') IS NOT NULL THEN 'Id'
+            ELSE NULL
+        END;
 
-    IF @SaldoColumn IS NULL OR @CuotaColumn IS NULL OR @CodigoColumn IS NULL
+    IF @SaldoColumn IS NULL OR @CodigoColumn IS NULL OR @IdCreditoColumn IS NULL
         RETURN;
 
     SET @DisponibleBaseActual = CASE WHEN ISNULL(@DisponibleBase, 999999999.00) < 0 THEN 0 ELSE ISNULL(@DisponibleBase, 999999999.00) END;
@@ -635,33 +627,31 @@ BEGIN
             ROW_NUMBER() OVER (ORDER BY CONVERT(NVARCHAR(100), C.' + QUOTENAME(@CodigoColumn) + N')) AS Orden,
             CONVERT(NVARCHAR(100), C.' + QUOTENAME(@CodigoColumn) + N') AS CodigoCredito,
             CAST(CASE
-                    WHEN ISNULL(C.' + QUOTENAME(@CuotaColumn) + N', 0) <= 0 THEN ISNULL(C.' + QUOTENAME(@SaldoColumn) + N', 0)
-                    WHEN ISNULL(C.' + QUOTENAME(@CuotaColumn) + N', 0) > ISNULL(C.' + QUOTENAME(@SaldoColumn) + N', 0) THEN ISNULL(C.' + QUOTENAME(@SaldoColumn) + N', 0)
-                    ELSE ISNULL(C.' + QUOTENAME(@CuotaColumn) + N', 0)
+                    WHEN C.' + QUOTENAME(@SaldoColumn) + N' <= 0 OR P.Id IS NULL THEN 0
+                    WHEN C.' + QUOTENAME(@SaldoColumn) + N' <
+                        CASE WHEN ISNULL(P.MontoPendiente, 0) > 0 THEN P.MontoPendiente ELSE P.Cuota END
+                    THEN C.' + QUOTENAME(@SaldoColumn) + N'
+                    ELSE CASE WHEN ISNULL(P.MontoPendiente, 0) > 0 THEN P.MontoPendiente ELSE P.Cuota END
                  END AS DECIMAL(18,2)) AS MontoCuota,
             CAST(ISNULL(C.' + QUOTENAME(@SaldoColumn) + N', 0) AS DECIMAL(18,2)) AS Saldo
         FROM Credito.Cartera C
+        OUTER APPLY
+        (
+            SELECT TOP 1
+                PP.Id,
+                PP.NumeroCuota,
+                PP.FechaPago,
+                PP.Cuota,
+                PP.MontoPendiente
+            FROM Credito.PlanDePago PP
+            WHERE PP.IdCredito = C.' + QUOTENAME(@IdCreditoColumn) + N'
+              AND PP.IdEstadoCuota = 1
+            ORDER BY PP.FechaPago, PP.NumeroCuota, PP.Id
+        ) P
         WHERE REPLACE(REPLACE(ISNULL(C.Cedula, ''''), ''-'', ''''), '' '', '''')
             = REPLACE(REPLACE(ISNULL(@CedulaEmpleado, ''''), ''-'', ''''), '' '', '''')
-          AND ISNULL(C.' + QUOTENAME(@SaldoColumn) + N', 0) > 0';
-
-    IF @TipoColumn IS NOT NULL
-        SET @Sql += N'
-          AND UPPER(ISNULL(CONVERT(NVARCHAR(100), C.' + QUOTENAME(@TipoColumn) + N'), '''')) LIKE ''%PERSONAL%''';
-
-    IF @IdEstadoColumn IS NOT NULL OR @EstadoColumn IS NOT NULL
-    BEGIN
-        SET @Sql += N'
-          AND (1 = 0';
-
-        IF @IdEstadoColumn IS NOT NULL
-            SET @Sql += N' OR C.' + QUOTENAME(@IdEstadoColumn) + N' = 4';
-
-        IF @EstadoColumn IS NOT NULL
-            SET @Sql += N' OR UPPER(ISNULL(CONVERT(NVARCHAR(100), C.' + QUOTENAME(@EstadoColumn) + N'), '''')) = ''ACTIVO''';
-
-        SET @Sql += N')';
-    END;
+          AND ISNULL(C.' + QUOTENAME(@SaldoColumn) + N', 0) > 0
+          AND P.Id IS NOT NULL';
 
     EXEC sp_executesql
         @Sql,
@@ -799,7 +789,7 @@ BEGIN
         @EmpleadoId,
         @FechaInicio,
         DC.Monto,
-        N'Pago de prestamo',
+        CONCAT(N'Pago de prestamo - ', DC.CodigoCredito),
         0,
         1,
         DC.TipoAplicacion,

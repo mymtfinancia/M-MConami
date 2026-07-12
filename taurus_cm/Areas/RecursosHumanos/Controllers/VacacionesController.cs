@@ -158,6 +158,22 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             }
         }
 
+        [SecurityFilter("Index")]
+        public async Task<IActionResult> CargaInicial(int? anio = null)
+        {
+            try
+            {
+                ViewBag.Title = "Carga inicial de vacaciones";
+                var modelo = await _vacacionesDataAccess.ObtenerCargaInicialAsync(anio);
+                return View(modelo);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                TempData["error"] = ex.Message;
+                return RedirectToAction("Index");
+            }
+        }
+
         public async Task<IActionResult> DetalleEmpleado(int id)
         {
             try
@@ -211,6 +227,35 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             {
                 TempData["error"] = ex.Message;
                 return RedirectToAction("Index");
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [SecurityFilter("Index")]
+        public async Task<IActionResult> CargarSaldoInicial(int empleadoId, int anio, decimal dias, string? observacion)
+        {
+            try
+            {
+                if (!PuedeEditarRecurso())
+                    return JsonPermisoDenegado("cargar saldo inicial de vacaciones");
+
+                await _vacacionesDataAccess.CargarSaldoInicialAsync(empleadoId, anio, dias, _userLoggedId, observacion);
+
+                return Json(new
+                {
+                    success = true,
+                    message = "La carga inicial de vacaciones fue registrada correctamente."
+                });
+            }
+            catch (Exception ex)
+            {
+                Response.StatusCode = 500;
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
             }
         }
 

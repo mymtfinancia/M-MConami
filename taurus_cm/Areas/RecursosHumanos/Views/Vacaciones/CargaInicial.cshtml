@@ -1,0 +1,296 @@
+@using taurus_cm.Models.RecursosHumanos.ViewModel
+@model VacacionesCargaInicialViewModel
+
+@{
+    ViewBag.Title = "Carga inicial de vacaciones";
+}
+
+@section styles
+{
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
+
+    <style>
+        .select2-container { width: 100% !important; }
+        .page-subtitle { color: rgba(0,0,0,.6); }
+        .summary-box {
+            border: 1px dashed rgba(13,110,253,.25);
+            background: rgba(13,110,253,.04);
+            border-radius: 12px;
+            padding: 1rem;
+            height: 100%;
+        }
+        .metric-label {
+            color: #6c757d;
+            font-size: .78rem;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+        .metric-value {
+            font-weight: 800;
+            font-size: 1.35rem;
+        }
+    </style>
+}
+
+<div class="container-fluid mt-2">
+    <div class="row justify-content-center p-2">
+        <div class="col-lg-12">
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-header bg-white border-0 py-3">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="rounded-circle d-inline-flex align-items-center justify-content-center"
+                                 style="width:48px;height:48px;background:rgba(13,110,253,.1);">
+                                <i class="fas fa-upload text-primary"></i>
+                            </div>
+                            <div>
+                                <h4 class="mb-0 text-primary">@ViewBag.Title</h4>
+                                <div class="page-subtitle">
+                                    Registra una sola carga inicial por colaborador y año.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="javascript:void(0)" onclick="history.back()" class="btn btn-light border">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                Volver
+                            </a>
+                            <a href="@Url.Action("Index", "Vacaciones", new { area = "RecursosHumanos" })" class="btn btn-outline-secondary">
+                                Vacaciones
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-lg-4">
+                    <div class="card shadow-sm border-0 h-100">
+                        <div class="card-body">
+                            <h5 class="mb-1 text-primary">Nueva carga inicial</h5>
+                            <div class="text-muted mb-3">Selecciona un colaborador activo que aun no tenga carga inicial en el año.</div>
+
+                            <form id="formCargaInicial">
+                                @Html.AntiForgeryToken()
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Año</label>
+                                    <input type="number"
+                                           class="form-control"
+                                           id="Anio"
+                                           name="anio"
+                                           value="@Model.Anio"
+                                           min="2020"
+                                           max="2100"
+                                           required />
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Colaborador</label>
+                                    <select class="form-control" id="EmpleadoId" name="empleadoId" required>
+                                        <option value="">Seleccione...</option>
+                                        @foreach (var empleado in Model.Empleados)
+                                        {
+                                            var disabled = empleado.TieneCargaInicial ? "disabled" : null;
+                                            var estado = empleado.TieneCargaInicial ? "YA CARGADO" : "DISPONIBLE";
+                                            <option value="@empleado.EmpleadoId" disabled="@disabled">
+                                                @empleado.CodigoEmpleado - @empleado.NombreEmpleado (@empleado.Sucursal) - @estado
+                                            </option>
+                                        }
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Dias de saldo inicial</label>
+                                    <input type="number"
+                                           class="form-control"
+                                           id="Dias"
+                                           name="dias"
+                                           min="0.01"
+                                           step="0.01"
+                                           placeholder="0.00"
+                                           required />
+                                    <div class="small text-muted mt-1">No se permite cero ni valores negativos.</div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Observacion</label>
+                                    <textarea class="form-control"
+                                              id="Observacion"
+                                              name="observacion"
+                                              rows="3"
+                                              readonly>@Model.Observacion</textarea>
+                                </div>
+
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="fas fa-save me-2"></i>
+                                    Guardar carga inicial
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-8">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <div class="summary-box">
+                                <div class="metric-label">Empleados activos</div>
+                                <div class="metric-value">@Model.TotalEmpleados</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="summary-box">
+                                <div class="metric-label">Disponibles</div>
+                                <div class="metric-value text-success">@Model.TotalDisponibles</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="summary-box">
+                                <div class="metric-label">Ya cargados</div>
+                                <div class="metric-value text-primary">@Model.TotalConCargaInicial</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card shadow-sm border-0">
+                        <div class="card-header bg-white border-0 py-3">
+                            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2">
+                                <div>
+                                    <h5 class="mb-0 text-primary">Estado de carga inicial @Model.Anio</h5>
+                                    <div class="page-subtitle">Identifica rapidamente quienes ya tienen saldo inicial.</div>
+                                </div>
+                                <button type="button" class="btn btn-light border" id="btnRefrescar">
+                                    <i class="fas fa-sync me-2"></i>
+                                    Refrescar
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="card-body p-3">
+                            <div style="overflow-x:scroll; min-height:360px;">
+                                <table class="table table-bordered display nowrap" id="tblCargaInicial" style="width:100%">
+                                    <thead>
+                                        <tr class="table-primary">
+                                            <th>Codigo</th>
+                                            <th>Colaborador</th>
+                                            <th>Sucursal</th>
+                                            <th>Cargo</th>
+                                            <th class="text-end">Saldo actual</th>
+                                            <th class="text-center">Estado</th>
+                                            <th class="text-end">Dias iniciales</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var empleado in Model.Empleados)
+                                        {
+                                            <tr>
+                                                <td>@empleado.CodigoEmpleado</td>
+                                                <td>@empleado.NombreEmpleado</td>
+                                                <td>@empleado.Sucursal</td>
+                                                <td>@empleado.Cargo</td>
+                                                <td class="text-end">@empleado.SaldoActual.ToString("N2")</td>
+                                                <td class="text-center">
+                                                    @if (empleado.TieneCargaInicial)
+                                                    {
+                                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle rounded-pill px-3">
+                                                            Cargado
+                                                        </span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-3">
+                                                            Disponible
+                                                        </span>
+                                                    }
+                                                </td>
+                                                <td class="text-end">
+                                                    @(empleado.DiasCargaInicial?.ToString("N2") ?? "0.00")
+                                                </td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
+    <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
+
+    <script>
+        $(function () {
+            $('#EmpleadoId').select2({
+                width: '100%',
+                placeholder: 'Seleccione colaborador...',
+                allowClear: true
+            });
+
+            $('#tblCargaInicial').DataTable({
+                pageLength: 50,
+                lengthMenu: [[50, 100, 150], [50, 100, 150]],
+                order: [[1, 'asc']],
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json'
+                }
+            });
+
+            $('#Anio').on('change', function () {
+                const anio = Number($(this).val() || 0);
+                if (anio > 0) {
+                    window.location.href = '@Url.Action("CargaInicial", "Vacaciones", new { area = "RecursosHumanos" })' + '?anio=' + anio;
+                }
+            });
+
+            $('#btnRefrescar').on('click', function () {
+                window.location.reload();
+            });
+
+            $('#formCargaInicial').on('submit', function (e) {
+                e.preventDefault();
+
+                const dias = Number($('#Dias').val() || 0);
+
+                if (dias <= 0) {
+                    Swal.fire('Validacion', 'Los dias de saldo inicial deben ser mayores a cero.', 'warning');
+                    return;
+                }
+
+                const empleadoId = $('#EmpleadoId').val();
+
+                if (!empleadoId) {
+                    Swal.fire('Validacion', 'Debes seleccionar un colaborador disponible.', 'warning');
+                    return;
+                }
+
+                $.ajax({
+                    url: '@Url.Action("CargarSaldoInicial", "Vacaciones", new { area = "RecursosHumanos" })',
+                    type: 'POST',
+                    data: $(this).serialize(),
+                    headers: {
+                        'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                    },
+                    success: function (response) {
+                        Swal.fire('Proceso completado', response.message, 'success')
+                            .then(() => window.location.reload());
+                    },
+                    error: function (xhr) {
+                        const response = xhr.responseJSON;
+                        Swal.fire('Error', response?.message || 'No se pudo registrar la carga inicial.', 'error');
+                    }
+                });
+            });
+        });
+    </script>
+}
