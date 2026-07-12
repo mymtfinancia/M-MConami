@@ -70,4 +70,10 @@ public partial class DatosInstitucion
     public decimal MetaSucursal700Clientes { get; set; }
 
     public string TelefonoSucursal { get; set; }
+
+    public int PorcentageMinimoNomina { get; set; }
+
+    public bool PorcentageActivo { get; set; }
+
+    public bool MandarColillaInterna { get; set; }
 }

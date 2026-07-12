@@ -1,0 +1,481 @@
+@using taurus_cm.Models.RecursosHumanos.ViewModel
+@model BonificacionesIndexViewModel
+
+@{
+    ViewBag.Title = "Gestion de bonificaciones";
+    var securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+    var puedeEditar = securityModel?.PermisoPorRecurso.PuedeEditar == true;
+}
+
+@section styles
+{
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+
+    <style>
+        .page-subtitle { color: rgba(0,0,0,.6); }
+        .kpi-pill {
+            background: rgba(25,135,84,.08);
+            border: 1px solid rgba(25,135,84,.15);
+            color: #198754;
+            padding: .35rem .6rem;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: .85rem;
+            white-space: nowrap;
+        }
+        .money-pill {
+            background: rgba(13,110,253,.08);
+            border: 1px solid rgba(13,110,253,.15);
+            color: #0d6efd;
+            padding: .35rem .6rem;
+            border-radius: 999px;
+            font-weight: 600;
+            font-size: .85rem;
+            white-space: nowrap;
+        }
+        .table-nowrap td, .table-nowrap th { white-space: nowrap; }
+        .employee-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            padding: .25rem .55rem;
+            border-radius: 999px;
+            background: rgba(25,135,84,.1);
+            color: #198754;
+            font-size: .8rem;
+            font-weight: 600;
+        }
+        .summary-box {
+            border: 1px dashed rgba(25,135,84,.25);
+            background: rgba(25,135,84,.04);
+            border-radius: 12px;
+            padding: 1rem;
+        }
+        .datepicker {
+            z-index: 2055 !important;
+        }
+    </style>
+}
+
+<div class="container-fluid mt-2">
+    <div class="row justify-content-center p-2">
+        <div class="col-lg-12">
+            @if (TempData["success"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show shadow-sm mb-3">
+                    <div class="d-flex align-items-center">
+                        <i class="ti ti-circle-check fs-4 me-2"></i>
+                        <strong>Exito:</strong>&nbsp;@TempData["success"]
+                    </div>
+                    <button type="button" class="btn-close" data-dismiss="alert"></button>
+                </div>
+            }
+
+            @if (TempData["error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-3">
+                    <div class="d-flex align-items-center">
+                        <i class="ti ti-alert-circle fs-4 me-2"></i>
+                        <strong>Error:</strong>&nbsp;@TempData["error"]
+                    </div>
+                    <button type="button" class="btn-close" data-dismiss="alert"></button>
+                </div>
+            }
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white border-0 py-3">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3 w-100">
+                        <div class="min-w-0">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="rounded-circle d-inline-flex align-items-center justify-content-center"
+                                     style="width:40px;height:40px;background:rgba(25,135,84,.1);">
+                                    <i class="fas fa-gift text-success"></i>
+                                </div>
+                                <div class="min-w-0">
+                                    <h4 class="mb-0 text-success text-truncate">@ViewBag.Title</h4>
+                                    <div class="page-subtitle text-truncate">
+                                        Consulta y registra bonificaciones segun el alcance de tu rol.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 align-items-center">
+                            <span class="kpi-pill">
+                                <i class="fas fa-users me-1"></i>
+                                @Model.Empleados.Count colaboradores
+                            </span>
+                            <span class="kpi-pill">
+                                <i class="fas fa-plus-circle me-1"></i>
+                                @Model.TotalBonificacionesActivas bonificaciones activas
+                            </span>
+                            <span class="money-pill">
+                                <i class="fas fa-wallet me-1"></i>
+                                C$ @Model.MontoBonificacionesActivas.ToString("N2")
+                            </span>
+                            @if (Model.PuedeCrearRegistro && puedeEditar)
+                            {
+                                <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalRegistro">
+                                    <i class="fas fa-plus me-2"></i>
+                                    Nueva bonificacion
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="border-top border-bottom bg-light bg-opacity-50 px-4 py-3">
+                    <div class="row g-3 align-items-end">
+                        <div class="col-md-5 col-lg-4">
+                            <label class="form-label text-uppercase text-muted-2" style="font-size: 0.75rem;">Buscar</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-white border-end-0">
+                                    <i class="fas fa-search text-muted"></i>
+                                </span>
+                                <input type="text" id="inputSearch" class="form-control border-start-0 ps-0"
+                                       placeholder="Buscar colaborador, codigo, sucursal...">
+                                <button class="btn btn-outline-secondary" type="button" id="btnClearSearch">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3 col-lg-3">
+                            <label class="form-label text-uppercase text-muted-2" style="font-size: 0.75rem;">Sucursal</label>
+                            <input type="text" id="filtroSucursal" class="form-control" placeholder="Filtrar por sucursal">
+                        </div>
+
+                        <div class="col-md-2 col-lg-2 text-md-end">
+                            <button class="btn btn-light" type="button" id="btnReset">
+                                <i class="fas fa-undo me-2"></i>
+                                Restablecer
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive p-2">
+                    <table id="tblBonificaciones" class="table table-hover align-middle mb-0 table-nowrap w-100">
+                        <thead class="bg-light">
+                            <tr>
+                                <th>Colaborador</th>
+                                <th>Sucursal</th>
+                                <th>Ingreso</th>
+                                <th class="text-center">Bonificaciones</th>
+                                <th class="text-end">Monto activo</th>
+                                <th>Ultimo mov.</th>
+                                <th class="text-end pe-4">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Empleados)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex flex-column">
+                                            <span class="fw-semibold text-dark">@item.NombreEmpleado</span>
+                                            <span class="small text-muted">@item.CodigoEmpleado - @item.Cargo</span>
+                                            @if (item.EsEmpleadoActual)
+                                            {
+                                                <span class="employee-tag mt-1">
+                                                    <i class="fas fa-user-check"></i>
+                                                    Mi registro
+                                                </span>
+                                            }
+                                        </div>
+                                    </td>
+                                    <td>@item.Sucursal</td>
+                                    <td>@(item.FechaIngreso?.ToString("dd/MM/yyyy") ?? "")</td>
+                                    <td class="text-center">@item.TotalBonificacionesActivas</td>
+                                    <td class="text-end text-success fw-semibold">@item.MontoBonificacionesActivas.ToString("N2")</td>
+                                    <td>@(item.UltimoMovimiento?.ToString("dd/MM/yyyy") ?? "Sin movimientos")</td>
+                                    <td class="text-end pe-4">
+                                        <a href="@Url.Action("DetalleEmpleado", "Bonificaciones", new { area = "RecursosHumanos", id = item.EmpleadoId })"
+                                           class="btn btn-sm btn-light border">
+                                            <i class="fas fa-eye me-1"></i>
+                                            Detalle
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            @if (!Model.TieneEmpleadoVinculado && !Model.PuedeSeleccionarEmpleado)
+            {
+                <div class="alert alert-warning shadow-sm border-0 mt-3">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Tu usuario no tiene un colaborador vinculado, por lo que no podras crear registros hasta que RH realice esa vinculacion.
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@if (Model.PuedeCrearRegistro && puedeEditar)
+{
+    <div class="modal fade" id="modalRegistro" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content border-0 shadow">
+                <form id="formRegistroBonificacion">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="TipoBonificacion" id="TipoBonificacion" value="UNICA" />
+
+                    <div class="modal-header border-0">
+                        <h5 class="modal-title">
+                            <i class="fas fa-gift text-success me-2"></i>
+                            Nueva bonificacion
+                        </h5>
+                    </div>
+
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            @if (Model.PuedeSeleccionarEmpleado)
+                            {
+                                <div class="col-md-12">
+                                    <label class="fw-semibold">Colaborador</label>
+                                    <select class="form-control select2" name="EmpleadoId" id="EmpleadoId" required>
+                                        <option value="">Seleccione...</option>
+                                        @foreach (var item in Model.Empleados)
+                                        {
+                                            <option value="@item.EmpleadoId" data-nombre="@item.NombreEmpleado" data-codigo="@item.CodigoEmpleado">
+                                                @item.CodigoEmpleado - @item.NombreEmpleado (@item.Sucursal)
+                                            </option>
+                                        }
+                                    </select>
+                                </div>
+                            }
+                            else
+                            {
+                                <input type="hidden" name="EmpleadoId" id="EmpleadoId" value="@Model.EmpleadoActualId" />
+                                var empleadoActual = Model.Empleados.FirstOrDefault(x => x.EsEmpleadoActual);
+                                <input type="hidden" id="empleadoNombreActual" value="@(empleadoActual?.NombreEmpleado ?? "Sin seleccionar")" />
+                                <input type="hidden" id="empleadoCodigoActual" value="@(empleadoActual?.CodigoEmpleado ?? "")" />
+                            }
+
+                            <div class="col-md-12">
+                                <div class="summary-box">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <div class="small text-muted">Colaborador</div>
+                                            <div class="fw-semibold" id="resumenEmpleado">Sin seleccionar</div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="small text-muted">Tipo seleccionado</div>
+                                            <div class="fw-semibold text-success" id="resumenTipo">Bonificacion unica</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-6">
+                                <div class="border rounded-3 p-3 tipo-card active" data-value="UNICA">
+                                    <div class="fw-semibold">Bonificacion unica</div>
+                                    <div class="small text-muted">Se aplica una sola vez.</div>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="border rounded-3 p-3 tipo-card" data-value="CICLICA">
+                                    <div class="fw-semibold">Bonificacion ciclica</div>
+                                    <div class="small text-muted">Se aplica en un rango de fechas.</div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label class="fw-semibold">Concepto</label>
+                                <select class="form-control" name="Concepto" id="Concepto" required>
+                                    <option value="">Seleccione...</option>
+                                    @foreach (var concepto in Model.Conceptos)
+                                    {
+                                        <option value="@concepto.Nombre">@concepto.Nombre</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="fw-semibold">Monto</label>
+                                <input type="number" class="form-control" step="0.01" min="0.01" name="Monto" id="Monto" required />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="fw-semibold">Nómina destino</label>
+                                <select class="form-control" name="TipoNomina" id="TipoNomina">
+                                    <option value="EMPLEADO" selected>Empleado</option>
+                                    <option value="COMISION">Comisión</option>
+                                </select>
+                                <div class="small text-muted mt-1">Empleado y comisión se procesan por separado.</div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="fw-semibold">Aplicar a</label>
+                                <select class="form-control" name="TipoAplicacion" id="TipoAplicacion">
+                                    <option value="BASE">Salario base</option>
+                                    <option value="BONO" selected>Viatico</option>
+                                    <option value="MIXTO">Mixto</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="fw-semibold">Fecha inicio</label>
+                                <input type="text" class="form-control rh-datepicker" name="FechaInicio" id="FechaInicio" value="@DateTime.Today.ToString("yyyy-MM-dd")" autocomplete="off" required />
+                            </div>
+
+                            <div class="col-md-4 d-none" id="divFechaFin">
+                                <label class="fw-semibold">Fecha fin</label>
+                                <input type="text" class="form-control rh-datepicker" name="FechaFin" id="FechaFin" autocomplete="off" />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="fw-semibold d-block">Afecta INSS</label>
+                                <div class="form-check mt-2">
+                                    <input type="checkbox" class="form-check-input" name="AfectaINSS" id="AfectaINSS" />
+                                    <label class="form-check-label" for="AfectaINSS">Aplicar INSS</label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="fw-semibold d-block">Afecta IR</label>
+                                <div class="form-check mt-2">
+                                    <input type="checkbox" class="form-check-input" name="AfectaIR" id="AfectaIR" />
+                                    <label class="form-check-label" for="AfectaIR">Aplicar IR</label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="fw-semibold d-block">Afecta prestaciones</label>
+                                <div class="form-check mt-2">
+                                    <input type="checkbox" class="form-check-input" name="AfectaPrestaciones" id="AfectaPrestaciones" checked />
+                                    <label class="form-check-label" for="AfectaPrestaciones">Incluir en prestaciones</label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <label class="fw-semibold">Observacion</label>
+                                <textarea class="form-control" rows="3" name="Observacion" id="Observacion" placeholder="Comentario opcional..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer border-0">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save me-2"></i>
+                            Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts
+{
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            var table = $('#tblBonificaciones').DataTable({
+                pageLength: 10,
+                ordering: false
+            });
+
+            $('#inputSearch').on('keyup', function () {
+                table.search(this.value).draw();
+            });
+
+            $('#filtroSucursal').on('keyup', function () {
+                table.column(1).search(this.value).draw();
+            });
+
+            $('#btnClearSearch').on('click', function () {
+                $('#inputSearch').val('');
+                table.search('').draw();
+            });
+
+            $('#btnReset').on('click', function () {
+                $('#inputSearch').val('');
+                $('#filtroSucursal').val('');
+                table.search('').columns().search('').draw();
+            });
+
+            $('.select2').select2({
+                width: '100%',
+                dropdownParent: $('#modalRegistro')
+            });
+
+            $('.rh-datepicker').datepicker({
+                format: 'yyyy-mm-dd',
+                autoclose: true,
+                todayHighlight: true,
+                container: '#modalRegistro',
+                orientation: 'bottom auto'
+            });
+
+            function configurarTipo(tipo) {
+                $('#TipoBonificacion').val(tipo);
+                $('.tipo-card').removeClass('active border-success bg-success bg-opacity-10');
+                $('.tipo-card[data-value="' + tipo + '"]').addClass('active border-success bg-success bg-opacity-10');
+                $('#divFechaFin').toggleClass('d-none', tipo !== 'CICLICA');
+                $('#resumenTipo').text(tipo === 'CICLICA' ? 'Bonificacion ciclica' : 'Bonificacion unica');
+            }
+
+            function actualizarEmpleadoResumen() {
+                const tieneSelector = $('#EmpleadoId option').length > 0;
+                const $selected = $('#EmpleadoId option:selected');
+                const nombre = tieneSelector
+                    ? ($selected.data('nombre') || 'Sin seleccionar')
+                    : ($('#empleadoNombreActual').val() || 'Sin seleccionar');
+                const codigo = tieneSelector
+                    ? ($selected.data('codigo') || '')
+                    : ($('#empleadoCodigoActual').val() || '');
+
+                $('#resumenEmpleado').text(codigo ? `${codigo} - ${nombre}` : nombre);
+            }
+
+            $('.tipo-card').on('click', function () {
+                configurarTipo($(this).data('value'));
+            });
+
+            $('#EmpleadoId').on('change', actualizarEmpleadoResumen);
+            configurarTipo('UNICA');
+            actualizarEmpleadoResumen();
+
+            $('#formRegistroBonificacion').on('submit', function (e) {
+                e.preventDefault();
+
+                if (!$('#EmpleadoId').val()) {
+                    Swal.fire('Atencion', 'Debes seleccionar un colaborador.', 'warning');
+                    return;
+                }
+
+                $.ajax({
+                    url: '@Url.Action("Crear", "Bonificaciones", new { area = "RecursosHumanos" })',
+                    type: 'POST',
+                    data: $(this).serialize(),
+                    headers: {
+                        'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                    },
+                    success: function (response) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Registro guardado',
+                            text: response.message
+                        }).then(() => location.reload());
+                    },
+                    error: function (xhr) {
+                        const response = xhr.responseJSON;
+                        Swal.fire('Error', response?.message || 'No se pudo guardar el registro.', 'error');
+                    }
+                });
+            });
+        });
+    </script>
+}

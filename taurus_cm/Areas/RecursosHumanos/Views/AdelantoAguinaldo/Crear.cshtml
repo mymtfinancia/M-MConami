@@ -1,0 +1,361 @@
+@using taurus_cm.Models.RecursosHumanos.ViewModel
+@model AdelantoAguinaldoIndexViewModel
+
+@{
+    ViewBag.Title = "Nueva solicitud de adelanto de aguinaldo";
+}
+
+<style>
+    .adelanto-shell { background: #f8fafc; min-height: calc(100vh - 90px); }
+    .adelanto-panel { border: 1px solid rgba(0,0,0,.07); border-radius: 16px; background: #fff; padding: 1.15rem; height: 100%; box-shadow: 0 8px 24px rgba(15,23,42,.04); }
+    .adelanto-panel-title { font-weight: 800; color: #273142; margin-bottom: .25rem; }
+    .adelanto-panel-subtitle { color: #6c757d; font-size: .88rem; margin-bottom: 1rem; }
+    .preview-box { border: 1px dashed rgba(13,110,253,.45); border-radius: 14px; background: rgba(13,110,253,.04); }
+    .preview-metric { border: 1px solid rgba(0,0,0,.06); border-radius: 12px; padding: .85rem; background: #fff; height: 100%; }
+    .metric-label { color: #6c757d; font-size: .78rem; text-transform: uppercase; font-weight: 700; }
+    .metric-value { font-weight: 800; font-size: 1.2rem; }
+    .formula-box { border-radius: 12px; background: #fff; border: 1px solid rgba(0,0,0,.08); }
+    .formula-line { font-family: Consolas, "Liberation Mono", monospace; background: #f8f9fa; border-radius: 8px; padding: .65rem .75rem; }
+    .preview-placeholder { min-height: 430px; }
+    .select2-container { width: 100% !important; }
+</style>
+
+<div class="container-fluid mt-2 adelanto-shell">
+    <div class="row justify-content-center p-2">
+        <div class="col-lg-12">
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-header bg-white border-0 py-3">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+                        <div>
+                            <h4 class="mb-1 text-primary">Nueva solicitud de adelanto</h4>
+                            <div class="text-muted">Calcula el adelanto, revisa la evidencia y registra la solicitud.</div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="javascript:void(0)" onclick="history.back()" class="btn btn-light">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                Volver
+                            </a>
+                            <a href="@Url.Action("Index", "AdelantoAguinaldo", new { area = "RecursosHumanos", anio = Model.Anio })" class="btn btn-outline-secondary">
+                                Historial
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <form id="formCrearAdelantoAguinaldo">
+                @Html.AntiForgeryToken()
+                <div class="row g-3 align-items-stretch">
+                    <div class="col-lg-4">
+                        <div class="adelanto-panel">
+                            <div class="adelanto-panel-title">Datos de la solicitud</div>
+                            <div class="adelanto-panel-subtitle">Selecciona el colaborador y la forma de cálculo.</div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Colaborador</label>
+                                <select class="form-control" id="EmpleadoId" name="EmpleadoId" required>
+                                    <option value="">Seleccione...</option>
+                                    @foreach (var empleado in Model.Empleados)
+                                    {
+                                        <option value="@empleado.Id">@empleado.CodigoEmpleado - @empleado.NombreEmpleado (@empleado.Sucursal)</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-6 col-lg-12 col-xl-6">
+                                    <label class="form-label fw-semibold">Año</label>
+                                    <input type="number" class="form-control" id="Anio" name="Anio" value="@Model.Anio" min="2020" max="2100" required />
+                                </div>
+                                <div class="col-md-6 col-lg-12 col-xl-6">
+                                    <label class="form-label fw-semibold">Fecha referencia</label>
+                                    <input type="date" class="form-control" id="FechaReferencia" name="FechaReferencia" value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                                </div>
+                            </div>
+
+                            <div class="mt-3">
+                                <label class="form-label fw-semibold">Tipo de cálculo</label>
+                                <select class="form-control" id="TipoCalculo" name="TipoCalculo" required>
+                                    <option value="AL_DIA">Al día actual</option>
+                                    <option value="FECHA_CORTE">A fecha de corte (30 de noviembre)</option>
+                                </select>
+                                <div class="small text-muted mt-2">La fecha referencia solo se usa para la opción al día. Fecha de corte siempre usa 30/11.</div>
+                            </div>
+
+                            <div class="mt-3">
+                                <label class="form-label fw-semibold">Observación</label>
+                                <textarea class="form-control" name="Observacion" rows="5" placeholder="Opcional"></textarea>
+                            </div>
+
+                            <div class="alert alert-info mt-3 mb-0">
+                                <strong>Importante:</strong> al aprobarse, el colaborador no saldrá en el aguinaldo final de ese periodo.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-8">
+                        <div class="adelanto-panel">
+                            <div class="d-flex flex-column flex-md-row justify-content-between gap-2 mb-3">
+                                <div>
+                                    <div class="adelanto-panel-title">Resultado y evidencia</div>
+                                    <div class="adelanto-panel-subtitle mb-0">Aquí se explica por qué el sistema propone ese monto.</div>
+                                </div>
+                                <button type="button" class="btn btn-outline-primary align-self-start" id="btnCalcularAdelanto">
+                                    <i class="fas fa-calculator me-2"></i>
+                                    Calcular
+                                </button>
+                            </div>
+
+                            <div class="preview-box p-3 d-none" id="previewCalculo">
+                                <div class="row g-3">
+                                    <div class="col-md-6 col-xl-3">
+                                        <div class="preview-metric">
+                                            <div class="metric-label">Periodo</div>
+                                            <div class="fw-semibold" id="previewPeriodo">-</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 col-xl-3">
+                                        <div class="preview-metric">
+                                            <div class="metric-label">Días acumulados</div>
+                                            <div class="metric-value" id="previewDias">0</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 col-xl-3">
+                                        <div class="preview-metric">
+                                            <div class="metric-label">Aguinaldo completo proyectado</div>
+                                            <div class="metric-value" id="previewSalario">C$ 0.00</div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 col-xl-3">
+                                        <div class="preview-metric">
+                                            <div class="metric-label">Disponible para adelanto</div>
+                                            <div class="metric-value text-success" id="previewMonto">C$ 0.00</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="formula-box p-3 mt-3">
+                                    <div class="d-flex align-items-center gap-2 mb-2">
+                                        <i class="fas fa-info-circle text-primary"></i>
+                                        <strong>Evidencia del cálculo</strong>
+                                    </div>
+                                    <div class="text-muted mb-2" id="previewExplicacion">
+                                        El monto se calcula proporcional a los días acumulados del periodo de aguinaldo.
+                                    </div>
+                                    <div class="formula-line small mb-2" id="previewFormula">-</div>
+
+                                    <div class="table-responsive mt-3">
+                                        <table class="table table-sm table-bordered mb-2">
+                                            <thead class="table-light">
+                                                <tr>
+                                                    <th>Mes</th>
+                                                    <th>Periodo</th>
+                                                    <th class="text-end">Nóminas</th>
+                                                    <th class="text-end">Base</th>
+                                                    <th class="text-end">Comisión / viático</th>
+                                                    <th class="text-end">Total</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="previewNominas">
+                                                <tr>
+                                                    <td colspan="6" class="text-center text-muted">Calcula para ver el detalle mensual.</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                    <div class="small text-muted">
+                                        Nota: el aguinaldo completo proyectado es la base máxima del periodo completo. El adelanto solo entrega la parte acumulada según los días usados.
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="preview-placeholder d-flex align-items-center justify-content-center text-center text-muted py-5" id="previewPlaceholder">
+                                <div>
+                                    <i class="fas fa-calculator fa-3x mb-3 text-primary opacity-50"></i>
+                                    <div class="fw-semibold">Calcula para ver el resultado</div>
+                                    <div class="small">La evidencia aparecerá aquí antes de registrar la solicitud.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2 py-3">
+                    <button type="submit" class="btn btn-primary" id="btnGuardarAdelanto" disabled>
+                        Registrar solicitud
+                    </button>
+                    <a href="javascript:void(0)" onclick="history.back()" class="btn btn-light">Cancelar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section scripts
+{
+    <script>
+        $(function () {
+            if ($.fn.select2) {
+                $('#EmpleadoId').select2({
+                    width: '100%',
+                    placeholder: 'Seleccione colaborador...',
+                    allowClear: true
+                });
+            }
+
+            const formatMoney = value => {
+                const number = Number(value || 0);
+                return `C$ ${number.toLocaleString('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            };
+
+            const parseDate = value => {
+                if (!value) return '-';
+                if (typeof value === 'string') {
+                    const match = value.match(/^(\d{4})-(\d{2})-(\d{2})/);
+                    if (match) {
+                        return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+                    }
+                }
+
+                return new Date(value);
+            };
+
+            const formatDate = value => {
+                const date = parseDate(value);
+                return Number.isNaN(date.getTime()) ? '-' : date.toLocaleDateString('es-NI');
+            };
+
+            const formatMonth = value => {
+                const date = parseDate(value);
+                return Number.isNaN(date.getTime())
+                    ? '-'
+                    : date.toLocaleDateString('es-NI', { month: 'long', year: 'numeric' });
+            };
+
+            const formatMonthRange = value => {
+                const date = parseDate(value);
+                if (Number.isNaN(date.getTime())) return '-';
+
+                const start = new Date(date.getFullYear(), date.getMonth(), 1);
+                const end = new Date(date.getFullYear(), date.getMonth() + 1, 0);
+                return `${start.toLocaleDateString('es-NI')} - ${end.toLocaleDateString('es-NI')}`;
+            };
+
+            const formatNumber = value => {
+                const number = Number(value || 0);
+                return number.toLocaleString('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            };
+
+            const renderNominasCalculo = json => {
+                let nominas = [];
+
+                try {
+                    nominas = JSON.parse(json || '[]');
+                } catch {
+                    nominas = [];
+                }
+
+                if (!Array.isArray(nominas) || nominas.length === 0) {
+                    $('#previewNominas').html(`
+                        <tr>
+                            <td colspan="6" class="text-center text-muted">
+                                No hay nóminas completas en el rango usado. El sistema toma el salario contrato como respaldo para el cálculo.
+                            </td>
+                        </tr>`);
+                    return;
+                }
+
+                const rows = nominas.map(item => `
+                    <tr>
+                        <td>${formatMonth(item.MesReferencia)}</td>
+                        <td>${formatMonthRange(item.MesReferencia)}</td>
+                        <td class="text-end">${item.CantidadNominas || 0}</td>
+                        <td class="text-end">${formatMoney(item.TotalIngresosBase)}</td>
+                        <td class="text-end">${formatMoney(item.TotalIngresosBono)}</td>
+                        <td class="text-end fw-semibold">${formatMoney(item.TotalNomina)}</td>
+                    </tr>`).join('');
+
+                $('#previewNominas').html(rows);
+            };
+
+            const resetPreview = () => {
+                $('#previewCalculo').addClass('d-none').hide();
+                $('#previewPlaceholder').removeClass('d-none').show();
+                $('#btnGuardarAdelanto').prop('disabled', true);
+            };
+
+            $('#TipoCalculo').on('change', function () {
+                const esCorte = $(this).val() === 'FECHA_CORTE';
+                $('#FechaReferencia').prop('disabled', esCorte);
+                resetPreview();
+            });
+
+            $('#EmpleadoId,#Anio,#FechaReferencia').on('change select2:select select2:clear', resetPreview);
+
+            $('#btnCalcularAdelanto').on('click', function () {
+                const empleadoId = $('#EmpleadoId').val();
+                const anio = $('#Anio').val();
+                const tipoCalculo = $('#TipoCalculo').val();
+                const fechaReferencia = $('#FechaReferencia').prop('disabled') ? null : $('#FechaReferencia').val();
+
+                if (!empleadoId || !anio) {
+                    Swal.fire('Falta información', 'Seleccione colaborador y año.', 'warning');
+                    return;
+                }
+
+                Swal.fire({ title: 'Calculando adelanto...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+                $.ajax({
+                    url: '@Url.Action("Calcular", "AdelantoAguinaldo", new { area = "RecursosHumanos" })',
+                    type: 'GET',
+                    data: { empleadoId, anio, tipoCalculo, fechaReferencia },
+                    success: function (response) {
+                        const data = response.data;
+                        $('#previewPeriodo').text(`${formatDate(data.fechaInicioPeriodo)} - ${formatDate(data.fechaCorteCalculo)}`);
+                        $('#previewDias').text(data.diasLaborados || 0);
+                        $('#previewSalario').text(formatMoney(data.salarioMensualAguinaldo));
+                        $('#previewMonto').text(formatMoney(data.montoAguinaldo));
+                        $('#previewExplicacion').text(
+                            tipoCalculo === 'FECHA_CORTE'
+                                ? 'Se proyecta hasta el 30 de noviembre del periodo actual de aguinaldo.'
+                                : 'Se calcula solo con los días acumulados hasta la fecha seleccionada.'
+                        );
+                        $('#previewFormula').text(
+                            `${formatMoney(data.salarioMensualAguinaldo)} / 12 x ${formatNumber(data.mesesLaborados)} meses = ${formatMoney(data.montoAguinaldo)}`
+                        );
+                        renderNominasCalculo(data.nominasCalculoJson);
+                        $('#previewPlaceholder').addClass('d-none').hide();
+                        $('#previewCalculo').removeClass('d-none').show();
+                        $('#btnGuardarAdelanto').prop('disabled', false);
+                        Swal.close();
+                    },
+                    error: function (xhr) {
+                        const response = xhr.responseJSON;
+                        Swal.fire('Error', response?.message || 'No se pudo calcular el adelanto.', 'error');
+                    }
+                });
+            });
+
+            $('#formCrearAdelantoAguinaldo').on('submit', function (e) {
+                e.preventDefault();
+
+                Swal.fire({ title: 'Registrando solicitud...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+                $.ajax({
+                    url: '@Url.Action("Crear", "AdelantoAguinaldo", new { area = "RecursosHumanos" })',
+                    type: 'POST',
+                    data: $(this).serialize(),
+                    success: function (response) {
+                        Swal.fire('Solicitud registrada', response?.message || 'Proceso completado.', 'success')
+                            .then(() => window.location.href = '@Url.Action("Index", "AdelantoAguinaldo", new { area = "RecursosHumanos", anio = Model.Anio })');
+                    },
+                    error: function (xhr) {
+                        const response = xhr.responseJSON;
+                        Swal.fire('Error', response?.message || 'No se pudo registrar la solicitud.', 'error');
+                    }
+                });
+            });
+        });
+    </script>
+}

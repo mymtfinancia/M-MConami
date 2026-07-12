@@ -1,0 +1,294 @@
+@using taurus_cm.Models.RecursosHumanos.ViewModel
+@model VacacionSolicitudComprobanteViewModel
+
+@{
+    ViewBag.Title = "Comprobante de vacaciones";
+    Layout = null;
+
+    var observacion = string.IsNullOrWhiteSpace(Model.ObservacionEmpleado)
+        ? "Solicitud de vacaciones correspondiente al período indicado."
+        : Model.ObservacionEmpleado;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewBag.Title</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 14px;
+            color: #000;
+            background: #f2f2f2;
+            margin: 0;
+            padding: 20px;
+        }
+
+        .toolbar {
+            max-width: 850px;
+            margin: 0 auto 15px auto;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn {
+            border: 1px solid #bbb;
+            background: #fff;
+            color: #111;
+            padding: 9px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+            .btn:hover {
+                background: #eee;
+            }
+
+        .btn-primary {
+            background: #111;
+            color: #fff;
+            border-color: #111;
+        }
+
+            .btn-primary:hover {
+                background: #333;
+            }
+
+        .comprobante {
+            width: 850px;
+            min-height: 600px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 35px 45px;
+            border: 1px solid #ccc;
+        }
+
+        .encabezado {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 25px;
+        }
+
+            .encabezado td {
+                vertical-align: middle;
+            }
+
+        .logo {
+            height: 75px;
+            max-width: 190px;
+        }
+
+        .titulo {
+            text-align: center;
+            font-size: 17px;
+            font-weight: bold;
+            letter-spacing: .5px;
+        }
+
+        .subtitulo {
+            text-align: center;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .linea-campo {
+            border-bottom: 1px solid #000;
+            min-height: 22px;
+            padding: 2px 6px;
+        }
+
+        .datos {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+            .datos td {
+                padding: 7px 4px;
+                vertical-align: bottom;
+            }
+
+        .label {
+            font-weight: bold;
+            white-space: nowrap;
+            width: 120px;
+        }
+
+        .label-sm {
+            font-weight: bold;
+            white-space: nowrap;
+            width: 80px;
+        }
+
+        .concepto {
+            margin-top: 35px;
+        }
+
+            .concepto .texto {
+                border-bottom: 1px solid #000;
+                min-height: 70px;
+                padding: 10px 4px;
+                line-height: 22px;
+            }
+
+        .texto-legal {
+            margin-top: 30px;
+            text-align: justify;
+            line-height: 23px;
+        }
+
+        .firmas {
+            width: 100%;
+            margin-top: 85px;
+            border-collapse: collapse;
+        }
+
+            .firmas td {
+                width: 50%;
+                text-align: center;
+                padding: 0 35px;
+            }
+
+        .firma-linea {
+            border-top: 1px solid #000;
+            padding-top: 8px;
+            font-weight: bold;
+        }
+
+        .pie {
+            margin-top: 35px;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        @@media print {
+            body {
+                background: #fff;
+                padding: 0;
+                margin: 0;
+            }
+
+            .toolbar {
+                display: none;
+            }
+
+            .comprobante {
+                width: 100%;
+                border: none;
+                padding: 25px 35px;
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="toolbar">
+        <button type="button" class="btn" onclick="window.close()">Cerrar</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()">Imprimir / Descargar</button>
+    </div>
+
+    <div class="comprobante">
+
+        <table class="encabezado">
+            <tr>
+                <td style="width: 28%;">
+                    <img src="~/img/logo.png" class="logo" />
+                </td>
+
+                <td style="width: 44%;">
+                    <div class="titulo">COMPROBANTE DE SOLICITUD DE VACACIONES</div>
+                    <div class="subtitulo">Recursos Humanos</div>
+                </td>
+
+                <td style="width: 28%;">
+                    <table style="width:100%;">
+                        <tr>
+                            <td class="label-sm">Fecha:</td>
+                            <td class="linea-campo">@Model.FechaSolicitud.ToString("dd/MM/yyyy")</td>
+                        </tr>
+                        <tr>
+                            <td class="label-sm">No.:</td>
+                            <td class="linea-campo">@Model.Id</td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+
+        <table class="datos">
+            <tr>
+                <td class="label">Empleado:</td>
+                <td class="linea-campo" colspan="3">@Model.NombreEmpleado</td>
+
+                <td class="label-sm">Código:</td>
+                <td class="linea-campo">@Model.CodigoEmpleado</td>
+            </tr>
+
+            <tr>
+                <td class="label">Cargo:</td>
+                <td class="linea-campo" colspan="3">@Model.Cargo</td>
+
+                <td class="label-sm">Sucursal:</td>
+                <td class="linea-campo">@Model.Sucursal</td>
+            </tr>
+
+            <tr>
+                <td class="label">Desde:</td>
+                <td class="linea-campo">@Model.FechaInicio.ToString("dd/MM/yyyy")</td>
+
+                <td class="label-sm">Hasta:</td>
+                <td class="linea-campo">@Model.FechaFin.ToString("dd/MM/yyyy")</td>
+
+                <td class="label-sm">Días:</td>
+                <td class="linea-campo">@Model.DiasSolicitados.ToString("N2")</td>
+            </tr>
+
+            <tr>
+                <td class="label">Estado:</td>
+                <td class="linea-campo" colspan="5">@Model.EstadoNombre</td>
+            </tr>
+        </table>
+
+        <div class="concepto">
+            <strong>CONCEPTO / OBSERVACIÓN:</strong>
+            <div class="texto">
+                @observacion
+            </div>
+        </div>
+
+        <div class="texto-legal">
+            Por medio del presente documento, el colaborador solicita el goce de vacaciones
+            correspondientes al rango de fechas indicado, quedando sujeto a revisión y autorización
+            por parte del área correspondiente.
+        </div>
+
+        <table class="firmas">
+            <tr>
+                <td>
+                    <div class="firma-linea">FIRMA SOLICITANTE</div>
+                </td>
+                <td>
+                    <div class="firma-linea">FIRMA AUTORIZADO</div>
+                </td>
+            </tr>
+        </table>
+
+        <div class="pie">
+         @*TODO AGREGAR ESLOGAN Y LOGO DE LA EMPRESA*@
+        </div>
+
+    </div>
+
+</body>
+</html>

@@ -123,3 +123,18 @@ function sendSMSMessage(number, message, apiKey, referenciaId, numeroOrigen, cal
 
     $.ajax(settings).always(callback);
 }
+function sendSMSMessagesMasive(messages, callback) {
+
+    var settings = {
+        "async": true,
+        "crossDomain": true,
+        "url": `https://api.mymtfinancia.com/api/Message/QueueWhatsAppMessagesMassive`,
+        "method": "POST",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "data": JSON.stringify(messages)
+    };
+
+    $.ajax(settings).always(callback);
+}

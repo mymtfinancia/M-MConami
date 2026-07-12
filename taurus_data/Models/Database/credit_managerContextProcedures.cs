@@ -1259,7 +1259,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<List<SincronizarDesembolsosDelDiaResult>> SincronizarDesembolsosDelDiaAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<int> SincronizarDesembolsosDelDiaAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -1272,7 +1272,7 @@ namespace taurus_data.Models.Database
             {
                 parameterreturnValue,
             };
-            var _ = await _context.SqlQueryAsync<SincronizarDesembolsosDelDiaResult>("EXEC @returnValue = [Credito].[SincronizarDesembolsosDelDia]", sqlParameters, cancellationToken);
+            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Credito].[SincronizarDesembolsosDelDia]", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 

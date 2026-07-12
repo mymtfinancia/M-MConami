@@ -1,0 +1,429 @@
+@using System.Globalization
+@using taurus_cm.Models.RecursosHumanos.ViewModel
+@model AdelantoSalarioEmpleadoDetalleViewModel
+
+@{
+    ViewBag.Title = "Detalle de adelantos";
+    var culture = CultureInfo.InvariantCulture;
+    var securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+    var puedeEditar = securityModel?.PermisoPorRecurso.PuedeEditar == true;
+}
+
+@section styles
+{
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+    <style>
+        .metric-card { border: 1px solid rgba(0,0,0,.06); border-radius: 14px; padding: 1rem; height: 100%; background: #fff; }
+        .metric-label { color: #6c757d; font-size: .78rem; text-transform: uppercase; font-weight: 700; }
+        .metric-value { font-size: 1.15rem; font-weight: 800; }
+        .table-nowrap td, .table-nowrap th { white-space: nowrap; }
+        .soft-chip { display: inline-flex; align-items: center; padding: .35rem .65rem; border-radius: 999px; font-size: .78rem; font-weight: 700; }
+        .soft-success { background: rgba(25,135,84,.12); color: #198754; }
+        .soft-secondary { background: rgba(108,117,125,.12); color: #6c757d; }
+        .soft-warning { background: rgba(255,193,7,.18); color: #8a6400; }
+        .soft-danger { background: rgba(220,53,69,.12); color: #dc3545; }
+        .swal-adelanto-wide { width: min(1180px, 97vw) !important; }
+        .swal-adelanto-layout { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; align-items: stretch; }
+        .swal-adelanto-card { border: 1px solid rgba(0,0,0,.08); border-radius: 12px; padding: .9rem; background: #f8fafc; min-height: 112px; }
+        .swal-adelanto-card-wide { grid-column: span 2; }
+        .swal-adelanto-card-full { grid-column: 1 / -1; min-height: auto; }
+        .swal-adelanto-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+        .swal-adelanto-select { min-width: 0; }
+        @@media (max-width: 768px) {
+            .swal-adelanto-layout,
+            .swal-adelanto-summary { grid-template-columns: 1fr; }
+            .swal-adelanto-card-wide,
+            .swal-adelanto-card-full { grid-column: 1; }
+        }
+    </style>
+}
+
+<div class="container-fluid mt-2">
+    <div class="row justify-content-center p-2">
+        <div class="col-lg-12">
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-header bg-white border-0 py-3">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+                        <div>
+                            <h4 class="mb-1 text-primary">@Model.NombreEmpleado</h4>
+                            <div class="text-muted">@Model.CodigoEmpleado - @Model.Cargo - @Model.Sucursal</div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="@Url.Action("Historial", "AdelantoSalario", new { area = "RecursosHumanos" })" class="btn btn-outline-primary">
+                                <i class="fas fa-history me-2"></i>
+                                Historial
+                            </a>
+                            <a href="javascript:void(0)" onclick="history.back()" class="btn btn-light">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                Volver
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body pt-0">
+                    <div class="row g-3">
+                        <div class="col-md-2">
+                            <div class="metric-card">
+                                <div class="metric-label">Ingreso</div>
+                                <div class="metric-value">@(Model.FechaIngreso?.ToString("dd/MM/yyyy") ?? "-")</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="metric-card">
+                                <div class="metric-label">Salario base</div>
+                                <div class="metric-value text-primary">C$ @Model.SalarioBase.ToString("N2")</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="metric-card">
+                                <div class="metric-label">Viatico</div>
+                                <div class="metric-value text-info">C$ @Model.BonoFijo.ToString("N2")</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="metric-card">
+                                <div class="metric-label">Aprobados activos</div>
+                                <div class="metric-value text-success">@Model.TotalActivos</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="metric-card">
+                                <div class="metric-label">Pendientes</div>
+                                <div class="metric-value text-warning">@Model.TotalPendientes</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="metric-card">
+                                <div class="metric-label">Monto activo</div>
+                                <div class="metric-value text-danger">C$ @Model.MontoActivo.ToString("N2")</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white border-0">
+                    <h5 class="mb-0">Solicitudes de adelanto</h5>
+                </div>
+                <div class="table-responsive p-2">
+                    <table id="tblDetalleAdelantos" class="table table-hover align-middle mb-0 table-nowrap w-100">
+                        <thead class="bg-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Fecha</th>
+                                <th>Aplicacion</th>
+                                <th class="text-end">Monto</th>
+                                <th class="text-end">Deduc. base</th>
+                                <th class="text-end">Deduc. viatico</th>
+                                <th>Estado solicitud</th>
+                                <th>Observacion</th>
+                                <th>Revision</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Registros)
+                            {
+                                <tr>
+                                    <td>@item.Id</td>
+                                    <td>@item.Fecha.ToString("dd/MM/yyyy")</td>
+                                    <td>@item.TipoAplicacion</td>
+                                    <td class="text-end fw-semibold">C$ @item.Monto.ToString("N2")</td>
+                                    <td class="text-end">C$ @item.MontoAplicadoBase.ToString("N2")</td>
+                                    <td class="text-end">C$ @item.MontoAplicadoBono.ToString("N2")</td>
+                                    <td>
+                                        @if (item.EsPendiente)
+                                        {
+                                            <span class="soft-chip soft-warning">Pendiente</span>
+                                        }
+                                        else if (item.EsAprobado)
+                                        {
+                                            <span class="soft-chip soft-success">Aprobado</span>
+                                        }
+                                        else if (item.EstadoCodigo == "RECHAZADO")
+                                        {
+                                            <span class="soft-chip soft-danger">Rechazado</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="soft-chip soft-secondary">Inactivo</span>
+                                        }
+                                    </td>
+                                    <td class="text-muted small">@item.Observacion</td>
+                                    <td class="text-muted small">@item.ObservacionRevision</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form id="antiForgeryAdelantos" class="d-none">@Html.AntiForgeryToken()</form>
+
+@section scripts
+{
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script>
+        $(function () {
+            const formatMoney = value => {
+                const number = Number(value || 0);
+                return `C$ ${number.toLocaleString('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            };
+            const escapeHtml = value => $('<div/>').text(value || '').html();
+            const token = () => $('#antiForgeryAdelantos input[name="__RequestVerificationToken"]').val();
+            const minimoRemanente = 0.01;
+            const sucursalesCaja = [
+                @foreach (var caja in Model.CajasDisponibles)
+                {
+                    <text>{ idCaja: @caja.IdCaja, idSucursal: @caja.IdSucursal, nombre: '@System.Text.Encodings.Web.JavaScriptEncoder.Default.Encode(caja.Sucursal)' },</text>
+                }
+            ];
+
+            const construirOpcionesSucursalCaja = sucursalSeleccionadaId => {
+                const seleccionado = Number(sucursalSeleccionadaId || 0);
+                const opciones = sucursalesCaja.map(caja => {
+                    const selected = caja.idSucursal === seleccionado ? 'selected' : '';
+                    return `<option value="${caja.idCaja}" ${selected}>${escapeHtml(caja.nombre)}</option>`;
+                }).join('');
+
+                return `<option value="">Seleccione caja/sucursal...</option>${opciones}`;
+            };
+
+            const distribuirAdelanto = (proyeccion, tipoAplicacion, monto) => {
+                const netoBase = Math.max(Number(proyeccion?.netoBase || 0), 0);
+                const netoBono = Math.max(Number(proyeccion?.netoBono || 0), 0);
+
+                if (tipoAplicacion === 'BASE') {
+                    return { base: monto, bono: 0 };
+                }
+
+                if (tipoAplicacion === 'BONO') {
+                    return { base: 0, bono: monto };
+                }
+
+                const total = netoBase + netoBono;
+                if (total <= 0) {
+                    return { base: 0, bono: 0 };
+                }
+
+                const base = Math.round(((netoBase / total) * monto) * 100) / 100;
+                return { base, bono: Math.round((monto - base) * 100) / 100 };
+            };
+
+            const refrescarResumenAprobacion = (proyeccion, monto) => {
+                const tipo = $('#swalTipoAplicacionAdelanto').val();
+                const distribuido = distribuirAdelanto(proyeccion, tipo, monto);
+                $('#swalDeduccionBase').text(formatMoney(distribuido.base));
+                $('#swalDeduccionBono').text(formatMoney(distribuido.bono));
+                $('#swalQuedaBase').text(formatMoney(Number(proyeccion.netoBase || 0) - distribuido.base));
+                $('#swalQuedaBono').text(formatMoney(Number(proyeccion.netoBono || 0) - distribuido.bono));
+            };
+
+            const cargarProyeccionRevision = (empleadoId, fechaProceso) => $.ajax({
+                url: '@Url.Action("ObtenerDisponible", "AdelantoSalario", new { area = "RecursosHumanos" })',
+                type: 'GET',
+                data: { empleadoId, fechaProceso }
+            });
+
+            $('#tblDetalleAdelantos').DataTable({
+                responsive: true,
+                order: [[1, 'desc'], [0, 'desc']],
+                language: { url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json' }
+            });
+
+            $('.btn-inactivar-adelanto').on('click', async function () {
+                const btn = $(this);
+                const html = `
+                    <div class="text-start">
+                        <div class="mb-2"><strong>Colaborador:</strong> ${btn.data('empleado')}</div>
+                        <div class="mb-3"><strong>Monto activo:</strong> ${formatMoney(btn.data('monto'))}</div>
+                        <label class="form-label fw-semibold">Motivo</label>
+                        <textarea id="swalMotivoInactivar" class="form-control" rows="3" placeholder="Ej. monto incorrecto, ajuste administrativo"></textarea>
+                    </div>`;
+
+                const result = await Swal.fire({
+                    icon: 'warning',
+                    title: 'Inactivar adelanto',
+                    html: html,
+                    showCancelButton: true,
+                    confirmButtonText: 'Inactivar',
+                    cancelButtonText: 'Cancelar',
+                    confirmButtonColor: '#dc3545',
+                    preConfirm: () => ({
+                        motivo: document.getElementById('swalMotivoInactivar').value || ''
+                    })
+                });
+
+                if (!result.isConfirmed) {
+                    return;
+                }
+
+                Swal.fire({ title: 'Inactivando adelanto...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+                $.ajax({
+                    url: '@Url.Action("Inactivar", "AdelantoSalario", new { area = "RecursosHumanos" })',
+                    type: 'POST',
+                    data: {
+                        __RequestVerificationToken: token(),
+                        DeduccionId: btn.data('deduccion-id'),
+                        Motivo: result.value.motivo
+                    },
+                    headers: { 'RequestVerificationToken': token() },
+                    success: function (response) {
+                        Swal.fire('Adelanto inactivado', response?.message || 'El adelanto fue inactivado correctamente.', 'success')
+                            .then(() => location.reload());
+                    },
+                    error: function (xhr) {
+                        const response = xhr.responseJSON;
+                        Swal.fire('Error', response?.message || 'No se pudo inactivar el adelanto.', 'error');
+                    }
+                });
+            });
+
+            $('.btn-revisar-adelanto').on('click', async function () {
+                const btn = $(this);
+                const accion = btn.data('accion');
+                const esAprobar = accion === 'aprobar';
+                let proyeccionRevision = null;
+                const monto = Number(btn.data('monto') || 0);
+                const observacionSolicitud = btn.data('observacion') || '';
+                const sucursalSeleccionadaId = btn.data('sucursal-id') || '';
+
+                if (esAprobar) {
+                    Swal.fire({ title: 'Calculando proyeccion actual...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+                    try {
+                        const response = await cargarProyeccionRevision(btn.data('empleado-id'), btn.data('fecha-proceso'));
+                        proyeccionRevision = response.data;
+                        Swal.close();
+                    } catch (xhr) {
+                        const response = xhr.responseJSON;
+                        Swal.fire('Error', response?.message || 'No se pudo cargar la proyeccion actual.', 'error');
+                        return;
+                    }
+                }
+
+                const html = `
+                    <div class="text-start">
+                        <div class="swal-adelanto-layout">
+                            <div class="swal-adelanto-card">
+                                <div class="metric-label mb-1">Colaborador</div>
+                                <div class="fw-bold mb-1">${escapeHtml(btn.data('empleado'))}</div>
+                                <div class="small text-muted">Solicitud de adelanto</div>
+                            </div>
+                            <div class="swal-adelanto-card">
+                                <div class="metric-label mb-1">Monto solicitado</div>
+                                <div class="fs-4 fw-bold text-primary">${formatMoney(monto)}</div>
+                                <div class="small text-muted">Monto requerido</div>
+                            </div>
+                            <div class="swal-adelanto-card">
+                                ${esAprobar ? `
+                                    <label class="form-label fw-semibold">Monto saldra de caja correspondiente</label>
+                                    <select id="swalSucursalCajaAdelanto" class="form-control swal-adelanto-select" required>
+                                        ${construirOpcionesSucursalCaja(sucursalSeleccionadaId)}
+                                    </select>` : `
+                                    <div class="metric-label mb-1">Accion</div>
+                                    <div class="fw-bold text-danger">Rechazar solicitud</div>
+                                    <div class="small text-muted">La solicitud quedara sin efecto.</div>`}
+                            </div>
+                            <div class="swal-adelanto-card">
+                                ${esAprobar ? `
+                                    <label class="form-label fw-semibold">Aplicar deduccion a</label>
+                                    <select id="swalTipoAplicacionAdelanto" class="form-control swal-adelanto-select">
+                                        <option value="BASE">Salario base</option>
+                                        <option value="BONO" ${Number(proyeccionRevision?.bonoFijo || 0) <= 0 ? 'disabled' : ''}>Viatico</option>
+                                        <option value="MIXTO" ${Number(proyeccionRevision?.bonoFijo || 0) <= 0 ? 'disabled' : ''}>Mixto</option>
+                                    </select>` : `
+                                    <div class="metric-label mb-1">Estado destino</div>
+                                    <div class="fw-bold">Rechazado</div>
+                                    <div class="small text-muted">Se registrara la observacion.</div>`}
+                            </div>
+                            <div class="swal-adelanto-card swal-adelanto-card-wide">
+                                <div class="metric-label mb-2">Motivo de la solicitud</div>
+                                ${observacionSolicitud ? escapeHtml(observacionSolicitud) : '<span class="text-muted">Sin motivo registrado.</span>'}
+                            </div>
+                            <div class="swal-adelanto-card swal-adelanto-card-wide">
+                                ${esAprobar ? `
+                                    <div class="metric-label mb-2">Como quedara la deduccion</div>
+                                    <div class="swal-adelanto-summary small">
+                                        <div><strong>Disponible en salario base</strong><br>${formatMoney(proyeccionRevision?.netoBase)}</div>
+                                        <div><strong>Disponible en viatico</strong><br>${formatMoney(proyeccionRevision?.netoBono)}</div>
+                                        <div><strong>Descuento al salario base</strong><br><span id="swalDeduccionBase">C$ 0.00</span></div>
+                                        <div><strong>Descuento al viatico</strong><br><span id="swalDeduccionBono">C$ 0.00</span></div>
+                                        <div><strong>Saldo base despues</strong><br><span id="swalQuedaBase">C$ 0.00</span></div>
+                                        <div><strong>Saldo viatico despues</strong><br><span id="swalQuedaBono">C$ 0.00</span></div>
+                                    </div>` : `
+                                    <div class="metric-label mb-2">Confirmacion</div>
+                                    <div class="alert alert-danger mb-0">Esta accion rechazara la solicitud seleccionada.</div>`}
+                            </div>
+                            <div class="swal-adelanto-card swal-adelanto-card-full">
+                                <label class="form-label fw-semibold">Observacion</label>
+                                <textarea id="swalObservacionRevision" class="form-control" rows="3" placeholder="Opcional"></textarea>
+                                <div class="small text-muted mt-2">La sucursal de caja se solicita para proceso futuro; todavia no se guarda.</div>
+                            </div>
+                        </div>
+                    </div>`;
+
+                const result = await Swal.fire({
+                    icon: esAprobar ? 'question' : 'warning',
+                    title: esAprobar ? 'Aprobar solicitud' : 'Rechazar solicitud',
+                    html: html,
+                    customClass: { popup: 'swal-adelanto-wide' },
+                    showCancelButton: true,
+                    confirmButtonText: esAprobar ? 'Aprobar' : 'Rechazar',
+                    cancelButtonText: 'Cancelar',
+                    confirmButtonColor: esAprobar ? '#198754' : '#dc3545',
+                    didOpen: () => {
+                        if (esAprobar) {
+                            refrescarResumenAprobacion(proyeccionRevision, monto);
+                            $('#swalTipoAplicacionAdelanto').on('change', () => refrescarResumenAprobacion(proyeccionRevision, monto));
+                        }
+                    },
+                    preConfirm: () => {
+                        if (esAprobar && !document.getElementById('swalSucursalCajaAdelanto').value) {
+                            Swal.showValidationMessage('Debes seleccionar la sucursal de caja.');
+                            return false;
+                        }
+
+                        return {
+                            observacion: document.getElementById('swalObservacionRevision').value || '',
+                            tipoAplicacion: esAprobar ? document.getElementById('swalTipoAplicacionAdelanto').value : 'BASE',
+                            idCaja: esAprobar ? document.getElementById('swalSucursalCajaAdelanto').value : ''
+                        };
+                    }
+                });
+
+                if (!result.isConfirmed) {
+                    return;
+                }
+
+                Swal.fire({ title: esAprobar ? 'Aprobando solicitud...' : 'Rechazando solicitud...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+                $.ajax({
+                    url: esAprobar
+                        ? '@Url.Action("Aprobar", "AdelantoSalario", new { area = "RecursosHumanos" })'
+                        : '@Url.Action("Rechazar", "AdelantoSalario", new { area = "RecursosHumanos" })',
+                    type: 'POST',
+                    data: {
+                        __RequestVerificationToken: token(),
+                        DeduccionId: btn.data('deduccion-id'),
+                        IdCaja: result.value.idCaja,
+                        TipoAplicacion: result.value.tipoAplicacion,
+                        Observacion: result.value.observacion
+                    },
+                    headers: { 'RequestVerificationToken': token() },
+                    success: function (response) {
+                        Swal.fire(esAprobar ? 'Solicitud aprobada' : 'Solicitud rechazada', response?.message || 'Operacion realizada correctamente.', 'success')
+                            .then(() => location.reload());
+                    },
+                    error: function (xhr) {
+                        const response = xhr.responseJSON;
+                        Swal.fire('Error', response?.message || 'No se pudo procesar la solicitud.', 'error');
+                    }
+                });
+            });
+        });
+    </script>
+}

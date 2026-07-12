@@ -14,4 +14,6 @@ public partial class Departamentos
     public string IdEstado { get; set; }
 
     public string CodSinRiesgo { get; set; }
+
+    public virtual ICollection<Empleados> Empleados { get; set; } = new List<Empleados>();
 }
