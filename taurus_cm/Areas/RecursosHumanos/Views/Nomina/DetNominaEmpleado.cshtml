@@ -1,0 +1,696 @@
+﻿@using static taurus_cm.Models.RecursosHumanos.ViewModel.NominaViewModels
+@model VerDetalleNominaViewModel
+@{
+    ViewData["Title"] = "Detalle de Nómina";
+}
+
+@section styles {
+    <style>
+        .print-only {
+            display: none;
+        }
+
+        .font-weight-medium {
+            font-weight: 500;
+        }
+
+        .paystub-page {
+            background: #f5f7fb;
+            min-height: calc(100vh - 110px);
+        }
+
+        .paystub-stage {
+            max-width: 1180px;
+        }
+
+        .paystub-shell {
+            overflow: hidden;
+            border-radius: .5rem;
+        }
+
+        .paystub-header {
+            background: linear-gradient(135deg, #f8fbff 0%, #eef5ff 100%);
+            border-bottom: 1px solid #e4eaf3;
+            padding: 1.45rem 1.75rem;
+        }
+
+        .paystub-back {
+            width: 38px;
+            height: 38px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .paystub-avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #0d6efd;
+            color: #fff;
+            box-shadow: 0 8px 22px rgba(13, 110, 253, .22);
+            font-size: 1.25rem;
+        }
+
+        .paystub-eyebrow {
+            color: #6c7684;
+            font-size: .68rem;
+            font-weight: 700;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+        }
+
+        .paystub-chip {
+            display: inline-flex;
+            align-items: center;
+            border: 1px solid #dce4ef;
+            border-radius: 999px;
+            padding: .35rem .75rem;
+            background: #fff;
+            color: #4c5968;
+            font-size: .78rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .paystub-action-group .btn {
+            border-radius: .35rem !important;
+        }
+
+        .paystub-summary {
+            padding: 1.4rem 1.75rem;
+            border-bottom: 1px solid #e8edf4;
+            background: #fff;
+        }
+
+        .paystub-info-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: .75rem;
+        }
+
+        .paystub-info-item {
+            border: 1px solid #e6ebf2;
+            border-radius: .45rem;
+            padding: .85rem 1rem;
+            background: #fbfcfe;
+        }
+
+        .paystub-info-label {
+            color: #7a8492;
+            display: block;
+            font-size: .68rem;
+            font-weight: 700;
+            letter-spacing: .06em;
+            margin-bottom: .25rem;
+            text-transform: uppercase;
+        }
+
+        .paystub-info-value {
+            color: #17202b;
+            display: block;
+            font-weight: 700;
+        }
+
+        .paystub-net-card {
+            background: #0f172a;
+            border-radius: .5rem;
+            box-shadow: 0 14px 34px rgba(15, 23, 42, .18);
+            color: #fff;
+            padding: 0.75rem 1.15rem;
+            height: 100%;
+        }
+
+            .paystub-net-card .paystub-eyebrow {
+                color: rgba(255, 255, 255, .68);
+            }
+
+        .paystub-net-amount {
+            font-size: 1rem;
+            font-weight: 800;
+            line-height: 1.05;
+            margin-top: .3rem;
+        }
+
+        .paystub-net-note {
+            color: rgba(255, 255, 255, .72);
+            font-size: .78rem;
+            margin-top: .35rem;
+        }
+
+        .paystub-content {
+            padding: 1.75rem;
+            background: #fff;
+        }
+
+        .paystub-section {
+            border: 1px solid #e6ebf2;
+            border-radius: .5rem;
+            height: 100%;
+            overflow: hidden;
+        }
+
+        .paystub-section-header {
+            align-items: center;
+            background: #fbfcfe;
+            border-bottom: 1px solid #e6ebf2;
+            display: flex;
+            justify-content: space-between;
+            padding: .9rem 1rem;
+        }
+
+        .paystub-section-title {
+            color: #17202b;
+            font-size: .78rem;
+            font-weight: 800;
+            letter-spacing: .06em;
+            margin: 0;
+            text-transform: uppercase;
+        }
+
+        .paystub-section-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .paystub-income-icon {
+            background: #e9f7ef;
+            color: #198754;
+        }
+
+        .paystub-deduction-icon {
+            background: #fff1f2;
+            color: #dc3545;
+        }
+
+        .paystub-table {
+            margin-bottom: 0;
+        }
+
+            .paystub-table td {
+                border-top: 0;
+                border-bottom: 1px solid #edf1f6;
+                padding: .72rem 1rem;
+                vertical-align: top;
+            }
+
+            .paystub-table tr:last-child td {
+                border-bottom: 0;
+            }
+
+        .paystub-concept {
+            color: #1f2937;
+            font-weight: 600;
+        }
+
+        .paystub-detail {
+            color: #7a8492;
+            display: block;
+            font-size: .78rem;
+            margin-top: .1rem;
+        }
+
+        .paystub-amount {
+            color: #17202b;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        .paystub-amount-danger {
+            color: #dc3545;
+        }
+
+        .paystub-empty {
+            color: #8a94a3;
+            font-style: italic;
+            padding: 1rem;
+        }
+
+        .paystub-footer {
+            background: #f8fafc;
+            border-top: 1px solid #e6ebf2;
+            padding: 1.25rem 1.75rem;
+        }
+
+        .paystub-patronales {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .5rem;
+        }
+
+        .paystub-patronal-pill {
+            background: #fff;
+            border: 1px solid #e0e6ef;
+            border-radius: .35rem;
+            color: #4c5968;
+            padding: .4rem .55rem;
+            font-size: .8rem;
+        }
+
+        .paystub-total-stack {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, auto));
+            gap: 1rem;
+            justify-content: end;
+            text-align: right;
+        }
+
+        .paystub-total-item {
+            border-left: 1px solid #d9e1ec;
+            padding-left: 1rem;
+        }
+
+            .paystub-total-item:first-child {
+                border-left: 0;
+                padding-left: 0;
+            }
+
+        .paystub-total-label {
+            color: #7a8492;
+            display: block;
+            font-size: .66rem;
+            font-weight: 800;
+            letter-spacing: .06em;
+            text-transform: uppercase;
+        }
+
+        .paystub-total-value {
+            color: #17202b;
+            display: block;
+            font-weight: 800;
+            margin-top: .15rem;
+        }
+
+        .paystub-total-net {
+            font-size: 1.15rem;
+        }
+
+        @@media (max-width: 991.98px) {
+            .paystub-header {
+                padding: 1rem;
+            }
+
+            .nomina-detalle-toolbar,
+            .nomina-detalle-actions {
+                flex-direction: column;
+                align-items: flex-start !important;
+            }
+
+                .nomina-detalle-actions,
+                .nomina-detalle-actions .btn-group {
+                    width: 100%;
+                }
+
+                    .nomina-detalle-actions .btn {
+                        flex: 1 1 auto;
+                    }
+
+            .paystub-summary,
+            .paystub-content,
+            .paystub-footer {
+                padding: 1rem;
+            }
+
+            .paystub-info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .paystub-total-stack {
+                grid-template-columns: 1fr;
+                justify-content: stretch;
+                text-align: left;
+            }
+
+            .paystub-total-item {
+                border-left: 0;
+                border-top: 1px solid #d9e1ec;
+                padding-left: 0;
+                padding-top: .75rem;
+            }
+
+                .paystub-total-item:first-child {
+                    border-top: 0;
+                    padding-top: 0;
+                }
+        }
+
+        @@media print {
+            @@page {
+                size: letter;
+                margin: 1cm;
+            }
+
+            body {
+                background-color: #fff !important;
+                color: #000 !important;
+                font-family: "Segoe UI", Arial, sans-serif !important;
+                font-size: 9pt !important;
+                line-height: 1.2 !important;
+            }
+
+            .no-print, .btn, header, footer, .card-header, .breadcrumb, .navbar, .sidebar {
+                display: none !important;
+            }
+
+            .print-only {
+                display: block !important;
+            }
+
+            .paystub-page,
+            .container-fluid, .row, .paystub-stage, .card {
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                border: none !important;
+                box-shadow: none !important;
+                background: #fff !important;
+            }
+
+            .card-body {
+                padding: 0 !important;
+            }
+
+            .p-4,
+            .paystub-content {
+                padding: 0 !important;
+            }
+
+            .px-4,
+            .paystub-footer {
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+            }
+
+            .py-2, .py-3 {
+                padding-top: 2px !important;
+                padding-bottom: 2px !important;
+            }
+
+            .mb-3, .mb-4 {
+                margin-bottom: 8px !important;
+            }
+
+            .text-muted {
+                color: #000 !important;
+            }
+
+            .text-danger, .text-success, .text-primary {
+                color: #000 !important;
+            }
+
+            .font-weight-medium {
+                font-weight: 600 !important;
+            }
+
+            .badge {
+                border: none !important;
+                padding: 0 !important;
+                color: #000 !important;
+                font-weight: normal;
+            }
+
+            .h4, .h5, .h6 {
+                font-size: 10pt !important;
+            }
+
+            .row-print {
+                display: flex !important;
+                width: 100% !important;
+            }
+
+            .col-print-6 {
+                width: 50% !important;
+                flex: 0 0 50%;
+                padding-right: 10px;
+            }
+
+                .col-print-6:last-child {
+                    padding-right: 0;
+                    padding-left: 10px;
+                }
+
+            .table {
+                width: 100% !important;
+                margin-bottom: 0 !important;
+                background: transparent !important;
+            }
+
+                .table td, .table th,
+                .paystub-table td {
+                    padding: 1px 0 !important;
+                    border-bottom: 1px dotted #ccc !important;
+                    background: transparent !important;
+                }
+
+                .table tr:last-child td {
+                    border-bottom: 1px solid #000 !important;
+                }
+
+            .paystub-section,
+            .paystub-footer {
+                border: 0 !important;
+                background: #fff !important;
+            }
+
+            .border-bottom {
+                border-bottom: 1px solid #000 !important;
+            }
+
+            .border-top {
+                border-top: 1px solid #000 !important;
+                margin-top: 5px !important;
+                padding-top: 5px !important;
+            }
+
+            .firmas-container {
+                width: 100%;
+                margin-top: 1.5cm;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+}
+
+<div class="container-fluid mt-2 paystub-page">
+    <div class="row justify-content-center px-2 px-lg-3 py-2">
+        <div class="col-12 paystub-stage">
+            <div class="card shadow-sm border-0 paystub-shell">
+                <div class="card-header no-print paystub-header">
+                    <div class="row align-items-center w-100">
+                        <div class="col-lg-7 mb-3 mb-lg-0">
+                            <div class="d-flex align-items-center nomina-detalle-toolbar">
+                                <a href="javascript:void(0)" onclick="history.back()"
+                                   class="btn btn-light border paystub-back mr-3" title="Volver">
+                                    <i class="fas fa-arrow-left"></i>
+                                </a>
+                                <div class="text-truncate">
+                                    <span class="paystub-eyebrow">Preliminar de colilla de pago</span>
+                                    <h4 class="mb-1 text-dark font-weight-bold text-truncate">
+                                        @Model.NombreEmpleado
+                                    </h4>
+                                    <div class="d-flex flex-wrap align-items-center">
+                                        <span class="paystub-chip mr-2 mb-1">
+                                            <i class="fas fa-id-card mr-1"></i>@Model.CodigoEmpleado
+                                        </span>
+                                        <span class="paystub-chip mb-1">
+                                            <i class="fas fa-briefcase mr-1"></i>@Model.Cargo
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-5 d-flex justify-content-lg-end">
+                            <div class="nomina-detalle-actions">
+                                <div class="btn-group btn-group-sm paystub-action-group">
+                                    <a class="btn btn-outline-primary shadow-sm"
+                                       target="_blank"
+                                       href="@Url.Action("ColillaPdf", "Nomina", new { area = "RecursosHumanos", id = Model.NominaEmpleadoId })">
+                                        <i class="fas fa-file-pdf mr-1"></i> Imprimir
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-0">
+                    <div class="paystub-summary no-print">
+                        <div class="row align-items-stretch">
+                            <div class="col-lg-8 mb-3 mb-lg-0">
+                                <div class="paystub-info-grid">
+                                    <div class="paystub-info-item">
+                                        <span class="paystub-info-label">Período</span>
+                                        <span class="paystub-info-value">@Model.NombrePeriodo</span>
+                                    </div>
+                                    <div class="paystub-info-item">
+                                        <span class="paystub-info-label">Fecha de pago</span>
+                                        <span class="paystub-info-value">@Model.FechaPago</span>
+                                    </div>
+                                    <div class="paystub-info-item">
+                                        <span class="paystub-info-label">Moneda</span>
+                                        <span class="paystub-info-value">C$ Córdobas</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-4">
+                                <div class="paystub-net-card">
+                                    <span class="paystub-eyebrow">Neto a pagar</span>
+                                    <div class="paystub-net-amount">C$ @Model.NetoPagar.ToString("N2")</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="paystub-content">
+                        <div class="row row-print">
+                            <div class="col-md-6 col-print-6 mb-4 mb-md-0 pr-md-3">
+                                <div class="paystub-section">
+                                    <div class="paystub-section-header no-print">
+                                        <h6 class="paystub-section-title">Ingresos</h6>
+                                        <span class="paystub-section-icon paystub-income-icon">
+                                            <i class="fas fa-plus"></i>
+                                        </span>
+                                    </div>
+                                    <h6 class="text-uppercase font-weight-bold mb-1 pb-1 border-bottom print-only"
+                                        style="font-size: 9pt;">
+                                        Ingresos
+                                    </h6>
+
+                                    <table class="table table-sm table-borderless paystub-table">
+                                        <tbody>
+                                            @foreach (var ing in Model.ListaIngresos)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <span class="paystub-concept">@ing.Nombre</span>
+                                                        @if (!string.IsNullOrEmpty(ing.Detalle))
+                                                        {
+                                                            <span class="paystub-detail">(@ing.Detalle)</span>
+                                                        }
+                                                    </td>
+                                                    <td class="text-right paystub-amount">
+                                                        @ing.Monto.ToString("N2")
+                                                    </td>
+                                                </tr>
+                                            }
+                                            @if (!Model.ListaIngresos.Any())
+                                            {
+                                                <tr>
+                                                    <td colspan="2" class="paystub-empty">Sin movimientos</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 col-print-6 pl-md-3">
+                                <div class="paystub-section">
+                                    <div class="paystub-section-header no-print">
+                                        <h6 class="paystub-section-title">Deducciones</h6>
+                                        <span class="paystub-section-icon paystub-deduction-icon">
+                                            <i class="fas fa-minus"></i>
+                                        </span>
+                                    </div>
+                                    <h6 class="text-uppercase font-weight-bold mb-1 pb-1 border-bottom print-only"
+                                        style="font-size: 9pt;">
+                                        Deducciones
+                                    </h6>
+
+                                    <table class="table table-sm table-borderless paystub-table">
+                                        <tbody>
+                                            @foreach (var ded in Model.ListaDeducciones)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        <span class="paystub-concept">@ded.Nombre</span>
+                                                    </td>
+                                                    <td class="text-right paystub-amount paystub-amount-danger no-print">
+                                                        @ded.Monto.ToString("N2")
+                                                    </td>
+                                                    <td class="text-right pr-0 py-1 print-only">
+                                                        @ded.Monto.ToString("N2")
+                                                    </td>
+                                                </tr>
+                                            }
+                                            @if (!Model.ListaDeducciones.Any())
+                                            {
+                                                <tr>
+                                                    <td colspan="2" class="paystub-empty">Sin movimientos</td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="paystub-footer border-top">
+                        <div class="row align-items-center row-print">
+                            <div class="col-md-5 col-print-6 mb-3 mb-md-0">
+                                <div class="paystub-eyebrow mb-2">Aportes patronales</div>
+                                <div class="paystub-patronales">
+                                    @foreach (var pat in Model.AportesPatronales)
+                                    {
+                                        <div class="paystub-patronal-pill">
+                                            <span>@pat.Nombre:</span>
+                                            <span class="font-weight-bold text-dark">@pat.Monto.ToString("N2")</span>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="col-md-7 col-print-6">
+                                <div class="paystub-total-stack nomina-detalle-totales">
+                                    <div class="paystub-total-item">
+                                        <span class="paystub-total-label">Total ingresos</span>
+                                        <span class="paystub-total-value">@Model.TotalIngresos.ToString("N2")</span>
+                                    </div>
+                                    <div class="paystub-total-item">
+                                        <span class="paystub-total-label">Total deducciones</span>
+                                        <span class="paystub-total-value text-danger no-print">@Model.TotalDeducciones.ToString("N2")</span>
+                                    </div>
+                                    <div class="paystub-total-item">
+                                        <span class="paystub-total-label text-success no-print">Neto a pagar</span>
+                                        <span class="paystub-total-value paystub-total-net">
+                                            <span class="text-muted">C$</span> @Model.NetoPagar.ToString("N2")
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FIRMAS (Solo Impresión) -->
+                <div class="print-only firmas-container">
+                    <div class="row row-print">
+                        <div class="col-print-6 text-center">
+                            <div style="border-top: 1px solid #000; width: 70%; margin: 0 auto; padding-top: 5px;">
+                                <div class="font-weight-bold">Recursos Humanos</div>
+                                <div style="font-size: 8pt;">Elaborado por</div>
+                            </div>
+                        </div>
+                        <div class="col-print-6 text-center">
+                            <div style="border-top: 1px solid #000; width: 70%; margin: 0 auto; padding-top: 5px;">
+                                <div class="font-weight-bold">@Model.NombreEmpleado</div>
+                                <div style="font-size: 8pt;">Recibí Conforme</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,615 @@
+﻿@model taurus_cm.Models.RecursosHumanos.ViewModel.DeduccionCreateViewModel
+
+@{
+    ViewBag.Title = "Nueva deducción";
+}
+
+<link href="~/plugins/select2/select2.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+
+<style>
+
+    .card-rh {
+        border: none;
+        border-radius: 22px;
+        box-shadow: 0 4px 24px rgba(0,0,0,.06);
+        overflow: hidden;
+        background: #fff;
+    }
+
+    .section-card {
+        border-radius: 20px;
+        border: 1px solid #edf2f7;
+        background: #fff;
+        padding: 1.5rem;
+    }
+
+    .section-title {
+        font-size: .95rem;
+        font-weight: 700;
+        color: #344767;
+        margin-bottom: 1.2rem;
+    }
+
+    .tipo-card {
+        border: 2px solid #edf2f7;
+        border-radius: 18px;
+        padding: 1.2rem;
+        cursor: pointer;
+        transition: .2s ease;
+        height: 100%;
+        background: #fff;
+    }
+
+        .tipo-card.active {
+            border-color: #5e72e4;
+            background: rgba(94,114,228,.05);
+        }
+
+        .tipo-card:hover {
+            transform: translateY(-2px);
+            border-color: #5e72e4;
+        }
+
+    .tipo-icon {
+        width: 54px;
+        height: 54px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 1rem;
+        font-size: 1.2rem;
+    }
+
+    .icon-primary {
+        background: rgba(94,114,228,.12);
+        color: #5e72e4;
+    }
+
+    .icon-success {
+        background: rgba(45,206,137,.12);
+        color: #2dce89;
+    }
+
+    .icon-danger {
+        background: rgba(245,54,92,.12);
+        color: #f5365c;
+    }
+
+    .form-label {
+        font-size: .82rem;
+        font-weight: 700;
+        color: #344767;
+        margin-bottom: .5rem;
+    }
+
+    .form-control,
+    .select2-container--default .select2-selection--single {
+        min-height: 48px;
+        border-radius: 14px !important;
+        border-color: #d2d6da;
+    }
+
+    .select2-container--default .select2-selection--single {
+        padding-top: 8px;
+    }
+
+    .info-box {
+        background: #f8f9fa;
+        border-radius: 16px;
+        padding: 1rem;
+        border: 1px solid #edf2f7;
+    }
+
+    .btn-rh {
+        height: 48px;
+        border-radius: 14px;
+        padding-inline: 1.5rem;
+        font-weight: 600;
+    }
+
+    .datepicker {
+        z-index: 2055 !important;
+    }
+
+</style>
+
+<div class="container-fluid mt-3">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+
+        <div>
+
+            <h3 class="fw-bold text-primary mb-1">
+
+                Nueva deducción
+
+            </h3>
+
+            <div class="text-muted">
+
+                Registro de deducciones, descuentos y préstamos internos
+
+            </div>
+
+        </div>
+
+        <a href="javascript:void(0)" onclick="history.back()" class="btn btn-light btn-rh">
+
+            <i class="fas fa-arrow-left me-2"></i>
+
+            Volver
+
+        </a>
+
+    </div>
+
+    <div class="card card-rh">
+
+        <div class="card-body p-4">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden"
+                   id="TipoDeduccion"
+                   value="UNICA" />
+
+            <!-- EMPLEADO -->
+            <div class="section-card mb-4">
+
+                <div class="section-title">
+
+                    Información del colaborador
+
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-lg-8">
+
+                        <label class="form-label">
+
+                            Empleado
+
+                        </label>
+
+                        <select id="EmpleadoId"
+                                class="form-control select2">
+
+                            <option value="">
+                                Seleccione
+                            </option>
+
+                            @foreach (var item in Model.Empleados)
+                            {
+                                <option value="@item.Id">
+
+                                    @item.Nombre
+
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+                    <div class="col-lg-6">
+
+                        <label class="form-label">
+
+                            Aplicar a
+
+                        </label>
+
+                        <select id="TipoAplicacion"
+                                class="form-control">
+
+                            <option value="BASE">
+
+                                Salario base
+
+                            </option>
+
+                            <option value="BONO">
+
+                                Viatico
+
+                            </option>
+
+                            <option value="MIXTO">
+
+                                Mixto
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- TIPOS -->
+            <div class="section-card mb-4">
+
+                <div class="section-title">
+
+                    Tipo de deducción
+
+                </div>
+
+                <div class="row g-3">
+
+                    <!-- UNICA -->
+                    <div class="col-lg-6">
+
+                        <div class="tipo-card active"
+                             data-value="UNICA">
+
+                            <div class="tipo-icon icon-primary">
+
+                                <i class="fas fa-file-invoice-dollar"></i>
+
+                            </div>
+
+                            <div class="fw-bold mb-1">
+
+                                Deducción única
+
+                            </div>
+
+                            <div class="small text-muted">
+
+                                Aplicar una sola vez
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- CICLICA -->
+                    <div class="col-lg-4">
+
+                        <div class="tipo-card"
+                             data-value="CICLICA">
+
+                            <div class="tipo-icon icon-success">
+
+                                <i class="fas fa-sync-alt"></i>
+
+                            </div>
+
+                            <div class="fw-bold mb-1">
+
+                                Deducción cíclica
+
+                            </div>
+
+                            <div class="small text-muted">
+
+                                Aplicar durante un rango
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- CONFIG -->
+            <div class="section-card">
+
+                <div class="section-title">
+
+                    Configuración de deducción
+
+                </div>
+
+                <div class="row g-3">
+
+                    <!-- CONCEPTO -->
+                    <div class="col-12">
+
+                        <label class="form-label">
+
+                            Concepto
+
+                        </label>
+
+                        <input type="text"
+                               id="Concepto"
+                               class="form-control"
+                               placeholder="Ejemplo: Adelanto salarial" />
+
+                    </div>
+
+                    <!-- MONTO -->
+                    <div class="col-md-4"
+                         id="divMonto">
+
+                        <label class="form-label">
+
+                            Monto
+
+                        </label>
+
+                        <input type="number"
+                               id="Monto"
+                               class="form-control" />
+
+                    </div>
+
+                    <!-- FECHA INICIO -->
+                    <div class="col-md-4">
+
+                        <label class="form-label">
+
+                            Fecha inicio
+
+                        </label>
+
+                        <input type="text"
+                               id="FechaInicio"
+                               class="form-control rh-datepicker"
+                               autocomplete="off"
+                               value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+
+                    </div>
+
+                    <!-- FECHA FIN -->
+                    <div class="col-md-4 d-none"
+                         id="divFechaFin">
+
+                        <label class="form-label">
+
+                            Fecha fin
+
+                        </label>
+
+                        <input type="text"
+                               id="FechaFin"
+                               class="form-control rh-datepicker"
+                               autocomplete="off" />
+
+                    </div>
+
+                    <!-- IR -->
+                    <div class="col-md-4"
+                         id="divAfectaIR">
+
+                        <label class="form-label">
+
+                            Afecta IR
+
+                        </label>
+
+                        <div class="info-box mt-1">
+
+                            <div class="form-check">
+
+                                <input type="checkbox"
+                                       id="AfectaIR"
+                                       class="form-check-input" />
+
+                                <label class="form-check-label">
+
+                                    Aplicar al cálculo de IR
+
+                                </label>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- FOOTER -->
+            <div class="d-flex justify-content-end mt-4">
+
+                <button type="button"
+                        id="btnGuardar"
+                        class="btn btn-primary btn-rh shadow-sm">
+
+                    <i class="fas fa-save me-2"></i>
+
+                    Guardar deducción
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+    <script src="~/plugins/select2/select2.min.js"></script>
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+
+    <script>
+
+        $('.select2').select2({
+            width: '100%'
+        });
+
+        $('.rh-datepicker').datepicker({
+            format: 'yyyy-mm-dd',
+            autoclose: true,
+            todayHighlight: true,
+            orientation: 'bottom auto'
+        });
+
+        /* =========================================================
+           CONFIGURAR TIPO
+           ========================================================= */
+
+        function configurarTipoDeduccion(tipo) {
+
+            $('#TipoDeduccion').val(tipo);
+
+            $('.tipo-card').removeClass('active');
+
+            $('.tipo-card[data-value="' + tipo + '"]')
+                .addClass('active');
+
+            /* =====================================================
+               RESET
+               ===================================================== */
+
+            $('#divMonto').removeClass('d-none');
+
+            $('#divFechaFin').addClass('d-none');
+
+            $('#divAfectaIR').removeClass('d-none');
+
+            /* =====================================================
+               TIPOS
+               ===================================================== */
+
+            switch (tipo) {
+
+                case 'UNICA':
+
+                    break;
+
+                case 'CICLICA':
+
+                    $('#divFechaFin')
+                        .removeClass('d-none');
+
+                    break;
+
+            }
+        }
+
+        /* =========================================================
+           CLICK TIPO
+           ========================================================= */
+
+        $('.tipo-card').click(function () {
+
+            let tipo = $(this).data('value');
+
+            configurarTipoDeduccion(tipo);
+
+        });
+
+        /* =========================================================
+           INICIO
+           ========================================================= */
+
+        $(document).ready(function () {
+
+            configurarTipoDeduccion('UNICA');
+
+        });
+
+        /* =========================================================
+           GUARDAR
+           ========================================================= */
+
+        $('#btnGuardar').click(function () {
+
+            let data = {
+
+                EmpleadoId: $('#EmpleadoId').val(),
+
+                TipoDeduccion: $('#TipoDeduccion').val(),
+
+                Concepto: $('#Concepto').val(),
+
+                Monto: $('#Monto').val(),
+
+                FechaInicio: $('#FechaInicio').val(),
+
+                FechaFin: $('#FechaFin').val(),
+
+                TipoAplicacion: $('#TipoAplicacion').val(),
+
+                AfectaIR: $('#AfectaIR').is(':checked')
+
+            };
+
+            Swal.fire({
+
+                title: '¿Guardar deducción?',
+                text: 'Se registrará la deducción seleccionada.',
+                icon: 'question',
+
+                showCancelButton: true,
+
+                confirmButtonText: 'Guardar',
+
+                cancelButtonText: 'Cancelar'
+
+            }).then((result) => {
+
+                if (!result.isConfirmed)
+                    return;
+
+                $.ajax({
+
+                    url: '@Url.Action("Crear")',
+
+                    type: 'POST',
+
+                    data: data,
+
+                    success: function (response) {
+
+                        Swal.fire({
+
+                            icon: 'success',
+
+                            title: 'Registro exitoso',
+
+                            text: response.message
+
+                        }).then(() => {
+
+                            window.location.href =
+                                response.redirectUrl;
+
+                        });
+
+                    },
+
+                    error: function (xhr) {
+
+                        Swal.fire({
+
+                            icon: 'error',
+
+                            title: 'Error',
+
+                            text:
+                                xhr.responseJSON?.message
+                                ?? 'Error inesperado'
+
+                        });
+
+                    }
+
+                });
+
+            });
+
+        });
+
+    </script>
+
+}

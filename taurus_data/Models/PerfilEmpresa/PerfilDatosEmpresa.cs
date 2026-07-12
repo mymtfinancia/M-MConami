@@ -32,5 +32,8 @@ namespace taurus_data.Models.PerfilEmpresa
         public decimal RecuperacionSupervisor { get; set; }
         public decimal MetaSucursal400Clientes { get; set; }
         public decimal MetaSucursal700Clientes { get; set; }
+        public int porcentageMinimoNomina { get; set; } = 100;
+        public bool porcentageActivo { get; set; }
+        public bool mandarColillaInterna { get; set; }
     }
 }

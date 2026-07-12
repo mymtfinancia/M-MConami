@@ -11,6 +11,7 @@ using System.IO.Compression;
 using System.Text;
 using System.Text.Json.Serialization;
 using taurus_cm.Data;
+using taurus_cm.Services.RecursosHumanos;
 using taurus_cm.Utils.Injections;
 using taurus_cm.Utils.Services;
 using taurus_data.Interfaces;
@@ -49,7 +50,6 @@ Newtonsoft.Json.JsonConvert.DefaultSettings = () =>
     };
 
 builder.Services.AddControllersWithViews()
-    .AddRazorRuntimeCompilation()
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.PropertyNameCaseInsensitive = true;
@@ -59,6 +59,13 @@ builder.Services.AddControllersWithViews()
     });
 builder.Services.AddRazorPages().AddNewtonsoftJson();
 builder.Services.AddHttpClient();
+builder.Services.AddHttpContextAccessor();
+builder.Services.Configure<EvolutionApiOptions>(builder.Configuration.GetSection("EvolutionApi"));
+builder.Services.Configure<ColillaWhatsappQueueOptions>(builder.Configuration.GetSection("ColillaWhatsappQueue"));
+builder.Services.Configure<ColillaEmailOptions>(builder.Configuration.GetSection("ColillaEmail"));
+builder.Services.AddScoped<IColillaWhatsappQueueService, ColillaWhatsappQueueService>();
+builder.Services.AddScoped<ColillaPdfGenerator>();
+builder.Services.AddHostedService<ColillaWhatsappBackgroundService>();
 
 // JWT (móvil) + cookies (web)
 builder.Services.AddAuthentication(options =>

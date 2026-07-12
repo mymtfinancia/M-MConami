@@ -1,0 +1,122 @@
+@using taurus_cm.Models.RecursosHumanos.ViewModel
+@model NominaViewModels.ReporteInssNominaViewModel
+
+@{
+    ViewBag.Title = "Reporte INSS";
+    var securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+    var puedeDescargar = securityModel?.PermisoPorRecurso.DescargaReportes == true;
+}
+
+@section styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+}
+
+<div class="container-fluid mt-2">
+    <div class="row justify-content-center p-2">
+        <div class="col-lg-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white border-0 py-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-1 text-primary">Reporte INSS</h4>
+                        <div class="text-muted">@Model.NombrePeriodo | @Model.RangoFechas | @Model.EstadoNombre</div>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <a href="javascript:void(0)" onclick="history.back()" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Volver
+                        </a>
+                        @if (puedeDescargar)
+                        {
+                            <a href="@Url.Action("ExcelReporteInss", "Nomina", new { area = "RecursosHumanos", id = Model.PeriodoId })" class="btn btn-success">
+                                <i class="fas fa-file-excel me-2"></i>Excel
+                            </a>
+                        }
+                    </div>
+                </div>
+
+                <div class="card-body pt-0">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3">
+                            <div class="border rounded p-3">
+                                <div class="small text-muted">Empleados</div>
+                                <div class="fw-bold">@Model.Filas.Count</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border rounded p-3">
+                                <div class="small text-muted">INSS laboral</div>
+                                <div class="fw-bold text-danger">@Model.TotalInssLaboral.ToString("N2")</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border rounded p-3">
+                                <div class="small text-muted">INSS patronal</div>
+                                <div class="fw-bold text-warning">@Model.TotalInssPatronal.ToString("N2")</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border rounded p-3">
+                                <div class="small text-muted">INATEC</div>
+                                <div class="fw-bold text-info">@Model.TotalInatec.ToString("N2")</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table id="tblReporteInss" class="table table-hover align-middle w-100 text-nowrap">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Codigo</th>
+                                    <th>Empleado</th>
+                                    <th>Cargo</th>
+                                    <th class="text-end">Salario</th>
+                                    <th class="text-end">INSS laboral</th>
+                                    <th class="text-end">INSS patronal</th>
+                                    <th class="text-end">INATEC</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Filas)
+                                {
+                                    <tr>
+                                        <td>@item.CodigoEmpleado</td>
+                                        <td>
+                                            <a href="@Url.Action("DetNominaEmpleado", "Nomina", new { area = "RecursosHumanos", id = item.NominaEmpleadoId })" class="fw-semibold">
+                                                @item.NombreEmpleado
+                                            </a>
+                                        </td>
+                                        <td>@item.Cargo</td>
+                                        <td class="text-end">@item.SalarioBase.ToString("N2")</td>
+                                        <td class="text-end text-danger">@item.InssLaboral.ToString("N2")</td>
+                                        <td class="text-end text-warning">@item.InssPatronal.ToString("N2")</td>
+                                        <td class="text-end text-info">@item.Inatec.ToString("N2")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot class="table-light">
+                                <tr>
+                                    <th colspan="3" class="text-end">Totales</th>
+                                    <th class="text-end">@Model.TotalSalarioBase.ToString("N2")</th>
+                                    <th class="text-end">@Model.TotalInssLaboral.ToString("N2")</th>
+                                    <th class="text-end">@Model.TotalInssPatronal.ToString("N2")</th>
+                                    <th class="text-end">@Model.TotalInatec.ToString("N2")</th>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script>
+        $(function () {
+            $('#tblReporteInss').DataTable({
+                pageLength: 25,
+                ordering: false
+            });
+        });
+    </script>
+}

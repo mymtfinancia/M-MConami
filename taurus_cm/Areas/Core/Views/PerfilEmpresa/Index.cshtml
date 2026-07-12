@@ -92,6 +92,40 @@
                     </div>
 
                 </div>
+                <div class="row">
+                    <div class="form-group col-md-3">
+                        <label class="form-label">Proteger minimo de nomina</label>
+                        <select class="form-control" id="porcentageActivoNomina">
+                            <option value="false" @(Model.PorcentageActivo ? "" : "selected")>No</option>
+                            <option value="true" @(Model.PorcentageActivo ? "selected" : "")>Si</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label class="form-label">% minimo que debe quedar</label>
+                        <input class="form-control" id="porcentageMinimoNomina" inputmode="numeric" type="number" min="0" max="100" value="@Model.PorcentageMinimoNomina" />
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label class="form-label">&nbsp;</label>
+                        <div class="text-muted small">
+                            Si esta activo, RH no podra crear deducciones o adelantos que dejen al colaborador por debajo de este porcentaje de su nomina proyectada.
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col-md-3">
+                        <label class="form-label">Enviar colillas internas por WhatsApp</label>
+                        <select class="form-control" id="mandarColillaInterna">
+                            <option value="true" @(Model.MandarColillaInterna ? "selected" : "")>Si</option>
+                            <option value="false" @(Model.MandarColillaInterna ? "" : "selected")>No, usar correo</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label class="form-label">&nbsp;</label>
+                        <div class="text-muted small">
+                            Si esta activo se usa Evolution API. Si esta apagado, el servicio enviara la colilla PDF al correo del colaborador.
+                        </div>
+                    </div>
+                </div>
                 <div class="row ">
                     <div class="form-group col-md-3">
                         <label class="form-label">% Meta para Mora Vigente</label>
@@ -284,6 +318,9 @@
             const RecuperacionSupervisor = $("#recuperacionSupervisor").val();
             const MetaSucursal400Clientes = $("#metaSucursal400").val();
             const MetaSucursal700Clientes = $("#metaSucursal700").val();
+            const porcentageActivo = $("#porcentageActivoNomina").val() === "true";
+            const porcentageMinimoNomina = $("#porcentageMinimoNomina").val();
+            const mandarColillaInterna = $("#mandarColillaInterna").val() === "true";
 
             if (nombreEmpresa == '' || slogan == '') {
                 toastr.warning("Todos los campos son requeridos");
@@ -317,7 +354,10 @@
                     "RecuperacionGestor130Clientes" : RecuperacionGestor130Clientes,
                     "RecuperacionSupervisor" : RecuperacionSupervisor,
                     "MetaSucursal400Clientes" :MetaSucursal400Clientes,
-                    "MetaSucursal700Clientes" : MetaSucursal700Clientes
+                    "MetaSucursal700Clientes" : MetaSucursal700Clientes,
+                    "porcentageActivo": porcentageActivo,
+                    "porcentageMinimoNomina": porcentageMinimoNomina,
+                    "mandarColillaInterna": mandarColillaInterna
                 }
             });
             xhr.done(function (response) {

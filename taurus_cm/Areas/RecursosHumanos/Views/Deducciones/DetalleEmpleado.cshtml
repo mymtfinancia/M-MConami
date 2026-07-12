@@ -1,0 +1,389 @@
+@using taurus_cm.Models.RecursosHumanos.ViewModel
+@model DeduccionEmpleadoDetalleViewModel
+
+@{
+    ViewBag.Title = "Detalle de deducciones";
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+    var puedeEditar = securityModel?.PermisoPorRecurso.PuedeEditar == true;
+    var puedeEliminar = securityModel?.PermisoPorRecurso.PuedeEliminar == true;
+}
+
+@section styles
+{
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
+
+    <style>
+        .metric-card {
+            border: 1px solid rgba(0,0,0,.06);
+            border-radius: 14px;
+            padding: 1rem;
+            height: 100%;
+            background: #fff;
+        }
+        .metric-label {
+            color: #6c757d;
+            font-size: .8rem;
+            text-transform: uppercase;
+            letter-spacing: .04em;
+        }
+        .metric-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        .soft-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: .35rem;
+            padding: .35rem .65rem;
+            border-radius: 999px;
+            font-size: .78rem;
+            font-weight: 600;
+        }
+        .soft-danger { background: rgba(220,53,69,.12); color: #dc3545; }
+        .soft-success { background: rgba(25,135,84,.12); color: #198754; }
+        .soft-warning { background: rgba(255,193,7,.16); color: #8a6d00; }
+        .soft-secondary { background: rgba(108,117,125,.12); color: #6c757d; }
+        .table-nowrap td, .table-nowrap th { white-space: nowrap; }
+        .datepicker {
+            z-index: 2055 !important;
+        }
+    </style>
+}
+
+<div class="container-fluid mt-2">
+    <div class="row justify-content-center p-2">
+        <div class="col-lg-12">
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-header bg-white border-0 py-3">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+                        <div>
+                            <h4 class="mb-1 text-danger">@Model.NombreEmpleado</h4>
+                            <div class="text-muted">@Model.CodigoEmpleado - @Model.Cargo - @Model.Sucursal</div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <a href="javascript:void(0)" onclick="history.back()" class="btn btn-light">
+                                <i class="fas fa-arrow-left me-2"></i>
+                                Volver
+                            </a>
+                            @if (Model.PuedeCrearRegistro && puedeEditar)
+                            {
+                                <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#modalRegistroDetalle">
+                                    <i class="fas fa-plus me-2"></i>
+                                    Nuevo registro
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body pt-0">
+                    <div class="row g-3">
+                        <div class="col-md-2">
+                            <div class="metric-card">
+                                <div class="metric-label">Ingreso</div>
+                                <div class="metric-value">@(Model.FechaIngreso?.ToString("dd/MM/yyyy") ?? "-")</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="metric-card">
+                                <div class="metric-label">Salario base</div>
+                                <div class="metric-value text-primary">@Model.SalarioBase.ToString("N2")</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="metric-card">
+                                <div class="metric-label">Viatico</div>
+                                <div class="metric-value text-info">@Model.BonoFijo.ToString("N2")</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="metric-card">
+                                <div class="metric-label">Deducciones activas</div>
+                                <div class="metric-value text-danger">@Model.TotalDeduccionesActivas</div>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="metric-card">
+                                <div class="metric-label">Monto activo</div>
+                                <div class="metric-value text-danger">@Model.MontoDeduccionesActivas.ToString("N2")</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-header bg-white border-0">
+                    <h5 class="mb-0">Deducciones registradas</h5>
+                </div>
+                <div class="table-responsive p-2">
+                    <table id="tblDetalleDeducciones" class="table table-hover align-middle mb-0 table-nowrap w-100">
+                        <thead class="bg-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Fecha</th>
+                                <th>Tipo</th>
+                                <th>Concepto</th>
+                                <th>Aplicacion</th>
+                                <th class="text-end">Monto</th>
+                                <th class="text-end">Base</th>
+                                <th class="text-end">Viatico</th>
+                                <th class="text-center">IR</th>
+                                <th class="text-center">Estado</th>
+                                <th class="text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Deducciones)
+                            {
+                                <tr>
+                                    <td>@item.Id</td>
+                                    <td>@item.Fecha.ToString("dd/MM/yyyy")</td>
+                                    <td>
+                                        <span class="soft-chip soft-secondary">@item.TipoDeduccionTexto</span>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold">@item.Concepto</div>
+                                        @if (item.FechaInicio.HasValue || item.FechaFin.HasValue)
+                                        {
+                                            <div class="small text-muted">
+                                                @(item.FechaInicio?.ToString("dd/MM/yyyy") ?? "-")
+                                                @(item.FechaFin.HasValue ? $" al {item.FechaFin:dd/MM/yyyy}" : "")
+                                            </div>
+                                        }
+                                    </td>
+                                    <td>@item.TipoAplicacion</td>
+                                    <td class="text-end text-danger fw-semibold">@item.Monto.ToString("N2")</td>
+                                    <td class="text-end">@item.MontoAplicadoBase.ToString("N2")</td>
+                                    <td class="text-end">@item.MontoAplicadoBono.ToString("N2")</td>
+                                    <td class="text-center">@(item.AfectaIr ? "SI" : "NO")</td>
+                                    <td class="text-center">
+                                        @if (item.Activa)
+                                        {
+                                            <span class="soft-chip soft-success">Activa</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="soft-chip soft-secondary">Inactiva</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        @if (Model.PuedeDescartarRegistro && puedeEliminar && item.PuedeDescartar)
+                                        {
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger btn-descartar-deduccion"
+                                                    data-id="@item.Id"
+                                                    data-concepto="@item.Concepto">
+                                                Descartar
+                                            </button>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+@if (Model.PuedeCrearRegistro && puedeEditar)
+{
+    <div class="modal fade" id="modalRegistroDetalle" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content border-0 shadow">
+                <form id="formRegistroDetalle">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="EmpleadoId" value="@Model.EmpleadoId" />
+                    <input type="hidden" name="TipoDeduccion" id="TipoDeduccionDetalle" value="UNICA" />
+
+                    <div class="modal-header border-0">
+                        <h5 class="modal-title">
+                            <i class="fas fa-plus-circle text-danger me-2"></i>
+                            Nuevo registro para @Model.NombreEmpleado
+                        </h5>
+                    </div>
+
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-lg-6">
+                                <div class="border rounded-3 p-3 tipo-card-detalle active" data-value="UNICA">
+                                    <div class="fw-semibold">Deduccion unica</div>
+                                    <div class="small text-muted">Se aplica una sola vez.</div>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="border rounded-3 p-3 tipo-card-detalle" data-value="CICLICA">
+                                    <div class="fw-semibold">Deduccion ciclica</div>
+                                    <div class="small text-muted">Se aplica en un rango.</div>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <label class="fw-semibold">Concepto</label>
+                                <select class="form-control" name="Concepto" required>
+                                    <option value="">Seleccione...</option>
+                                    @foreach (var concepto in Model.Conceptos)
+                                    {
+                                        <option value="@concepto.Nombre">@concepto.Nombre</option>
+                                    }
+                                </select>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="fw-semibold">Monto</label>
+                                <input type="number" class="form-control" name="Monto" step="0.01" min="0.01" required />
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="fw-semibold">Aplicar a</label>
+                                <select class="form-control" name="TipoAplicacion">
+                                    <option value="BASE">Salario base</option>
+                                    <option value="BONO">Viatico</option>
+                                    <option value="MIXTO">Mixto</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4" id="divAfectaIRDetalle">
+                                <label class="fw-semibold d-block">Afecta IR</label>
+                                <div class="form-check mt-2">
+                                    <input type="checkbox" class="form-check-input" name="AfectaIR" id="AfectaIRDetalle" />
+                                    <label class="form-check-label" for="AfectaIRDetalle">Incluir en IR</label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="fw-semibold">Fecha inicio</label>
+                                <input type="text" class="form-control rh-datepicker" name="FechaInicio" value="@DateTime.Today.ToString("yyyy-MM-dd")" autocomplete="off" required />
+                            </div>
+
+                            <div class="col-md-4 d-none" id="divFechaFinDetalle">
+                                <label class="fw-semibold">Fecha fin</label>
+                                <input type="text" class="form-control rh-datepicker" name="FechaFin" autocomplete="off" />
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <div class="modal-footer border-0">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-save me-2"></i>
+                            Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts
+{
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            $('#tblDetalleDeducciones').DataTable({
+                pageLength: 10,
+                ordering: false
+            });
+
+            $('.rh-datepicker').datepicker({
+                format: 'yyyy-mm-dd',
+                autoclose: true,
+                todayHighlight: true,
+                container: '#modalRegistroDetalle',
+                orientation: 'bottom auto'
+            });
+
+            function configurarTipoDetalle(tipo) {
+                $('#TipoDeduccionDetalle').val(tipo);
+                $('.tipo-card-detalle').removeClass('active border-danger bg-danger bg-opacity-10');
+                $('.tipo-card-detalle[data-value="' + tipo + '"]').addClass('active border-danger bg-danger bg-opacity-10');
+
+                $('#divFechaFinDetalle').addClass('d-none');
+                $('#divAfectaIRDetalle').removeClass('d-none');
+
+                if (tipo === 'CICLICA') {
+                    $('#divFechaFinDetalle').removeClass('d-none');
+                }
+
+            }
+
+            $('.tipo-card-detalle').on('click', function () {
+                configurarTipoDetalle($(this).data('value'));
+            });
+
+            configurarTipoDetalle('UNICA');
+
+            $('#formRegistroDetalle').on('submit', function (e) {
+                e.preventDefault();
+
+                $.ajax({
+                    url: '@Url.Action("Crear", "Deducciones", new { area = "RecursosHumanos" })',
+                    type: 'POST',
+                    data: $(this).serialize(),
+                    headers: {
+                        'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                    },
+                    success: function (response) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Registro guardado',
+                            text: response.message
+                        }).then(() => location.reload());
+                    },
+                    error: function (xhr) {
+                        const response = xhr.responseJSON;
+                        Swal.fire('Error', response?.message || 'No se pudo guardar el registro.', 'error');
+                    }
+                });
+            });
+
+            $('.btn-descartar-deduccion').on('click', function () {
+                const deduccionId = $(this).data('id');
+                const concepto = $(this).data('concepto');
+
+                Swal.fire({
+                    title: 'Descartar deduccion',
+                    text: 'Este registro dejara de tomarse en cuenta en nomina.',
+                    input: 'text',
+                    inputLabel: 'Motivo',
+                    inputPlaceholder: 'Ej. monto incorrecto',
+                    showCancelButton: true,
+                    confirmButtonText: 'Descartar',
+                    cancelButtonText: 'Cancelar',
+                    confirmButtonColor: '#dc3545'
+                }).then((result) => {
+                    if (!result.isConfirmed) {
+                        return;
+                    }
+
+                    $.ajax({
+                        url: '@Url.Action("Descartar", "Deducciones", new { area = "RecursosHumanos" })',
+                        type: 'POST',
+                        data: {
+                            __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').first().val(),
+                            deduccionId: deduccionId,
+                            motivo: result.value || ('Registro descartado: ' + concepto)
+                        },
+                        success: function (response) {
+                            Swal.fire('Registro descartado', response.message, 'success')
+                                .then(() => location.reload());
+                        },
+                        error: function (xhr) {
+                            const response = xhr.responseJSON;
+                            Swal.fire('Error', response?.message || 'No se pudo descartar el registro.', 'error');
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+}

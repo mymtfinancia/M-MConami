@@ -1,0 +1,398 @@
+@using System.Globalization
+@using taurus_cm.Models.RecursosHumanos.ViewModel
+@model DeduccionesAdelantoSalarioViewModel
+
+@{
+    ViewBag.Title = "Adelanto de salario";
+    var fechaProceso = Model.FechaProceso.ToString("yyyy-MM-dd");
+    var securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+    var puedeEditar = securityModel?.PermisoPorRecurso.PuedeEditar == true;
+    var puedeEliminar = securityModel?.PermisoPorRecurso.PuedeEliminar == true;
+}
+
+@section styles
+{
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
+    <style>
+        .metric-card { border: 1px solid rgba(0,0,0,.06); border-radius: 14px; padding: 1rem; height: 100%; background: #fff; }
+        .metric-label { color: #6c757d; font-size: .78rem; text-transform: uppercase; font-weight: 700; }
+        .metric-value { font-size: 1.15rem; font-weight: 800; }
+        .table-nowrap td, .table-nowrap th { white-space: nowrap; }
+        .projection-box { border: 1px dashed rgba(13,110,253,.35); background: #f8fbff; border-radius: 12px; padding: 1rem; }
+        .soft-chip { display: inline-flex; align-items: center; padding: .35rem .65rem; border-radius: 999px; font-size: .78rem; font-weight: 700; }
+        .soft-info { background: rgba(13,110,253,.1); color: #0d6efd; }
+        .request-hero { background: linear-gradient(135deg, #f7fbff 0%, #eef6ef 100%); border: 1px solid rgba(13,110,253,.08); }
+    </style>
+}
+
+<div class="container-fluid mt-2">
+    <div class="row justify-content-center p-2">
+        <div class="col-lg-12">
+            @if (TempData["error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show shadow-sm mb-3">
+                    @TempData["error"]
+                    <button type="button" class="btn-close" data-dismiss="alert"></button>
+                </div>
+            }
+
+            <div class="card shadow-sm border-0 mb-3">
+                <div class="card-header bg-white border-0 py-3">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+                        <div>
+                            <h4 class="mb-1 text-primary">Solicitudes de adelanto de salario</h4>
+                            <div class="text-muted">Crea solicitudes, revisa el disponible proyectado y aprueba antes de que afecten la nomina.</div>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            @if (Model.PuedeCrearRegistro && puedeEditar)
+                            {
+                                <button type="button" class="btn btn-primary" id="btnNuevoAdelanto">
+                                    <i class="fas fa-plus me-2"></i>
+                                    Crear solicitud
+                                </button>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body pt-0">
+                    <form method="get" class="row g-3 align-items-end mb-3">
+                        <div class="col-md-4 col-lg-3">
+                            <label class="form-label fw-semibold">Sucursal de trabajo</label>
+                            <select class="form-control" name="sucursalTrabajoId">
+                                <option value="">Todas</option>
+                                @foreach (var sucursal in Model.Sucursales)
+                                {
+                                    <option value="@sucursal.Id" selected="@(Model.SucursalTrabajoId == sucursal.Id ? "selected" : null)">
+                                        @sucursal.Nombre
+                                    </option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-4 col-lg-2">
+                            <label class="form-label fw-semibold">Fecha proyeccion</label>
+                            <input type="hidden" name="fechaProceso" value="@fechaProceso" />
+                            <input type="date" class="form-control" id="fechaProcesoFiltro" value="@fechaProceso" disabled />
+                        </div>
+                        <div class="col-md-4 col-lg-3">
+                            <label class="form-label fw-semibold">Quincena detectada</label>
+                            <input class="form-control"
+                                   value="@($"{Model.FechaInicio?.ToString("dd/MM/yyyy") ?? "--"} - {Model.FechaFin?.ToString("dd/MM/yyyy") ?? "--"}")"
+                                   readonly />
+                        </div>
+                        <div class="col-md-4 col-lg-3">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-filter me-2"></i>
+                                Filtrar
+                            </button>
+                            <a href="@Url.Action("Index", "AdelantoSalario", new { area = "RecursosHumanos" })" class="btn btn-light">Limpiar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 request-hero mb-3">
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <div class="metric-label">Colaboradores visibles</div>
+                            <div class="metric-value">@Model.Empleados.Count</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="metric-label">Neto disponible proyectado</div>
+                            <div class="metric-value text-success">C$ @Model.TotalNetoDisponible.ToString("N2")</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="metric-label">Adelantos aprobados activos</div>
+                            <div class="metric-value text-danger">C$ @Model.TotalAdelantosActivos.ToString("N2")</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="metric-label">Acciones disponibles</div>
+                            <div class="metric-value">@(puedeEditar ? "Solicitar/Aprobar" : "Consulta")@(puedeEliminar ? " / Rechazar" : "")</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white border-0">
+                    <h5 class="mb-0">Colaboradores disponibles para solicitud</h5>
+                </div>
+                <div class="table-responsive p-2">
+                    <table id="tblEmpleadosAdelanto" class="table table-hover align-middle mb-0 table-nowrap w-100">
+                        <thead class="bg-light">
+                            <tr>
+                                <th>Colaborador</th>
+                                <th>Sucursal</th>
+                                <th>Cargo</th>
+                                <th>Frecuencia</th>
+                                <th class="text-end">Salario base</th>
+                                <th class="text-end">Viatico</th>
+                                <th class="text-end">Neto disponible</th>
+                                <th class="text-end">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.Empleados)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">@item.NombreEmpleado</div>
+                                        <div class="small text-muted">@item.CodigoEmpleado</div>
+                                    </td>
+                                    <td>@item.Sucursal</td>
+                                    <td>@item.Cargo</td>
+                                    <td><span class="soft-chip soft-info">@item.FrecuenciaPago</span></td>
+                                    <td class="text-end">C$ @item.SalarioBase.ToString("N2")</td>
+                                    <td class="text-end">C$ @item.BonoFijo.ToString("N2")</td>
+                                    <td class="text-end fw-semibold">C$ @item.NetoDisponible.ToString("N2")</td>
+                                    <td class="text-end">
+                                        <a href="@Url.Action("DetalleEmpleado", "AdelantoSalario", new { area = "RecursosHumanos", id = item.EmpleadoId })"
+                                           class="btn btn-sm btn-light border">
+                                            <i class="fas fa-eye me-1"></i>
+                                            Detalle
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalCrearAdelanto" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Crear solicitud de adelanto</h5>
+                <button type="button" class="btn-close" data-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <label class="form-label fw-semibold">Colaborador</label>
+                        <select id="empleadoAdelantoId" class="form-control">
+                            <option value="">Seleccione...</option>
+                            @foreach (var item in Model.Empleados)
+                            {
+                                <option value="@item.EmpleadoId">@item.CodigoEmpleado - @item.NombreEmpleado (@item.Sucursal)</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Fecha proyeccion</label>
+                        <input id="fechaProcesoModal" type="date" class="form-control" value="@fechaProceso" disabled />
+                    </div>
+                </div>
+
+                <div id="mensajeProyeccion" class="alert alert-info mt-3 mb-0">
+                    Selecciona un colaborador para cargar su informacion.
+                </div>
+
+                <div id="proyeccionAdelanto" class="projection-box mt-3 d-none">
+                    <div class="row g-3 align-items-center">
+                        <div class="col-md-7">
+                            <div class="metric-label">Monto sugerido para solicitar</div>
+                            <div id="lblMaximoSugerido" class="metric-value text-success">C$ 0.00</div>
+                            <div class="small text-muted">Equivale al 25% de salario base mas viatico del periodo proyectado.</div>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="metric-label">Neto disponible proyectado</div>
+                            <div id="lblNeto" class="metric-value">C$ 0.00</div>
+                            <div class="small text-muted">No se permite consumir todo el neto disponible.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="formAdelanto" class="row g-3 mt-1 d-none">
+                    <div class="col-md-12">
+                        <div class="alert alert-light border mb-0">
+                            La aplicacion a salario base, viatico o mixto se define al aprobar la solicitud.
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Monto</label>
+                        <input id="montoAdelanto" type="number" min="0.01" step="0.01" class="form-control" placeholder="0.00" />
+                    </div>
+                    <div id="motivoExcesoContainer" class="col-md-12 d-none">
+                        <label class="form-label fw-semibold">Motivo del monto solicitado</label>
+                        <textarea id="observacionAdelanto" class="form-control" rows="3" maxlength="500" placeholder="Explica por que necesita solicitar mas del monto sugerido."></textarea>
+                        <div class="small text-muted mt-1">Este motivo se mostrara al aprobar la solicitud.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="btnGuardarAdelanto" disabled>Enviar solicitud</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<form id="antiForgeryAdelantos" class="d-none">@Html.AntiForgeryToken()</form>
+
+@section scripts
+{
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
+    <script>
+        $(function () {
+            let proyeccionActual = null;
+
+            const formatMoney = value => {
+                const number = Number(value || 0);
+                return `C$ ${number.toLocaleString('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            };
+            const token = () => $('#antiForgeryAdelantos input[name="__RequestVerificationToken"]').val();
+            const minimoRemanente = 0.01;
+
+            function calcularMaximoSugerido() {
+                if (!proyeccionActual) {
+                    return 0;
+                }
+
+                const salarioBase = Number(proyeccionActual.salarioBase || 0);
+                const bonoFijo = Number(proyeccionActual.bonoFijo || 0);
+                return Math.round(((salarioBase + bonoFijo) * 0.25) * 100) / 100;
+            }
+
+            function calcularDisponiblePermitido() {
+                if (!proyeccionActual) {
+                    return 0;
+                }
+
+                return Math.max(Number(proyeccionActual.netoDisponible || 0) - minimoRemanente, 0);
+            }
+
+            function refrescarEstadoMonto() {
+                const maximoSugerido = calcularMaximoSugerido();
+                const disponible = calcularDisponiblePermitido();
+                const monto = Number($('#montoAdelanto').val() || 0);
+                const requiereMotivo = monto > maximoSugerido;
+
+                $('#motivoExcesoContainer').toggleClass('d-none', !requiereMotivo);
+                $('#observacionAdelanto').prop('required', requiereMotivo);
+                $('#btnGuardarAdelanto').prop('disabled', disponible <= 0);
+
+                return { maximoSugerido, disponible, requiereMotivo };
+            }
+
+            $('#tblEmpleadosAdelanto').DataTable({
+                responsive: true,
+                order: [[1, 'asc'], [2, 'asc'], [0, 'asc']],
+                language: { url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/es-ES.json' }
+            });
+
+            $('#empleadoAdelantoId').select2({
+                dropdownParent: $('#modalCrearAdelanto'),
+                width: '100%',
+                placeholder: 'Seleccione...'
+            });
+
+            $('#btnNuevoAdelanto').on('click', function () {
+                proyeccionActual = null;
+                $('#empleadoAdelantoId').val('').trigger('change');
+                $('#fechaProcesoModal').val($('#fechaProcesoFiltro').val());
+                $('#montoAdelanto').val('');
+                $('#observacionAdelanto').val('').prop('required', false);
+                $('#motivoExcesoContainer').addClass('d-none');
+                $('#proyeccionAdelanto, #formAdelanto').addClass('d-none');
+                $('#mensajeProyeccion').removeClass('d-none alert-danger').addClass('alert-info').text('Selecciona un colaborador para cargar su informacion.');
+                $('#btnGuardarAdelanto').prop('disabled', true);
+                $('#modalCrearAdelanto').modal('show');
+            });
+
+            async function cargarDisponible() {
+                const empleadoId = $('#empleadoAdelantoId').val();
+                const fechaProceso = $('#fechaProcesoModal').val();
+                proyeccionActual = null;
+                $('#btnGuardarAdelanto').prop('disabled', true);
+                $('#proyeccionAdelanto, #formAdelanto').addClass('d-none');
+
+                if (!empleadoId) {
+                    $('#mensajeProyeccion').removeClass('d-none alert-danger').addClass('alert-info').text('Selecciona un colaborador para cargar su informacion.');
+                    return;
+                }
+
+                $('#mensajeProyeccion').removeClass('d-none alert-danger').addClass('alert-info').text('Cargando informacion...');
+
+                try {
+                    const response = await $.ajax({
+                        url: '@Url.Action("ObtenerDisponible", "AdelantoSalario", new { area = "RecursosHumanos" })',
+                        type: 'GET',
+                        data: { empleadoId, fechaProceso }
+                    });
+
+                    proyeccionActual = response.data;
+                    const netoDisponible = Number(proyeccionActual.netoDisponible || 0);
+                    const maximoSugerido = calcularMaximoSugerido();
+
+                    $('#lblMaximoSugerido').text(formatMoney(maximoSugerido));
+                    $('#lblNeto').text(formatMoney(netoDisponible));
+                    $('#proyeccionAdelanto, #formAdelanto').removeClass('d-none');
+                    $('#mensajeProyeccion').addClass('d-none');
+                    refrescarEstadoMonto();
+                } catch (xhr) {
+                    const response = xhr.responseJSON;
+                    $('#mensajeProyeccion').removeClass('d-none alert-info').addClass('alert-danger').text(response?.message || 'No se pudo cargar la informacion.');
+                }
+            }
+
+            $('#empleadoAdelantoId').on('change', cargarDisponible);
+            $('#montoAdelanto').on('input', refrescarEstadoMonto);
+
+            $('#btnGuardarAdelanto').on('click', function () {
+                if (!proyeccionActual) {
+                    Swal.fire('Validacion', 'Selecciona un colaborador.', 'warning');
+                    return;
+                }
+
+                const monto = Number($('#montoAdelanto').val() || 0);
+                const estadoMonto = refrescarEstadoMonto();
+
+                if (monto <= 0) {
+                    Swal.fire('Validacion', 'Debes indicar un monto mayor a cero.', 'warning');
+                    return;
+                }
+
+                if (monto > estadoMonto.disponible) {
+                    Swal.fire('Validacion', `El monto supera el disponible permitido (${formatMoney(estadoMonto.disponible)}). Debe quedar saldo disponible al colaborador.`, 'warning');
+                    return;
+                }
+
+                if (estadoMonto.requiereMotivo && !$('#observacionAdelanto').val().trim()) {
+                    Swal.fire('Validacion', `Debes indicar un motivo porque el monto supera el sugerido (${formatMoney(estadoMonto.maximoSugerido)}).`, 'warning');
+                    return;
+                }
+
+                Swal.fire({ title: 'Registrando solicitud...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+                $.ajax({
+                    url: '@Url.Action("Crear", "AdelantoSalario", new { area = "RecursosHumanos" })',
+                    type: 'POST',
+                    data: {
+                        __RequestVerificationToken: token(),
+                        EmpleadoId: $('#empleadoAdelantoId').val(),
+                        FechaProceso: $('#fechaProcesoModal').val(),
+                        Monto: monto,
+                        TipoAplicacion: 'MIXTO',
+                        Observacion: $('#observacionAdelanto').val().trim()
+                    },
+                    headers: { 'RequestVerificationToken': token() },
+                    success: function (response) {
+                        Swal.fire('Solicitud registrada', response?.message || 'La solicitud fue registrada correctamente.', 'success')
+                            .then(() => location.reload());
+                    },
+                    error: function (xhr) {
+                        const response = xhr.responseJSON;
+                        Swal.fire('Error', response?.message || 'No se pudo registrar el adelanto.', 'error');
+                    }
+                });
+            });
+        });
+    </script>
+}
