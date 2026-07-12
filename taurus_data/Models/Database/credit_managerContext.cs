@@ -17,6 +17,8 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<ActaComite> ActaComite { get; set; }
 
+    public virtual DbSet<AdelantoAguinaldoSolicitudes> AdelantoAguinaldoSolicitudes { get; set; }
+
     public virtual DbSet<AguinaldoDetalle> AguinaldoDetalle { get; set; }
 
     public virtual DbSet<Aguinaldos> Aguinaldos { get; set; }
@@ -406,6 +408,43 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.TipoDesembolso)
                 .HasMaxLength(50)
                 .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<AdelantoAguinaldoSolicitudes>(entity =>
+        {
+            entity.ToTable("AdelantoAguinaldoSolicitudes", "RH");
+
+            entity.HasIndex(e => new { e.EmpleadoId, e.Anio, e.EstadoProcesoId }, "IX_AdelantoAguinaldo_Empleado_Anio_Estado");
+
+            entity.Property(e => e.BonoFijo).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.CreadoEn)
+                .HasPrecision(0)
+                .HasDefaultValueSql("(sysdatetime())")
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_AdelantoAguinaldo_CreadoEn");
+            entity.Property(e => e.FechaCorteCalculo).HasColumnType("date");
+            entity.Property(e => e.FechaInicioPeriodo).HasColumnType("date");
+            entity.Property(e => e.FechaSolicitud)
+                .HasDefaultValueSql("(CONVERT([date],getdate()))")
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_AdelantoAguinaldo_FechaSolicitud")
+                .HasColumnType("date");
+            entity.Property(e => e.MesesLaborados).HasColumnType("decimal(10, 2)");
+            entity.Property(e => e.MontoSolicitado).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.Observacion).HasMaxLength(500);
+            entity.Property(e => e.ObservacionRevision).HasMaxLength(500);
+            entity.Property(e => e.RevisadoEn).HasPrecision(0);
+            entity.Property(e => e.SalarioBase).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.SalarioContrato).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.SalarioMasAlto6Meses).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.SalarioMensualAguinaldo).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.TipoCalculo)
+                .IsRequired()
+                .HasMaxLength(20)
+                .IsUnicode(false);
+
+            entity.HasOne(d => d.Empleado).WithMany(p => p.AdelantoAguinaldoSolicitudes)
+                .HasForeignKey(d => d.EmpleadoId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_AdelantoAguinaldo_Empleado");
         });
 
         modelBuilder.Entity<AguinaldoDetalle>(entity =>
@@ -2100,6 +2139,9 @@ public partial class credit_managerContext : DbContext
 
             entity.Property(e => e.Apellidos)
                 .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.Cedula)
+                .HasMaxLength(20)
                 .IsUnicode(false);
             entity.Property(e => e.Celular)
                 .HasMaxLength(16)
@@ -5277,6 +5319,7 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.MontoDeSeguro).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.MontoDesembolsado).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.MontoSolicitado).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.MontoSolicitudOriginal).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.MontoTotalDelCredito).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.MunicipioCliente)
                 .HasMaxLength(100)

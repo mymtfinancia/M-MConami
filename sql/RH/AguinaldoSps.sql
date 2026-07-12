@@ -310,9 +310,19 @@ BEGIN
            ===================================================== */
         DECLARE empleados_cursor CURSOR FOR
 
-            SELECT Id
-            FROM RH.Empleados
-            WHERE EstadoId = 2;
+            SELECT E.Id
+            FROM RH.Empleados E
+            WHERE E.EstadoId = 2
+              AND NOT EXISTS
+              (
+                  SELECT 1
+                  FROM RH.AdelantoAguinaldoSolicitudes AA
+                  INNER JOIN RH.EstadoProcesoRH EP
+                      ON EP.Id = AA.EstadoProcesoId
+                  WHERE AA.EmpleadoId = E.Id
+                    AND AA.Anio = @Anio
+                    AND EP.Codigo = 'APROBADO'
+              );
 
         OPEN empleados_cursor;
 

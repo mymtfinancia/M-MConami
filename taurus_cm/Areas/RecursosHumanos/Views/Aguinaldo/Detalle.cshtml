@@ -10,7 +10,11 @@
     var totalIR = Model.Sum(x => x.IR);
     var totalNeto = Model.Sum(x => x.NetoPagar);
 
-    var aguinaldoId = Model.FirstOrDefault()?.AguinaldoId ?? 0;
+    var aguinaldoId = ViewBag.AguinaldoId as int? ?? Model.FirstOrDefault()?.AguinaldoId ?? 0;
+    var sucursales = ViewBag.Sucursales as List<NominaViewModels.SucursalFiltroViewModel> ?? new();
+    int? sucursalId = ViewBag.SucursalId as int?;
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+    var puedeDescargar = securityModel?.PermisoPorRecurso.DescargaReportes == true;
 }
 
 @section styles {
@@ -119,21 +123,17 @@
 
                             </a>
 
-                            <button class="btn btn-danger">
+                            @if (puedeDescargar)
+                            {
+                                <a class="btn btn-success"
+                                   href="@Url.Action("ExcelDetalle", "Aguinaldo", new { area = "RecursosHumanos", id = aguinaldoId, sucursalId = sucursalId })">
 
-                                <i class="fas fa-file-pdf me-2"></i>
+                                    <i class="fas fa-file-excel me-2"></i>
 
-                                Exportar PDF
+                                    Exportar Excel
 
-                            </button>
-
-                            <button class="btn btn-success">
-
-                                <i class="fas fa-file-excel me-2"></i>
-
-                                Exportar Excel
-
-                            </button>
+                                </a>
+                            }
 
                         </div>
 
@@ -281,7 +281,7 @@
 
                 <div class="card-header bg-white border-0 py-3">
 
-                    <div class="d-flex justify-content-between align-items-center">
+                    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-start align-items-lg-center gap-3">
 
                         <div>
 
@@ -299,6 +299,30 @@
 
                         </div>
 
+                        <form id="formFiltroSucursal"
+                              method="get"
+                              action="@Url.Action("Detalle", "Aguinaldo", new { area = "RecursosHumanos" })"
+                              class="d-flex align-items-end gap-2">
+                            <input type="hidden" name="id" value="@aguinaldoId" />
+                            <div>
+                                <label class="form-label text-muted mb-1">Sucursal de trabajo</label>
+                                <select id="filtroSucursalId" name="sucursalId" class="form-control">
+                                    <option value="">Todas las sucursales</option>
+                                    @foreach (var sucursal in sucursales)
+                                    {
+                                        if (sucursalId == sucursal.Id)
+                                        {
+                                            <option value="@sucursal.Id" selected>@sucursal.Nombre</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@sucursal.Id">@sucursal.Nombre</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </form>
+
                     </div>
 
                 </div>
@@ -314,6 +338,8 @@
 
                                 <th>Colaborador</th>
 
+                                <th>Sucursal</th>
+
                                 <th>Ingreso</th>
 
                                 <th class="text-center">Días</th>
@@ -322,7 +348,7 @@
 
                                 <th class="text-end">Salario base</th>
 
-                                <th class="text-end">Promedio</th>
+                                <th class="text-end">Salario Mas alto</th>
 
                                 <th class="text-end">Bruto</th>
 
@@ -371,6 +397,12 @@
                                             </div>
 
                                         </div>
+
+                                    </td>
+
+                                    <td>
+
+                                        @item.Sucursal
 
                                     </td>
 
@@ -441,7 +473,7 @@
 
                             <tr>
 
-                                <th colspan="6"
+                                <th colspan="7"
                                     class="text-end">
 
                                     Totales:
@@ -499,6 +531,10 @@
             $('#tblDetalle').DataTable({
                 pageLength: 10,
                 ordering: false
+            });
+
+            $('#filtroSucursalId').on('change', function () {
+                $('#formFiltroSucursal').trigger('submit');
             });
 
         });

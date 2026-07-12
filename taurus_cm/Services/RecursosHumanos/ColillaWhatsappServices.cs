@@ -286,7 +286,7 @@ internal sealed class ColillaWhatsappQueueService : IColillaWhatsappQueueService
     }
 }
 
-internal sealed class ColillaPdfGenerator
+public sealed class ColillaPdfGenerator
 {
     private readonly credit_managerContext _context;
     private readonly IHttpContextAccessor _httpContextAccessor;
@@ -311,7 +311,7 @@ internal sealed class ColillaPdfGenerator
         _options = options.Value;
     }
 
-    public async Task<ColillaMediaResult> GenerateAsync(ColillaQueueItem item, CancellationToken cancellationToken)
+    internal async Task<ColillaMediaResult> GenerateAsync(ColillaQueueItem item, CancellationToken cancellationToken)
     {
         var component = new NominaComponent(_context, _httpContextAccessor);
         var model = await component.ObtenerDetalleEmpleadoAsync(item.NominaEmpleadoId);
@@ -332,7 +332,7 @@ internal sealed class ColillaPdfGenerator
 
         var fullPath = Path.Combine(folder, fileName);
         var htmlPath = Path.ChangeExtension(fullPath, ".html");
-        var html = await RenderColillaHtmlAsync(model);
+        var html = await RenderColillaHtmlAsync(model, folder, cancellationToken);
         await File.WriteAllTextAsync(htmlPath, html, cancellationToken);
 
         var document = new Document();
@@ -353,8 +353,61 @@ internal sealed class ColillaPdfGenerator
         };
     }
 
-    private async Task<string> RenderColillaHtmlAsync(NominaViewModels.VerDetalleNominaViewModel model)
+    public async Task<(byte[] Bytes, string FileName)> GeneratePreviewAsync(int nominaEmpleadoId, CancellationToken cancellationToken = default)
     {
+        var component = new NominaComponent(_context, _httpContextAccessor);
+        var model = await component.ObtenerDetalleEmpleadoAsync(nominaEmpleadoId);
+
+        var rootPath = _options.RootPath;
+        if (string.IsNullOrWhiteSpace(rootPath))
+        {
+            throw new InvalidOperationException("Configura ColillaWhatsappQueue:RootPath para guardar las colillas.");
+        }
+
+        var tempFolder = Path.Combine(
+            rootPath.Replace('/', Path.DirectorySeparatorChar),
+            "_preview");
+
+        Directory.CreateDirectory(tempFolder);
+
+        var safeCode = ColillaWhatsappQueueService.SanitizeFileName(model.CodigoEmpleado);
+        var htmlPath = Path.Combine(tempFolder, $"preview_{safeCode}_{nominaEmpleadoId}.html");
+        var pdfPath = Path.Combine(tempFolder, $"preview_{safeCode}_{nominaEmpleadoId}.pdf");
+        var html = await RenderColillaHtmlAsync(model, tempFolder, cancellationToken);
+        await File.WriteAllTextAsync(htmlPath, html, cancellationToken);
+
+        var document = new Document();
+        document.LoadFromFile(htmlPath, FileFormat.Html, XHTMLValidationType.None);
+        document.SaveToFile(pdfPath, FileFormat.PDF);
+
+        var bytes = await File.ReadAllBytesAsync(pdfPath, cancellationToken);
+        return (bytes, $"colilla_{safeCode}_{nominaEmpleadoId}.pdf");
+    }
+
+    private async Task<string> RenderColillaHtmlAsync(
+        NominaViewModels.VerDetalleNominaViewModel model,
+        string assetFolder,
+        CancellationToken cancellationToken)
+    {
+        var institucion = await _context.DatosInstitucion
+            .AsNoTracking()
+            .Select(x => new
+            {
+                x.Nombre,
+                x.Acronimo,
+                x.Eslogan,
+                x.Logo
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        string logoRenderPath = string.Empty;
+        if (institucion?.Logo != null && institucion.Logo.Length > 0)
+        {
+            var logoPath = Path.Combine(assetFolder, "logo_colilla.png");
+            await File.WriteAllBytesAsync(logoPath, institucion.Logo, cancellationToken);
+            logoRenderPath = new Uri(logoPath).AbsoluteUri;
+        }
+
         var httpContext = new DefaultHttpContext
         {
             RequestServices = _serviceProvider
@@ -380,6 +433,14 @@ internal sealed class ColillaPdfGenerator
         {
             Model = model
         };
+
+        viewData["InstitucionNombre"] = institucion?.Nombre ?? "M&M T-Financia";
+        viewData["InstitucionAcronimo"] = institucion?.Acronimo ?? string.Empty;
+        viewData["InstitucionEslogan"] = institucion?.Eslogan ?? string.Empty;
+        viewData["InstitucionLogoRenderPath"] = logoRenderPath;
+        viewData["InstitucionLogoDataUri"] = institucion?.Logo != null && institucion.Logo.Length > 0
+            ? $"data:image/png;base64,{Convert.ToBase64String(institucion.Logo)}"
+            : string.Empty;
 
         var tempData = new TempDataDictionary(httpContext, _tempDataProvider);
         var viewContext = new ViewContext(

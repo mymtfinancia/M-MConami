@@ -284,7 +284,6 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 .Where(x =>
                     x.EmpleadoId == empleadoId
                     && x.Aprobado == true
-                    && x.Activa == true
                     && (x.TipoNomina ?? "EMPLEADO") == tipoNomina
                     && (
                         (
@@ -312,8 +311,6 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 .Where(x =>
                     x.EmpleadoId == empleadoId
                     && x.Aprobado == true
-                    && x.Activa == true
-
                     &&
 
                     (

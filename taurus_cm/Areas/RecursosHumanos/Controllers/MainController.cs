@@ -7,9 +7,11 @@ using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Models.RecursosHumanos.DTO;
+using taurus_cm.Models.RecursosHumanos.ViewModel;
 using taurus_cm.Utils;
 using taurus_data.Constants;
 using taurus_data.Models.Database;
+using taurus_data.Models.Vendor;
 
 namespace taurus_cm.Areas.RecursosHumanos.Controllers
 {
@@ -30,8 +32,124 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         public async Task<IActionResult> Index()
         {
-            var empleados = await _context.Empleados.ToListAsync();
-            return View(empleados);
+            return View(new List<Empleados>());
+        }
+
+        [HttpPost]
+        [SecurityFilter("Index")]
+        public async Task<IActionResult> EmpleadosTabla(DataTableAjaxRequest dataTableRequest)
+        {
+            var dataTable = dataTableRequest.GetProcessed();
+
+            var empleados = await _context.Empleados
+                .Include(x => x.Cargo)
+                .AsNoTracking()
+                .Select(x => new
+                {
+                    x.Id,
+                    x.CodigoEmpleado,
+                    x.Nombres,
+                    x.Apellidos,
+                    x.Cedula,
+                    x.Correo,
+                    x.FechaIngreso,
+                    x.EstadoId,
+                    x.SucursalTrabajoId,
+                    Cargo = x.Cargo != null ? x.Cargo.Nombre : null
+                })
+                .ToListAsync();
+
+            var sucursalIds = empleados
+                .Where(x => x.SucursalTrabajoId.HasValue)
+                .Select(x => x.SucursalTrabajoId!.Value)
+                .Distinct()
+                .ToList();
+
+            var sucursales = sucursalIds.Count == 0
+                ? new Dictionary<int, string>()
+                : await _context.Sucursal
+                    .AsNoTracking()
+                    .Where(x => sucursalIds.Contains(x.Id))
+                    .ToDictionaryAsync(x => x.Id, x => x.Nombre ?? "N/A");
+
+            var filas = empleados
+                .Select(x => new MainEmpleadoListadoViewModel
+                {
+                    Id = x.Id,
+                    CodigoEmpleado = x.CodigoEmpleado ?? string.Empty,
+                    NombreEmpleado = $"{x.Nombres} {x.Apellidos}".Trim(),
+                    Cedula = x.Cedula ?? string.Empty,
+                    Correo = x.Correo ?? string.Empty,
+                    FechaIngreso = x.FechaIngreso,
+                    EstadoId = x.EstadoId,
+                    EstadoNombre = x.EstadoId switch
+                    {
+                        1 => "Creado",
+                        2 => "Activo",
+                        3 => "Inactivo",
+                        _ => "Otro"
+                    },
+                    Cargo = string.IsNullOrWhiteSpace(x.Cargo) ? "N/A" : x.Cargo,
+                    Sucursal = x.SucursalTrabajoId.HasValue
+                        && sucursales.TryGetValue(x.SucursalTrabajoId.Value, out var sucursal)
+                            ? sucursal
+                            : "N/A"
+                })
+                .ToList();
+
+            var totalGlobal = filas.Count;
+
+            if (!string.IsNullOrWhiteSpace(dataTable.Search))
+            {
+                var search = dataTable.Search.Trim();
+                filas = filas
+                    .Where(x =>
+                        x.CodigoEmpleado.Contains(search, StringComparison.OrdinalIgnoreCase)
+                        || x.NombreEmpleado.Contains(search, StringComparison.OrdinalIgnoreCase)
+                        || x.Cedula.Contains(search, StringComparison.OrdinalIgnoreCase)
+                        || x.Correo.Contains(search, StringComparison.OrdinalIgnoreCase)
+                        || x.Sucursal.Contains(search, StringComparison.OrdinalIgnoreCase)
+                        || x.Cargo.Contains(search, StringComparison.OrdinalIgnoreCase)
+                        || x.EstadoNombre.Contains(search, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+
+            var totalFiltrado = filas.Count;
+
+            filas = OrdenarEmpleados(filas, dataTable.SortColumnName, dataTable.SortAscending);
+
+            var data = filas
+                .Skip(dataTable.Start)
+                .Take(dataTable.Length)
+                .ToList();
+
+            return Json(new DataTableAjaxResult<MainEmpleadoListadoViewModel>
+            {
+                Draw = dataTable.Draw,
+                RecordsTotal = totalGlobal,
+                RecordsFiltered = totalFiltrado,
+                Data = data
+            });
+        }
+
+        private static List<MainEmpleadoListadoViewModel> OrdenarEmpleados(
+            List<MainEmpleadoListadoViewModel> filas,
+            string sortColumn,
+            bool ascending)
+        {
+            IOrderedEnumerable<MainEmpleadoListadoViewModel> ordenado = (sortColumn ?? string.Empty).ToLowerInvariant() switch
+            {
+                "codigoempleado" => ascending ? filas.OrderBy(x => x.CodigoEmpleado) : filas.OrderByDescending(x => x.CodigoEmpleado),
+                "nombreempleado" => ascending ? filas.OrderBy(x => x.NombreEmpleado) : filas.OrderByDescending(x => x.NombreEmpleado),
+                "cedula" => ascending ? filas.OrderBy(x => x.Cedula) : filas.OrderByDescending(x => x.Cedula),
+                "sucursal" => ascending ? filas.OrderBy(x => x.Sucursal) : filas.OrderByDescending(x => x.Sucursal),
+                "cargo" => ascending ? filas.OrderBy(x => x.Cargo) : filas.OrderByDescending(x => x.Cargo),
+                "fechaingreso" => ascending ? filas.OrderBy(x => x.FechaIngreso) : filas.OrderByDescending(x => x.FechaIngreso),
+                "estadonombre" => ascending ? filas.OrderBy(x => x.EstadoNombre) : filas.OrderByDescending(x => x.EstadoNombre),
+                _ => ascending ? filas.OrderBy(x => x.Id) : filas.OrderByDescending(x => x.Id)
+            };
+
+            return ordenado.ToList();
         }
 
         [SecurityFilter("Index")]
@@ -280,6 +398,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
             return RedirectToAction("Index");
         }
+        [SecurityFilter("Index")]
         public async Task<IActionResult> Detalles(int id)
         {
             try

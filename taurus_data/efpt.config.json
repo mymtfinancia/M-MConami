@@ -271,6 +271,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[RH].[AdelantoAguinaldoSolicitudes]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[RH].[AguinaldoDetalle]",
          "ObjectType": 0
       },

@@ -66,11 +66,12 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             );
         }
 
-        public async Task<List<AguinaldoDetalleViewModel>> ObtenerDetalleAsync(int aguinaldoId)
+        public async Task<List<AguinaldoDetalleViewModel>> ObtenerDetalleAsync(int aguinaldoId, int? sucursalId = null)
         {
-            return await _context.AguinaldoDetalle
+            var registros = await _context.AguinaldoDetalle
                 .Include(x => x.Empleado)
                 .Where(x => x.AguinaldoId == aguinaldoId)
+                .Where(x => !sucursalId.HasValue || x.Empleado.SucursalTrabajoId == sucursalId.Value)
                 .Select(x => new AguinaldoDetalleViewModel
                 {
                     AguinaldoId = x.AguinaldoId,
@@ -78,6 +79,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
 
                     NombreEmpleado = x.Empleado.Nombres + " " + x.Empleado.Apellidos,
                     CodigoEmpleado = x.Empleado.CodigoEmpleado,
+                    SucursalTrabajoId = x.Empleado.SucursalTrabajoId,
 
                     FechaIngreso = x.FechaIngreso,
 
@@ -95,6 +97,32 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     NetoPagar = x.NetoPagar
                 })
                 .ToListAsync();
+
+            var sucursalIds = registros
+                .Where(x => x.SucursalTrabajoId.HasValue)
+                .Select(x => x.SucursalTrabajoId!.Value)
+                .Distinct()
+                .ToList();
+
+            var sucursales = sucursalIds.Count == 0
+                ? new Dictionary<int, string>()
+                : await _context.Sucursal
+                    .AsNoTracking()
+                    .Where(x => sucursalIds.Contains(x.Id))
+                    .ToDictionaryAsync(x => x.Id, x => x.Nombre ?? "Sin sucursal");
+
+            foreach (var registro in registros)
+            {
+                registro.Sucursal = registro.SucursalTrabajoId.HasValue
+                    && sucursales.TryGetValue(registro.SucursalTrabajoId.Value, out var sucursal)
+                        ? sucursal
+                        : "Sin sucursal";
+            }
+
+            return registros
+                .OrderBy(x => x.Sucursal)
+                .ThenBy(x => x.NombreEmpleado)
+                .ToList();
         }
     }
 }

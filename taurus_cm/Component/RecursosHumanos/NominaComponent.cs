@@ -277,13 +277,53 @@ namespace taurus_cm.Component.RecursosHumanos
 
             var deduccionesVarias = await _nominaData.ObtenerDeduccionesPorPeriodo(nomina.EmpleadoId, fInicio, fFin);
             foreach (var d in deduccionesVarias)
+            {
+                var montoAplicado = (d.MontoAplicadoBase ?? 0) + (d.MontoAplicadoBono ?? 0);
                 vm.ListaDeducciones.Add(new NominaViewModels.ConceptoNominaViewModel
                 {
                     Nombre = d.Concepto ?? "Deducción Varias",
-                    Monto = d.Monto ?? 0
+                    Monto = montoAplicado > 0 ? montoAplicado : d.Monto ?? 0
                 });
+            }
+
+            CuadrarDetalleConTotales(vm);
 
             return vm;
+        }
+
+        private static void CuadrarDetalleConTotales(NominaViewModels.VerDetalleNominaViewModel vm)
+        {
+            const decimal tolerancia = 0.01m;
+
+            var ingresosVisibles = vm.ListaIngresos.Sum(x => x.Monto);
+            var diferenciaIngresos = Math.Round(vm.TotalIngresos - ingresosVisibles, 2);
+
+            if (Math.Abs(diferenciaIngresos) > tolerancia)
+            {
+                vm.ListaIngresos.Add(new NominaViewModels.ConceptoNominaViewModel
+                {
+                    Nombre = diferenciaIngresos > 0
+                        ? "Ingresos aplicados en cálculo"
+                        : "Ajuste de ingresos",
+                    Detalle = "Diferencia contra total de nómina",
+                    Monto = diferenciaIngresos
+                });
+            }
+
+            var deduccionesVisibles = vm.ListaDeducciones.Sum(x => x.Monto);
+            var diferenciaDeducciones = Math.Round(vm.TotalDeducciones - deduccionesVisibles, 2);
+
+            if (Math.Abs(diferenciaDeducciones) > tolerancia)
+            {
+                vm.ListaDeducciones.Add(new NominaViewModels.ConceptoNominaViewModel
+                {
+                    Nombre = diferenciaDeducciones > 0
+                        ? "Deducciones aplicadas en cálculo"
+                        : "Ajuste de deducciones",
+                    Detalle = "Diferencia contra total de nómina",
+                    Monto = diferenciaDeducciones
+                });
+            }
         }
 
         public async Task<NominaViewModels.ReporteInssNominaViewModel> ObtenerReporteInssAsync(int periodoId)

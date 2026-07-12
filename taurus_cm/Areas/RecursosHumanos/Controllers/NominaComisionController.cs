@@ -90,7 +90,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 return View("~/Areas/RecursosHumanos/Views/Nomina/CrearPeriodoNomina.cshtml", modelo);
             }
         }
-
+        [SecurityFilter("PeriodosComision")]
         public async Task<IActionResult> GestionComision(int id)
         {
             try

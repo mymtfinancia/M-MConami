@@ -15,6 +15,7 @@ using taurus_cm.Models.RecursosHumanos.ViewModel;
 using taurus_cm.Services.RecursosHumanos;
 using taurus_cm.Utils;
 using taurus_data.Models.Database;
+using taurus_data.Models.Vendor;
 
 namespace taurus_cm.Areas.RecursosHumanos.Controllers
 {
@@ -28,17 +29,20 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly NominaComponent _nominaComponent;
         private readonly IColillaWhatsappQueueService _colillaWhatsappQueueService;
+        private readonly ColillaPdfGenerator _colillaPdfGenerator;
         public NominaController(
             credit_managerContext context,
             IConfiguration configuration,
             IHttpContextAccessor httpContextAccessor,
-            IColillaWhatsappQueueService colillaWhatsappQueueService) : base(httpContextAccessor,configuration) 
+            IColillaWhatsappQueueService colillaWhatsappQueueService,
+            ColillaPdfGenerator colillaPdfGenerator) : base(httpContextAccessor,configuration) 
         {
             _context = context;
             _configuration = configuration;
             _httpContextAccessor = httpContextAccessor;
             _nominaComponent = new NominaComponent(context, httpContextAccessor);
             _colillaWhatsappQueueService = colillaWhatsappQueueService;
+            _colillaPdfGenerator = colillaPdfGenerator;
         }
         public IActionResult PeriodosNomina()
         {
@@ -236,6 +240,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 if (id <= 0) return RedirectToAction("PeriodosNomina");
 
                 var modelo = await _nominaComponent.ObtenerDetalleEmpleadoAsync(id);
+                await CargarDatosInstitucionColillaAsync();
                 return View(modelo);
             }
             catch (Exception ex)
@@ -243,6 +248,45 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 TempData["Error"] = "No se pudo cargar el detalle: " + ex.Message;
                 return RedirectToAction("PeriodosNomina");
             }
+        }
+
+        [SecurityFilter("PeriodosNomina")]
+        public async Task<IActionResult> ColillaPdf(int id, CancellationToken cancellationToken)
+        {
+            try
+            {
+                if (id <= 0) return RedirectToAction("PeriodosNomina");
+
+                var result = await _colillaPdfGenerator.GeneratePreviewAsync(id, cancellationToken);
+                Response.Headers["Content-Disposition"] = $"inline; filename=\"{result.FileName}\"";
+                return File(result.Bytes, "application/pdf");
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = "No se pudo generar la colilla PDF: " + ex.Message;
+                return RedirectToAction("DetNominaEmpleado", new { id });
+            }
+        }
+
+        private async Task CargarDatosInstitucionColillaAsync()
+        {
+            var institucion = await _context.DatosInstitucion
+                .AsNoTracking()
+                .Select(x => new
+                {
+                    x.Nombre,
+                    x.Acronimo,
+                    x.Eslogan,
+                    x.Logo
+                })
+                .FirstOrDefaultAsync();
+
+            ViewBag.InstitucionNombre = institucion?.Nombre ?? "M&M T-Financia";
+            ViewBag.InstitucionAcronimo = institucion?.Acronimo ?? string.Empty;
+            ViewBag.InstitucionEslogan = institucion?.Eslogan ?? string.Empty;
+            ViewBag.InstitucionLogoDataUri = institucion?.Logo != null && institucion.Logo.Length > 0
+                ? $"data:image/png;base64,{Convert.ToBase64String(institucion.Logo)}"
+                : string.Empty;
         }
         [SecurityFilter("PeriodosNomina")]
         public async Task<IActionResult> ReporteInss(int id)
@@ -300,6 +344,54 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 return RedirectToAction("CrearNomina", new { id });
             }
         }
+
+        [HttpPost]
+        [SecurityFilter("PeriodosNomina")]
+        public async Task<IActionResult> ReporteBaseBonoTabla(
+            DataTableAjaxRequest dataTableRequest,
+            int id,
+            int? sucursalId = null,
+            string tipo = "BASE")
+        {
+            var dataTable = dataTableRequest.GetProcessed();
+            var modelo = await _nominaComponent.ObtenerReporteBaseBonoAsync(id, sucursalId);
+            var esBono = string.Equals(tipo, "BONO", StringComparison.OrdinalIgnoreCase);
+
+            var filas = modelo.Filas
+                .Where(x => esBono ? x.BonoTotalIngresos > 0 : x.BaseTotalIngresos > 0)
+                .ToList();
+
+            var totalGlobal = filas.Count;
+
+            if (!string.IsNullOrWhiteSpace(dataTable.Search))
+            {
+                var search = dataTable.Search.Trim();
+                filas = filas
+                    .Where(x =>
+                        (x.CodigoEmpleado ?? string.Empty).Contains(search, StringComparison.OrdinalIgnoreCase)
+                        || (x.NombreEmpleado ?? string.Empty).Contains(search, StringComparison.OrdinalIgnoreCase)
+                        || (x.Sucursal ?? string.Empty).Contains(search, StringComparison.OrdinalIgnoreCase)
+                        || (x.Cargo ?? string.Empty).Contains(search, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+
+            var totalFiltrado = filas.Count;
+            filas = OrdenarReporteBaseBono(filas, dataTable.SortColumnName, dataTable.SortAscending, esBono);
+
+            var data = filas
+                .Skip(dataTable.Start)
+                .Take(dataTable.Length)
+                .ToList();
+
+            return Json(new DataTableAjaxResult<NominaViewModels.ReporteNominaBaseBonoFilaViewModel>
+            {
+                Draw = dataTable.Draw,
+                RecordsTotal = totalGlobal,
+                RecordsFiltered = totalFiltrado,
+                Data = data
+            });
+        }
+
         [SecurityFilter("PeriodosNomina")]
         public IActionResult ReporteCompleto(int id, int? sucursalId = null)
         {
@@ -411,6 +503,47 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             return await _context.NominaPeriodos
                 .AsNoTracking()
                 .AnyAsync(x => x.Id == periodoId && (x.TipoNomina ?? "EMPLEADO") == "EMPLEADO");
+        }
+
+        private static List<NominaViewModels.ReporteNominaBaseBonoFilaViewModel> OrdenarReporteBaseBono(
+            List<NominaViewModels.ReporteNominaBaseBonoFilaViewModel> filas,
+            string sortColumn,
+            bool ascending,
+            bool esBono)
+        {
+            var column = (sortColumn ?? string.Empty).ToLowerInvariant();
+            IOrderedEnumerable<NominaViewModels.ReporteNominaBaseBonoFilaViewModel> ordenado = column switch
+            {
+                "codigoempleado" => ascending ? filas.OrderBy(x => x.CodigoEmpleado) : filas.OrderByDescending(x => x.CodigoEmpleado),
+                "nombreempleado" => ascending ? filas.OrderBy(x => x.NombreEmpleado) : filas.OrderByDescending(x => x.NombreEmpleado),
+                "sucursal" => ascending ? filas.OrderBy(x => x.Sucursal) : filas.OrderByDescending(x => x.Sucursal),
+                "cargo" => ascending ? filas.OrderBy(x => x.Cargo) : filas.OrderByDescending(x => x.Cargo),
+                "valorapagar" => ascending
+                    ? filas.OrderBy(x => esBono ? x.BonoValorPagar : x.BaseValorPagar)
+                    : filas.OrderByDescending(x => esBono ? x.BonoValorPagar : x.BaseValorPagar),
+                "totalingresos" => ascending
+                    ? filas.OrderBy(x => esBono ? x.BonoTotalIngresos : x.BaseTotalIngresos)
+                    : filas.OrderByDescending(x => esBono ? x.BonoTotalIngresos : x.BaseTotalIngresos),
+                "inss" => ascending ? filas.OrderBy(x => x.BaseInssLaboral) : filas.OrderByDescending(x => x.BaseInssLaboral),
+                "otrasdeducciones" => ascending
+                    ? filas.OrderBy(x => esBono ? x.BonoOtrasDeducciones : x.BaseOtrasDeducciones)
+                    : filas.OrderByDescending(x => esBono ? x.BonoOtrasDeducciones : x.BaseOtrasDeducciones),
+                "adelanto" => ascending
+                    ? filas.OrderBy(x => esBono ? x.BonoAdelanto : x.BaseAdelanto)
+                    : filas.OrderByDescending(x => esBono ? x.BonoAdelanto : x.BaseAdelanto),
+                "prestamo" => ascending
+                    ? filas.OrderBy(x => esBono ? x.BonoPrestamo : x.BasePrestamo)
+                    : filas.OrderByDescending(x => esBono ? x.BonoPrestamo : x.BasePrestamo),
+                "totaldeducciones" => ascending
+                    ? filas.OrderBy(x => esBono ? x.BonoTotalDeduccionesPlanilla : x.BaseTotalDeduccionesPlanilla)
+                    : filas.OrderByDescending(x => esBono ? x.BonoTotalDeduccionesPlanilla : x.BaseTotalDeduccionesPlanilla),
+                "neto" => ascending
+                    ? filas.OrderBy(x => esBono ? x.BonoNetoPagar : x.BaseNetoPagar)
+                    : filas.OrderByDescending(x => esBono ? x.BonoNetoPagar : x.BaseNetoPagar),
+                _ => ascending ? filas.OrderBy(x => x.NombreEmpleado) : filas.OrderByDescending(x => x.NombreEmpleado)
+            };
+
+            return ordenado.ToList();
         }
 
         private IActionResult DescargarExcelNominaPeriodo(NominaViewModels.GestionNominaViewModel modelo, int? sucursalId)
@@ -687,7 +820,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         private static void CrearHojaPlanilla(ExcelPackage package, NominaViewModels.ReporteNominaBaseBonoViewModel modelo, string nombreHoja, bool esBono)
         {
             var sheet = package.Workbook.Worksheets.Add(nombreHoja);
-            const int totalColumns = 19;
+            const int totalColumns = 17;
 
             sheet.Cells[1, 1, 1, totalColumns].Merge = true;
             sheet.Cells[1, 1].Value = (modelo.SucursalNombre == "Todas las sucursales" ? "M&M T-FINANCIA" : modelo.SucursalNombre).ToUpperInvariant();
@@ -703,7 +836,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
             var headers = new[]
             {
-                "Nombre del Trabajador", "No. Trabajador", "Contrato", "INSS", "Cargo", "Sucursal",
+                "Nombre del Trabajador", "Codigo", "Cargo", "Sucursal",
                 "Periodo a Pagar", "Salario Mensual", "Moneda", "Valor a Pagar",
                 "Salario Quincenal", "Total Ingresos (C$)", "INSS Laboral", "Otras Deducciones",
                 "Adelanto Salarial", "Prestamos", "Suman Deducciones C$", "Salario Neto a Recibir (C$)", "Firma"
@@ -731,66 +864,68 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 var neto = esBono ? item.BonoNetoPagar : item.BaseNetoPagar;
 
                 sheet.Cells[row, 1].Value = item.NombreEmpleado;
-                sheet.Cells[row, 2].Value = numero++;
-                sheet.Cells[row, 3].Value = "Fijo";
-                sheet.Cells[row, 4].Value = item.CodigoEmpleado;
-                sheet.Cells[row, 5].Value = item.Cargo;
-                sheet.Cells[row, 6].Value = item.Sucursal;
-                sheet.Cells[row, 7].Value = "Quincenal";
-                sheet.Cells[row, 8].Value = salarioMensual;
-                sheet.Cells[row, 9].Value = "Cordoba (C$)";
-                sheet.Cells[row, 10].Value = valorPagar;
-                sheet.Cells[row, 11].Value = valorPagar;
-                sheet.Cells[row, 12].Value = totalIngresos;
-                sheet.Cells[row, 13].Value = inss;
-                sheet.Cells[row, 14].Value = otras;
-                sheet.Cells[row, 15].Value = adelanto;
-                sheet.Cells[row, 16].Value = prestamo;
-                sheet.Cells[row, 17].Value = totalDeducciones;
-                sheet.Cells[row, 18].Value = neto;
-                sheet.Cells[row, 19].Value = string.Empty;
+                sheet.Cells[row, 2].Value = item.CodigoEmpleado;
+                sheet.Cells[row, 3].Value = item.Cargo;
+                sheet.Cells[row, 4].Value = item.Sucursal;
+                sheet.Cells[row, 5].Value = "Quincenal";
+                sheet.Cells[row, 6].Value = salarioMensual;
+                sheet.Cells[row, 7].Value = "Cordoba (C$)";
+                sheet.Cells[row, 8].Value = valorPagar;
+                sheet.Cells[row, 9].Value = valorPagar;
+                sheet.Cells[row, 10].Value = totalIngresos;
+                sheet.Cells[row, 11].Value = inss;
+                sheet.Cells[row, 12].Value = otras;
+                sheet.Cells[row, 13].Value = adelanto;
+                sheet.Cells[row, 14].Value = prestamo;
+                sheet.Cells[row, 15].Value = totalDeducciones;
+                sheet.Cells[row, 16].Value = neto;
+                sheet.Cells[row, 17].Value = string.Empty;
                 row++;
             }
 
             var totalRow = row;
             sheet.Cells[totalRow, 1].Value = "Totales";
-            sheet.Cells[totalRow, 1, totalRow, 7].Merge = true;
-            sheet.Cells[totalRow, 8].Value = filas.Sum(x => esBono ? x.BonoSalarioMensual : x.BaseSalarioMensual);
-            sheet.Cells[totalRow, 10].Value = filas.Sum(x => esBono ? x.BonoValorPagar : x.BaseValorPagar);
-            sheet.Cells[totalRow, 11].Value = filas.Sum(x => esBono ? x.BonoValorPagar : x.BaseValorPagar);
-            sheet.Cells[totalRow, 12].Value = filas.Sum(x => esBono ? x.BonoTotalIngresos : x.BaseTotalIngresos);
-            sheet.Cells[totalRow, 13].Value = filas.Sum(x => esBono ? x.BonoInssLaboral : x.BaseInssLaboral);
-            sheet.Cells[totalRow, 14].Value = filas.Sum(x => esBono ? x.BonoOtrasDeducciones : x.BaseOtrasDeducciones);
-            sheet.Cells[totalRow, 15].Value = filas.Sum(x => esBono ? x.BonoAdelanto : x.BaseAdelanto);
-            sheet.Cells[totalRow, 16].Value = filas.Sum(x => esBono ? x.BonoPrestamo : x.BasePrestamo);
-            sheet.Cells[totalRow, 17].Value = filas.Sum(x => esBono ? x.BonoTotalDeduccionesPlanilla : x.BaseTotalDeduccionesPlanilla);
-            sheet.Cells[totalRow, 18].Value = filas.Sum(x => esBono ? x.BonoNetoPagar : x.BaseNetoPagar);
+            sheet.Cells[totalRow, 1, totalRow, 5].Merge = true;
+            sheet.Cells[totalRow, 6].Value = filas.Sum(x => esBono ? x.BonoSalarioMensual : x.BaseSalarioMensual);
+            sheet.Cells[totalRow, 8].Value = filas.Sum(x => esBono ? x.BonoValorPagar : x.BaseValorPagar);
+            sheet.Cells[totalRow, 9].Value = filas.Sum(x => esBono ? x.BonoValorPagar : x.BaseValorPagar);
+            sheet.Cells[totalRow, 10].Value = filas.Sum(x => esBono ? x.BonoTotalIngresos : x.BaseTotalIngresos);
+            sheet.Cells[totalRow, 11].Value = filas.Sum(x => esBono ? x.BonoInssLaboral : x.BaseInssLaboral);
+            sheet.Cells[totalRow, 12].Value = filas.Sum(x => esBono ? x.BonoOtrasDeducciones : x.BaseOtrasDeducciones);
+            sheet.Cells[totalRow, 13].Value = filas.Sum(x => esBono ? x.BonoAdelanto : x.BaseAdelanto);
+            sheet.Cells[totalRow, 14].Value = filas.Sum(x => esBono ? x.BonoPrestamo : x.BasePrestamo);
+            sheet.Cells[totalRow, 15].Value = filas.Sum(x => esBono ? x.BonoTotalDeduccionesPlanilla : x.BaseTotalDeduccionesPlanilla);
+            sheet.Cells[totalRow, 16].Value = filas.Sum(x => esBono ? x.BonoNetoPagar : x.BaseNetoPagar);
 
             var footerRow = totalRow + 5;
             sheet.Cells[footerRow, 5].Value = "Elaborado Por";
-            sheet.Cells[footerRow, 14].Value = "Revisado Por";
+            sheet.Cells[footerRow, 12].Value = "Revisado Por";
             sheet.Cells[footerRow, 5, footerRow, 8].Style.Border.Top.Style = ExcelBorderStyle.Thin;
-            sheet.Cells[footerRow, 14, footerRow, 17].Style.Border.Top.Style = ExcelBorderStyle.Thin;
+            sheet.Cells[footerRow, 12, footerRow, 15].Style.Border.Top.Style = ExcelBorderStyle.Thin;
 
             sheet.Cells[5, 1, 5, totalColumns].Style.Font.Bold = true;
             sheet.Cells[5, 1, 5, totalColumns].Style.Fill.PatternType = ExcelFillStyle.Solid;
             sheet.Cells[5, 1, 5, totalColumns].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(221, 235, 247));
             sheet.Cells[6, 1, Math.Max(totalRow, 6), totalColumns].Style.Fill.PatternType = ExcelFillStyle.Solid;
-            sheet.Cells[6, 1, Math.Max(totalRow, 6), 17].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(253, 233, 217));
-            sheet.Cells[6, 19, Math.Max(totalRow, 6), 19].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(242, 242, 242));
+            sheet.Cells[6, 1, Math.Max(totalRow, 6), 15].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(253, 233, 217));
+            sheet.Cells[6, 16, Math.Max(totalRow, 6), 16].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(226, 239, 218));
+            sheet.Cells[6, 16, Math.Max(totalRow, 6), 16].Style.Font.Color.SetColor(DrawingColor.FromArgb(0, 97, 0));
+            sheet.Cells[6, 17, Math.Max(totalRow, 6), 17].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(242, 242, 242));
             sheet.Cells[5, 1, totalRow, totalColumns].Style.Border.BorderAround(ExcelBorderStyle.Thin);
             sheet.Cells[5, 1, totalRow, totalColumns].Style.Border.Top.Style = ExcelBorderStyle.Thin;
             sheet.Cells[5, 1, totalRow, totalColumns].Style.Border.Left.Style = ExcelBorderStyle.Thin;
             sheet.Cells[5, 1, totalRow, totalColumns].Style.Border.Right.Style = ExcelBorderStyle.Thin;
             sheet.Cells[5, 1, totalRow, totalColumns].Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
-            sheet.Cells[6, 8, totalRow, 17].Style.Numberformat.Format = "#,##0.00";
+            sheet.Cells[6, 6, totalRow, 6].Style.Numberformat.Format = "#,##0.00";
+            sheet.Cells[6, 8, totalRow, 16].Style.Numberformat.Format = "#,##0.00";
             sheet.Cells[totalRow, 1, totalRow, totalColumns].Style.Font.Bold = true;
             sheet.Cells[totalRow, 1, totalRow, totalColumns].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(221, 235, 247));
+            sheet.Cells[totalRow, 16].Style.Font.Color.SetColor(DrawingColor.Black);
 
             sheet.Column(1).Width = 36;
             sheet.Column(5).Width = 24;
             sheet.Column(6).Width = 22;
-            sheet.Column(18).Width = 28;
+            sheet.Column(16).Width = 28;
             sheet.Cells[1, 1, footerRow, totalColumns].Style.VerticalAlignment = ExcelVerticalAlignment.Center;
             sheet.Cells[1, 1, footerRow, totalColumns].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
             sheet.Cells[6, 1, totalRow, 1].Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;

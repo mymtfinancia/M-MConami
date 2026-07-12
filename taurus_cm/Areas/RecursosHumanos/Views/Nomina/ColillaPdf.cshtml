@@ -1,272 +1,468 @@
 @using taurus_cm.Models.RecursosHumanos.ViewModel
 @model NominaViewModels.VerDetalleNominaViewModel
+
 @{
     Layout = null;
+
     string TextoConceptoNomina(string valor) =>
-        string.Equals(valor, "Bono Fijo", StringComparison.OrdinalIgnoreCase) ? "Viatico" : valor;
+        string.Equals(valor, "Bono Fijo", StringComparison.OrdinalIgnoreCase)
+            ? "Viático"
+            : valor;
 }
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+
     <title>Colilla de pago</title>
+
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: Arial, Helvetica, sans-serif;
-            font-size: 12px;
-            color: #1f2937;
-            margin: 20px;
-        }
-
-        .sheet {
-            border: 1px solid #d1d5db;
-            padding: 18px;
-        }
-
-        .header {
-            border-bottom: 2px solid #1d4ed8;
-            padding-bottom: 10px;
-            margin-bottom: 16px;
-        }
-
-        .title {
-            font-size: 20px;
-            font-weight: 700;
-            color: #111827;
-            margin: 0 0 4px 0;
-        }
-
-        .subtitle {
-            font-size: 11px;
-            color: #4b5563;
             margin: 0;
-        }
-
-        .meta {
-            width: 100%;
-            border-collapse: collapse;
-            margin-bottom: 16px;
-        }
-
-        .meta td {
-            padding: 4px 0;
-            vertical-align: top;
-        }
-
-        .label {
-            font-weight: 700;
-            color: #374151;
-            width: 120px;
-        }
-
-        .summary {
-            width: 100%;
-            border-collapse: separate;
-            border-spacing: 8px 0;
-            margin: 0 -8px 16px -8px;
-        }
-
-        .summary td {
-            border: 1px solid #dbeafe;
-            background: #f8fbff;
-            padding: 10px 12px;
-            width: 33.33%;
-        }
-
-        .summary .k {
-            display: block;
-            font-size: 10px;
-            color: #6b7280;
-            text-transform: uppercase;
-            margin-bottom: 4px;
-        }
-
-        .summary .v {
-            display: block;
-            font-size: 16px;
-            font-weight: 700;
+            padding: 10px;
+            background: #ffffff;
             color: #111827;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11px;
         }
 
-        .grid {
+        .colilla {
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            border: 1px solid #64748b;
+            background: #ffffff;
+        }
+
+        .encabezado {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 18px;
+            border-bottom: 2px solid #334155;
         }
 
-        .grid th {
-            text-align: left;
-            background: #eff6ff;
-            color: #1e3a8a;
-            font-size: 11px;
-            text-transform: uppercase;
-            padding: 8px;
-            border: 1px solid #dbeafe;
+            .encabezado td {
+                padding: 8px 10px;
+                vertical-align: middle;
+            }
+
+        .empresa {
+            width: 55%;
         }
 
-        .grid td {
-            padding: 7px 8px;
-            border: 1px solid #e5e7eb;
+        .empresa-nombre {
+            font-size: 17px;
+            font-weight: 700;
+            color: #0f172a;
         }
 
-        .amount {
+        .empresa-subtitulo {
+            margin-top: 2px;
+            font-size: 9px;
+            color: #64748b;
+        }
+
+        .titulo-colilla {
+            width: 45%;
             text-align: right;
+        }
+
+            .titulo-colilla strong {
+                display: block;
+                font-size: 18px;
+                color: #047857;
+            }
+
+            .titulo-colilla span {
+                display: block;
+                margin-top: 2px;
+                font-size: 10px;
+                color: #475569;
+            }
+
+        .datos-empleado {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+            .datos-empleado td {
+                border: 1px solid #cbd5e1;
+                padding: 6px 8px;
+            }
+
+        .etiqueta {
+            width: 11%;
+            background: #f1f5f9;
+            color: #475569;
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .valor {
+            color: #0f172a;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .resumen {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+            .resumen td {
+                width: 33.333%;
+                padding: 8px 10px;
+                border: 1px solid #cbd5e1;
+            }
+
+        .resumen-label {
+            display: block;
+            margin-bottom: 2px;
+            color: #64748b;
+            font-size: 9px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .resumen-valor {
+            display: block;
+            color: #0f172a;
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .deduccion-valor {
+            color: #dc2626;
+        }
+
+        .neto-valor {
+            color: #047857;
+        }
+
+        .detalle-contenedor {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+            .detalle-contenedor > tbody > tr > td {
+                width: 50%;
+                padding: 0;
+                vertical-align: top;
+            }
+
+                .detalle-contenedor > tbody > tr > td:first-child {
+                    border-right: 1px solid #94a3b8;
+                }
+
+        .titulo-seccion {
+            margin: 0;
+            padding: 6px 8px;
+            background: #e2e8f0;
+            border-bottom: 1px solid #94a3b8;
+            color: #0f172a;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .tabla-detalle {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+            .tabla-detalle th {
+                padding: 5px 8px;
+                background: #f8fafc;
+                border-bottom: 1px solid #cbd5e1;
+                color: #475569;
+                font-size: 9px;
+                text-align: left;
+                text-transform: uppercase;
+            }
+
+            .tabla-detalle td {
+                padding: 5px 8px;
+                border-bottom: 1px solid #e2e8f0;
+                font-size: 10px;
+            }
+
+            .tabla-detalle tr:last-child td {
+                border-bottom: none;
+            }
+
+        .monto {
+            width: 110px;
+            text-align: right !important;
             white-space: nowrap;
         }
 
-        .two-col {
+        .detalle-secundario {
+            display: block;
+            margin-top: 1px;
+            color: #64748b;
+            font-size: 8px;
+        }
+
+        .sin-movimientos {
+            padding: 10px !important;
+            color: #64748b;
+            text-align: center;
+            font-style: italic;
+        }
+
+        .pie {
             width: 100%;
-            border-collapse: separate;
-            border-spacing: 14px 0;
+            border-collapse: collapse;
+            border-top: 2px solid #334155;
         }
 
-        .two-col td {
-            vertical-align: top;
-            width: 50%;
+            .pie td {
+                padding: 8px 10px;
+                vertical-align: middle;
+            }
+
+        .pie-descripcion {
+            width: 55%;
+            color: #64748b;
+            font-size: 9px;
         }
 
-        .section-title {
-            font-size: 13px;
-            font-weight: 700;
-            color: #111827;
-            margin: 0 0 8px 0;
-        }
-
-        .muted {
-            color: #6b7280;
-        }
-
-        .footer {
-            border-top: 1px solid #d1d5db;
-            padding-top: 10px;
-            margin-top: 16px;
-        }
-
-        .neto {
-            font-size: 18px;
-            font-weight: 700;
+        .pie-neto {
+            width: 45%;
+            text-align: right;
             color: #047857;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        @@media print {
+            @@page {
+                size: landscape;
+                margin: 8mm;
+            }
+
+            body {
+                padding: 0;
+            }
+
+            .colilla {
+                max-width: none;
+                page-break-inside: avoid;
+            }
         }
     </style>
 </head>
+
 <body>
-    <div class="sheet">
-        <div class="header">
-            <p class="title">Colilla de Pago</p>
-            <p class="subtitle">@Model.NombrePeriodo | Fecha de pago: @Model.FechaPago</p>
-        </div>
 
-        <table class="meta">
-            <tr>
-                <td class="label">Empleado</td>
-                <td>@Model.NombreEmpleado</td>
-                <td class="label">Codigo</td>
-                <td>@Model.CodigoEmpleado</td>
-            </tr>
-            <tr>
-                <td class="label">Cargo</td>
-                <td>@Model.Cargo</td>
-                <td class="label">Estado</td>
-                <td>@Model.Estado</td>
-            </tr>
-        </table>
+    <div class="colilla">
 
-        <table class="summary">
+        <!-- Encabezado -->
+        <table class="encabezado">
             <tr>
-                <td>
-                    <span class="k">Ingresos</span>
-                    <span class="v">C$ @Model.TotalIngresos.ToString("N2")</span>
+                <td class="empresa">
+                    <div class="empresa-nombre">
+                        M&amp;M T-FINANCIA
+                    </div>
+
+                    <div class="empresa-subtitulo">
+                        Comprobante individual de pago
+                    </div>
                 </td>
-                <td>
-                    <span class="k">Deducciones</span>
-                    <span class="v">C$ @Model.TotalDeducciones.ToString("N2")</span>
-                </td>
-                <td>
-                    <span class="k">Neto a pagar</span>
-                    <span class="v">C$ @Model.NetoPagar.ToString("N2")</span>
+
+                <td class="titulo-colilla">
+                    <span>
+                        @Model.NombrePeriodo
+                    </span>
                 </td>
             </tr>
         </table>
 
-        <table class="two-col">
+        <!-- Datos principales -->
+        <table class="datos-empleado">
+            <tr>
+                <td class="etiqueta">Empleado</td>
+                <td class="valor">
+                    @Model.NombreEmpleado
+                </td>
+
+                <td class="etiqueta">Código</td>
+                <td class="valor">
+                    @Model.CodigoEmpleado
+                </td>
+
+                <td class="etiqueta">Fecha pago</td>
+                <td class="valor">
+                    @Model.FechaPago
+                </td>
+            </tr>
+
+        </table>
+        <br />
+        <!-- Resumen -->
+        <table class="resumen">
             <tr>
                 <td>
-                    <p class="section-title">Ingresos</p>
-                    <table class="grid">
-                        <thead>
-                            <tr>
-                                <th>Concepto</th>
-                                <th class="amount">Monto</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @if (Model.ListaIngresos.Any())
-                            {
-                                foreach (var item in Model.ListaIngresos)
+                    <span class="resumen-label">
+                        Total ingresos
+                    </span>
+
+                    <span class="resumen-valor">
+                        C$ @Model.TotalIngresos.ToString("N2")
+                    </span>
+                </td>
+
+                <td>
+                    <span class="resumen-label">
+                        Total deducciones
+                    </span>
+
+                    <span class="resumen-valor deduccion-valor">
+                        C$ @Model.TotalDeducciones.ToString("N2")
+                    </span>
+                </td>
+
+                <td>
+                    <span class="resumen-label">
+                        Neto a pagar
+                    </span>
+
+                    <span class="resumen-valor neto-valor">
+                        C$ @Model.NetoPagar.ToString("N2")
+                    </span>
+                </td>
+            </tr>
+        </table>
+        <br />
+        <!-- Ingresos y deducciones -->
+        <table class="detalle-contenedor">
+            <tbody>
+                <tr>
+
+                    <!-- Ingresos -->
+                    <td>
+                        <div class="titulo-seccion">
+                            Ingresos
+                        </div>
+
+                        <table class="tabla-detalle">
+                            <thead>
+                                <tr>
+                                    <th>Concepto</th>
+                                    <th class="monto">Monto</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @if (Model.ListaIngresos != null &&
+                                                                Model.ListaIngresos.Any())
+                                {
+                                    foreach (var ingreso in Model.ListaIngresos)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @TextoConceptoNomina(ingreso.Nombre)
+
+                                                @if (!string.IsNullOrWhiteSpace(ingreso.Detalle))
+                                                {
+                                                    <span class="detalle-secundario">
+                                                        @ingreso.Detalle
+                                                    </span>
+                                                }
+                                            </td>
+
+                                            <td class="monto">
+                                                C$ @ingreso.Monto.ToString("N2")
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
                                 {
                                     <tr>
-                                        <td>
-                                            @TextoConceptoNomina(item.Nombre)
-                                            @if (!string.IsNullOrWhiteSpace(item.Detalle))
-                                            {
-                                                <span class="muted">(@item.Detalle)</span>
-                                            }
+                                        <td colspan="2" class="sin-movimientos">
+                                            Sin ingresos registrados
                                         </td>
-                                        <td class="amount">C$ @item.Monto.ToString("N2")</td>
                                     </tr>
                                 }
-                            }
-                            else
-                            {
+                            </tbody>
+                        </table>
+                    </td>
+
+                    <!-- Deducciones -->
+                    <td>
+                        <div class="titulo-seccion">
+                            Deducciones
+                        </div>
+
+                        <table class="tabla-detalle">
+                            <thead>
                                 <tr>
-                                    <td colspan="2" class="muted">Sin movimientos.</td>
+                                    <th>Concepto</th>
+                                    <th class="monto">Monto</th>
                                 </tr>
-                            }
-                        </tbody>
-                    </table>
-                </td>
-                <td>
-                    <p class="section-title">Deducciones</p>
-                    <table class="grid">
-                        <thead>
-                            <tr>
-                                <th>Concepto</th>
-                                <th class="amount">Monto</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @if (Model.ListaDeducciones.Any())
-                            {
-                                foreach (var item in Model.ListaDeducciones)
+                            </thead>
+
+                            <tbody>
+                                @if (Model.ListaDeducciones != null &&
+                                                                Model.ListaDeducciones.Any())
+                                {
+                                    foreach (var deduccion in Model.ListaDeducciones)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @TextoConceptoNomina(deduccion.Nombre)
+
+                                                @if (!string.IsNullOrWhiteSpace(deduccion.Detalle))
+                                                {
+                                                    <span class="detalle-secundario">
+                                                        @deduccion.Detalle
+                                                    </span>
+                                                }
+                                            </td>
+
+                                            <td class="monto deduccion-valor">
+                                                C$ @deduccion.Monto.ToString("N2")
+                                            </td>
+                                        </tr>
+                                    }
+                                }
+                                else
                                 {
                                     <tr>
-                                        <td>
-                                            @TextoConceptoNomina(item.Nombre)
-                                            @if (!string.IsNullOrWhiteSpace(item.Detalle))
-                                            {
-                                                <span class="muted">(@item.Detalle)</span>
-                                            }
+                                        <td colspan="2" class="sin-movimientos">
+                                            Sin deducciones registradas
                                         </td>
-                                        <td class="amount">C$ @item.Monto.ToString("N2")</td>
                                     </tr>
                                 }
-                            }
-                            else
-                            {
-                                <tr>
-                                    <td colspan="2" class="muted">Sin movimientos.</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <br />
+        <br />
+        <!-- Pie -->
+        <table class="pie">
+            <tr>
+                <td class="pie-descripcion">
+                    Documento generado automáticamente por el Sistema de Recursos Humanos.
+                </td>
+
+                <td class="pie-neto">
+                    Neto: C$ @Model.NetoPagar.ToString("N2")
                 </td>
             </tr>
         </table>
 
-        <div class="footer">
-            <div class="neto">Neto a pagar: C$ @Model.NetoPagar.ToString("N2")</div>
-            <div class="muted">Documento generado automaticamente por Sistema de Cartera.</div>
-        </div>
     </div>
+
 </body>
 </html>

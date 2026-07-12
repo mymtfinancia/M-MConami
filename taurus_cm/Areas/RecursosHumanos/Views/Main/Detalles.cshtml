@@ -4,6 +4,11 @@
 @{
     ViewBag.Title = "Expediente Digital";
 
+
+    taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
+    var puedeEditar = securityModel?.PermisoPorRecurso.PuedeEditar == true;
+    var puedeEliminar = securityModel?.PermisoPorRecurso.PuedeEliminar == true;
+
     int[] CalcularEdad(DateOnly fechaNacimiento)
     {
         var fechaHoy = DateOnly.FromDateTime(DateTime.Today);
@@ -56,9 +61,12 @@
             <a href="javascript:void(0)" onclick="history.back()" class="btn btn-outline-secondary">
                 <i class="ti ti-arrow-left me-1"></i> Volver
             </a>
-            <a href="@Url.Action("Editar", "Main", new { area = "RecursosHumanos", id = Model.empleado.Id })" class="btn btn-primary">
-                <i class="ti ti-pencil me-1"></i> Editar Expediente
-            </a>
+            @if (securityModel.PermisoPorRecurso.PuedeEditar)
+            {
+                <a href="@Url.Action("Editar", "Main", new { area = "RecursosHumanos", id = Model.empleado.Id })" class="btn btn-primary">
+                    <i class="ti ti-pencil me-1"></i> Editar Expediente
+                </a>
+            }
         </div>
     </div>
 
