@@ -144,10 +144,12 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     Concepto = x.Concepto ?? string.Empty,
                     TipoAplicacion = x.TipoAplicacion ?? string.Empty,
                     TipoDeduccion = x.TipoDeduccion ?? string.Empty,
+                    TipoNomina = x.TipoNomina ?? "EMPLEADO",
                     Porcentaje = x.Porcentaje,
                     MontoAplicadoBase = x.MontoAplicadoBase ?? 0,
                     MontoAplicadoBono = x.MontoAplicadoBono ?? 0,
                     AfectaIr = x.AfectaIr ?? false,
+                    PrestacionesLey = x.PrestacionesLey,
                     Aprobado = x.Aprobado ?? false,
                     Activa = x.Activa,
                     PuedeDescartar = x.Activa
@@ -437,7 +439,9 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             var empleadoId = await ResolverEmpleadoIdAsync(vm.EmpleadoId);
 
             ValidarModelo(vm);
-            await ValidarProteccionMinimaNominaAsync(empleadoId, vm.FechaInicio.Date, vm.TipoAplicacion, vm.Monto);
+
+            if (vm.TipoNomina == "EMPLEADO")
+                await ValidarProteccionMinimaNominaAsync(empleadoId, vm.FechaInicio.Date, vm.TipoAplicacion, vm.Monto);
 
             switch (vm.TipoDeduccion)
             {
@@ -449,7 +453,9 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                             @Monto={vm.Monto},
                             @Concepto={vm.Concepto},
                             @AfectaIR={vm.AfectaIR},
-                            @TipoAplicacion={vm.TipoAplicacion}");
+                            @TipoAplicacion={vm.TipoAplicacion},
+                            @TipoNomina={vm.TipoNomina},
+                            @PrestacionesLey={vm.PrestacionesLey}");
                     break;
 
                 case "CICLICA":
@@ -461,7 +467,9 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                             @Monto={vm.Monto},
                             @Concepto={vm.Concepto},
                             @AfectaIR={vm.AfectaIR},
-                            @TipoAplicacion={vm.TipoAplicacion}");
+                            @TipoAplicacion={vm.TipoAplicacion},
+                            @TipoNomina={vm.TipoNomina},
+                            @PrestacionesLey={vm.PrestacionesLey}");
                     break;
 
                 default:
@@ -597,6 +605,12 @@ namespace taurus_cm.DataAccess.RecursosHumanos
 
             if (vm.TipoAplicacion is not ("BASE" or "BONO" or "MIXTO"))
                 throw new InvalidOperationException("Tipo de aplicacion invalido.");
+
+            if (string.IsNullOrWhiteSpace(vm.TipoNomina))
+                vm.TipoNomina = "EMPLEADO";
+
+            if (vm.TipoNomina is not ("EMPLEADO" or "COMISION"))
+                throw new InvalidOperationException("Tipo de nomina invalido.");
 
             if (vm.TipoDeduccion == "CICLICA")
             {

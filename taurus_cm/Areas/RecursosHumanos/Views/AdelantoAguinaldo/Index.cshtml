@@ -319,16 +319,17 @@
                                             <table class="table table-sm table-bordered mb-2">
                                                 <thead class="table-light">
                                                     <tr>
-                                                        <th>Tipo nómina</th>
+                                                        <th>Mes</th>
                                                         <th>Periodo</th>
                                                         <th class="text-end">Base</th>
                                                         <th class="text-end">Comisión / viático</th>
-                                                        <th class="text-end">Total</th>
+                                                        <th class="text-end">Deducción legal</th>
+                                                        <th class="text-end">Total prestaciones</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody id="previewNominas">
                                                     <tr>
-                                                        <td colspan="5" class="text-center text-muted">Calcula para ver el detalle de nóminas.</td>
+                                                        <td colspan="6" class="text-center text-muted">Calcula para ver el detalle de nóminas.</td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -377,6 +378,14 @@
                 return Number.isNaN(date.getTime()) ? '-' : date.toLocaleDateString('es-NI');
             };
 
+            const formatMonth = value => {
+                if (!value) return '-';
+                const date = new Date(value);
+                return Number.isNaN(date.getTime())
+                    ? '-'
+                    : date.toLocaleDateString('es-NI', { month: 'long', year: 'numeric' });
+            };
+
             const formatNumber = value => {
                 const number = Number(value || 0);
                 return number.toLocaleString('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -394,7 +403,7 @@
                 if (!Array.isArray(nominas) || nominas.length === 0) {
                     $('#previewNominas').html(`
                         <tr>
-                            <td colspan="5" class="text-center text-muted">
+                            <td colspan="6" class="text-center text-muted">
                                 No hay nóminas completas en el rango usado. El sistema toma el salario contrato como respaldo para el cálculo.
                             </td>
                         </tr>`);
@@ -403,10 +412,11 @@
 
                 const rows = nominas.map(item => `
                     <tr>
-                        <td>${item.TipoNomina || 'EMPLEADO'}</td>
+                        <td>${formatMonth(item.MesReferencia)}</td>
                         <td>${formatDate(item.FechaInicio)} - ${formatDate(item.FechaFin)}</td>
                         <td class="text-end">${formatMoney(item.TotalIngresosBase)}</td>
                         <td class="text-end">${formatMoney(item.TotalIngresosBono)}</td>
+                        <td class="text-end text-danger">-${formatMoney(item.DeduccionesPrestacionesLey)}</td>
                         <td class="text-end fw-semibold">${formatMoney(item.TotalNomina)}</td>
                     </tr>`).join('');
 

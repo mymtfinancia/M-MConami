@@ -321,7 +321,7 @@ BEGIN
     IF @DiasMesIncompleto < 0
         SET @DiasMesIncompleto = 0;
 
-    ;WITH MesesCompletos AS
+    ;WITH MesesNomina AS
     (
         SELECT
             DATEFROMPARTS(YEAR(NP.FechaFin), MONTH(NP.FechaFin), 1) AS MesReferencia,
@@ -335,8 +335,42 @@ BEGIN
             ON NP.Id = NE.NominaPeriodoId
         WHERE NE.EmpleadoId = @EmpleadoId
           AND NP.FechaFin < @FechaSalida
+          AND ISNULL(NP.TipoNomina, 'EMPLEADO') IN ('EMPLEADO','COMISION')
         GROUP BY YEAR(NP.FechaFin), MONTH(NP.FechaFin)
-        HAVING COUNT(*) >= 2
+    ),
+    DeduccionesPrestaciones AS
+    (
+        SELECT
+            DATEFROMPARTS(YEAR(ISNULL(D.Fecha, D.FechaInicio)), MONTH(ISNULL(D.Fecha, D.FechaInicio)), 1) AS MesReferencia,
+            SUM(
+                CASE
+                    WHEN ISNULL(D.MontoAplicadoBase, 0) + ISNULL(D.MontoAplicadoBono, 0) > 0
+                        THEN ISNULL(D.MontoAplicadoBase, 0) + ISNULL(D.MontoAplicadoBono, 0)
+                    ELSE ISNULL(D.Monto, 0)
+                END
+            ) AS TotalDeduccionPrestaciones
+        FROM RH.Deducciones D
+        WHERE D.EmpleadoId = @EmpleadoId
+          AND ISNULL(D.Aprobado, 0) = 1
+          AND ISNULL(D.PrestacionesLey, 0) = 1
+          AND ISNULL(D.TipoNomina, 'EMPLEADO') IN ('EMPLEADO','COMISION')
+          AND ISNULL(D.Monto, 0) > 0
+          AND ISNULL(D.Fecha, D.FechaInicio) < @FechaSalida
+        GROUP BY YEAR(ISNULL(D.Fecha, D.FechaInicio)), MONTH(ISNULL(D.Fecha, D.FechaInicio))
+    ),
+    MesesCompletos AS
+    (
+        SELECT
+            M.MesReferencia,
+            M.CantidadNominas,
+            CASE
+                WHEN M.TotalMes - ISNULL(DP.TotalDeduccionPrestaciones, 0) < 0 THEN 0
+                ELSE M.TotalMes - ISNULL(DP.TotalDeduccionPrestaciones, 0)
+            END AS TotalMes
+        FROM MesesNomina M
+        LEFT JOIN DeduccionesPrestaciones DP
+            ON DP.MesReferencia = M.MesReferencia
+        WHERE M.CantidadNominas >= 2
     ),
     Ultimos6 AS
     (
@@ -370,6 +404,8 @@ BEGIN
 
     IF ISNULL(@UltimoSalarioOrdinario, 0) < @SalarioContrato
         SET @UltimoSalarioOrdinario = @SalarioContrato;
+
+    SET @SalarioBaseAguinaldo = @SalarioMasAlto6Meses;
 
     IF @SalarioContrato <= 0
         THROW 52602, 'El empleado no tiene salario valido para liquidacion.', 1;
@@ -538,13 +574,40 @@ BEGIN
     IF OBJECT_ID('Credito.Cartera', 'U') IS NOT NULL
        AND ISNULL(@CedulaEmpleado, '') <> ''
     BEGIN
-        SELECT
-            @SaldoPrestamos = ISNULL(SUM(ISNULL(C.Saldo, 0)), 0)
-        FROM Credito.Cartera C
-        WHERE REPLACE(REPLACE(ISNULL(C.Cedula, ''), '-', ''), ' ', '')
-            = REPLACE(REPLACE(ISNULL(@CedulaEmpleado, ''), '-', ''), ' ', '')
-          AND ISNULL(C.Saldo, 0) > 0
-          AND (C.IdEstado = 4 OR UPPER(ISNULL(C.Estado, '')) = 'ACTIVO');
+        DECLARE @SaldoCreditoColumn SYSNAME;
+        DECLARE @SqlSaldoPrestamos NVARCHAR(MAX);
+
+        SET @SaldoCreditoColumn =
+            CASE
+                WHEN COL_LENGTH('Credito.Cartera', 'Saldo') IS NOT NULL THEN 'Saldo'
+                WHEN COL_LENGTH('Credito.Cartera', 'SaldoActual') IS NOT NULL THEN 'SaldoActual'
+                ELSE NULL
+            END;
+
+        IF @SaldoCreditoColumn IS NOT NULL
+        BEGIN
+            SET @SqlSaldoPrestamos = N'
+                SELECT
+                    @SaldoPrestamosOut = ISNULL(SUM(CAST(ISNULL(C.' + QUOTENAME(@SaldoCreditoColumn) + N', 0) AS DECIMAL(18,2))), 0)
+                FROM Credito.Cartera C
+                WHERE REPLACE(REPLACE(ISNULL(C.Cedula, ''''), ''-'', ''''), '' '', '''')
+                    = REPLACE(REPLACE(ISNULL(@CedulaEmpleadoIn, ''''), ''-'', ''''), '' '', '''')
+                  AND ISNULL(C.' + QUOTENAME(@SaldoCreditoColumn) + N', 0) > 0';
+
+            IF COL_LENGTH('Credito.Cartera', 'IdEstado') IS NOT NULL
+                SET @SqlSaldoPrestamos = @SqlSaldoPrestamos + N'
+                  AND ISNULL(C.IdEstado, 0) NOT IN (3, 5)';
+
+            IF COL_LENGTH('Credito.Cartera', 'Estado') IS NOT NULL
+                SET @SqlSaldoPrestamos = @SqlSaldoPrestamos + N'
+                  AND UPPER(ISNULL(C.Estado, '''')) NOT IN (''CANCELADO'', ''CANCELADA'', ''SANEADO'', ''SANEADA'')';
+
+            EXEC sp_executesql
+                @SqlSaldoPrestamos,
+                N'@CedulaEmpleadoIn NVARCHAR(50), @SaldoPrestamosOut DECIMAL(18,2) OUTPUT',
+                @CedulaEmpleadoIn = @CedulaEmpleado,
+                @SaldoPrestamosOut = @SaldoPrestamos OUTPUT;
+        END
     END
 
     SELECT

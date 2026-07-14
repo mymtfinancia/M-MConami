@@ -63,13 +63,22 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public string Concepto { get; set; } = string.Empty;
         public string TipoAplicacion { get; set; } = string.Empty;
         public string TipoDeduccion { get; set; } = string.Empty;
+        public string TipoNomina { get; set; } = "EMPLEADO";
         public decimal? Porcentaje { get; set; }
         public decimal MontoAplicadoBase { get; set; }
         public decimal MontoAplicadoBono { get; set; }
         public bool AfectaIr { get; set; }
+        public bool PrestacionesLey { get; set; }
         public bool Aprobado { get; set; }
         public bool Activa { get; set; }
         public bool PuedeDescartar { get; set; }
+        public string TipoNominaTexto =>
+            TipoNomina switch
+            {
+                "EMPLEADO" => "Nomina empleado",
+                "COMISION" => "Nomina comision",
+                _ => TipoNomina
+            };
         public string TipoDeduccionTexto =>
             TipoDeduccion switch
             {
@@ -121,6 +130,8 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public DateTime? FechaFin { get; set; }
         public bool AfectaIR { get; set; }
         public string TipoAplicacion { get; set; } = "BASE";
+        public string TipoNomina { get; set; } = "EMPLEADO";
+        public bool PrestacionesLey { get; set; }
         public string Frecuencia { get; set; } = "QUINCENAL";
         public List<EmpleadoSelectVM> Empleados { get; set; } = new();
     }

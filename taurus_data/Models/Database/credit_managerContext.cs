@@ -2770,6 +2770,15 @@ public partial class credit_managerContext : DbContext
                 .IsUnicode(false)
                 .HasDefaultValue("UNICA")
                 .HasAnnotation("Relational:DefaultConstraintName", "DF_Deducciones_TipoDeduccion");
+            entity.Property(e => e.TipoNomina)
+                .IsRequired()
+                .HasMaxLength(20)
+                .IsUnicode(false)
+                .HasDefaultValue("EMPLEADO")
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_Deducciones_TipoNomina");
+            entity.Property(e => e.PrestacionesLey)
+                .HasDefaultValue(false)
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_Deducciones_PrestacionesLey");
 
             entity.HasOne(d => d.Empleado).WithMany(p => p.Deducciones)
                 .HasForeignKey(d => d.EmpleadoId)

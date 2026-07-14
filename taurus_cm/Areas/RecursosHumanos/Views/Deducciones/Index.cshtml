@@ -320,11 +320,27 @@
                                 </select>
                             </div>
 
+                            <div class="col-md-4">
+                                <label class="fw-semibold">Nomina destino</label>
+                                <select class="form-control" name="TipoNomina" id="TipoNomina">
+                                    <option value="EMPLEADO">Nomina empleado</option>
+                                    <option value="COMISION">Nomina comision</option>
+                                </select>
+                            </div>
+
                             <div class="col-md-4" id="divAfectaIR">
                                 <label class="fw-semibold d-block">Afecta IR</label>
                                 <div class="form-check mt-2">
                                     <input type="checkbox" class="form-check-input" name="AfectaIR" id="AfectaIR" />
                                     <label class="form-check-label" for="AfectaIR">Incluir en IR</label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="fw-semibold d-block">Prestaciones de ley</label>
+                                <div class="form-check mt-2">
+                                    <input type="checkbox" class="form-check-input" name="PrestacionesLey" id="PrestacionesLey" value="true" />
+                                    <label class="form-check-label" for="PrestacionesLey">Tomar en cuenta para calculos legales</label>
                                 </div>
                             </div>
 

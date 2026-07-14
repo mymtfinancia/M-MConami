@@ -53,5 +53,9 @@ public partial class Deducciones
 
     public string ObservacionRevision { get; set; }
 
+    public string TipoNomina { get; set; }
+
+    public bool PrestacionesLey { get; set; }
+
     public virtual Empleados Empleado { get; set; }
 }

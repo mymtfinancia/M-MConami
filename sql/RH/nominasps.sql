@@ -112,7 +112,8 @@ ALTER   PROCEDURE [RH].[SP_AplicarDeduccionesNomina]
     @TotalIngresosBono DECIMAL(18,2),
  
     @DeduccionesBase DECIMAL(18,2) OUTPUT,
-    @DeduccionesBono DECIMAL(18,2) OUTPUT
+    @DeduccionesBono DECIMAL(18,2) OUTPUT,
+    @TipoNomina VARCHAR(20) = 'EMPLEADO'
 )
 AS
 BEGIN
@@ -181,6 +182,7 @@ BEGIN
         WHERE d.EmpleadoId = @EmpleadoId
           AND d.Aprobado = 1
           AND d.Activa = 1
+          AND ISNULL(d.TipoNomina, 'EMPLEADO') = @TipoNomina
           AND d.TipoDeduccion = 'UNICA'
           AND d.Fecha BETWEEN @FechaInicio AND @FechaFin;
  
@@ -205,6 +207,7 @@ BEGIN
         WHERE d.EmpleadoId = @EmpleadoId
           AND d.Aprobado = 1
           AND d.Activa = 1
+          AND ISNULL(d.TipoNomina, 'EMPLEADO') = @TipoNomina
           AND d.TipoDeduccion = 'CICLICA'
           AND @FechaFin >= ISNULL(d.FechaInicio, d.Fecha)
           AND @FechaInicio <= ISNULL(d.FechaFin, @FechaFin);
@@ -245,6 +248,7 @@ BEGIN
         WHERE d.EmpleadoId = @EmpleadoId
           AND d.Aprobado = 1
           AND d.Activa = 1
+          AND ISNULL(d.TipoNomina, 'EMPLEADO') = @TipoNomina
           AND d.TipoDeduccion = 'PORCENTUAL'
           AND @FechaFin >= ISNULL(d.FechaInicio, d.Fecha)
           AND @FechaInicio <= ISNULL(d.FechaFin, @FechaFin);
@@ -1509,6 +1513,7 @@ BEGIN
         WHERE D.Aprobado = 1
           AND ISNULL(D.Activa, 1) = 1
           AND ISNULL(D.TipoDeduccion, 'UNICA') = 'UNICA'
+          AND ISNULL(D.TipoNomina, 'EMPLEADO') = @TipoNomina
           AND D.Fecha BETWEEN @FechaInicio AND @FechaFin;
     END
 

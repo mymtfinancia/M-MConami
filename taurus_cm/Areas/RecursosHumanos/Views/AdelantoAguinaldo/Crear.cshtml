@@ -153,12 +153,13 @@
                                                     <th class="text-end">Nóminas</th>
                                                     <th class="text-end">Base</th>
                                                     <th class="text-end">Comisión / viático</th>
-                                                    <th class="text-end">Total</th>
+                                                    <th class="text-end">DeducciÃ³n legal</th>
+                                                    <th class="text-end">Total prestaciones</th>
                                                 </tr>
                                             </thead>
                                             <tbody id="previewNominas">
                                                 <tr>
-                                                    <td colspan="6" class="text-center text-muted">Calcula para ver el detalle mensual.</td>
+                                                    <td colspan="7" class="text-center text-muted">Calcula para ver el detalle mensual.</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -259,7 +260,7 @@
                 if (!Array.isArray(nominas) || nominas.length === 0) {
                     $('#previewNominas').html(`
                         <tr>
-                            <td colspan="6" class="text-center text-muted">
+                            <td colspan="7" class="text-center text-muted">
                                 No hay nóminas completas en el rango usado. El sistema toma el salario contrato como respaldo para el cálculo.
                             </td>
                         </tr>`);
@@ -273,6 +274,7 @@
                         <td class="text-end">${item.CantidadNominas || 0}</td>
                         <td class="text-end">${formatMoney(item.TotalIngresosBase)}</td>
                         <td class="text-end">${formatMoney(item.TotalIngresosBono)}</td>
+                        <td class="text-end text-danger">-${formatMoney(item.DeduccionesPrestacionesLey)}</td>
                         <td class="text-end fw-semibold">${formatMoney(item.TotalNomina)}</td>
                     </tr>`).join('');
 
