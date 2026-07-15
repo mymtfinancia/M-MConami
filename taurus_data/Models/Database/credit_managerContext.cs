@@ -289,6 +289,8 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<Puesto> Puesto { get; set; }
 
+    public virtual DbSet<RangoFechaSoliAdelanto> RangoFechaSoliAdelanto { get; set; }
+
     public virtual DbSet<RangoHoras> RangoHoras { get; set; }
 
     public virtual DbSet<ReciboPagoV> ReciboPagoV { get; set; }
@@ -2732,6 +2734,8 @@ public partial class credit_managerContext : DbContext
 
             entity.HasIndex(e => new { e.EmpleadoId, e.Activa, e.Aprobado, e.TipoDeduccion, e.Fecha }, "IX_Deducciones_Empleado_Estado_Tipo_Fecha");
 
+            entity.HasIndex(e => new { e.EmpleadoId, e.TipoNomina, e.Activa, e.Aprobado, e.TipoDeduccion, e.Fecha, e.FechaInicio, e.FechaFin }, "IX_Deducciones_Empleado_TipoNomina_Estado_Fecha");
+
             entity.Property(e => e.Activa)
                 .HasDefaultValue(true)
                 .HasAnnotation("Relational:DefaultConstraintName", "DF_Deducciones_Activa");
@@ -2739,6 +2743,9 @@ public partial class credit_managerContext : DbContext
                 .HasDefaultValue(false)
                 .HasColumnName("AfectaIR");
             entity.Property(e => e.Aprobado).HasDefaultValue(false);
+            entity.Property(e => e.CajaConfirmacionObservacion).HasMaxLength(500);
+            entity.Property(e => e.CajaConfirmada).HasAnnotation("Relational:DefaultConstraintName", "DF_Deducciones_CajaConfirmada");
+            entity.Property(e => e.CajaConfirmadaEn).HasPrecision(0);
             entity.Property(e => e.Concepto).HasMaxLength(200);
             entity.Property(e => e.CreadoEn)
                 .HasPrecision(0)
@@ -2757,6 +2764,7 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.Observacion).HasMaxLength(500);
             entity.Property(e => e.ObservacionRevision).HasMaxLength(500);
             entity.Property(e => e.Porcentaje).HasColumnType("decimal(10, 4)");
+            entity.Property(e => e.PrestacionesLey).HasAnnotation("Relational:DefaultConstraintName", "DF_Deducciones_PrestacionesLey_Temporal");
             entity.Property(e => e.Referencia).HasMaxLength(100);
             entity.Property(e => e.RevisadoEn).HasPrecision(0);
             entity.Property(e => e.TipoAplicacion)
@@ -2775,10 +2783,7 @@ public partial class credit_managerContext : DbContext
                 .HasMaxLength(20)
                 .IsUnicode(false)
                 .HasDefaultValue("EMPLEADO")
-                .HasAnnotation("Relational:DefaultConstraintName", "DF_Deducciones_TipoNomina");
-            entity.Property(e => e.PrestacionesLey)
-                .HasDefaultValue(false)
-                .HasAnnotation("Relational:DefaultConstraintName", "DF_Deducciones_PrestacionesLey");
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_Deducciones_TipoNomina_Temporal");
 
             entity.HasOne(d => d.Empleado).WithMany(p => p.Deducciones)
                 .HasForeignKey(d => d.EmpleadoId)
@@ -5280,6 +5285,15 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.Nombre)
                 .HasMaxLength(50)
                 .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<RangoFechaSoliAdelanto>(entity =>
+        {
+            entity.ToTable("RangoFechaSoliAdelanto", "Core");
+
+            entity.Property(e => e.Estado)
+                .HasDefaultValue(true)
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_RangoFechaSoliAdelanto_Estado");
         });
 
         modelBuilder.Entity<RangoHoras>(entity =>

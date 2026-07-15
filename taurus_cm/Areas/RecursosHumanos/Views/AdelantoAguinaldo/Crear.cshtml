@@ -69,7 +69,7 @@
                                 </div>
                                 <div class="col-md-6 col-lg-12 col-xl-6">
                                     <label class="form-label fw-semibold">Fecha referencia</label>
-                                    <input type="date" class="form-control" id="FechaReferencia" name="FechaReferencia" value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                                    <input type="date" class="form-control" id="FechaReferencia" name="FechaReferencia" value="@DateTime.Today.ToString("yyyy-MM-dd")" disabled />
                                 </div>
                             </div>
 
@@ -286,12 +286,6 @@
                 $('#previewPlaceholder').removeClass('d-none').show();
                 $('#btnGuardarAdelanto').prop('disabled', true);
             };
-
-            $('#TipoCalculo').on('change', function () {
-                const esCorte = $(this).val() === 'FECHA_CORTE';
-                $('#FechaReferencia').prop('disabled', esCorte);
-                resetPreview();
-            });
 
             $('#EmpleadoId,#Anio,#FechaReferencia').on('change select2:select select2:clear', resetPreview);
 

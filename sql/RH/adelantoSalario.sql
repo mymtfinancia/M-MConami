@@ -33,6 +33,106 @@ BEGIN
         SET @FechaFin = EOMONTH(@FechaProceso);
     END;
 
+    CREATE TABLE #CreditosPersonales
+    (
+        EmpleadoId INT NOT NULL,
+        Orden INT NOT NULL,
+        CodigoCredito NVARCHAR(100) NOT NULL,
+        MontoCuota DECIMAL(18,2) NOT NULL,
+        Saldo DECIMAL(18,2) NOT NULL
+    );
+
+    IF OBJECT_ID('Credito.Cartera', 'U') IS NOT NULL
+       AND OBJECT_ID('Credito.PlanDePago', 'U') IS NOT NULL
+    BEGIN
+        DECLARE
+            @SaldoColumn SYSNAME,
+            @CodigoColumn SYSNAME,
+            @IdCreditoColumn SYSNAME,
+            @SqlCreditos NVARCHAR(MAX);
+
+        SET @SaldoColumn =
+            CASE
+                WHEN COL_LENGTH('Credito.Cartera', 'Saldo') IS NOT NULL THEN 'Saldo'
+                WHEN COL_LENGTH('Credito.Cartera', 'SaldoActual') IS NOT NULL THEN 'SaldoActual'
+                ELSE NULL
+            END;
+
+        SET @CodigoColumn =
+            CASE
+                WHEN COL_LENGTH('Credito.Cartera', 'CodCredito') IS NOT NULL THEN 'CodCredito'
+                WHEN COL_LENGTH('Credito.Cartera', 'CodigoCredito') IS NOT NULL THEN 'CodigoCredito'
+                WHEN COL_LENGTH('Credito.Cartera', 'IdCredito') IS NOT NULL THEN 'IdCredito'
+                WHEN COL_LENGTH('Credito.Cartera', 'Id') IS NOT NULL THEN 'Id'
+                ELSE NULL
+            END;
+
+        SET @IdCreditoColumn =
+            CASE
+                WHEN COL_LENGTH('Credito.Cartera', 'IdCredito') IS NOT NULL THEN 'IdCredito'
+                WHEN COL_LENGTH('Credito.Cartera', 'Id') IS NOT NULL THEN 'Id'
+                ELSE NULL
+            END;
+
+        IF @SaldoColumn IS NOT NULL AND @CodigoColumn IS NOT NULL AND @IdCreditoColumn IS NOT NULL
+        BEGIN
+            SET @SqlCreditos = N'
+                INSERT INTO #CreditosPersonales
+                (
+                    EmpleadoId,
+                    Orden,
+                    CodigoCredito,
+                    MontoCuota,
+                    Saldo
+                )
+                SELECT
+                    E.Id AS EmpleadoId,
+                    ROW_NUMBER() OVER
+                    (
+                        PARTITION BY E.Id
+                        ORDER BY CONVERT(NVARCHAR(100), C.' + QUOTENAME(@CodigoColumn) + N')
+                    ) AS Orden,
+                    CONVERT(NVARCHAR(100), C.' + QUOTENAME(@CodigoColumn) + N') AS CodigoCredito,
+                    CAST(CASE
+                            WHEN C.' + QUOTENAME(@SaldoColumn) + N' <= 0 OR P.Id IS NULL THEN 0
+                            WHEN C.' + QUOTENAME(@SaldoColumn) + N' <
+                                CASE WHEN ISNULL(P.MontoPendiente, 0) > 0 THEN P.MontoPendiente ELSE P.Cuota END
+                            THEN C.' + QUOTENAME(@SaldoColumn) + N'
+                            ELSE CASE WHEN ISNULL(P.MontoPendiente, 0) > 0 THEN P.MontoPendiente ELSE P.Cuota END
+                         END AS DECIMAL(18,2)) AS MontoCuota,
+                    CAST(ISNULL(C.' + QUOTENAME(@SaldoColumn) + N', 0) AS DECIMAL(18,2)) AS Saldo
+                FROM RH.Empleados E
+                INNER JOIN Credito.Cartera C
+                    ON REPLACE(REPLACE(ISNULL(C.Cedula, ''''), ''-'', ''''), '' '', '''')
+                     = REPLACE(REPLACE(ISNULL(E.Cedula, ''''), ''-'', ''''), '' '', '''')
+                OUTER APPLY
+                (
+                    SELECT TOP 1
+                        PP.Id,
+                        PP.NumeroCuota,
+                        PP.FechaPago,
+                        PP.Cuota,
+                        PP.MontoPendiente
+                    FROM Credito.PlanDePago PP
+                    WHERE PP.IdCredito = C.' + QUOTENAME(@IdCreditoColumn) + N'
+                      AND PP.IdEstadoCuota = 1
+                    ORDER BY PP.FechaPago, PP.NumeroCuota, PP.Id
+                ) P
+                WHERE E.EstadoId = 2
+                  AND ISNULL(E.ExcluirPrestamos, 0) = 0
+                  AND (@EmpleadoId IS NULL OR E.Id = @EmpleadoId)
+                  AND (@SucursalTrabajoId IS NULL OR E.SucursalTrabajoId = @SucursalTrabajoId)
+                  AND ISNULL(C.' + QUOTENAME(@SaldoColumn) + N', 0) > 0
+                  AND P.Id IS NOT NULL';
+
+            EXEC sp_executesql
+                @SqlCreditos,
+                N'@EmpleadoId INT, @SucursalTrabajoId INT',
+                @EmpleadoId = @EmpleadoId,
+                @SucursalTrabajoId = @SucursalTrabajoId;
+        END;
+    END;
+
     ;WITH EmpleadosActivos AS
     (
         SELECT
@@ -127,6 +227,8 @@ BEGIN
             ON E.EmpleadoId = D.EmpleadoId
         WHERE ISNULL(D.Activa,1) = 1
           AND ISNULL(D.Aprobado,0) = 1
+          AND ISNULL(D.TipoNomina,'EMPLEADO') = 'EMPLEADO'
+          AND ISNULL(D.Referencia,'') NOT LIKE N'AUTO_CREDITO_NOMINA:%'
           AND
           (
                 (D.TipoDeduccion = 'UNICA' AND D.Fecha BETWEEN @FechaInicio AND @FechaFin)
@@ -137,6 +239,65 @@ BEGIN
                  AND @FechaFin >= ISNULL(D.FechaInicio, D.Fecha)
                  AND @FechaInicio <= ISNULL(D.FechaFin, @FechaFin))
           )
+    ),
+    CreditosAplicables AS
+    (
+        SELECT
+            CP.EmpleadoId,
+            V.TipoAplicacion,
+            SUM(V.Monto) AS Monto
+        FROM #CreditosPersonales CP
+        INNER JOIN EmpleadosActivos E
+            ON E.EmpleadoId = CP.EmpleadoId
+        CROSS APPLY
+        (
+            VALUES
+            (
+                CASE
+                    WHEN ISNULL(E.BonoFijo, 0) <= 0 THEN 'BASE'
+                    WHEN CP.Orden % 2 = 1 AND CP.MontoCuota <= E.BonoFijo THEN 'BONO'
+                    ELSE 'BASE'
+                END,
+                CASE
+                    WHEN ISNULL(E.BonoFijo, 0) <= 0 THEN CP.MontoCuota
+                    WHEN CP.Orden % 2 = 1 AND CP.MontoCuota > E.BonoFijo THEN CP.MontoCuota - E.BonoFijo
+                    ELSE CP.MontoCuota
+                END
+            ),
+            (
+                'BONO',
+                CASE
+                    WHEN ISNULL(E.BonoFijo, 0) > 0
+                     AND CP.Orden % 2 = 1
+                     AND CP.MontoCuota > E.BonoFijo
+                        THEN E.BonoFijo
+                    ELSE 0
+                END
+            )
+        ) V(TipoAplicacion, Monto)
+        WHERE CP.MontoCuota > 0
+          AND V.Monto > 0
+        GROUP BY CP.EmpleadoId, V.TipoAplicacion
+    ),
+    DeduccionesTotales AS
+    (
+        SELECT
+            D.EmpleadoId,
+            D.TipoAplicacion,
+            D.Monto,
+            D.Concepto,
+            D.Referencia
+        FROM DeduccionesAplicables D
+
+        UNION ALL
+
+        SELECT
+            C.EmpleadoId,
+            C.TipoAplicacion,
+            C.Monto,
+            N'Pago de prestamo' AS Concepto,
+            N'AUTO_CREDITO_NOMINA:PROYECCION_ADELANTO' AS Referencia
+        FROM CreditosAplicables C
     ),
     DeduccionesDistribuidas AS
     (
@@ -159,7 +320,7 @@ BEGIN
                 END
             ) AS DeduccionesBono
         FROM EmpleadosActivos E
-        LEFT JOIN DeduccionesAplicables D
+        LEFT JOIN DeduccionesTotales D
             ON D.EmpleadoId = E.EmpleadoId
         GROUP BY E.EmpleadoId
     ),

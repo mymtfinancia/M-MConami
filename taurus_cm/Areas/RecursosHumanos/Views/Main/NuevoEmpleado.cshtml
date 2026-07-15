@@ -4,6 +4,7 @@
 @{
     ViewBag.Title = Model.Id == 0 ? "Nuevo Empleado" : "Editar Empleado";
     var usuarioVinculadoActual = (Model.UsuarioVinculadoId ?? string.Empty).Trim();
+    var puedeAdministrarExclusionPrestamos = ViewBag.PuedeAdministrarExclusionPrestamos == true;
 }
 
 <div class="container-fluid mt-2">
@@ -654,6 +655,31 @@
                                                                                                            value="false" /><label class="form-check-label fw-medium" for="AfectoIR">Afecto IR</label>
                                             </div>
                                         </div>
+                                        @if (puedeAdministrarExclusionPrestamos)
+                                        {
+                                            <div class="col-md-8">
+                                                <div class="excluir-prestamos-card">
+                                                    <div class="d-flex align-items-start">
+                                                        <div class="form-check mr-3 mt-1">
+                                                            <input type="checkbox"
+                                                                   class="form-check-input excluir-prestamos-check"
+                                                                   id="ExcluirPrestamos"
+                                                                   name="ExcluirPrestamos"
+                                                                   value="true"
+                                                                   @(Model.ExcluirPrestamos ? "checked" : "") />
+                                                        </div>
+                                                        <div>
+                                                            <label class="font-weight-bold mb-1 h6 text-warning" for="ExcluirPrestamos">
+                                                                Excluir préstamos activos
+                                                            </label>
+                                                            <div class="text-muted">
+                                                                Al calcular la nómina de empleado no se crearán deducciones automáticas por créditos activos.
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
                                         <div class="col-md-3">
                                             <label for="MetodoPagoId" class="form-label fw-medium">Método Pago</label>
                                             <select id="MetodoPagoId" name="MetodoPagoId" class="form-control">
@@ -1036,6 +1062,20 @@
         .font-weight-bold {
             font-weight: 600;
         }
+
+        .excluir-prestamos-card {
+            border: 1px solid #f59e0b;
+            border-left: 6px solid #f59e0b;
+            border-radius: 10px;
+            background: #fff8e6;
+            padding: 16px 18px;
+        }
+
+        .excluir-prestamos-check {
+            width: 26px;
+            height: 26px;
+            cursor: pointer;
+        }
     </style>
 }
 
@@ -1307,6 +1347,28 @@
                 return false; // Evita submit normal
             });
 
+            $('#ExcluirPrestamos').on('change', function () {
+                const $check = $(this);
+
+                if (!$check.is(':checked')) {
+                    return;
+                }
+
+                Swal.fire({
+                    icon: 'warning',
+                    title: '¿Estás seguro?',
+                    text: 'Este colaborador no se le deducirá préstamos activos al calcular la nómina.',
+                    showCancelButton: true,
+                    confirmButtonText: 'Sí, excluir préstamos',
+                    cancelButtonText: 'Cancelar',
+                    confirmButtonColor: '#f59e0b'
+                }).then((result) => {
+                    if (!result.isConfirmed) {
+                        $check.prop('checked', false);
+                    }
+                });
+            });
+
             function validarEmpleadoForm() {
                 let errores = [];
 
@@ -1385,6 +1447,7 @@
                     CicloSalarialId: parseInt($('#CicloSalarialId').val()) || null,
                     AfectoINSS: $('#AfectoINSS').is(':checked'),
                     AfectoIR: $('#AfectoIR').is(':checked'),
+                    ExcluirPrestamos: $('#ExcluirPrestamos').length ? $('#ExcluirPrestamos').is(':checked') : false,
                     MetodoPagoId: parseInt($('#MetodoPagoId').val()) || null,
                     Banco: $('#Banco').val() || null,
                     NumeroCuenta: $('#NumeroCuenta').val()?.trim() || null,

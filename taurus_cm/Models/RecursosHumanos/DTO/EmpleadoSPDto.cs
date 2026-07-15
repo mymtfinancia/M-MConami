@@ -35,6 +35,7 @@
         public int? CicloSalarialId { get; set; }
         public bool AfectoINSS { get; set; }
         public bool AfectoIR { get; set; }
+        public bool ExcluirPrestamos { get; set; }
         public int? MetodoPagoId { get; set; }
         public string Banco { get; set; }
         public string NumeroCuenta { get; set; }

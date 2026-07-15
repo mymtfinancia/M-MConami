@@ -2,6 +2,13 @@
 
 @{
     ViewData["Title"] = "Perfil de empresa";
+    var rangosAdelanto = (ViewBag.RangosAdelanto as List<RangoFechaSoliAdelanto>) ?? new List<RangoFechaSoliAdelanto>();
+    var rangoAdelanto1 = rangosAdelanto.ElementAtOrDefault(0);
+    var rangoAdelanto2 = rangosAdelanto.ElementAtOrDefault(1);
+    var rango1Inicio = rangoAdelanto1?.DiaInicio ?? 1;
+    var rango1Fin = rangoAdelanto1?.DiaFin ?? 15;
+    var rango2Inicio = rangoAdelanto2?.DiaInicio ?? 16;
+    var rango2Fin = rangoAdelanto2?.DiaFin ?? 31;
 }
 
 <div class="container-fluid flex-grow-1 container-p-y">
@@ -124,6 +131,39 @@
                         <div class="text-muted small">
                             Si esta activo se usa Evolution API. Si esta apagado, el servicio enviara la colilla PDF al correo del colaborador.
                         </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="form-group col-md-3">
+                        <label class="form-label">Validar fecha solicitud de adelanto</label>
+                        <select class="form-control" id="restringirFechaSoliAdelanto">
+                            <option value="false" @(Model.RestringirFechaSoliAdelanto ? "" : "selected")>No</option>
+                            <option value="true" @(Model.RestringirFechaSoliAdelanto ? "selected" : "")>Si</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-md-9">
+                        <label class="form-label">&nbsp;</label>
+                        <div class="text-muted small">
+                            Si esta activo, las solicitudes de adelanto de salario solo podran registrarse en los rangos configurados.
+                        </div>
+                    </div>
+                </div>
+                <div class="row @(Model.RestringirFechaSoliAdelanto ? "" : "d-none")" id="rangosFechaAdelanto">
+                    <div class="form-group col-md-3">
+                        <label class="form-label">Rango 1 - dia inicio</label>
+                        <input class="form-control rango-adelanto-dia" id="rangoAdelanto1DiaInicio" type="number" min="1" max="31" value="@rango1Inicio" />
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label class="form-label">Rango 1 - dia fin</label>
+                        <input class="form-control rango-adelanto-dia" id="rangoAdelanto1DiaFin" type="number" min="1" max="31" value="@rango1Fin" />
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label class="form-label">Rango 2 - dia inicio</label>
+                        <input class="form-control rango-adelanto-dia" id="rangoAdelanto2DiaInicio" type="number" min="1" max="31" value="@rango2Inicio" />
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label class="form-label">Rango 2 - dia fin</label>
+                        <input class="form-control rango-adelanto-dia" id="rangoAdelanto2DiaFin" type="number" min="1" max="31" value="@rango2Fin" />
                     </div>
                 </div>
                 <div class="row ">
@@ -321,10 +361,23 @@
             const porcentageActivo = $("#porcentageActivoNomina").val() === "true";
             const porcentageMinimoNomina = $("#porcentageMinimoNomina").val();
             const mandarColillaInterna = $("#mandarColillaInterna").val() === "true";
+            const restringirFechaSoliAdelanto = $("#restringirFechaSoliAdelanto").val() === "true";
+            const rangoAdelanto1DiaInicio = Number($("#rangoAdelanto1DiaInicio").val() || 1);
+            const rangoAdelanto1DiaFin = Number($("#rangoAdelanto1DiaFin").val() || 15);
+            const rangoAdelanto2DiaInicio = Number($("#rangoAdelanto2DiaInicio").val() || 16);
+            const rangoAdelanto2DiaFin = Number($("#rangoAdelanto2DiaFin").val() || 31);
 
             if (nombreEmpresa == '' || slogan == '') {
                 toastr.warning("Todos los campos son requeridos");
                 return;
+            }
+
+            if (restringirFechaSoliAdelanto) {
+                const dias = [rangoAdelanto1DiaInicio, rangoAdelanto1DiaFin, rangoAdelanto2DiaInicio, rangoAdelanto2DiaFin];
+                if (dias.some(x => x < 1 || x > 31) || rangoAdelanto1DiaFin < rangoAdelanto1DiaInicio || rangoAdelanto2DiaFin < rangoAdelanto2DiaInicio) {
+                    toastr.warning("Los rangos de fecha para adelanto deben estar entre 1 y 31 y el dia final no puede ser menor al inicial.");
+                    return;
+                }
             }
 
             $(this).addClass('disabled');
@@ -357,7 +410,12 @@
                     "MetaSucursal700Clientes" : MetaSucursal700Clientes,
                     "porcentageActivo": porcentageActivo,
                     "porcentageMinimoNomina": porcentageMinimoNomina,
-                    "mandarColillaInterna": mandarColillaInterna
+                    "mandarColillaInterna": mandarColillaInterna,
+                    "restringirFechaSoliAdelanto": restringirFechaSoliAdelanto,
+                    "rangoAdelanto1DiaInicio": rangoAdelanto1DiaInicio,
+                    "rangoAdelanto1DiaFin": rangoAdelanto1DiaFin,
+                    "rangoAdelanto2DiaInicio": rangoAdelanto2DiaInicio,
+                    "rangoAdelanto2DiaFin": rangoAdelanto2DiaFin
                 }
             });
             xhr.done(function (response) {
@@ -369,6 +427,10 @@
             });
             xhr.fail(function (data, textStatus) { });
             xhr.always(function () { $('.btn-guardar').removeClass('disabled'); });
+        });
+
+        $('#restringirFechaSoliAdelanto').on('change', function () {
+            $('#rangosFechaAdelanto').toggleClass('d-none', $(this).val() !== 'true');
         });
 
     </script>

@@ -27,9 +27,20 @@ namespace taurus_cm.Areas.Core.Controllers
         public async Task<IActionResult> Index()
         {
             DatosInstitucion institucion = await _context.DatosInstitucion.FirstOrDefaultAsync();
-            await _context.DisposeAsync();
+            var rangosAdelanto = institucion == null
+                ? new List<RangoFechaSoliAdelanto>()
+                : await _context.RangoFechaSoliAdelanto
+                    .AsNoTracking()
+                    .Where(x => x.PerfilEmpresaId == institucion.Id)
+                    .OrderBy(x => x.DiaInicio)
+                    .ThenBy(x => x.Id)
+                    .Take(2)
+                    .ToListAsync();
+
             bool sinRiesgo = institucion != null && (institucion.SinRiesgo ?? false);
             ViewBag.SinRiesgo = sinRiesgo;
+            ViewBag.RangosAdelanto = rangosAdelanto;
+            await _context.DisposeAsync();
             return View(institucion);
         }
 
@@ -68,6 +79,10 @@ namespace taurus_cm.Areas.Core.Controllers
                 model.PorcentageActivo = data.porcentageActivo;
                 model.PorcentageMinimoNomina = Math.Clamp(data.porcentageMinimoNomina, 0, 100);
                 model.MandarColillaInterna = data.mandarColillaInterna;
+                model.RestringirFechaSoliAdelanto = data.restringirFechaSoliAdelanto;
+
+                await GuardarRangosAdelantoAsync(model.Id, data);
+
                 await _context.SaveChangesAsync();
                 await _context.DisposeAsync();
                 return Json(new { Success = true, Message = "OK" });
@@ -78,6 +93,58 @@ namespace taurus_cm.Areas.Core.Controllers
                 return Json(new { Success = false, ex.Message });
             }
         }
+
+        private async Task GuardarRangosAdelantoAsync(int perfilEmpresaId, PerfilDatosEmpresa data)
+        {
+            var rangos = await _context.RangoFechaSoliAdelanto
+                .Where(x => x.PerfilEmpresaId == perfilEmpresaId)
+                .OrderBy(x => x.Id)
+                .ToListAsync();
+
+            while (rangos.Count < 2)
+            {
+                var nuevo = new RangoFechaSoliAdelanto
+                {
+                    PerfilEmpresaId = perfilEmpresaId
+                };
+
+                _context.RangoFechaSoliAdelanto.Add(nuevo);
+                rangos.Add(nuevo);
+            }
+
+            var diaInicio1 = NormalizarDia(data.rangoAdelanto1DiaInicio, 1);
+            var diaFin1 = NormalizarDia(data.rangoAdelanto1DiaFin, 15);
+            var diaInicio2 = NormalizarDia(data.rangoAdelanto2DiaInicio, 16);
+            var diaFin2 = NormalizarDia(data.rangoAdelanto2DiaFin, 31);
+
+            if (diaFin1 < diaInicio1)
+                throw new InvalidOperationException("El primer rango de adelanto no es valido.");
+
+            if (diaFin2 < diaInicio2)
+                throw new InvalidOperationException("El segundo rango de adelanto no es valido.");
+
+            rangos[0].DiaInicio = diaInicio1;
+            rangos[0].DiaFin = diaFin1;
+            rangos[0].Estado = data.restringirFechaSoliAdelanto;
+            rangos[0].PerfilEmpresaId = perfilEmpresaId;
+
+            rangos[1].DiaInicio = diaInicio2;
+            rangos[1].DiaFin = diaFin2;
+            rangos[1].Estado = data.restringirFechaSoliAdelanto;
+            rangos[1].PerfilEmpresaId = perfilEmpresaId;
+
+            foreach (var rangoExtra in rangos.Skip(2))
+                rangoExtra.Estado = false;
+        }
+
+        private static byte NormalizarDia(byte valor, byte valorPorDefecto)
+        {
+            if (valor < 1 || valor > 31)
+                return valorPorDefecto;
+
+            return valor;
+        }
+
         public async Task<IActionResult> GetLogo()
         {
             var file = await _context.DatosInstitucion.FirstOrDefaultAsync();

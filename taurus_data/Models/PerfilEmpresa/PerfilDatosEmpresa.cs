@@ -35,5 +35,10 @@ namespace taurus_data.Models.PerfilEmpresa
         public int porcentageMinimoNomina { get; set; } = 100;
         public bool porcentageActivo { get; set; }
         public bool mandarColillaInterna { get; set; }
+        public bool restringirFechaSoliAdelanto { get; set; }
+        public byte rangoAdelanto1DiaInicio { get; set; }
+        public byte rangoAdelanto1DiaFin { get; set; }
+        public byte rangoAdelanto2DiaInicio { get; set; }
+        public byte rangoAdelanto2DiaFin { get; set; }
     }
 }

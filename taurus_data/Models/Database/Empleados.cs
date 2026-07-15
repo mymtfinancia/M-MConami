@@ -99,6 +99,8 @@ public partial class Empleados
 
     public int? SucursalTrabajoId { get; set; }
 
+    public bool ExcluirPrestamos { get; set; }
+
     public virtual ICollection<AdelantoAguinaldoSolicitudes> AdelantoAguinaldoSolicitudes { get; set; } = new List<AdelantoAguinaldoSolicitudes>();
 
     public virtual ICollection<AguinaldoDetalle> AguinaldoDetalle { get; set; } = new List<AguinaldoDetalle>();

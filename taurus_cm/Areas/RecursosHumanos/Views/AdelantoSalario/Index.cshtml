@@ -198,12 +198,12 @@
                         <div class="col-md-7">
                             <div class="metric-label">Monto sugerido para solicitar</div>
                             <div id="lblMaximoSugerido" class="metric-value text-success">C$ 0.00</div>
-                            <div class="small text-muted">Equivale al 25% de salario base mas viatico del periodo proyectado.</div>
+                            <div class="small text-muted">Equivale al 25% del neto disponible luego de deducciones programadas.</div>
                         </div>
                         <div class="col-md-5">
                             <div class="metric-label">Neto disponible proyectado</div>
                             <div id="lblNeto" class="metric-value">C$ 0.00</div>
-                            <div class="small text-muted">No se permite consumir todo el neto disponible.</div>
+                            <div class="small text-muted">Incluye INSS, prestamos, adelantos y otras deducciones activas.</div>
                         </div>
                     </div>
                 </div>
@@ -220,8 +220,8 @@
                     </div>
                     <div id="motivoExcesoContainer" class="col-md-12 d-none">
                         <label class="form-label fw-semibold">Motivo del monto solicitado</label>
-                        <textarea id="observacionAdelanto" class="form-control" rows="3" maxlength="500" placeholder="Explica por que necesita solicitar mas del monto sugerido."></textarea>
-                        <div class="small text-muted mt-1">Este motivo se mostrara al aprobar la solicitud.</div>
+                        <textarea id="observacionAdelanto" class="form-control" rows="3" maxlength="500" placeholder="Opcional"></textarea>
+                        <div class="small text-muted mt-1">Este comentario se mostrara al aprobar la solicitud.</div>
                     </div>
                 </div>
             </div>
@@ -255,9 +255,8 @@
                     return 0;
                 }
 
-                const salarioBase = Number(proyeccionActual.salarioBase || 0);
-                const bonoFijo = Number(proyeccionActual.bonoFijo || 0);
-                return Math.round(((salarioBase + bonoFijo) * 0.25) * 100) / 100;
+                const netoDisponible = Number(proyeccionActual.netoDisponible || 0);
+                return Math.round((netoDisponible * 0.25) * 100) / 100;
             }
 
             function calcularDisponiblePermitido() {
@@ -272,13 +271,13 @@
                 const maximoSugerido = calcularMaximoSugerido();
                 const disponible = calcularDisponiblePermitido();
                 const monto = Number($('#montoAdelanto').val() || 0);
-                const requiereMotivo = monto > maximoSugerido;
+                const excedeMaximo = monto > maximoSugerido;
 
-                $('#motivoExcesoContainer').toggleClass('d-none', !requiereMotivo);
-                $('#observacionAdelanto').prop('required', requiereMotivo);
-                $('#btnGuardarAdelanto').prop('disabled', disponible <= 0);
+                $('#motivoExcesoContainer').addClass('d-none');
+                $('#observacionAdelanto').prop('required', false);
+                $('#btnGuardarAdelanto').prop('disabled', disponible <= 0 || monto <= 0 || excedeMaximo);
 
-                return { maximoSugerido, disponible, requiereMotivo };
+                return { maximoSugerido, disponible, excedeMaximo };
             }
 
             $('#tblEmpleadosAdelanto').DataTable({

@@ -207,6 +207,8 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public DateTime FechaFin { get; set; } = DateTime.Today;
         public bool PuedeAprobarSolicitud { get; set; }
         public bool PuedeRechazarSolicitud { get; set; }
+        public bool PuedeConfirmarCaja { get; set; }
+        public bool PuedeCrearSolicitud { get; set; }
         public List<DeduccionSucursalFiltroViewModel> Sucursales { get; set; } = new();
         public List<AdelantoCajaDisponibleViewModel> CajasDisponibles { get; set; } = new();
         public List<AdelantoSalarioRegistroViewModel> Registros { get; set; } = new();
@@ -312,11 +314,18 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public string EstadoNombre { get; set; } = string.Empty;
         public string Observacion { get; set; } = string.Empty;
         public string ObservacionRevision { get; set; } = string.Empty;
+        public bool CajaConfirmada { get; set; }
+        public int? CajaId { get; set; }
+        public string CajaSucursal { get; set; } = string.Empty;
+        public DateTime? CajaConfirmadaEn { get; set; }
+        public string CajaConfirmacionObservacion { get; set; } = string.Empty;
         public bool PuedeInactivar { get; set; }
         public bool PuedeAprobar { get; set; }
         public bool PuedeRechazar { get; set; }
+        public bool PuedeConfirmarCaja { get; set; }
         public bool EsPendiente => EstadoCodigo is "PENDIENTE" or "GENERADO";
         public bool EsAprobado => EstadoCodigo == "APROBADO" || (Aprobado && Activa && string.IsNullOrWhiteSpace(EstadoCodigo));
+        public bool CajaPendiente => EsAprobado && Activa && !CajaConfirmada;
     }
 
     public class CrearAdelantoSalarioViewModel
@@ -352,6 +361,14 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
 
         [Required]
         public string TipoAplicacion { get; set; } = "BASE";
+
+        public string? Observacion { get; set; }
+    }
+
+    public class ConfirmarCajaAdelantoSalarioViewModel
+    {
+        [Required]
+        public int DeduccionId { get; set; }
 
         public string? Observacion { get; set; }
     }

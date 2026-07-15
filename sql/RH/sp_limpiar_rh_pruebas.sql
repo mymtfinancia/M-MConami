@@ -65,6 +65,9 @@ BEGIN
         IF OBJECT_ID('RH.AguinaldoDetalle', 'U') IS NOT NULL
             DELETE FROM RH.AguinaldoDetalle;
 
+        IF OBJECT_ID('RH.AdelantoAguinaldoSolicitudes', 'U') IS NOT NULL
+            DELETE FROM RH.AdelantoAguinaldoSolicitudes;
+
         IF OBJECT_ID('RH.Aguinaldos', 'U') IS NOT NULL
             DELETE FROM RH.Aguinaldos;
 
@@ -115,6 +118,7 @@ BEGIN
             IF OBJECT_ID('RH.PrestamosEmpleados', 'U') IS NOT NULL DBCC CHECKIDENT ('RH.PrestamosEmpleados', RESEED, 0) WITH NO_INFOMSGS;
             IF OBJECT_ID('RH.HorasExtras', 'U') IS NOT NULL DBCC CHECKIDENT ('RH.HorasExtras', RESEED, 0) WITH NO_INFOMSGS;
             IF OBJECT_ID('RH.AguinaldoDetalle', 'U') IS NOT NULL DBCC CHECKIDENT ('RH.AguinaldoDetalle', RESEED, 0) WITH NO_INFOMSGS;
+            IF OBJECT_ID('RH.AdelantoAguinaldoSolicitudes', 'U') IS NOT NULL DBCC CHECKIDENT ('RH.AdelantoAguinaldoSolicitudes', RESEED, 0) WITH NO_INFOMSGS;
             IF OBJECT_ID('RH.Aguinaldos', 'U') IS NOT NULL DBCC CHECKIDENT ('RH.Aguinaldos', RESEED, 0) WITH NO_INFOMSGS;
             IF OBJECT_ID('RH.LiquidacionDetalle', 'U') IS NOT NULL DBCC CHECKIDENT ('RH.LiquidacionDetalle', RESEED, 0) WITH NO_INFOMSGS;
             IF OBJECT_ID('RH.Liquidaciones', 'U') IS NOT NULL DBCC CHECKIDENT ('RH.Liquidaciones', RESEED, 0) WITH NO_INFOMSGS;

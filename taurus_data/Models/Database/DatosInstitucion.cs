@@ -76,4 +76,6 @@ public partial class DatosInstitucion
     public bool PorcentageActivo { get; set; }
 
     public bool MandarColillaInterna { get; set; }
+
+    public bool RestringirFechaSoliAdelanto { get; set; }
 }
