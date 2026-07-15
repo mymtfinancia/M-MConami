@@ -80,6 +80,21 @@
             letter-spacing: .5px;
         }
 
+        .link-detalle-rapido {
+            cursor: pointer;
+        }
+
+        .quick-detail-table th {
+            font-size: .75rem;
+            text-transform: uppercase;
+            color: rgba(0,0,0,.55);
+            white-space: nowrap;
+        }
+
+        .quick-detail-table td {
+            vertical-align: middle;
+        }
+
         .table tfoot td {
             white-space: nowrap;
         }
@@ -284,8 +299,11 @@
                                                     </div>
 
                                                     <div class="min-w-0">
-                                                        <a href="@Url.Action("DetNominaEmpleado", controllerGestion, new { area = "RecursosHumanos", id = item.NominaEmpleadoId })"
-                                                           class="link-primary fw-semibold text-truncate d-inline-block" style="max-width: 420px;">
+                                                        <a href="javascript:void(0);"
+                                                           class="link-primary fw-semibold text-truncate d-inline-block link-detalle-rapido"
+                                                           style="max-width: 420px;"
+                                                           data-nomina-empleado-id="@item.NominaEmpleadoId"
+                                                           data-detalle-completo-url="@Url.Action("DetNominaEmpleado", controllerGestion, new { area = "RecursosHumanos", id = item.NominaEmpleadoId })">
                                                             @item.NombreCompleto
                                                         </a>
                                                         <div class="small text-muted">ID: @item.CodigoEmpleado</div>
@@ -374,6 +392,102 @@
     </div>
 </div>
 
+<div class="modal fade" id="modalDetalleNominaRapido" tabindex="-1" role="dialog" aria-labelledby="modalDetalleNominaRapidoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title" id="modalDetalleNominaRapidoLabel">Detalle rápido de nómina</h5>
+                    <div class="text-muted small" id="modalDetalleNominaRapidoSubtitulo">Ingresos y deducciones del colaborador</div>
+                </div>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="detalleNominaRapidoLoading" class="text-center py-5">
+                    <i class="fas fa-spinner fa-spin fa-2x text-primary"></i>
+                    <div class="mt-2 text-muted">Cargando detalle...</div>
+                </div>
+
+                <div id="detalleNominaRapidoContenido" class="d-none">
+                    <div class="row mb-3">
+                        <div class="col-md-4 mb-2">
+                            <div class="border rounded p-3 h-100">
+                                <div class="text-muted small text-uppercase">Empleado</div>
+                                <div class="font-weight-bold" id="detalleRapidoEmpleado"></div>
+                                <div class="small text-muted" id="detalleRapidoCargo"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <div class="border rounded p-3 h-100">
+                                <div class="text-muted small text-uppercase">Periodo</div>
+                                <div class="font-weight-bold" id="detalleRapidoPeriodo"></div>
+                                <div class="small text-muted" id="detalleRapidoEstado"></div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-2">
+                            <div class="border rounded p-3 h-100">
+                                <div class="d-flex justify-content-between">
+                                    <span class="text-muted">Ingresos</span>
+                                    <strong id="detalleRapidoTotalIngresos"></strong>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span class="text-muted">Deducciones</span>
+                                    <strong class="text-danger" id="detalleRapidoTotalDeducciones"></strong>
+                                </div>
+                                <div class="d-flex justify-content-between border-top mt-2 pt-2">
+                                    <span class="text-muted">Neto</span>
+                                    <strong class="text-success" id="detalleRapidoNeto"></strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-lg-6 mb-3">
+                            <h6 class="text-uppercase text-muted">Ingresos</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered quick-detail-table mb-0">
+                                    <thead class="bg-light">
+                                        <tr>
+                                            <th>Concepto</th>
+                                            <th>Detalle</th>
+                                            <th class="text-right">Monto</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="detalleRapidoIngresos"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="col-lg-6 mb-3">
+                            <h6 class="text-uppercase text-muted">Deducciones</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered quick-detail-table mb-0">
+                                    <thead class="bg-light">
+                                        <tr>
+                                            <th>Concepto</th>
+                                            <th>Detalle</th>
+                                            <th class="text-right">Monto</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="detalleRapidoDeducciones"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <a href="#" class="btn btn-outline-primary d-none" id="btnDetalleRapidoCompleto">
+                    <i class="fas fa-external-link-alt mr-1"></i> Ver detalle completo
+                </a>
+                <button type="button" class="btn btn-light" data-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @section scripts {
     <script src="~/plugins/sweetalert2/sweetalert2.min.js"></script>
 
@@ -438,6 +552,92 @@
             const btnLimpiarFiltro = document.getElementById('btnLimpiarFiltroSucursal');
             const excelEspecial = document.getElementById('btnExcelNominaEspecial');
             const excelBaseEspecial = '@Url.Action(actionExcelEspecial, controllerGestion, new { area = "RecursosHumanos", id = Model.PeriodoId })';
+            const detalleRapidoUrl = '@Url.Action("DetalleNominaRapido", "Nomina", new { area = "RecursosHumanos" })';
+
+            const money = value => `C$ ${Number(value || 0).toLocaleString('es-NI', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            })}`;
+
+            function pintarFilasDetalleRapido(selector, filas, esDeduccion) {
+                const tbody = document.querySelector(selector);
+                tbody.innerHTML = '';
+
+                if (!filas || !filas.length) {
+                    const tr = document.createElement('tr');
+                    const td = document.createElement('td');
+                    td.colSpan = 3;
+                    td.className = 'text-center text-muted py-3';
+                    td.textContent = 'Sin registros';
+                    tr.appendChild(td);
+                    tbody.appendChild(tr);
+                    return;
+                }
+
+                filas.forEach(item => {
+                    const tr = document.createElement('tr');
+
+                    const tdConcepto = document.createElement('td');
+                    tdConcepto.textContent = item.concepto || '';
+
+                    const tdDetalle = document.createElement('td');
+                    tdDetalle.className = 'text-muted small';
+                    tdDetalle.textContent = item.detalle || '';
+
+                    const tdMonto = document.createElement('td');
+                    tdMonto.className = `text-right ${esDeduccion ? 'text-danger' : 'text-success'}`;
+                    tdMonto.textContent = money(item.monto);
+
+                    tr.appendChild(tdConcepto);
+                    tr.appendChild(tdDetalle);
+                    tr.appendChild(tdMonto);
+                    tbody.appendChild(tr);
+                });
+            }
+
+            function cargarDetalleRapido(nominaEmpleadoId, detalleCompletoUrl) {
+                $('#detalleNominaRapidoContenido').addClass('d-none');
+                $('#detalleNominaRapidoLoading').removeClass('d-none');
+                $('#btnDetalleRapidoCompleto').addClass('d-none').attr('href', '#');
+                $('#modalDetalleNominaRapido').modal('show');
+
+                $.ajax({
+                    url: detalleRapidoUrl,
+                    type: 'GET',
+                    data: { id: nominaEmpleadoId },
+                    dataType: 'json'
+                }).done(function (response) {
+                    if (!response || !response.success) {
+                        Swal.fire('No se pudo cargar', response?.message || 'No se pudo obtener el detalle rapido.', 'error');
+                        $('#modalDetalleNominaRapido').modal('hide');
+                        return;
+                    }
+
+                    const data = response.data;
+                    $('#modalDetalleNominaRapidoLabel').text(data.nombreEmpleado || 'Detalle rápido de nómina');
+                    $('#modalDetalleNominaRapidoSubtitulo').text(`${data.codigoEmpleado || ''} | ${data.nombrePeriodo || ''}`);
+                    $('#detalleRapidoEmpleado').text(data.nombreEmpleado || '');
+                    $('#detalleRapidoCargo').text(data.cargo || '');
+                    $('#detalleRapidoPeriodo').text(data.nombrePeriodo || '');
+                    $('#detalleRapidoEstado').text(`${data.estado || ''}${data.fechaPago ? ' | Pago: ' + data.fechaPago : ''}`);
+                    $('#detalleRapidoTotalIngresos').text(money(data.totalIngresos));
+                    $('#detalleRapidoTotalDeducciones').text(money(data.totalDeducciones));
+                    $('#detalleRapidoNeto').text(money(data.netoPagar));
+
+                    pintarFilasDetalleRapido('#detalleRapidoIngresos', data.ingresos, false);
+                    pintarFilasDetalleRapido('#detalleRapidoDeducciones', data.deducciones, true);
+
+                    $('#btnDetalleRapidoCompleto')
+                        .attr('href', detalleCompletoUrl || '#')
+                        .toggleClass('d-none', !detalleCompletoUrl);
+
+                    $('#detalleNominaRapidoLoading').addClass('d-none');
+                    $('#detalleNominaRapidoContenido').removeClass('d-none');
+                }).fail(function () {
+                    Swal.fire('Error', 'No se pudo obtener el detalle rapido de nomina.', 'error');
+                    $('#modalDetalleNominaRapido').modal('hide');
+                });
+            }
 
             function aplicarFiltroSucursal() {
                 const sucursalId = filtroSucursal ? filtroSucursal.value : '';
@@ -465,6 +665,15 @@
                     aplicarFiltroSucursal();
                 });
             }
+
+            document.querySelectorAll('.link-detalle-rapido').forEach(link => {
+                link.addEventListener('click', function () {
+                    cargarDetalleRapido(
+                        this.getAttribute('data-nomina-empleado-id'),
+                        this.getAttribute('data-detalle-completo-url')
+                    );
+                });
+            });
         });
     </script>
 }

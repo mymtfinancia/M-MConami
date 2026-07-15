@@ -250,6 +250,53 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             }
         }
 
+        [HttpGet]
+        [SecurityFilter("PeriodosNomina")]
+        public async Task<IActionResult> DetalleNominaRapido(int id)
+        {
+            try
+            {
+                if (id <= 0)
+                    return Json(new { success = false, message = "Nomina de empleado invalida." });
+
+                var modelo = await _nominaComponent.ObtenerDetalleEmpleadoAsync(id);
+
+                return Json(new
+                {
+                    success = true,
+                    data = new
+                    {
+                        modelo.NominaEmpleadoId,
+                        modelo.NombreEmpleado,
+                        modelo.CodigoEmpleado,
+                        modelo.Cargo,
+                        modelo.NombrePeriodo,
+                        modelo.FechaPago,
+                        modelo.Estado,
+                        modelo.TotalIngresos,
+                        modelo.TotalDeducciones,
+                        modelo.NetoPagar,
+                        ingresos = modelo.ListaIngresos.Select(x => new
+                        {
+                            concepto = x.Nombre,
+                            detalle = x.Detalle,
+                            monto = x.Monto
+                        }),
+                        deducciones = modelo.ListaDeducciones.Select(x => new
+                        {
+                            concepto = x.Nombre,
+                            detalle = x.Detalle,
+                            monto = x.Monto
+                        })
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "No se pudo cargar el detalle rapido: " + ex.Message });
+            }
+        }
+
         [SecurityFilter("PeriodosNomina")]
         public async Task<IActionResult> ColillaPdf(int id, CancellationToken cancellationToken)
         {
