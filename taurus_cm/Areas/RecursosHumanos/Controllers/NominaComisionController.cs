@@ -186,6 +186,37 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             return RedirectToAction("ExcelNominaPeriodo", "Nomina", new { area = "RecursosHumanos", id, sucursalId });
         }
 
+        [SecurityFilter("PeriodosComision")]
+        public async Task<IActionResult> DetNominaEmpleado(int id)
+        {
+            try
+            {
+                if (id <= 0)
+                    return RedirectToAction("PeriodosComision");
+
+                var perteneceAComision = await
+                    (from ne in _context.NominaEmpleados.AsNoTracking()
+                     join np in _context.NominaPeriodos.AsNoTracking()
+                        on ne.NominaPeriodoId equals np.Id
+                     where ne.Id == id && (np.TipoNomina ?? "EMPLEADO") == TipoNominaComision
+                     select ne.Id)
+                    .AnyAsync();
+
+                if (!perteneceAComision)
+                    return RedirectToAction("DetNominaEmpleado", "Nomina", new { area = "RecursosHumanos", id });
+
+                var modelo = await _nominaComponent.ObtenerDetalleEmpleadoAsync(id);
+                ViewBag.EsComision = true;
+
+                return View("~/Areas/RecursosHumanos/Views/Nomina/DetNominaEmpleado.cshtml", modelo);
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = "No se pudo cargar el detalle de la nomina de comision: " + ex.Message;
+                return RedirectToAction("PeriodosComision");
+            }
+        }
+
         private void CargarViewBagsCreacion()
         {
             ViewBag.Title = "Crear período de comisión";

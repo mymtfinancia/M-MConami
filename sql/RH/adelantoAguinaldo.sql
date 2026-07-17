@@ -207,7 +207,7 @@ BEGIN
     IF @FechaInicioPromedio < DATEFROMPARTS(YEAR(@FechaInicioPeriodo), MONTH(@FechaInicioPeriodo), 1)
         SET @FechaInicioPromedio = DATEFROMPARTS(YEAR(@FechaInicioPeriodo), MONTH(@FechaInicioPeriodo), 1);
 
-    ;WITH MesesCompletos AS
+    ;WITH MesesNomina AS
     (
         SELECT
             M.MesReferencia,
@@ -232,7 +232,40 @@ BEGIN
           AND M.MesReferencia BETWEEN DATEFROMPARTS(YEAR(@FechaInicioPromedio), MONTH(@FechaInicioPromedio), 1)
                                   AND @MesFinPromedio
         GROUP BY M.MesReferencia
-        HAVING COUNT(*) >= 2
+    ),
+    DeduccionesPrestaciones AS
+    (
+        SELECT
+            DATEFROMPARTS(YEAR(ISNULL(D.Fecha, D.FechaInicio)), MONTH(ISNULL(D.Fecha, D.FechaInicio)), 1) AS MesReferencia,
+            SUM(
+                CASE
+                    WHEN ISNULL(D.MontoAplicadoBase, 0) + ISNULL(D.MontoAplicadoBono, 0) > 0
+                        THEN ISNULL(D.MontoAplicadoBase, 0) + ISNULL(D.MontoAplicadoBono, 0)
+                    ELSE ISNULL(D.Monto, 0)
+                END
+            ) AS TotalDeduccionPrestaciones
+        FROM RH.Deducciones D
+        WHERE D.EmpleadoId = @EmpleadoId
+          AND ISNULL(D.Aprobado, 0) = 1
+          AND ISNULL(D.PrestacionesLey, 0) = 1
+          AND ISNULL(D.TipoNomina, 'EMPLEADO') IN ('EMPLEADO','COMISION')
+          AND ISNULL(D.Monto, 0) > 0
+          AND ISNULL(D.Fecha, D.FechaInicio) BETWEEN @FechaInicioPromedio AND EOMONTH(@MesFinPromedio)
+        GROUP BY YEAR(ISNULL(D.Fecha, D.FechaInicio)), MONTH(ISNULL(D.Fecha, D.FechaInicio))
+    ),
+    MesesCompletos AS
+    (
+        SELECT
+            M.MesReferencia,
+            M.CantidadNominas,
+            CASE
+                WHEN M.TotalMes - ISNULL(DP.TotalDeduccionPrestaciones, 0) < 0 THEN 0
+                ELSE M.TotalMes - ISNULL(DP.TotalDeduccionPrestaciones, 0)
+            END AS TotalMes
+        FROM MesesNomina M
+        LEFT JOIN DeduccionesPrestaciones DP
+            ON DP.MesReferencia = M.MesReferencia
+        WHERE M.CantidadNominas >= 2
     ),
     Ultimos6 AS
     (
@@ -246,7 +279,59 @@ BEGIN
         @SalarioMasAlto6Meses = MAX(TotalMes)
     FROM Ultimos6;
 
-    SET @NominasCalculoJson =
+    ;WITH MesesNominaJson AS
+    (
+        SELECT
+            YEAR(M.MesReferencia) AS Anio,
+            MONTH(M.MesReferencia) AS Mes,
+            M.MesReferencia,
+            M.MesReferencia AS FechaInicio,
+            EOMONTH(M.MesReferencia) AS FechaFin,
+            SUM(ISNULL(NE.TotalIngresosBase, 0)) AS TotalIngresosBase,
+            SUM(ISNULL(NE.TotalIngresosBono, 0)) AS TotalIngresosBono,
+            SUM(ISNULL(NE.TotalIngresosBase, 0) + ISNULL(NE.TotalIngresosBono, 0)) AS TotalNomina,
+            COUNT(*) AS CantidadNominas
+        FROM RH.NominaEmpleados NE
+        INNER JOIN RH.NominaPeriodos NP
+            ON NP.Id = NE.NominaPeriodoId
+        CROSS APPLY
+        (
+            SELECT DATEFROMPARTS
+            (
+                YEAR(DATEADD(DAY, DATEDIFF(DAY, NP.FechaInicio, NP.FechaFin) / 2, NP.FechaInicio)),
+                MONTH(DATEADD(DAY, DATEDIFF(DAY, NP.FechaInicio, NP.FechaFin) / 2, NP.FechaInicio)),
+                1
+            ) AS MesReferencia
+        ) M
+        WHERE NE.EmpleadoId = @EmpleadoId
+          AND NP.FechaInicio <= @FechaCorteCalculo
+          AND NP.FechaFin >= @FechaInicioPromedio
+          AND ISNULL(NP.TipoNomina, 'EMPLEADO') IN ('EMPLEADO','COMISION')
+          AND M.MesReferencia BETWEEN DATEFROMPARTS(YEAR(@FechaInicioPromedio), MONTH(@FechaInicioPromedio), 1)
+                                  AND @MesFinPromedio
+        GROUP BY M.MesReferencia
+    ),
+    DeduccionesPrestacionesJson AS
+    (
+        SELECT
+            DATEFROMPARTS(YEAR(ISNULL(D.Fecha, D.FechaInicio)), MONTH(ISNULL(D.Fecha, D.FechaInicio)), 1) AS MesReferencia,
+            SUM(
+                CASE
+                    WHEN ISNULL(D.MontoAplicadoBase, 0) + ISNULL(D.MontoAplicadoBono, 0) > 0
+                        THEN ISNULL(D.MontoAplicadoBase, 0) + ISNULL(D.MontoAplicadoBono, 0)
+                    ELSE ISNULL(D.Monto, 0)
+                END
+            ) AS TotalDeduccionPrestaciones
+        FROM RH.Deducciones D
+        WHERE D.EmpleadoId = @EmpleadoId
+          AND ISNULL(D.Aprobado, 0) = 1
+          AND ISNULL(D.PrestacionesLey, 0) = 1
+          AND ISNULL(D.TipoNomina, 'EMPLEADO') IN ('EMPLEADO','COMISION')
+          AND ISNULL(D.Monto, 0) > 0
+          AND ISNULL(D.Fecha, D.FechaInicio) BETWEEN @FechaInicioPromedio AND EOMONTH(@MesFinPromedio)
+        GROUP BY YEAR(ISNULL(D.Fecha, D.FechaInicio)), MONTH(ISNULL(D.Fecha, D.FechaInicio))
+    )
+    SELECT @NominasCalculoJson =
         ISNULL(
         (
             SELECT
@@ -255,30 +340,18 @@ BEGIN
                 M.MesReferencia,
                 M.MesReferencia AS FechaInicio,
                 EOMONTH(M.MesReferencia) AS FechaFin,
-                SUM(ISNULL(NE.TotalIngresosBase, 0)) AS TotalIngresosBase,
-                SUM(ISNULL(NE.TotalIngresosBono, 0)) AS TotalIngresosBono,
-                SUM(ISNULL(NE.TotalIngresosBase, 0) + ISNULL(NE.TotalIngresosBono, 0)) AS TotalNomina,
-                COUNT(*) AS CantidadNominas
-            FROM RH.NominaEmpleados NE
-            INNER JOIN RH.NominaPeriodos NP
-                ON NP.Id = NE.NominaPeriodoId
-            CROSS APPLY
-            (
-                SELECT DATEFROMPARTS
-                (
-                    YEAR(DATEADD(DAY, DATEDIFF(DAY, NP.FechaInicio, NP.FechaFin) / 2, NP.FechaInicio)),
-                    MONTH(DATEADD(DAY, DATEDIFF(DAY, NP.FechaInicio, NP.FechaFin) / 2, NP.FechaInicio)),
-                    1
-                ) AS MesReferencia
-            ) M
-            WHERE NE.EmpleadoId = @EmpleadoId
-              AND NP.FechaInicio <= @FechaCorteCalculo
-              AND NP.FechaFin >= @FechaInicioPromedio
-              AND ISNULL(NP.TipoNomina, 'EMPLEADO') IN ('EMPLEADO','COMISION')
-              AND M.MesReferencia BETWEEN DATEFROMPARTS(YEAR(@FechaInicioPromedio), MONTH(@FechaInicioPromedio), 1)
-                                      AND @MesFinPromedio
-            GROUP BY M.MesReferencia
-            HAVING COUNT(*) >= 2
+                M.TotalIngresosBase,
+                M.TotalIngresosBono,
+                ISNULL(DP.TotalDeduccionPrestaciones, 0) AS DeduccionesPrestacionesLey,
+                CASE
+                    WHEN M.TotalNomina - ISNULL(DP.TotalDeduccionPrestaciones, 0) < 0 THEN 0
+                    ELSE M.TotalNomina - ISNULL(DP.TotalDeduccionPrestaciones, 0)
+                END AS TotalNomina,
+                M.CantidadNominas
+            FROM MesesNominaJson M
+            LEFT JOIN DeduccionesPrestacionesJson DP
+                ON DP.MesReferencia = M.MesReferencia
+            WHERE M.CantidadNominas >= 2
             ORDER BY M.MesReferencia
             FOR JSON PATH
         ), N'[]');

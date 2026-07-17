@@ -279,51 +279,43 @@ namespace taurus_cm.Component.RecursosHumanos
             foreach (var d in deduccionesVarias)
             {
                 var montoAplicado = (d.MontoAplicadoBase ?? 0) + (d.MontoAplicadoBono ?? 0);
+                var (nombre, detalle) = ConstruirTextoDeduccionColilla(d);
+
                 vm.ListaDeducciones.Add(new NominaViewModels.ConceptoNominaViewModel
                 {
-                    Nombre = d.Concepto ?? "Deducción Varias",
+                    Nombre = nombre,
+                    Detalle = detalle,
                     Monto = montoAplicado > 0 ? montoAplicado : d.Monto ?? 0
                 });
             }
 
-            CuadrarDetalleConTotales(vm);
-
             return vm;
         }
 
-        private static void CuadrarDetalleConTotales(NominaViewModels.VerDetalleNominaViewModel vm)
+        private static (string Nombre, string Detalle) ConstruirTextoDeduccionColilla(Deducciones deduccion)
         {
-            const decimal tolerancia = 0.01m;
+            var concepto = string.IsNullOrWhiteSpace(deduccion.Concepto)
+                ? "Deducción Varias"
+                : deduccion.Concepto.Trim();
 
-            var ingresosVisibles = vm.ListaIngresos.Sum(x => x.Monto);
-            var diferenciaIngresos = Math.Round(vm.TotalIngresos - ingresosVisibles, 2);
+            var referencia = deduccion.Referencia?.Trim() ?? string.Empty;
+            var observacion = deduccion.Observacion?.Trim() ?? string.Empty;
 
-            if (Math.Abs(diferenciaIngresos) > tolerancia)
+            const string prefijoCredito = "AUTO_CREDITO_NOMINA:";
+            if (referencia.StartsWith(prefijoCredito, StringComparison.OrdinalIgnoreCase))
             {
-                vm.ListaIngresos.Add(new NominaViewModels.ConceptoNominaViewModel
+                var codigoCredito = referencia[prefijoCredito.Length..].Trim();
+
+                if (!string.IsNullOrWhiteSpace(codigoCredito)
+                    && !concepto.Contains(codigoCredito, StringComparison.OrdinalIgnoreCase))
                 {
-                    Nombre = diferenciaIngresos > 0
-                        ? "Ingresos aplicados en cálculo"
-                        : "Ajuste de ingresos",
-                    Detalle = "Diferencia contra total de nómina",
-                    Monto = diferenciaIngresos
-                });
+                    concepto = $"Pago de préstamo - {codigoCredito}";
+                }
+
+                return (concepto, string.IsNullOrWhiteSpace(observacion) ? "Crédito personal" : observacion);
             }
 
-            var deduccionesVisibles = vm.ListaDeducciones.Sum(x => x.Monto);
-            var diferenciaDeducciones = Math.Round(vm.TotalDeducciones - deduccionesVisibles, 2);
-
-            if (Math.Abs(diferenciaDeducciones) > tolerancia)
-            {
-                vm.ListaDeducciones.Add(new NominaViewModels.ConceptoNominaViewModel
-                {
-                    Nombre = diferenciaDeducciones > 0
-                        ? "Deducciones aplicadas en cálculo"
-                        : "Ajuste de deducciones",
-                    Detalle = "Diferencia contra total de nómina",
-                    Monto = diferenciaDeducciones
-                });
-            }
+            return (concepto, observacion);
         }
 
         public async Task<NominaViewModels.ReporteInssNominaViewModel> ObtenerReporteInssAsync(int periodoId)

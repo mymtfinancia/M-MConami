@@ -210,6 +210,8 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 ? null
                 : usuarioSeleccionadoId.Trim();
 
+            ViewBag.PuedeAdministrarExclusionPrestamos = await PuedeAdministrarExclusionPrestamosAsync();
+
             ViewBag.DepartamentosGeo = await _context.Departamentos.ToListAsync();
             ViewBag.Cargos = await _context.Cargos.ToListAsync();
             ViewBag.Nacionalidades = await _context.Nacionalidad.ToListAsync();
@@ -280,6 +282,20 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             ViewBag.Municipios = new List<Municipios>();
         }
 
+        private async Task<bool> PuedeAdministrarExclusionPrestamosAsync()
+        {
+            var userId = _userLoggedId.ToString().ToLower();
+
+            var puesto = await _context.DatosGeneralesColaborador
+                .AsNoTracking()
+                .Where(x => x.UserId.ToLower() == userId)
+                .Select(x => (int?)x.Puesto)
+                .FirstOrDefaultAsync();
+
+            return puesto == (int)EnumPuestos.GerenteGeneral
+                || puesto == (int)EnumPuestos.SuperAdministrador;
+        }
+
         [HttpPost]
         [SecurityFilter("Index")]
         public async Task<IActionResult> CrearEmpleado([FromBody] EmpleadoSPDto empleadoSPDto)
@@ -344,6 +360,10 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 empleado.SucursalTrabajoId = empleadoSPDto.SucursalId;
 
             empleado.Bonofijo = empleadoSPDto.BonoFijo ?? 0;
+
+            if (await PuedeAdministrarExclusionPrestamosAsync())
+                empleado.ExcluirPrestamos = empleadoSPDto.ExcluirPrestamos;
+
             empleado.ModificadoPorId = this._userLoggedId;
             empleado.ModificadoEn = DateTime.Now;
 

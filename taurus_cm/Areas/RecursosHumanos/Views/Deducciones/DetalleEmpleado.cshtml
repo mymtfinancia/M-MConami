@@ -126,10 +126,12 @@
                                 <th>Fecha</th>
                                 <th>Tipo</th>
                                 <th>Concepto</th>
+                                <th>Nomina</th>
                                 <th>Aplicacion</th>
                                 <th class="text-end">Monto</th>
                                 <th class="text-end">Base</th>
                                 <th class="text-end">Viatico</th>
+                                <th class="text-center">Prest. ley</th>
                                 <th class="text-center">IR</th>
                                 <th class="text-center">Estado</th>
                                 <th class="text-center">Acciones</th>
@@ -154,10 +156,12 @@
                                             </div>
                                         }
                                     </td>
+                                    <td>@item.TipoNominaTexto</td>
                                     <td>@item.TipoAplicacion</td>
                                     <td class="text-end text-danger fw-semibold">@item.Monto.ToString("N2")</td>
                                     <td class="text-end">@item.MontoAplicadoBase.ToString("N2")</td>
                                     <td class="text-end">@item.MontoAplicadoBono.ToString("N2")</td>
+                                    <td class="text-center">@(item.PrestacionesLey ? "SI" : "NO")</td>
                                     <td class="text-center">@(item.AfectaIr ? "SI" : "NO")</td>
                                     <td class="text-center">
                                         @if (item.Activa)
@@ -247,11 +251,27 @@
                                 </select>
                             </div>
 
+                            <div class="col-md-4">
+                                <label class="fw-semibold">Nomina destino</label>
+                                <select class="form-control" name="TipoNomina">
+                                    <option value="EMPLEADO">Nomina empleado</option>
+                                    <option value="COMISION">Nomina comision</option>
+                                </select>
+                            </div>
+
                             <div class="col-md-4" id="divAfectaIRDetalle">
                                 <label class="fw-semibold d-block">Afecta IR</label>
                                 <div class="form-check mt-2">
                                     <input type="checkbox" class="form-check-input" name="AfectaIR" id="AfectaIRDetalle" />
                                     <label class="form-check-label" for="AfectaIRDetalle">Incluir en IR</label>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <label class="fw-semibold d-block">Prestaciones de ley</label>
+                                <div class="form-check mt-2">
+                                    <input type="checkbox" class="form-check-input" name="PrestacionesLey" id="PrestacionesLeyDetalle" value="true" />
+                                    <label class="form-check-label" for="PrestacionesLeyDetalle">Tomar en cuenta para calculos legales</label>
                                 </div>
                             </div>
 

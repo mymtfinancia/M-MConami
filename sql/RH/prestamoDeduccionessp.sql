@@ -9,7 +9,8 @@ CREATE OR ALTER PROCEDURE [RH].[SP_AplicarDeduccionesNomina]
     @TotalIngresosBono DECIMAL(18,2),
  
     @DeduccionesBase DECIMAL(18,2) OUTPUT,
-    @DeduccionesBono DECIMAL(18,2) OUTPUT
+    @DeduccionesBono DECIMAL(18,2) OUTPUT,
+    @TipoNomina VARCHAR(20) = 'EMPLEADO'
 )
 AS
 BEGIN
@@ -78,6 +79,7 @@ BEGIN
         WHERE d.EmpleadoId = @EmpleadoId
           AND d.Aprobado = 1
           AND d.Activa = 1
+          AND ISNULL(d.TipoNomina, 'EMPLEADO') = @TipoNomina
           AND d.TipoDeduccion = 'UNICA'
           AND d.Fecha BETWEEN @FechaInicio AND @FechaFin;
  
@@ -102,6 +104,7 @@ BEGIN
         WHERE d.EmpleadoId = @EmpleadoId
           AND d.Aprobado = 1
           AND d.Activa = 1
+          AND ISNULL(d.TipoNomina, 'EMPLEADO') = @TipoNomina
           AND d.TipoDeduccion = 'CICLICA'
           AND @FechaFin >= ISNULL(d.FechaInicio, d.Fecha)
           AND @FechaInicio <= ISNULL(d.FechaFin, @FechaFin);
@@ -142,6 +145,7 @@ BEGIN
         WHERE d.EmpleadoId = @EmpleadoId
           AND d.Aprobado = 1
           AND d.Activa = 1
+          AND ISNULL(d.TipoNomina, 'EMPLEADO') = @TipoNomina
           AND d.TipoDeduccion = 'PORCENTUAL'
           AND @FechaFin >= ISNULL(d.FechaInicio, d.Fecha)
           AND @FechaInicio <= ISNULL(d.FechaFin, @FechaFin);
@@ -310,7 +314,9 @@ CREATE OR ALTER PROCEDURE [RH].[SP_CrearDeduccionCiclica]
     @Monto DECIMAL(18,2),
     @Concepto NVARCHAR(200),
     @AfectaIR BIT = 0,
-    @TipoAplicacion VARCHAR(20) = 'BASE'
+    @TipoAplicacion VARCHAR(20) = 'BASE',
+    @TipoNomina VARCHAR(20) = 'EMPLEADO',
+    @PrestacionesLey BIT = 0
 )
 AS
 BEGIN
@@ -364,6 +370,12 @@ BEGIN
             RETURN;
         END
 
+        IF @TipoNomina NOT IN ('EMPLEADO','COMISION')
+        BEGIN
+            RAISERROR('Tipo de nómina inválido.',16,1);
+            RETURN;
+        END
+
         /* =====================================================
            EVITAR DUPLICADOS
            ===================================================== */
@@ -377,6 +389,7 @@ BEGIN
               AND Concepto = @Concepto
               AND FechaInicio = @FechaInicio
               AND FechaFin = @FechaFin
+              AND ISNULL(TipoNomina, 'EMPLEADO') = @TipoNomina
               AND Activa = 1
         )
         BEGIN
@@ -401,6 +414,8 @@ BEGIN
 
             TipoDeduccion,
             TipoAplicacion,
+            TipoNomina,
+            PrestacionesLey,
 
             AfectaIR,
             Aprobado,
@@ -422,6 +437,8 @@ BEGIN
 
             'CICLICA',
             @TipoAplicacion,
+            @TipoNomina,
+            ISNULL(@PrestacionesLey,0),
 
             ISNULL(@AfectaIR,0),
             1,
@@ -455,7 +472,9 @@ CREATE OR ALTER PROCEDURE [RH].[SP_CrearDeduccionUnica]
     @Monto DECIMAL(18,2),
     @Concepto NVARCHAR(200),
     @AfectaIR BIT = 0,
-    @TipoAplicacion VARCHAR(20) = 'BASE'
+    @TipoAplicacion VARCHAR(20) = 'BASE',
+    @TipoNomina VARCHAR(20) = 'EMPLEADO',
+    @PrestacionesLey BIT = 0
 )
 AS
 BEGIN
@@ -496,6 +515,12 @@ BEGIN
             RETURN;
         END
 
+        IF @TipoNomina NOT IN ('EMPLEADO','COMISION')
+        BEGIN
+            RAISERROR('Tipo de nómina inválido.',16,1);
+            RETURN;
+        END
+
         /* =========================================================
            EVITAR DUPLICADOS EXACTOS
            ========================================================= */
@@ -509,6 +534,7 @@ BEGIN
               AND Monto = @Monto
               AND Concepto = @Concepto
               AND TipoAplicacion = @TipoAplicacion
+              AND ISNULL(TipoNomina, 'EMPLEADO') = @TipoNomina
               AND Aprobado = 1
         )
         BEGIN
@@ -529,6 +555,8 @@ BEGIN
             AfectaIR,
             Aprobado,
             TipoAplicacion,
+            TipoNomina,
+            PrestacionesLey,
             MontoAplicadoBase,
             MontoAplicadoBono
         )
@@ -541,6 +569,8 @@ BEGIN
             ISNULL(@AfectaIR,0),
             1,
             @TipoAplicacion,
+            @TipoNomina,
+            ISNULL(@PrestacionesLey,0),
             0,
             0
         );
@@ -563,6 +593,8 @@ BEGIN
             d.Monto,
             d.Concepto,
             d.TipoAplicacion,
+            d.TipoNomina,
+            d.PrestacionesLey,
             d.AfectaIR,
             d.Aprobado
         FROM RH.Deducciones d

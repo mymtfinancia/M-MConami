@@ -191,6 +191,32 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         [SecurityFilter("Index")]
+        public async Task<IActionResult> ConfirmarCaja(ConfirmarCajaAdelantoSalarioViewModel vm)
+        {
+            try
+            {
+                await _adelantoSalarioDataAccess.ConfirmarCajaAsync(vm, _userLoggedId);
+
+                return Json(new
+                {
+                    success = true,
+                    message = "El adelanto fue confirmado por caja correctamente."
+                });
+            }
+            catch (Exception ex)
+            {
+                Response.StatusCode = 500;
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [SecurityFilter("Index")]
         public async Task<IActionResult> Rechazar(RevisarAdelantoSalarioViewModel vm)
         {
             try

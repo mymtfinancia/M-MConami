@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using OfficeOpenXml;
 using OfficeOpenXml.Style;
+using OfficeOpenXml.Table;
 using System.Data;
 using System.Data.SqlClient;
 using DrawingColor = System.Drawing.Color;
@@ -142,7 +143,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 }
 
                 await _nominaComponent.GenerarNominaAsync(id);
-                TempData["MensajeExito"] = "La nómina se ha generado y calculado correctamente.";
+                TempData["MensajeExito"] = "La nomina se ha generado y calculado correctamente.";
             }
             catch (Exception ex)
             {
@@ -247,6 +248,53 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             {
                 TempData["Error"] = "No se pudo cargar el detalle: " + ex.Message;
                 return RedirectToAction("PeriodosNomina");
+            }
+        }
+
+        [HttpGet]
+        [SecurityFilter("PeriodosNomina")]
+        public async Task<IActionResult> DetalleNominaRapido(int id)
+        {
+            try
+            {
+                if (id <= 0)
+                    return Json(new { success = false, message = "Nomina de empleado invalida." });
+
+                var modelo = await _nominaComponent.ObtenerDetalleEmpleadoAsync(id);
+
+                return Json(new
+                {
+                    success = true,
+                    data = new
+                    {
+                        modelo.NominaEmpleadoId,
+                        modelo.NombreEmpleado,
+                        modelo.CodigoEmpleado,
+                        modelo.Cargo,
+                        modelo.NombrePeriodo,
+                        modelo.FechaPago,
+                        modelo.Estado,
+                        modelo.TotalIngresos,
+                        modelo.TotalDeducciones,
+                        modelo.NetoPagar,
+                        ingresos = modelo.ListaIngresos.Select(x => new
+                        {
+                            concepto = x.Nombre,
+                            detalle = x.Detalle,
+                            monto = x.Monto
+                        }),
+                        deducciones = modelo.ListaDeducciones.Select(x => new
+                        {
+                            concepto = x.Nombre,
+                            detalle = x.Detalle,
+                            monto = x.Monto
+                        })
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = "No se pudo cargar el detalle rapido: " + ex.Message });
             }
         }
 
@@ -810,20 +858,54 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         private IActionResult DescargarExcelReporteBaseBono(NominaViewModels.ReporteNominaBaseBonoViewModel modelo)
         {
             using var package = new ExcelPackage();
-            CrearHojaPlanilla(package, modelo, "Base", false);
-            CrearHojaPlanilla(package, modelo, "Viatico", true);
+
+            var gruposSucursal = modelo.Filas
+                .GroupBy(x => new
+                {
+                    Id = x.SucursalTrabajoId,
+                    Nombre = string.IsNullOrWhiteSpace(x.Sucursal) ? "Sin sucursal" : x.Sucursal
+                })
+                .OrderBy(x => x.Key.Nombre)
+                .ToList();
+
+            var hojaCreada = false;
+            foreach (var grupo in gruposSucursal)
+            {
+                var filasSucursal = grupo
+                    .OrderBy(x => x.NombreEmpleado)
+                    .ToList();
+
+                hojaCreada |= CrearHojaPlanillaSucursal(package, modelo, grupo.Key.Nombre, filasSucursal, false);
+                hojaCreada |= CrearHojaPlanillaSucursal(package, modelo, grupo.Key.Nombre, filasSucursal, true);
+            }
+
+            if (!hojaCreada)
+                CrearHojaSinDatos(package, "Sin datos", "No hay registros disponibles para exportar.");
 
             var sufijoSucursal = modelo.SucursalId.HasValue ? $"_Sucursal_{modelo.SucursalId}" : string.Empty;
             return ArchivoExcel(package, $"Reporte_Base_Viatico_Nomina_{modelo.PeriodoId}{sufijoSucursal}.xlsx");
         }
 
-        private static void CrearHojaPlanilla(ExcelPackage package, NominaViewModels.ReporteNominaBaseBonoViewModel modelo, string nombreHoja, bool esBono)
+        private static bool CrearHojaPlanillaSucursal(
+            ExcelPackage package,
+            NominaViewModels.ReporteNominaBaseBonoViewModel modelo,
+            string sucursal,
+            List<NominaViewModels.ReporteNominaBaseBonoFilaViewModel> filasSucursal,
+            bool esBono)
         {
+            var filas = esBono
+                ? filasSucursal.Where(x => x.BonoTotalIngresos > 0).ToList()
+                : filasSucursal.Where(x => x.BaseTotalIngresos > 0).ToList();
+
+            if (!filas.Any())
+                return false;
+
+            var nombreHoja = CrearNombreHoja(package, $"{(esBono ? "Viatico" : "Base")} - {sucursal}");
             var sheet = package.Workbook.Worksheets.Add(nombreHoja);
             const int totalColumns = 17;
 
             sheet.Cells[1, 1, 1, totalColumns].Merge = true;
-            sheet.Cells[1, 1].Value = (modelo.SucursalNombre == "Todas las sucursales" ? "M&M T-FINANCIA" : modelo.SucursalNombre).ToUpperInvariant();
+            sheet.Cells[1, 1].Value = sucursal.ToUpperInvariant();
             sheet.Cells[2, 1, 2, totalColumns].Merge = true;
             sheet.Cells[2, 1].Value = $"PLANILLA SALARIAL DEL {modelo.RangoFechas}".ToUpperInvariant();
             sheet.Cells[3, 1, 3, totalColumns].Merge = true;
@@ -845,12 +927,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             for (var i = 0; i < headers.Length; i++)
                 sheet.Cells[5, i + 1].Value = headers[i];
 
-            var filas = esBono
-                ? modelo.Filas.Where(x => x.BonoTotalIngresos > 0).ToList()
-                : modelo.Filas.Where(x => x.BaseTotalIngresos > 0).ToList();
-
             var row = 6;
-            var numero = 1;
             foreach (var item in filas)
             {
                 var salarioMensual = esBono ? item.BonoSalarioMensual : item.BaseSalarioMensual;
@@ -883,19 +960,15 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 row++;
             }
 
-            var totalRow = row;
+            var lastDataRow = row - 1;
+            var table = sheet.Tables.Add(sheet.Cells[5, 1, lastDataRow, totalColumns], CrearNombreTabla(package, nombreHoja, esBono));
+            table.TableStyle = TableStyles.Medium2;
+            table.ShowTotal = true;
+            table.ShowFilter = true;
+            ConfigurarTotalesTablaPlanilla(table);
+
+            var totalRow = lastDataRow + 1;
             sheet.Cells[totalRow, 1].Value = "Totales";
-            sheet.Cells[totalRow, 1, totalRow, 5].Merge = true;
-            sheet.Cells[totalRow, 6].Value = filas.Sum(x => esBono ? x.BonoSalarioMensual : x.BaseSalarioMensual);
-            sheet.Cells[totalRow, 8].Value = filas.Sum(x => esBono ? x.BonoValorPagar : x.BaseValorPagar);
-            sheet.Cells[totalRow, 9].Value = filas.Sum(x => esBono ? x.BonoValorPagar : x.BaseValorPagar);
-            sheet.Cells[totalRow, 10].Value = filas.Sum(x => esBono ? x.BonoTotalIngresos : x.BaseTotalIngresos);
-            sheet.Cells[totalRow, 11].Value = filas.Sum(x => esBono ? x.BonoInssLaboral : x.BaseInssLaboral);
-            sheet.Cells[totalRow, 12].Value = filas.Sum(x => esBono ? x.BonoOtrasDeducciones : x.BaseOtrasDeducciones);
-            sheet.Cells[totalRow, 13].Value = filas.Sum(x => esBono ? x.BonoAdelanto : x.BaseAdelanto);
-            sheet.Cells[totalRow, 14].Value = filas.Sum(x => esBono ? x.BonoPrestamo : x.BasePrestamo);
-            sheet.Cells[totalRow, 15].Value = filas.Sum(x => esBono ? x.BonoTotalDeduccionesPlanilla : x.BaseTotalDeduccionesPlanilla);
-            sheet.Cells[totalRow, 16].Value = filas.Sum(x => esBono ? x.BonoNetoPagar : x.BaseNetoPagar);
 
             var footerRow = totalRow + 5;
             sheet.Cells[footerRow, 5].Value = "Elaborado Por";
@@ -903,19 +976,59 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             sheet.Cells[footerRow, 5, footerRow, 8].Style.Border.Top.Style = ExcelBorderStyle.Thin;
             sheet.Cells[footerRow, 12, footerRow, 15].Style.Border.Top.Style = ExcelBorderStyle.Thin;
 
+            AplicarFormatoHojaPlanilla(sheet, totalRow, footerRow, totalColumns);
+
+            return true;
+        }
+
+        private static void ConfigurarTotalesTablaPlanilla(ExcelTable table)
+        {
+            if (table.Columns.Count == 0)
+                return;
+
+            table.Columns[0].TotalsRowLabel = "Totales";
+
+            var columnasSumables = new[]
+            {
+                "Salario Mensual",
+                "Valor a Pagar",
+                "Salario Quincenal",
+                "Total Ingresos (C$)",
+                "INSS Laboral",
+                "Otras Deducciones",
+                "Adelanto Salarial",
+                "Prestamos",
+                "Suman Deducciones C$",
+                "Salario Neto a Recibir (C$)"
+            };
+
+            foreach (var nombreColumna in columnasSumables)
+            {
+                var columna = table.Columns.FirstOrDefault(x => x.Name == nombreColumna);
+                if (columna != null)
+                    columna.TotalsRowFunction = RowFunctions.Sum;
+            }
+        }
+
+        private static void AplicarFormatoHojaPlanilla(ExcelWorksheet sheet, int totalRow, int footerRow, int totalColumns)
+        {
             sheet.Cells[5, 1, 5, totalColumns].Style.Font.Bold = true;
+            sheet.Cells[5, 1, 5, totalColumns].Style.Font.Color.SetColor(DrawingColor.Black);
             sheet.Cells[5, 1, 5, totalColumns].Style.Fill.PatternType = ExcelFillStyle.Solid;
             sheet.Cells[5, 1, 5, totalColumns].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(221, 235, 247));
-            sheet.Cells[6, 1, Math.Max(totalRow, 6), totalColumns].Style.Fill.PatternType = ExcelFillStyle.Solid;
-            sheet.Cells[6, 1, Math.Max(totalRow, 6), 15].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(253, 233, 217));
-            sheet.Cells[6, 16, Math.Max(totalRow, 6), 16].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(226, 239, 218));
-            sheet.Cells[6, 16, Math.Max(totalRow, 6), 16].Style.Font.Color.SetColor(DrawingColor.FromArgb(0, 97, 0));
-            sheet.Cells[6, 17, Math.Max(totalRow, 6), 17].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(242, 242, 242));
+
+            sheet.Cells[6, 1, totalRow, totalColumns].Style.Fill.PatternType = ExcelFillStyle.Solid;
+            sheet.Cells[6, 1, totalRow, 15].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(253, 233, 217));
+            sheet.Cells[6, 16, totalRow, 16].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(226, 239, 218));
+            sheet.Cells[6, 16, totalRow, 16].Style.Font.Color.SetColor(DrawingColor.FromArgb(0, 97, 0));
+            sheet.Cells[6, 17, totalRow, 17].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(242, 242, 242));
+
             sheet.Cells[5, 1, totalRow, totalColumns].Style.Border.BorderAround(ExcelBorderStyle.Thin);
             sheet.Cells[5, 1, totalRow, totalColumns].Style.Border.Top.Style = ExcelBorderStyle.Thin;
             sheet.Cells[5, 1, totalRow, totalColumns].Style.Border.Left.Style = ExcelBorderStyle.Thin;
             sheet.Cells[5, 1, totalRow, totalColumns].Style.Border.Right.Style = ExcelBorderStyle.Thin;
             sheet.Cells[5, 1, totalRow, totalColumns].Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
+
             sheet.Cells[6, 6, totalRow, 6].Style.Numberformat.Format = "#,##0.00";
             sheet.Cells[6, 8, totalRow, 16].Style.Numberformat.Format = "#,##0.00";
             sheet.Cells[totalRow, 1, totalRow, totalColumns].Style.Font.Bold = true;
@@ -930,6 +1043,70 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             sheet.Cells[1, 1, footerRow, totalColumns].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
             sheet.Cells[6, 1, totalRow, 1].Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
             sheet.Cells[1, 1, footerRow, totalColumns].AutoFitColumns();
+        }
+
+        private static string CrearNombreHoja(ExcelPackage package, string nombreBase)
+        {
+            var nombre = SanitizarNombreHoja(nombreBase);
+            var candidato = nombre;
+            var contador = 2;
+
+            while (package.Workbook.Worksheets.Any(x => x.Name.Equals(candidato, StringComparison.OrdinalIgnoreCase)))
+            {
+                var sufijo = $" {contador}";
+                var longitudBase = Math.Min(nombre.Length, 31 - sufijo.Length);
+                candidato = nombre[..longitudBase] + sufijo;
+                contador++;
+            }
+
+            return candidato;
+        }
+
+        private static string SanitizarNombreHoja(string nombre)
+        {
+            var invalidos = new[] { '[', ']', '*', '?', '/', '\\', ':' };
+            var limpio = string.Join(" ", (nombre ?? "Hoja")
+                .Split(invalidos, StringSplitOptions.RemoveEmptyEntries))
+                .Trim();
+
+            if (string.IsNullOrWhiteSpace(limpio))
+                limpio = "Hoja";
+
+            return limpio.Length > 31 ? limpio[..31] : limpio;
+        }
+
+        private static string CrearNombreTabla(ExcelPackage package, string nombreHoja, bool esBono)
+        {
+            var prefijo = esBono ? "TablaViatico" : "TablaBase";
+            var nombre = new string($"{prefijo}_{nombreHoja}"
+                .Select(ch => char.IsLetterOrDigit(ch) ? ch : '_')
+                .ToArray());
+
+            if (char.IsDigit(nombre[0]))
+                nombre = "T_" + nombre;
+
+            nombre = nombre.Length > 60 ? nombre[..60] : nombre;
+            var candidato = nombre;
+            var contador = 2;
+
+            while (package.Workbook.Worksheets
+                .SelectMany(x => x.Tables)
+                .Any(x => x.Name.Equals(candidato, StringComparison.OrdinalIgnoreCase)))
+            {
+                candidato = $"{nombre}_{contador}";
+                contador++;
+            }
+
+            return candidato;
+        }
+
+        private static void CrearHojaSinDatos(ExcelPackage package, string nombreHoja, string mensaje)
+        {
+            var sheet = package.Workbook.Worksheets.Add(CrearNombreHoja(package, nombreHoja));
+            sheet.Cells["A1"].Value = mensaje;
+            sheet.Cells["A1"].Style.Font.Bold = true;
+            sheet.Cells["A1"].Style.Font.Size = 14;
+            sheet.Cells["A1"].AutoFitColumns();
         }
 
         private IActionResult DescargarExcelReporteCompleto(NominaViewModels.ReporteNominaCompletaViewModel modelo)

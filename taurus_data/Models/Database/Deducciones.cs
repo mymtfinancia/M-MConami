@@ -53,5 +53,19 @@ public partial class Deducciones
 
     public string ObservacionRevision { get; set; }
 
+    public string TipoNomina { get; set; }
+
+    public bool PrestacionesLey { get; set; }
+
+    public bool CajaConfirmada { get; set; }
+
+    public Guid? CajaConfirmadaPorId { get; set; }
+
+    public DateTime? CajaConfirmadaEn { get; set; }
+
+    public int? CajaId { get; set; }
+
+    public string CajaConfirmacionObservacion { get; set; }
+
     public virtual Empleados Empleado { get; set; }
 }
