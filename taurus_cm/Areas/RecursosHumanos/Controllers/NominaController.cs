@@ -143,7 +143,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 }
 
                 await _nominaComponent.GenerarNominaAsync(id);
-                TempData["MensajeExito"] = "La nómina se ha generado y calculado correctamente.";
+                TempData["MensajeExito"] = "La nomina se ha generado y calculado correctamente.";
             }
             catch (Exception ex)
             {
