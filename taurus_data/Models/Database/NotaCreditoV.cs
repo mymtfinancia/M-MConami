@@ -40,4 +40,8 @@ public partial class NotaCreditoV
     public int IdEstado { get; set; }
 
     public string Estado { get; set; }
+
+    public string AprobadoPor { get; set; }
+
+    public DateTime? AprobadoEn { get; set; }
 }

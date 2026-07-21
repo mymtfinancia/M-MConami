@@ -139,6 +139,9 @@ BEGIN
     DECLARE
         @FechaInicioPeriodo DATE = DATEFROMPARTS(@Anio - 1, 12, 1),
         @FechaCortePeriodo DATE = DATEFROMPARTS(@Anio, 11, 30),
+        @FechaReferenciaSolicitud DATE,
+        @FechaMinimaSolicitud DATE = DATEFROMPARTS(@Anio, 7, 1),
+        @FechaInicioEvidencia DATE = DATEFROMPARTS(@Anio, 6, 1),
         @FechaCorteCalculo DATE,
         @FechaIngresoOriginal DATE,
         @FechaIngresoPeriodo DATE,
@@ -154,6 +157,11 @@ BEGIN
         @SalarioDiarioAguinaldo DECIMAL(18,2) = 0,
         @MontoAguinaldo DECIMAL(18,2) = 0,
         @NominasCalculoJson NVARCHAR(MAX) = N'[]';
+
+    SET @FechaReferenciaSolicitud = @FechaReferencia;
+
+    IF @FechaReferenciaSolicitud < @FechaMinimaSolicitud
+        THROW 52804, 'No se puede solicitar adelanto de aguinaldo en junio o antes. La evidencia inicia con las nominas de junio.', 1;
 
     IF @TipoCalculo = 'FECHA_CORTE'
         SET @FechaCorteCalculo = @FechaCortePeriodo;
@@ -194,18 +202,16 @@ BEGIN
 
     SET @SalarioContrato = @SalarioBase + @BonoFijo;
 
-    SET @MesFinPromedio = DATEFROMPARTS(YEAR(@FechaCorteCalculo), MONTH(@FechaCorteCalculo), 1);
+    SET @FechaInicioPromedio = @FechaInicioEvidencia;
 
-    IF @FechaCorteCalculo < EOMONTH(@FechaCorteCalculo)
-        SET @MesFinPromedio = DATEADD(MONTH, -1, @MesFinPromedio);
+    SET @MesFinPromedio =
+        CASE
+            WHEN @FechaReferenciaSolicitud > @FechaCortePeriodo THEN DATEFROMPARTS(@Anio, 11, 1)
+            ELSE DATEADD(MONTH, -1, DATEFROMPARTS(YEAR(@FechaReferenciaSolicitud), MONTH(@FechaReferenciaSolicitud), 1))
+        END;
 
-    IF @MesFinPromedio < DATEFROMPARTS(YEAR(@FechaInicioPeriodo), MONTH(@FechaInicioPeriodo), 1)
-        SET @MesFinPromedio = DATEFROMPARTS(YEAR(@FechaInicioPeriodo), MONTH(@FechaInicioPeriodo), 1);
-
-    SET @FechaInicioPromedio = DATEADD(MONTH, -5, @MesFinPromedio);
-
-    IF @FechaInicioPromedio < DATEFROMPARTS(YEAR(@FechaInicioPeriodo), MONTH(@FechaInicioPeriodo), 1)
-        SET @FechaInicioPromedio = DATEFROMPARTS(YEAR(@FechaInicioPeriodo), MONTH(@FechaInicioPeriodo), 1);
+    IF @MesFinPromedio < @FechaInicioPromedio
+        THROW 52805, 'No existen meses cerrados desde junio para calcular el adelanto de aguinaldo.', 1;
 
     ;WITH MesesNomina AS
     (
@@ -266,18 +272,10 @@ BEGIN
         LEFT JOIN DeduccionesPrestaciones DP
             ON DP.MesReferencia = M.MesReferencia
         WHERE M.CantidadNominas >= 2
-    ),
-    Ultimos6 AS
-    (
-        SELECT TOP 6
-            MesReferencia,
-            TotalMes
-        FROM MesesCompletos
-        ORDER BY MesReferencia DESC
     )
     SELECT
         @SalarioMasAlto6Meses = MAX(TotalMes)
-    FROM Ultimos6;
+    FROM MesesCompletos;
 
     ;WITH MesesNominaJson AS
     (
