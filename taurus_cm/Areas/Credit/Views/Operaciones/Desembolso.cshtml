@@ -224,35 +224,103 @@
                                 <h5 class="card-header text-info">
                                     <i class="fas fa-photo-video"></i> Evidencia fotográfica
                                 </h5>
-                                <div>
-                                    <ul v-if="Fotos.Desembolso.length > 0" class="nav nav-tabs">
-                                        <li class="nav-item">
-                                            <a class="nav-link active" href="#tab-upload-desembolso" data-toggle="tab">
-                                                <i class="ion ion-md-cloud-upload"></i> Nueva
-                                            </a>
-                                        </li>
-                                        <li class="nav-item">
-                                            <a class="nav-link" href="#tab-gallery-desembolso" data-toggle="tab">
-                                                <i class="ion ion-ios-images"></i> Existentes
-                                                <span class="badge badge-outline-success">{{Fotos.Desembolso.length}}</span>
-                                            </a>
-                                        </li>
-                                    </ul>
-                                    <div class="tab-content">
-                                        <div class="tab-pane fade" :class="{'active': true, 'show': true}"
-                                             id="tab-upload-desembolso">
-                                            <div class="p-3">
-                                                <drop-zone target="@Url.Action("UploadFile", "FileData", new { Area = "Core"})" :max-files="10"
-                                                           msg="¡Subir fotos del desembolso!"
-                                                           v-on:sending="imageUpload" v-on:success="imageSuccess"></drop-zone>
+                                @if (desdeTabla)
+                                {
+                                    <div>
+                                        <ul v-if="Fotos.Desembolso.length > 0" class="nav nav-tabs">
+                                            <li class="nav-item">
+                                                <a class="nav-link active" href="#tab-upload-desembolso" data-toggle="tab">
+                                                    <i class="ion ion-md-cloud-upload"></i> Nueva
+                                                </a>
+                                            </li>
+                                            <li class="nav-item">
+                                                <a class="nav-link" href="#tab-gallery-desembolso" data-toggle="tab">
+                                                    <i class="ion ion-ios-images"></i> Existentes
+                                                    <span class="badge badge-outline-success">{{Fotos.Desembolso.length}}</span>
+                                                </a>
+                                            </li>
+                                        </ul>
+                                        <div class="tab-content">
+                                            <div class="tab-pane fade" :class="{'active': true, 'show': true}"
+                                                 id="tab-upload-desembolso">
+                                                <div class="p-3">
+                                                    <drop-zone target="@Url.Action("UploadFile", "FileData", new { Area = "Core"})" :max-files="10"
+                                                               msg="¡Subir fotos del desembolso!"
+                                                               v-on:sending="imageUpload" v-on:success="imageSuccess"></drop-zone>
+                                                </div>
+                                            </div>
+                                            <div class="tab-pane fade" :class="{'active': false, 'show': true}"
+                                                 id="tab-gallery-desembolso">
+                                                <gallery-desem :thumb-width="300" :files="Fotos.Desembolso" :puede-eliminar="Permisos.PuedeEliminar" v-on:delete="eliminarFoto" class="m-0 p-3"></gallery-desem>
                                             </div>
                                         </div>
-                                        <div class="tab-pane fade" :class="{'active': false, 'show': true}"
-                                             id="tab-gallery-desembolso">
-                                            <gallery-desem :thumb-width="300" :files="Fotos.Desembolso" :puede-eliminar="Permisos.PuedeEliminar" v-on:delete="eliminarFoto" class="m-0 p-3"></gallery-desem>
-                                        </div>
                                     </div>
-                                </div>
+                                }
+                                else
+                                {
+                                    <div class="card-body">
+                                        @if (files.Any(a => a.SectionId == 1))
+                                        {
+                                            <h4 class="text-info">Fotos de cédula</h4>
+                                            <div id="photoswipe-section-cedula" class="row mt-2" itemscope itemtype="http://schema.org/ImageGallery">
+                                                @foreach (var file in files.Where(a => a.SectionId == 1))
+                                                {
+                                                    <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-5">
+                                                        <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension })"
+                                                           itemprop="contentUrl" data-size="1920x1280">
+                                                            <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension, width = 260 })"
+                                                                 itemprop="thumbnail" alt="@file.Description">
+                                                        </a>
+                                                    </figure>
+                                                }
+                                            </div>
+                                            <hr />
+                                        }
+
+                                        @if (files.Any(a => a.SectionId == 5))
+                                        {
+                                            <h4 class="text-info">Fotos del negocio</h4>
+                                            <div id="photoswipe-section-negocio" class="row mt-2" itemscope itemtype="http://schema.org/ImageGallery">
+                                                @foreach (var file in files.Where(a => a.SectionId == 5))
+                                                {
+                                                    <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-5">
+                                                        <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension })"
+                                                           itemprop="contentUrl" data-size="1920x1280">
+                                                            <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension, width = 260 })"
+                                                                 itemprop="thumbnail" alt="@file.Description">
+                                                        </a>
+                                                    </figure>
+                                                }
+                                            </div>
+                                            <hr />
+                                        }
+
+                                        @if (files.Any(a => a.SectionId == 6))
+                                        {
+                                            <h4 class="text-info">Fotos de cédula del fiador</h4>
+                                            <div id="photoswipe-section-fiador" class="row mt-2" itemscope itemtype="http://schema.org/ImageGallery">
+                                                @foreach (var file in files.Where(a => a.SectionId == 6))
+                                                {
+                                                    <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-5">
+                                                        <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension })"
+                                                           itemprop="contentUrl" data-size="1920x1280">
+                                                            <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension, width = 260 })"
+                                                                 itemprop="thumbnail" alt="@file.Description">
+                                                        </a>
+                                                    </figure>
+                                                }
+                                            </div>
+                                            <hr />
+                                        }
+
+                                        @if (!files.Any(a => a.SectionId == 1 || a.SectionId == 5 || a.SectionId == 6))
+                                        {
+                                            <div class="text-center p-2">
+                                                <h4>Actualmente no hay fotos de la solicitud cargadas.</h4>
+                                            </div>
+                                        }
+                                    </div>
+                                }
                                 @if (desdeTabla)
                                 {
                                     <div class="row justify-content-center mb-4">
@@ -660,7 +728,7 @@
                     }
 
                       $(".celular").inputmask({ "mask": "9999-9999" });
-                    initPhotoSwipeFromDOM('#photoswipe-section, #photoswipe-section-cedula, #photoswipe-section-negocio');
+                    initPhotoSwipeFromDOM('#photoswipe-section, #photoswipe-section-cedula, #photoswipe-section-negocio, #photoswipe-section-fiador');
 
                     $('.select2').not('.oficial-credito-modal, .promotor-credito-modal').select2({
                         placeholder: "--",

@@ -382,6 +382,85 @@ namespace taurus_cm.Areas.Reports.Controllers
             return PartialView("_HistorialPagosTabla", data);
         }
 
+        [HttpPost]
+        [SecurityFilter("RepHistorialPagos")]
+        public async Task<IActionResult> DetHistPagosTable(DataTableAjaxRequest dataTableRequest, DateTime fecInicio, DateTime fecFinal, int sucursal, int idOficial)
+        {
+            var model = await ObtenerConsultaHistorialPagosAsync(fecInicio, fecFinal, sucursal, idOficial, "Normal");
+            var dataTable = dataTableRequest.GetProcessed();
+
+            var result = await model.GetPaginatedForDataTable(
+                dataTable,
+                x => x.Cliente.Contains(dataTable.Search)
+                  || x.CodigoCredito.Contains(dataTable.Search)
+                  || x.Sucursal.Contains(dataTable.Search)
+                  || x.Promotor.Contains(dataTable.Search)
+                  || x.CobradoPor.Contains(dataTable.Search),
+                x => x.MontoRecibido,
+                x => x.DistInteres);
+
+            await _context.DisposeAsync();
+            return Json(result);
+        }
+
+        [HttpPost]
+        [SecurityFilter("RepHistorialPagos")]
+        public async Task<IActionResult> DetHistPagosNcTable(DataTableAjaxRequest dataTableRequest, DateTime fecInicio, DateTime fecFinal, int sucursal, int idOficial)
+        {
+            var model = await ObtenerConsultaHistorialPagosAsync(fecInicio, fecFinal, sucursal, idOficial, "NC");
+            var dataTable = dataTableRequest.GetProcessed();
+
+            var result = await model.GetPaginatedForDataTable(
+                dataTable,
+                x => x.Cliente.Contains(dataTable.Search)
+                  || x.CodigoCredito.Contains(dataTable.Search)
+                  || x.Sucursal.Contains(dataTable.Search)
+                  || x.Promotor.Contains(dataTable.Search)
+                  || x.CobradoPor.Contains(dataTable.Search),
+                x => x.MontoRecibido,
+                x => x.DistInteres);
+
+            await _context.DisposeAsync();
+            return Json(result);
+        }
+
+        private async Task<IQueryable<HistorialPagosCompleto>> ObtenerConsultaHistorialPagosAsync(
+            DateTime fecInicio,
+            DateTime fecFinal,
+            int sucursal,
+            int idOficial,
+            string tipoPago)
+        {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
+            DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+                .FirstOrDefaultAsync();
+
+            IQueryable<HistorialPagosCompleto> model = _context.HistorialPagosCompleto;
+
+            model = model.Where(a =>
+                a.Fecha.Date >= fecInicio.Date
+                && a.Fecha.Date <= fecFinal.Date
+                && a.TipoDePago == tipoPago);
+
+            model = RestriccionesHelper.AplicarRestricciones(
+               model,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal.Equals(usuarioLogeado.Sucursal)),
+               data => data.Where(a => a.IdSucursal.HasValue && idsSucursales.Contains(a.IdSucursal.Value)),
+               data => data.Where(a => a.IdPromotor.Equals(usuarioLogeado.Id)));
+
+            if (sucursal != 0)
+                model = model.Where(a => a.IdSucursal == sucursal);
+
+            if (idOficial != 0)
+                model = model.Where(a => a.IdPromotor == idOficial);
+
+            return model;
+        }
+
         public async Task<IActionResult> DetHistPagosNC(DateTime fecInicio, DateTime fecFinal)
         {
             var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
