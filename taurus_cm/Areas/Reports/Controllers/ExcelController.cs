@@ -1954,6 +1954,42 @@ namespace taurus_cm.Areas.Reports.Controllers
                 .OrderBy(x => x.Sucursal)
                 .ToList();
 
+            var resumenGestor = allOrdered
+                .GroupBy(x => new { x.IdOficial, x.OficialCredito })
+                .Select(g => new
+                {
+                    IdOficial = g.Key.IdOficial,
+                    Oficial = string.IsNullOrWhiteSpace(g.Key.OficialCredito)
+                        ? "Sin gestor"
+                        : g.Key.OficialCredito,
+                    Sucursales = string.Join(", ",
+                        g.Select(x => x.Sucursal)
+                         .Where(x => !string.IsNullOrWhiteSpace(x))
+                         .Distinct()
+                         .OrderBy(x => x)),
+                    CantCtes = g.Count(),
+                    Realizados = g.Count(x =>
+                        !string.IsNullOrWhiteSpace(x.Comentario) ||
+                        !string.IsNullOrWhiteSpace(x.Arreglo)),
+                    SinComite = g.Count(x =>
+                        string.IsNullOrWhiteSpace(x.Comentario) &&
+                        string.IsNullOrWhiteSpace(x.Arreglo))
+                })
+                .Select(x => new
+                {
+                    x.IdOficial,
+                    x.Oficial,
+                    x.Sucursales,
+                    x.CantCtes,
+                    x.Realizados,
+                    x.SinComite,
+                    Cumplimiento = x.CantCtes == 0
+                        ? 0
+                        : Math.Round((decimal)x.Realizados / x.CantCtes, 4)
+                })
+                .OrderBy(x => x.Oficial)
+                .ToList();
+
             using var package = new ExcelPackage();
 
             // ======================================================
@@ -2086,6 +2122,65 @@ namespace taurus_cm.Areas.Reports.Controllers
                 .Style.Numberformat.Format = "0.00%";
 
             resumenRange.AutoFitColumns();
+
+            // ======================================================
+            // HOJA 3 - RESUMEN POR GESTOR
+            // ======================================================
+            var gestorSheet =
+                package.Workbook.Worksheets.Add("Resumen por Gestor");
+
+            gestorSheet.Cells["A1"].Value = "Comité de Mora por Gestor";
+            gestorSheet.Cells["A1:G1"].Merge = true;
+            gestorSheet.Cells["A1"].Style.Font.Bold = true;
+            gestorSheet.Cells["A1"].Style.Font.Size = 14;
+
+            gestorSheet.Cells["A2"].Value = "Rango:";
+            gestorSheet.Cells["B2"].Value =
+                $"{fecInicio:dd/MM/yyyy} - {fecFinal:dd/MM/yyyy}";
+
+            var gestorRange = gestorSheet.Cells["A4"]
+                .LoadFromCollection(resumenGestor, true, TableStyles.Light15);
+
+            var gestorTable = gestorSheet.Tables.FirstOrDefault();
+
+            if (gestorTable != null)
+            {
+                gestorTable.ShowTotal = true;
+                gestorTable.Columns[3].TotalsRowFunction = RowFunctions.Sum;
+                gestorTable.Columns[4].TotalsRowFunction = RowFunctions.Sum;
+                gestorTable.Columns[5].TotalsRowFunction = RowFunctions.Sum;
+            }
+
+            int filaGestorInicio = 5;
+            int filaGestorFin = filaGestorInicio + resumenGestor.Count - 1;
+
+            for (int i = filaGestorInicio; i <= filaGestorFin; i++)
+            {
+                var celda = gestorSheet.Cells[i, 7];
+                celda.Style.Numberformat.Format = "0.00%";
+
+                decimal valor = Convert.ToDecimal(celda.Value);
+
+                if (valor == 0)
+                    celda.Style.Font.Color.SetColor(System.Drawing.Color.Red);
+                else if (valor < 0.5m)
+                    celda.Style.Font.Color.SetColor(System.Drawing.Color.DarkOrange);
+                else
+                    celda.Style.Font.Color.SetColor(System.Drawing.Color.DarkGreen);
+            }
+
+            var totalClientesGestor = resumenGestor.Sum(x => x.CantCtes);
+            var totalRealizadosGestor = resumenGestor.Sum(x => x.Realizados);
+
+            var cumplimientoGestorReal =
+                totalClientesGestor == 0 ? 0 :
+                (decimal)totalRealizadosGestor / totalClientesGestor;
+
+            gestorSheet.Cells[filaGestorFin + 1, 7].Value = cumplimientoGestorReal;
+            gestorSheet.Cells[filaGestorFin + 1, 7]
+                .Style.Numberformat.Format = "0.00%";
+
+            gestorRange.AutoFitColumns();
 
             return File(
                 new MemoryStream(package.GetAsByteArray()),
