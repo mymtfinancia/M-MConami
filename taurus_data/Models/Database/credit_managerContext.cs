@@ -4739,6 +4739,7 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.CreadoEn).HasColumnType("datetime");
             entity.Property(e => e.Fecha).HasColumnType("date");
             entity.Property(e => e.IdEstado).HasDefaultValue(1);
+            entity.Property(e => e.ModificadoEn).HasColumnType("datetime");
             entity.Property(e => e.MontoTotal).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.ReferenciaNombre)
                 .HasMaxLength(300)
@@ -4754,6 +4755,11 @@ public partial class credit_managerContext : DbContext
                 .HasNoKey()
                 .ToView("NotaCredito_V", "Credito");
 
+            entity.Property(e => e.AprobadoEn).HasColumnType("datetime");
+            entity.Property(e => e.AprobadoPor)
+                .IsRequired()
+                .HasMaxLength(510)
+                .IsUnicode(false);
             entity.Property(e => e.Cedula)
                 .IsRequired()
                 .HasMaxLength(50)

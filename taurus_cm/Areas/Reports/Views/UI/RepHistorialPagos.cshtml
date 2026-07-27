@@ -1,7 +1,9 @@
-﻿@{
+@{
     ViewData["Title"] = "Historial de pagos";
     taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
     List<Sucursal> sucu = ViewBag.Sucursal;
+    var puedeDescargar = securityModel?.PermisoPorRecurso?.DescargaReportes == true;
+    var puedeEditar = securityModel?.PermisoPorRecurso?.PuedeEditar == true;
 }
 
 <style>
@@ -13,6 +15,32 @@
     .card-body {
         padding: 0.8rem !important;
     }
+
+    .historial-resumen {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: .75rem;
+        margin-bottom: .75rem;
+    }
+
+        .historial-resumen .item {
+            border: 1px solid #e7edf5;
+            border-radius: 10px;
+            padding: .75rem;
+            background: #f8fbff;
+        }
+
+        .historial-resumen span {
+            display: block;
+            color: #667085;
+            font-size: .78rem;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .historial-resumen b {
+            font-size: 1rem;
+        }
 </style>
 
 <div class="container-fluid flex-grow-1 container-p-y">
@@ -29,10 +57,10 @@
                     <label class="form-label">Fecha final</label>
                     <input type="text" class="form-control" id="date-end" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")">
                 </div>
-                <div class="col-md-2 6 mb-3">
+                <div class="col-md-2 mb-3">
                     <label class="form-label">Sucursal</label>
                     <select class="form-control sucursales required-field" id="sucursal">
-                        <option value=0>Todas las Sucursales</option>
+                        <option value="0">Todas las Sucursales</option>
                         @foreach (var item in sucu)
                         {
                             <option value="@item.Id">
@@ -43,27 +71,108 @@
                 </div>
                 <div class="col-md-2">
                     <label class="form-label" for="IdOficial">Oficial de Credito</label>
-                    <select id="IdOficial" name="IdOficial" class="form-control ">
-                        <option value=0>Seleccionar Oficial</option>
+                    <select id="IdOficial" name="IdOficial" class="form-control">
+                        <option value="0">Seleccionar Oficial</option>
                     </select>
                 </div>
                 <div class="col-md-4 text-center">
                     <br />
                     <a href="javascript:void(0);" class="btn btn-success btn-refrescar">Refrescar</a>
-                    @if (securityModel.PermisoPorRecurso.DescargaReportes)
+                    @if (puedeDescargar)
                     {
                         <a href="javascript:void(0);" data-url="@Url.Action("RepHistPagos", "Excel")" class="btn btn-info descargar-excel"><i class="far fa-file-excel"></i> Descargar</a>
                     }
                 </div>
             </div>
-            <div class="">
-                <div class="text-center h-100 p-3 loading" style="display:none;">
-                    <div class="spinner-border text-primary mt-2 mb-2" style="height: 2.5rem; width: 2.5rem" role="status">
-                        <span class="sr-only">Cargando reporte...</span>
+
+            <div class="card-body">
+                <div class="nav-tabs-top">
+                    <ul class="nav nav-tabs" id="tabsHistorialPagos">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-toggle="tab" href="#tab-PagosNormales">
+                                <span class="text-info">Pagos Normales</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#tab-PagosNotaDeCredito">
+                                <span class="text-info">Pagos de NC</span>
+                            </a>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <div class="tab-pane fade active show" id="tab-PagosNormales">
+                            <div class="historial-resumen">
+                                <div class="item">
+                                    <span>Registros</span>
+                                    <b class="total-normal-registros">0</b>
+                                </div>
+                                <div class="item">
+                                    <span>Monto recaudado</span>
+                                    <b class="total-normal-monto">0.00</b>
+                                </div>
+                                <div class="item">
+                                    <span>Intereses recaudados</span>
+                                    <b class="total-normal-interes">0.00</b>
+                                </div>
+                            </div>
+                            <div class="card-datatable">
+                                <table class="table table-historial-pagos table-bordered display nowrap" style="width:100%">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Cliente</th>
+                                            <th>Codigo</th>
+                                            <th>Sucursal</th>
+                                            <th>Oficial de credito</th>
+                                            <th>Cobrado por</th>
+                                            <th>Fecha</th>
+                                            <th>Hora</th>
+                                            <th>Monto</th>
+                                            <th>Interes</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="tab-pane fade" id="tab-PagosNotaDeCredito">
+                            <div class="historial-resumen">
+                                <div class="item">
+                                    <span>Registros</span>
+                                    <b class="total-nc-registros">0</b>
+                                </div>
+                                <div class="item">
+                                    <span>Monto recaudado</span>
+                                    <b class="total-nc-monto">0.00</b>
+                                </div>
+                                <div class="item">
+                                    <span>Intereses recaudados</span>
+                                    <b class="total-nc-interes">0.00</b>
+                                </div>
+                            </div>
+                            <div class="card-datatable">
+                                <table class="table table-historial-pagos-nc table-bordered display nowrap" style="width:100%">
+                                    <thead>
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Cliente</th>
+                                            <th>Codigo</th>
+                                            <th>Sucursal</th>
+                                            <th>Oficial de credito</th>
+                                            <th>Cobrado por</th>
+                                            <th>Fecha</th>
+                                            <th>Hora</th>
+                                            <th>Monto</th>
+                                            <th>Interes</th>
+                                            <th>Acciones</th>
+                                        </tr>
+                                    </thead>
+                                </table>
+                            </div>
+                        </div>
                     </div>
-                    <h5 class="text-primary mb-0">Cargando reporte...</h5>
-                </div>
-                <div class="p-2 table-section">
                 </div>
             </div>
         </div>
@@ -85,38 +194,162 @@
 
     <script>
         $(document).ready(function () {
+            const puedeEditar = @puedeEditar.ToString().ToLower();
 
             $('#date-init, #date-end').datepicker({
                 format: 'dd/mm/yyyy',
                 autoclose: true
             });
+
+            const obtenerFiltros = () => ({
+                fecInicio: $("#date-init").val().ToServerStringDate(),
+                fecFinal: $("#date-end").val().ToServerStringDate(),
+                sucursal: $("#sucursal").val(),
+                idOficial: $("#IdOficial").val()
+            });
+
+            const formatoNumero = (valor) => Number(valor || 0).toLocaleString('en-US', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+            const renderFecha = (data) => {
+                if (!data) return '';
+                return moment(data).format('DD/MM/YYYY');
+            };
+
+            const renderHora = (data) => {
+                if (!data) return '';
+                return moment(data).format('hh:mm A');
+            };
+
+            const renderMonto = (data) => formatoNumero(data);
+
+            const renderCodigo = (data, type, row) => {
+                if (!data) return '';
+                return `<a target="_blank" href="/Credit/Home/EstadoDeCuenta?idCredito=${row.idCredito}">${data}</a>`;
+            };
+
+            const renderAccionesNormal = (data, type, row) => {
+                return `<a class="btn btn-sm btn-outline-info" href="/Credit/Cobranza/ImprimirRecibo?idPago=${row.id}" target="_blank">
+                            <i class="fas fa-print"></i> Reimprimir
+                        </a>`;
+            };
+
+            const renderAccionesNc = (data, type, row) => {
+                const reimprimir = `<a class="dropdown-item text-info" href="/Credit/Cobranza/ImprimirRecibo?idPago=${row.id}" target="_blank">
+                                        <i class="fas fa-print"></i> Reimprimir
+                                    </a>`;
+
+                const puedeCambiarHoy = puedeEditar && moment(row.fecha).isSame(moment(), 'day');
+                const cambiar = puedeCambiarHoy
+
+                const puedeCambiarHoy = puedeEditar && moment(row.fecha).isSame(moment(), 'day');
+                const cambiar = puedeCambiarHoy
+                    ? `<a class="dropdown-item btn-cambiar text-danger" data-idpago="${row.id}" href="javascript:void(0)">
+                            <i class="fas fa-exchange-alt"></i> Cambiar a Pago Normal
+                       </a>`
+                    : '';
+
+                return `<div class="btn-group">
+                            <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                                Acciones
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right">
+                                ${reimprimir}
+                                ${cambiar}
+                            </div>
+                        </div>`;
+            };
+
+            const columnas = (renderAcciones) => [
+                { data: 'id', name: 'Id' },
+                { data: 'cliente', name: 'Cliente' },
+                { data: 'codigoCredito', name: 'CodigoCredito', render: renderCodigo },
+                { data: 'sucursal', name: 'Sucursal' },
+                { data: 'promotor', name: 'Promotor' },
+                { data: 'cobradoPor', name: 'CobradoPor' },
+                { data: 'fecha', name: 'Fecha', render: renderFecha },
+                { data: 'fecha', name: 'Fecha', render: renderHora, orderable: false },
+                { data: 'montoRecibido', name: 'MontoRecibido', render: renderMonto, className: 'text-right' },
+                { data: 'distInteres', name: 'DistInteres', render: renderMonto, className: 'text-right' },
+                { data: null, orderable: false, searchable: false, render: renderAcciones }
+            ];
+
+            const crearTabla = (selector, url, renderResumen, renderAcciones) => {
+                return $(selector).DataTable({
+                    serverSide: true,
+                    processing: true,
+                    scrollX: true,
+                    ajax: function (data, callback) {
+                        const filtros = obtenerFiltros();
+
+                        data.fecInicio = filtros.fecInicio;
+                        data.fecFinal = filtros.fecFinal;
+                        data.sucursal = filtros.sucursal;
+                        data.idOficial = filtros.idOficial;
+
+                        $.ajax({
+                            url: url,
+                            type: 'POST',
+                            data: data,
+                            success: function (result) {
+                                renderResumen(result);
+                                callback(result);
+                            },
+                            error: function (xhr, error) {
+                                console.error('Error en historial de pagos:', error);
+                            }
+                        });
+                    },
+                    columns: columnas(renderAcciones),
+                    order: [[0, 'desc']]
+                });
+            };
+
+            const tablaNormales = crearTabla(
+                '.table-historial-pagos',
+                '@Url.Action("DetHistPagosTable")',
+                function (result) {
+                    $('.total-normal-registros').html((result.recordsFiltered || 0).toLocaleString('en-US'));
+                    $('.total-normal-monto').html(formatoNumero(result.totalSum));
+                    $('.total-normal-interes').html(formatoNumero(result.totalSum2));
+                },
+                renderAccionesNormal
+            );
+
+            const tablaNc = crearTabla(
+                '.table-historial-pagos-nc',
+                '@Url.Action("DetHistPagosNcTable")',
+                function (result) {
+                    $('.total-nc-registros').html((result.recordsFiltered || 0).toLocaleString('en-US'));
+                    $('.total-nc-monto').html(formatoNumero(result.totalSum));
+                    $('.total-nc-interes').html(formatoNumero(result.totalSum2));
+                },
+                renderAccionesNc
+            );
+
+            const recargarTablas = () => {
+                tablaNormales.ajax.reload(null, false);
+                tablaNc.ajax.reload(null, false);
+            };
+
             $('#date-init, #date-end').change(function () {
-
-                const fecInicio = $("#date-init").val().ToServerStringDate();
-                const fecFinal = $("#date-end").val().ToServerStringDate();
-                const sucursal = $("#sucursal").val();
-                const IdOficial = $("#IdOficial").val();
-
-                if (fecInicio != "" && fecFinal != "") {
-                    cargarDatos(fecInicio, fecFinal, sucursal, IdOficial);
+                const filtros = obtenerFiltros();
+                if (filtros.fecInicio && filtros.fecFinal) {
+                    recargarTablas();
                 }
             });
-            $('.btn-refrescar').click(function () {
-                const fecInicio = $("#date-init").val().ToServerStringDate();
-                const fecFinal = $("#date-end").val().ToServerStringDate();
-                const sucursal = $("#sucursal").val();
-                const IdOficial = $("#IdOficial").val();
 
-                if (fecInicio != "" && fecFinal != "") {
-                    cargarDatos(fecInicio, fecFinal, sucursal,IdOficial)
-                }
+            $('.btn-refrescar').click(function () {
+                recargarTablas();
             });
 
             $('#sucursal').change(function () {
                 var idSucursal = $(this).val();
-                var cajeroSelect = $('#IdOficial');
+                var oficialSelect = $('#IdOficial');
 
-                cajeroSelect.html('<option value="0">Seleccionar Oficial</option>');
+                oficialSelect.html('<option value="0">Seleccionar Oficial</option>');
 
                 if (idSucursal && idSucursal !== "0") {
                     $.ajax({
@@ -125,84 +358,56 @@
                         data: { idSucursal: idSucursal },
                         success: function (data) {
                             $.each(data, function (index, oficial) {
-                                cajeroSelect.append('<option value="' + oficial.id + '">' + oficial.nombre + ' ' + oficial.apellido + '</option>');
+                                oficialSelect.append('<option value="' + oficial.id + '">' + oficial.nombre + ' ' + oficial.apellido + '</option>');
                             });
+                            recargarTablas();
                         },
                         error: function (xhr, status, error) {
-                            console.error('Error al obtener los cajeros:', error);
+                            console.error('Error al obtener los oficiales:', error);
+                            recargarTablas();
                         }
                     });
+                } else {
+                    recargarTablas();
                 }
+            });
+
+            $('#IdOficial').change(function () {
+                recargarTablas();
+            });
+
+            $('a[data-toggle="tab"]').on('shown.bs.tab', function () {
+                $.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
             });
 
             $('.descargar-excel').click(function () {
                 const baseUrl = $(this).attr("data-url");
-                const fecInicio = $("#date-init").val().ToServerStringDate();
-                const fecFinal = $("#date-end").val().ToServerStringDate();
-                const sucursal = $("#sucursal").val();
-                const IdOficial = $("#IdOficial").val();
+                const filtros = obtenerFiltros();
 
-                window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&sucursal=${sucursal}&IdOficial=${IdOficial}`);
+                window.open(`${baseUrl}?fecInicio=${filtros.fecInicio}&fecFinal=${filtros.fecFinal}&sucursal=${filtros.sucursal}&IdOficial=${filtros.idOficial}`);
             });
-            // Evento de click en los botones "Cambiar Estado" en la vista parcial
+
             $(document).on('click', '.btn-cambiar', function () {
                 const idPago = $(this).data('idpago');
-                console.log("ID de Pago seleccionado:", idPago);
                 CambiarEstadoPago(idPago);
             });
 
-            const cargarDatos = (fecInicio, fecFinal, sucursal, IdOficial) => {
-
-                $('.loading').show();
-                $('.table-section').html("");
-
-                const xhr = $.ajax({
-                    url: '@Url.Action("DetHistPagos")',
-                    type: "GET",
-                    data: {
-                        "fecInicio": fecInicio,
-                        "fecFinal": fecFinal,
-                        "sucursal":sucursal,
-                        "idOficial": IdOficial
-                    }
-                });
-                xhr.done(function (response) {
-                    $('.table-section').html(response);
-                });
-                xhr.fail(function (data, textStatus) { });
-                xhr.always(function () { $('.loading').hide(); });
-            };
             const CambiarEstadoPago = (idPago) => {
                 $.ajax({
-                    url: '@Url.Action("CambiarPagoNotaCredito")', // URL de tu acción en el controlador
+                    url: '@Url.Action("CambiarPagoNotaCredito")',
                     type: 'POST',
                     data: {
                         idPago: idPago,
                         notaCredito: false
                     },
-                    success: function (response) {
-                        const fecInicio = $("#date-init").val().ToServerStringDate();
-                        const fecFinal = $("#date-end").val().ToServerStringDate();
-                        const sucursal = $("#sucursal").val();
-
-                        cargarDatos(fecInicio, fecFinal,sucursal);
-                        // Aquí puedes actualizar la UI, mostrar un mensaje, etc.
+                    success: function () {
+                        recargarTablas();
                     },
                     error: function (xhr, status, error) {
                         console.error("Error al cambiar el estado:", error);
                     }
                 });
             };
-
-
-            //Carga de datos inicial.
-            const fecInicio = $("#date-init").val().ToServerStringDate();
-            const fecFinal = $("#date-end").val().ToServerStringDate();
-            const sucursal = $("#sucursal").val();
-
-            cargarDatos(fecInicio, fecFinal, sucursal);
-
         });
     </script>
-
 }

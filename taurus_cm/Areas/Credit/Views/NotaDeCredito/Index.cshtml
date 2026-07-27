@@ -77,6 +77,8 @@
                                         <th>Promotor</th>
                                         <th>Tipo</th>
                                         <th>CreadoPor</th>
+                                        <th>AprobadoPor</th>
+                                        <th>AprobadoEn</th>
                                         <th>-</th> 
                                     </tr>
                                 </thead>
@@ -84,7 +86,7 @@
                                     <tr>
                                         <th colspan="2"></th>
                                         <th id="total-footer"></th>
-                                        <th colspan="6"></th>
+                                        <th colspan="8"></th>
                                     </tr>
                                 </tfoot>
                             </table>
@@ -294,6 +296,15 @@
                     {data:'promotor', autoWidth: true},
                     {data:'tipoNota', autoWidth: true},
                     {data:'creadoPor', autoWidth: true},
+                    {data:'aprobadoPor', autoWidth: true},
+                    {data:'aprobadoEn',
+                        autoWidth: true,
+                        render: function (data, type, row) {
+                             if (!data) return ''; // Manejar valores nulos
+                             const fecha = moment(data);
+                            return fecha.format("DD/MM/YYYY hh:mm A")
+                        }
+                    },
                     {
                          data: null,
                          autoWidth: true,

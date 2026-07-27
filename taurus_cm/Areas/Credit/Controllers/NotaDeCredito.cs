@@ -248,14 +248,20 @@ namespace taurus_cm.Areas.Credit.Controllers
                 };
 
                 var result = await _context.SqlQueryAsync<ObtenerDatosParaAbonoPagoResult>("EXEC Credito.RealizarAbono @IdCredito, @MontoRecibido, @UserId, @IdGestion, @NotaCredito", sqlParameters);
-                var resultUpdate = await _context.SqlQueryAsync<ActualizarNotaCreditoResult>("EXEC Credito.ActualizarNotaCredito @IdCredito", new[]
+                var resultUpdate = await _context.SqlQueryAsync<ActualizarNotaCreditoResult>("EXEC Credito.ActualizarNotaCredito @IdCredito,@UserId", new[]
                 {
                     new SqlParameter
                     {
                         ParameterName = "IdCredito",
                         Value = idCredito,
                         SqlDbType = System.Data.SqlDbType.Int
-                    }
+                    },
+                     new SqlParameter
+                    {
+                        ParameterName = "UserId",
+                        Value = this._userLoggedId,
+                        SqlDbType = System.Data.SqlDbType.UniqueIdentifier
+                    },
                 });
                 await _context.Procedures.SincronizarDesembolsosDelDiaAsync();
                 await _context.DisposeAsync();

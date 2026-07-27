@@ -26,4 +26,8 @@ public partial class NotaCredito
     public string TipoNota { get; set; }
 
     public int IdEstado { get; set; }
+
+    public Guid? IdModificadoPor { get; set; }
+
+    public DateTime? ModificadoEn { get; set; }
 }
