@@ -590,9 +590,9 @@ namespace taurus_cm.Areas.Reports.Controllers
             var tableNc = sheetNc.Tables.FirstOrDefault();
 
             //Columnas para sumatoria
-            int[] numberColumns = new[] { 15, 16, 17, 18, 19, 20, 21, 23 };
-            int[] dateColumns = new[] { 10, 11, 24 };
-            int[] hourColumns = new[] { 12 };
+            int[] numberColumns = new[] { 14, 15, 16, 17, 18, 19, 20, 22 };
+            int[] dateColumns = new[] { 9, 10, 23 };
+            int[] hourColumns = new[] { 11 };
 
             //Formato de columnas de tabla.
             if (table is not null)
@@ -655,9 +655,9 @@ namespace taurus_cm.Areas.Reports.Controllers
             if (table is not null)
             {
                 //Columnas para sumatoria
-                int[] numberColumns = new[] { 15, 16, 17, 18, 19, 20, 21, 23 };
-                int[] dateColumns = new[] { 10, 11, 24 };
-                int[] hourColumns = new[] { 12 };
+                int[] numberColumns = new[] { 14, 15, 16, 17, 18, 19, 20, 22 };
+                int[] dateColumns = new[] { 9, 10, 23 };
+                int[] hourColumns = new[] { 11 };
                 table.ShowTotal = true;
 
                 ExcelHelper.SetColumnsFormat(sheet, table, numberColumns, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);

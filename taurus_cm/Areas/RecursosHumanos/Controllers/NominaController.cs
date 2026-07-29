@@ -417,6 +417,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 filas = filas
                     .Where(x =>
                         (x.CodigoEmpleado ?? string.Empty).Contains(search, StringComparison.OrdinalIgnoreCase)
+                        || (x.CodigoInss ?? string.Empty).Contains(search, StringComparison.OrdinalIgnoreCase)
                         || (x.NombreEmpleado ?? string.Empty).Contains(search, StringComparison.OrdinalIgnoreCase)
                         || (x.Sucursal ?? string.Empty).Contains(search, StringComparison.OrdinalIgnoreCase)
                         || (x.Cargo ?? string.Empty).Contains(search, StringComparison.OrdinalIgnoreCase))
@@ -563,6 +564,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             IOrderedEnumerable<NominaViewModels.ReporteNominaBaseBonoFilaViewModel> ordenado = column switch
             {
                 "codigoempleado" => ascending ? filas.OrderBy(x => x.CodigoEmpleado) : filas.OrderByDescending(x => x.CodigoEmpleado),
+                "codigoinss" => ascending ? filas.OrderBy(x => x.CodigoInss) : filas.OrderByDescending(x => x.CodigoInss),
                 "nombreempleado" => ascending ? filas.OrderBy(x => x.NombreEmpleado) : filas.OrderByDescending(x => x.NombreEmpleado),
                 "sucursal" => ascending ? filas.OrderBy(x => x.Sucursal) : filas.OrderByDescending(x => x.Sucursal),
                 "cargo" => ascending ? filas.OrderBy(x => x.Cargo) : filas.OrderByDescending(x => x.Cargo),
@@ -902,7 +904,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
             var nombreHoja = CrearNombreHoja(package, $"{(esBono ? "Viatico" : "Base")} - {sucursal}");
             var sheet = package.Workbook.Worksheets.Add(nombreHoja);
-            const int totalColumns = 17;
+            const int totalColumns = 18;
 
             sheet.Cells[1, 1, 1, totalColumns].Merge = true;
             sheet.Cells[1, 1].Value = sucursal.ToUpperInvariant();
@@ -918,7 +920,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
             var headers = new[]
             {
-                "Nombre del Trabajador", "Codigo", "Cargo", "Sucursal",
+                "Nombre del Trabajador", "Codigo", "Codigo INSS", "Cargo", "Sucursal",
                 "Periodo a Pagar", "Salario Mensual", "Moneda", "Valor a Pagar",
                 "Salario Quincenal", "Total Ingresos (C$)", "INSS Laboral", "Otras Deducciones",
                 "Adelanto Salarial", "Prestamos", "Suman Deducciones C$", "Salario Neto a Recibir (C$)", "Firma"
@@ -942,21 +944,22 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
                 sheet.Cells[row, 1].Value = item.NombreEmpleado;
                 sheet.Cells[row, 2].Value = item.CodigoEmpleado;
-                sheet.Cells[row, 3].Value = item.Cargo;
-                sheet.Cells[row, 4].Value = item.Sucursal;
-                sheet.Cells[row, 5].Value = "Quincenal";
-                sheet.Cells[row, 6].Value = salarioMensual;
-                sheet.Cells[row, 7].Value = "Cordoba (C$)";
-                sheet.Cells[row, 8].Value = valorPagar;
+                sheet.Cells[row, 3].Value = item.CodigoInss;
+                sheet.Cells[row, 4].Value = item.Cargo;
+                sheet.Cells[row, 5].Value = item.Sucursal;
+                sheet.Cells[row, 6].Value = "Quincenal";
+                sheet.Cells[row, 7].Value = salarioMensual;
+                sheet.Cells[row, 8].Value = "Cordoba (C$)";
                 sheet.Cells[row, 9].Value = valorPagar;
-                sheet.Cells[row, 10].Value = totalIngresos;
-                sheet.Cells[row, 11].Value = inss;
-                sheet.Cells[row, 12].Value = otras;
-                sheet.Cells[row, 13].Value = adelanto;
-                sheet.Cells[row, 14].Value = prestamo;
-                sheet.Cells[row, 15].Value = totalDeducciones;
-                sheet.Cells[row, 16].Value = neto;
-                sheet.Cells[row, 17].Value = string.Empty;
+                sheet.Cells[row, 10].Value = valorPagar;
+                sheet.Cells[row, 11].Value = totalIngresos;
+                sheet.Cells[row, 12].Value = inss;
+                sheet.Cells[row, 13].Value = otras;
+                sheet.Cells[row, 14].Value = adelanto;
+                sheet.Cells[row, 15].Value = prestamo;
+                sheet.Cells[row, 16].Value = totalDeducciones;
+                sheet.Cells[row, 17].Value = neto;
+                sheet.Cells[row, 18].Value = string.Empty;
                 row++;
             }
 
@@ -971,10 +974,10 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             sheet.Cells[totalRow, 1].Value = "Totales";
 
             var footerRow = totalRow + 5;
-            sheet.Cells[footerRow, 5].Value = "Elaborado Por";
-            sheet.Cells[footerRow, 12].Value = "Revisado Por";
-            sheet.Cells[footerRow, 5, footerRow, 8].Style.Border.Top.Style = ExcelBorderStyle.Thin;
-            sheet.Cells[footerRow, 12, footerRow, 15].Style.Border.Top.Style = ExcelBorderStyle.Thin;
+            sheet.Cells[footerRow, 6].Value = "Elaborado Por";
+            sheet.Cells[footerRow, 13].Value = "Revisado Por";
+            sheet.Cells[footerRow, 6, footerRow, 9].Style.Border.Top.Style = ExcelBorderStyle.Thin;
+            sheet.Cells[footerRow, 13, footerRow, 16].Style.Border.Top.Style = ExcelBorderStyle.Thin;
 
             AplicarFormatoHojaPlanilla(sheet, totalRow, footerRow, totalColumns);
 
@@ -1018,10 +1021,10 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             sheet.Cells[5, 1, 5, totalColumns].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(221, 235, 247));
 
             sheet.Cells[6, 1, totalRow, totalColumns].Style.Fill.PatternType = ExcelFillStyle.Solid;
-            sheet.Cells[6, 1, totalRow, 15].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(253, 233, 217));
-            sheet.Cells[6, 16, totalRow, 16].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(226, 239, 218));
-            sheet.Cells[6, 16, totalRow, 16].Style.Font.Color.SetColor(DrawingColor.FromArgb(0, 97, 0));
-            sheet.Cells[6, 17, totalRow, 17].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(242, 242, 242));
+            sheet.Cells[6, 1, totalRow, 16].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(253, 233, 217));
+            sheet.Cells[6, 17, totalRow, 17].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(226, 239, 218));
+            sheet.Cells[6, 17, totalRow, 17].Style.Font.Color.SetColor(DrawingColor.FromArgb(0, 97, 0));
+            sheet.Cells[6, 18, totalRow, 18].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(242, 242, 242));
 
             sheet.Cells[5, 1, totalRow, totalColumns].Style.Border.BorderAround(ExcelBorderStyle.Thin);
             sheet.Cells[5, 1, totalRow, totalColumns].Style.Border.Top.Style = ExcelBorderStyle.Thin;
@@ -1029,16 +1032,17 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             sheet.Cells[5, 1, totalRow, totalColumns].Style.Border.Right.Style = ExcelBorderStyle.Thin;
             sheet.Cells[5, 1, totalRow, totalColumns].Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
 
-            sheet.Cells[6, 6, totalRow, 6].Style.Numberformat.Format = "#,##0.00";
-            sheet.Cells[6, 8, totalRow, 16].Style.Numberformat.Format = "#,##0.00";
+            sheet.Cells[6, 7, totalRow, 7].Style.Numberformat.Format = "#,##0.00";
+            sheet.Cells[6, 9, totalRow, 17].Style.Numberformat.Format = "#,##0.00";
             sheet.Cells[totalRow, 1, totalRow, totalColumns].Style.Font.Bold = true;
             sheet.Cells[totalRow, 1, totalRow, totalColumns].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(221, 235, 247));
-            sheet.Cells[totalRow, 16].Style.Font.Color.SetColor(DrawingColor.Black);
+            sheet.Cells[totalRow, 17].Style.Font.Color.SetColor(DrawingColor.Black);
 
             sheet.Column(1).Width = 36;
-            sheet.Column(5).Width = 24;
-            sheet.Column(6).Width = 22;
-            sheet.Column(16).Width = 28;
+            sheet.Column(3).Width = 18;
+            sheet.Column(6).Width = 24;
+            sheet.Column(7).Width = 22;
+            sheet.Column(17).Width = 28;
             sheet.Cells[1, 1, footerRow, totalColumns].Style.VerticalAlignment = ExcelVerticalAlignment.Center;
             sheet.Cells[1, 1, footerRow, totalColumns].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
             sheet.Cells[6, 1, totalRow, 1].Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;

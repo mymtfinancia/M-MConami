@@ -126,6 +126,7 @@
                                             <tr class="table-primary">
                                             <th>#</th>
                                             <th>Codigo</th>
+                                            <th>Codigo INSS</th>
                                             <th>Nombre</th>
                                             <th>Sucursal</th>
                                             <th>Cargo</th>
@@ -141,7 +142,7 @@
                                         </thead>
                                         <tfoot>
                                             <tr>
-                                                <th colspan="5" class="text-end">Totales de la pagina</th>
+                                                <th colspan="6" class="text-end">Totales de la pagina</th>
                                                 <th class="text-end js-base-valor">0.00</th>
                                                 <th class="text-end js-base-ingresos">0.00</th>
                                                 <th class="text-end js-base-inss">0.00</th>
@@ -163,6 +164,7 @@
                                             <tr class="table-primary">
                                             <th>#</th>
                                             <th>Codigo</th>
+                                            <th>Codigo INSS</th>
                                             <th>Nombre</th>
                                             <th>Sucursal</th>
                                             <th>Cargo</th>
@@ -177,7 +179,7 @@
                                         </thead>
                                         <tfoot>
                                             <tr>
-                                                <th colspan="5" class="text-end">Totales de la pagina</th>
+                                                <th colspan="6" class="text-end">Totales de la pagina</th>
                                                 <th class="text-end js-bono-valor">0.00</th>
                                                 <th class="text-end js-bono-ingresos">0.00</th>
                                                 <th class="text-end js-bono-otras">0.00</th>
@@ -268,6 +270,7 @@
                 columns: [
                     { data: null, name: 'numero', orderable: false, render: (data, type, row, meta) => meta.row + meta.settings._iDisplayStart + 1 },
                     { data: 'codigoEmpleado', name: 'codigoEmpleado', render: data => `<span class="badge bg-light text-dark border">${escapeHtml(data)}</span>` },
+                    { data: 'codigoInss', name: 'codigoInss', render: data => `<span class="badge bg-light text-dark border">${escapeHtml(data || 'N/A')}</span>` },
                     { data: 'nombreEmpleado', name: 'nombreEmpleado', render: data => `<span class="fw-semibold">${escapeHtml(data)}</span>` },
                     { data: 'sucursal', name: 'sucursal', render: data => escapeHtml(data || 'N/A') },
                     { data: 'cargo', name: 'cargo', render: data => escapeHtml(data || 'N/A') },
@@ -280,7 +283,7 @@
                     { data: 'baseTotalDeduccionesPlanilla', name: 'totalDeducciones', className: 'text-end fw-bold', render: data => renderMoney(data, 'money-danger') },
                     { data: 'baseNetoPagar', name: 'neto', className: 'text-end fw-bold', render: data => renderMoney(data, 'money-success') }
                 ],
-                order: [[2, 'asc']],
+                order: [[3, 'asc']],
                 pageLength: 50,
                 lengthMenu: [[50, 100, 150], [50, 100, 150]],
                 scrollX: true,
@@ -294,6 +297,7 @@
                 columns: [
                     { data: null, name: 'numero', orderable: false, render: (data, type, row, meta) => meta.row + meta.settings._iDisplayStart + 1 },
                     { data: 'codigoEmpleado', name: 'codigoEmpleado', render: data => `<span class="badge bg-light text-dark border">${escapeHtml(data)}</span>` },
+                    { data: 'codigoInss', name: 'codigoInss', render: data => `<span class="badge bg-light text-dark border">${escapeHtml(data || 'N/A')}</span>` },
                     { data: 'nombreEmpleado', name: 'nombreEmpleado', render: data => `<span class="fw-semibold">${escapeHtml(data)}</span>` },
                     { data: 'sucursal', name: 'sucursal', render: data => escapeHtml(data || 'N/A') },
                     { data: 'cargo', name: 'cargo', render: data => escapeHtml(data || 'N/A') },
@@ -305,7 +309,7 @@
                     { data: 'bonoTotalDeduccionesPlanilla', name: 'totalDeducciones', className: 'text-end fw-bold', render: data => renderMoney(data, 'money-danger') },
                     { data: 'bonoNetoPagar', name: 'neto', className: 'text-end fw-bold', render: data => renderMoney(data, 'money-success') }
                 ],
-                order: [[2, 'asc']],
+                order: [[3, 'asc']],
                 pageLength: 50,
                 lengthMenu: [[50, 100, 150], [50, 100, 150]],
                 scrollX: true,
