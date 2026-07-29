@@ -1,0 +1,749 @@
+﻿@using taurus_data.Models.Database
+
+@{
+    ViewData["Title"] = "Reporte por Tipo de Negocio";
+
+    var sucursales = ViewBag.Sucursal as List<Sucursal>
+        ?? new List<Sucursal>();
+
+    var grupos = ViewBag.GruposTipoNegocio as List<GrupoTipoNegocio>
+        ?? new List<GrupoTipoNegocio>();
+
+    var tipos = ViewBag.TiposNegocio as List<TipoNegocio>
+        ?? new List<TipoNegocio>();
+
+    var fechaInicio = new DateTime(
+        DateTime.Today.Year,
+        DateTime.Today.Month,
+        1
+    ).ToString("yyyy-MM-dd");
+
+    var fechaFin = DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+@section Styles {
+    <link rel="stylesheet"
+          href="~/assets/vendor/libs/select2/select2.css" />
+
+    <link rel="stylesheet"
+          href="~/assets/vendor/libs/datatables/datatables.css" />
+
+    <style>
+        .table-report thead th {
+            background-color: #073b79;
+            color: #fff;
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        .table-report td {
+            white-space: nowrap;
+            vertical-align: middle;
+        }
+
+        .text-money {
+            font-variant-numeric: tabular-nums;
+        }
+
+        @@media print {
+            .no-print,
+            .dataTables_filter,
+            .dataTables_length,
+            .dataTables_paginate,
+            .dataTables_info {
+                display: none !important;
+            }
+        }
+    </style>
+}
+
+<div class="container-fluid flex-grow-1 container-p-y">
+
+    <div class="card">
+
+        <!-- Encabezado -->
+        <div class="card-header border-bottom">
+            <div class="d-flex flex-column flex-lg-row
+                        justify-content-between align-items-lg-center">
+
+                <div class="d-flex align-items-center mb-3 mb-lg-0">
+                    <div class="bg-label-primary rounded p-3 mr-3">
+                        <i class="fas fa-chart-bar fa-lg"></i>
+                    </div>
+
+                    <div>
+                        <h4 class="mb-1">
+                            Reporte por Tipo de Negocio
+                        </h4>
+
+                        <span class="text-muted">
+                            Análisis de cartera por sucursal
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filtros -->
+        <div class="card-body border-bottom no-print">
+
+            <div class="row align-items-end">
+
+                <div class="col-md-6 col-xl-2 mb-3">
+                    <label for="filtroSucursal">
+                        Sucursal
+                    </label>
+
+                    <select id="filtroSucursal"
+                            class="form-control">
+                        <option value="0">
+                            Todas las sucursales
+                        </option>
+
+                        @foreach (var item in sucursales)
+                        {
+                            <option value="@item.Id">
+                                @item.Nombre
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-6 col-xl-2 mb-3">
+                    <label for="filtroGrupo">
+                        Grupo de negocio
+                    </label>
+
+                    <select id="filtroGrupo"
+                            class="form-control select2-filter">
+                        <option value="0">
+                            Todos los grupos
+                        </option>
+
+                        @foreach (var item in grupos)
+                        {
+                            <option value="@item.Id">
+                                @item.Nombre
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-6 col-xl-2 mb-3">
+                    <label for="filtroTipo">
+                        Tipo de negocio
+                    </label>
+
+                    <select id="filtroTipo"
+                            class="form-control select2-filter">
+                        <option value="0">
+                            Todos los tipos
+                        </option>
+
+                        @foreach (var item in tipos)
+                        {
+                            <option value="@item.Id"
+                                    data-grupo="@item.GrupoTipoNegocioId">
+                                @item.Nombre
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-4 col-xl-2 mb-3">
+                    <button type="button"
+                            class="btn btn-primary btn-block btn-buscar">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="card-body">
+
+            <ul class="nav nav-tabs mb-3 no-print"
+                role="tablist">
+
+                <li class="nav-item">
+                    <a class="nav-link active"
+                       data-toggle="tab"
+                       href="#tabResumen"
+                       role="tab">
+
+                        <i class="fas fa-chart-pie mr-1"></i>
+                        Resumen por sucursal y grupo
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link"
+                       data-toggle="tab"
+                       href="#tabDetalle"
+                       role="tab">
+
+                        <i class="fas fa-list-alt mr-1"></i>
+                        Detalle de créditos
+                    </a>
+                </li>
+
+            </ul>
+
+            <div class="tab-content">
+
+                <!-- TAB RESUMEN -->
+                <div class="tab-pane fade show active"
+                     id="tabResumen"
+                     role="tabpanel">
+
+                    <div id="cardsResumenTipoNegocio"
+                         class="row">
+                    </div>
+                </div>
+
+                <!-- TAB DETALLE -->
+                <div class="tab-pane fade"
+                     id="tabDetalle"
+                     role="tabpanel">
+
+                    <div class="table-responsive">
+                        <table id="tblDetalleTipoNegocio"
+                               class="table table-bordered
+                                      table-hover table-report"
+                               style="width: 100%;">
+
+                            <thead>
+                                <tr>
+                                    <th>N.º crédito</th>
+                                    <th>Cliente</th>
+                                    <th>Sucursal</th>
+                                    <th>Grupo de negocio</th>
+                                    <th>Tipo de negocio</th>
+                                    <th>Fecha desem</th>
+                                    <th class="text-right">
+                                        Monto desem
+                                    </th>
+                                    <th class="text-right">
+                                        Saldo
+                                    </th>
+                                    <th class="text-right">
+                                        Total mora
+                                    </th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+
+                            <tfoot>
+                                <tr class="bg-light font-weight-bold">
+                                    <td colspan="7"
+                                        class="text-right">
+                                        Totales
+                                    </td>
+
+                                    <td class="text-right text-money"
+                                        id="totalDetalleSaldo">
+                                        C$ 0.00
+                                    </td>
+
+                                    <td class="text-right text-danger text-money"
+                                        id="totalDetalleMora">
+                                        C$ 0.00
+                                    </td>
+
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
+    <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+
+    <script>
+        $(function () {
+
+            $('.select2-filter').select2({
+                width: '100%'
+            });
+
+            const formatoNumero = valor =>
+                Number(valor || 0).toLocaleString('es-NI', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+
+            const formatoEntero = valor =>
+                Number(valor || 0).toLocaleString('es-NI', {
+                    maximumFractionDigits: 0
+                });
+
+            const formatoMoneda = valor =>
+                `C$ ${formatoNumero(valor)}`;
+
+            const formatoPorcentaje = valor => {
+                let numero = Number(valor || 0);
+
+                if (Math.abs(numero) <= 1 && numero !== 0) {
+                    numero *= 100;
+                }
+
+                return `${formatoNumero(numero)}%`;
+            };
+
+            const formatoFecha = valor => {
+                if (!valor) {
+                    return '';
+                }
+
+                const fecha = new Date(valor);
+
+                if (Number.isNaN(fecha.getTime())) {
+                    return valor;
+                }
+
+                return fecha.toLocaleDateString('es-NI');
+            };
+
+            const obtenerFiltros = () => ({
+                idSucursal:
+                    Number($('#filtroSucursal').val() || 0),
+
+                idGrupoTipoNegocio:
+                    Number($('#filtroGrupo').val() || 0),
+
+                idTipoNegocio:
+                    Number($('#filtroTipo').val() || 0),
+
+                estadoMora: '',
+
+                fechaInicio: null,
+
+                fechaFin: null
+            });
+
+            const aplicarFiltroTipos = () => {
+                const grupo = $('#filtroGrupo').val();
+                const $tipo = $('#filtroTipo');
+                const valorActual = $tipo.val();
+
+                $tipo.find('option').each(function () {
+                    const $opcion = $(this);
+                    const grupoTipo = $opcion.data('grupo');
+
+                    const mostrar =
+                        $opcion.val() === '0'
+                        || grupo === '0'
+                        || String(grupoTipo) === String(grupo);
+
+                    $opcion.prop('disabled', !mostrar);
+                });
+
+                const opcionActual =
+                    $tipo.find(`option[value="${valorActual}"]`);
+
+                if (opcionActual.prop('disabled')) {
+                    $tipo.val('0');
+                }
+
+                $tipo.trigger('change.select2');
+            };
+
+            const obtenerTotalesResumen = registros => {
+                return registros.reduce(
+                    (totales, item) => {
+                        totales.clientes +=
+                            Number(item.cantidadClientes || 0);
+
+                        totales.creditos +=
+                            Number(item.cantidadCreditos || 0);
+
+                        totales.creditosMora +=
+                            Number(item.cantidadClientesEnMora || 0);
+
+                        totales.saldo +=
+                            Number(item.saldoCartera || 0);
+
+                        totales.mora +=
+                            Number(item.montoTotalEnMora || 0);
+
+                        return totales;
+                    },
+                    {
+                        clientes: 0,
+                        creditos: 0,
+                        creditosMora: 0,
+                        saldo: 0,
+                        mora: 0
+                    }
+                );
+            };
+
+            const porcentajeCreditosMora = (creditosMora, creditos) => {
+                const totalCreditos = Number(creditos || 0);
+
+                if (totalCreditos === 0) {
+                    return 0;
+                }
+
+                return (Number(creditosMora || 0) * 100) / totalCreditos;
+            };
+
+            const crearTablaGrupos = (sucursal, registros) => {
+                const totales = obtenerTotalesResumen(registros);
+                const filasSucursal = registros.length + 1;
+
+                const filas = registros.map((item, index) => `
+                    <tr>
+                        ${index === 0
+                            ? `
+                                <td class="align-middle font-weight-bold text-primary text-uppercase"
+                                    rowspan="${filasSucursal}">
+                                    ${sucursal}
+                                </td>
+                            `
+                            : ''}
+                        <td>${item.grupoTipoNegocio || 'SIN CLASIFICAR'}</td>
+                        <td class="text-right">${formatoEntero(item.cantidadCreditos)}</td>
+                        <td class="text-right text-money">${formatoMoneda(item.saldoCartera)}</td>
+                        <td class="text-right text-danger">${formatoEntero(item.cantidadClientesEnMora)}</td>
+                        <td class="text-right text-danger text-money">${formatoMoneda(item.montoTotalEnMora)}</td>
+                        <td class="text-right text-danger">${formatoPorcentaje(item.porcentajeCreditosMora)}</td>
+                    </tr>
+                `).join('');
+
+                return `
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover table-report mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Sucursal</th>
+                                    <th>Grupo de negocio</th>
+                                    <th class="text-right">Total créditos</th>
+                                    <th class="text-right">Saldo de cartera</th>
+                                    <th class="text-right">Créditos en mora</th>
+                                    <th class="text-right">Saldo en mora</th>
+                                    <th class="text-right">% créditos en mora</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${filas}
+                                <tr class="font-weight-bold bg-light">
+                                    <td>Total</td>
+                                    <td class="text-right">${formatoEntero(totales.creditos)}</td>
+                                    <td class="text-right text-money">${formatoMoneda(totales.saldo)}</td>
+                                    <td class="text-right text-danger">${formatoEntero(totales.creditosMora)}</td>
+                                    <td class="text-right text-danger text-money">${formatoMoneda(totales.mora)}</td>
+                                    <td class="text-right text-danger">${formatoPorcentaje(porcentajeCreditosMora(totales.creditosMora, totales.creditos))}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            };
+
+            const crearCardSucursal = (sucursalId, sucursal, registros, index) => {
+                return `
+                    <div class="col-12 mb-3">
+                        <div class="card border">
+                            <div class="card-body p-2">
+                                ${crearTablaGrupos(sucursal, registros)}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            };
+
+            const renderizarResumen = registros => {
+                const agrupado = {};
+
+                registros.forEach(item => {
+                    const sucursalId =
+                        Number(item.sucursalId || 0);
+
+                    if (!agrupado[sucursalId]) {
+                        agrupado[sucursalId] = {
+                            sucursal:
+                                item.sucursal || 'SIN SUCURSAL',
+                            registros: []
+                        };
+                    }
+
+                    agrupado[sucursalId].registros.push(item);
+                });
+
+                let html = '';
+
+                Object.keys(agrupado).forEach((clave, index) => {
+                    const sucursalId = Number(clave);
+                    const grupo = agrupado[clave];
+
+                    html += crearCardSucursal(
+                        sucursalId,
+                        grupo.sucursal,
+                        grupo.registros,
+                        index
+                    );
+                });
+
+                $('#cardsResumenTipoNegocio').html(
+                    html || `
+                        <div class="text-center text-muted py-4">
+                            No hay datos para los filtros seleccionados.
+                        </div>
+                    `
+                );
+
+            };
+
+            const cargarResumen = () => {
+                const filtros = obtenerFiltros();
+
+                $('#cardsResumenTipoNegocio').html(`
+                    <div class="text-center py-4">
+                        <div class="spinner-border spinner-border-sm text-primary mr-2"></div>
+                        Cargando información...
+                    </div>
+                `);
+
+                $.ajax({
+                    url:
+                        '@Url.Action("RepTipoNegocioResumenAcordeon", "UI")',
+
+                    type: 'POST',
+
+                    data: filtros,
+
+                    success: function (resultado) {
+                        renderizarResumen(resultado || []);
+                    },
+
+                    error: function (xhr) {
+                        console.error(
+                            xhr.responseText || xhr
+                        );
+
+                        $('#cardsResumenTipoNegocio').html(`
+                            <div class="text-center text-danger py-4">
+                                No se pudo cargar el resumen.
+                            </div>
+                        `);
+                    }
+                });
+            };
+
+            function renderEstadoCredito(data, type, row) {
+
+                switch (Number(row.idEstado)) {
+
+                    // En mora
+                    case 2:
+                        return `
+                            <span class="badge badge-warning text-dark">
+                                En Mora
+                            </span>
+                        `;
+
+                    // Vencido
+                    case 4:
+                        return `
+                            <span class="badge badge-danger">
+                                Vencido
+                            </span>
+                        `;
+
+                    default:
+                        return `
+                            <span class="badge badge-success">
+                                ${row.estadoCredito || 'Al día'}
+                            </span>
+                        `;
+                }
+            }
+
+            const tablaDetalle =
+                $('#tblDetalleTipoNegocio').DataTable({
+
+                    serverSide: true,
+                    processing: true,
+                    scrollX: true,
+                    pageLength: 10,
+
+                    ajax: function (data, callback) {
+                        const filtros = obtenerFiltros();
+
+                        $.ajax({
+                            url:
+                                '@Url.Action("RepTipoNegocioDetalleTable", "UI")',
+
+                            type: 'POST',
+
+                            data: {
+                                ...data,
+                                ...filtros
+                            },
+
+                            success: function (resultado) {
+                                $('#totalDetalleSaldo')
+                                    .text(
+                                        formatoMoneda(
+                                            resultado.totalSum
+                                        )
+                                    );
+
+                                $('#totalDetalleMora')
+                                    .text(
+                                        formatoMoneda(
+                                            resultado.totalSum2
+                                        )
+                                    );
+
+                                callback(resultado);
+                            },
+
+                            error: function (xhr) {
+                                console.error(
+                                    xhr.responseText || xhr
+                                );
+                            }
+                        });
+                    },
+
+                    columns: [
+                        {
+                            data: 'creditoId',
+                            name: 'CreditoId'
+                        },
+                        {
+                            data: 'nombreCliente',
+                            name: 'NombreCliente'
+                        },
+                        {
+                            data: 'sucursal',
+                            name: 'Sucursal'
+                        },
+                        {
+                            data: 'grupoTipoNegocio',
+                            name: 'GrupoTipoNegocio'
+                        },
+                        {
+                            data: 'tipoNegocio',
+                            name: 'TipoNegocio'
+                        },
+                        {
+                            data: 'fechaDesembolso',
+                            name: 'FechaDesembolso',
+                            render: formatoFecha
+                        },
+                        {
+                            data: 'montoDesembolsado',
+                            name: 'MontoDesembolsado',
+                            render: formatoMoneda,
+                            className:
+                                'text-right text-money'
+                        },
+                        {
+                            data: 'saldo',
+                            name: 'Saldo',
+                            render: formatoMoneda,
+                            className:
+                                'text-right text-money'
+                        },
+                        {
+                            data: 'montoEnMora',
+                            name: 'MontoEnMora',
+                            render: formatoMoneda,
+                            className:
+                                'text-right text-danger text-money'
+                        },
+                        {
+                            data: 'idEstado',
+                            name: 'IdEstado',
+                            render: renderEstadoCredito
+                        }
+                    ],
+
+                    order: [[0, 'desc']],
+
+                    language: {
+                        processing: 'Cargando...',
+                        search: 'Buscar:',
+                        lengthMenu:
+                            'Mostrar _MENU_ registros',
+                        info:
+                            'Mostrando _START_ a _END_ de _TOTAL_ registros',
+                        infoEmpty:
+                            'Mostrando 0 a 0 de 0 registros',
+                        zeroRecords:
+                            'Ningún dato disponible',
+                        paginate: {
+                            first: 'Primero',
+                            last: 'Último',
+                            next: 'Siguiente',
+                            previous: 'Anterior'
+                        }
+                    }
+                });
+
+            const recargarReporte = () => {
+                cargarResumen();
+                tablaDetalle.ajax.reload(null, true);
+            };
+
+            $('#filtroGrupo').on(
+                'change',
+                aplicarFiltroTipos
+            );
+
+            $('.btn-buscar').on(
+                'click',
+                recargarReporte
+            );
+
+            $('.btn-limpiar-filtros').on(
+                'click',
+                function () {
+                    $('#filtroSucursal').val('0');
+
+                    $('#filtroGrupo')
+                        .val('0')
+                        .trigger('change.select2');
+
+                    $('#filtroTipo')
+                        .val('0')
+                        .trigger('change.select2');
+
+                    aplicarFiltroTipos();
+                    recargarReporte();
+                }
+            );
+
+            $('.btn-imprimir').on(
+                'click',
+                function () {
+                    window.print();
+                }
+            );
+
+            $('a[data-toggle="tab"]').on(
+                'shown.bs.tab',
+                function () {
+                    tablaDetalle.columns.adjust();
+                }
+            );
+
+            aplicarFiltroTipos();
+            cargarResumen();
+        });
+    </script>
+}

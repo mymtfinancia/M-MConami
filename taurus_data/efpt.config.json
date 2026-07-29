@@ -63,6 +63,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Catalogo].[GrupoTipoNegocio]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Catalogo].[MarcaGarantia]",
          "ObjectType": 0
       },
@@ -547,6 +551,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Credito].[CreditoTipoNegocioView]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Credito].[DatosClientesSMS]",
          "ObjectType": 3
       },
@@ -576,6 +584,10 @@
       },
       {
          "Name": "[Credito].[PlanDePago_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Credito].[ResumenTipoNegocioSucursalView]",
          "ObjectType": 3
       },
       {
