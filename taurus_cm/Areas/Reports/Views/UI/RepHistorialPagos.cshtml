@@ -41,6 +41,27 @@
         .historial-resumen b {
             font-size: 1rem;
         }
+
+    .historial-actions {
+        position: relative;
+    }
+
+    .historial-actions-menu {
+        min-width: 210px;
+        border-radius: .5rem;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, .18);
+        z-index: 2050;
+    }
+
+    .historial-actions-menu.show {
+        position: fixed;
+        display: block;
+    }
+
+    .historial-actions-menu .dropdown-item {
+        border-radius: .35rem;
+        padding: .55rem .75rem;
+    }
 </style>
 
 <div class="container-fluid flex-grow-1 container-p-y">
@@ -231,28 +252,36 @@
             };
 
             const renderAccionesNormal = (data, type, row) => {
-                return `<a class="btn btn-sm btn-outline-info" href="/Credit/Cobranza/ImprimirRecibo?idPago=${row.id}" target="_blank">
-                            <i class="fas fa-print"></i> Reimprimir
-                        </a>`;
+                return `<div class="d-flex justify-content-center">
+                            <a class="btn btn-sm btn-outline-info"
+                               href="/Credit/Cobranza/ImprimirRecibo?idPago=${row.id}"
+                               target="_blank"
+                               title="Reimprimir recibo">
+                                <i class="fas fa-print"></i> Reimprimir
+                            </a>
+                        </div>`;
             };
 
             const renderAccionesNc = (data, type, row) => {
                 const reimprimir = `<a class="dropdown-item text-info" href="/Credit/Cobranza/ImprimirRecibo?idPago=${row.id}" target="_blank">
-                                        <i class="fas fa-print"></i> Reimprimir
+                                        <i class="fas fa-print mr-2"></i> Reimprimir
                                     </a>`;
 
                 const puedeCambiarHoy = puedeEditar && moment(row.fecha).isSame(moment(), 'day');
                 const cambiar = puedeCambiarHoy
                     ? `<a class="dropdown-item btn-cambiar text-danger" data-idpago="${row.id}" href="javascript:void(0)">
-                            <i class="fas fa-exchange-alt"></i> Cambiar a Pago Normal
+                            <i class="fas fa-exchange-alt mr-2"></i> Cambiar a Pago Normal
                        </a>`
                     : '';
 
-                return `<div class="btn-group">
-                            <button type="button" class="btn btn-sm btn-outline-primary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">
+                return `<div class="dropdown historial-actions text-center">
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-primary dropdown-toggle btn-historial-actions"
+                                    data-toggle="dropdown"
+                                    aria-expanded="false">
                                 Acciones
                             </button>
-                            <div class="dropdown-menu dropdown-menu-right">
+                            <div class="dropdown-menu dropdown-menu-right historial-actions-menu">
                                 ${reimprimir}
                                 ${cambiar}
                             </div>
@@ -300,7 +329,7 @@
                         });
                     },
                     columns: columnas(renderAcciones),
-                    order: [[0, 'desc']]
+                    order: [[0, 'asc']]
                 });
             };
 
@@ -325,6 +354,35 @@
                 },
                 renderAccionesNc
             );
+
+            $(document)
+                .on('shown.bs.dropdown', '.historial-actions', function () {
+                    const $contenedor = $(this);
+                    const $boton = $contenedor.find('.btn-historial-actions');
+                    const $menu = $contenedor.find('.historial-actions-menu');
+                    const rect = $boton[0].getBoundingClientRect();
+                    const anchoMenu = $menu.outerWidth();
+                    const altoMenu = $menu.outerHeight();
+                    const espacioAbajo = window.innerHeight - rect.bottom;
+                    const top = espacioAbajo < altoMenu + 12
+                        ? Math.max(8, rect.top - altoMenu - 6)
+                        : rect.bottom + 6;
+                    const left = Math.max(8, rect.right - anchoMenu);
+
+                    $menu.css({
+                        top: `${top}px`,
+                        left: `${left}px`,
+                        right: 'auto',
+                        transform: 'none'
+                    });
+                })
+                .on('hide.bs.dropdown', '.historial-actions', function () {
+                    $(this).find('.historial-actions-menu').removeAttr('style');
+                });
+
+            $('.table-historial-pagos, .table-historial-pagos-nc').on('draw.dt', function () {
+                $('.historial-actions.show .btn-historial-actions').dropdown('hide');
+            });
 
             const recargarTablas = () => {
                 tablaNormales.ajax.reload(null, false);

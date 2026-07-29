@@ -11,8 +11,6 @@ public partial class HistorialPagosCompleto
 
     public int IdCredito { get; set; }
 
-    public long? NumReciboDia { get; set; }
-
     public string CodigoCredito { get; set; }
 
     public string Cliente { get; set; }

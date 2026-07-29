@@ -111,25 +111,23 @@ BEGIN
             CONVERT(NVARCHAR(100), C.' + QUOTENAME(@CodigoColumn) + N') AS CodigoCredito,
             CAST(CASE
                     WHEN C.' + QUOTENAME(@SaldoColumn) + N' <= 0 OR P.Id IS NULL THEN 0
-                    WHEN C.' + QUOTENAME(@SaldoColumn) + N' <
-                        CASE WHEN ISNULL(P.MontoPendiente, 0) > 0 THEN P.MontoPendiente ELSE P.Cuota END
+                    WHEN C.' + QUOTENAME(@SaldoColumn) + N' < P.MontoPlanPago
                     THEN C.' + QUOTENAME(@SaldoColumn) + N'
-                    ELSE CASE WHEN ISNULL(P.MontoPendiente, 0) > 0 THEN P.MontoPendiente ELSE P.Cuota END
+                    ELSE P.MontoPlanPago
                  END AS DECIMAL(18,2)) AS MontoCuota,
             CAST(ISNULL(C.' + QUOTENAME(@SaldoColumn) + N', 0) AS DECIMAL(18,2)) AS Saldo
         FROM Credito.Cartera C
         OUTER APPLY
         (
-            SELECT TOP 1
-                PP.Id,
-                PP.NumeroCuota,
-                PP.FechaPago,
-                PP.Cuota,
-                PP.MontoPendiente
+            SELECT
+                MIN(PP.Id) AS Id,
+                MIN(PP.NumeroCuota) AS NumeroCuota,
+                MIN(PP.FechaPago) AS FechaPago,
+                SUM(CASE WHEN ISNULL(PP.MontoPendiente, 0) > 0 THEN PP.MontoPendiente ELSE PP.Cuota END) AS MontoPlanPago
             FROM Credito.PlanDePago PP
             WHERE PP.IdCredito = C.' + QUOTENAME(@IdCreditoColumn) + N'
               AND PP.IdEstadoCuota = 1
-            ORDER BY PP.FechaPago, PP.NumeroCuota, PP.Id
+              AND CONVERT(DATE, PP.FechaPago) BETWEEN @FechaInicio AND @FechaFin
         ) P
         WHERE REPLACE(REPLACE(ISNULL(C.Cedula, ''''), ''-'', ''''), '' '', '''')
             = REPLACE(REPLACE(ISNULL(@CedulaEmpleado, ''''), ''-'', ''''), '' '', '''')
@@ -138,8 +136,10 @@ BEGIN
 
     EXEC sp_executesql
         @Sql,
-        N'@CedulaEmpleado NVARCHAR(50)',
-        @CedulaEmpleado = @CedulaEmpleado;
+        N'@CedulaEmpleado NVARCHAR(50), @FechaInicio DATE, @FechaFin DATE',
+        @CedulaEmpleado = @CedulaEmpleado,
+        @FechaInicio = @FechaInicio,
+        @FechaFin = @FechaFin;
 
     CREATE TABLE #DeduccionesCredito
     (

@@ -129,6 +129,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     Nombre = ne.Empleado.Nombres,
                     Apellido = ne.Empleado.Apellidos,
                     ne.Empleado.CodigoEmpleado,
+                    CodigoInss = ne.Empleado.Inss,
                     Cargo = ne.Empleado.Cargo.Nombre,
                     ne.Empleado.SucursalTrabajoId,
                     SalarioBase = ne.SalarioBase ?? 0,
@@ -166,6 +167,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     EmpleadoId = x.EmpleadoId,
                     NombreCompleto = $"{x.Nombre} {x.Apellido}".Trim(),
                     CodigoEmpleado = x.CodigoEmpleado,
+                    CodigoInss = x.CodigoInss ?? string.Empty,
                     Cargo = x.Cargo ?? "Sin Cargo",
                     SucursalTrabajoId = x.SucursalTrabajoId,
                     Sucursal = x.SucursalTrabajoId.HasValue && sucursales.TryGetValue(x.SucursalTrabajoId.Value, out var sucursal)

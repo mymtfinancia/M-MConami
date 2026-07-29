@@ -376,13 +376,22 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         {
             if (!PuedeEditarRecurso())
             {
+                if (EsSolicitudAjax())
+                    return Json(new { success = false, message = "No tienes permiso para activar colaboradores." });
+
                 TempData["error"] = "No tienes permiso para activar colaboradores.";
                 return RedirectToAction("Index");
             }
 
             var empleado = await _context.Empleados.FindAsync(id);
 
-            if (empleado == null) throw new KeyNotFoundException($"No se encontró el empleado con ID {id}");
+            if (empleado == null)
+            {
+                if (EsSolicitudAjax())
+                    return Json(new { success = false, message = $"No se encontro el empleado con ID {id}." });
+
+                throw new KeyNotFoundException($"No se encontró el empleado con ID {id}");
+            }
 
             //empleado activo
             empleado.EstadoId = 2;
@@ -392,6 +401,9 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
             await _context.SaveChangesAsync();
 
+            if (EsSolicitudAjax())
+                return Json(new { success = true, message = "Colaborador activado correctamente." });
+
             return RedirectToAction("Index");
         }
         [HttpPost]
@@ -400,13 +412,22 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         {
             if (!PuedeEliminarRecurso())
             {
+                if (EsSolicitudAjax())
+                    return Json(new { success = false, message = "No tienes permiso para desactivar colaboradores." });
+
                 TempData["error"] = "No tienes permiso para desactivar colaboradores.";
                 return RedirectToAction("Index");
             }
 
             var empleado = await _context.Empleados.FindAsync(id);
 
-            if (empleado == null) throw new KeyNotFoundException($"No se encontró el empleado con ID {id}");
+            if (empleado == null)
+            {
+                if (EsSolicitudAjax())
+                    return Json(new { success = false, message = $"No se encontro el empleado con ID {id}." });
+
+                throw new KeyNotFoundException($"No se encontró el empleado con ID {id}");
+            }
 
             //empleado desactivado
             empleado.EstadoId = 3;
@@ -416,7 +437,18 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
             await _context.SaveChangesAsync();
 
+            if (EsSolicitudAjax())
+                return Json(new { success = true, message = "Colaborador inactivado correctamente." });
+
             return RedirectToAction("Index");
+        }
+
+        private bool EsSolicitudAjax()
+        {
+            return string.Equals(
+                Request.Headers["X-Requested-With"],
+                "XMLHttpRequest",
+                StringComparison.OrdinalIgnoreCase);
         }
         [SecurityFilter("Index")]
         public async Task<IActionResult> Detalles(int id)

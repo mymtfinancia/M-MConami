@@ -289,7 +289,11 @@
                                     var index = 1;
                                     foreach (var item in Model.Detalles)
                                     {
-                                        <tr data-sucursal-id="@(item.SucursalTrabajoId?.ToString() ?? "")">
+                                        <tr data-sucursal-id="@(item.SucursalTrabajoId?.ToString() ?? "")"
+                                            data-ingresos-base="@item.IngresosBase.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                            data-ingresos-bono="@item.IngresosBono.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                            data-deducciones="@item.Deducciones.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                            data-neto="@item.Neto.ToString(System.Globalization.CultureInfo.InvariantCulture)">
                                             <td class="ps-4 text-muted">@index</td>
 
                                             <td>
@@ -306,7 +310,11 @@
                                                            data-detalle-completo-url="@Url.Action("DetNominaEmpleado", controllerGestion, new { area = "RecursosHumanos", id = item.NominaEmpleadoId })">
                                                             @item.NombreCompleto
                                                         </a>
-                                                        <div class="small text-muted">ID: @item.CodigoEmpleado</div>
+                                                        <div class="small text-muted">
+                                                            ID: @item.CodigoEmpleado
+                                                            <span class="mx-1">|</span>
+                                                            INSS: @(string.IsNullOrWhiteSpace(item.CodigoInss) ? "N/A" : item.CodigoInss)
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </td>
@@ -363,19 +371,19 @@
                             {
                                 <tfoot class="border-top bg-light bg-opacity-50">
                                     <tr>
-                                        <td colspan="4" class="text-end text-uppercase py-3 pe-4 text-muted-2">
+                                        <td colspan="4" class="text-end text-uppercase py-3 pe-4 text-muted-2" id="lblTotalesNomina">
                                             Totales generales
                                         </td>
-                                        <td class="text-end py-3 text-secondary">
+                                        <td class="text-end py-3 text-secondary" id="totalNominaIngresosBase">
                                             C$ @Model.Detalles.Sum(x => x.IngresosBase).ToString("N2")
                                         </td>
-                                        <td class="text-end py-3 text-secondary">
+                                        <td class="text-end py-3 text-secondary" id="totalNominaIngresosBono">
                                             C$ @Model.Detalles.Sum(x => x.IngresosBono).ToString("N2")
                                         </td>
-                                        <td class="text-end py-3 text-danger">
+                                        <td class="text-end py-3 text-danger" id="totalNominaDeducciones">
                                             C$ @Model.TotalDeduccionesGeneral.ToString("N2")
                                         </td>
-                                        <td class="text-end py-3 text-success fs-6 pe-4">
+                                        <td class="text-end py-3 text-success fs-6 pe-4" id="totalNominaNeto">
                                             <i class="fas fa-wallet me-2"></i>
                                             C$ @Model.TotalNetoGeneral.ToString("N2")
                                         </td>
@@ -559,6 +567,43 @@
                 maximumFractionDigits: 2
             })}`;
 
+            const leerNumeroFila = (row, atributo) => Number(row.getAttribute(atributo) || 0);
+
+            function actualizarTotalesNominaFiltrada() {
+                const filasVisibles = Array.from(document.querySelectorAll('tr[data-sucursal-id]'))
+                    .filter(row => !row.classList.contains('d-none'));
+
+                const totales = filasVisibles.reduce((acc, row) => {
+                    acc.ingresosBase += leerNumeroFila(row, 'data-ingresos-base');
+                    acc.ingresosBono += leerNumeroFila(row, 'data-ingresos-bono');
+                    acc.deducciones += leerNumeroFila(row, 'data-deducciones');
+                    acc.neto += leerNumeroFila(row, 'data-neto');
+                    return acc;
+                }, {
+                    ingresosBase: 0,
+                    ingresosBono: 0,
+                    deducciones: 0,
+                    neto: 0
+                });
+
+                const label = document.getElementById('lblTotalesNomina');
+                const totalBase = document.getElementById('totalNominaIngresosBase');
+                const totalBono = document.getElementById('totalNominaIngresosBono');
+                const totalDeducciones = document.getElementById('totalNominaDeducciones');
+                const totalNeto = document.getElementById('totalNominaNeto');
+
+                if (label) {
+                    label.textContent = filtroSucursal && filtroSucursal.value
+                        ? 'Totales filtrados'
+                        : 'Totales generales';
+                }
+
+                if (totalBase) totalBase.textContent = money(totales.ingresosBase);
+                if (totalBono) totalBono.textContent = money(totales.ingresosBono);
+                if (totalDeducciones) totalDeducciones.textContent = money(totales.deducciones);
+                if (totalNeto) totalNeto.innerHTML = `<i class="fas fa-wallet me-2"></i>${money(totales.neto)}`;
+            }
+
             function pintarFilasDetalleRapido(selector, filas, esDeduccion) {
                 const tbody = document.querySelector(selector);
                 tbody.innerHTML = '';
@@ -653,6 +698,8 @@
                 if (excelEspecial) {
                     excelEspecial.setAttribute('href', excelUrl);
                 }
+
+                actualizarTotalesNominaFiltrada();
             }
 
             if (filtroSucursal) {

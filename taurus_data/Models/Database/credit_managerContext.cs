@@ -3894,6 +3894,7 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.DistPrincipal).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.DistSeguro).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.Estado)
+                .IsRequired()
                 .HasMaxLength(50)
                 .IsUnicode(false);
             entity.Property(e => e.Fecha).HasColumnType("datetime");
@@ -3912,7 +3913,8 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.SaldoActual).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.SaldoAnterior).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.Situacion)
-                .HasMaxLength(50)
+                .IsRequired()
+                .HasMaxLength(30)
                 .IsUnicode(false);
             entity.Property(e => e.Sucursal)
                 .HasMaxLength(50)
@@ -4758,7 +4760,7 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.AprobadoEn).HasColumnType("datetime");
             entity.Property(e => e.AprobadoPor)
                 .IsRequired()
-                .HasMaxLength(510)
+                .HasMaxLength(511)
                 .IsUnicode(false);
             entity.Property(e => e.Cedula)
                 .IsRequired()

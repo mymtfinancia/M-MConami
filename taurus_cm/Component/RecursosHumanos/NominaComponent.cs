@@ -404,6 +404,7 @@ namespace taurus_cm.Component.RecursosHumanos
                         {
                             NominaEmpleadoId = x.NominaEmpleadoId,
                             CodigoEmpleado = x.CodigoEmpleado,
+                            CodigoInss = x.CodigoInss,
                             NombreEmpleado = x.NombreCompleto,
                             Cargo = x.Cargo,
                             SucursalTrabajoId = x.SucursalTrabajoId,
