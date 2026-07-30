@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Tasks;
@@ -481,6 +482,125 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             {
                 return RedirectToAction(nameof(Index));
             }
+        }
+
+        [HttpGet]
+        [SecurityFilter("Index")]
+        public async Task<IActionResult> Contrato(int id)
+        {
+            var empleado = await _context.EmpleadosV
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.Id == id);
+
+            if (empleado == null)
+                return NotFound();
+
+            var institucion = await _context.DatosInstitucion
+                .AsNoTracking()
+                .Select(x => new
+                {
+                    x.Nombre,
+                    x.TelefonoSucursal,
+                    x.Celular,
+                    x.Logo
+                })
+                .FirstOrDefaultAsync();
+
+            var fechaContrato = empleado.FechaContratacion == default
+                ? empleado.FechaIngreso
+                : empleado.FechaContratacion;
+
+            var salarioLetras = ConvertirMontoALetras(empleado.SalarioBase);
+
+            var modelo = new ContratoEmpleadoViewModel
+            {
+                EmpleadoId = empleado.Id,
+                EmpresaNombre = institucion?.Nombre ?? "M&M T-Financia",
+                EmpresaTelefono = string.IsNullOrWhiteSpace(institucion?.TelefonoSucursal)
+                    ? institucion?.Celular ?? string.Empty
+                    : institucion.TelefonoSucursal,
+                EmpresaLogoDataUri = institucion?.Logo != null && institucion.Logo.Length > 0
+                    ? $"data:image/png;base64,{Convert.ToBase64String(institucion.Logo)}"
+                    : string.Empty,
+                NombreEmpleado = empleado.NombreCompleto ?? $"{empleado.Nombres} {empleado.Apellidos}".Trim(),
+                CedulaEmpleado = empleado.Cedula ?? string.Empty,
+                EstadoCivilEmpleado = empleado.EstadoCivil ?? "N/A",
+                ProfesionEmpleado = empleado.Profecion ?? "N/A",
+                CargoEmpleado = empleado.Cargo ?? "N/A",
+                SalarioBase = empleado.SalarioBase,
+                SalarioLetras = salarioLetras,
+                FechaContrato = fechaContrato
+            };
+
+            return View(modelo);
+        }
+
+        private static string ConvertirMontoALetras(decimal monto)
+        {
+            var entero = (long)Math.Floor(monto);
+            var centavos = (int)Math.Round((monto - entero) * 100, 0);
+            if (centavos == 100)
+            {
+                entero += 1;
+                centavos = 0;
+            }
+
+            return $"{NumeroALetras(entero)} cordobas con {centavos:00}/100";
+        }
+
+        private static string NumeroALetras(long numero)
+        {
+            if (numero == 0)
+                return "cero";
+
+            if (numero < 0)
+                return "menos " + NumeroALetras(Math.Abs(numero));
+
+            string[] unidades =
+            {
+                "", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve",
+                "diez", "once", "doce", "trece", "catorce", "quince", "dieciseis", "diecisiete", "dieciocho", "diecinueve",
+                "veinte", "veintiuno", "veintidos", "veintitres", "veinticuatro", "veinticinco", "veintiseis", "veintisiete", "veintiocho", "veintinueve"
+            };
+
+            string[] decenas = { "", "", "veinte", "treinta", "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa" };
+            string[] centenas = { "", "ciento", "doscientos", "trescientos", "cuatrocientos", "quinientos", "seiscientos", "setecientos", "ochocientos", "novecientos" };
+
+            string MenorMil(long valor)
+            {
+                if (valor == 0)
+                    return "";
+                if (valor == 100)
+                    return "cien";
+                if (valor < 30)
+                    return unidades[valor];
+                if (valor < 100)
+                {
+                    var decena = valor / 10;
+                    var unidad = valor % 10;
+                    return unidad == 0 ? decenas[decena] : $"{decenas[decena]} y {unidades[unidad]}";
+                }
+
+                var centena = valor / 100;
+                var resto = valor % 100;
+                return resto == 0 ? centenas[centena] : $"{centenas[centena]} {MenorMil(resto)}";
+            }
+
+            if (numero < 1000)
+                return MenorMil(numero);
+
+            if (numero < 1000000)
+            {
+                var miles = numero / 1000;
+                var resto = numero % 1000;
+                var textoMiles = miles == 1 ? "mil" : $"{MenorMil(miles)} mil";
+                return resto == 0 ? textoMiles : $"{textoMiles} {MenorMil(resto)}";
+            }
+
+            var millones = numero / 1000000;
+            var restante = numero % 1000000;
+            var textoMillones = millones == 1 ? "un millon" : $"{NumeroALetras(millones)} millones";
+            return restante == 0 ? textoMillones : $"{textoMillones} {NumeroALetras(restante)}";
         }
 
         public sealed class UsuarioVinculableItem

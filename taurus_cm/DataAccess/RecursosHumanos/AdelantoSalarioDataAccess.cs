@@ -543,6 +543,134 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             await transaction.CommitAsync();
         }
 
+        public async Task<AdelantoSalarioComprobanteViewModel> ObtenerComprobanteAsync(int deduccionId)
+        {
+            var registro = await _context.Deducciones
+                .Include(x => x.Empleado)
+                    .ThenInclude(x => x.Cargo)
+                .AsNoTracking()
+                .Where(x => x.Id == deduccionId)
+                .Where(x => x.TipoDeduccion == "UNICA")
+                .Where(x => (((x.Referencia ?? "") + " " + (x.Concepto ?? "")).ToUpper().Contains("ADELANTO")))
+                .Select(x => new
+                {
+                    x.Id,
+                    x.EmpleadoId,
+                    x.Fecha,
+                    x.Monto,
+                    x.MontoAplicadoBase,
+                    x.MontoAplicadoBono,
+                    x.TipoAplicacion,
+                    x.Observacion,
+                    x.ObservacionRevision,
+                    x.RevisadoPorId,
+                    x.RevisadoEn,
+                    x.CajaConfirmada,
+                    x.CajaConfirmadaPorId,
+                    x.CajaConfirmadaEn,
+                    x.CajaId,
+                    x.CajaConfirmacionObservacion,
+                    CodigoEmpleado = x.Empleado.CodigoEmpleado,
+                    EmpleadoNombre = ((x.Empleado.Nombres ?? "") + " " + (x.Empleado.Apellidos ?? "")).Trim(),
+                    x.Empleado.Cedula,
+                    Cargo = x.Empleado.Cargo != null ? x.Empleado.Cargo.Nombre : null,
+                    x.Empleado.SucursalTrabajoId
+                })
+                .FirstOrDefaultAsync();
+
+            if (registro == null)
+                throw new InvalidOperationException("No se encontro el adelanto solicitado.");
+
+            if (!registro.CajaConfirmada)
+                throw new InvalidOperationException("El comprobante solo esta disponible luego de confirmar caja.");
+
+            var puedeVerEmpleado = await PuedeVerEmpleadoAsync(registro.EmpleadoId);
+            var cajaIdsVisibles = await ObtenerCajaIdsVisiblesAsync();
+            var puedeVerCaja = registro.CajaId.HasValue && cajaIdsVisibles.Contains(registro.CajaId.Value);
+
+            if (!puedeVerEmpleado && !puedeVerCaja)
+                throw new UnauthorizedAccessException("No tienes permisos para ver este comprobante.");
+
+            var institucion = await _context.DatosInstitucion
+                .AsNoTracking()
+                .Select(x => new
+                {
+                    x.Nombre,
+                    x.Acronimo,
+                    x.Eslogan,
+                    x.TelefonoSucursal,
+                    x.Celular,
+                    x.Logo
+                })
+                .FirstOrDefaultAsync();
+
+            var sucursalTrabajo = registro.SucursalTrabajoId.HasValue
+                ? await _context.Sucursal
+                    .AsNoTracking()
+                    .Where(x => x.Id == registro.SucursalTrabajoId.Value)
+                    .Select(x => x.Nombre)
+                    .FirstOrDefaultAsync()
+                : null;
+
+            var caja = registro.CajaId.HasValue
+                ? await _context.Cajas
+                    .Include(x => x.IdSucursalNavigation)
+                    .Include(x => x.IdCajeroNavigation)
+                    .AsNoTracking()
+                    .Where(x => x.Id == registro.CajaId.Value)
+                    .Select(x => new
+                    {
+                        x.Id,
+                        x.IdSucursal,
+                        Sucursal = x.IdSucursalNavigation.Nombre,
+                        Cajero = ((x.IdCajeroNavigation.Nombres ?? "") + " " + (x.IdCajeroNavigation.Apellidos ?? "")).Trim()
+                    })
+                    .FirstOrDefaultAsync()
+                : null;
+
+            var aprobador = await ObtenerColaboradorPorUserIdAsync(registro.RevisadoPorId);
+            var confirmadoPor = await ObtenerColaboradorPorUserIdAsync(registro.CajaConfirmadaPorId);
+            var gerenteSucursal = caja != null
+                ? await ObtenerGerenteSucursalAsync(caja.IdSucursal)
+                : null;
+
+            return new AdelantoSalarioComprobanteViewModel
+            {
+                DeduccionId = registro.Id,
+                EmpresaNombre = institucion?.Nombre ?? "M&M T-Financia",
+                EmpresaAcronimo = institucion?.Acronimo ?? string.Empty,
+                EmpresaEslogan = institucion?.Eslogan ?? string.Empty,
+                EmpresaTelefono = institucion?.TelefonoSucursal ?? institucion?.Celular ?? string.Empty,
+                EmpresaLogoDataUri = institucion?.Logo != null && institucion.Logo.Length > 0
+                    ? $"data:image/png;base64,{Convert.ToBase64String(institucion.Logo)}"
+                    : string.Empty,
+                CodigoEmpleado = registro.CodigoEmpleado ?? string.Empty,
+                NombreEmpleado = registro.EmpleadoNombre,
+                CedulaEmpleado = registro.Cedula ?? string.Empty,
+                CargoEmpleado = registro.Cargo ?? "Sin cargo",
+                SucursalTrabajo = sucursalTrabajo ?? "Sin sucursal",
+                FechaSolicitud = registro.Fecha,
+                FechaAprobacion = registro.RevisadoEn,
+                FechaConfirmacionCaja = registro.CajaConfirmadaEn,
+                Monto = registro.Monto ?? 0,
+                MontoBase = registro.MontoAplicadoBase ?? 0,
+                MontoViatico = registro.MontoAplicadoBono ?? 0,
+                TipoAplicacion = registro.TipoAplicacion ?? string.Empty,
+                ObservacionSolicitud = registro.Observacion ?? string.Empty,
+                ObservacionRevision = registro.ObservacionRevision ?? string.Empty,
+                ObservacionCaja = registro.CajaConfirmacionObservacion ?? string.Empty,
+                CajaId = registro.CajaId,
+                CajaSucursal = caja?.Sucursal ?? "Sin caja asignada",
+                CajaCajero = caja?.Cajero ?? "Sin cajero asignado",
+                AprobadorNombre = aprobador?.Nombre ?? "Pendiente identificar",
+                AprobadorCargo = aprobador?.Cargo ?? "Aprobador",
+                ConfirmadoPorNombre = confirmadoPor?.Nombre ?? "Pendiente identificar",
+                ConfirmadoPorCargo = confirmadoPor?.Cargo ?? "Caja",
+                GerenteSucursalNombre = gerenteSucursal?.Nombre ?? "Pendiente asignar",
+                GerenteSucursalCargo = gerenteSucursal?.Cargo ?? "Gerente de sucursal"
+            };
+        }
+
         public async Task RechazarAsync(RevisarAdelantoSalarioViewModel vm, Guid usuarioId)
         {
             if (!PuedeGestionarAdelantos(ObtenerUsuarioActual().IdPuesto))
@@ -929,6 +1057,43 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 .ToList();
         }
 
+        private async Task<PersonaComprobanteAdelanto?> ObtenerColaboradorPorUserIdAsync(Guid? userId)
+        {
+            if (!userId.HasValue || userId.Value == Guid.Empty)
+                return null;
+
+            var userIdTexto = userId.Value.ToString();
+
+            return await _context.DatosGeneralesColaborador
+                .Include(x => x.PuestoNavigation)
+                .AsNoTracking()
+                .Where(x => x.UserId == userIdTexto)
+                .Select(x => new PersonaComprobanteAdelanto
+                {
+                    Nombre = ((x.Nombres ?? "") + " " + (x.Apellidos ?? "")).Trim(),
+                    Cargo = x.PuestoNavigation != null ? x.PuestoNavigation.Nombre : string.Empty
+                })
+                .FirstOrDefaultAsync();
+        }
+
+        private async Task<PersonaComprobanteAdelanto?> ObtenerGerenteSucursalAsync(int sucursalId)
+        {
+            return await _context.DatosGeneralesColaborador
+                .Include(x => x.PuestoNavigation)
+                .AsNoTracking()
+                .Where(x => x.Sucursal == sucursalId)
+                .Where(x => x.Puesto == (int)EnumPuestos.GerenteOperativa)
+                .Where(x => x.Estado == true)
+                .OrderBy(x => x.Nombres)
+                .ThenBy(x => x.Apellidos)
+                .Select(x => new PersonaComprobanteAdelanto
+                {
+                    Nombre = ((x.Nombres ?? "") + " " + (x.Apellidos ?? "")).Trim(),
+                    Cargo = x.PuestoNavigation != null ? x.PuestoNavigation.Nombre : "Gerente de sucursal"
+                })
+                .FirstOrDefaultAsync();
+        }
+
         private Usuarios ObtenerUsuarioActual()
         {
             return _applicationUser.UsuarioLogeado
@@ -1071,6 +1236,12 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             public string EstadoCodigo { get; set; } = string.Empty;
             public bool EsPendiente { get; set; }
             public bool EsAprobado { get; set; }
+        }
+
+        private sealed class PersonaComprobanteAdelanto
+        {
+            public string Nombre { get; set; } = string.Empty;
+            public string Cargo { get; set; } = string.Empty;
         }
     }
 }

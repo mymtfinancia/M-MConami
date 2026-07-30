@@ -380,4 +380,39 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public string Codigo { get; set; } = string.Empty;
         public string Sucursal { get; set; } = string.Empty;
     }
+
+    public class AdelantoSalarioComprobanteViewModel
+    {
+        public int DeduccionId { get; set; }
+        public string EmpresaNombre { get; set; } = string.Empty;
+        public string EmpresaAcronimo { get; set; } = string.Empty;
+        public string EmpresaEslogan { get; set; } = string.Empty;
+        public string EmpresaTelefono { get; set; } = string.Empty;
+        public string EmpresaLogoDataUri { get; set; } = string.Empty;
+        public string CodigoEmpleado { get; set; } = string.Empty;
+        public string NombreEmpleado { get; set; } = string.Empty;
+        public string CedulaEmpleado { get; set; } = string.Empty;
+        public string CargoEmpleado { get; set; } = string.Empty;
+        public string SucursalTrabajo { get; set; } = string.Empty;
+        public DateTime FechaSolicitud { get; set; }
+        public DateTime? FechaAprobacion { get; set; }
+        public DateTime? FechaConfirmacionCaja { get; set; }
+        public decimal Monto { get; set; }
+        public decimal MontoBase { get; set; }
+        public decimal MontoViatico { get; set; }
+        public string TipoAplicacion { get; set; } = string.Empty;
+        public string ObservacionSolicitud { get; set; } = string.Empty;
+        public string ObservacionRevision { get; set; } = string.Empty;
+        public string ObservacionCaja { get; set; } = string.Empty;
+        public int? CajaId { get; set; }
+        public string CajaSucursal { get; set; } = string.Empty;
+        public string CajaCajero { get; set; } = string.Empty;
+        public string AprobadorNombre { get; set; } = string.Empty;
+        public string AprobadorCargo { get; set; } = string.Empty;
+        public string ConfirmadoPorNombre { get; set; } = string.Empty;
+        public string ConfirmadoPorCargo { get; set; } = string.Empty;
+        public string GerenteSucursalNombre { get; set; } = string.Empty;
+        public string GerenteSucursalCargo { get; set; } = string.Empty;
+        public DateTime FechaEmision { get; set; } = DateTime.Now;
+    }
 }

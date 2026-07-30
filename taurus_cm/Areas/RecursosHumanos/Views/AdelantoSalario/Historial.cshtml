@@ -276,8 +276,16 @@
 
             const renderAcciones = row => {
                 const detalleUrl = '@Url.Action("DetalleEmpleado", "AdelantoSalario", new { area = "RecursosHumanos" })' + `/${row.empleadoId}`;
+                const comprobanteBaseUrl = '@Url.Action("Comprobante", "AdelantoSalario", new { area = "RecursosHumanos" })';
                 const fechaDisplay = formatDate(row.fecha);
                 const fechaProceso = (row.fecha || '').substring(0, 10);
+                const comprobante = row.cajaConfirmada
+                    ? `<a class="dropdown-item text-success d-flex align-items-center mb-2"
+                            href="${comprobanteBaseUrl}/${row.id}"
+                            target="_blank"
+                            style="border: 1px solid #198754; border-radius: 0.25rem;">
+                            <i class="fas fa-print mr-2"></i> Comprobante
+                       </a>` : '';
                 const verAprobacion = row.esAprobado && row.observacionRevision
                     ? `<a class="dropdown-item text-info d-flex align-items-center mb-2 btn-ver-aprobacion"
                             href="javascript:void(0)"
@@ -344,6 +352,7 @@
                             <i class="fas fa-tasks mr-2"></i> Acciones
                         </button>
                         <div class="dropdown-menu p-2" style="border-radius: 0.5rem; background-color: #f8f9fa;">
+                            ${comprobante}
                             ${verAprobacion}
                             ${confirmarCaja}
                             ${aprobar}
@@ -623,8 +632,19 @@
                     },
                     headers: { 'RequestVerificationToken': token() },
                     success: function (response) {
-                        Swal.fire('Caja confirmada', response?.message || 'Transaccion creada correctamente.', 'success')
-                            .then(() => table.ajax.reload(null, false));
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Caja confirmada',
+                            text: response?.message || 'Transaccion creada correctamente.',
+                            showCancelButton: true,
+                            confirmButtonText: 'Ver comprobante',
+                            cancelButtonText: 'Cerrar'
+                        }).then(result => {
+                            if (result.isConfirmed && response?.comprobanteUrl) {
+                                window.open(response.comprobanteUrl, '_blank');
+                            }
+                            table.ajax.reload(null, false);
+                        });
                     },
                     error: function (xhr) {
                         const response = xhr.responseJSON;
