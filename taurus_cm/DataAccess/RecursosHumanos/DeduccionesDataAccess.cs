@@ -515,6 +515,18 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             string tipoAplicacion,
             decimal monto)
         {
+            var configuracion = await _context.DatosInstitucion
+                .AsNoTracking()
+                .Select(x => new
+                {
+                    x.PorcentageActivo,
+                    x.PorcentageMinimoNomina
+                })
+                .FirstOrDefaultAsync();
+
+            if (configuracion?.PorcentageActivo != true)
+                return;
+
             var proyecciones = await _context.SqlQueryAsync<DeduccionAdelantoSalarioRowViewModel>(
                 "EXEC RH.SP_ProyectarAdelantoSalario @FechaProceso, @SucursalTrabajoId, @EmpleadoId",
                 new object[]
@@ -539,18 +551,6 @@ namespace taurus_cm.DataAccess.RecursosHumanos
 
             if (monto > disponiblePorAplicacion)
                 throw new InvalidOperationException("El monto supera el disponible del tipo de aplicacion seleccionado.");
-
-            var configuracion = await _context.DatosInstitucion
-                .AsNoTracking()
-                .Select(x => new
-                {
-                    x.PorcentageActivo,
-                    x.PorcentageMinimoNomina
-                })
-                .FirstOrDefaultAsync();
-
-            if (configuracion?.PorcentageActivo != true)
-                return;
 
             var porcentajeMinimo = Math.Clamp(configuracion.PorcentageMinimoNomina, 0, 100);
             var ingresosPeriodo = proyeccion.IngresosBase + proyeccion.IngresosBono;
