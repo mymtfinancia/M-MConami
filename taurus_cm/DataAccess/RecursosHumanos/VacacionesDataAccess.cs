@@ -34,7 +34,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             var modelo = new VacacionesIndexViewModel
             {
                 PuedeCrearSolicitud = empleadoActual != null || PuedeGestionarSolicitudes(usuario.IdPuesto),
-                PuedeVerBandeja = PuedeGestionarSolicitudes(usuario.IdPuesto),
+                PuedeVerBandeja = PuedeVerBandejaSolicitudes(usuario.IdPuesto),
                 PuedeSeleccionarEmpleado = PuedeGestionarSolicitudes(usuario.IdPuesto),
                 EmpleadoActualId = empleadoActual?.Id
             };
@@ -70,6 +70,19 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     })
                     .ToDictionaryAsync(x => x.EmpleadoId, x => x);
 
+                var diasGanadosDiarios = await _context.VacacionMovimiento
+                    .AsNoTracking()
+                    .Where(x => x.TipoMovimiento == "GANADO_DIARIO"
+                        && ((x.EmpleadoId.HasValue && empleadoIdsVisibles.Contains(x.EmpleadoId.Value))
+                            || empleadoIdsVisibles.Contains(x.VacacionEmpleado.EmpleadoId)))
+                    .GroupBy(x => x.EmpleadoId ?? x.VacacionEmpleado.EmpleadoId)
+                    .Select(x => new
+                    {
+                        EmpleadoId = x.Key,
+                        DiasGanados = x.Sum(y => y.Dias)
+                    })
+                    .ToDictionaryAsync(x => x.EmpleadoId, x => x.DiasGanados);
+
                 var sucursalesIds = empleados
                     .Where(x => x.SucursalTrabajoId.HasValue)
                     .Select(x => x.SucursalTrabajoId!.Value)
@@ -88,6 +101,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     .Select(x =>
                     {
                         saldos.TryGetValue(x.Id, out var saldo);
+                        diasGanadosDiarios.TryGetValue(x.Id, out var diasGanados);
                         resumenSolicitudes.TryGetValue(x.Id, out var solicitud);
 
                         return new VacacionEmpleadoListadoViewModel
@@ -101,7 +115,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                                 : "Sin sucursal",
                             FechaIngreso = x.FechaIngreso,
                             SaldoDisponible = saldo?.SaldoDisponible ?? 0,
-                            DiasGanados = saldo?.DiasGanados ?? 0,
+                            DiasGanados = diasGanados,
                             DiasTomados = saldo?.DiasTomados ?? 0,
                             TotalSolicitudes = solicitud?.TotalSolicitudes ?? 0,
                             UltimoEstadoCodigo = solicitud?.UltimoEstadoCodigo ?? string.Empty,
@@ -119,8 +133,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
         {
             var usuario = ObtenerUsuarioActual();
 
-            if (!PuedeGestionarSolicitudes(usuario.IdPuesto))
-                throw new UnauthorizedAccessException("No tienes permisos para gestionar solicitudes de vacaciones.");
+            if (!PuedeVerBandejaSolicitudes(usuario.IdPuesto))
+                throw new UnauthorizedAccessException("No tienes permisos para ver solicitudes de vacaciones.");
 
             var empleadoIdsVisibles = await ObtenerEmpleadoIdsVisiblesAsync();
 
@@ -133,6 +147,14 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             }
 
             var solicitudes = await ObtenerSolicitudesPorEmpleadosAsync(empleadoIdsVisibles);
+            var puedeGestionar = PuedeGestionarSolicitudes(usuario.IdPuesto);
+
+            if (usuario.IdPuesto == (int)EnumPuestos.Cajero)
+            {
+                solicitudes = solicitudes
+                    .Where(x => string.Equals(x.EstadoCodigo, "APROBADO", StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
 
             string empleadoFiltroNombre = string.Empty;
 
@@ -147,7 +169,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
 
             return new VacacionesBandejaViewModel
             {
-                PuedeGestionar = true,
+                PuedeGestionar = puedeGestionar,
+                PuedeDescargarComprobante = puedeGestionar || usuario.IdPuesto == (int)EnumPuestos.Cajero,
                 Solicitudes = solicitudes,
                 EmpleadoFiltroId = empleadoId,
                 EmpleadoFiltroNombre = empleadoFiltroNombre
@@ -368,12 +391,12 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 .ToDictionaryAsync(x => x.EmpleadoId, x => x.Saldo);
 
             var movimientosMes = await _context.VacacionMovimiento
-                .Include(x => x.VacacionEmpleado)
                 .AsNoTracking()
-                .Where(x => empleadosIds.Contains(x.VacacionEmpleado.EmpleadoId)
+                .Where(x => x.EmpleadoId.HasValue
+                    && empleadosIds.Contains(x.EmpleadoId.Value)
                     && x.FechaMovimiento >= inicioMes
                     && x.FechaMovimiento <= finMes)
-                .GroupBy(x => x.VacacionEmpleado.EmpleadoId)
+                .GroupBy(x => x.EmpleadoId!.Value)
                 .Select(x => new
                 {
                     EmpleadoId = x.Key,
@@ -528,10 +551,30 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     .FirstOrDefaultAsync()
                 : null;
 
+            var institucion = await _context.DatosInstitucion
+                .AsNoTracking()
+                .Select(x => new
+                {
+                    x.Nombre,
+                    x.Acronimo,
+                    x.Eslogan,
+                    x.TelefonoSucursal,
+                    x.Celular,
+                    x.Logo
+                })
+                .FirstOrDefaultAsync();
+
             return new VacacionSolicitudComprobanteViewModel
             {
                 Id = solicitud.Id,
                 EmpleadoId = solicitud.EmpleadoId,
+                EmpresaNombre = institucion?.Nombre ?? "M&M T-Financia",
+                EmpresaAcronimo = institucion?.Acronimo ?? string.Empty,
+                EmpresaEslogan = institucion?.Eslogan ?? string.Empty,
+                EmpresaTelefono = institucion?.TelefonoSucursal ?? institucion?.Celular ?? string.Empty,
+                EmpresaLogoDataUri = institucion?.Logo != null && institucion.Logo.Length > 0
+                    ? $"data:image/png;base64,{Convert.ToBase64String(institucion.Logo)}"
+                    : string.Empty,
                 NombreEmpleado = $"{empleado.Nombres} {empleado.Apellidos}".Trim(),
                 CodigoEmpleado = empleado.CodigoEmpleado ?? string.Empty,
                 Cargo = empleado.Cargo ?? "Sin cargo",
@@ -546,6 +589,12 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 ObservacionRevision = solicitud.ObservacionRevision ?? string.Empty,
                 FechaResolucion = solicitud.FechaResolucion
             };
+        }
+
+        public bool UsuarioActualPuedeDescargarComprobanteCaja()
+        {
+            var usuario = ObtenerUsuarioActual();
+            return usuario.IdPuesto == (int)EnumPuestos.Cajero;
         }
 
         private Usuarios ObtenerUsuarioActual()
@@ -618,7 +667,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             }
 
             if (usuario.IdPuesto == (int)EnumPuestos.SupervisorDeCreditos
-                || usuario.IdPuesto == (int)EnumPuestos.GerenteOperativa)
+                || usuario.IdPuesto == (int)EnumPuestos.GerenteOperativa
+                || usuario.IdPuesto == (int)EnumPuestos.Cajero)
             {
                 return await query
                     .Where(x => x.SucursalTrabajoId == usuario.IdSucursal)
@@ -640,6 +690,12 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 || idPuesto == (int)EnumPuestos.GerenteRegional
                 || idPuesto == (int)EnumPuestos.SupervisorDeCreditos
                 || idPuesto == (int)EnumPuestos.GerenteOperativa;
+        }
+
+        private bool PuedeVerBandejaSolicitudes(int idPuesto)
+        {
+            return PuedeGestionarSolicitudes(idPuesto)
+                || idPuesto == (int)EnumPuestos.Cajero;
         }
 
         private async Task ValidarAccesoGestionSolicitudAsync(int solicitudVacacionId, string accion)
@@ -724,13 +780,14 @@ namespace taurus_cm.DataAccess.RecursosHumanos
 
             var movimientos = await _context.VacacionMovimiento
                 .Include(x => x.VacacionEmpleado)
-                .Where(x => x.VacacionEmpleado.EmpleadoId == empleadoId)
+                .Where(x => x.EmpleadoId == empleadoId || x.VacacionEmpleado.EmpleadoId == empleadoId)
                 .OrderByDescending(x => x.FechaMovimiento)
                 .ThenByDescending(x => x.Id)
                 .Take(100)
                 .Select(x => new VacacionMovimientoViewModel
                 {
                     Id = x.Id,
+                    Anio = x.VacacionEmpleado.Anio,
                     FechaMovimiento = x.FechaMovimiento,
                     TipoMovimiento = x.TipoMovimiento,
                     Dias = x.Dias,
@@ -742,7 +799,11 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 .AsNoTracking()
                 .ToListAsync();
 
-            var solicitudes = await ObtenerSolicitudesPorEmpleadoAsync(empleadoId);
+            var diasGanadosDiariosTotal = await _context.VacacionMovimiento
+                .AsNoTracking()
+                .Where(x => x.TipoMovimiento == "GANADO_DIARIO"
+                    && (x.EmpleadoId == empleadoId || x.VacacionEmpleado.EmpleadoId == empleadoId))
+                .SumAsync(x => (decimal?)x.Dias) ?? 0;
 
             return new VacacionEmpleadoDetalleViewModel
             {
@@ -753,14 +814,13 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 Sucursal = sucursal ?? "Sin sucursal",
                 FechaIngreso = empleado.FechaIngreso,
                 SaldoTotalDias = saldos.Sum(x => x.SaldoDias),
-                DiasGanadosTotal = saldos.Sum(x => x.DiasGanados),
+                DiasGanadosTotal = diasGanadosDiariosTotal,
                 DiasTomadosTotal = saldos.Sum(x => x.DiasTomados),
                 DiasPagadosTotal = saldos.Sum(x => x.DiasPagados),
                 DiasLiquidadosTotal = saldos.Sum(x => x.DiasLiquidados),
                 PuedeCrearSolicitud = await PuedeCrearSolicitudParaEmpleadoAsync(empleado.Id),
                 SaldosPorAnio = saldos,
-                Movimientos = movimientos,
-                Solicitudes = solicitudes
+                Movimientos = movimientos
             };
         }
 

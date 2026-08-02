@@ -172,9 +172,10 @@
 
     <script>
         $(document).ready(function () {
-            const puedeEditar = @puedeEditar.ToString().ToLowerInvariant();
-            const puedeEliminar = @puedeEliminar.ToString().ToLowerInvariant();
-            const puedeDescargar = @puedeDescargar.ToString().ToLowerInvariant();
+            const puedeGestionar = @Model.PuedeGestionar.ToString().ToLowerInvariant();
+            const puedeEditar = puedeGestionar && @puedeEditar.ToString().ToLowerInvariant();
+            const puedeEliminar = puedeGestionar && @puedeEliminar.ToString().ToLowerInvariant();
+            const puedeDescargar = @((puedeDescargar || Model.PuedeDescargarComprobante).ToString().ToLowerInvariant());
             const empleadoFiltroId = @(Model.EmpleadoFiltroId?.ToString() ?? "null");
             const comprobanteBaseUrl = '@Url.Action("Comprobante", "Vacaciones", new { area = "RecursosHumanos" })';
             const escapeHtml = value => $('<div/>').text(value || '').html();

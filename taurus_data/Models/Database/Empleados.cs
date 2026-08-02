@@ -161,6 +161,8 @@ public partial class Empleados
 
     public virtual ICollection<VacacionEmpleado> VacacionEmpleado { get; set; } = new List<VacacionEmpleado>();
 
+    public virtual ICollection<VacacionMovimiento> VacacionMovimiento { get; set; } = new List<VacacionMovimiento>();
+
     public virtual ICollection<Vacaciones> Vacaciones { get; set; } = new List<Vacaciones>();
 
     public virtual ICollection<VacacionesDetalle> VacacionesDetalle { get; set; } = new List<VacacionesDetalle>();

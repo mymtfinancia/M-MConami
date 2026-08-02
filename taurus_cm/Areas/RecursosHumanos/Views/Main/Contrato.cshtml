@@ -1,0 +1,308 @@
+@using System.Globalization
+@model taurus_cm.Models.RecursosHumanos.ViewModel.ContratoEmpleadoViewModel
+
+@{
+    Layout = null;
+    ViewBag.Title = "Contrato de trabajo por tiempo indeterminado";
+
+    var culture = new CultureInfo("es-NI");
+
+    string FormatearMonto(decimal monto)
+    {
+        return $"C${monto.ToString("N2", culture)}";
+    }
+
+    string FechaContratoLarga(DateTime fecha)
+    {
+        return fecha.ToString("dd 'días del mes de' MMMM 'del' yyyy", culture);
+    }
+
+    string FechaFirmaLarga(DateTime fecha)
+    {
+        return fecha.ToString("dd 'días del mes de' MMMM 'del' yyyy", culture);
+    }
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>@ViewBag.Title</title>
+
+    <!-- Bootstrap local -->
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <!--
+        Se conserva únicamente lo indispensable para impresión.
+        Todo el diseño visual restante utiliza Bootstrap.
+    -->
+    <style>
+        @@page {
+            size: letter portrait;
+            margin: 12mm 16mm;
+        }
+
+        @@media print {
+            .no-print {
+                display: none !important;
+            }
+
+            body {
+                background: white !important;
+            }
+
+            .contrato {
+                box-shadow: none !important;
+                border: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                max-width: 100% !important;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+
+    <!-- Acciones -->
+    <div class="container py-3 no-print">
+        <div class="d-flex justify-content-end gap-2">
+            <button type="button"
+                    class="btn btn-outline-secondary"
+                    onclick="history.back()">
+                <i class="ti ti-arrow-left me-1"></i>
+                Volver
+            </button>
+
+            <button type="button"
+                    class="btn btn-primary"
+                    onclick="window.print()">
+                <i class="ti ti-printer me-1"></i>
+                Imprimir / Descargar
+            </button>
+        </div>
+    </div>
+
+    <!-- Contrato -->
+    <main class="container bg-white border shadow-sm contrato mb-4 p-4 p-md-5"
+          style="max-width: 216mm;">
+
+        <!-- Título -->
+        <header class="mb-4">
+            <div class="row align-items-center">
+                <div class="col-3">
+                    @if (!string.IsNullOrWhiteSpace(Model.EmpresaLogoDataUri))
+                    {
+                        <img src="@Model.EmpresaLogoDataUri"
+                             alt="@Model.EmpresaNombre"
+                             class="img-fluid"
+                             style="max-height: 70px;" />
+                    }
+                </div>
+
+                <div class="col-6 text-center">
+                    <h1 class="fs-5 fw-bold text-uppercase mb-1">
+                        Contrato de trabajo por tiempo indeterminado
+                    </h1>
+                    <div class="fw-semibold text-uppercase">
+                        @Model.EmpresaNombre
+                    </div>
+                </div>
+
+                <div class="col-3 text-end small text-muted">
+                    @if (!string.IsNullOrWhiteSpace(Model.EmpresaTelefono))
+                    {
+                        <div>Tel.: @Model.EmpresaTelefono</div>
+                    }
+                    <div>@Model.FechaContrato.ToString("dd/MM/yyyy")</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Contenido -->
+        <section class="lh-base text-justify">
+
+            <!-- Introducción -->
+            <p class="mb-3" style="text-align: justify;">
+                En la ciudad de <strong>Camoapa</strong>, departamento de
+                <strong>Boaco</strong>, República de Nicaragua, a los
+                <strong>@FechaContratoLarga(Model.FechaContrato)</strong>,
+                nosotros,
+                <strong class="text-uppercase">
+                    Wilfredo José Díaz Bonilla
+                </strong>,
+                Ingeniero en sistema, casado, con número de cédula
+                <strong>362-230788-0002Q</strong> y de este domicilio,
+                actuando en nombre y representación de
+                <strong class="text-uppercase">@Model.EmpresaNombre</strong>,
+                en carácter de Gerencia General, quien en lo sucesivo se
+                denominará
+                <strong class="text-uppercase">El Empleador</strong>,
+                y
+                <strong class="text-uppercase">
+                    @Model.NombreEmpleado
+                </strong>,
+                de estado civil
+                <strong>@Model.EstadoCivilEmpleado</strong>,
+                de profesión u oficio
+                <strong>@Model.ProfesionEmpleado</strong>,
+                con número de cédula
+                <strong>@Model.CedulaEmpleado</strong>,
+                quien actúa en su propio nombre y representación y en lo
+                sucesivo se denominará
+                <strong class="text-uppercase">
+                    La Persona Trabajadora
+                </strong>;
+                ambos mayores de edad, hemos acordado firmar el presente
+                <strong class="text-uppercase">Contrato de Trabajo</strong>,
+                que se regirá conforme lo estipulado en las siguientes
+                cláusulas, Código del Trabajo y reglamento interno de la
+                empresa.
+            </p>
+
+            <!-- Primera cláusula -->
+            <div class="mb-3" style="text-align: justify;">
+                <span class="fw-bold text-uppercase text-decoration-underline">
+                    Primera cláusula, descripción y lugar de realización del
+                    trabajo:
+                </span>
+
+                <span class="fw-bold text-uppercase">El Empleador</span>
+                requiere que
+                <span class="fw-bold text-uppercase">
+                    La Persona Trabajadora
+                </span>
+                desempeñe el cargo de
+                <strong class="text-uppercase">
+                    @Model.CargoEmpleado
+                </strong>,
+                en el área de crédito.
+
+                <span class="fw-bold text-uppercase">
+                    La Persona Trabajadora
+                </span>
+                realizará el cargo para el que fue contratada en las oficinas
+                de
+                <strong class="text-uppercase">@Model.EmpresaNombre</strong>,
+                ubicadas en el municipio de Camoapa y en su zona asignada del
+                departamento de Boaco.
+            </div>
+
+            <!-- Segunda cláusula -->
+            <div class="mb-3" style="text-align: justify;">
+                <span class="fw-bold text-uppercase text-decoration-underline">
+                    Segunda cláusula, jornada y horario de trabajo:
+                </span>
+
+                <span class="fw-bold text-uppercase">
+                    La Persona Trabajadora
+                </span>
+                laborará en una jornada ordinaria, de lunes a sábado.
+            </div>
+
+            <p class="mb-3" style="text-align: justify;">
+                La jornada de trabajo será de
+                <strong>lunes a viernes de 8:00 a. m. a 5:30 p. m.</strong>,
+                con interrupción de una hora y media para el almuerzo, la que
+                no será tomada como parte de la jornada de trabajo establecida
+                en la presente cláusula, y
+                <strong>sábados de 8:00 a. m. a 2:00 p. m.</strong>
+            </p>
+
+            <p class="mb-3" style="text-align: justify;">
+                El horario está sujeto a cambios por el desarrollo de la
+                función que ejercerá la persona trabajadora, con indicaciones
+                de su superior inmediato.
+            </p>
+
+            <!-- Tercera cláusula -->
+            <div class="mb-3" style="text-align: justify;">
+                <span class="fw-bold text-uppercase text-decoration-underline">
+                    Tercera cláusula, indicaciones del contrato:
+                </span>
+
+                <span class="fw-bold text-uppercase">
+                    La Persona Trabajadora
+                </span>
+                es contratada por tiempo indeterminado.
+            </div>
+
+            <p class="mb-3" style="text-align: justify;">
+                <strong>Nota:</strong>
+                siempre y cuando no falte a lo estipulado en este contrato,
+                Código del Trabajo y reglamento interno y disciplinario de la
+                empresa.
+            </p>
+
+            <!-- Cuarta cláusula -->
+            <div class="mb-3" style="text-align: justify;">
+                <span class="fw-bold text-uppercase text-decoration-underline">
+                    Cuarta cláusula, del salario, remuneración, forma y lugar
+                    de pago:
+                </span>
+
+                <span class="fw-bold text-uppercase">
+                    La Persona Trabajadora
+                </span>
+                por su trabajo devengará un salario mensual de
+                <strong>
+                    @Model.SalarioLetras
+                    (@FormatearMonto(Model.SalarioBase))
+                </strong>.
+
+                La remuneración salarial será cancelada de forma
+                <strong>quincenal</strong>, en efectivo, en las oficinas de
+                la empresa.
+            </div>
+
+            <!--
+                La cláusula quinta de confidencialidad no se agrega,
+                según lo solicitado.
+            -->
+            <!-- Cierre -->
+            <p class="mt-4 mb-5" style="text-align: justify;">
+                Firmamos en dos tantos de un mismo tenor, en la ciudad de
+                Camoapa, a los
+                <strong>@FechaFirmaLarga(Model.FechaContrato)</strong>.
+            </p>
+        </section>
+
+        <!-- Firmas -->
+        <section class="row g-5 text-center mt-5 pt-4">
+
+            <!-- Firma empleador -->
+            <div class="col-6">
+                <div class="border-top border-dark pt-2">
+                    <div class="fw-bold text-uppercase">
+                        Wilfredo José Díaz Bonilla
+                    </div>
+
+                    <div class="fw-semibold text-uppercase mt-2">
+                        Gerencia General
+                    </div>
+                </div>
+            </div>
+
+            <!-- Firma trabajador -->
+            <div class="col-6">
+                <div class="border-top border-dark pt-2">
+                    <div class="fw-bold text-uppercase">
+                        @Model.NombreEmpleado
+                    </div>
+
+                    <div class="fw-semibold text-uppercase mt-2">
+                        Colaborador
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -127,7 +127,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             }
         }
         public async Task<IActionResult> ActualizarCredito(
-            int idCredito, int otrosGatos, int diasCredito, int plazo, decimal nuevaCuota, int nuevaModalidad, DateTime desembolsoDate, DateTime? primeraCuota, decimal tasaMensual, decimal montoSolicitado)
+            int idCredito, int otrosGatos, int diasCredito, decimal plazo, decimal? nuevaCuota, int nuevaModalidad, DateTime desembolsoDate, DateTime? primeraCuota, decimal tasaMensual, decimal montoSolicitado)
         {
             try
             {

@@ -276,9 +276,19 @@
 
             const renderAcciones = row => {
                 const detalleUrl = '@Url.Action("DetalleEmpleado", "AdelantoSalario", new { area = "RecursosHumanos" })' + `/${row.empleadoId}`;
+                const comprobanteBaseUrl = '@Url.Action("Comprobante", "AdelantoSalario", new { area = "RecursosHumanos" })';
                 const fechaDisplay = formatDate(row.fecha);
                 const fechaProceso = (row.fecha || '').substring(0, 10);
-                const verAprobacion = row.esAprobado && row.observacionRevision
+
+                if (row.cajaConfirmada) {
+                    return `<a class="btn btn-success btn-sm d-inline-flex align-items-center"
+                                href="${comprobanteBaseUrl}/${row.id}"
+                                target="_blank">
+                                <i class="fas fa-print mr-2"></i> Comprobante
+                            </a>`;
+                }
+
+                const verAprobacion = row.esAprobado && !row.cajaConfirmada && row.observacionRevision
                     ? `<a class="dropdown-item text-info d-flex align-items-center mb-2 btn-ver-aprobacion"
                             href="javascript:void(0)"
                             data-id="${row.id}"
@@ -623,8 +633,19 @@
                     },
                     headers: { 'RequestVerificationToken': token() },
                     success: function (response) {
-                        Swal.fire('Caja confirmada', response?.message || 'Transaccion creada correctamente.', 'success')
-                            .then(() => table.ajax.reload(null, false));
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Caja confirmada',
+                            text: response?.message || 'Transaccion creada correctamente.',
+                            showCancelButton: true,
+                            confirmButtonText: 'Ver comprobante',
+                            cancelButtonText: 'Cerrar'
+                        }).then(result => {
+                            if (result.isConfirmed && response?.comprobanteUrl) {
+                                window.open(response.comprobanteUrl, '_blank');
+                            }
+                            table.ajax.reload(null, false);
+                        });
                     },
                     error: function (xhr) {
                         const response = xhr.responseJSON;

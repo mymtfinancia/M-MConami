@@ -18,7 +18,7 @@ BEGIN
         [DiasTomados] [decimal](10, 4) NOT NULL,
         [DiasPagados] [decimal](10, 4) NOT NULL,
         [DiasLiquidados] [decimal](10, 4) NOT NULL,
-        [SaldoDias] AS ([DiasGanados] - [DiasTomados] - [DiasPagados] - [DiasLiquidados]),
+        [SaldoDias] AS (CAST(([DiasGanados] - [DiasTomados] - [DiasPagados] - [DiasLiquidados]) AS DECIMAL(13,4))),
         [CreadoEn] [datetime2](0) NOT NULL,
         [ActualizadoEn] [datetime2](0) NULL,
         CONSTRAINT [PK_VacacionEmpleado] PRIMARY KEY CLUSTERED ([Id] ASC),
@@ -71,6 +71,49 @@ IF COL_LENGTH('RH.VacacionEmpleado', 'ActualizadoEn') IS NULL
 BEGIN
     ALTER TABLE [RH].[VacacionEmpleado]
         ADD [ActualizadoEn] [datetime2](0) NULL;
+END
+GO
+
+IF COL_LENGTH('RH.VacacionEmpleado', 'SaldoDias') IS NOT NULL
+BEGIN
+    ALTER TABLE [RH].[VacacionEmpleado]
+        DROP COLUMN [SaldoDias];
+END
+GO
+
+IF COL_LENGTH('RH.VacacionEmpleado', 'DiasGanados') IS NOT NULL
+BEGIN
+    ALTER TABLE [RH].[VacacionEmpleado]
+        ALTER COLUMN [DiasGanados] DECIMAL(10,4) NOT NULL;
+END
+GO
+
+IF COL_LENGTH('RH.VacacionEmpleado', 'DiasTomados') IS NOT NULL
+BEGIN
+    ALTER TABLE [RH].[VacacionEmpleado]
+        ALTER COLUMN [DiasTomados] DECIMAL(10,4) NOT NULL;
+END
+GO
+
+IF COL_LENGTH('RH.VacacionEmpleado', 'DiasPagados') IS NOT NULL
+BEGIN
+    ALTER TABLE [RH].[VacacionEmpleado]
+        ALTER COLUMN [DiasPagados] DECIMAL(10,4) NOT NULL;
+END
+GO
+
+IF COL_LENGTH('RH.VacacionEmpleado', 'DiasLiquidados') IS NOT NULL
+BEGIN
+    ALTER TABLE [RH].[VacacionEmpleado]
+        ALTER COLUMN [DiasLiquidados] DECIMAL(10,4) NOT NULL;
+END
+GO
+
+IF COL_LENGTH('RH.VacacionEmpleado', 'SaldoDias') IS NULL
+BEGIN
+    ALTER TABLE [RH].[VacacionEmpleado]
+        ADD [SaldoDias] AS
+            CAST(([DiasGanados] - [DiasTomados] - [DiasPagados] - [DiasLiquidados]) AS DECIMAL(13,4));
 END
 GO
 
@@ -204,6 +247,26 @@ BEGIN
 END
 GO
 
+IF EXISTS
+(
+    SELECT 1
+    FROM sys.indexes
+    WHERE name = 'IX_VacacionMovimiento_Empleado_Fecha'
+      AND object_id = OBJECT_ID('RH.VacacionMovimiento')
+)
+BEGIN
+    DROP INDEX [IX_VacacionMovimiento_Empleado_Fecha]
+        ON [RH].[VacacionMovimiento];
+END
+GO
+
+IF COL_LENGTH('RH.VacacionMovimiento', 'Dias') IS NOT NULL
+BEGIN
+    ALTER TABLE [RH].[VacacionMovimiento]
+        ALTER COLUMN [Dias] DECIMAL(10,4) NOT NULL;
+END
+GO
+
 IF COL_LENGTH('RH.VacacionMovimiento', 'EsCierreMensual') IS NULL
 BEGIN
     ALTER TABLE [RH].[VacacionMovimiento]
@@ -225,6 +288,21 @@ BEGIN
         ADD [CreadoEn] [datetime2](0) NOT NULL
             CONSTRAINT [DF_VacacionMovimiento_CreadoEn_Temp] DEFAULT (sysdatetime());
 END
+GO
+
+IF COL_LENGTH('RH.VacacionMovimiento', 'EmpleadoId') IS NULL
+BEGIN
+    ALTER TABLE [RH].[VacacionMovimiento]
+        ADD [EmpleadoId] [int] NULL;
+END
+GO
+
+UPDATE VM
+SET VM.EmpleadoId = VE.EmpleadoId
+FROM [RH].[VacacionMovimiento] VM
+INNER JOIN [RH].[VacacionEmpleado] VE
+    ON VE.Id = VM.VacacionEmpleadoId
+WHERE VM.EmpleadoId IS NULL;
 GO
 
 IF NOT EXISTS
@@ -279,6 +357,23 @@ BEGIN
     ALTER TABLE [RH].[VacacionMovimiento] WITH CHECK
         ADD CONSTRAINT [FK_VacacionMovimiento_VacacionEmpleado]
             FOREIGN KEY([VacacionEmpleadoId]) REFERENCES [RH].[VacacionEmpleado]([Id]);
+END
+GO
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.foreign_keys fk
+    INNER JOIN sys.tables t ON t.object_id = fk.parent_object_id
+    INNER JOIN sys.schemas s ON s.schema_id = t.schema_id
+    WHERE fk.name = 'FK_VacacionMovimiento_Empleado'
+      AND s.name = 'RH'
+      AND t.name = 'VacacionMovimiento'
+)
+BEGIN
+    ALTER TABLE [RH].[VacacionMovimiento] WITH CHECK
+        ADD CONSTRAINT [FK_VacacionMovimiento_Empleado]
+            FOREIGN KEY([EmpleadoId]) REFERENCES [RH].[Empleados]([Id]);
 END
 GO
 
@@ -346,6 +441,20 @@ IF NOT EXISTS
 BEGIN
     CREATE INDEX [IX_VacacionMovimiento_VacacionEmpleado_Fecha]
         ON [RH].[VacacionMovimiento]([VacacionEmpleadoId], [FechaMovimiento]);
+END
+GO
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.indexes
+    WHERE name = 'IX_VacacionMovimiento_Empleado_Fecha'
+      AND object_id = OBJECT_ID('RH.VacacionMovimiento')
+)
+BEGIN
+    CREATE INDEX [IX_VacacionMovimiento_Empleado_Fecha]
+        ON [RH].[VacacionMovimiento]([EmpleadoId], [FechaMovimiento])
+        INCLUDE ([TipoMovimiento], [Dias], [VacacionEmpleadoId]);
 END
 GO
 

@@ -6042,19 +6042,19 @@ public partial class credit_managerContext : DbContext
                 .HasAnnotation("Relational:DefaultConstraintName", "DF_VacacionEmpleado_CreadoEn");
             entity.Property(e => e.DiasGanados)
                 .HasAnnotation("Relational:DefaultConstraintName", "DF_VacacionEmpleado_Ganados")
-                .HasColumnType("decimal(10, 2)");
+                .HasColumnType("decimal(10, 4)");
             entity.Property(e => e.DiasLiquidados)
                 .HasAnnotation("Relational:DefaultConstraintName", "DF_VacacionEmpleado_Liquidados")
-                .HasColumnType("decimal(10, 2)");
+                .HasColumnType("decimal(10, 4)");
             entity.Property(e => e.DiasPagados)
                 .HasAnnotation("Relational:DefaultConstraintName", "DF_VacacionEmpleado_Pagados")
-                .HasColumnType("decimal(10, 2)");
+                .HasColumnType("decimal(10, 4)");
             entity.Property(e => e.DiasTomados)
                 .HasAnnotation("Relational:DefaultConstraintName", "DF_VacacionEmpleado_Tomados")
-                .HasColumnType("decimal(10, 2)");
+                .HasColumnType("decimal(10, 4)");
             entity.Property(e => e.SaldoDias)
-                .HasComputedColumnSql("((([DiasGanados]-[DiasTomados])-[DiasPagados])-[DiasLiquidados])", false)
-                .HasColumnType("decimal(13, 2)");
+                .HasComputedColumnSql("(CONVERT([decimal](13,4),(([DiasGanados]-[DiasTomados])-[DiasPagados])-[DiasLiquidados]))", false)
+                .HasColumnType("decimal(13, 4)");
 
             entity.HasOne(d => d.Empleado).WithMany(p => p.VacacionEmpleado)
                 .HasForeignKey(d => d.EmpleadoId)
@@ -6066,13 +6066,15 @@ public partial class credit_managerContext : DbContext
         {
             entity.ToTable("VacacionMovimiento", "RH");
 
+            entity.HasIndex(e => new { e.EmpleadoId, e.FechaMovimiento }, "IX_VacacionMovimiento_Empleado_Fecha");
+
             entity.HasIndex(e => new { e.VacacionEmpleadoId, e.FechaMovimiento }, "IX_VacacionMovimiento_VacacionEmpleado_Fecha");
 
             entity.Property(e => e.CreadoEn)
                 .HasPrecision(0)
                 .HasDefaultValueSql("(sysdatetime())")
                 .HasAnnotation("Relational:DefaultConstraintName", "DF_VacacionMovimiento_CreadoEn");
-            entity.Property(e => e.Dias).HasColumnType("decimal(10, 2)");
+            entity.Property(e => e.Dias).HasColumnType("decimal(10, 4)");
             entity.Property(e => e.EsCierreMensual).HasAnnotation("Relational:DefaultConstraintName", "DF_VacacionMovimiento_EsCierreMensual_Temp");
             entity.Property(e => e.FechaMovimiento).HasColumnType("date");
             entity.Property(e => e.Observacion).HasMaxLength(500);
@@ -6080,6 +6082,10 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.TipoMovimiento)
                 .IsRequired()
                 .HasMaxLength(30);
+
+            entity.HasOne(d => d.Empleado).WithMany(p => p.VacacionMovimiento)
+                .HasForeignKey(d => d.EmpleadoId)
+                .HasConstraintName("FK_VacacionMovimiento_Empleado");
 
             entity.HasOne(d => d.VacacionEmpleado).WithMany(p => p.VacacionMovimiento)
                 .HasForeignKey(d => d.VacacionEmpleadoId)

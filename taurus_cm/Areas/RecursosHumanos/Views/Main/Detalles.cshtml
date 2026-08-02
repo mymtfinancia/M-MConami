@@ -61,6 +61,9 @@
             <a href="javascript:void(0)" onclick="history.back()" class="btn btn-outline-secondary">
                 <i class="ti ti-arrow-left me-1"></i> Volver
             </a>
+            <a href="@Url.Action("Contrato", "Main", new { area = "RecursosHumanos", id = Model.empleado.Id })" target="_blank" class="btn btn-outline-dark">
+                <i class="ti ti-file-description me-1"></i> Contrato
+            </a>
             @if (securityModel.PermisoPorRecurso.PuedeEditar)
             {
                 <a href="@Url.Action("Editar", "Main", new { area = "RecursosHumanos", id = Model.empleado.Id })" class="btn btn-primary">

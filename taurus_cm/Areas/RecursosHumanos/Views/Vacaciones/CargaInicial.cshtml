@@ -192,7 +192,7 @@
                                                 <td>@empleado.NombreEmpleado</td>
                                                 <td>@empleado.Sucursal</td>
                                                 <td>@empleado.Cargo</td>
-                                                <td class="text-end">@empleado.SaldoActual.ToString("N2")</td>
+                                                <td class="text-end">@empleado.SaldoActual.ToString("N4")</td>
                                                 <td class="text-center">
                                                     @if (empleado.TieneCargaInicial)
                                                     {
@@ -208,7 +208,7 @@
                                                     }
                                                 </td>
                                                 <td class="text-end">
-                                                    @(empleado.DiasCargaInicial?.ToString("N2") ?? "0.00")
+                                                    @(empleado.DiasCargaInicial?.ToString("N4") ?? "0.0000")
                                                 </td>
                                             </tr>
                                         }

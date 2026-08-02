@@ -138,13 +138,11 @@
                                 }
                             }
 
-                            @if (Model.PuedeCrearSolicitud && puedeEditar)
-                            {
-                                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalSolicitud">
-                                    <i class="fas fa-plus me-2"></i>
-                                    Crear solicitud
-                                </button>
-                            }
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalSolicitud">
+                                <i class="fas fa-plus me-2"></i>
+                                Crear solicitud
+                            </button>
+                            
                         </div>
                     </div>
                 </div>
@@ -225,9 +223,9 @@
                                     </td>
                                     <td>@item.Sucursal</td>
                                     <td>@(item.FechaIngreso?.ToString("dd/MM/yyyy") ?? "")</td>
-                                    <td class="text-end fw-semibold text-success">@item.SaldoDisponible.ToString("N2")</td>
-                                    <td class="text-end">@item.DiasGanados.ToString("N2")</td>
-                                    <td class="text-end">@item.DiasTomados.ToString("N2")</td>
+                                    <td class="text-end fw-semibold text-success">@item.SaldoDisponible.ToString("N4")</td>
+                                    <td class="text-end">@item.DiasGanados.ToString("N4")</td>
+                                    <td class="text-end">@item.DiasTomados.ToString("N4")</td>
                                     <td class="text-center">@item.TotalSolicitudes</td>
                                     <td class="text-center">
                                         <span class="estado-pill @item.EstadoClaseCss">@item.UltimoEstadoNombre</span>
@@ -285,9 +283,9 @@
                                         </td>
                                         <td>@item.Sucursal</td>
                                         <td>@item.Cargo</td>
-                                        <td class="text-end fw-semibold text-success">@item.SaldoDisponible.ToString("N2")</td>
-                                        <td class="text-end">@item.DiasGanados.ToString("N2")</td>
-                                        <td class="text-end">@item.DiasTomados.ToString("N2")</td>
+                                        <td class="text-end fw-semibold text-success">@item.SaldoDisponible.ToString("N4")</td>
+                                        <td class="text-end">@item.DiasGanados.ToString("N4")</td>
+                                        <td class="text-end">@item.DiasTomados.ToString("N4")</td>
                                     </tr>
                                     topIndex++;
                                 }
@@ -518,7 +516,7 @@
                     : ($('#empleadoCodigoActual').val() || '');
                 const dias = calcularDiasSolicitados();
 
-                $('#saldoDisponible').text(saldo.toFixed(2));
+                $('#saldoDisponible').text(saldo.toFixed(4));
                 $('#diasSolicitadosVista').text(dias.toFixed(0));
                 $('#resumenEmpleado').text(codigo ? `${codigo} - ${nombre}` : nombre);
             }
@@ -553,7 +551,7 @@
                 }
 
                 if (dias > saldo) {
-                    Swal.fire('Saldo insuficiente', `La solicitud requiere ${dias} días y el saldo disponible es ${saldo.toFixed(2)}.`, 'warning');
+                    Swal.fire('Saldo insuficiente', `La solicitud requiere ${dias} días y el saldo disponible es ${saldo.toFixed(4)}.`, 'warning');
                     return;
                 }
 

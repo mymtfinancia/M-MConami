@@ -12,6 +12,7 @@
 @section styles
 {
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
     <style>
         .page-subtitle { color: rgba(0,0,0,.6); }
         .kpi-pill {
@@ -36,6 +37,20 @@
         .table-nowrap td, .table-nowrap th { white-space: nowrap; }
         .preview-box { border: 1px solid rgba(0,0,0,.08); border-radius: 14px; background: #f8fafc; }
         .preview-metric { border: 1px solid rgba(0,0,0,.06); border-radius: 10px; background: #fff; padding: .75rem; }
+        #modalGenerar .select2-container { width: 100% !important; }
+        #modalGenerar .select2-container--default .select2-selection--single {
+            min-height: 38px;
+            border-color: #ced4da;
+            display: flex;
+            align-items: center;
+        }
+        #modalGenerar .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 38px;
+            padding-left: .75rem;
+        }
+        #modalGenerar .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 38px;
+        }
     </style>
 }
 
@@ -344,11 +359,40 @@
 {
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
     <script>
         $(document).ready(function () {
             var table = $('#tblLiquidaciones').DataTable({
                 pageLength: 10,
                 ordering: false
+            });
+
+            function inicializarSelectLiquidacion(selector, placeholder) {
+                const $selects = $(selector);
+
+                $selects.each(function () {
+                    const $select = $(this);
+
+                    if ($select.hasClass('select2-hidden-accessible')) {
+                        $select.select2('destroy');
+                    }
+
+                    $select.select2({
+                        width: '100%',
+                        placeholder: placeholder || 'Seleccione...',
+                        allowClear: true,
+                        dropdownParent: $('#modalGenerar')
+                    });
+                });
+            }
+
+            function inicializarSelectsModalLiquidacion() {
+                inicializarSelectLiquidacion('#empleadoId', 'Seleccione un colaborador');
+                inicializarSelectLiquidacion('#tipoSalidaId', 'Seleccione el tipo de salida');
+            }
+
+            $('#modalGenerar').on('shown.bs.modal', function () {
+                inicializarSelectsModalLiquidacion();
             });
 
             $('#inputSearch').on('keyup', function () { table.search(this.value).draw(); });
@@ -415,6 +459,10 @@
                         </td>
                     </tr>
                 `);
+
+                const row = $('#tblAjustesLiquidacion tbody tr').last();
+                inicializarSelectLiquidacion(row.find('.ajuste-tipo'), 'Tipo');
+                inicializarSelectLiquidacion(row.find('.ajuste-concepto'), 'Concepto');
             }
 
             function obtenerAjustesJson() {
@@ -536,7 +584,14 @@
 
             $(document).on('change', '.ajuste-tipo', function () {
                 const row = $(this).closest('tr');
-                row.find('.ajuste-concepto').html(opcionesConceptos($(this).val()));
+                const concepto = row.find('.ajuste-concepto');
+
+                if (concepto.hasClass('select2-hidden-accessible')) {
+                    concepto.select2('destroy');
+                }
+
+                concepto.html(opcionesConceptos($(this).val()));
+                inicializarSelectLiquidacion(concepto, 'Concepto');
             });
 
             $(document).on('click', '.btn-remover-ajuste', function () {
@@ -600,6 +655,12 @@
             });
 
             $('#modalGenerar').on('hidden.bs.modal', function () {
+                $('#empleadoId, #tipoSalidaId').each(function () {
+                    if ($(this).hasClass('select2-hidden-accessible')) {
+                        $(this).select2('destroy');
+                    }
+                });
+
                 $('#formGenerarLiquidacion')[0].reset();
                 $('#tblAjustesLiquidacion tbody').empty();
                 $('#previewLiquidacion').addClass('d-none');
