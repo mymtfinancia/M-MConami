@@ -21,13 +21,13 @@ public partial class VacacionEmpleado
 
     public decimal DiasLiquidados { get; set; }
 
-    public decimal? SaldoDias { get; set; }
-
     public bool Activo { get; set; }
 
     public DateTime CreadoEn { get; set; }
 
     public DateTime? ActualizadoEn { get; set; }
+
+    public decimal? SaldoDias { get; set; }
 
     public virtual Empleados Empleado { get; set; }
 

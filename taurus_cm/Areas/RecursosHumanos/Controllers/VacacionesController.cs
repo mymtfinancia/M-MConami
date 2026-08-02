@@ -199,7 +199,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         [SecurityFilter("Index")]
         public async Task<IActionResult> Comprobante(int id)
         {
-            if (!PuedeDescargarRecurso())
+            if (!PuedeDescargarRecurso() && !_vacacionesDataAccess.UsuarioActualPuedeDescargarComprobanteCaja())
             {
                 TempData["error"] = "No tienes permiso para descargar comprobantes en este modulo.";
                 return RedirectToAction("Index");

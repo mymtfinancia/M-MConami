@@ -60,6 +60,10 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
+    DECLARE @VacacionEmpleadoId INT;
+    DECLARE @SaldoAnterior DECIMAL(10,4) = 0;
+    DECLARE @ReferenciaTraslado VARCHAR(50) = 'TRASLADO-' + CONVERT(VARCHAR(4), @Anio);
+
     IF NOT EXISTS
     (
         SELECT 1
@@ -83,6 +87,57 @@ BEGIN
             @Anio,
             0, 0, 0, 0
         );
+
+        SELECT
+            @VacacionEmpleadoId = Id
+        FROM RH.VacacionEmpleado
+        WHERE EmpleadoId = @EmpleadoId
+          AND Anio = @Anio;
+
+        SELECT
+            @SaldoAnterior = ISNULL(SaldoDias, 0)
+        FROM RH.VacacionEmpleado
+        WHERE EmpleadoId = @EmpleadoId
+          AND Anio = @Anio - 1;
+
+        IF @SaldoAnterior > 0
+           AND NOT EXISTS
+           (
+               SELECT 1
+               FROM RH.VacacionMovimiento
+               WHERE VacacionEmpleadoId = @VacacionEmpleadoId
+                 AND TipoMovimiento = 'SALDO_INICIAL'
+                 AND Referencia = @ReferenciaTraslado
+           )
+        BEGIN
+            INSERT INTO RH.VacacionMovimiento
+            (
+                VacacionEmpleadoId,
+                EmpleadoId,
+                FechaMovimiento,
+                TipoMovimiento,
+                Dias,
+                Referencia,
+                Observacion,
+                EsCierreMensual,
+                CreadoPorId
+            )
+            VALUES
+            (
+                @VacacionEmpleadoId,
+                @EmpleadoId,
+                DATEFROMPARTS(@Anio, 1, 1),
+                'SALDO_INICIAL',
+                @SaldoAnterior,
+                @ReferenciaTraslado,
+                'Saldo trasladado del anio anterior',
+                0,
+                NULL
+            );
+
+            EXEC RH.sp_RecalcularVacacionEmpleado
+                @VacacionEmpleadoId = @VacacionEmpleadoId;
+        END
     END
 
     SELECT Id
@@ -179,19 +234,37 @@ BEGIN
         CREATE TABLE #EmpleadosActivos
         (
             EmpleadoId INT NOT NULL PRIMARY KEY,
-            FechaIngreso DATE NOT NULL
+            FechaIngreso DATE NOT NULL,
+            FechaInicioDevengo DATE NOT NULL,
+            DiasElegiblesMes INT NOT NULL
         );
 
         INSERT INTO #EmpleadosActivos
         (
             EmpleadoId,
-            FechaIngreso
+            FechaIngreso,
+            FechaInicioDevengo,
+            DiasElegiblesMes
         )
         SELECT
             E.Id,
-            CONVERT(DATE, ISNULL(E.FechaIngreso, E.FechaContratacion))
+            F.FechaIngreso,
+            D.FechaInicioDevengo,
+            DATEDIFF(DAY, D.FechaInicioDevengo, @FechaProceso) + 1
         FROM RH.Empleados E
-        WHERE CONVERT(DATE, ISNULL(E.FechaIngreso, E.FechaContratacion)) <= @FechaProceso
+        CROSS APPLY
+        (
+            SELECT CONVERT(DATE, ISNULL(E.FechaIngreso, E.FechaContratacion)) AS FechaIngreso
+        ) F
+        CROSS APPLY
+        (
+            SELECT
+                CASE
+                    WHEN F.FechaIngreso > @FechaInicioMes THEN F.FechaIngreso
+                    ELSE @FechaInicioMes
+                END AS FechaInicioDevengo
+        ) D
+        WHERE F.FechaIngreso <= @FechaProceso
           AND (E.FechaFinalizacion IS NULL OR CONVERT(DATE, E.FechaFinalizacion) >= @FechaProceso)
           AND ISNULL(E.EstadoId, 2) = 2;
 
@@ -200,7 +273,7 @@ BEGIN
 
         DECLARE @VacacionEmpleadoIds TABLE
         (
-            VacacionEmpleadoId INT NOT NULL PRIMARY KEY
+            VacacionEmpleadoId INT NOT NULL
         );
 
         DECLARE @VacacionesAfectadas TABLE
@@ -242,6 +315,47 @@ BEGIN
         SELECT @RegistrosVacacionCreados = COUNT(1)
         FROM @VacacionesCreadas;
 
+        INSERT INTO RH.VacacionMovimiento
+        (
+            VacacionEmpleadoId,
+            EmpleadoId,
+            FechaMovimiento,
+            TipoMovimiento,
+            Dias,
+            Referencia,
+            Observacion,
+            EsCierreMensual,
+            CreadoPorId
+        )
+        OUTPUT INSERTED.VacacionEmpleadoId INTO @VacacionesAfectadas(VacacionEmpleadoId)
+        SELECT
+            VE.Id,
+            VE.EmpleadoId,
+            DATEFROMPARTS(@Anio, 1, 1),
+            'SALDO_INICIAL',
+            CAST(VEAnterior.SaldoDias AS DECIMAL(10,4)),
+            'TRASLADO-' + CONVERT(VARCHAR(4), @Anio),
+            'Saldo trasladado del anio anterior',
+            0,
+            @UsuarioId
+        FROM @VacacionesCreadas VC
+        INNER JOIN RH.VacacionEmpleado VE
+            ON VE.Id = VC.VacacionEmpleadoId
+        INNER JOIN RH.VacacionEmpleado VEAnterior
+            ON VEAnterior.EmpleadoId = VE.EmpleadoId
+           AND VEAnterior.Anio = @Anio - 1
+        WHERE ISNULL(VEAnterior.SaldoDias, 0) > 0
+          AND NOT EXISTS
+          (
+              SELECT 1
+              FROM RH.VacacionMovimiento VM WITH (UPDLOCK, HOLDLOCK)
+              WHERE VM.VacacionEmpleadoId = VE.Id
+                AND VM.TipoMovimiento = 'SALDO_INICIAL'
+                AND VM.Referencia = 'TRASLADO-' + CONVERT(VARCHAR(4), @Anio)
+          );
+
+        SET @MovimientosInsertados = @MovimientosInsertados + @@ROWCOUNT;
+
         DELETE VM
         OUTPUT DELETED.VacacionEmpleadoId INTO @VacacionesAfectadas(VacacionEmpleadoId)
         FROM RH.VacacionMovimiento VM
@@ -253,9 +367,61 @@ BEGIN
 
         SET @MovimientosEliminados = @@ROWCOUNT;
 
+        CREATE TABLE #AcumulacionVacaciones
+        (
+            VacacionEmpleadoId INT NOT NULL PRIMARY KEY,
+            EmpleadoId INT NOT NULL,
+            DiasEsperados DECIMAL(18,10) NOT NULL,
+            DiasRegistrados DECIMAL(18,10) NOT NULL,
+            DiasPendientes DECIMAL(18,10) NOT NULL
+        );
+
+        INSERT INTO #AcumulacionVacaciones
+        (
+            VacacionEmpleadoId,
+            EmpleadoId,
+            DiasEsperados,
+            DiasRegistrados,
+            DiasPendientes
+        )
+        SELECT
+            VE.Id,
+            EA.EmpleadoId,
+            CAST(
+                CASE
+                    WHEN EA.FechaInicioDevengo = @FechaInicioMes
+                         AND @FechaProceso = @FechaFinMes
+                        THEN @DiasVacacionesMes
+                    ELSE @DiasDiarios * EA.DiasElegiblesMes
+                END AS DECIMAL(18,10)
+            ),
+            CAST(ISNULL(M.DiasRegistrados, 0) AS DECIMAL(18,10)),
+            CAST(
+                CASE
+                    WHEN EA.FechaInicioDevengo = @FechaInicioMes
+                         AND @FechaProceso = @FechaFinMes
+                        THEN @DiasVacacionesMes
+                    ELSE @DiasDiarios * EA.DiasElegiblesMes
+                END - ISNULL(M.DiasRegistrados, 0) AS DECIMAL(18,10)
+            )
+        FROM RH.VacacionEmpleado VE
+        INNER JOIN #EmpleadosActivos EA
+            ON EA.EmpleadoId = VE.EmpleadoId
+        OUTER APPLY
+        (
+            SELECT SUM(VM.Dias) AS DiasRegistrados
+            FROM RH.VacacionMovimiento VM
+            WHERE VM.VacacionEmpleadoId = VE.Id
+              AND VM.TipoMovimiento = 'GANADO_DIARIO'
+              AND VM.FechaMovimiento >= @FechaInicioMes
+              AND VM.FechaMovimiento <= @FechaProceso
+        ) M
+        WHERE VE.Anio = @Anio;
+
         INSERT INTO RH.VacacionMovimiento
         (
             VacacionEmpleadoId,
+            EmpleadoId,
             FechaMovimiento,
             TipoMovimiento,
             Dias,
@@ -266,20 +432,22 @@ BEGIN
         )
         OUTPUT INSERTED.VacacionEmpleadoId INTO @VacacionEmpleadoIds(VacacionEmpleadoId)
         SELECT
-            VE.Id,
+            AV.VacacionEmpleadoId,
+            AV.EmpleadoId,
             @FechaProceso,
             'GANADO_DIARIO',
-            @DiasDiarios,
+            AV.DiasPendientes,
             CONCAT('VAC-D-', CONVERT(VARCHAR(8), @FechaProceso, 112)),
-            'Acumulacion diaria de vacaciones',
-            0,
+            CASE
+                WHEN AV.DiasPendientes > @DiasDiarios THEN 'Acumulacion diaria y recuperacion de dias pendientes'
+                ELSE 'Acumulacion diaria de vacaciones'
+            END,
+            CASE WHEN @FechaProceso = @FechaFinMes THEN 1 ELSE 0 END,
             @UsuarioId
-        FROM RH.VacacionEmpleado VE
-        INNER JOIN #EmpleadosActivos EA
-            ON EA.EmpleadoId = VE.EmpleadoId
-        WHERE VE.Anio = @Anio;
+        FROM #AcumulacionVacaciones AV
+        WHERE AV.DiasPendientes > 0.00000001;
 
-        SET @MovimientosInsertados = @@ROWCOUNT;
+        SET @MovimientosInsertados = @MovimientosInsertados + @@ROWCOUNT;
 
         INSERT INTO @VacacionEmpleadoIds (VacacionEmpleadoId)
         SELECT DISTINCT VA.VacacionEmpleadoId
@@ -294,7 +462,7 @@ BEGIN
 
         DECLARE @VacacionEmpleadoId INT;
         DECLARE recalc_cursor CURSOR LOCAL FAST_FORWARD FOR
-            SELECT VacacionEmpleadoId
+            SELECT DISTINCT VacacionEmpleadoId
             FROM @VacacionEmpleadoIds;
 
         OPEN recalc_cursor;
@@ -460,6 +628,7 @@ BEGIN
         INSERT INTO RH.VacacionMovimiento
         (
             VacacionEmpleadoId,
+            EmpleadoId,
             FechaMovimiento,
             TipoMovimiento,
             Dias,
@@ -470,6 +639,7 @@ BEGIN
         )
         SELECT
             C.VacacionEmpleadoId,
+            VE.EmpleadoId,
             @FechaFinMes,
             'AJUSTE_CIERRE',
             C.DiasAjuste,
@@ -478,6 +648,8 @@ BEGIN
             1,
             @UsuarioId
         FROM #Cierre C
+        INNER JOIN RH.VacacionEmpleado VE
+            ON VE.Id = C.VacacionEmpleadoId
         WHERE ABS(C.DiasAjuste) > 0.0000;
 
         INSERT INTO RH.VacacionCierreMensual
@@ -569,6 +741,7 @@ BEGIN
         INSERT INTO RH.VacacionMovimiento
         (
             VacacionEmpleadoId,
+            EmpleadoId,
             FechaMovimiento,
             TipoMovimiento,
             Dias,
@@ -580,6 +753,7 @@ BEGIN
         VALUES
         (
             @VacacionEmpleadoId,
+            @EmpleadoId,
             @FechaMovimiento,
             @TipoMovimiento,
             @Dias,
@@ -647,6 +821,7 @@ BEGIN
         BEGIN
             UPDATE RH.VacacionMovimiento
             SET
+                EmpleadoId = @EmpleadoId,
                 Dias = @Dias,
                 FechaMovimiento = DATEFROMPARTS(@Anio, 1, 1),
                 Observacion = ISNULL(@Observacion, 'Saldo inicial de vacaciones'),
@@ -660,6 +835,7 @@ BEGIN
             INSERT INTO RH.VacacionMovimiento
             (
                 VacacionEmpleadoId,
+                EmpleadoId,
                 FechaMovimiento,
                 TipoMovimiento,
                 Dias,
@@ -671,6 +847,7 @@ BEGIN
             VALUES
             (
                 @VacacionEmpleadoId,
+                @EmpleadoId,
                 DATEFROMPARTS(@Anio, 1, 1),
                 'SALDO_INICIAL',
                 @Dias,

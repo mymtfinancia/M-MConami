@@ -279,14 +279,16 @@
                 const comprobanteBaseUrl = '@Url.Action("Comprobante", "AdelantoSalario", new { area = "RecursosHumanos" })';
                 const fechaDisplay = formatDate(row.fecha);
                 const fechaProceso = (row.fecha || '').substring(0, 10);
-                const comprobante = row.cajaConfirmada
-                    ? `<a class="dropdown-item text-success d-flex align-items-center mb-2"
-                            href="${comprobanteBaseUrl}/${row.id}"
-                            target="_blank"
-                            style="border: 1px solid #198754; border-radius: 0.25rem;">
-                            <i class="fas fa-print mr-2"></i> Comprobante
-                       </a>` : '';
-                const verAprobacion = row.esAprobado && row.observacionRevision
+
+                if (row.cajaConfirmada) {
+                    return `<a class="btn btn-success btn-sm d-inline-flex align-items-center"
+                                href="${comprobanteBaseUrl}/${row.id}"
+                                target="_blank">
+                                <i class="fas fa-print mr-2"></i> Comprobante
+                            </a>`;
+                }
+
+                const verAprobacion = row.esAprobado && !row.cajaConfirmada && row.observacionRevision
                     ? `<a class="dropdown-item text-info d-flex align-items-center mb-2 btn-ver-aprobacion"
                             href="javascript:void(0)"
                             data-id="${row.id}"
@@ -352,7 +354,6 @@
                             <i class="fas fa-tasks mr-2"></i> Acciones
                         </button>
                         <div class="dropdown-menu p-2" style="border-radius: 0.5rem; background-color: #f8f9fa;">
-                            ${comprobante}
                             ${verAprobacion}
                             ${confirmarCaja}
                             ${aprobar}

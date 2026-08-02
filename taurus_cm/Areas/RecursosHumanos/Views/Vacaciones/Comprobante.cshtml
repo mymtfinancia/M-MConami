@@ -1,4 +1,4 @@
-@using taurus_cm.Models.RecursosHumanos.ViewModel
+ï»¿@using taurus_cm.Models.RecursosHumanos.ViewModel
 @model VacacionSolicitudComprobanteViewModel
 
 @{
@@ -6,7 +6,7 @@
     Layout = null;
 
     var observacion = string.IsNullOrWhiteSpace(Model.ObservacionEmpleado)
-        ? "Solicitud de vacaciones correspondiente al período indicado."
+        ? "Solicitud de vacaciones correspondiente al perÃ­odo indicado."
         : Model.ObservacionEmpleado;
 }
 
@@ -98,6 +98,17 @@
             text-align: center;
             font-size: 12px;
             margin-top: 4px;
+        }
+
+        .empresa {
+            font-size: 13px;
+            line-height: 18px;
+            color: #222;
+        }
+
+        .empresa-nombre {
+            font-weight: bold;
+            font-size: 15px;
         }
 
         .linea-campo {
@@ -203,7 +214,14 @@
         <table class="encabezado">
             <tr>
                 <td style="width: 28%;">
-                    <img src="~/img/logo.png" class="logo" />
+                    @if (!string.IsNullOrWhiteSpace(Model.EmpresaLogoDataUri))
+                    {
+                        <img src="@Model.EmpresaLogoDataUri" class="logo" />
+                    }
+                    else
+                    {
+                        <img src="~/img/logo.png" class="logo" />
+                    }
                 </td>
 
                 <td style="width: 44%;">
@@ -231,7 +249,7 @@
                 <td class="label">Empleado:</td>
                 <td class="linea-campo" colspan="3">@Model.NombreEmpleado</td>
 
-                <td class="label-sm">Código:</td>
+                <td class="label-sm">CÃ³digo:</td>
                 <td class="linea-campo">@Model.CodigoEmpleado</td>
             </tr>
 
@@ -250,8 +268,8 @@
                 <td class="label-sm">Hasta:</td>
                 <td class="linea-campo">@Model.FechaFin.ToString("dd/MM/yyyy")</td>
 
-                <td class="label-sm">Días:</td>
-                <td class="linea-campo">@Model.DiasSolicitados.ToString("N2")</td>
+                <td class="label-sm">DÃ­as:</td>
+                <td class="linea-campo">@Model.DiasSolicitados.ToString("N4")</td>
             </tr>
 
             <tr>
@@ -261,7 +279,7 @@
         </table>
 
         <div class="concepto">
-            <strong>CONCEPTO / OBSERVACIÓN:</strong>
+            <strong>CONCEPTO / OBSERVACIÃ“N:</strong>
             <div class="texto">
                 @observacion
             </div>
@@ -269,8 +287,8 @@
 
         <div class="texto-legal">
             Por medio del presente documento, el colaborador solicita el goce de vacaciones
-            correspondientes al rango de fechas indicado, quedando sujeto a revisión y autorización
-            por parte del área correspondiente.
+            correspondientes al rango de fechas indicado, quedando sujeto a revisiÃ³n y autorizaciÃ³n
+            por parte del Ã¡rea correspondiente.
         </div>
 
         <table class="firmas">
@@ -283,11 +301,19 @@
                 </td>
             </tr>
         </table>
+        <div class="empresa">
+            <div style="text-align: center;">
 
-        <div class="pie">
-         @*TODO AGREGAR ESLOGAN Y LOGO DE LA EMPRESA*@
+                @if (!string.IsNullOrWhiteSpace(Model.EmpresaEslogan))
+                {
+                    <div>@Model.EmpresaEslogan</div>
+                }
+                @if (!string.IsNullOrWhiteSpace(Model.EmpresaTelefono))
+                {
+                    <div>Tel: @Model.EmpresaTelefono</div>
+                }
+            </div>
         </div>
-
     </div>
 
 </body>
