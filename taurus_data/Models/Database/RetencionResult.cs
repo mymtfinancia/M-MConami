@@ -8,5 +8,29 @@ namespace taurus_data.Models.Database
 {
     public partial class RetencionResult
     {
+        public int IdGestor { get; set; }
+        public string Gestor { get; set; }
+        public int IdSucursal { get; set; }
+        public string Sucursal { get; set; }
+
+        [Column("Creditos_Nuevos")]
+        public int CreditosNuevos { get; set; }
+
+        [Column("Creditos_Cancelados")]
+        public int CreditosCancelados { get; set; }
+
+        [Column("Creditos_Renovados")]
+        public int CreditosRenovados { get; set; }
+
+        [Column("Creditos_Reactivacion")]
+        public int CreditosReactivacion { get; set; }
+
+        [Column("No_Renovados")]
+        public int NoRenovados { get; set; }
+
+        public decimal Total { get; set; }
+
+        [Column("Por_Retencion")]
+        public decimal PorRetencion { get; set; }
     }
 }
