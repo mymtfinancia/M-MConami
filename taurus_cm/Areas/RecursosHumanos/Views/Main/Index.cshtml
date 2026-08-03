@@ -12,19 +12,54 @@
     <link href="~/assets/vendor/libs/datatables/datatables.css" rel="stylesheet" />
     <link href="~/assets/vendor/libs/sweetalert2/sweetalert2.css" rel="stylesheet" />
     <style>
+        .table-actions-dropdown {
+            display: inline-flex;
+            justify-content: center;
+        }
+
         .table-actions-dropdown .dropdown-menu {
-            min-width: 220px;
+            min-width: 178px;
+            padding: .35rem;
             border: 1px solid rgba(0, 0, 0, .08);
-            border-radius: .5rem;
-            box-shadow: 0 10px 30px rgba(15, 23, 42, .16);
+            border-radius: .65rem;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, .16);
+            font-size: .82rem;
         }
 
         .table-actions-dropdown .dropdown-item {
             display: flex;
             align-items: center;
-            gap: .55rem;
-            padding: .65rem 1rem;
+            gap: .45rem;
+            padding: .45rem .65rem;
+            border-radius: .45rem;
             white-space: nowrap;
+        }
+
+        .table-actions-dropdown .dropdown-item:hover,
+        .table-actions-dropdown .dropdown-item:focus {
+            background: #f4f8fb;
+        }
+
+        .table-actions-dropdown .dropdown-header {
+            padding: .35rem .65rem .25rem;
+            color: #9aa0a6;
+            font-size: .75rem;
+            font-weight: 600;
+        }
+
+        .table-actions-dropdown .rh-actions-toggle {
+            width: 38px;
+            height: 30px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: .5rem;
+            box-shadow: 0 4px 10px rgba(0, 176, 116, .18);
+        }
+
+        .table-actions-dropdown .rh-actions-toggle::after {
+            margin-left: .35rem;
         }
     </style>
 }
@@ -138,7 +173,7 @@
 
                 return `
                     <div class="dropdown table-actions-dropdown text-center">
-                        <button class="btn btn-sm btn-outline-success dropdown-toggle"
+                        <button class="btn btn-sm btn-success dropdown-toggle rh-actions-toggle"
                                 type="button"
                                 title="Opciones"
                                 data-toggle="dropdown"
@@ -155,10 +190,7 @@
                                 <i class="fas fa-eye"></i>
                                 <span>Ver expediente</span>
                             </a>
-                            <a href="${contratoBaseUrl}/${row.id}" class="dropdown-item text-dark" title="Contrato" target="_blank">
-                                <i class="fas fa-file-signature"></i>
-                                <span>Contrato</span>
-                            </a>
+
                         ${activar}
                         ${desactivar}
                         ${editar}
