@@ -49,7 +49,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     x.Apellidos,
                     Cargo = x.Cargo != null ? x.Cargo.Nombre : null,
                     x.SucursalTrabajoId,
-                    x.FechaIngreso
+                    x.FechaIngreso,
+                    x.Bonofijo
                 })
                 .ToListAsync();
 
@@ -95,6 +96,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                             ? sucursal
                             : "Sin sucursal",
                         FechaIngreso = x.FechaIngreso,
+                        BonoFijo = x.Bonofijo ?? 0,
                         TotalDeduccionesActivas = resumenDeduccion?.TotalActivas ?? 0,
                         MontoDeduccionesActivas = resumenDeduccion?.MontoActivo ?? 0,
                         TotalPrestamosActivos = 0,
@@ -439,8 +441,10 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             var empleadoId = await ResolverEmpleadoIdAsync(vm.EmpleadoId);
 
             ValidarModelo(vm);
+            await ValidarTipoNominaPermitidoAsync(empleadoId, vm.TipoNomina);
+            await ValidarTipoAplicacionPermitidaAsync(empleadoId, vm.TipoAplicacion);
 
-            if (vm.TipoNomina == "EMPLEADO")
+            if (vm.TipoNomina is "EMPLEADO" or "PERIODO_PRUEBA")
                 await ValidarProteccionMinimaNominaAsync(empleadoId, vm.FechaInicio.Date, vm.TipoAplicacion, vm.Monto);
 
             switch (vm.TipoDeduccion)
@@ -475,6 +479,44 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 default:
                     throw new InvalidOperationException("Tipo de deduccion invalido.");
             }
+        }
+
+        public async Task<List<TipoNominaDisponibleDeduccionViewModel>> ObtenerTiposNominaDisponiblesAsync(int empleadoId)
+        {
+            if (!await PuedeVerEmpleadoAsync(empleadoId))
+                throw new UnauthorizedAccessException("No tienes permisos para consultar este colaborador.");
+
+            var empleado = await _context.Empleados
+                .AsNoTracking()
+                .Where(x => x.Id == empleadoId)
+                .Select(x => new
+                {
+                    x.Id,
+                    x.PeriodoPrueba
+                })
+                .FirstOrDefaultAsync();
+
+            if (empleado == null)
+                throw new InvalidOperationException("El colaborador no existe.");
+
+            var tienePeriodoPruebaAbierto = empleado.PeriodoPrueba
+                && await _context.NominaPeriodos
+                    .AsNoTracking()
+                    .AnyAsync(x => x.EstadoId == 1 && (x.TipoNomina ?? "EMPLEADO") == "PERIODO_PRUEBA");
+
+            if (tienePeriodoPruebaAbierto)
+            {
+                return new List<TipoNominaDisponibleDeduccionViewModel>
+                {
+                    new() { Codigo = "PERIODO_PRUEBA", Nombre = "Nomina periodo de prueba" }
+                };
+            }
+
+            return new List<TipoNominaDisponibleDeduccionViewModel>
+            {
+                new() { Codigo = "EMPLEADO", Nombre = "Nomina empleado" },
+                new() { Codigo = "COMISION", Nombre = "Nomina comision" }
+            };
         }
 
         public async Task DescartarRegistroAsync(int deduccionId, string? motivo)
@@ -609,7 +651,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             if (string.IsNullOrWhiteSpace(vm.TipoNomina))
                 vm.TipoNomina = "EMPLEADO";
 
-            if (vm.TipoNomina is not ("EMPLEADO" or "COMISION"))
+            if (vm.TipoNomina is not ("EMPLEADO" or "COMISION" or "PERIODO_PRUEBA"))
                 throw new InvalidOperationException("Tipo de nomina invalido.");
 
             if (vm.TipoDeduccion == "CICLICA")
@@ -623,6 +665,29 @@ namespace taurus_cm.DataAccess.RecursosHumanos
 
             if (vm.TipoDeduccion is not ("UNICA" or "CICLICA"))
                 throw new InvalidOperationException("Tipo de deduccion invalido.");
+        }
+
+        private async Task ValidarTipoNominaPermitidoAsync(int empleadoId, string tipoNomina)
+        {
+            var tiposPermitidos = await ObtenerTiposNominaDisponiblesAsync(empleadoId);
+
+            if (!tiposPermitidos.Any(x => x.Codigo == tipoNomina))
+                throw new InvalidOperationException("La nomina destino seleccionada no esta disponible para este colaborador.");
+        }
+
+        private async Task ValidarTipoAplicacionPermitidaAsync(int empleadoId, string tipoAplicacion)
+        {
+            if (tipoAplicacion == "BASE")
+                return;
+
+            var viatico = await _context.Empleados
+                .AsNoTracking()
+                .Where(x => x.Id == empleadoId)
+                .Select(x => x.Bonofijo ?? 0)
+                .FirstOrDefaultAsync();
+
+            if (viatico <= 0)
+                throw new InvalidOperationException("Este colaborador no tiene viatico. La deduccion solo puede aplicarse al salario base.");
         }
 
         private async Task<List<ConceptoMovimientoRhViewModel>> ObtenerConceptosMovimientoAsync()

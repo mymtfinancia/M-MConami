@@ -370,7 +370,7 @@ BEGIN
             RETURN;
         END
 
-        IF @TipoNomina NOT IN ('EMPLEADO','COMISION')
+        IF @TipoNomina NOT IN ('EMPLEADO','COMISION','PERIODO_PRUEBA')
         BEGIN
             RAISERROR('Tipo de nómina inválido.',16,1);
             RETURN;
@@ -515,7 +515,7 @@ BEGIN
             RETURN;
         END
 
-        IF @TipoNomina NOT IN ('EMPLEADO','COMISION')
+        IF @TipoNomina NOT IN ('EMPLEADO','COMISION','PERIODO_PRUEBA')
         BEGIN
             RAISERROR('Tipo de nómina inválido.',16,1);
             RETURN;

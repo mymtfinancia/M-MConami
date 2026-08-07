@@ -95,10 +95,9 @@ BEGIN
                     CONVERT(NVARCHAR(100), C.' + QUOTENAME(@CodigoColumn) + N') AS CodigoCredito,
                     CAST(CASE
                             WHEN C.' + QUOTENAME(@SaldoColumn) + N' <= 0 OR P.Id IS NULL THEN 0
-                            WHEN C.' + QUOTENAME(@SaldoColumn) + N' <
-                                CASE WHEN ISNULL(P.MontoPendiente, 0) > 0 THEN P.MontoPendiente ELSE P.Cuota END
+                            WHEN C.' + QUOTENAME(@SaldoColumn) + N' < P.MontoPlanPago
                             THEN C.' + QUOTENAME(@SaldoColumn) + N'
-                            ELSE CASE WHEN ISNULL(P.MontoPendiente, 0) > 0 THEN P.MontoPendiente ELSE P.Cuota END
+                            ELSE P.MontoPlanPago
                          END AS DECIMAL(18,2)) AS MontoCuota,
                     CAST(ISNULL(C.' + QUOTENAME(@SaldoColumn) + N', 0) AS DECIMAL(18,2)) AS Saldo
                 FROM RH.Empleados E
@@ -107,16 +106,15 @@ BEGIN
                      = REPLACE(REPLACE(ISNULL(E.Cedula, ''''), ''-'', ''''), '' '', '''')
                 OUTER APPLY
                 (
-                    SELECT TOP 1
-                        PP.Id,
-                        PP.NumeroCuota,
-                        PP.FechaPago,
-                        PP.Cuota,
-                        PP.MontoPendiente
+                    SELECT
+                        MIN(PP.Id) AS Id,
+                        MIN(PP.NumeroCuota) AS NumeroCuota,
+                        MIN(PP.FechaPago) AS FechaPago,
+                        SUM(CASE WHEN ISNULL(PP.MontoPendiente, 0) > 0 THEN PP.MontoPendiente ELSE PP.Cuota END) AS MontoPlanPago
                     FROM Credito.PlanDePago PP
                     WHERE PP.IdCredito = C.' + QUOTENAME(@IdCreditoColumn) + N'
                       AND PP.IdEstadoCuota = 1
-                    ORDER BY PP.FechaPago, PP.NumeroCuota, PP.Id
+                      AND CONVERT(DATE, PP.FechaPago) BETWEEN @FechaInicio AND @FechaFin
                 ) P
                 WHERE E.EstadoId = 2
                   AND ISNULL(E.ExcluirPrestamos, 0) = 0
@@ -127,9 +125,11 @@ BEGIN
 
             EXEC sp_executesql
                 @SqlCreditos,
-                N'@EmpleadoId INT, @SucursalTrabajoId INT',
+                N'@EmpleadoId INT, @SucursalTrabajoId INT, @FechaInicio DATE, @FechaFin DATE',
                 @EmpleadoId = @EmpleadoId,
-                @SucursalTrabajoId = @SucursalTrabajoId;
+                @SucursalTrabajoId = @SucursalTrabajoId,
+                @FechaInicio = @FechaInicio,
+                @FechaFin = @FechaFin;
         END;
     END;
 
@@ -146,7 +146,21 @@ BEGIN
             CAST(ROUND(ISNULL(E.SalarioBase,0) / 2.00, 2) AS DECIMAL(18,2)) AS SalarioBase,
             CAST(ROUND(ISNULL(E.Bonofijo,0) / 2.00, 2) AS DECIMAL(18,2)) AS BonoFijo,
             ISNULL(E.AfectoInss, 1) AS AfectoInss,
-            ISNULL(E.AfectoIr, 0) AS AfectoIr
+            ISNULL(E.AfectoIr, 0) AS AfectoIr,
+            CAST(
+                CASE
+                    WHEN ISNULL(E.PeriodoPrueba, 0) = 1
+                     AND EXISTS
+                     (
+                         SELECT 1
+                         FROM RH.NominaPeriodos NP
+                         WHERE NP.EstadoId = 1
+                           AND ISNULL(NP.TipoNomina, 'EMPLEADO') = 'PERIODO_PRUEBA'
+                     )
+                        THEN 'PERIODO_PRUEBA'
+                    ELSE 'EMPLEADO'
+                END
+            AS VARCHAR(20)) AS TipoNominaAplicable
         FROM RH.Empleados E
         LEFT JOIN RH.Cargos C
             ON C.Id = E.CargoId
@@ -167,7 +181,7 @@ BEGIN
             ON E.EmpleadoId = B.EmpleadoId
         WHERE ISNULL(B.Activa,1) = 1
           AND ISNULL(B.Aprobado,0) = 1
-          AND ISNULL(B.TipoNomina,'EMPLEADO') = 'EMPLEADO'
+          AND ISNULL(B.TipoNomina,'EMPLEADO') = E.TipoNominaAplicable
           AND
           (
                 (B.TipoBonificacion = 'UNICA' AND B.Fecha BETWEEN @FechaInicio AND @FechaFin)
@@ -227,7 +241,7 @@ BEGIN
             ON E.EmpleadoId = D.EmpleadoId
         WHERE ISNULL(D.Activa,1) = 1
           AND ISNULL(D.Aprobado,0) = 1
-          AND ISNULL(D.TipoNomina,'EMPLEADO') = 'EMPLEADO'
+          AND ISNULL(D.TipoNomina,'EMPLEADO') = E.TipoNominaAplicable
           AND ISNULL(D.Referencia,'') NOT LIKE N'AUTO_CREDITO_NOMINA:%'
           AND
           (
@@ -336,8 +350,8 @@ BEGIN
     )
     SELECT
         E.EmpleadoId,
-        CAST(0 AS INT) AS NominaEmpleadoId,
-        CAST(0 AS INT) AS NominaPeriodoId,
+        CAST(ISNULL(NR.NominaEmpleadoId, 0) AS INT) AS NominaEmpleadoId,
+        CAST(ISNULL(NR.NominaPeriodoId, 0) AS INT) AS NominaPeriodoId,
         E.CodigoEmpleado,
         E.NombreEmpleado,
         E.CargoId,
@@ -345,20 +359,38 @@ BEGIN
         E.SucursalTrabajoId,
         E.Sucursal,
         'QUINCENAL' AS FrecuenciaPago,
-        @FechaInicio AS FechaInicio,
-        @FechaFin AS FechaFin,
-        E.SalarioBase,
-        E.BonoFijo,
-        CAST(X.BonificacionesBase AS DECIMAL(18,2)) AS BonificacionesBase,
-        CAST(X.BonificacionesBono AS DECIMAL(18,2)) AS BonificacionesBono,
-        CAST(X.IngresosBase AS DECIMAL(18,2)) AS IngresosBase,
-        CAST(X.IngresosBono AS DECIMAL(18,2)) AS IngresosBono,
-        CAST(X.INSS AS DECIMAL(18,2)) AS INSS,
-        CAST(F.IR AS DECIMAL(18,2)) AS IR,
-        CAST(X.DeduccionesBase AS DECIMAL(18,2)) AS DeduccionesBase,
-        CAST(X.DeduccionesBono AS DECIMAL(18,2)) AS DeduccionesBono,
-        CAST(X.IngresosBase - X.INSS - F.IR - X.DeduccionesBase AS DECIMAL(18,2)) AS NetoBase,
-        CAST(X.IngresosBono - X.DeduccionesBono AS DECIMAL(18,2)) AS NetoBono,
+        ISNULL(NR.FechaInicio, @FechaInicio) AS FechaInicio,
+        ISNULL(NR.FechaFin, @FechaFin) AS FechaFin,
+        CAST(ISNULL(NR.SalarioBase, E.SalarioBase) AS DECIMAL(18,2)) AS SalarioBase,
+        CAST(ISNULL(NR.BonoFijo, E.BonoFijo) AS DECIMAL(18,2)) AS BonoFijo,
+        CAST(
+            CASE
+                WHEN NR.NominaEmpleadoId IS NOT NULL
+                    THEN CASE WHEN ISNULL(NR.TotalIngresosBase, 0) - ISNULL(NR.SalarioBase, 0) > 0 THEN ISNULL(NR.TotalIngresosBase, 0) - ISNULL(NR.SalarioBase, 0) ELSE 0 END
+                ELSE X.BonificacionesBase
+            END
+        AS DECIMAL(18,2)) AS BonificacionesBase,
+        CAST(
+            CASE
+                WHEN NR.NominaEmpleadoId IS NOT NULL
+                    THEN CASE WHEN ISNULL(NR.TotalIngresosBono, 0) - ISNULL(NR.BonoFijo, 0) > 0 THEN ISNULL(NR.TotalIngresosBono, 0) - ISNULL(NR.BonoFijo, 0) ELSE 0 END
+                ELSE X.BonificacionesBono
+            END
+        AS DECIMAL(18,2)) AS BonificacionesBono,
+        CAST(ISNULL(NR.TotalIngresosBase, X.IngresosBase) AS DECIMAL(18,2)) AS IngresosBase,
+        CAST(ISNULL(NR.TotalIngresosBono, X.IngresosBono) AS DECIMAL(18,2)) AS IngresosBono,
+        CAST(ISNULL(NR.INSS, X.INSS) AS DECIMAL(18,2)) AS INSS,
+        CAST(ISNULL(NR.IR, F.IR) AS DECIMAL(18,2)) AS IR,
+        CAST(
+            CASE
+                WHEN NR.NominaEmpleadoId IS NOT NULL
+                    THEN CASE WHEN ISNULL(NR.TotalDeduccionesBase, 0) - ISNULL(NR.INSS, 0) - ISNULL(NR.IR, 0) > 0 THEN ISNULL(NR.TotalDeduccionesBase, 0) - ISNULL(NR.INSS, 0) - ISNULL(NR.IR, 0) ELSE 0 END
+                ELSE X.DeduccionesBase
+            END
+        AS DECIMAL(18,2)) AS DeduccionesBase,
+        CAST(ISNULL(NR.TotalDeduccionesBono, X.DeduccionesBono) AS DECIMAL(18,2)) AS DeduccionesBono,
+        CAST(ISNULL(NR.NetoBase, X.IngresosBase - X.INSS - F.IR - X.DeduccionesBase) AS DECIMAL(18,2)) AS NetoBase,
+        CAST(ISNULL(NR.NetoBono, X.IngresosBono - X.DeduccionesBono) AS DECIMAL(18,2)) AS NetoBono,
         CAST(ISNULL(A.AdelantoActual,0) AS DECIMAL(18,2)) AS AdelantoActual,
         A.AdelantoDeduccionId
     FROM EmpleadosActivos E
@@ -368,6 +400,44 @@ BEGIN
         ON D.EmpleadoId = E.EmpleadoId
     LEFT JOIN AdelantosActivos A
         ON A.EmpleadoId = E.EmpleadoId
+    OUTER APPLY
+    (
+        SELECT TOP 1
+            NE.Id AS NominaEmpleadoId,
+            NP.Id AS NominaPeriodoId,
+            NP.FechaInicio,
+            NP.FechaFin,
+            ISNULL(NE.SalarioBase, 0) AS SalarioBase,
+            ISNULL(NE.BonoFijo, 0) AS BonoFijo,
+            ISNULL(NE.TotalIngresosBase, 0) AS TotalIngresosBase,
+            ISNULL(NE.TotalIngresosBono, 0) AS TotalIngresosBono,
+            ISNULL(NE.TotalDeduccionesBase, 0) AS TotalDeduccionesBase,
+            ISNULL(NE.TotalDeduccionesBono, 0) AS TotalDeduccionesBono,
+            ISNULL(NE.NetoBase, 0) AS NetoBase,
+            ISNULL(NE.NetoBono, 0) AS NetoBono,
+            ISNULL(IM.INSS, 0) AS INSS,
+            ISNULL(IRM.IR, 0) AS IR
+        FROM RH.NominaPeriodos NP
+        INNER JOIN RH.NominaEmpleados NE
+            ON NE.NominaPeriodoId = NP.Id
+           AND NE.EmpleadoId = E.EmpleadoId
+        OUTER APPLY
+        (
+            SELECT SUM(ISNULL(AporteEmpleado, 0)) AS INSS
+            FROM RH.InssMovimientos
+            WHERE NominaEmpleadoId = NE.Id
+        ) IM
+        OUTER APPLY
+        (
+            SELECT SUM(ISNULL(MontoRetenido, 0)) AS IR
+            FROM RH.IrMovimientos
+            WHERE NominaEmpleadoId = NE.Id
+        ) IRM
+        WHERE NP.EstadoId = 1
+          AND ISNULL(NP.TipoNomina, 'EMPLEADO') = E.TipoNominaAplicable
+          AND @FechaProceso BETWEEN NP.FechaInicio AND NP.FechaFin
+        ORDER BY NP.FechaInicio DESC, NP.Id DESC
+    ) NR
     CROSS APPLY
     (
         SELECT

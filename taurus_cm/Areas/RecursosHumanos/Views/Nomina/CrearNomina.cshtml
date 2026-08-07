@@ -2,12 +2,14 @@
 @model NominaViewModels.GestionNominaViewModel
 @{
     ViewBag.Title = "Gestión de Nómina";
-    var esNominaEmpleado = Model.TipoNomina == "EMPLEADO";
-    var controllerGestion = esNominaEmpleado ? "Nomina" : "NominaComision";
-    var actionListado = esNominaEmpleado ? "PeriodosNomina" : "PeriodosComision";
-    var actionGenerar = esNominaEmpleado ? "GenerarNomina" : "GenerarComision";
-    var actionConfirmarCierre = esNominaEmpleado ? "ConfirmarCierreNomina" : "ConfirmarCierreComision";
-    var actionExcelEspecial = esNominaEmpleado ? "ExcelNominaPeriodo" : "ExcelNominaComision";
+    var tipoNominaActual = (Model.TipoNomina ?? "EMPLEADO").ToUpperInvariant();
+    var esNominaEmpleado = tipoNominaActual == "EMPLEADO";
+    var esPeriodoPrueba = tipoNominaActual == "PERIODO_PRUEBA";
+    var controllerGestion = (ViewBag.ControllerNomina as string) ?? (tipoNominaActual == "COMISION" ? "NominaComision" : esPeriodoPrueba ? "NominaPeriodoPrueba" : "Nomina");
+    var actionListado = (ViewBag.ActionListado as string) ?? (tipoNominaActual == "COMISION" ? "PeriodosComision" : esPeriodoPrueba ? "PeriodosPeriodoPrueba" : "PeriodosNomina");
+    var actionGenerar = (ViewBag.ActionGenerar as string) ?? (tipoNominaActual == "COMISION" ? "GenerarComision" : esPeriodoPrueba ? "GenerarPeriodoPrueba" : "GenerarNomina");
+    var actionConfirmarCierre = (ViewBag.ActionConfirmarCierre as string) ?? (tipoNominaActual == "COMISION" ? "ConfirmarCierreComision" : esPeriodoPrueba ? "ConfirmarCierrePeriodoPrueba" : "ConfirmarCierreNomina");
+    var actionExcelEspecial = (ViewBag.ActionExcel as string) ?? (tipoNominaActual == "COMISION" ? "ExcelNominaComision" : esPeriodoPrueba ? "ExcelNominaPeriodoPrueba" : "ExcelNominaPeriodo");
     taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
     var puedeEditar = securityModel?.PermisoPorRecurso.PuedeEditar == true;
     var puedeDescargar = securityModel?.PermisoPorRecurso.DescargaReportes == true;
@@ -181,7 +183,7 @@
                                         </a>
                                     }
 
-                                    @if (puedeDescargar)
+                                    @if (puedeDescargar && tipoNominaActual != "COMISION")
                                     {
                                         <div class="dropdown d-inline-block">
                                             <button type="button"

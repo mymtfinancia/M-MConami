@@ -89,7 +89,7 @@ GO
 
 ALTER TABLE RH.Deducciones WITH CHECK
     ADD CONSTRAINT CK_Deducciones_TipoNomina
-        CHECK (TipoNomina IN ('EMPLEADO','COMISION'));
+        CHECK (TipoNomina IN ('EMPLEADO','COMISION','PERIODO_PRUEBA'));
 GO
 
 IF NOT EXISTS
@@ -145,7 +145,7 @@ BEGIN
             RETURN;
         END;
 
-        IF @TipoNomina NOT IN ('EMPLEADO','COMISION')
+        IF @TipoNomina NOT IN ('EMPLEADO','COMISION','PERIODO_PRUEBA')
         BEGIN
             RAISERROR('Tipo de nomina invalido.',16,1);
             RETURN;
@@ -275,7 +275,7 @@ BEGIN
             RETURN;
         END;
 
-        IF @TipoNomina NOT IN ('EMPLEADO','COMISION')
+        IF @TipoNomina NOT IN ('EMPLEADO','COMISION','PERIODO_PRUEBA')
         BEGIN
             RAISERROR('Tipo de nomina invalido.',16,1);
             RETURN;
