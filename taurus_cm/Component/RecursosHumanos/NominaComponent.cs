@@ -525,7 +525,7 @@ namespace taurus_cm.Component.RecursosHumanos
         private static string NormalizarTipoNomina(string? tipoNomina)
         {
             var tipo = (tipoNomina ?? "EMPLEADO").Trim().ToUpperInvariant();
-            return tipo is "EMPLEADO" or "COMISION" ? tipo : "EMPLEADO";
+            return tipo is "EMPLEADO" or "COMISION" or "PERIODO_PRUEBA" ? tipo : "EMPLEADO";
         }
 
         private static string ObtenerTextoTipoNomina(string? tipoNomina)
@@ -533,6 +533,7 @@ namespace taurus_cm.Component.RecursosHumanos
             return NormalizarTipoNomina(tipoNomina) switch
             {
                 "COMISION" => "Nómina de comisión",
+                "PERIODO_PRUEBA" => "Nómina período de prueba",
                 _ => "Nómina de empleado"
             };
         }

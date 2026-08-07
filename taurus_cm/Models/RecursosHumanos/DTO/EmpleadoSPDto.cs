@@ -31,6 +31,8 @@
         public int? TipoContratoId { get; set; }
         public decimal? SalarioBase { get; set; }
         public decimal? BonoFijo { get; set; }
+        public bool PeriodoPrueba { get; set; }
+        public decimal? ViaticoExtra { get; set; }
         public int? MonedaId { get; set; }
         public int? CicloSalarialId { get; set; }
         public bool AfectoINSS { get; set; }

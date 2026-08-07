@@ -361,6 +361,8 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 empleado.SucursalTrabajoId = empleadoSPDto.SucursalId;
 
             empleado.Bonofijo = empleadoSPDto.BonoFijo ?? 0;
+            empleado.PeriodoPrueba = empleadoSPDto.PeriodoPrueba;
+            empleado.ViaticoExtra = empleadoSPDto.ViaticoExtra ?? 0;
 
             if (await PuedeAdministrarExclusionPrestamosAsync())
                 empleado.ExcluirPrestamos = empleadoSPDto.ExcluirPrestamos;

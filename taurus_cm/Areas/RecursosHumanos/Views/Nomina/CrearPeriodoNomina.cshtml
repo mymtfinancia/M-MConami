@@ -5,12 +5,11 @@
     var Modelo = Model as NominaViewModels.CrearPeriodoViewModel;
     var UltimaFechaFin = ViewBag.UltimaFechaFinStr as string;
     var ListaCiclos = ViewBag.Ciclos as List<SelectListItem>;
-    var esComision = ViewBag.EsComision == true;
-    var tipoNominaFijo = esComision ? "COMISION" : "EMPLEADO";
-    var tipoNominaTexto = esComision ? "Nómina de comisión" : "Nómina de empleado";
-    var controllerListado = esComision ? "NominaComision" : "Nomina";
-    var actionListado = esComision ? "PeriodosComision" : "PeriodosNomina";
-    var actionCrear = esComision ? "CrearPeriodoComision" : "CrearPeriodoNomina";
+    var tipoNominaFijo = ((ViewBag.TipoNominaActual as string) ?? Modelo?.TipoNomina ?? (ViewBag.EsComision == true ? "COMISION" : "EMPLEADO")).ToUpperInvariant();
+    var tipoNominaTexto = (ViewBag.TipoNominaTexto as string) ?? (tipoNominaFijo == "COMISION" ? "Nómina de comisión" : tipoNominaFijo == "PERIODO_PRUEBA" ? "Nómina período de prueba" : "Nómina de empleado");
+    var controllerListado = (ViewBag.ControllerNomina as string) ?? (tipoNominaFijo == "COMISION" ? "NominaComision" : tipoNominaFijo == "PERIODO_PRUEBA" ? "NominaPeriodoPrueba" : "Nomina");
+    var actionListado = (ViewBag.ActionListado as string) ?? (tipoNominaFijo == "COMISION" ? "PeriodosComision" : tipoNominaFijo == "PERIODO_PRUEBA" ? "PeriodosPeriodoPrueba" : "PeriodosNomina");
+    var actionCrear = (ViewBag.ActionCrearPeriodo as string) ?? (tipoNominaFijo == "COMISION" ? "CrearPeriodoComision" : tipoNominaFijo == "PERIODO_PRUEBA" ? "CrearPeriodoPrueba" : "CrearPeriodoNomina");
 }
 
 <div class="container-fluid mt-2">

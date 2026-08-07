@@ -364,6 +364,36 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 if (deduccionId <= 0)
                     throw new InvalidOperationException(
                         "No se pudo confirmar el registro del adelanto.");
+
+                var tipoNominaAplicable = await ObtenerTipoNominaAplicableAdelantoAsync(vm.EmpleadoId);
+
+                await _context.Database.ExecuteSqlInterpolatedAsync($@"
+                    UPDATE RH.Deducciones
+                    SET TipoNomina = {tipoNominaAplicable}
+                    WHERE Id = {deduccionId}");
+        }
+
+        private async Task<string> ObtenerTipoNominaAplicableAdelantoAsync(int empleadoId)
+        {
+            var empleado = await _context.Empleados
+                .AsNoTracking()
+                .Where(x => x.Id == empleadoId)
+                .Select(x => new
+                {
+                    x.Id,
+                    x.PeriodoPrueba
+                })
+                .FirstOrDefaultAsync();
+
+            if (empleado == null)
+                throw new InvalidOperationException("El colaborador no existe.");
+
+            var tienePeriodoPruebaAbierto = empleado.PeriodoPrueba
+                && await _context.NominaPeriodos
+                    .AsNoTracking()
+                    .AnyAsync(x => x.EstadoId == 1 && (x.TipoNomina ?? "EMPLEADO") == "PERIODO_PRUEBA");
+
+            return tienePeriodoPruebaAbierto ? "PERIODO_PRUEBA" : "EMPLEADO";
         }
 
         private async Task ValidarFechaSolicitudAdelantoAsync(DateTime fechaProceso)

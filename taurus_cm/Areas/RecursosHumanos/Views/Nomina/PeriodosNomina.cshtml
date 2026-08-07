@@ -1,14 +1,16 @@
 ﻿@using taurus_cm.Models.RecursosHumanos.ViewModel
 @model List<NominaViewModels.PeriodoNominaViewModel>
 @{
-    ViewBag.Title = "Listado de nómina por periodos";
-    var esComision = ViewBag.EsComision == true;
-    var tipoListado = esComision ? "COMISION" : "EMPLEADO";
-    var controllerListado = esComision ? "NominaComision" : "Nomina";
-    var actionCrearPeriodo = esComision ? "CrearPeriodoComision" : "CrearPeriodoNomina";
-    var actionGestionar = esComision ? "GestionComision" : "CrearNomina";
-    var actionConfirmarCierre = esComision ? "ConfirmarCierreComision" : "ConfirmarCierreNomina";
-    var actionExcel = esComision ? "ExcelNominaComision" : "ExcelNominaPeriodo";
+    if (ViewBag.Title == null)
+    {
+        ViewBag.Title = "Listado de nómina por periodos";
+    }
+    var tipoListado = ((ViewBag.TipoNominaActual as string) ?? (ViewBag.EsComision == true ? "COMISION" : "EMPLEADO")).ToUpperInvariant();
+    var controllerListado = (ViewBag.ControllerNomina as string) ?? (tipoListado == "COMISION" ? "NominaComision" : "Nomina");
+    var actionCrearPeriodo = (ViewBag.ActionCrearPeriodo as string) ?? (tipoListado == "COMISION" ? "CrearPeriodoComision" : "CrearPeriodoNomina");
+    var actionGestionar = (ViewBag.ActionGestionar as string) ?? (tipoListado == "COMISION" ? "GestionComision" : "CrearNomina");
+    var actionConfirmarCierre = (ViewBag.ActionConfirmarCierre as string) ?? (tipoListado == "COMISION" ? "ConfirmarCierreComision" : "ConfirmarCierreNomina");
+    var actionExcel = (ViewBag.ActionExcel as string) ?? (tipoListado == "COMISION" ? "ExcelNominaComision" : "ExcelNominaPeriodo");
     var securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
     var puedeEditar = securityModel?.PermisoPorRecurso.PuedeEditar == true;
     var puedeDescargar = securityModel?.PermisoPorRecurso.DescargaReportes == true;
@@ -211,7 +213,7 @@
                                                             <i class="fas fa-eye fs-5"></i>
                                                         </a>
 
-                                                        @if (item.TipoNominaCodigo == "EMPLEADO" && puedeDescargar)
+                                                        @if ((item.TipoNominaCodigo == "EMPLEADO" || item.TipoNominaCodigo == "PERIODO_PRUEBA") && puedeDescargar)
                                                         {
                                                             <a class="btn btn-sm btn-light text-info"
                                                                href="@Url.Action("ReporteBaseBono", "Nomina", new { area = "RecursosHumanos", id = item.Id })"
@@ -228,7 +230,7 @@
                                                         {
                                                             <a class="btn btn-sm btn-light text-success"
                                                                href="@Url.Action(actionExcel, controllerListado, new { area = "RecursosHumanos", id = item.Id })"
-                                                               title="Excel comision">
+                                                               title="Excel nómina">
                                                                 <i class="fas fa-file-excel fs-5"></i>
                                                             </a>
                                                         }

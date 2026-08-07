@@ -80,8 +80,10 @@ namespace taurus_cm.DataAccess.RecursosHumanos
 
         public bool ExistePeriodoEnFechas(DateOnly inicio, DateOnly fin, string tipoNomina)
         {
+            tipoNomina = NormalizarTipoNomina(tipoNomina);
+
             return _context.NominaPeriodos.Any(x =>
-                (x.TipoNomina ?? "EMPLEADO") == tipoNomina
+                ((x.TipoNomina ?? "EMPLEADO").Trim().ToUpper()) == tipoNomina
                 && (
                     (inicio >= DateOnly.FromDateTime(x.FechaInicio.Value) && inicio <= DateOnly.FromDateTime(x.FechaFin.Value))
                     || (fin >= DateOnly.FromDateTime(x.FechaInicio.Value) && fin <= DateOnly.FromDateTime(x.FechaFin.Value))
@@ -90,17 +92,28 @@ namespace taurus_cm.DataAccess.RecursosHumanos
 
         public bool ExisteNominaAbierta(int estadoAbiertoId, string tipoNomina)
         {
-            return _context.NominaPeriodos.Any(x => x.EstadoId == estadoAbiertoId && (x.TipoNomina ?? "EMPLEADO") == tipoNomina);
+            tipoNomina = NormalizarTipoNomina(tipoNomina);
+
+            return _context.NominaPeriodos.Any(x =>
+                x.EstadoId == estadoAbiertoId
+                && ((x.TipoNomina ?? "EMPLEADO").Trim().ToUpper()) == tipoNomina);
         }
 
         public void CrearPeriodoNomina(DateOnly fechaInicio, DateOnly fechaFin, int cicloId, string usuarioId, string tipoNomina)
         {
+            tipoNomina = NormalizarTipoNomina(tipoNomina);
             var pFechaInicio = fechaInicio.ToDateTime(TimeOnly.MinValue);
             var pFechaFin = fechaFin.ToDateTime(TimeOnly.MinValue);
 
             _context.Database.ExecuteSqlRaw(
                 "EXEC RH.SP_CrearPeriodoNomina @FechaInicio = {0}, @FechaFin = {1}, @CicloId = {2}, @UsuarioId = {3}, @TipoNomina = {4}",
                 pFechaInicio, pFechaFin, cicloId, usuarioId, tipoNomina);
+        }
+
+        private static string NormalizarTipoNomina(string? tipoNomina)
+        {
+            var tipo = (tipoNomina ?? "EMPLEADO").Trim().ToUpperInvariant();
+            return tipo is "EMPLEADO" or "COMISION" or "PERIODO_PRUEBA" ? tipo : "EMPLEADO";
         }
 
         public List<NominaViewModels.DetalleEmpleadoNominaViewModel> ObtenerDetallesNomina(int periodoId)
@@ -440,9 +453,19 @@ namespace taurus_cm.DataAccess.RecursosHumanos
 
         public async Task<IrMovimientos?> ObtenerIRMovimiento(int nominaEmpleadoId)
         {
-            return await _context.IrMovimientos
+            var total = await _context.IrMovimientos
                 .AsNoTracking()
-                .FirstOrDefaultAsync(x => x.NominaEmpleadoId == nominaEmpleadoId);
+                .Where(x => x.NominaEmpleadoId == nominaEmpleadoId)
+                .SumAsync(x => x.MontoRetenido ?? 0);
+
+            if (total <= 0)
+                return null;
+
+            return new IrMovimientos
+            {
+                NominaEmpleadoId = nominaEmpleadoId,
+                MontoRetenido = total
+            };
         }
 
         public (decimal InssLab, decimal InssPat, decimal Ir,decimal Ina) ObtenerTotalesFiscales(int periodoId)

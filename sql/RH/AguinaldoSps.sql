@@ -100,7 +100,7 @@ BEGIN
                 ON NP.Id = NE.NominaPeriodoId
             WHERE NE.EmpleadoId = @EmpleadoId
               AND NP.FechaFin BETWEEN @FechaInicioPromedio AND @FechaCorte
-              AND ISNULL(NP.TipoNomina, 'EMPLEADO') IN ('EMPLEADO','COMISION')
+              AND ISNULL(NP.TipoNomina, 'EMPLEADO') IN ('EMPLEADO','COMISION','PERIODO_PRUEBA')
             GROUP BY YEAR(NP.FechaFin), MONTH(NP.FechaFin)
         ),
         DeduccionesPrestaciones AS
@@ -118,7 +118,7 @@ BEGIN
             WHERE D.EmpleadoId = @EmpleadoId
               AND ISNULL(D.Aprobado, 0) = 1
               AND ISNULL(D.PrestacionesLey, 0) = 1
-              AND ISNULL(D.TipoNomina, 'EMPLEADO') IN ('EMPLEADO','COMISION')
+              AND ISNULL(D.TipoNomina, 'EMPLEADO') IN ('EMPLEADO','COMISION','PERIODO_PRUEBA')
               AND ISNULL(D.Monto, 0) > 0
               AND ISNULL(D.Fecha, D.FechaInicio) BETWEEN @FechaInicioPromedio AND @FechaCorte
             GROUP BY YEAR(ISNULL(D.Fecha, D.FechaInicio)), MONTH(ISNULL(D.Fecha, D.FechaInicio))

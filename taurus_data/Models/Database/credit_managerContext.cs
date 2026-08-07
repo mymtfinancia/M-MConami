@@ -3042,6 +3042,7 @@ public partial class credit_managerContext : DbContext
                 .HasMaxLength(20);
             entity.Property(e => e.TipoSangre).HasMaxLength(5);
             entity.Property(e => e.UsuarioVinculadoId).HasMaxLength(450);
+            entity.Property(e => e.ViaticoExtra).HasColumnType("decimal(12, 2)");
 
             entity.HasOne(d => d.Cargo).WithMany(p => p.Empleados)
                 .HasForeignKey(d => d.CargoId)

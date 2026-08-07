@@ -61,6 +61,31 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         [HttpGet]
         [SecurityFilter("Index")]
+        public async Task<IActionResult> TiposNominaDisponibles(int empleadoId)
+        {
+            try
+            {
+                var tipos = await _deduccionesDataAccess.ObtenerTiposNominaDisponiblesAsync(empleadoId);
+
+                return Json(new
+                {
+                    success = true,
+                    data = tipos
+                });
+            }
+            catch (Exception ex)
+            {
+                Response.StatusCode = 500;
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+        }
+
+        [HttpGet]
+        [SecurityFilter("Index")]
         public IActionResult Crear(int? empleadoId = null)
         {
             if (empleadoId.HasValue && empleadoId.Value > 0)

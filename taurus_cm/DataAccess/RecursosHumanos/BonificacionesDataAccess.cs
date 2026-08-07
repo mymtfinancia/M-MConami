@@ -48,7 +48,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     x.Apellidos,
                     Cargo = x.Cargo != null ? x.Cargo.Nombre : null,
                     x.SucursalTrabajoId,
-                    x.FechaIngreso
+                    x.FechaIngreso,
+                    x.Bonofijo
                 })
                 .ToListAsync();
 
@@ -93,6 +94,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                             ? sucursal
                             : "Sin sucursal",
                         FechaIngreso = x.FechaIngreso,
+                        BonoFijo = x.Bonofijo ?? 0,
                         TotalBonificacionesActivas = resumen?.TotalActivas ?? 0,
                         MontoBonificacionesActivas = resumen?.MontoActivo ?? 0,
                         UltimoMovimiento = resumen?.UltimaFecha,
@@ -171,6 +173,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             var empleadoId = await ResolverEmpleadoIdAsync(vm.EmpleadoId);
 
             ValidarModelo(vm);
+            await ValidarTipoAplicacionPermitidaAsync(empleadoId, vm.TipoAplicacion);
 
             switch (vm.TipoBonificacion)
             {
@@ -273,7 +276,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
 
             vm.TipoNomina = (vm.TipoNomina ?? "EMPLEADO").Trim().ToUpperInvariant();
 
-            if (vm.TipoNomina is not ("EMPLEADO" or "COMISION"))
+            if (vm.TipoNomina is not ("EMPLEADO" or "COMISION" or "PERIODO_PRUEBA"))
                 throw new InvalidOperationException("Tipo de nomina invalido.");
 
             if (vm.TipoBonificacion == "CICLICA")
@@ -286,6 +289,21 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             }
 
             vm.Habitual = false;
+        }
+
+        private async Task ValidarTipoAplicacionPermitidaAsync(int empleadoId, string tipoAplicacion)
+        {
+            if (tipoAplicacion == "BASE")
+                return;
+
+            var viatico = await _context.Empleados
+                .AsNoTracking()
+                .Where(x => x.Id == empleadoId)
+                .Select(x => x.Bonofijo ?? 0)
+                .FirstOrDefaultAsync();
+
+            if (viatico <= 0)
+                throw new InvalidOperationException("Este colaborador no tiene viatico. La bonificacion solo puede aplicarse al salario base.");
         }
 
         private async Task<List<ConceptoMovimientoRhViewModel>> ObtenerConceptosMovimientoAsync()

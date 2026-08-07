@@ -116,7 +116,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             {
                 if (id <= 0) return RedirectToAction("PeriodosNomina");
                 if (!await EsNominaEmpleadoAsync(id))
-                    return RedirectToAction("GestionComision", "NominaComision", new { area = "RecursosHumanos", id });
+                    return await RedirigirGestionSegunTipoAsync(id);
 
                 var modelo = _nominaComponent.ObtenerGestionNomina(id);
                 return View(modelo);
@@ -134,7 +134,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             try
             {
                 if (!await EsNominaEmpleadoAsync(id))
-                    return RedirectToAction("GestionComision", "NominaComision", new { area = "RecursosHumanos", id });
+                    return await RedirigirGestionSegunTipoAsync(id);
 
                 if (!PuedeEditarRecurso())
                 {
@@ -160,7 +160,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             {
                 if (id <= 0) return RedirectToAction("PeriodosNomina");
                 if (!await EsNominaEmpleadoAsync(id))
-                    return RedirectToAction("ConfirmarCierreComision", "NominaComision", new { area = "RecursosHumanos", id });
+                    return await RedirigirCierreSegunTipoAsync(id);
 
                 var modelo = _nominaComponent.ObtenerGestionNomina(id);
                 return View(modelo);
@@ -178,7 +178,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             try
             {
                 if (!await EsNominaEmpleadoAsync(id))
-                    return RedirectToAction("ConfirmarCierreComision", "NominaComision", new { area = "RecursosHumanos", id });
+                    return await RedirigirCierreSegunTipoAsync(id);
 
                 if (!PuedeEditarRecurso())
                 {
@@ -342,9 +342,9 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             try
             {
                 if (id <= 0) return RedirectToAction("PeriodosNomina");
-                if (!await EsNominaEmpleadoAsync(id))
+                if (!await EsNominaSalarialAsync(id))
                 {
-                    TempData["Error"] = "Los reportes solo estan disponibles para nómina de empleado.";
+                    TempData["Error"] = "Los reportes solo estan disponibles para nómina salarial.";
                     return RedirectToAction("CrearNomina", new { id });
                 }
 
@@ -370,9 +370,9 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             try
             {
                 if (id <= 0) return RedirectToAction("PeriodosNomina");
-                if (!await EsNominaEmpleadoAsync(id))
+                if (!await EsNominaSalarialAsync(id))
                 {
-                    TempData["Error"] = "Los reportes solo estan disponibles para nómina de empleado.";
+                    TempData["Error"] = "Los reportes solo estan disponibles para nómina salarial.";
                     return RedirectToAction("CrearNomina", new { id });
                 }
 
@@ -453,9 +453,9 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             try
             {
                 if (id <= 0) return RedirectToAction("PeriodosNomina");
-                if (!await EsNominaEmpleadoAsync(id))
+                if (!await EsNominaSalarialAsync(id))
                 {
-                    TempData["Error"] = "Los reportes solo estan disponibles para nómina de empleado.";
+                    TempData["Error"] = "Los reportes solo estan disponibles para nómina salarial.";
                     return RedirectToAction("CrearNomina", new { id });
                 }
 
@@ -481,9 +481,9 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             try
             {
                 if (id <= 0) return RedirectToAction("PeriodosNomina");
-                if (!await EsNominaEmpleadoAsync(id))
+                if (!await EsNominaSalarialAsync(id))
                 {
-                    TempData["Error"] = "Los reportes solo estan disponibles para nómina de empleado.";
+                    TempData["Error"] = "Los reportes solo estan disponibles para nómina salarial.";
                     return RedirectToAction("CrearNomina", new { id });
                 }
 
@@ -552,6 +552,47 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             return await _context.NominaPeriodos
                 .AsNoTracking()
                 .AnyAsync(x => x.Id == periodoId && (x.TipoNomina ?? "EMPLEADO") == "EMPLEADO");
+        }
+
+        private async Task<bool> EsNominaSalarialAsync(int periodoId)
+        {
+            return await _context.NominaPeriodos
+                .AsNoTracking()
+                .AnyAsync(x =>
+                    x.Id == periodoId
+                    && ((x.TipoNomina ?? "EMPLEADO") == "EMPLEADO"
+                        || (x.TipoNomina ?? "EMPLEADO") == "PERIODO_PRUEBA"));
+        }
+
+        private async Task<IActionResult> RedirigirGestionSegunTipoAsync(int periodoId)
+        {
+            var tipo = await ObtenerTipoNominaAsync(periodoId);
+
+            if (tipo == "PERIODO_PRUEBA")
+                return RedirectToAction("GestionPeriodoPrueba", "NominaPeriodoPrueba", new { area = "RecursosHumanos", id = periodoId });
+
+            return RedirectToAction("GestionComision", "NominaComision", new { area = "RecursosHumanos", id = periodoId });
+        }
+
+        private async Task<IActionResult> RedirigirCierreSegunTipoAsync(int periodoId)
+        {
+            var tipo = await ObtenerTipoNominaAsync(periodoId);
+
+            if (tipo == "PERIODO_PRUEBA")
+                return RedirectToAction("ConfirmarCierrePeriodoPrueba", "NominaPeriodoPrueba", new { area = "RecursosHumanos", id = periodoId });
+
+            return RedirectToAction("ConfirmarCierreComision", "NominaComision", new { area = "RecursosHumanos", id = periodoId });
+        }
+
+        private async Task<string> ObtenerTipoNominaAsync(int periodoId)
+        {
+            var tipo = await _context.NominaPeriodos
+                .AsNoTracking()
+                .Where(x => x.Id == periodoId)
+                .Select(x => x.TipoNomina)
+                .FirstOrDefaultAsync();
+
+            return (tipo ?? "EMPLEADO").Trim().ToUpperInvariant();
         }
 
         private static List<NominaViewModels.ReporteNominaBaseBonoFilaViewModel> OrdenarReporteBaseBono(

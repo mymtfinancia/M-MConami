@@ -24,6 +24,7 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public string Cargo { get; set; } = string.Empty;
         public string Sucursal { get; set; } = string.Empty;
         public DateTime? FechaIngreso { get; set; }
+        public decimal BonoFijo { get; set; }
         public int TotalDeduccionesActivas { get; set; }
         public int TotalPrestamosActivos { get; set; }
         public decimal MontoDeduccionesActivas { get; set; }
@@ -77,6 +78,7 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
             {
                 "EMPLEADO" => "Nomina empleado",
                 "COMISION" => "Nomina comision",
+                "PERIODO_PRUEBA" => "Nomina periodo de prueba",
                 _ => TipoNomina
             };
         public string TipoDeduccionTexto =>
@@ -134,6 +136,12 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public bool PrestacionesLey { get; set; }
         public string Frecuencia { get; set; } = "QUINCENAL";
         public List<EmpleadoSelectVM> Empleados { get; set; } = new();
+    }
+
+    public class TipoNominaDisponibleDeduccionViewModel
+    {
+        public string Codigo { get; set; } = string.Empty;
+        public string Nombre { get; set; } = string.Empty;
     }
 
     public class DeduccionesCreditosActivosViewModel

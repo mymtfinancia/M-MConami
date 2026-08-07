@@ -253,7 +253,10 @@
                                         <option value="">Seleccione...</option>
                                         @foreach (var item in Model.Empleados)
                                         {
-                                            <option value="@item.EmpleadoId" data-nombre="@item.NombreEmpleado" data-codigo="@item.CodigoEmpleado">
+                                            <option value="@item.EmpleadoId"
+                                                    data-nombre="@item.NombreEmpleado"
+                                                    data-codigo="@item.CodigoEmpleado"
+                                                    data-viatico="@item.BonoFijo.ToString(System.Globalization.CultureInfo.InvariantCulture)">
                                                 @item.CodigoEmpleado - @item.NombreEmpleado (@item.Sucursal)
                                             </option>
                                         }
@@ -266,9 +269,10 @@
                                 var empleadoActual = Model.Empleados.FirstOrDefault(x => x.EsEmpleadoActual);
                                 <input type="hidden" id="empleadoNombreActual" value="@(empleadoActual?.NombreEmpleado ?? "Sin seleccionar")" />
                                 <input type="hidden" id="empleadoCodigoActual" value="@(empleadoActual?.CodigoEmpleado ?? "")" />
+                                <input type="hidden" id="empleadoViaticoActual" value="@((empleadoActual?.BonoFijo ?? 0).ToString(System.Globalization.CultureInfo.InvariantCulture))" />
                             }
 
-                            <div class="col-md-12">
+                            <div class="col-md-12 d-none" id="seccionResumenDeduccion">
                                 <div class="summary-box">
                                     <div class="row g-3">
                                         <div class="col-md-6">
@@ -283,6 +287,8 @@
                                 </div>
                             </div>
 
+                            <div class="col-12 @(Model.PuedeSeleccionarEmpleado ? "d-none" : "")" id="seccionDatosDeduccion">
+                                <div class="row g-3">
                             <div class="col-lg-6">
                                 <div class="border rounded-3 p-3 tipo-card active" data-value="UNICA">
                                     <div class="fw-semibold">Deduccion unica</div>
@@ -325,6 +331,7 @@
                                 <select class="form-control" name="TipoNomina" id="TipoNomina">
                                     <option value="EMPLEADO">Nomina empleado</option>
                                     <option value="COMISION">Nomina comision</option>
+                                    <option value="PERIODO_PRUEBA">Nomina periodo de prueba</option>
                                 </select>
                             </div>
 
@@ -354,6 +361,8 @@
                                 <input type="text" class="form-control rh-datepicker" name="FechaFin" id="FechaFin" autocomplete="off" />
                             </div>
 
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -459,13 +468,91 @@
                 $('#resumenEmpleado').text(codigo ? `${codigo} - ${nombre}` : nombre);
             }
 
+            function obtenerViaticoEmpleadoSeleccionado() {
+                const tieneSelector = $('#EmpleadoId option').length > 0;
+                const valor = tieneSelector
+                    ? ($('#EmpleadoId option:selected').data('viatico') || 0)
+                    : ($('#empleadoViaticoActual').val() || 0);
+
+                return parseFloat(valor) || 0;
+            }
+
+            function configurarVisibilidadFormulario() {
+                const empleadoId = $('#EmpleadoId').val();
+                const tieneEmpleado = empleadoId && empleadoId !== '0';
+                $('#seccionResumenDeduccion').toggleClass('d-none', !tieneEmpleado);
+                $('#seccionDatosDeduccion').toggleClass('d-none', !tieneEmpleado);
+            }
+
+            function configurarAplicacionPorViatico() {
+                const viatico = obtenerViaticoEmpleadoSeleccionado();
+                const puedeUsarViatico = viatico > 0;
+                const $tipoAplicacion = $('#TipoAplicacion');
+
+                $tipoAplicacion.find('option[value="BONO"], option[value="MIXTO"]').prop('disabled', !puedeUsarViatico);
+
+                if (!puedeUsarViatico && $tipoAplicacion.val() !== 'BASE') {
+                    $tipoAplicacion.val('BASE');
+                }
+            }
+
+            function renderizarTiposNomina(tipos) {
+                const $tipoNomina = $('#TipoNomina');
+                const valorActual = $tipoNomina.val();
+
+                $tipoNomina.empty();
+
+                tipos.forEach(function (tipo) {
+                    const codigo = tipo.codigo || tipo.Codigo;
+                    const nombre = tipo.nombre || tipo.Nombre;
+                    $tipoNomina.append(new Option(nombre, codigo));
+                });
+
+                if (tipos.some(x => (x.codigo || x.Codigo) === valorActual)) {
+                    $tipoNomina.val(valorActual);
+                } else if (tipos.length > 0) {
+                    $tipoNomina.val(tipos[0].codigo || tipos[0].Codigo);
+                }
+            }
+
+            function cargarTiposNominaDisponibles() {
+                const empleadoId = $('#EmpleadoId').val();
+
+                if (!empleadoId) {
+                    renderizarTiposNomina([
+                        { codigo: 'EMPLEADO', nombre: 'Nomina empleado' },
+                        { codigo: 'COMISION', nombre: 'Nomina comision' }
+                    ]);
+                    return;
+                }
+
+                $.get('@Url.Action("TiposNominaDisponibles", "Deducciones", new { area = "RecursosHumanos" })', { empleadoId: empleadoId })
+                    .done(function (response) {
+                        if (response && (response.success || response.Success)) {
+                            renderizarTiposNomina(response.data || response.Data || []);
+                        }
+                    })
+                    .fail(function (xhr) {
+                        const response = xhr.responseJSON;
+                        Swal.fire('Error', response?.message || 'No se pudieron cargar las nominas disponibles.', 'error');
+                    });
+            }
+
             $('.tipo-card').on('click', function () {
                 configurarTipo($(this).data('value'));
             });
 
-            $('#EmpleadoId').on('change', actualizarEmpleadoResumen);
+            $('#EmpleadoId').on('change', function () {
+                actualizarEmpleadoResumen();
+                configurarVisibilidadFormulario();
+                configurarAplicacionPorViatico();
+                cargarTiposNominaDisponibles();
+            });
             configurarTipo('UNICA');
             actualizarEmpleadoResumen();
+            configurarVisibilidadFormulario();
+            configurarAplicacionPorViatico();
+            cargarTiposNominaDisponibles();
 
             $('#formRegistroDeduccion').on('submit', function (e) {
                 e.preventDefault();

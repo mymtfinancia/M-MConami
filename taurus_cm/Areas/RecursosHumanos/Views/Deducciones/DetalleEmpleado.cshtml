@@ -244,7 +244,7 @@
 
                             <div class="col-md-4">
                                 <label class="fw-semibold">Aplicar a</label>
-                                <select class="form-control" name="TipoAplicacion">
+                                <select class="form-control" name="TipoAplicacion" id="TipoAplicacionDetalle">
                                     <option value="BASE">Salario base</option>
                                     <option value="BONO">Viatico</option>
                                     <option value="MIXTO">Mixto</option>
@@ -253,9 +253,10 @@
 
                             <div class="col-md-4">
                                 <label class="fw-semibold">Nomina destino</label>
-                                <select class="form-control" name="TipoNomina">
+                                <select class="form-control" name="TipoNomina" id="TipoNominaDetalle">
                                     <option value="EMPLEADO">Nomina empleado</option>
                                     <option value="COMISION">Nomina comision</option>
+                                    <option value="PERIODO_PRUEBA">Nomina periodo de prueba</option>
                                 </select>
                             </div>
 
@@ -341,6 +342,53 @@
             });
 
             configurarTipoDetalle('UNICA');
+
+            function configurarAplicacionDetallePorViatico() {
+                const tieneViatico = @((Model.BonoFijo > 0).ToString().ToLowerInvariant());
+                const $tipoAplicacion = $('#TipoAplicacionDetalle');
+
+                $tipoAplicacion.find('option[value="BONO"], option[value="MIXTO"]').prop('disabled', !tieneViatico);
+
+                if (!tieneViatico && $tipoAplicacion.val() !== 'BASE') {
+                    $tipoAplicacion.val('BASE');
+                }
+            }
+
+            configurarAplicacionDetallePorViatico();
+
+            function renderizarTiposNominaDetalle(tipos) {
+                const $tipoNomina = $('#TipoNominaDetalle');
+                const valorActual = $tipoNomina.val();
+
+                $tipoNomina.empty();
+
+                tipos.forEach(function (tipo) {
+                    const codigo = tipo.codigo || tipo.Codigo;
+                    const nombre = tipo.nombre || tipo.Nombre;
+                    $tipoNomina.append(new Option(nombre, codigo));
+                });
+
+                if (tipos.some(x => (x.codigo || x.Codigo) === valorActual)) {
+                    $tipoNomina.val(valorActual);
+                } else if (tipos.length > 0) {
+                    $tipoNomina.val(tipos[0].codigo || tipos[0].Codigo);
+                }
+            }
+
+            function cargarTiposNominaDetalle() {
+                $.get('@Url.Action("TiposNominaDisponibles", "Deducciones", new { area = "RecursosHumanos" })', { empleadoId: @Model.EmpleadoId })
+                    .done(function (response) {
+                        if (response && (response.success || response.Success)) {
+                            renderizarTiposNominaDetalle(response.data || response.Data || []);
+                        }
+                    })
+                    .fail(function (xhr) {
+                        const response = xhr.responseJSON;
+                        Swal.fire('Error', response?.message || 'No se pudieron cargar las nominas disponibles.', 'error');
+                    });
+            }
+
+            cargarTiposNominaDetalle();
 
             $('#formRegistroDetalle').on('submit', function (e) {
                 e.preventDefault();

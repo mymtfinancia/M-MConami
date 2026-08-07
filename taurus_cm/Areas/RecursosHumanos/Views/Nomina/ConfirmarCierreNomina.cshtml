@@ -2,10 +2,11 @@
 @model NominaViewModels.GestionNominaViewModel
 @{
     ViewBag.Title = "Cierre de Período";
-    var esComision = ViewBag.EsComision == true || Model.TipoNomina == "COMISION";
-    var controllerGestion = esComision ? "NominaComision" : "Nomina";
-    var actionListado = esComision ? "PeriodosComision" : "PeriodosNomina";
-    var actionCerrar = esComision ? "CerrarComision" : "CerrarNomina";
+    var tipoNominaActual = (Model.TipoNomina ?? "EMPLEADO").ToUpperInvariant();
+    var esPeriodoPrueba = tipoNominaActual == "PERIODO_PRUEBA";
+    var controllerGestion = (ViewBag.ControllerNomina as string) ?? (tipoNominaActual == "COMISION" ? "NominaComision" : esPeriodoPrueba ? "NominaPeriodoPrueba" : "Nomina");
+    var actionListado = (ViewBag.ActionListado as string) ?? (tipoNominaActual == "COMISION" ? "PeriodosComision" : esPeriodoPrueba ? "PeriodosPeriodoPrueba" : "PeriodosNomina");
+    var actionCerrar = (ViewBag.ActionCerrar as string) ?? (tipoNominaActual == "COMISION" ? "CerrarComision" : esPeriodoPrueba ? "CerrarPeriodoPrueba" : "CerrarNomina");
     var securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
     var puedeEditar = securityModel?.PermisoPorRecurso.PuedeEditar == true;
 
