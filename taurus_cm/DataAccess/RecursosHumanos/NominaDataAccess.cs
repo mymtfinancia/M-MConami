@@ -320,12 +320,16 @@ namespace taurus_cm.DataAccess.RecursosHumanos
         public async Task<List<Deducciones>> ObtenerDeduccionesPorPeriodo(
         int empleadoId,
         DateOnly inicio,
-        DateOnly fin)
+        DateOnly fin,
+        string tipoNomina)
         {
+            tipoNomina = NormalizarTipoNomina(tipoNomina);
+
             return await _context.Deducciones
                 .Where(x =>
                     x.EmpleadoId == empleadoId
                     && x.Aprobado == true
+                    && (x.TipoNomina ?? "EMPLEADO") == tipoNomina
                     && (x.Activa || ((x.MontoAplicadoBase ?? 0) + (x.MontoAplicadoBono ?? 0)) > 0)
                     &&
 

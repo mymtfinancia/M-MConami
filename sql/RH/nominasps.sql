@@ -121,6 +121,8 @@ BEGIN
  
     BEGIN TRY
  
+        SET @TipoNomina = UPPER(LTRIM(RTRIM(ISNULL(@TipoNomina, 'EMPLEADO'))));
+
         DECLARE
             @TotalDistribucion DECIMAL(18,2) = 0,
             @EstadoGeneradoId INT = NULL,
@@ -182,7 +184,7 @@ BEGIN
         WHERE d.EmpleadoId = @EmpleadoId
           AND d.Aprobado = 1
           AND d.Activa = 1
-          AND ISNULL(d.TipoNomina, 'EMPLEADO') = @TipoNomina
+          AND UPPER(LTRIM(RTRIM(ISNULL(d.TipoNomina, 'EMPLEADO')))) = @TipoNomina
           AND d.TipoDeduccion = 'UNICA'
           AND d.Fecha BETWEEN @FechaInicio AND @FechaFin;
  
@@ -207,7 +209,7 @@ BEGIN
         WHERE d.EmpleadoId = @EmpleadoId
           AND d.Aprobado = 1
           AND d.Activa = 1
-          AND ISNULL(d.TipoNomina, 'EMPLEADO') = @TipoNomina
+          AND UPPER(LTRIM(RTRIM(ISNULL(d.TipoNomina, 'EMPLEADO')))) = @TipoNomina
           AND d.TipoDeduccion = 'CICLICA'
           AND @FechaFin >= ISNULL(d.FechaInicio, d.Fecha)
           AND @FechaInicio <= ISNULL(d.FechaFin, @FechaFin);
@@ -248,7 +250,7 @@ BEGIN
         WHERE d.EmpleadoId = @EmpleadoId
           AND d.Aprobado = 1
           AND d.Activa = 1
-          AND ISNULL(d.TipoNomina, 'EMPLEADO') = @TipoNomina
+          AND UPPER(LTRIM(RTRIM(ISNULL(d.TipoNomina, 'EMPLEADO')))) = @TipoNomina
           AND d.TipoDeduccion = 'PORCENTUAL'
           AND @FechaFin >= ISNULL(d.FechaInicio, d.Fecha)
           AND @FechaInicio <= ISNULL(d.FechaFin, @FechaFin);
@@ -276,6 +278,7 @@ BEGIN
         INNER JOIN RH.PrestamosEmpleados pe
             ON pe.Id = pd.PrestamoEmpleadoId
         WHERE pe.EmpleadoId = @EmpleadoId
+          AND @TipoNomina IN ('EMPLEADO','PERIODO_PRUEBA')
           AND pe.EstadoProcesoId IN (ISNULL(@EstadoGeneradoId, -1), ISNULL(@EstadoAprobadoId, -1))
           AND pd.Pagado = 0
           AND pd.NominaEmpleadoId IS NULL
@@ -417,6 +420,8 @@ BEGIN
         @TipoNomina = ISNULL(TipoNomina, 'EMPLEADO')
     FROM RH.NominaPeriodos
     WHERE Id = @NominaPeriodoId;
+
+    SET @TipoNomina = UPPER(LTRIM(RTRIM(ISNULL(@TipoNomina, 'EMPLEADO'))));
 
     IF @FechaInicio IS NULL OR @FechaFin IS NULL
         RETURN;
@@ -918,6 +923,8 @@ BEGIN
         FROM RH.NominaPeriodos
         WHERE Id = @NominaPeriodoId;
 
+        SET @TipoNomina = UPPER(LTRIM(RTRIM(ISNULL(@TipoNomina, 'EMPLEADO'))));
+
         IF @TipoNomina NOT IN ('EMPLEADO','COMISION','PERIODO_PRUEBA')
         BEGIN
             RAISERROR('Tipo de nomina invalido.',16,1);
@@ -1223,24 +1230,26 @@ BEGIN
                 @DisponibleBono = @TotalIngresosBono,
                 @UsuarioId = @UsuarioId;
  
-            /* =========================================================
-               MOTOR DE DEDUCCIONES
-               UNICAS / CICLICAS / CUOTAS / PORCENTUALES
-               BASE / BONO / MIXTO
-               ========================================================= */
-            EXEC RH.SP_AplicarDeduccionesNomina
-                @NominaEmpleadoId = @NominaEmpleadoId,
-                @EmpleadoId = @EmpleadoId,
-                @FechaInicio = @FechaInicio,
-                @FechaFin = @FechaFin,
- 
-                @TotalIngresosBase = @TotalIngresosBase,
-                @TotalIngresosBono = @TotalIngresosBono,
- 
-                @DeduccionesBase = @DeduccionesBase OUTPUT,
-                @DeduccionesBono = @DeduccionesBono OUTPUT,
-                @TipoNomina = @TipoNomina;
         END
+
+        /* =========================================================
+           MOTOR DE DEDUCCIONES
+           UNICAS / CICLICAS / CUOTAS / PORCENTUALES
+           BASE / BONO / MIXTO
+           Aplica tambien a COMISION cuando existan ingresos.
+           ========================================================= */
+        EXEC RH.SP_AplicarDeduccionesNomina
+            @NominaEmpleadoId = @NominaEmpleadoId,
+            @EmpleadoId = @EmpleadoId,
+            @FechaInicio = @FechaInicio,
+            @FechaFin = @FechaFin,
+
+            @TotalIngresosBase = @TotalIngresosBase,
+            @TotalIngresosBono = @TotalIngresosBono,
+
+            @DeduccionesBase = @DeduccionesBase OUTPUT,
+            @DeduccionesBono = @DeduccionesBono OUTPUT,
+            @TipoNomina = @TipoNomina;
  
         /* =========================================================
            TOTALES DEDUCCIONES
@@ -1423,6 +1432,8 @@ BEGIN
     FROM RH.NominaPeriodos
     WHERE Id = @NominaPeriodoId;
 
+    SET @TipoNomina = UPPER(LTRIM(RTRIM(ISNULL(@TipoNomina, 'EMPLEADO'))));
+
     EXEC RH.SP_SincronizarBonificacionesComisionNomina
         @NominaPeriodoId = @NominaPeriodoId;
 
@@ -1493,20 +1504,17 @@ BEGIN
         RETURN;
     END
 
-    IF @TipoNomina IN ('EMPLEADO','PERIODO_PRUEBA')
-    BEGIN
-        UPDATE D
-        SET D.Activa = 0
-        FROM RH.Deducciones D
-        INNER JOIN RH.NominaEmpleados NE
-            ON NE.EmpleadoId = D.EmpleadoId
-           AND NE.NominaPeriodoId = @NominaPeriodoId
-        WHERE D.Aprobado = 1
-          AND ISNULL(D.Activa, 1) = 1
-          AND ISNULL(D.TipoDeduccion, 'UNICA') = 'UNICA'
-          AND ISNULL(D.TipoNomina, 'EMPLEADO') = @TipoNomina
-          AND D.Fecha BETWEEN @FechaInicio AND @FechaFin;
-    END
+    UPDATE D
+    SET D.Activa = 0
+    FROM RH.Deducciones D
+    INNER JOIN RH.NominaEmpleados NE
+        ON NE.EmpleadoId = D.EmpleadoId
+       AND NE.NominaPeriodoId = @NominaPeriodoId
+    WHERE D.Aprobado = 1
+      AND ISNULL(D.Activa, 1) = 1
+      AND ISNULL(D.TipoDeduccion, 'UNICA') = 'UNICA'
+      AND ISNULL(D.TipoNomina, 'EMPLEADO') = @TipoNomina
+      AND D.Fecha BETWEEN @FechaInicio AND @FechaFin;
 
     UPDATE B
     SET B.Activa = 0

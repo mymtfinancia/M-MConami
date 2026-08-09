@@ -275,7 +275,7 @@ namespace taurus_cm.Component.RecursosHumanos
                     Monto = ir.MontoRetenido ?? 0
                 });
 
-            var deduccionesVarias = await _nominaData.ObtenerDeduccionesPorPeriodo(nomina.EmpleadoId, fInicio, fFin);
+            var deduccionesVarias = await _nominaData.ObtenerDeduccionesPorPeriodo(nomina.EmpleadoId, fInicio, fFin, tipoNomina);
             foreach (var d in deduccionesVarias)
             {
                 var montoAplicado = (d.MontoAplicadoBase ?? 0) + (d.MontoAplicadoBono ?? 0);

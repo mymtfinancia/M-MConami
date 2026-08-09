@@ -25,6 +25,7 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public string Sucursal { get; set; } = string.Empty;
         public DateTime? FechaIngreso { get; set; }
         public decimal BonoFijo { get; set; }
+        public decimal ViaticoExtra { get; set; }
         public int TotalDeduccionesActivas { get; set; }
         public int TotalPrestamosActivos { get; set; }
         public decimal MontoDeduccionesActivas { get; set; }
@@ -43,6 +44,7 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public DateTime? FechaIngreso { get; set; }
         public decimal SalarioBase { get; set; }
         public decimal BonoFijo { get; set; }
+        public decimal ViaticoExtra { get; set; }
         public bool PuedeCrearRegistro { get; set; }
         public bool PuedeDescartarRegistro { get; set; }
         public List<DeduccionRegistroListadoViewModel> Deducciones { get; set; } = new();

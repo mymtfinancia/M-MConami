@@ -344,7 +344,7 @@
             configurarTipoDetalle('UNICA');
 
             function configurarAplicacionDetallePorViatico() {
-                const tieneViatico = @((Model.BonoFijo > 0).ToString().ToLowerInvariant());
+                const tieneViatico = @(((Model.BonoFijo + Model.ViaticoExtra) > 0).ToString().ToLowerInvariant());
                 const $tipoAplicacion = $('#TipoAplicacionDetalle');
 
                 $tipoAplicacion.find('option[value="BONO"], option[value="MIXTO"]').prop('disabled', !tieneViatico);

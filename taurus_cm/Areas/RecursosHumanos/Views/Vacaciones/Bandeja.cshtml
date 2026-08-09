@@ -175,6 +175,7 @@
             const puedeGestionar = @Model.PuedeGestionar.ToString().ToLowerInvariant();
             const puedeEditar = puedeGestionar && @puedeEditar.ToString().ToLowerInvariant();
             const puedeEliminar = puedeGestionar && @puedeEliminar.ToString().ToLowerInvariant();
+            const puedeAnular = puedeEditar || puedeEliminar;
             const puedeDescargar = @((puedeDescargar || Model.PuedeDescargarComprobante).ToString().ToLowerInvariant());
             const empleadoFiltroId = @(Model.EmpleadoFiltroId?.ToString() ?? "null");
             const comprobanteBaseUrl = '@Url.Action("Comprobante", "Vacaciones", new { area = "RecursosHumanos" })';
@@ -215,7 +216,7 @@
                         </button>`);
                 }
 
-                if (esAprobado && puedeEliminar) {
+                if (esAprobado && puedeAnular) {
                     acciones.push(`
                         <button type="button" class="btn btn-sm btn-light text-danger btn-accion"
                                 title="Anular" data-action="anular" data-id="${row.id}">

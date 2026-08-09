@@ -49,7 +49,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     Cargo = x.Cargo != null ? x.Cargo.Nombre : null,
                     x.SucursalTrabajoId,
                     x.FechaIngreso,
-                    x.Bonofijo
+                    x.Bonofijo,
+                    x.ViaticoExtra
                 })
                 .ToListAsync();
 
@@ -95,6 +96,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                             : "Sin sucursal",
                         FechaIngreso = x.FechaIngreso,
                         BonoFijo = x.Bonofijo ?? 0,
+                        ViaticoExtra = x.ViaticoExtra,
                         TotalBonificacionesActivas = resumen?.TotalActivas ?? 0,
                         MontoBonificacionesActivas = resumen?.MontoActivo ?? 0,
                         UltimoMovimiento = resumen?.UltimaFecha,
@@ -161,6 +163,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 FechaIngreso = empleado.FechaIngreso,
                 SalarioBase = empleado.SalarioBase,
                 BonoFijo = empleado.Bonofijo ?? 0,
+                ViaticoExtra = empleado.ViaticoExtra,
                 PuedeCrearRegistro = await PuedeCrearRegistroParaEmpleadoAsync(empleado.Id),
                 PuedeDescartarRegistro = await PuedeCrearRegistroParaEmpleadoAsync(empleado.Id),
                 Conceptos = await ObtenerConceptosMovimientoAsync(),
@@ -299,7 +302,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             var viatico = await _context.Empleados
                 .AsNoTracking()
                 .Where(x => x.Id == empleadoId)
-                .Select(x => x.Bonofijo ?? 0)
+                .Select(x => (x.Bonofijo ?? 0) + x.ViaticoExtra)
                 .FirstOrDefaultAsync();
 
             if (viatico <= 0)

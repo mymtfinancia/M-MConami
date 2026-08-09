@@ -364,7 +364,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         {
             try
             {
-                if (!PuedeEliminarRecurso())
+                if (!PuedeEditarRecurso() && !PuedeEliminarRecurso())
                     return JsonPermisoDenegado("anular solicitudes de vacaciones");
 
                 await _vacacionesDataAccess.AnularSolicitudAsync(id, _userLoggedId, observacionRevision);

@@ -256,7 +256,7 @@
                                             <option value="@item.EmpleadoId"
                                                     data-nombre="@item.NombreEmpleado"
                                                     data-codigo="@item.CodigoEmpleado"
-                                                    data-viatico="@item.BonoFijo.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                                                    data-viatico="@((item.BonoFijo + item.ViaticoExtra).ToString(System.Globalization.CultureInfo.InvariantCulture))">
                                                 @item.CodigoEmpleado - @item.NombreEmpleado (@item.Sucursal)
                                             </option>
                                         }
@@ -269,7 +269,7 @@
                                 var empleadoActual = Model.Empleados.FirstOrDefault(x => x.EsEmpleadoActual);
                                 <input type="hidden" id="empleadoNombreActual" value="@(empleadoActual?.NombreEmpleado ?? "Sin seleccionar")" />
                                 <input type="hidden" id="empleadoCodigoActual" value="@(empleadoActual?.CodigoEmpleado ?? "")" />
-                                <input type="hidden" id="empleadoViaticoActual" value="@((empleadoActual?.BonoFijo ?? 0).ToString(System.Globalization.CultureInfo.InvariantCulture))" />
+                                <input type="hidden" id="empleadoViaticoActual" value="@(((empleadoActual?.BonoFijo ?? 0) + (empleadoActual?.ViaticoExtra ?? 0)).ToString(System.Globalization.CultureInfo.InvariantCulture))" />
                             }
 
                             <div class="col-md-12 d-none" id="seccionResumenDeduccion">

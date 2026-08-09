@@ -18,6 +18,8 @@ BEGIN
  
     BEGIN TRY
  
+        SET @TipoNomina = UPPER(LTRIM(RTRIM(ISNULL(@TipoNomina, 'EMPLEADO'))));
+
         DECLARE
             @TotalDistribucion DECIMAL(18,2) = 0,
             @EstadoGeneradoId INT = NULL,
@@ -79,7 +81,7 @@ BEGIN
         WHERE d.EmpleadoId = @EmpleadoId
           AND d.Aprobado = 1
           AND d.Activa = 1
-          AND ISNULL(d.TipoNomina, 'EMPLEADO') = @TipoNomina
+          AND UPPER(LTRIM(RTRIM(ISNULL(d.TipoNomina, 'EMPLEADO')))) = @TipoNomina
           AND d.TipoDeduccion = 'UNICA'
           AND d.Fecha BETWEEN @FechaInicio AND @FechaFin;
  
@@ -104,7 +106,7 @@ BEGIN
         WHERE d.EmpleadoId = @EmpleadoId
           AND d.Aprobado = 1
           AND d.Activa = 1
-          AND ISNULL(d.TipoNomina, 'EMPLEADO') = @TipoNomina
+          AND UPPER(LTRIM(RTRIM(ISNULL(d.TipoNomina, 'EMPLEADO')))) = @TipoNomina
           AND d.TipoDeduccion = 'CICLICA'
           AND @FechaFin >= ISNULL(d.FechaInicio, d.Fecha)
           AND @FechaInicio <= ISNULL(d.FechaFin, @FechaFin);
@@ -145,7 +147,7 @@ BEGIN
         WHERE d.EmpleadoId = @EmpleadoId
           AND d.Aprobado = 1
           AND d.Activa = 1
-          AND ISNULL(d.TipoNomina, 'EMPLEADO') = @TipoNomina
+          AND UPPER(LTRIM(RTRIM(ISNULL(d.TipoNomina, 'EMPLEADO')))) = @TipoNomina
           AND d.TipoDeduccion = 'PORCENTUAL'
           AND @FechaFin >= ISNULL(d.FechaInicio, d.Fecha)
           AND @FechaInicio <= ISNULL(d.FechaFin, @FechaFin);
@@ -173,6 +175,7 @@ BEGIN
         INNER JOIN RH.PrestamosEmpleados pe
             ON pe.Id = pd.PrestamoEmpleadoId
         WHERE pe.EmpleadoId = @EmpleadoId
+          AND @TipoNomina IN ('EMPLEADO','PERIODO_PRUEBA')
           AND pe.EstadoProcesoId IN (ISNULL(@EstadoGeneradoId, -1), ISNULL(@EstadoAprobadoId, -1))
           AND pd.Pagado = 0
           AND pd.NominaEmpleadoId IS NULL
