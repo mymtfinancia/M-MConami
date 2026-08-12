@@ -445,7 +445,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
 
             ValidarModelo(vm);
             await ValidarTipoNominaPermitidoAsync(empleadoId, vm.TipoNomina);
-            await ValidarTipoAplicacionPermitidaAsync(empleadoId, vm.TipoAplicacion);
+            await ValidarTipoAplicacionPermitidaAsync(empleadoId, vm.TipoAplicacion, vm.TipoNomina);
 
             if (vm.TipoNomina is "EMPLEADO" or "PERIODO_PRUEBA")
                 await ValidarProteccionMinimaNominaAsync(empleadoId, vm.FechaInicio.Date, vm.TipoAplicacion, vm.Monto);
@@ -636,6 +636,12 @@ namespace taurus_cm.DataAccess.RecursosHumanos
 
         private static void ValidarModelo(DeduccionCreateViewModel vm)
         {
+            vm.TipoDeduccion = (vm.TipoDeduccion ?? string.Empty).Trim().ToUpperInvariant();
+            vm.TipoAplicacion = (vm.TipoAplicacion ?? string.Empty).Trim().ToUpperInvariant();
+            vm.TipoNomina = string.IsNullOrWhiteSpace(vm.TipoNomina)
+                ? "EMPLEADO"
+                : vm.TipoNomina.Trim().ToUpperInvariant();
+
             if (string.IsNullOrWhiteSpace(vm.TipoDeduccion))
                 throw new InvalidOperationException("Debes indicar el tipo de deduccion.");
 
@@ -651,11 +657,11 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             if (vm.TipoAplicacion is not ("BASE" or "BONO" or "MIXTO"))
                 throw new InvalidOperationException("Tipo de aplicacion invalido.");
 
-            if (string.IsNullOrWhiteSpace(vm.TipoNomina))
-                vm.TipoNomina = "EMPLEADO";
-
             if (vm.TipoNomina is not ("EMPLEADO" or "COMISION" or "PERIODO_PRUEBA"))
                 throw new InvalidOperationException("Tipo de nomina invalido.");
+
+            if (vm.TipoNomina == "COMISION" && vm.TipoAplicacion != "BONO")
+                throw new InvalidOperationException("Las deducciones de nomina comision solo pueden aplicarse al viatico.");
 
             if (vm.TipoDeduccion == "CICLICA")
             {
@@ -678,8 +684,11 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 throw new InvalidOperationException("La nomina destino seleccionada no esta disponible para este colaborador.");
         }
 
-        private async Task ValidarTipoAplicacionPermitidaAsync(int empleadoId, string tipoAplicacion)
+        private async Task ValidarTipoAplicacionPermitidaAsync(int empleadoId, string tipoAplicacion, string tipoNomina)
         {
+            if (tipoNomina == "COMISION")
+                return;
+
             if (tipoAplicacion == "BASE")
                 return;
 

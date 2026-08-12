@@ -6,6 +6,7 @@
     taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
     var puedeEditar = securityModel?.PermisoPorRecurso.PuedeEditar == true;
     var puedeEliminar = securityModel?.PermisoPorRecurso.PuedeEliminar == true;
+    var puedeDescartar = puedeEditar || puedeEliminar;
 }
 
 @section styles
@@ -174,7 +175,7 @@
                                         }
                                     </td>
                                     <td class="text-center">
-                                        @if (Model.PuedeDescartarRegistro && puedeEliminar && item.PuedeDescartar)
+                                        @if (Model.PuedeDescartarRegistro && puedeDescartar && item.PuedeDescartar)
                                         {
                                             <button type="button"
                                                     class="btn btn-sm btn-outline-danger btn-descartar-deduccion"
@@ -343,18 +344,30 @@
 
             configurarTipoDetalle('UNICA');
 
-            function configurarAplicacionDetallePorViatico() {
+            function configurarAplicacionDetallePorDestino() {
                 const tieneViatico = @(((Model.BonoFijo + Model.ViaticoExtra) > 0).ToString().ToLowerInvariant());
                 const $tipoAplicacion = $('#TipoAplicacionDetalle');
+                const tipoNomina = ($('#TipoNominaDetalle').val() || 'EMPLEADO').toUpperCase();
 
-                $tipoAplicacion.find('option[value="BONO"], option[value="MIXTO"]').prop('disabled', !tieneViatico);
+                $tipoAplicacion.empty();
 
-                if (!tieneViatico && $tipoAplicacion.val() !== 'BASE') {
-                    $tipoAplicacion.val('BASE');
+                if (tipoNomina === 'COMISION') {
+                    $tipoAplicacion.append(new Option('Viatico', 'BONO'));
+                    $tipoAplicacion.val('BONO');
+                    return;
                 }
+
+                $tipoAplicacion.append(new Option('Salario base', 'BASE'));
+
+                if (tieneViatico) {
+                    $tipoAplicacion.append(new Option('Viatico', 'BONO'));
+                    $tipoAplicacion.append(new Option('Mixto', 'MIXTO'));
+                }
+
+                $tipoAplicacion.val('BASE');
             }
 
-            configurarAplicacionDetallePorViatico();
+            configurarAplicacionDetallePorDestino();
 
             function renderizarTiposNominaDetalle(tipos) {
                 const $tipoNomina = $('#TipoNominaDetalle');
@@ -373,6 +386,8 @@
                 } else if (tipos.length > 0) {
                     $tipoNomina.val(tipos[0].codigo || tipos[0].Codigo);
                 }
+
+                configurarAplicacionDetallePorDestino();
             }
 
             function cargarTiposNominaDetalle() {
@@ -389,6 +404,10 @@
             }
 
             cargarTiposNominaDetalle();
+
+            $('#TipoNominaDetalle').on('change', function () {
+                configurarAplicacionDetallePorDestino();
+            });
 
             $('#formRegistroDetalle').on('submit', function (e) {
                 e.preventDefault();

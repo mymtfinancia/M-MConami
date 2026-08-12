@@ -81,7 +81,13 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<CobrosDelDiaV> CobrosDelDiaV { get; set; }
 
+    public virtual DbSet<ComisionesMensualesRhV> ComisionesMensualesRhV { get; set; }
+
     public virtual DbSet<ComisionesMensualesV> ComisionesMensualesV { get; set; }
+
+    public virtual DbSet<ComisionesRevisionRh> ComisionesRevisionRh { get; set; }
+
+    public virtual DbSet<ComisionesRevisionRhV> ComisionesRevisionRhV { get; set; }
 
     public virtual DbSet<ComiteMoraHistorico> ComiteMoraHistorico { get; set; }
 
@@ -1870,6 +1876,28 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.Tasa).HasColumnType("decimal(12, 4)");
         });
 
+        modelBuilder.Entity<ComisionesMensualesRhV>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("comisionesMensualesRH_V", "Comisiones");
+
+            entity.Property(e => e.Comision).HasColumnType("decimal(14, 2)");
+            entity.Property(e => e.FechaGeneracion).HasColumnType("date");
+            entity.Property(e => e.Nombre)
+                .HasMaxLength(511)
+                .IsUnicode(false);
+            entity.Property(e => e.PorMora).HasColumnType("decimal(5, 2)");
+            entity.Property(e => e.Puesto)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.RecuperacionMes).HasColumnType("decimal(14, 2)");
+            entity.Property(e => e.Sucursal)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.UserId).HasMaxLength(450);
+        });
+
         modelBuilder.Entity<ComisionesMensualesV>(entity =>
         {
             entity
@@ -1889,6 +1917,46 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.Sucursal)
                 .HasMaxLength(50)
                 .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<ComisionesRevisionRh>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Comision__3214EC074F7AEA02");
+
+            entity.ToTable("ComisionesRevisionRH", "Comisiones");
+
+            entity.Property(e => e.ComisionCalculada).HasColumnType("decimal(14, 2)");
+            entity.Property(e => e.FechaComision).HasColumnType("date");
+            entity.Property(e => e.FechaModificacion).HasColumnType("datetime");
+            entity.Property(e => e.FechaRegistro).HasColumnType("datetime");
+            entity.Property(e => e.MontoApoyo).HasColumnType("decimal(14, 2)");
+            entity.Property(e => e.MontoTitular).HasColumnType("decimal(14, 2)");
+        });
+
+        modelBuilder.Entity<ComisionesRevisionRhV>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("comisionesRevisionRH_V", "Comisiones");
+
+            entity.Property(e => e.ComisionCalculada).HasColumnType("decimal(14, 2)");
+            entity.Property(e => e.FechaGeneracion).HasColumnType("date");
+            entity.Property(e => e.FechaModificacion).HasColumnType("datetime");
+            entity.Property(e => e.FechaRegistro).HasColumnType("datetime");
+            entity.Property(e => e.MontoApoyo).HasColumnType("decimal(14, 2)");
+            entity.Property(e => e.MontoTitular).HasColumnType("decimal(14, 2)");
+            entity.Property(e => e.Nombre)
+                .HasMaxLength(511)
+                .IsUnicode(false);
+            entity.Property(e => e.PorMora).HasColumnType("decimal(5, 2)");
+            entity.Property(e => e.Puesto)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.RecuperacionMes).HasColumnType("decimal(14, 2)");
+            entity.Property(e => e.Sucursal)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.UserId).HasMaxLength(450);
         });
 
         modelBuilder.Entity<ComiteMoraHistorico>(entity =>
