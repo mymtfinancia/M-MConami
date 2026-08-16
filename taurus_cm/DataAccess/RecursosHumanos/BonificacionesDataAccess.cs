@@ -176,7 +176,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             var empleadoId = await ResolverEmpleadoIdAsync(vm.EmpleadoId);
 
             ValidarModelo(vm);
-            await ValidarTipoAplicacionPermitidaAsync(empleadoId, vm.TipoAplicacion);
+            await ValidarTipoAplicacionPermitidaAsync(empleadoId, vm.TipoAplicacion, vm.TipoNomina);
 
             switch (vm.TipoBonificacion)
             {
@@ -262,6 +262,12 @@ namespace taurus_cm.DataAccess.RecursosHumanos
 
         private static void ValidarModelo(BonificacionCreateViewModel vm)
         {
+            vm.TipoBonificacion = (vm.TipoBonificacion ?? string.Empty).Trim().ToUpperInvariant();
+            vm.TipoAplicacion = (vm.TipoAplicacion ?? string.Empty).Trim().ToUpperInvariant();
+            vm.TipoNomina = string.IsNullOrWhiteSpace(vm.TipoNomina)
+                ? "EMPLEADO"
+                : vm.TipoNomina.Trim().ToUpperInvariant();
+
             if (string.IsNullOrWhiteSpace(vm.TipoBonificacion))
                 throw new InvalidOperationException("Debes indicar el tipo de bonificacion.");
 
@@ -277,10 +283,11 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             if (vm.TipoAplicacion is not ("BASE" or "BONO" or "MIXTO"))
                 throw new InvalidOperationException("Tipo de aplicacion invalido.");
 
-            vm.TipoNomina = (vm.TipoNomina ?? "EMPLEADO").Trim().ToUpperInvariant();
-
             if (vm.TipoNomina is not ("EMPLEADO" or "COMISION" or "PERIODO_PRUEBA"))
                 throw new InvalidOperationException("Tipo de nomina invalido.");
+
+            if (vm.TipoNomina == "COMISION" && vm.TipoAplicacion != "BONO")
+                throw new InvalidOperationException("Las bonificaciones de nomina comision solo pueden aplicarse al viatico.");
 
             if (vm.TipoBonificacion == "CICLICA")
             {
@@ -294,8 +301,11 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             vm.Habitual = false;
         }
 
-        private async Task ValidarTipoAplicacionPermitidaAsync(int empleadoId, string tipoAplicacion)
+        private async Task ValidarTipoAplicacionPermitidaAsync(int empleadoId, string tipoAplicacion, string tipoNomina)
         {
+            if (tipoNomina == "COMISION")
+                return;
+
             if (tipoAplicacion == "BASE")
                 return;
 

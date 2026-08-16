@@ -484,16 +484,28 @@
                 $('#seccionDatosDeduccion').toggleClass('d-none', !tieneEmpleado);
             }
 
-            function configurarAplicacionPorViatico() {
+            function configurarAplicacionPorDestino() {
                 const viatico = obtenerViaticoEmpleadoSeleccionado();
                 const puedeUsarViatico = viatico > 0;
                 const $tipoAplicacion = $('#TipoAplicacion');
+                const tipoNomina = ($('#TipoNomina').val() || 'EMPLEADO').toUpperCase();
 
-                $tipoAplicacion.find('option[value="BONO"], option[value="MIXTO"]').prop('disabled', !puedeUsarViatico);
+                $tipoAplicacion.empty();
 
-                if (!puedeUsarViatico && $tipoAplicacion.val() !== 'BASE') {
-                    $tipoAplicacion.val('BASE');
+                if (tipoNomina === 'COMISION') {
+                    $tipoAplicacion.append(new Option('Viatico', 'BONO'));
+                    $tipoAplicacion.val('BONO');
+                    return;
                 }
+
+                $tipoAplicacion.append(new Option('Salario base', 'BASE'));
+
+                if (puedeUsarViatico) {
+                    $tipoAplicacion.append(new Option('Viatico', 'BONO'));
+                    $tipoAplicacion.append(new Option('Mixto', 'MIXTO'));
+                }
+
+                $tipoAplicacion.val('BASE');
             }
 
             function renderizarTiposNomina(tipos) {
@@ -513,6 +525,8 @@
                 } else if (tipos.length > 0) {
                     $tipoNomina.val(tipos[0].codigo || tipos[0].Codigo);
                 }
+
+                configurarAplicacionPorDestino();
             }
 
             function cargarTiposNominaDisponibles() {
@@ -545,13 +559,17 @@
             $('#EmpleadoId').on('change', function () {
                 actualizarEmpleadoResumen();
                 configurarVisibilidadFormulario();
-                configurarAplicacionPorViatico();
                 cargarTiposNominaDisponibles();
             });
+
+            $('#TipoNomina').on('change', function () {
+                configurarAplicacionPorDestino();
+            });
+
             configurarTipo('UNICA');
             actualizarEmpleadoResumen();
             configurarVisibilidadFormulario();
-            configurarAplicacionPorViatico();
+            configurarAplicacionPorDestino();
             cargarTiposNominaDisponibles();
 
             $('#formRegistroDeduccion').on('submit', function (e) {

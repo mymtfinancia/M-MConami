@@ -243,7 +243,7 @@
 
                             <div class="col-md-4">
                                 <label class="fw-semibold">Nómina destino</label>
-                                <select class="form-control" name="TipoNomina">
+                                <select class="form-control" name="TipoNomina" id="TipoNominaDetalle">
                                     <option value="EMPLEADO" selected>Empleado</option>
                                     <option value="COMISION">Comisión</option>
                                     <option value="PERIODO_PRUEBA">Periodo de prueba</option>
@@ -347,18 +347,34 @@
 
             configurarTipoDetalle('UNICA');
 
-            function configurarAplicacionDetallePorViatico() {
+            function configurarAplicacionDetallePorDestino() {
                 const tieneViatico = @(((Model.BonoFijo + Model.ViaticoExtra) > 0).ToString().ToLowerInvariant());
                 const $tipoAplicacion = $('#TipoAplicacionDetalle');
+                const tipoNomina = ($('#TipoNominaDetalle').val() || 'EMPLEADO').toUpperCase();
 
-                $tipoAplicacion.find('option[value="BONO"], option[value="MIXTO"]').prop('disabled', !tieneViatico);
+                $tipoAplicacion.empty();
 
-                if (!tieneViatico && $tipoAplicacion.val() !== 'BASE') {
-                    $tipoAplicacion.val('BASE');
+                if (tipoNomina === 'COMISION') {
+                    $tipoAplicacion.append(new Option('Viatico', 'BONO'));
+                    $tipoAplicacion.val('BONO');
+                    return;
                 }
+
+                $tipoAplicacion.append(new Option('Salario base', 'BASE'));
+
+                if (tieneViatico) {
+                    $tipoAplicacion.append(new Option('Viatico', 'BONO'));
+                    $tipoAplicacion.append(new Option('Mixto', 'MIXTO'));
+                }
+
+                $tipoAplicacion.val(tieneViatico ? 'BONO' : 'BASE');
             }
 
-            configurarAplicacionDetallePorViatico();
+            configurarAplicacionDetallePorDestino();
+
+            $('#TipoNominaDetalle').on('change', function () {
+                configurarAplicacionDetallePorDestino();
+            });
 
             $('#formRegistroDetalle').on('submit', function (e) {
                 e.preventDefault();

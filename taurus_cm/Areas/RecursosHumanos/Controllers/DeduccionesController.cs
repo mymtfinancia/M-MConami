@@ -31,6 +31,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             return View(modelo);
         }
 
+        [SecurityFilter("Index")]
         public async Task<IActionResult> DetalleEmpleado(int id)
         {
             try
@@ -130,7 +131,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         {
             try
             {
-                if (!PuedeEliminarRecurso())
+                if (!PuedeEditarRecurso() && !PuedeEliminarRecurso())
                     return JsonPermisoDenegado("descartar deducciones");
 
                 await _deduccionesDataAccess.DescartarRegistroAsync(deduccionId, motivo);

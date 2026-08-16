@@ -312,7 +312,7 @@ namespace taurus_cm.Component.RecursosHumanos
                     concepto = $"Pago de préstamo - {codigoCredito}";
                 }
 
-                return (concepto, string.IsNullOrWhiteSpace(observacion) ? "Crédito personal" : observacion);
+                return (concepto, string.Empty);
             }
 
             return (concepto, observacion);

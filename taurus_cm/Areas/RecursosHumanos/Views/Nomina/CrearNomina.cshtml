@@ -19,6 +19,8 @@
         .OrderBy(x => x.Key.Sucursal)
         .Select(x => x.Key)
         .ToList() ?? new();
+    var revisionComision = ViewBag.RevisionComision as ComisionRevisionEstadoViewModel;
+    var generarComisionBloqueado = tipoNominaActual == "COMISION" && (revisionComision == null || !revisionComision.TodoRevisado || revisionComision.TieneInconsistencias);
 }
 
 @section styles {
@@ -170,9 +172,17 @@
                                 <div class="d-inline-flex flex-wrap gap-2 align-items-center">
                                     @if (puedeEditar)
                                     {
+                                        @if (tipoNominaActual == "COMISION")
+                                        {
+                                            <a href="@Url.Action("RevisionComision", "NominaComision", new { area = "RecursosHumanos", id = Model.PeriodoId })"
+                                               class="btn btn-white text-info border">
+                                                <i class="fas fa-tasks me-2"></i>Revisar comisiones
+                                            </a>
+                                        }
+
                                         <form id="frmGenerarNomina" action="@Url.Action(actionGenerar, controllerGestion, new { area = "RecursosHumanos" })" method="post" class="d-inline">
                                             <input type="hidden" name="id" value="@Model.PeriodoId" />
-                                            <button type="button" id="btnGenerar" class="btn btn-white text-primary border">
+                                            <button type="button" id="btnGenerar" class="btn btn-white text-primary border" @(generarComisionBloqueado ? "disabled" : "")>
                                                 <i class="fas fa-calculator me-2"></i>Generar nómina
                                             </button>
                                         </form>
@@ -249,6 +259,14 @@
                                 </div>
                             </div>
                         </div>
+                        @if (generarComisionBloqueado)
+                        {
+                            <div class="alert alert-warning mt-3 mb-0">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Antes de generar la nómina de comisión debes completar la revisión por sucursal.
+                                Revisadas: @(revisionComision?.SucursalesRevisadas ?? 0) / @(revisionComision?.TotalSucursales ?? 0).
+                            </div>
+                        }
                         <div class="mt-3 row g-2 align-items-end">
                             <div class="col-md-4 col-lg-3">
                                 <label class="form-label text-uppercase text-muted-2 mb-1" style="font-size: 0.72rem;">Sucursal de trabajo</label>
