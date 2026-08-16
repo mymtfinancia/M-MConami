@@ -640,7 +640,6 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         private IActionResult DescargarExcelNominaPeriodo(NominaViewModels.GestionNominaViewModel modelo, int? sucursalId)
         {
             using var package = new ExcelPackage();
-            var sheet = package.Workbook.Worksheets.Add("Nomina");
 
             var filas = modelo.Detalles
                 .Where(x => !sucursalId.HasValue || x.SucursalTrabajoId == sucursalId.Value)
@@ -652,56 +651,40 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 ? filas.Select(x => x.Sucursal).FirstOrDefault() ?? $"Sucursal {sucursalId.Value}"
                 : "Todas las sucursales";
 
-            sheet.Cells["A1"].Value = $"NOMINA {modelo.TipoNominaTexto}".ToUpperInvariant();
-            sheet.Cells["A2"].Value = modelo.NombrePeriodo;
-            sheet.Cells["A3"].Value = modelo.RangoFechas;
-            sheet.Cells["A4"].Value = $"Sucursal: {sucursalNombre}";
-
             if (modelo.TipoNomina == "COMISION")
             {
-                var headersComision = new[]
-                {
-                    "Codigo", "Empleado", "Sucursal", "Cargo", "Clientes Totales",
-                    "Clientes Vencidos", "Clientes Corrientes", "Recuperacion Mes", "% Mora", "Comision Fuente"
-                };
+                var gruposSucursal = filas
+                    .GroupBy(x => new
+                    {
+                        Id = x.SucursalTrabajoId,
+                        Nombre = string.IsNullOrWhiteSpace(x.Sucursal) ? "Sin sucursal" : x.Sucursal
+                    })
+                    .OrderBy(x => x.Key.Nombre)
+                    .ToList();
 
-                for (var i = 0; i < headersComision.Length; i++)
+                var hojaCreada = false;
+                foreach (var grupo in gruposSucursal)
                 {
-                    sheet.Cells[6, i + 1].Value = headersComision[i];
+                    hojaCreada |= CrearHojaPlanillaComisionSucursal(
+                        package,
+                        modelo,
+                        grupo.Key.Nombre,
+                        grupo.OrderBy(x => x.NombreCompleto).ToList());
                 }
 
-                var comisionesFuente = ObtenerComisionesFuenteNomina(modelo.PeriodoId);
-                var rowComision = 7;
-
-                foreach (var item in filas)
-                {
-                    comisionesFuente.TryGetValue(item.EmpleadoId, out var comision);
-
-                    sheet.Cells[rowComision, 1].Value = item.CodigoEmpleado;
-                    sheet.Cells[rowComision, 2].Value = item.NombreCompleto;
-                    sheet.Cells[rowComision, 3].Value = item.Sucursal;
-                    sheet.Cells[rowComision, 4].Value = item.Cargo;
-                    sheet.Cells[rowComision, 5].Value = comision?.ClientesTotales ?? 0;
-                    sheet.Cells[rowComision, 6].Value = comision?.ClientesVencidos ?? 0;
-                    sheet.Cells[rowComision, 7].Value = comision?.ClientesCorrientes ?? 0;
-                    sheet.Cells[rowComision, 8].Value = comision?.RecuperacionMes ?? 0;
-                    sheet.Cells[rowComision, 9].Value = comision?.PorMora ?? 0;
-                    sheet.Cells[rowComision, 10].Value = comision?.Comision ?? 0;
-                    rowComision++;
-                }
-
-                AplicarEstiloReporte(sheet, 6, Math.Max(rowComision - 1, 6), headersComision.Length);
-                sheet.Cells[rowComision, 4].Value = "Totales";
-                sheet.Cells[rowComision, 5].Value = comisionesFuente.Values.Sum(x => x.ClientesTotales);
-                sheet.Cells[rowComision, 6].Value = comisionesFuente.Values.Sum(x => x.ClientesVencidos);
-                sheet.Cells[rowComision, 7].Value = comisionesFuente.Values.Sum(x => x.ClientesCorrientes);
-                sheet.Cells[rowComision, 8].Value = comisionesFuente.Values.Sum(x => x.RecuperacionMes);
-                sheet.Cells[rowComision, 10].Value = comisionesFuente.Values.Sum(x => x.Comision);
-                AplicarFilaTotales(sheet, rowComision, headersComision.Length);
+                if (!hojaCreada)
+                    CrearHojaSinDatos(package, "Sin datos", "No hay registros de comision disponibles para exportar.");
 
                 var sufijoSucursalComision = sucursalId.HasValue ? $"_Sucursal_{sucursalId}" : string.Empty;
                 return ArchivoExcel(package, $"Nomina_COMISION_{modelo.PeriodoId}{sufijoSucursalComision}.xlsx");
             }
+
+            var sheet = package.Workbook.Worksheets.Add("Nomina");
+
+            sheet.Cells["A1"].Value = $"NOMINA {modelo.TipoNominaTexto}".ToUpperInvariant();
+            sheet.Cells["A2"].Value = modelo.NombrePeriodo;
+            sheet.Cells["A3"].Value = modelo.RangoFechas;
+            sheet.Cells["A4"].Value = $"Sucursal: {sucursalNombre}";
 
             var headersBase = new List<string>
             {
@@ -1025,6 +1008,85 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             return true;
         }
 
+        private static bool CrearHojaPlanillaComisionSucursal(
+            ExcelPackage package,
+            NominaViewModels.GestionNominaViewModel modelo,
+            string sucursal,
+            List<NominaViewModels.DetalleEmpleadoNominaViewModel> filasSucursal)
+        {
+            var filas = filasSucursal
+                .Where(x => x.IngresosBono > 0 || x.DeduccionesBono > 0 || x.NetoBono != 0)
+                .OrderBy(x => x.NombreCompleto)
+                .ToList();
+
+            if (!filas.Any())
+                return false;
+
+            var nombreHoja = CrearNombreHoja(package, $"Comision - {sucursal}");
+            var sheet = package.Workbook.Worksheets.Add(nombreHoja);
+            const int totalColumns = 7;
+
+            sheet.Cells[1, 1, 1, totalColumns].Merge = true;
+            sheet.Cells[1, 1].Value = sucursal.ToUpperInvariant();
+            sheet.Cells[2, 1, 2, totalColumns].Merge = true;
+            sheet.Cells[2, 1].Value = $"PLANILLA DE VIATICO DEL {modelo.RangoFechas}".ToUpperInvariant();
+            sheet.Cells[3, 1, 3, totalColumns].Merge = true;
+            sheet.Cells[3, 1].Value = "NOMINA DE COMISION";
+
+            sheet.Cells[1, 1, 3, totalColumns].Style.Font.Bold = true;
+            sheet.Cells[1, 1, 3, totalColumns].Style.Font.Color.SetColor(DrawingColor.Black);
+            sheet.Cells[1, 1, 3, totalColumns].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+            sheet.Cells[1, 1, 3, totalColumns].Style.Fill.PatternType = ExcelFillStyle.Solid;
+            sheet.Cells[1, 1, 3, totalColumns].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(252, 228, 214));
+
+            var headers = new[]
+            {
+                "Nombre del Trabajador",
+                "Codigo de Trabajo",
+                "Codigo INSS",
+                "Monto Viatico",
+                "Deducciones Viatico",
+                "Neto a Recibir (C$)",
+                "Firma"
+            };
+
+            for (var i = 0; i < headers.Length; i++)
+                sheet.Cells[5, i + 1].Value = headers[i];
+
+            var row = 6;
+            foreach (var item in filas)
+            {
+                sheet.Cells[row, 1].Value = item.NombreCompleto;
+                sheet.Cells[row, 2].Value = item.CodigoEmpleado;
+                sheet.Cells[row, 3].Value = item.CodigoInss;
+                sheet.Cells[row, 4].Value = item.IngresosBono;
+                sheet.Cells[row, 5].Value = item.DeduccionesBono;
+                sheet.Cells[row, 6].Value = item.NetoBono;
+                sheet.Cells[row, 7].Value = string.Empty;
+                row++;
+            }
+
+            var lastDataRow = row - 1;
+            var table = sheet.Tables.Add(sheet.Cells[5, 1, lastDataRow, totalColumns], CrearNombreTablaComision(package, nombreHoja));
+            table.TableStyle = TableStyles.Medium2;
+            table.ShowTotal = true;
+            table.ShowFilter = true;
+            ConfigurarTotalesTablaPlanillaComision(table);
+
+            var totalRow = lastDataRow + 1;
+            sheet.Cells[totalRow, 1].Value = "Totales";
+
+            var footerRow = totalRow + 5;
+            sheet.Cells[footerRow, 2].Value = "Elaborado Por";
+            sheet.Cells[footerRow, 5].Value = "Revisado Por";
+            sheet.Cells[footerRow, 2, footerRow, 3].Style.Border.Top.Style = ExcelBorderStyle.Thin;
+            sheet.Cells[footerRow, 5, footerRow, 6].Style.Border.Top.Style = ExcelBorderStyle.Thin;
+
+            AplicarFormatoHojaPlanillaComision(sheet, totalRow, footerRow, totalColumns);
+
+            return true;
+        }
+
         private static void ConfigurarTotalesTablaPlanilla(ExcelTable table)
         {
             if (table.Columns.Count == 0)
@@ -1090,6 +1152,65 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             sheet.Cells[1, 1, footerRow, totalColumns].AutoFitColumns();
         }
 
+        private static void ConfigurarTotalesTablaPlanillaComision(ExcelTable table)
+        {
+            if (table.Columns.Count == 0)
+                return;
+
+            table.Columns[0].TotalsRowLabel = "Totales";
+
+            var columnasSumables = new[]
+            {
+                "Monto Viatico",
+                "Deducciones Viatico",
+                "Neto a Recibir (C$)"
+            };
+
+            foreach (var nombreColumna in columnasSumables)
+            {
+                var columna = table.Columns.FirstOrDefault(x => x.Name == nombreColumna);
+                if (columna != null)
+                    columna.TotalsRowFunction = RowFunctions.Sum;
+            }
+        }
+
+        private static void AplicarFormatoHojaPlanillaComision(ExcelWorksheet sheet, int totalRow, int footerRow, int totalColumns)
+        {
+            sheet.Cells[5, 1, 5, totalColumns].Style.Font.Bold = true;
+            sheet.Cells[5, 1, 5, totalColumns].Style.Font.Color.SetColor(DrawingColor.Black);
+            sheet.Cells[5, 1, 5, totalColumns].Style.Fill.PatternType = ExcelFillStyle.Solid;
+            sheet.Cells[5, 1, 5, totalColumns].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(221, 235, 247));
+
+            sheet.Cells[6, 1, totalRow, totalColumns].Style.Fill.PatternType = ExcelFillStyle.Solid;
+            sheet.Cells[6, 1, totalRow, 5].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(253, 233, 217));
+            sheet.Cells[6, 6, totalRow, 6].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(226, 239, 218));
+            sheet.Cells[6, 6, totalRow, 6].Style.Font.Color.SetColor(DrawingColor.FromArgb(0, 97, 0));
+            sheet.Cells[6, 7, totalRow, 7].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(242, 242, 242));
+
+            sheet.Cells[5, 1, totalRow, totalColumns].Style.Border.BorderAround(ExcelBorderStyle.Thin);
+            sheet.Cells[5, 1, totalRow, totalColumns].Style.Border.Top.Style = ExcelBorderStyle.Thin;
+            sheet.Cells[5, 1, totalRow, totalColumns].Style.Border.Left.Style = ExcelBorderStyle.Thin;
+            sheet.Cells[5, 1, totalRow, totalColumns].Style.Border.Right.Style = ExcelBorderStyle.Thin;
+            sheet.Cells[5, 1, totalRow, totalColumns].Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
+
+            sheet.Cells[6, 4, totalRow, 6].Style.Numberformat.Format = "#,##0.00";
+            sheet.Cells[totalRow, 1, totalRow, totalColumns].Style.Font.Bold = true;
+            sheet.Cells[totalRow, 1, totalRow, totalColumns].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(221, 235, 247));
+            sheet.Cells[totalRow, 6].Style.Font.Color.SetColor(DrawingColor.Black);
+
+            sheet.Column(1).Width = 38;
+            sheet.Column(2).Width = 18;
+            sheet.Column(3).Width = 18;
+            sheet.Column(4).Width = 20;
+            sheet.Column(5).Width = 22;
+            sheet.Column(6).Width = 24;
+            sheet.Column(7).Width = 32;
+            sheet.Cells[1, 1, footerRow, totalColumns].Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+            sheet.Cells[1, 1, footerRow, totalColumns].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+            sheet.Cells[6, 1, totalRow, 1].Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
+            sheet.Cells[1, 1, footerRow, totalColumns].AutoFitColumns();
+        }
+
         private static string CrearNombreHoja(ExcelPackage package, string nombreBase)
         {
             var nombre = SanitizarNombreHoja(nombreBase);
@@ -1124,6 +1245,30 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         {
             var prefijo = esBono ? "TablaViatico" : "TablaBase";
             var nombre = new string($"{prefijo}_{nombreHoja}"
+                .Select(ch => char.IsLetterOrDigit(ch) ? ch : '_')
+                .ToArray());
+
+            if (char.IsDigit(nombre[0]))
+                nombre = "T_" + nombre;
+
+            nombre = nombre.Length > 60 ? nombre[..60] : nombre;
+            var candidato = nombre;
+            var contador = 2;
+
+            while (package.Workbook.Worksheets
+                .SelectMany(x => x.Tables)
+                .Any(x => x.Name.Equals(candidato, StringComparison.OrdinalIgnoreCase)))
+            {
+                candidato = $"{nombre}_{contador}";
+                contador++;
+            }
+
+            return candidato;
+        }
+
+        private static string CrearNombreTablaComision(ExcelPackage package, string nombreHoja)
+        {
+            var nombre = new string($"TablaComision_{nombreHoja}"
                 .Select(ch => char.IsLetterOrDigit(ch) ? ch : '_')
                 .ToArray());
 

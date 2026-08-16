@@ -349,6 +349,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     WHERE D.EmpleadoId = E.Id
                       AND ISNULL(D.Activa, 1) = 1
                       AND ISNULL(D.Aprobado, 0) = 1
+                      AND ISNULL(D.TipoNomina, 'EMPLEADO') = 'EMPLEADO'
                       AND
                       (
                           NOM.FechaInicio IS NULL
@@ -378,6 +379,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                         AND ISNULL(DA.Activa, 1) = 1
                         AND ISNULL(DA.Aprobado, 0) = 1
                         AND ISNULL(DA.TipoDeduccion, 'UNICA') = 'UNICA'
+                        AND ISNULL(DA.TipoNomina, 'EMPLEADO') = 'EMPLEADO'
                         AND DA.Fecha BETWEEN NOM.FechaInicio AND NOM.FechaFin
                         AND DA.Concepto = CONCAT('Pago de prestamo - ', ISNULL(C.CodigoCredito, CONVERT(NVARCHAR(50), C.IdCredito)))
                   )

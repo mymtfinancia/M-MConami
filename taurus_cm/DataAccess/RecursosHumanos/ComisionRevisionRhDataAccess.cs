@@ -182,6 +182,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     ComisionMensualId = x.ComisionMensualId,
                     EmpleadoId = x.EmpleadoId,
                     Nombre = x.Nombre ?? "Sin nombre",
+                    TieneEmpleadoVinculado = x.TieneEmpleadoVinculado ?? true,
                     Puesto = x.Puesto ?? "N/A",
                     SucursalId = x.SucursalId ?? 0,
                     Sucursal = x.Sucursal ?? "Sin sucursal",

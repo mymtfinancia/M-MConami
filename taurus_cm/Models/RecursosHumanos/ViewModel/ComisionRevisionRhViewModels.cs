@@ -49,6 +49,7 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public int ComisionMensualId { get; set; }
         public int? EmpleadoId { get; set; }
         public string Nombre { get; set; } = string.Empty;
+        public bool TieneEmpleadoVinculado { get; set; } = true;
         public string Puesto { get; set; } = string.Empty;
         public int SucursalId { get; set; }
         public string Sucursal { get; set; } = string.Empty;

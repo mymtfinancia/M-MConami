@@ -54,4 +54,6 @@ public partial class ComisionesRevisionRhV
     public DateTime? FechaModificacion { get; set; }
 
     public int Tipo { get; set; }
+
+    public bool? TieneEmpleadoVinculado { get; set; }
 }

@@ -595,20 +595,25 @@ BEGIN
 
     DECLARE
         @FechaInicio DATE,
-        @FechaFin DATE;
+        @FechaFin DATE,
+        @TipoNomina VARCHAR(20);
 
     SELECT
         @FechaInicio = FechaInicio,
-        @FechaFin = FechaFin
+        @FechaFin = FechaFin,
+        @TipoNomina = ISNULL(TipoNomina, 'EMPLEADO')
     FROM RH.NominaPeriodos
     WHERE Id = @NominaPeriodoId;
 
     IF @FechaInicio IS NULL OR @FechaFin IS NULL
         RETURN;
 
+    SET @TipoNomina = UPPER(LTRIM(RTRIM(ISNULL(@TipoNomina, 'EMPLEADO'))));
+
     DELETE D
     FROM RH.Deducciones D
     WHERE ISNULL(D.Referencia, '') LIKE N'AUTO_CREDITO_NOMINA:%'
+      AND UPPER(LTRIM(RTRIM(ISNULL(D.TipoNomina, 'EMPLEADO')))) = @TipoNomina
       AND D.Fecha BETWEEN @FechaInicio AND @FechaFin
       AND (@EmpleadoId IS NULL OR D.EmpleadoId = @EmpleadoId);
 END
@@ -637,6 +642,7 @@ BEGIN
         @CedulaEmpleado NVARCHAR(50),
         @ExcluirPrestamos BIT = 0,
         @EstadoAprobadoId INT = NULL,
+        @TipoNomina VARCHAR(20) = 'EMPLEADO',
         @SaldoColumn SYSNAME,
         @CodigoColumn SYSNAME,
         @IdCreditoColumn SYSNAME,
@@ -650,6 +656,12 @@ BEGIN
         @ExcluirPrestamos = ISNULL(ExcluirPrestamos, 0)
     FROM RH.Empleados
     WHERE Id = @EmpleadoId;
+
+    SELECT @TipoNomina = UPPER(LTRIM(RTRIM(ISNULL(TipoNomina, 'EMPLEADO'))))
+    FROM RH.NominaPeriodos
+    WHERE Id = @NominaPeriodoId;
+
+    SET @TipoNomina = UPPER(LTRIM(RTRIM(ISNULL(@TipoNomina, 'EMPLEADO'))));
 
     EXEC RH.SP_LimpiarDeduccionesCreditoNomina
         @NominaPeriodoId = @NominaPeriodoId,
@@ -865,6 +877,7 @@ BEGIN
         MontoAplicadoBase,
         MontoAplicadoBono,
         TipoDeduccion,
+        TipoNomina,
         Referencia,
         Observacion,
         Activa,
@@ -883,6 +896,7 @@ BEGIN
         0,
         0,
         'UNICA',
+        @TipoNomina,
         CONCAT(N'AUTO_CREDITO_NOMINA:', DC.CodigoCredito),
         CONCAT(N'AUTO_CREDITO_NOMINA | Credito ', DC.CodigoCredito, N' | Aplicado a ', DC.TipoAplicacion, N' | Saldo: C$ ', CONVERT(NVARCHAR(30), DC.Saldo)),
         1,

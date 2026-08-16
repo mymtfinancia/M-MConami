@@ -474,6 +474,11 @@
                     <tr data-comision-id="${fila.ComisionMensualId}">
                         <td>
                             <div class="font-weight-bold">${fila.Nombre}</div>
+                            ${fila.TieneEmpleadoVinculado ? '' : `
+                                <div class="small text-danger font-weight-bold mt-1">
+                                    <i class="fas fa-exclamation-circle mr-1"></i>Este usuario no tiene expediente vinculado
+                                </div>
+                            `}
                         </td>
                         <td class="text-right font-weight-bold">${money(fila.ComisionCalculada)}</td>
                         <td class="text-center">
