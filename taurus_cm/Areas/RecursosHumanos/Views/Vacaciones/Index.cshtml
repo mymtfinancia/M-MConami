@@ -120,18 +120,24 @@
                             </div>
                         </div>
 
-                        <div class="d-flex flex-wrap gap-2 align-items-center">
+                        <div class="btn-group" role="group" aria-label="Acciones de vacaciones">
                             @if (Model.PuedeVerBandeja)
                             {
+                                <a id="btnExcelVacaciones"
+                                   href="@Url.Action("DescargarExcelSaldos", "Vacaciones", new { area = "RecursosHumanos", sucursalId = Model.SucursalId })"
+                                   class="btn btn-success">
+                                    <i class="fas fa-file-excel me-2"></i>
+                                    Excel saldos
+                                </a>
                                 <a href="@Url.Action("ControlMensual", "Vacaciones", new { area = "RecursosHumanos" })"
-                                   class="btn btn-outline-success">
+                                   class="btn btn-success">
                                     <i class="fas fa-calendar-check me-2"></i>
                                     Control mensual
                                 </a>
                                 @if (puedeEditar)
                                 {
                                     <a href="@Url.Action("CargaInicial", "Vacaciones", new { area = "RecursosHumanos" })"
-                                       class="btn btn-outline-primary">
+                                       class="btn btn-primary">
                                         <i class="fas fa-upload me-2"></i>
                                         Carga inicial
                                     </a>
@@ -149,7 +155,7 @@
 
                 <div class="border-top border-bottom bg-light bg-opacity-50 px-4 py-3">
                     <div class="row g-3 align-items-end">
-                        <div class="col-md-5 col-lg-4">
+                        <div class="col-md-5 col-lg-4 d-none">
                             <label class="form-label text-uppercase text-muted-2" style="font-size: 0.75rem;">Buscar</label>
                             <div class="input-group">
                                 <span class="input-group-text bg-white border-end-0">
@@ -163,24 +169,20 @@
                             </div>
                         </div>
 
-                        <div class="col-md-3 col-lg-2">
-                            <label class="form-label text-uppercase text-muted-2" style="font-size: 0.75rem;">Estado solicitud</label>
-                            <select class="form-control" id="filtroEstado">
-                                <option value="">Todos</option>
-                                <option value="PENDIENTE">Pendiente</option>
-                                <option value="GENERADO">Generado</option>
-                                <option value="APROBADO">Aprobado</option>
-                                <option value="RECHAZADO">Rechazado</option>
-                                <option value="ANULADO">Anulado</option>
+                        <div class="col-md-4 col-lg-3">
+                            <label class="form-label text-uppercase text-muted-2" style="font-size: 0.75rem;">Sucursal</label>
+                            <select class="form-control" id="filtroSucursalId">
+                                <option value="" selected="@(Model.SucursalId == null)">Todas las sucursales</option>
+                                @foreach (var sucursal in Model.Sucursales)
+                                {
+                                    <option value="@sucursal.Id" selected="@(Model.SucursalId == sucursal.Id)">
+                                        @sucursal.Nombre
+                                    </option>
+                                }
                             </select>
                         </div>
 
-                        <div class="col-md-4 col-lg-3">
-                            <label class="form-label text-uppercase text-muted-2" style="font-size: 0.75rem;">Sucursal</label>
-                            <input type="text" id="filtroSucursal" class="form-control" placeholder="Filtrar por sucursal">
-                        </div>
-
-                        <div class="col-md-3 col-lg-3 text-md-end">
+                        <div class="col-md-3 col-lg-3">
                             <button class="btn btn-light btn-icon-soft" type="button" id="btnReset">
                                 <i class="fas fa-undo me-2"></i>
                                 Restablecer filtros
@@ -205,48 +207,12 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach (var item in Model.Empleados)
-                            {
-                                <tr>
-                                    <td>
-                                        <div class="d-flex flex-column">
-                                            <span class="fw-semibold text-dark">@item.NombreEmpleado</span>
-                                            <span class="small text-muted">@item.CodigoEmpleado - @item.Cargo</span>
-                                            @if (item.EsEmpleadoActual)
-                                            {
-                                                <span class="employee-tag mt-1">
-                                                    <i class="fas fa-user-check"></i>
-                                                    Mi registro
-                                                </span>
-                                            }
-                                        </div>
-                                    </td>
-                                    <td>@item.Sucursal</td>
-                                    <td>@(item.FechaIngreso?.ToString("dd/MM/yyyy") ?? "")</td>
-                                    <td class="text-end fw-semibold text-success">@item.SaldoDisponible.ToString("N4")</td>
-                                    <td class="text-end">@item.DiasGanados.ToString("N4")</td>
-                                    <td class="text-end">@item.DiasTomados.ToString("N4")</td>
-                                    <td class="text-center">@item.TotalSolicitudes</td>
-                                    <td class="text-center">
-                                        <span class="estado-pill @item.EstadoClaseCss">@item.UltimoEstadoNombre</span>
-                                    </td>
-                                    <td class="text-end pe-4">
-                                        <a href="@Url.Action("DetalleEmpleado", "Vacaciones", new { area = "RecursosHumanos", id = item.EmpleadoId })"
-                                           class="btn btn-sm btn-light border">
-                                            <i class="fas fa-eye me-1"></i>
-                                            Detalle
-                                        </a>
-                                    </td>
-                                </tr>
-                            }
                         </tbody>
                     </table>
                 </div>
             </div>
 
-            @if (Model.TopSaldosAltos.Any())
-            {
-                <div class="card shadow-sm border-0 mt-3">
+            <div class="card shadow-sm border-0 mt-3">
                     <div class="card-header bg-white border-0 py-3">
                         <div class="d-flex align-items-center justify-content-between">
                             <div>
@@ -269,7 +235,7 @@
                                     <th class="text-end">Tomados</th>
                                 </tr>
                             </thead>
-                            <tbody>
+                            <tbody id="tbodyTopSaldos">
                                 @{
                                     var topIndex = 1;
                                 }
@@ -293,7 +259,6 @@
                         </table>
                     </div>
                 </div>
-            }
 
             @if (!Model.TieneEmpleadoVinculado && !Model.PuedeSeleccionarEmpleado)
             {
@@ -366,10 +331,10 @@
                             </div>
 
                             <div class="col-md-6 d-none" id="grupoTipoDiaVacacion">
-                                <label class="fw-semibold">DuraciÃ³n</label>
+                                <label class="fw-semibold">Duración</label>
                                 <select class="form-control" name="diasSolicitadosManual" id="diasSolicitadosManual">
-                                    <option value="1">DÃ­a completo</option>
-                                    <option value="0.5">Medio dÃ­a</option>
+                                    <option value="1">Día completo</option>
+                                    <option value="0.5">Medio día</option>
                                 </select>
                             </div>
 
@@ -422,39 +387,182 @@
 
     <script>
         $(document).ready(function () {
+            const detalleEmpleadoUrl = '@Url.Action("DetalleEmpleado", "Vacaciones", new { area = "RecursosHumanos" })';
+            const excelBaseUrl = '@Url.Action("DescargarExcelSaldos", "Vacaciones", new { area = "RecursosHumanos" })';
+            const topSaldosUrl = '@Url.Action("TopSaldosAltos", "Vacaciones", new { area = "RecursosHumanos" })';
+
+            function escapeHtml(value) {
+                return $('<div/>').text(value || '').html();
+            }
+
+            function formatDate(value) {
+                if (!value) {
+                    return '';
+                }
+
+                const date = new Date(value);
+                if (isNaN(date.getTime())) {
+                    return '';
+                }
+
+                return date.toLocaleDateString('es-NI');
+            }
+
+            function formatNumber(value) {
+                const number = Number(value || 0);
+                return number.toLocaleString('es-NI', {
+                    minimumFractionDigits: 4,
+                    maximumFractionDigits: 4
+                });
+            }
+
+            function actualizarUrlExcel() {
+                const sucursalId = $('#filtroSucursalId').val();
+                const url = sucursalId ? `${excelBaseUrl}?sucursalId=${encodeURIComponent(sucursalId)}` : excelBaseUrl;
+                $('#btnExcelVacaciones').attr('href', url);
+            }
+
+            function cargarTopSaldos() {
+                const sucursalId = $('#filtroSucursalId').val();
+
+                $.ajax({
+                    url: topSaldosUrl,
+                    type: 'GET',
+                    data: {
+                        sucursalId: sucursalId || ''
+                    },
+                    success: function (filas) {
+                        const $tbody = $('#tbodyTopSaldos');
+                        $tbody.empty();
+
+                        if (!filas || filas.length === 0) {
+                            $tbody.append(`
+                                <tr>
+                                    <td colspan="7" class="text-center text-muted py-3">
+                                        No hay saldos para la sucursal seleccionada.
+                                    </td>
+                                </tr>`);
+                            return;
+                        }
+
+                        filas.forEach(function (item, index) {
+                            $tbody.append(`
+                                <tr>
+                                    <td class="fw-semibold">${index + 1}</td>
+                                    <td>
+                                        <div class="fw-semibold">${escapeHtml(item.nombreEmpleado)}</div>
+                                        <div class="small text-muted">${escapeHtml(item.codigoEmpleado)}</div>
+                                    </td>
+                                    <td>${escapeHtml(item.sucursal)}</td>
+                                    <td>${escapeHtml(item.cargo)}</td>
+                                    <td class="text-end fw-semibold text-success">${formatNumber(item.saldoDisponible)}</td>
+                                    <td class="text-end">${formatNumber(item.diasGanados)}</td>
+                                    <td class="text-end">${formatNumber(item.diasTomados)}</td>
+                                </tr>`);
+                        });
+                    },
+                    error: function () {
+                        $('#tbodyTopSaldos').html(`
+                            <tr>
+                                <td colspan="7" class="text-center text-danger py-3">
+                                    No se pudo cargar el top de vacaciones.
+                                </td>
+                            </tr>`);
+                    }
+                });
+            }
+
             var table = $('#tblVacaciones').DataTable({
+                serverSide: true,
+                processing: true,
+                ajax: function (data, callback) {
+                    data.sucursalId = $('#filtroSucursalId').val();
+
+                    $.ajax({
+                        url: '@Url.Action("SaldosTabla", "Vacaciones", new { area = "RecursosHumanos" })',
+                        type: 'POST',
+                        data: data,
+                        success: function (result) {
+                            callback(result);
+                        },
+                        error: function (xhr, error) {
+                            console.error('Error al cargar saldos de vacaciones:', error);
+                            callback({ draw: data.draw, recordsTotal: 0, recordsFiltered: 0, data: [] });
+                        }
+                    });
+                },
+                columns: [
+                    {
+                        data: 'nombreEmpleado',
+                        name: 'nombreEmpleado',
+                        render: function (data, type, row) {
+                            const miRegistro = row.esEmpleadoActual
+                                ? `<span class="employee-tag mt-1"><i class="fas fa-user-check"></i> Mi registro</span>`
+                                : '';
+
+                            return `
+                                <div class="d-flex flex-column">
+                                    <span class="fw-semibold text-dark">${escapeHtml(data)}</span>
+                                    <span class="small text-muted">${escapeHtml(row.codigoEmpleado)} - ${escapeHtml(row.cargo)}</span>
+                                    ${miRegistro}
+                                </div>`;
+                        }
+                    },
+                    { data: 'sucursal', name: 'sucursal', render: data => escapeHtml(data || 'Sin sucursal') },
+                    { data: 'fechaIngreso', name: 'fechaIngreso', render: data => formatDate(data) },
+                    { data: 'saldoDisponible', name: 'saldoDisponible', className: 'text-end fw-semibold text-success', render: data => formatNumber(data) },
+                    { data: 'diasGanados', name: 'diasGanados', className: 'text-end', render: data => formatNumber(data) },
+                    { data: 'diasTomados', name: 'diasTomados', className: 'text-end', render: data => formatNumber(data) },
+                    { data: 'totalSolicitudes', name: 'totalSolicitudes', className: 'text-center' },
+                    {
+                        data: 'ultimoEstadoNombre',
+                        name: 'ultimoEstadoNombre',
+                        className: 'text-center',
+                        render: function (data, type, row) {
+                            return `<span class="estado-pill ${escapeHtml(row.estadoClaseCss)}">${escapeHtml(data)}</span>`;
+                        }
+                    },
+                    {
+                        data: null,
+                        name: 'acciones',
+                        orderable: false,
+                        className: 'text-end pe-4',
+                        render: function (data, type, row) {
+                            return `
+                                <a href="${detalleEmpleadoUrl}/${row.empleadoId}" class="btn btn-sm btn-light border">
+                                    <i class="fas fa-eye me-1"></i>
+                                    Detalle
+                                </a>`;
+                        }
+                    }
+                ],
+                order: [[0, 'asc']],
                 pageLength: 10,
-                ordering: false
+                lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+                language: { url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json' }
             });
 
-            $('#inputSearch').on('keyup', function () {
-                table.search(this.value).draw();
-            });
-
-            $('#filtroEstado').on('change', function () {
-                table.column(7).search(this.value).draw();
-            });
-
-            $('#filtroSucursal').on('keyup', function () {
-                table.column(1).search(this.value).draw();
-            });
-
-            $('#btnClearSearch').on('click', function () {
-                $('#inputSearch').val('');
-                table.search('').draw();
+            $('#filtroSucursalId').on('change', function () {
+                actualizarUrlExcel();
+                cargarTopSaldos();
+                table.ajax.reload();
             });
 
             $('#btnReset').on('click', function () {
-                $('#inputSearch').val('');
-                $('#filtroEstado').val('');
-                $('#filtroSucursal').val('');
-                table.search('').columns().search('').draw();
+                $('#filtroSucursalId').val('').trigger('change.select2');
+                $('.dataTables_filter input').val('');
+                actualizarUrlExcel();
+                cargarTopSaldos();
+                table.search('').ajax.reload();
             });
 
             $('.select2').select2({
                 width: '100%',
                 dropdownParent: $('#modalSolicitud')
             });
+
+            actualizarUrlExcel();
+            cargarTopSaldos();
 
             $('.rh-datepicker').datepicker({
                 format: 'yyyy-mm-dd',
@@ -479,25 +587,41 @@
                     return 0;
                 }
 
+                const finEsSabado = fin.getDay() === 6;
+
                 if (fechaInicio === fechaFin) {
+                    if (finEsSabado) {
+                        return 0.5;
+                    }
+
                     return parseFloat($('#diasSolicitadosManual').val() || 1);
                 }
 
                 const diff = Math.floor((fin - inicio) / (1000 * 60 * 60 * 24)) + 1;
-                return diff > 0 ? diff : 0;
+                const dias = finEsSabado ? diff - 0.5 : diff;
+
+                return dias > 0 ? dias : 0;
             }
 
             function actualizarSelectorTipoDia() {
                 const fechaInicio = $('#fechaInicio').val();
                 const fechaFin = $('#fechaFin').val();
-                const mostrarSelector = fechaInicio && fechaFin && fechaInicio === fechaFin;
+                const fin = fechaFin ? new Date(fechaFin + 'T00:00:00') : null;
+                const finEsSabado = fin && fin.getDay() === 6;
+                const mostrarSelector = fechaInicio && fechaFin && fechaInicio === fechaFin && !finEsSabado;
 
                 $('#grupoTipoDiaVacacion').toggleClass('d-none', !mostrarSelector);
                 $('#diasSolicitadosManual').prop('disabled', !mostrarSelector);
 
                 if (!mostrarSelector) {
-                    $('#diasSolicitadosManual').val('1');
+                    $('#diasSolicitadosManual').val(finEsSabado ? '0.5' : '1');
                 }
+            }
+
+            function formatearDiasVacaciones(dias) {
+                return Number.isInteger(dias)
+                    ? dias.toFixed(0)
+                    : dias.toFixed(1);
             }
 
             function actualizarResumenSolicitud() {
@@ -517,7 +641,7 @@
                 const dias = calcularDiasSolicitados();
 
                 $('#saldoDisponible').text(saldo.toFixed(4));
-                $('#diasSolicitadosVista').text(dias.toFixed(0));
+                $('#diasSolicitadosVista').text(formatearDiasVacaciones(dias));
                 $('#resumenEmpleado').text(codigo ? `${codigo} - ${nombre}` : nombre);
             }
 

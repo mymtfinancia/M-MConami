@@ -6,9 +6,18 @@
     ViewBag.Title = "Detalle de Aguinaldo";
 
     var totalBruto = Model.Sum(x => x.MontoAguinaldo);
+    var totalAdelanto = Model.Sum(x => x.AdelantoAguinaldo);
     var totalINSS = Model.Sum(x => x.INSS);
     var totalIR = Model.Sum(x => x.IR);
     var totalNeto = Model.Sum(x => x.NetoPagar);
+    Func<AguinaldoDetalleViewModel, decimal> baseAguinaldo = item => Math.Round((item.SalarioBase / 12m) * item.MesesLaborados, 2);
+    Func<AguinaldoDetalleViewModel, decimal> adelantoBase = item => Math.Min(item.AdelantoAguinaldo, baseAguinaldo(item));
+    Func<AguinaldoDetalleViewModel, decimal> netoBase = item => Math.Max(baseAguinaldo(item) - adelantoBase(item), 0);
+    var totalBaseAguinaldo = Model.Sum(baseAguinaldo);
+    var totalAdelantoBase = Model.Sum(adelantoBase);
+    var totalNetoBase = Model.Sum(netoBase);
+    var totalViatico = Model.Sum(x => x.Viatico);
+    var totalComisionMasAlta = Model.Sum(x => x.ComisionMasAlta);
 
     var aguinaldoId = ViewBag.AguinaldoId as int? ?? Model.FirstOrDefault()?.AguinaldoId ?? 0;
     var sucursales = ViewBag.Sucursales as List<NominaViewModels.SucursalFiltroViewModel> ?? new();
@@ -25,27 +34,6 @@
 
         .page-subtitle {
             color: rgba(0,0,0,.6);
-        }
-
-        .summary-card {
-            border: 1px solid rgba(0,0,0,.06);
-            border-radius: 14px;
-            background: #fff;
-            transition: all .2s;
-        }
-
-            .summary-card:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 .35rem 1rem rgba(0,0,0,.08);
-            }
-
-        .summary-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: 12px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
         }
 
         .table-nowrap td,
@@ -112,8 +100,32 @@
 
                         </div>
 
-                        <!-- BOTONES -->
-                        <div class="d-flex flex-wrap gap-2">
+                        <!-- FILTRO Y BOTONES -->
+                        <div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-end gap-2">
+
+                            <form id="formFiltroSucursal"
+                                  method="get"
+                                  action="@Url.Action("Detalle", "Aguinaldo", new { area = "RecursosHumanos" })"
+                                  class="d-flex align-items-end gap-2">
+                                <input type="hidden" name="id" value="@aguinaldoId" />
+                                <div>
+                                    <label class="form-label text-muted mb-1">Sucursal de trabajo</label>
+                                    <select id="filtroSucursalId" name="sucursalId" class="form-control">
+                                        <option value="">Todas las sucursales</option>
+                                        @foreach (var sucursal in sucursales)
+                                        {
+                                            if (sucursalId == sucursal.Id)
+                                            {
+                                                <option value="@sucursal.Id" selected>@sucursal.Nombre</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@sucursal.Id">@sucursal.Nombre</option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                            </form>
 
                             <a href="javascript:void(0)" onclick="history.back()" class="btn btn-light border">
 
@@ -134,139 +146,6 @@
 
                                 </a>
                             }
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-            <!-- RESUMEN -->
-            <div class="row g-3 mb-3">
-
-                <div class="col-md-6 col-lg-3">
-
-                    <div class="summary-card p-3 h-100">
-
-                        <div class="d-flex align-items-center justify-content-between">
-
-                            <div>
-
-                                <div class="text-muted small text-uppercase">
-                                    Total bruto
-                                </div>
-
-                                <h4 class="mb-0 mt-1 text-dark">
-
-                                    C$ @totalBruto.ToString("N2")
-
-                                </h4>
-
-                            </div>
-
-                            <div class="summary-icon bg-primary-subtle text-primary">
-
-                                <i class="fas fa-money-bill-wave"></i>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <div class="col-md-6 col-lg-3">
-
-                    <div class="summary-card p-3 h-100">
-
-                        <div class="d-flex align-items-center justify-content-between">
-
-                            <div>
-
-                                <div class="text-muted small text-uppercase">
-                                    INSS
-                                </div>
-
-                                <h4 class="mb-0 mt-1 text-danger">
-
-                                    C$ @totalINSS.ToString("N2")
-
-                                </h4>
-
-                            </div>
-
-                            <div class="summary-icon bg-danger-subtle text-danger">
-
-                                <i class="fas fa-minus-circle"></i>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <div class="col-md-6 col-lg-3">
-
-                    <div class="summary-card p-3 h-100">
-
-                        <div class="d-flex align-items-center justify-content-between">
-
-                            <div>
-
-                                <div class="text-muted small text-uppercase">
-                                    IR
-                                </div>
-
-                                <h4 class="mb-0 mt-1 text-warning">
-
-                                    C$ @totalIR.ToString("N2")
-
-                                </h4>
-
-                            </div>
-
-                            <div class="summary-icon bg-warning-subtle text-warning">
-
-                                <i class="fas fa-percent"></i>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <div class="col-md-6 col-lg-3">
-
-                    <div class="summary-card p-3 h-100">
-
-                        <div class="d-flex align-items-center justify-content-between">
-
-                            <div>
-
-                                <div class="text-muted small text-uppercase">
-                                    Neto a pagar
-                                </div>
-
-                                <h4 class="mb-0 mt-1 text-success">
-
-                                    C$ @totalNeto.ToString("N2")
-
-                                </h4>
-
-                            </div>
-
-                            <div class="summary-icon bg-success-subtle text-success">
-
-                                <i class="fas fa-check-circle"></i>
-
-                            </div>
 
                         </div>
 
@@ -299,35 +178,94 @@
 
                         </div>
 
-                        <form id="formFiltroSucursal"
-                              method="get"
-                              action="@Url.Action("Detalle", "Aguinaldo", new { area = "RecursosHumanos" })"
-                              class="d-flex align-items-end gap-2">
-                            <input type="hidden" name="id" value="@aguinaldoId" />
-                            <div>
-                                <label class="form-label text-muted mb-1">Sucursal de trabajo</label>
-                                <select id="filtroSucursalId" name="sucursalId" class="form-control">
-                                    <option value="">Todas las sucursales</option>
-                                    @foreach (var sucursal in sucursales)
-                                    {
-                                        if (sucursalId == sucursal.Id)
-                                        {
-                                            <option value="@sucursal.Id" selected>@sucursal.Nombre</option>
-                                        }
-                                        else
-                                        {
-                                            <option value="@sucursal.Id">@sucursal.Nombre</option>
-                                        }
-                                    }
-                                </select>
-                            </div>
-                        </form>
-
                     </div>
 
                 </div>
 
-                <div class="table-responsive p-2">
+                <div class="px-2">
+                    <ul class="nav nav-tabs" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-toggle="tab" href="#tabAguinaldoBase" role="tab">
+                                Salario base
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#tabAguinaldoCompleto" role="tab">
+                                Aguinaldo completo
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="tab-content p-2">
+                    <div class="tab-pane fade show active" id="tabAguinaldoBase" role="tabpanel">
+                        <div class="alert alert-info py-2 small mb-2">
+                            Esta vista muestra solo el componente de salario base al dia de corte. Los adelantos se aplican primero contra esta parte; si la superan, el neto base queda en cero.
+                        </div>
+                        <div class="table-responsive">
+                            <table id="tblDetalleBase"
+                                   class="table table-hover align-middle table-nowrap w-100">
+
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th>Colaborador</th>
+                                        <th>Fecha ingreso</th>
+                                        <th>Dia corte</th>
+                                        <th class="text-end">Salario base</th>
+                                        <th class="text-end">Adelantos</th>
+                                        <th class="text-end">Total</th>
+                                        <th class="text-end">Neto a recibir</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    @foreach (var item in Model)
+                                    {
+                                        var totalBase = baseAguinaldo(item);
+                                        var adelantoAplicadoBase = adelantoBase(item);
+                                        var netoRecibirBase = netoBase(item);
+
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <div class="employee-avatar">
+                                                        @(item.NombreEmpleado.Length >= 2
+                                                                                                            ? item.NombreEmpleado.Substring(0, 2).ToUpper()
+                                                                                                            : "RH")
+                                                    </div>
+                                                    <div>
+                                                        <div class="fw-semibold">@item.NombreEmpleado</div>
+                                                        <div class="small text-muted">@item.CodigoEmpleado</div>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td>@(item.FechaIngreso?.ToString("dd/MM/yyyy"))</td>
+                                            <td>@item.FechaCorte.ToString("dd/MM/yyyy")</td>
+                                            <td class="text-end">C$ @item.SalarioBase.ToString("N2")</td>
+                                            <td class="text-end text-warning fw-semibold">C$ @adelantoAplicadoBase.ToString("N2")</td>
+                                            <td class="text-end text-primary fw-semibold">C$ @totalBase.ToString("N2")</td>
+                                            <td class="text-end text-success fw-bold">C$ @netoRecibirBase.ToString("N2")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+
+                                <tfoot class="bg-light">
+                                    <tr>
+                                        <th colspan="4" class="text-end">Totales:</th>
+                                        <th class="text-end text-warning">C$ @totalAdelantoBase.ToString("N2")</th>
+                                        <th class="text-end text-primary">C$ @totalBaseAguinaldo.ToString("N2")</th>
+                                        <th class="text-end text-success fw-bold">C$ @totalNetoBase.ToString("N2")</th>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="tab-pane fade" id="tabAguinaldoCompleto" role="tabpanel">
+                        <div class="alert alert-info py-2 small mb-2">
+                            Esta vista muestra el aguinaldo final al dia de corte de cada colaborador. El neto es el total calculado al corte menos adelantos aprobados y deducciones; por eso puede ser mayor que el disponible mostrado en una solicitud al dia actual.
+                        </div>
+                        <div class="table-responsive">
 
                     <table id="tblDetalle"
                            class="table table-hover align-middle table-nowrap w-100">
@@ -338,23 +276,19 @@
 
                                 <th>Colaborador</th>
 
-                                <th>Sucursal</th>
+                                <th>Fecha ingreso</th>
 
-                                <th>Ingreso</th>
-
-                                <th class="text-center">Días</th>
-
-                                <th class="text-center">Meses</th>
+                                <th>Dia corte</th>
 
                                 <th class="text-end">Salario base</th>
 
-                                <th class="text-end">Salario Mas alto</th>
+                                <th class="text-end">Viatico</th>
 
-                                <th class="text-end">Bruto</th>
+                                <th class="text-end">Comision mas alta</th>
 
-                                <th class="text-end">INSS</th>
+                                <th class="text-end">Adelanto</th>
 
-                                <th class="text-end">IR</th>
+                                <th class="text-end">Total</th>
 
                                 <th class="text-end">Neto</th>
 
@@ -402,25 +336,13 @@
 
                                     <td>
 
-                                        @item.Sucursal
+                                        @(item.FechaIngreso?.ToString("dd/MM/yyyy"))
 
                                     </td>
 
                                     <td>
 
-                                        @(item.FechaIngreso?.ToString("dd/MM/yyyy"))
-
-                                    </td>
-
-                                    <td class="text-center">
-
-                                        @item.DiasLaborados
-
-                                    </td>
-
-                                    <td class="text-center">
-
-                                        @item.MesesLaborados
+                                        @item.FechaCorte.ToString("dd/MM/yyyy")
 
                                     </td>
 
@@ -432,25 +354,25 @@
 
                                     <td class="text-end">
 
-                                        C$ @item.SalarioPromedio.ToString("N2")
+                                        C$ @item.Viatico.ToString("N2")
+
+                                    </td>
+
+                                    <td class="text-end">
+
+                                        C$ @item.ComisionMasAlta.ToString("N2")
+
+                                    </td>
+
+                                    <td class="text-end text-warning fw-semibold">
+
+                                        C$ @item.AdelantoAguinaldo.ToString("N2")
 
                                     </td>
 
                                     <td class="text-end text-primary fw-semibold">
 
                                         C$ @item.MontoAguinaldo.ToString("N2")
-
-                                    </td>
-
-                                    <td class="text-end text-danger">
-
-                                        C$ @item.INSS.ToString("N2")
-
-                                    </td>
-
-                                    <td class="text-end text-danger">
-
-                                        C$ @item.IR.ToString("N2")
 
                                     </td>
 
@@ -473,28 +395,34 @@
 
                             <tr>
 
-                                <th colspan="7"
+                                <th colspan="4"
                                     class="text-end">
 
                                     Totales:
 
                                 </th>
 
+                                <th class="text-end">
+
+                                    C$ @totalViatico.ToString("N2")
+
+                                </th>
+
+                                <th class="text-end">
+
+                                    C$ @totalComisionMasAlta.ToString("N2")
+
+                                </th>
+
+                                <th class="text-end text-warning">
+
+                                    C$ @totalAdelanto.ToString("N2")
+
+                                </th>
+
                                 <th class="text-end text-primary">
 
                                     C$ @totalBruto.ToString("N2")
-
-                                </th>
-
-                                <th class="text-end text-danger">
-
-                                    C$ @totalINSS.ToString("N2")
-
-                                </th>
-
-                                <th class="text-end text-danger">
-
-                                    C$ @totalIR.ToString("N2")
 
                                 </th>
 
@@ -528,9 +456,20 @@
 
         $(document).ready(function () {
 
+            $('#tblDetalleBase').DataTable({
+                pageLength: 10,
+                ordering: false
+            });
+
             $('#tblDetalle').DataTable({
                 pageLength: 10,
                 ordering: false
+            });
+
+            $('a[data-toggle="tab"]').on('shown.bs.tab', function () {
+                $.fn.dataTable
+                    .tables({ visible: true, api: true })
+                    .columns.adjust();
             });
 
             $('#filtroSucursalId').on('change', function () {

@@ -35,6 +35,9 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public int DiasLaborados { get; set; }
         public decimal MesesLaborados { get; set; }
         public decimal MontoAguinaldo { get; set; }
+        public decimal MontoAguinaldoAcumulado { get; set; }
+        public decimal MontoAdelantadoPeriodo { get; set; }
+        public decimal MontoDisponibleAdelanto { get; set; }
         public string NominasCalculoJson { get; set; } = "[]";
     }
 
@@ -73,6 +76,7 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public int Anio { get; set; } = DateTime.Today.Year;
         public string TipoCalculo { get; set; } = "AL_DIA";
         public DateTime? FechaReferencia { get; set; }
+        public decimal MontoSolicitado { get; set; }
         public string? Observacion { get; set; }
     }
 

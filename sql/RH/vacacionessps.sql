@@ -960,9 +960,19 @@ BEGIN
         DECLARE @SaldoDisponibleParaSolicitar DECIMAL(10,4) = 0;
         DECLARE @SaldoResultante DECIMAL(10,4) = 0;
 
+        DECLARE @FechaFinEsSabado BIT =
+            CASE
+                WHEN DATEDIFF(DAY, CONVERT(DATE, '19000106'), @FechaFin) % 7 = 0 THEN 1
+                ELSE 0
+            END;
+
         IF @FechaInicio = @FechaFin
         BEGIN
-            SET @DiasSolicitados = ISNULL(@DiasSolicitadosManual, 1);
+            SET @DiasSolicitados =
+                CASE
+                    WHEN @FechaFinEsSabado = 1 THEN 0.5000
+                    ELSE ISNULL(@DiasSolicitadosManual, 1)
+                END;
 
             IF @DiasSolicitados NOT IN (0.5000, 1.0000)
                 THROW 52532, 'Para solicitudes de un solo dia debe seleccionar dia completo o medio dia.', 1;
@@ -973,6 +983,9 @@ BEGIN
                 THROW 52532, 'El medio dia solo aplica cuando fecha inicio y fecha fin son el mismo dia.', 1;
 
 		    SET @DiasSolicitados = DATEDIFF(DAY, @FechaInicio, @FechaFin) + 1;
+
+            IF @FechaFinEsSabado = 1
+                SET @DiasSolicitados = @DiasSolicitados - 0.5000;
         END
 
         SELECT TOP 1 @EstadoPendienteId = Id

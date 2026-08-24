@@ -347,6 +347,15 @@
                             style="border: 1px solid #dc3545; border-radius: 0.25rem;">
                             <i class="fas fa-times-circle mr-2"></i> Rechazar
                        </a>` : '';
+                const anular = row.puedeAnular && row.esPendiente && puedeEliminar
+                    ? `<a class="dropdown-item text-secondary d-flex align-items-center mb-2 btn-anular-adelanto"
+                            href="javascript:void(0)"
+                            data-deduccion-id="${row.id}"
+                            data-empleado="${escapeAttr(row.nombreEmpleado)}"
+                            data-monto="${row.monto}"
+                            style="border: 1px solid #6c757d; border-radius: 0.25rem;">
+                            <i class="fas fa-ban mr-2"></i> Anular pendiente
+                       </a>` : '';
 
                 return `
                     <div class="btn-group">
@@ -358,6 +367,7 @@
                             ${confirmarCaja}
                             ${aprobar}
                             ${rechazar}
+                            ${anular}
                         </div>
                     </div>`;
             };
@@ -573,6 +583,58 @@
                     error: function (xhr) {
                         const response = xhr.responseJSON;
                         Swal.fire('Error', response?.message || 'No se pudo procesar la solicitud.', 'error');
+                    }
+                });
+            });
+
+            $(document).on('click', '.btn-anular-adelanto', async function () {
+                const btn = $(this);
+                const monto = Number(btn.data('monto') || 0);
+
+                const result = await Swal.fire({
+                    icon: 'warning',
+                    title: 'Anular solicitud pendiente',
+                    html: `
+                        <div class="text-start">
+                            <p class="mb-2">Esta solicitud todavia no ha sido aprobada y quedara sin efecto.</p>
+                            <div class="alert alert-light border">
+                                <div><strong>Colaborador:</strong> ${escapeHtml(btn.data('empleado'))}</div>
+                                <div><strong>Monto:</strong> ${formatMoney(monto)}</div>
+                            </div>
+                            <label class="form-label fw-semibold">Motivo</label>
+                            <textarea id="swalMotivoAnularAdelanto" class="form-control" rows="3" placeholder="Opcional"></textarea>
+                        </div>`,
+                    showCancelButton: true,
+                    confirmButtonText: 'Anular solicitud',
+                    cancelButtonText: 'Cancelar',
+                    confirmButtonColor: '#6c757d',
+                    preConfirm: () => ({
+                        observacion: document.getElementById('swalMotivoAnularAdelanto').value || ''
+                    })
+                });
+
+                if (!result.isConfirmed) {
+                    return;
+                }
+
+                Swal.fire({ title: 'Anulando solicitud...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+
+                $.ajax({
+                    url: '@Url.Action("Anular", "AdelantoSalario", new { area = "RecursosHumanos" })',
+                    type: 'POST',
+                    data: {
+                        __RequestVerificationToken: token(),
+                        DeduccionId: btn.data('deduccion-id'),
+                        Observacion: result.value.observacion
+                    },
+                    headers: { 'RequestVerificationToken': token() },
+                    success: function (response) {
+                        Swal.fire('Solicitud anulada', response?.message || 'La solicitud fue anulada correctamente.', 'success')
+                            .then(() => table.ajax.reload(null, false));
+                    },
+                    error: function (xhr) {
+                        const response = xhr.responseJSON;
+                        Swal.fire('Error', response?.message || 'No se pudo anular la solicitud.', 'error');
                     }
                 });
             });

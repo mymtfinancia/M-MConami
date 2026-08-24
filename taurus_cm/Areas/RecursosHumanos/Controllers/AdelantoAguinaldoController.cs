@@ -52,8 +52,8 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 var calculo = await _adelantoAguinaldoDataAccess.CalcularAsync(
                     empleadoId,
                     anio,
-                    tipoCalculo,
-                    fechaReferencia);
+                    "AL_DIA",
+                    null);
 
                 return Json(new
                 {
@@ -81,6 +81,16 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             {
                 if (!PuedeEditarRecurso())
                     return JsonPermisoDenegado("crear adelantos de aguinaldo");
+
+                vm.TipoCalculo = "AL_DIA";
+                vm.FechaReferencia = null;
+
+                if (vm.MontoSolicitado <= 0)
+                    return Json(new
+                    {
+                        success = false,
+                        message = "Debe ingresar un monto mayor a cero."
+                    });
 
                 await _adelantoAguinaldoDataAccess.CrearAsync(vm, _userLoggedId);
 
@@ -116,7 +126,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 return Json(new
                 {
                     success = true,
-                    message = "La solicitud fue aprobada correctamente. El colaborador sera excluido del aguinaldo final de ese periodo."
+                    message = "La solicitud fue aprobada correctamente. El monto sera descontado del aguinaldo final de ese periodo."
                 });
             }
             catch (Exception ex)

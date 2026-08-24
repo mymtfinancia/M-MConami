@@ -332,6 +332,7 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public bool PuedeInactivar { get; set; }
         public bool PuedeAprobar { get; set; }
         public bool PuedeRechazar { get; set; }
+        public bool PuedeAnular { get; set; }
         public bool PuedeConfirmarCaja { get; set; }
         public bool EsPendiente => EstadoCodigo is "PENDIENTE" or "GENERADO";
         public bool EsAprobado => EstadoCodigo == "APROBADO" || (Aprobado && Activa && string.IsNullOrWhiteSpace(EstadoCodigo));

@@ -49,9 +49,12 @@ CREATE TABLE [RH].[AguinaldoDetalle](
 	[FechaCorte] [date] NOT NULL,
 	[SalarioBase] [decimal](18, 2) NOT NULL,
 	[SalarioPromedio] [decimal](18, 2) NOT NULL,
+	[Viatico] [decimal](18, 2) NOT NULL,
+	[ComisionMasAlta] [decimal](18, 2) NOT NULL,
 	[DiasLaborados] [int] NOT NULL,
 	[MesesLaborados] [decimal](10, 2) NOT NULL,
 	[MontoAguinaldo] [decimal](18, 2) NOT NULL,
+	[AdelantoAguinaldo] [decimal](18, 2) NOT NULL,
 	[INSS] [decimal](18, 2) NOT NULL,
 	[IR] [decimal](18, 2) NOT NULL,
 	[NetoPagar] [decimal](18, 2) NOT NULL,
@@ -86,6 +89,81 @@ ALTER TABLE [RH].[AguinaldoDetalle] ADD  CONSTRAINT [DF_AguinaldoDetalle_IR]  DE
 GO
 
 ALTER TABLE [RH].[AguinaldoDetalle] ADD  CONSTRAINT [DF_AguinaldoDetalle_Neto]  DEFAULT ((0)) FOR [NetoPagar]
+GO
+
+IF COL_LENGTH('RH.AguinaldoDetalle', 'AdelantoAguinaldo') IS NULL
+BEGIN
+    ALTER TABLE RH.AguinaldoDetalle
+        ADD AdelantoAguinaldo DECIMAL(18,2) NOT NULL
+            CONSTRAINT DF_AguinaldoDetalle_AdelantoAguinaldo DEFAULT ((0));
+END
+GO
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.default_constraints dc
+    INNER JOIN sys.columns c ON c.default_object_id = dc.object_id
+    INNER JOIN sys.tables t ON t.object_id = c.object_id
+    INNER JOIN sys.schemas s ON s.schema_id = t.schema_id
+    WHERE s.name = 'RH'
+      AND t.name = 'AguinaldoDetalle'
+      AND c.name = 'AdelantoAguinaldo'
+)
+BEGIN
+    ALTER TABLE RH.AguinaldoDetalle
+        ADD CONSTRAINT DF_AguinaldoDetalle_AdelantoAguinaldo DEFAULT ((0)) FOR AdelantoAguinaldo;
+END
+GO
+
+IF COL_LENGTH('RH.AguinaldoDetalle', 'Viatico') IS NULL
+BEGIN
+    ALTER TABLE RH.AguinaldoDetalle
+        ADD Viatico DECIMAL(18,2) NOT NULL
+            CONSTRAINT DF_AguinaldoDetalle_Viatico DEFAULT ((0));
+END
+GO
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.default_constraints dc
+    INNER JOIN sys.columns c ON c.default_object_id = dc.object_id
+    INNER JOIN sys.tables t ON t.object_id = c.object_id
+    INNER JOIN sys.schemas s ON s.schema_id = t.schema_id
+    WHERE s.name = 'RH'
+      AND t.name = 'AguinaldoDetalle'
+      AND c.name = 'Viatico'
+)
+BEGIN
+    ALTER TABLE RH.AguinaldoDetalle
+        ADD CONSTRAINT DF_AguinaldoDetalle_Viatico DEFAULT ((0)) FOR Viatico;
+END
+GO
+
+IF COL_LENGTH('RH.AguinaldoDetalle', 'ComisionMasAlta') IS NULL
+BEGIN
+    ALTER TABLE RH.AguinaldoDetalle
+        ADD ComisionMasAlta DECIMAL(18,2) NOT NULL
+            CONSTRAINT DF_AguinaldoDetalle_ComisionMasAlta DEFAULT ((0));
+END
+GO
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.default_constraints dc
+    INNER JOIN sys.columns c ON c.default_object_id = dc.object_id
+    INNER JOIN sys.tables t ON t.object_id = c.object_id
+    INNER JOIN sys.schemas s ON s.schema_id = t.schema_id
+    WHERE s.name = 'RH'
+      AND t.name = 'AguinaldoDetalle'
+      AND c.name = 'ComisionMasAlta'
+)
+BEGIN
+    ALTER TABLE RH.AguinaldoDetalle
+        ADD CONSTRAINT DF_AguinaldoDetalle_ComisionMasAlta DEFAULT ((0)) FOR ComisionMasAlta;
+END
 GO
 
 ALTER TABLE [RH].[AguinaldoDetalle] ADD  CONSTRAINT [DF_AguinaldoDetalle_CreadoEn]  DEFAULT (sysdatetime()) FOR [CreadoEn]

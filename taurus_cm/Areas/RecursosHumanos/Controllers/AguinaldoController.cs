@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using OfficeOpenXml;
 using OfficeOpenXml.Style;
+using OfficeOpenXml.Table;
 using DrawingColor = System.Drawing.Color;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Component.RecursosHumanos;
@@ -91,7 +92,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 }
 
                 var lista = await _aguinaldoDataAccess.ObtenerDetalleAsync(id, sucursalId);
-                return DescargarExcelDetalle(lista, id, sucursalId);
+                return await DescargarExcelDetalle(lista, id, sucursalId);
             }
             catch (Exception ex)
             {
@@ -123,72 +124,327 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             ViewBag.SucursalId = sucursalId;
         }
 
-        private IActionResult DescargarExcelDetalle(List<AguinaldoDetalleViewModel> lista, int aguinaldoId, int? sucursalId)
+        private async Task<IActionResult> DescargarExcelDetalle(List<AguinaldoDetalleViewModel> lista, int aguinaldoId, int? sucursalId)
         {
             using var package = new ExcelPackage();
-            var sheet = package.Workbook.Worksheets.Add("Detalle");
-            const int totalColumns = 11;
+            var institucion = await _context.DatosInstitucion
+                .AsNoTracking()
+                .Select(x => new { x.Logo })
+                .FirstOrDefaultAsync();
 
-            sheet.Cells[1, 1, 1, totalColumns].Merge = true;
-            sheet.Cells[1, 1].Value = "DETALLE DE AGUINALDO";
-            sheet.Cells[2, 1, 2, totalColumns].Merge = true;
-            sheet.Cells[2, 1].Value = sucursalId.HasValue
-                ? $"Sucursal: {lista.Select(x => x.Sucursal).FirstOrDefault() ?? $"Sucursal {sucursalId.Value}"}"
-                : "Sucursal: Todas las sucursales";
+            var logo = institucion?.Logo;
+            var gruposSucursal = lista
+                .GroupBy(x => string.IsNullOrWhiteSpace(x.Sucursal) ? "Sin sucursal" : x.Sucursal)
+                .OrderBy(x => x.Key)
+                .ToList();
 
-            var headers = new[]
+            var hojaCreada = false;
+            foreach (var grupo in gruposSucursal)
             {
-                "Codigo", "Colaborador", "Sucursal", "Fecha ingreso", "Dias", "Meses",
-                "Salario base", "Salario mas alto", "Bruto", "INSS", "Neto"
-            };
+                var filas = grupo
+                    .OrderBy(x => x.NombreEmpleado)
+                    .ToList();
 
-            for (var i = 0; i < headers.Length; i++)
-                sheet.Cells[4, i + 1].Value = headers[i];
-
-            var row = 5;
-            foreach (var item in lista)
-            {
-                sheet.Cells[row, 1].Value = item.CodigoEmpleado;
-                sheet.Cells[row, 2].Value = item.NombreEmpleado;
-                sheet.Cells[row, 3].Value = item.Sucursal;
-                sheet.Cells[row, 4].Value = item.FechaIngreso?.ToString("dd/MM/yyyy");
-                sheet.Cells[row, 5].Value = item.DiasLaborados;
-                sheet.Cells[row, 6].Value = item.MesesLaborados;
-                sheet.Cells[row, 7].Value = item.SalarioBase;
-                sheet.Cells[row, 8].Value = item.SalarioPromedio;
-                sheet.Cells[row, 9].Value = item.MontoAguinaldo;
-                sheet.Cells[row, 10].Value = item.INSS;
-                sheet.Cells[row, 11].Value = item.NetoPagar;
-                row++;
+                hojaCreada |= CrearHojaAguinaldoBase(package, filas, grupo.Key, aguinaldoId, logo);
+                hojaCreada |= CrearHojaAguinaldoCompleto(package, filas, grupo.Key, aguinaldoId, logo);
             }
 
-            var totalRow = row;
-            sheet.Cells[totalRow, 1].Value = "Totales";
-            sheet.Cells[totalRow, 1, totalRow, 8].Merge = true;
-            sheet.Cells[totalRow, 9].Value = lista.Sum(x => x.MontoAguinaldo);
-            sheet.Cells[totalRow, 10].Value = lista.Sum(x => x.INSS);
-            sheet.Cells[totalRow, 11].Value = lista.Sum(x => x.NetoPagar);
-
-            sheet.Cells[1, 1, 2, totalColumns].Style.Font.Bold = true;
-            sheet.Cells[1, 1, 2, totalColumns].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
-            sheet.Cells[4, 1, 4, totalColumns].Style.Font.Bold = true;
-            sheet.Cells[4, 1, 4, totalColumns].Style.Fill.PatternType = ExcelFillStyle.Solid;
-            sheet.Cells[4, 1, 4, totalColumns].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(221, 235, 247));
-            sheet.Cells[5, 7, totalRow, 11].Style.Numberformat.Format = "#,##0.00";
-            sheet.Cells[totalRow, 1, totalRow, totalColumns].Style.Font.Bold = true;
-            sheet.Cells[totalRow, 1, totalRow, totalColumns].Style.Fill.PatternType = ExcelFillStyle.Solid;
-            sheet.Cells[totalRow, 1, totalRow, totalColumns].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(242, 242, 242));
-            sheet.Cells[1, 1, totalRow, totalColumns].Style.Border.Top.Style = ExcelBorderStyle.Thin;
-            sheet.Cells[1, 1, totalRow, totalColumns].Style.Border.Left.Style = ExcelBorderStyle.Thin;
-            sheet.Cells[1, 1, totalRow, totalColumns].Style.Border.Right.Style = ExcelBorderStyle.Thin;
-            sheet.Cells[1, 1, totalRow, totalColumns].Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
-            sheet.Cells[1, 1, totalRow, totalColumns].AutoFitColumns();
+            if (!hojaCreada)
+                CrearHojaSinDatos(package, "Sin datos", "No hay registros disponibles para exportar.");
 
             var sufijoSucursal = sucursalId.HasValue ? $"_Sucursal_{sucursalId.Value}" : string.Empty;
             return File(
                 package.GetAsByteArray(),
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 $"Detalle_Aguinaldo_{aguinaldoId}{sufijoSucursal}.xlsx");
+        }
+
+        private static bool CrearHojaAguinaldoBase(
+            ExcelPackage package,
+            List<AguinaldoDetalleViewModel> filas,
+            string sucursal,
+            int aguinaldoId,
+            byte[]? logo)
+        {
+            if (!filas.Any())
+                return false;
+
+            const int totalColumns = 8;
+            var sheet = package.Workbook.Worksheets.Add(CrearNombreHoja(package, $"Base - {sucursal}"));
+            CrearEncabezadoAguinaldo(sheet, logo, $"AGUINALDO SALARIO BASE AÑO {ObtenerAnioAguinaldo(filas, aguinaldoId)} {sucursal}", totalColumns);
+
+            var headers = new[]
+            {
+                "Nombres y Apellidos",
+                "Fecha de Ingreso",
+                "Dia de Corte",
+                "Salario Basico",
+                "Adelantos",
+                "Total",
+                "Neto a Recibir",
+                "Firma"
+            };
+
+            EscribirEncabezados(sheet, headers, 5);
+
+            var row = 6;
+            foreach (var item in filas)
+            {
+                var totalBase = CalcularBaseAguinaldo(item);
+                var adelantoBase = Math.Min(item.AdelantoAguinaldo, totalBase);
+                var netoBase = Math.Max(totalBase - adelantoBase, 0);
+
+                sheet.Cells[row, 1].Value = item.NombreEmpleado;
+                sheet.Cells[row, 2].Value = item.FechaIngreso;
+                sheet.Cells[row, 3].Value = item.FechaCorte;
+                sheet.Cells[row, 4].Value = item.SalarioBase;
+                sheet.Cells[row, 5].Value = adelantoBase;
+                sheet.Cells[row, 6].Value = totalBase;
+                sheet.Cells[row, 7].Value = netoBase;
+                sheet.Cells[row, 8].Value = string.Empty;
+                row++;
+            }
+
+            CrearTablaAguinaldo(package, sheet, row - 1, totalColumns, "TablaBaseAguinaldo");
+            AplicarFormatoAguinaldo(sheet, row, totalColumns, new[] { 4, 5, 6, 7 }, 7);
+            CrearFirmasAguinaldo(sheet, row + 5, totalColumns);
+            return true;
+        }
+
+        private static bool CrearHojaAguinaldoCompleto(
+            ExcelPackage package,
+            List<AguinaldoDetalleViewModel> filas,
+            string sucursal,
+            int aguinaldoId,
+            byte[]? logo)
+        {
+            if (!filas.Any())
+                return false;
+
+            const int totalColumns = 11;
+            var sheet = package.Workbook.Worksheets.Add(CrearNombreHoja(package, $"Completo - {sucursal}"));
+            CrearEncabezadoAguinaldo(sheet, logo, $"AGUINALDO CORRESPONDIENTE AL AÑO {ObtenerAnioAguinaldo(filas, aguinaldoId)} {sucursal}", totalColumns);
+
+            var headers = new[]
+            {
+                "Nombres y Apellidos",
+                "Fecha de Ingreso",
+                "Dia de Corte",
+                "Salario Basico",
+                "Viatico",
+                "Comision Mas Alta",
+                "Total",
+                "Salario Mas Alto",
+                "Adelanto",
+                "Neto a Recibir",
+                "Firma"
+            };
+
+            EscribirEncabezados(sheet, headers, 5);
+
+            var row = 6;
+            foreach (var item in filas)
+            {
+                sheet.Cells[row, 1].Value = item.NombreEmpleado;
+                sheet.Cells[row, 2].Value = item.FechaIngreso;
+                sheet.Cells[row, 3].Value = item.FechaCorte;
+                sheet.Cells[row, 4].Value = item.SalarioBase;
+                sheet.Cells[row, 5].Value = item.Viatico;
+                sheet.Cells[row, 6].Value = item.ComisionMasAlta;
+                sheet.Cells[row, 7].Value = item.MontoAguinaldo;
+                sheet.Cells[row, 8].Value = item.SalarioPromedio;
+                sheet.Cells[row, 9].Value = item.AdelantoAguinaldo;
+                sheet.Cells[row, 10].Value = item.NetoPagar;
+                sheet.Cells[row, 11].Value = string.Empty;
+                row++;
+            }
+
+            CrearTablaAguinaldo(package, sheet, row - 1, totalColumns, "TablaCompletoAguinaldo");
+            AplicarFormatoAguinaldo(sheet, row, totalColumns, new[] { 4, 5, 6, 7, 8, 9, 10 }, 10);
+            CrearFirmasAguinaldo(sheet, row + 5, totalColumns);
+            return true;
+        }
+
+        private static decimal CalcularBaseAguinaldo(AguinaldoDetalleViewModel item)
+        {
+            return Math.Round((item.SalarioBase / 12m) * item.MesesLaborados, 2);
+        }
+
+        private static int ObtenerAnioAguinaldo(List<AguinaldoDetalleViewModel> filas, int aguinaldoId)
+        {
+            var fechaCorte = filas.Select(x => x.FechaCorte).FirstOrDefault();
+            return fechaCorte == default ? aguinaldoId : fechaCorte.Year;
+        }
+
+        private static void CrearEncabezadoAguinaldo(ExcelWorksheet sheet, byte[]? logo, string titulo, int totalColumns)
+        {
+            sheet.Row(1).Height = 34;
+            sheet.Row(2).Height = 34;
+            sheet.Row(3).Height = 24;
+
+            if (logo != null && logo.Length > 0)
+            {
+                try
+                {
+                    using var stream = new MemoryStream(logo);
+                    var picture = sheet.Drawings.AddPicture("LogoEmpresa", stream);
+                    picture.SetPosition(0, 6, 0, 6);
+                    picture.SetSize(180, 60);
+                }
+                catch
+                {
+                    sheet.Cells[1, 1].Value = "LOGO";
+                }
+            }
+
+            sheet.Cells[2, 2, 3, totalColumns].Merge = true;
+            sheet.Cells[2, 2].Value = titulo.ToUpperInvariant();
+            sheet.Cells[2, 2].Style.Font.Bold = true;
+            sheet.Cells[2, 2].Style.Font.Size = 13;
+            sheet.Cells[2, 2].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+            sheet.Cells[2, 2].Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+        }
+
+        private static void EscribirEncabezados(ExcelWorksheet sheet, string[] headers, int row)
+        {
+            for (var i = 0; i < headers.Length; i++)
+                sheet.Cells[row, i + 1].Value = headers[i];
+        }
+
+        private static void CrearTablaAguinaldo(ExcelPackage package, ExcelWorksheet sheet, int lastDataRow, int totalColumns, string prefijoTabla)
+        {
+            var table = sheet.Tables.Add(sheet.Cells[5, 1, lastDataRow, totalColumns], CrearNombreTablaAguinaldo(package, prefijoTabla, sheet.Name));
+            table.TableStyle = TableStyles.Medium2;
+            table.ShowFilter = true;
+            table.ShowTotal = true;
+
+            if (table.Columns.Count == 0)
+                return;
+
+            table.Columns[0].TotalsRowLabel = "TOTAL";
+            foreach (var column in table.Columns)
+            {
+                if (column.Name.Contains("Salario", StringComparison.OrdinalIgnoreCase)
+                    || column.Name.Contains("Viatico", StringComparison.OrdinalIgnoreCase)
+                    || column.Name.Contains("Comision", StringComparison.OrdinalIgnoreCase)
+                    || column.Name.Equals("Total", StringComparison.OrdinalIgnoreCase)
+                    || column.Name.Contains("Adelantos", StringComparison.OrdinalIgnoreCase)
+                    || column.Name.Contains("Neto", StringComparison.OrdinalIgnoreCase))
+                {
+                    column.TotalsRowFunction = RowFunctions.Sum;
+                }
+            }
+        }
+
+        private static void AplicarFormatoAguinaldo(ExcelWorksheet sheet, int totalRow, int totalColumns, int[] moneyColumns, int netoColumn)
+        {
+            sheet.Cells[5, 1, 5, totalColumns].Style.Font.Bold = true;
+            sheet.Cells[5, 1, 5, totalColumns].Style.Font.Color.SetColor(DrawingColor.Black);
+            sheet.Cells[5, 1, 5, totalColumns].Style.Fill.PatternType = ExcelFillStyle.Solid;
+            sheet.Cells[5, 1, 5, totalColumns].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(237, 125, 49));
+            sheet.Cells[5, 1, totalRow, totalColumns].Style.Border.Top.Style = ExcelBorderStyle.Thin;
+            sheet.Cells[5, 1, totalRow, totalColumns].Style.Border.Left.Style = ExcelBorderStyle.Thin;
+            sheet.Cells[5, 1, totalRow, totalColumns].Style.Border.Right.Style = ExcelBorderStyle.Thin;
+            sheet.Cells[5, 1, totalRow, totalColumns].Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
+
+            sheet.Cells[6, 2, totalRow, 3].Style.Numberformat.Format = "dd/mm/yyyy";
+            foreach (var column in moneyColumns)
+                sheet.Cells[6, column, totalRow, column].Style.Numberformat.Format = "#,##0.00";
+
+            sheet.Cells[totalRow, 1, totalRow, totalColumns].Style.Font.Bold = true;
+            sheet.Cells[totalRow, 1, totalRow, totalColumns].Style.Fill.PatternType = ExcelFillStyle.Solid;
+            sheet.Cells[totalRow, 1, totalRow, totalColumns].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(0, 176, 80));
+            sheet.Cells[6, netoColumn, totalRow - 1, netoColumn].Style.Font.Color.SetColor(DrawingColor.Red);
+            sheet.Cells[6, 1, totalRow, totalColumns].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+            sheet.Cells[6, 1, totalRow, 1].Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
+            sheet.Cells[1, 1, totalRow, totalColumns].Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+
+            sheet.Column(1).Width = 34;
+            sheet.Column(totalColumns).Width = 28;
+            for (var column = 2; column < totalColumns; column++)
+                sheet.Column(column).AutoFit();
+        }
+
+        private static void CrearFirmasAguinaldo(ExcelWorksheet sheet, int row, int totalColumns)
+        {
+            var primeraFirma = Math.Max(2, totalColumns / 4);
+            var segundaFirma = Math.Max(primeraFirma + 3, totalColumns / 2);
+            var terceraFirma = Math.Max(segundaFirma + 3, totalColumns - 2);
+
+            sheet.Cells[row, primeraFirma, row, primeraFirma + 1].Style.Border.Top.Style = ExcelBorderStyle.Thin;
+            sheet.Cells[row, segundaFirma, row, segundaFirma + 1].Style.Border.Top.Style = ExcelBorderStyle.Thin;
+            sheet.Cells[row, terceraFirma, row, terceraFirma + 1].Style.Border.Top.Style = ExcelBorderStyle.Thin;
+            sheet.Cells[row + 1, primeraFirma, row + 1, primeraFirma + 1].Merge = true;
+            sheet.Cells[row + 1, segundaFirma, row + 1, segundaFirma + 1].Merge = true;
+            sheet.Cells[row + 1, terceraFirma, row + 1, terceraFirma + 1].Merge = true;
+            sheet.Cells[row + 1, primeraFirma].Value = "ELABORADO POR RRHH";
+            sheet.Cells[row + 1, segundaFirma].Value = "REVISADO POR CONTABILIDAD";
+            sheet.Cells[row + 1, terceraFirma].Value = "AUTORIZADO POR GERENTE GENERAL";
+            sheet.Cells[row + 1, primeraFirma, row + 1, terceraFirma + 1].Style.Font.Bold = true;
+            sheet.Cells[row + 1, primeraFirma, row + 1, terceraFirma + 1].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+        }
+
+        private static string CrearNombreHoja(ExcelPackage package, string nombreBase)
+        {
+            var nombre = SanitizarNombreHoja(nombreBase);
+            var candidato = nombre;
+            var contador = 2;
+
+            while (package.Workbook.Worksheets.Any(x => x.Name.Equals(candidato, StringComparison.OrdinalIgnoreCase)))
+            {
+                var sufijo = $" {contador}";
+                var longitudBase = Math.Min(nombre.Length, 31 - sufijo.Length);
+                candidato = nombre[..longitudBase] + sufijo;
+                contador++;
+            }
+
+            return candidato;
+        }
+
+        private static string SanitizarNombreHoja(string nombre)
+        {
+            var invalidos = new[] { '[', ']', '*', '?', '/', '\\', ':' };
+            var limpio = string.Join(" ", (nombre ?? "Hoja")
+                .Split(invalidos, StringSplitOptions.RemoveEmptyEntries))
+                .Trim();
+
+            if (string.IsNullOrWhiteSpace(limpio))
+                limpio = "Hoja";
+
+            return limpio.Length > 31 ? limpio[..31] : limpio;
+        }
+
+        private static string CrearNombreTablaAguinaldo(ExcelPackage package, string prefijo, string nombreHoja)
+        {
+            var nombre = new string($"{prefijo}_{nombreHoja}"
+                .Select(ch => char.IsLetterOrDigit(ch) ? ch : '_')
+                .ToArray());
+
+            if (char.IsDigit(nombre[0]))
+                nombre = "T_" + nombre;
+
+            nombre = nombre.Length > 60 ? nombre[..60] : nombre;
+            var candidato = nombre;
+            var contador = 2;
+
+            while (package.Workbook.Worksheets
+                .SelectMany(x => x.Tables)
+                .Any(x => x.Name.Equals(candidato, StringComparison.OrdinalIgnoreCase)))
+            {
+                candidato = $"{nombre}_{contador}";
+                contador++;
+            }
+
+            return candidato;
+        }
+
+        private static void CrearHojaSinDatos(ExcelPackage package, string nombreHoja, string mensaje)
+        {
+            var sheet = package.Workbook.Worksheets.Add(CrearNombreHoja(package, nombreHoja));
+            sheet.Cells["A1"].Value = mensaje;
+            sheet.Cells["A1"].Style.Font.Bold = true;
+            sheet.Cells["A1"].Style.Font.Size = 14;
+            sheet.Cells["A1"].AutoFitColumns();
         }
         [HttpPost]
         [ValidateAntiForgeryToken]
