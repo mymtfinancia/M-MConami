@@ -3,6 +3,8 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
     public class VacacionesIndexViewModel
     {
         public List<VacacionEmpleadoListadoViewModel> Empleados { get; set; } = new();
+        public List<SucursalFiltroVacacionesViewModel> Sucursales { get; set; } = new();
+        public int? SucursalId { get; set; }
         public List<VacacionEmpleadoListadoViewModel> TopSaldosAltos => Empleados
             .OrderByDescending(x => x.SaldoDisponible)
             .Take(10)

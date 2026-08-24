@@ -1,0 +1,406 @@
+@using taurus_cm.Models.RecursosHumanos.ViewModel
+@model LiquidacionIndexViewModel
+
+@{
+    ViewBag.Title = "Generar liquidacion";
+}
+
+@section styles
+{
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
+    <style>
+        .page-subtitle { color: rgba(0,0,0,.6); }
+        .liquidacion-shell {
+            background: #f8fafc;
+            min-height: calc(100vh - 90px);
+        }
+        .liquidacion-card {
+            border: 1px solid rgba(15,23,42,.08);
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: 0 10px 24px rgba(15,23,42,.05);
+        }
+        .liquidacion-panel-title {
+            font-size: .78rem;
+            font-weight: 700;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            color: #64748b;
+        }
+        .preview-box { border: 1px solid rgba(0,0,0,.08); border-radius: 14px; background: #f8fafc; }
+        .preview-metric { border: 1px solid rgba(0,0,0,.06); border-radius: 10px; background: #fff; padding: .75rem; }
+        .liquidacion-actions {
+            position: sticky;
+            bottom: 0;
+            z-index: 5;
+            border-top: 1px solid rgba(15,23,42,.08);
+            background: rgba(255,255,255,.96);
+            backdrop-filter: blur(8px);
+            box-shadow: 0 -8px 24px rgba(15,23,42,.06);
+        }
+        .select2-container { width: 100% !important; }
+        .select2-container--default .select2-selection--single {
+            min-height: 38px;
+            border-color: #ced4da;
+            display: flex;
+            align-items: center;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 38px;
+            padding-left: .75rem;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__arrow { height: 38px; }
+    </style>
+}
+
+<div class="container-fluid liquidacion-shell py-3">
+    <form id="formGenerarLiquidacion">
+        @Html.AntiForgeryToken()
+
+        <div class="liquidacion-card p-3 mb-3">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <button type="button" class="btn btn-light border rounded-circle" onclick="history.back()" title="Volver">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <div>
+                        <h4 class="mb-0 text-primary">
+                            <i class="fas fa-file-invoice-dollar me-2"></i>
+                            Generar liquidacion
+                        </h4>
+                        <div class="page-subtitle">Calcula, revisa ajustes y guarda la liquidacion del colaborador.</div>
+                    </div>
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-outline-primary" id="btnCalcularLiquidacion">
+                        <i class="fas fa-calculator me-2"></i>
+                        Calcular
+                    </button>
+                    <button type="submit" class="btn btn-primary d-none" id="btnGenerarLiquidacion">
+                        <i class="fas fa-check me-2"></i>
+                        Generar
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-info border-0 shadow-sm">
+            <i class="fas fa-info-circle me-2"></i>
+            Primero calcula la liquidacion para revisar el resultado antes de guardarla.
+        </div>
+
+        <div class="row g-3">
+            <div class="col-xl-4 col-lg-5">
+                <div class="liquidacion-card p-3 h-100">
+                    <div class="liquidacion-panel-title mb-3">Datos de liquidacion</div>
+
+                    <div class="mb-3">
+                        <label class="fw-semibold">Empleado</label>
+                        <select class="form-control select-liquidacion" name="empleadoId" id="empleadoId" required>
+                            <option value="">Seleccione...</option>
+                            @foreach (var item in Model.Empleados)
+                            {
+                                <option value="@item.Id">@item.Texto</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="fw-semibold">Fecha de salida</label>
+                        <input type="date" class="form-control" name="fechaSalida" id="fechaSalida" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="fw-semibold">Tipo de salida</label>
+                        <select class="form-control select-liquidacion" name="tipoSalidaId" id="tipoSalidaId" required>
+                            <option value="">Seleccione...</option>
+                            @foreach (var item in Model.TiposSalida)
+                            {
+                                <option value="@item.Id">@item.Nombre</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="mb-0">
+                        <label class="fw-semibold">Observacion</label>
+                        <textarea class="form-control" rows="6" name="observacion" id="observacion" placeholder="Observacion opcional..."></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-xl-8 col-lg-7">
+                <div class="liquidacion-card p-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <div class="liquidacion-panel-title">Ingresos / deducciones manuales</div>
+                            <div class="small text-muted">Pagos fuera de nomina, comisiones, ajustes o rebajos puntuales.</div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="btnAgregarAjuste">
+                            <i class="fas fa-plus me-1"></i>
+                            Agregar
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0" id="tblAjustesLiquidacion">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th style="width: 140px;">Tipo</th>
+                                    <th>Concepto</th>
+                                    <th style="width: 160px;">Monto</th>
+                                    <th style="width: 50px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="liquidacion-card p-3">
+                    <div id="previewLiquidacion" class="preview-box p-3 d-none">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="mb-0 text-primary">Vista previa del calculo</h6>
+                            <span class="small text-muted">Revisa antes de generar</span>
+                        </div>
+                        <div id="previewContenido"></div>
+                    </div>
+
+                    <div id="previewLiquidacionVacio" class="preview-box p-5 text-center text-muted">
+                        <i class="fas fa-calculator fa-3x mb-3 text-primary opacity-50"></i>
+                        <h6 class="mb-1">Calcula para ver el resultado</h6>
+                        <div>El desglose de ingresos, deducciones, prestaciones y neto aparecera aqui.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="liquidacion-actions mt-3 p-3 text-end">
+            <button type="button" class="btn btn-light border" onclick="history.back()">Cancelar</button>
+            <button type="button" class="btn btn-outline-primary" id="btnCalcularLiquidacionBottom">
+                <i class="fas fa-calculator me-2"></i>
+                Calcular
+            </button>
+            <button type="submit" class="btn btn-primary d-none" id="btnGenerarLiquidacionBottom">
+                <i class="fas fa-check me-2"></i>
+                Generar
+            </button>
+        </div>
+    </form>
+</div>
+
+@section scripts
+{
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
+    <script>
+        $(document).ready(function () {
+            $('.select-liquidacion').select2({
+                width: '100%',
+                placeholder: 'Seleccione...',
+                allowClear: true
+            });
+
+            function moneda(valor) {
+                return Number(valor || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+
+            const conceptosAjuste = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
+                Model.ConceptosAjuste
+                    .Where(x =>
+                        x.Codigo == "LIQ_BONO"
+                        || x.Codigo == "LIQ_COMISION"
+                        || x.Codigo == "LIQ_DEPRECIACION"
+                        || x.Codigo == "DEDUCCION_INTERNA")
+                    .Select(x => new
+                    {
+                        id = x.Id,
+                        codigo = x.Codigo,
+                        nombre = x.Nombre,
+                        tipo = x.Tipo,
+                        texto = x.Nombre
+                    })));
+
+            function inicializarSelectLiquidacion(selector, placeholder) {
+                $(selector).select2({
+                    width: '100%',
+                    placeholder: placeholder || 'Seleccione...',
+                    allowClear: true
+                });
+            }
+
+            function opcionesConceptos(tipo, selectedId = '') {
+                const opciones = conceptosAjuste
+                    .filter(x => x.tipo === tipo)
+                    .map(x => `<option value="${x.id}" data-nombre="${x.nombre}" ${String(x.id) === String(selectedId) ? 'selected' : ''}>${x.texto}</option>`)
+                    .join('');
+
+                return `<option value="">Seleccione...</option>${opciones}`;
+            }
+
+            function agregarAjuste(tipo = 'I', conceptoNominaId = '', monto = '') {
+                $('#tblAjustesLiquidacion tbody').append(`
+                    <tr class="ajuste-row">
+                        <td>
+                            <select class="form-control form-control-sm ajuste-tipo">
+                                <option value="I" ${tipo === 'I' ? 'selected' : ''}>Ingreso</option>
+                                <option value="D" ${tipo === 'D' ? 'selected' : ''}>Deduccion</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select class="form-control form-control-sm ajuste-concepto">
+                                ${opcionesConceptos(tipo, conceptoNominaId)}
+                            </select>
+                        </td>
+                        <td>
+                            <input type="number" class="form-control form-control-sm ajuste-monto" min="0" step="0.01" placeholder="0.00" value="${monto}" />
+                        </td>
+                        <td class="text-end">
+                            <button type="button" class="btn btn-sm btn-outline-danger btn-remover-ajuste">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `);
+
+                const row = $('#tblAjustesLiquidacion tbody tr').last();
+                inicializarSelectLiquidacion(row.find('.ajuste-tipo'), 'Tipo');
+                inicializarSelectLiquidacion(row.find('.ajuste-concepto'), 'Concepto');
+            }
+
+            function obtenerAjustesJson() {
+                const ajustes = [];
+                $('#tblAjustesLiquidacion tbody tr').each(function () {
+                    const tipo = $(this).find('.ajuste-tipo').val();
+                    const conceptoNominaId = Number($(this).find('.ajuste-concepto').val() || 0);
+                    const concepto = $(this).find('.ajuste-concepto option:selected').data('nombre') || '';
+                    const monto = Number($(this).find('.ajuste-monto').val() || 0);
+
+                    if (conceptoNominaId > 0 && monto > 0) {
+                        ajustes.push({ conceptoNominaId, tipo, concepto, monto });
+                    }
+                });
+
+                return ajustes.length ? JSON.stringify(ajustes) : '';
+            }
+
+            function renderPreview(data) {
+                const ingresos = (data.ingresos || []).map(x =>
+                    `<tr><td>${x.nombre}</td><td class="text-end text-primary">C$ ${moneda(x.monto)}</td></tr>`).join('');
+                const deducciones = (data.deducciones || []).map(x =>
+                    `<tr><td>${x.nombre}</td><td class="text-end text-danger">C$ ${moneda(x.monto)}</td></tr>`).join('');
+
+                $('#previewContenido').html(`
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4"><div class="preview-metric"><div class="small text-muted">Salario promedio</div><div class="fw-semibold">C$ ${moneda(data.salarioPromedio)}</div></div></div>
+                        <div class="col-md-4"><div class="preview-metric"><div class="small text-muted">Antiguedad</div><div class="fw-semibold">${moneda(data.antiguedadAnios)} anos</div></div></div>
+                        <div class="col-md-4"><div class="preview-metric"><div class="small text-muted">Dias laborados</div><div class="fw-semibold">${data.diasAntiguedad}</div></div></div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3"><div class="preview-metric"><div class="small text-muted">Dias vacaciones</div><div class="fw-semibold">${moneda(data.diasVacacionesPendientes)}</div></div></div>
+                        <div class="col-md-3"><div class="preview-metric"><div class="small text-muted">Dias periodo aguinaldo</div><div class="fw-semibold">${moneda(data.diasAguinaldo)}</div></div></div>
+                        <div class="col-md-3"><div class="preview-metric"><div class="small text-muted">Dias indemnizacion</div><div class="fw-semibold">${moneda(data.diasIndemnizacion)}</div></div></div>
+                        <div class="col-md-3"><div class="preview-metric"><div class="small text-muted">Neto a pagar</div><div class="fw-semibold text-success">C$ ${moneda(data.netoPagar)}</div></div></div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3"><div class="preview-metric"><div class="small text-muted">Dias salario pendiente</div><div class="fw-semibold">${data.diasSalarioPendiente}</div></div></div>
+                        <div class="col-md-3"><div class="preview-metric"><div class="small text-muted">Saldo prestamos</div><div class="fw-semibold text-danger">C$ ${moneda(data.saldoPrestamos)}</div></div></div>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="preview-metric h-100">
+                                <div class="fw-semibold mb-2">Ingresos</div>
+                                <table class="table table-sm mb-2"><tbody>${ingresos || '<tr><td colspan="2" class="text-center text-muted">Sin ingresos</td></tr>'}</tbody></table>
+                                <div class="text-end fw-semibold">Total: C$ ${moneda(data.totalIngresos)}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="preview-metric h-100">
+                                <div class="fw-semibold mb-2">Deducciones</div>
+                                <table class="table table-sm mb-2"><tbody>${deducciones || '<tr><td colspan="2" class="text-center text-muted">Sin deducciones</td></tr>'}</tbody></table>
+                                <div class="text-end fw-semibold">Total: C$ ${moneda(data.totalDeducciones)}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="small text-muted mt-3">${data.observacion || ''}</div>
+                `);
+            }
+
+            function calcularLiquidacion() {
+                $.ajax({
+                    url: '@Url.Action("Calcular", "Liquidacion", new { area = "RecursosHumanos" })',
+                    type: 'POST',
+                    headers: { 'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val() },
+                    data: {
+                        empleadoId: $('#empleadoId').val(),
+                        fechaSalida: $('#fechaSalida').val(),
+                        tipoSalidaId: $('#tipoSalidaId').val(),
+                        ajustesJson: obtenerAjustesJson()
+                    },
+                    success: function (response) {
+                        renderPreview(response.data);
+                        $('#previewLiquidacionVacio').addClass('d-none');
+                        $('#previewLiquidacion').removeClass('d-none');
+                        $('#btnGenerarLiquidacion, #btnGenerarLiquidacionBottom').removeClass('d-none');
+                    },
+                    error: function (xhr) {
+                        Swal.fire({ icon: 'error', title: 'Error', text: xhr.responseJSON?.message ?? 'No fue posible calcular la liquidacion.' });
+                    }
+                });
+            }
+
+            $('#btnAgregarAjuste').on('click', function () {
+                agregarAjuste();
+            });
+
+            $(document).on('change', '.ajuste-tipo', function () {
+                const row = $(this).closest('tr');
+                const concepto = row.find('.ajuste-concepto');
+
+                if (concepto.hasClass('select2-hidden-accessible')) {
+                    concepto.select2('destroy');
+                }
+
+                concepto.html(opcionesConceptos($(this).val()));
+                inicializarSelectLiquidacion(concepto, 'Concepto');
+            });
+
+            $(document).on('click', '.btn-remover-ajuste', function () {
+                $(this).closest('tr').remove();
+            });
+
+            $('#btnCalcularLiquidacion, #btnCalcularLiquidacionBottom').on('click', calcularLiquidacion);
+
+            $('#formGenerarLiquidacion').submit(function (e) {
+                e.preventDefault();
+                Swal.fire({
+                    title: 'Generar liquidacion',
+                    text: 'Se guardara la liquidacion del colaborador seleccionado.',
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Si, generar',
+                    cancelButtonText: 'Cancelar',
+                    confirmButtonColor: '#0d6efd'
+                }).then((result) => {
+                    if (!result.isConfirmed) return;
+                    $.ajax({
+                        url: '@Url.Action("Generar", "Liquidacion", new { area = "RecursosHumanos" })',
+                        type: 'POST',
+                        headers: { 'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val() },
+                        data: {
+                            empleadoId: $('#empleadoId').val(),
+                            fechaSalida: $('#fechaSalida').val(),
+                            tipoSalidaId: $('#tipoSalidaId').val(),
+                            observacion: $('#observacion').val(),
+                            ajustesJson: obtenerAjustesJson()
+                        },
+                        success: function (response) {
+                            Swal.fire({ icon: 'success', title: 'Liquidacion generada', text: response.message })
+                                .then(() => window.location.href = '@Url.Action("Index", "Liquidacion", new { area = "RecursosHumanos" })');
+                        },
+                        error: function (xhr) {
+                            Swal.fire({ icon: 'error', title: 'Error', text: xhr.responseJSON?.message ?? 'Ocurrio un error inesperado.' });
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+}

@@ -263,5 +263,34 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 });
             }
         }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [SecurityFilter("Index")]
+        public async Task<IActionResult> Anular(RevisarAdelantoSalarioViewModel vm)
+        {
+            try
+            {
+                if (!PuedeEliminarRecurso())
+                    return JsonPermisoDenegado("anular adelantos de salario");
+
+                await _adelantoSalarioDataAccess.AnularPendienteAsync(vm, _userLoggedId);
+
+                return Json(new
+                {
+                    success = true,
+                    message = "La solicitud de adelanto fue anulada correctamente."
+                });
+            }
+            catch (Exception ex)
+            {
+                Response.StatusCode = 500;
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+        }
     }
 }

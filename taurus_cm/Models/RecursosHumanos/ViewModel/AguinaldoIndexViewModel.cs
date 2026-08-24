@@ -29,14 +29,19 @@
         public string Sucursal { get; set; } = "Sin sucursal";
 
         public DateTime? FechaIngreso { get; set; }
+        public DateTime FechaCorte { get; set; }
 
         public decimal SalarioBase { get; set; }
         public decimal SalarioPromedio { get; set; }
+        public decimal Viatico { get; set; }
+        public decimal ComisionMasAlta { get; set; }
 
         public int DiasLaborados { get; set; }
         public decimal MesesLaborados { get; set; }
 
         public decimal MontoAguinaldo { get; set; }
+
+        public decimal AdelantoAguinaldo { get; set; }
 
         public decimal INSS { get; set; }
         public decimal IR { get; set; }

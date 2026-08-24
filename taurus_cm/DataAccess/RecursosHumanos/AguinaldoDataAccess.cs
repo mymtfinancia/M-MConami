@@ -82,17 +82,21 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     SucursalTrabajoId = x.Empleado.SucursalTrabajoId,
 
                     FechaIngreso = x.FechaIngreso,
+                    FechaCorte = x.FechaCorte,
 
                     SalarioBase = x.SalarioBase,
                     SalarioPromedio = x.SalarioPromedio,
+                    Viatico = x.Viatico,
+                    ComisionMasAlta = x.ComisionMasAlta,
 
                     DiasLaborados = x.DiasLaborados,
                     MesesLaborados = x.MesesLaborados,
 
                     MontoAguinaldo = x.MontoAguinaldo,
+                    AdelantoAguinaldo = x.AdelantoAguinaldo,
 
-                    INSS = 0m,
-                    IR = 0m,
+                    INSS = x.Inss,
+                    IR = x.Ir,
 
                     NetoPagar = x.NetoPagar
                 })

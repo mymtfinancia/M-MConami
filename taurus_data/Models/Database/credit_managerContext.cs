@@ -506,6 +506,9 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.MontoAguinaldo)
                 .HasAnnotation("Relational:DefaultConstraintName", "DF_AguinaldoDetalle_Monto")
                 .HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.AdelantoAguinaldo)
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_AguinaldoDetalle_AdelantoAguinaldo")
+                .HasColumnType("decimal(18, 2)");
             entity.Property(e => e.NetoPagar)
                 .HasAnnotation("Relational:DefaultConstraintName", "DF_AguinaldoDetalle_Neto")
                 .HasColumnType("decimal(18, 2)");
@@ -515,6 +518,12 @@ public partial class credit_managerContext : DbContext
                 .HasColumnType("decimal(18, 2)");
             entity.Property(e => e.SalarioPromedio)
                 .HasAnnotation("Relational:DefaultConstraintName", "DF_AguinaldoDetalle_SalarioPromedio")
+                .HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.Viatico)
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_AguinaldoDetalle_Viatico")
+                .HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.ComisionMasAlta)
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_AguinaldoDetalle_ComisionMasAlta")
                 .HasColumnType("decimal(18, 2)");
 
             entity.HasOne(d => d.Aguinaldo).WithMany(p => p.AguinaldoDetalle)

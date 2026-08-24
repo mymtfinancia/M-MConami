@@ -545,32 +545,22 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             if (registro.CajaConfirmada)
                 throw new InvalidOperationException("Este adelanto ya fue confirmado por caja.");
 
-            if (!registro.CajaId.HasValue || registro.CajaId.Value <= 0)
-                throw new InvalidOperationException("La solicitud aprobada no tiene caja asignada. Debe aprobarse nuevamente indicando la caja.");
-
-            var cajaPermitida = await ObtenerCajasDisponiblesAsync();
-            if (!cajaPermitida.Any(x => x.IdCaja == registro.CajaId.Value))
-                throw new UnauthorizedAccessException("La caja asignada no esta disponible para tu sucursal.");
-
-            await using var transaction = await _context.Database.BeginTransactionAsync();
-
             await _context.Database.ExecuteSqlInterpolatedAsync($@"
-                EXEC RH.sp_CrearTransaccionCajaAdelantoSalario
-                    @IdCaja = {registro.CajaId.Value},
-                    @UsuarioId = {usuarioId},
-                    @MontoAprobado = {registro.Monto},
-                    @DeduccionId = {vm.DeduccionId}");
+                EXEC RH.sp_CrearTransaccionCajaSolicitudAdelantoSalario
+                    @DeduccionId = {vm.DeduccionId},
+                    @UsuarioId = {usuarioId}");
 
-            await _context.Database.ExecuteSqlInterpolatedAsync($@"
-                UPDATE RH.Deducciones
-                SET
-                    CajaConfirmada = 1,
-                    CajaConfirmadaPorId = {usuarioId},
-                    CajaConfirmadaEn = SYSDATETIME(),
-                    CajaConfirmacionObservacion = {vm.Observacion}
-                WHERE Id = {vm.DeduccionId}");
-
-            await transaction.CommitAsync();
+            if (!string.IsNullOrWhiteSpace(vm.Observacion))
+            {
+                await _context.Database.ExecuteSqlInterpolatedAsync($@"
+                    UPDATE RH.Deducciones
+                    SET CajaConfirmacionObservacion =
+                        CASE
+                            WHEN ISNULL(CajaConfirmacionObservacion, '') = '' THEN {vm.Observacion}
+                            ELSE CONCAT(CajaConfirmacionObservacion, ' | ', {vm.Observacion})
+                        END
+                    WHERE Id = {vm.DeduccionId}");
+            }
         }
 
         public async Task<AdelantoSalarioComprobanteViewModel> ObtenerComprobanteAsync(int deduccionId)
@@ -724,6 +714,43 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     RevisadoPorId = {usuarioId},
                     RevisadoEn = SYSDATETIME(),
                     ObservacionRevision = {vm.Observacion}
+                WHERE Id = {vm.DeduccionId}");
+        }
+
+        public async Task AnularPendienteAsync(RevisarAdelantoSalarioViewModel vm, Guid usuarioId)
+        {
+            if (!PuedeGestionarAdelantos(ObtenerUsuarioActual().IdPuesto))
+                throw new UnauthorizedAccessException("No tienes permisos para anular adelantos de salario.");
+
+            var registro = await ObtenerRegistroAdelantoParaRevisionAsync(vm.DeduccionId);
+            if (!await PuedeVerEmpleadoAsync(registro.EmpleadoId))
+                throw new UnauthorizedAccessException("No tienes permisos para anular este adelanto.");
+
+            if (!registro.EsPendiente)
+                throw new InvalidOperationException("Solo se pueden anular solicitudes pendientes sin aprobacion.");
+
+            var estadoAnuladoId = await ObtenerEstadoProcesoIdAsync("ANULADO", "RECHAZADO");
+            var observacion = string.IsNullOrWhiteSpace(vm.Observacion)
+                ? "Solicitud anulada antes de aprobacion."
+                : $"Solicitud anulada antes de aprobacion. Motivo: {vm.Observacion.Trim()}";
+
+            if (observacion.Length > 500)
+                observacion = observacion[..500];
+
+            await _context.Database.ExecuteSqlInterpolatedAsync($@"
+                UPDATE RH.Deducciones
+                SET
+                    Aprobado = 0,
+                    Activa = 0,
+                    EstadoProcesoId = {estadoAnuladoId},
+                    RevisadoPorId = {usuarioId},
+                    RevisadoEn = SYSDATETIME(),
+                    ObservacionRevision = {observacion},
+                    CajaConfirmada = 0,
+                    CajaConfirmadaPorId = NULL,
+                    CajaConfirmadaEn = NULL,
+                    CajaId = NULL,
+                    CajaConfirmacionObservacion = NULL
                 WHERE Id = {vm.DeduccionId}");
         }
 
@@ -1050,6 +1077,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     PuedeInactivar = puedeGestionar && x.Activa && (x.Aprobado ?? false),
                     PuedeAprobar = puedeGestionar && x.Activa && !(x.Aprobado ?? false),
                     PuedeRechazar = puedeGestionar && x.Activa && !(x.Aprobado ?? false),
+                    PuedeAnular = puedeGestionar && x.Activa && !(x.Aprobado ?? false),
                     PuedeConfirmarCaja = puedeConfirmarCaja
                         && x.Activa
                         && (x.Aprobado ?? false)

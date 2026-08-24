@@ -113,8 +113,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 {
                     new SqlParameter("@EmpleadoId", empleadoId),
                     new SqlParameter("@Anio", anio),
-                    new SqlParameter("@TipoCalculo", tipoCalculo),
-                    new SqlParameter("@FechaReferencia", (object?)fechaReferencia?.Date ?? DBNull.Value)
+                    new SqlParameter("@TipoCalculo", "AL_DIA"),
+                    new SqlParameter("@FechaReferencia", DBNull.Value)
                 });
 
             return filas.FirstOrDefault()
@@ -130,13 +130,14 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 throw new UnauthorizedAccessException("No tienes permisos para registrar adelantos para este colaborador.");
 
             await _context.Database.ExecuteSqlRawAsync(
-                "EXEC RH.sp_CrearSolicitudAdelantoAguinaldo @EmpleadoId, @Anio, @TipoCalculo, @FechaReferencia, @Observacion, @UsuarioId",
+                "EXEC RH.sp_CrearSolicitudAdelantoAguinaldo @EmpleadoId, @Anio, @TipoCalculo, @FechaReferencia, @MontoSolicitado, @Observacion, @UsuarioId",
                 new object[]
                 {
                     new SqlParameter("@EmpleadoId", vm.EmpleadoId),
                     new SqlParameter("@Anio", vm.Anio),
-                    new SqlParameter("@TipoCalculo", vm.TipoCalculo),
-                    new SqlParameter("@FechaReferencia", (object?)vm.FechaReferencia?.Date ?? DBNull.Value),
+                    new SqlParameter("@TipoCalculo", "AL_DIA"),
+                    new SqlParameter("@FechaReferencia", DBNull.Value),
+                    new SqlParameter("@MontoSolicitado", vm.MontoSolicitado),
                     new SqlParameter("@Observacion", (object?)vm.Observacion ?? DBNull.Value),
                     new SqlParameter("@UsuarioId", usuarioId)
                 });
