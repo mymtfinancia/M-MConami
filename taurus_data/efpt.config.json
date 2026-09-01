@@ -43,6 +43,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Catalogo].[ClasificacionCredito]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Catalogo].[Departamentos]",
          "ObjectType": 0
       },
@@ -552,6 +556,10 @@
       },
       {
          "Name": "[Credito].[CarteraPromotores_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Credito].[ClasificacionCredito_V]",
          "ObjectType": 3
       },
       {

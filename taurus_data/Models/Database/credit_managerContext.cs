@@ -67,6 +67,10 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<CiclosSalariales> CiclosSalariales { get; set; }
 
+    public virtual DbSet<ClasificacionCredito> ClasificacionCredito { get; set; }
+
+    public virtual DbSet<ClasificacionCreditoV> ClasificacionCreditoV { get; set; }
+
     public virtual DbSet<Clientes> Clientes { get; set; }
 
     public virtual DbSet<Clientes2V> Clientes2V { get; set; }
@@ -485,6 +489,12 @@ public partial class credit_managerContext : DbContext
 
             entity.HasIndex(e => new { e.AguinaldoId, e.EmpleadoId }, "UX_AguinaldoDetalle_Aguinaldo_Empleado").IsUnique();
 
+            entity.Property(e => e.AdelantoAguinaldo)
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_AguinaldoDetalle_AdelantoAguinaldo")
+                .HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.ComisionMasAlta)
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_AguinaldoDetalle_ComisionMasAlta")
+                .HasColumnType("decimal(18, 2)");
             entity.Property(e => e.CreadoEn)
                 .HasPrecision(0)
                 .HasDefaultValueSql("(sysdatetime())")
@@ -506,9 +516,6 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.MontoAguinaldo)
                 .HasAnnotation("Relational:DefaultConstraintName", "DF_AguinaldoDetalle_Monto")
                 .HasColumnType("decimal(18, 2)");
-            entity.Property(e => e.AdelantoAguinaldo)
-                .HasAnnotation("Relational:DefaultConstraintName", "DF_AguinaldoDetalle_AdelantoAguinaldo")
-                .HasColumnType("decimal(18, 2)");
             entity.Property(e => e.NetoPagar)
                 .HasAnnotation("Relational:DefaultConstraintName", "DF_AguinaldoDetalle_Neto")
                 .HasColumnType("decimal(18, 2)");
@@ -521,9 +528,6 @@ public partial class credit_managerContext : DbContext
                 .HasColumnType("decimal(18, 2)");
             entity.Property(e => e.Viatico)
                 .HasAnnotation("Relational:DefaultConstraintName", "DF_AguinaldoDetalle_Viatico")
-                .HasColumnType("decimal(18, 2)");
-            entity.Property(e => e.ComisionMasAlta)
-                .HasAnnotation("Relational:DefaultConstraintName", "DF_AguinaldoDetalle_ComisionMasAlta")
                 .HasColumnType("decimal(18, 2)");
 
             entity.HasOne(d => d.Aguinaldo).WithMany(p => p.AguinaldoDetalle)
@@ -1565,6 +1569,33 @@ public partial class credit_managerContext : DbContext
                 .HasMaxLength(50);
         });
 
+        modelBuilder.Entity<ClasificacionCredito>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Clasific__3214EC07550ECD79");
+
+            entity.ToTable("ClasificacionCredito", "Catalogo");
+
+            entity.Property(e => e.Activo).HasDefaultValue(true);
+            entity.Property(e => e.Codigo)
+                .IsRequired()
+                .HasMaxLength(5)
+                .IsUnicode(false);
+            entity.Property(e => e.DiasDesde).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.DiasHasta).HasColumnType("decimal(12, 2)");
+        });
+
+        modelBuilder.Entity<ClasificacionCreditoV>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("ClasificacionCredito_V", "Credito");
+
+            entity.Property(e => e.Clasificacion)
+                .HasMaxLength(5)
+                .IsUnicode(false);
+            entity.Property(e => e.PromedioDiasMora).HasColumnType("decimal(12, 2)");
+        });
+
         modelBuilder.Entity<Clientes>(entity =>
         {
             entity
@@ -1584,6 +1615,9 @@ public partial class credit_managerContext : DbContext
                 .IsUnicode(false);
             entity.Property(e => e.Celular)
                 .HasMaxLength(16)
+                .IsUnicode(false);
+            entity.Property(e => e.Clasificacion)
+                .HasMaxLength(5)
                 .IsUnicode(false);
             entity.Property(e => e.Cliente)
                 .IsRequired()
@@ -1624,6 +1658,7 @@ public partial class credit_managerContext : DbContext
                 .IsUnicode(false);
             entity.Property(e => e.MontoTotalDelCredito).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.Plazo).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.PromedioDiasMora).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.Promotor)
                 .IsRequired()
                 .HasMaxLength(100)
@@ -5629,6 +5664,9 @@ public partial class credit_managerContext : DbContext
                 .IsUnicode(false);
             entity.Property(e => e.ComentarioFinal)
                 .HasMaxLength(500)
+                .IsUnicode(false);
+            entity.Property(e => e.ComentarioPreAprovador)
+                .HasMaxLength(300)
                 .IsUnicode(false);
             entity.Property(e => e.CreadoEn).HasColumnType("datetime");
             entity.Property(e => e.CuotaCalculada).HasColumnType("decimal(12, 2)");
