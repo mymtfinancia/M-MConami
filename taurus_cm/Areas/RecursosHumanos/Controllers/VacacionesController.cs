@@ -1,4 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using OfficeOpenXml;
+using OfficeOpenXml.Style;
+using OfficeOpenXml.Table;
+using DrawingColor = System.Drawing.Color;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.DataAccess.RecursosHumanos;
 using taurus_cm.Models.RecursosHumanos.ViewModel;
@@ -32,13 +37,85 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             _vacacionesDataAccess = new VacacionesDataAccess(context, httpContextAccessor, applicationUser);
         }
         #region Listado de empleados activos
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(int? sucursalId = null)
         {
             ViewBag.Title = "Mis vacaciones";
-            var modelo = await _vacacionesDataAccess.ObtenerInicioAsync();
+            var modelo = await _vacacionesDataAccess.ObtenerInicioAsync(sucursalId);
             return View(modelo);
         }
         #endregion
+
+        [HttpPost]
+        [SecurityFilter("Index")]
+        public async Task<IActionResult> SaldosTabla(DataTableAjaxRequest dataTableRequest, int? sucursalId = null)
+        {
+            try
+            {
+                var dataTable = await _vacacionesDataAccess.ObtenerSaldosDatatableAsync(dataTableRequest, sucursalId);
+                return Json(dataTable);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                Response.StatusCode = 403;
+                return Json(new DataTableAjaxResult<VacacionEmpleadoListadoViewModel>
+                {
+                    Draw = dataTableRequest.Draw,
+                    RecordsTotal = 0,
+                    RecordsFiltered = 0,
+                    Data = new List<VacacionEmpleadoListadoViewModel>()
+                });
+            }
+        }
+
+        [SecurityFilter("Index")]
+        public async Task<IActionResult> DescargarExcelSaldos(int? sucursalId = null)
+        {
+            if (!PuedeDescargarRecurso())
+            {
+                TempData["error"] = "No tienes permiso para descargar el reporte de vacaciones.";
+                return RedirectToAction("Index");
+            }
+
+            var filas = await _vacacionesDataAccess.ObtenerSaldosExcelAsync(sucursalId);
+            return DescargarExcelSaldosVacaciones(filas, sucursalId);
+        }
+
+        [HttpGet]
+        [SecurityFilter("Index")]
+        public async Task<IActionResult> SucursalesFiltro(string? term = null)
+        {
+            var query = _context.Sucursal
+                .AsNoTracking()
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(term))
+            {
+                var filtro = term.Trim();
+                query = query.Where(x => (x.Nombre ?? string.Empty).Contains(filtro));
+            }
+
+            var sucursales = await query
+                .OrderBy(x => x.Nombre)
+                .Select(x => new
+                {
+                    id = x.Id,
+                    text = x.Nombre ?? "N/A"
+                })
+                .ToListAsync();
+
+            return Json(new
+            {
+                results = sucursales
+            });
+        }
+
+        [HttpGet]
+        [SecurityFilter("Index")]
+        public async Task<IActionResult> TopSaldosAltos(int? sucursalId = null)
+        {
+            var filas = await _vacacionesDataAccess.ObtenerTopSaldosAltosAsync(sucursalId);
+            return Json(filas);
+        }
         [SecurityFilter("Index")]
         public async Task<IActionResult> Bandeja(int? empleadoId = null)
         {
@@ -199,7 +276,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         [SecurityFilter("Index")]
         public async Task<IActionResult> Comprobante(int id)
         {
-            if (!PuedeDescargarRecurso())
+            if (!PuedeDescargarRecurso() && !_vacacionesDataAccess.UsuarioActualPuedeDescargarComprobanteCaja())
             {
                 TempData["error"] = "No tienes permiso para descargar comprobantes en este modulo.";
                 return RedirectToAction("Index");
@@ -364,7 +441,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         {
             try
             {
-                if (!PuedeEliminarRecurso())
+                if (!PuedeEditarRecurso() && !PuedeEliminarRecurso())
                     return JsonPermisoDenegado("anular solicitudes de vacaciones");
 
                 await _vacacionesDataAccess.AnularSolicitudAsync(id, _userLoggedId, observacionRevision);
@@ -384,6 +461,84 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                     message = ex.Message
                 });
             }
+        }
+
+        private IActionResult DescargarExcelSaldosVacaciones(List<VacacionEmpleadoListadoViewModel> filas, int? sucursalId)
+        {
+            using var package = new ExcelPackage();
+            var sheet = package.Workbook.Worksheets.Add("Saldos vacaciones");
+
+            sheet.Cells["A1:D1"].Merge = true;
+            sheet.Cells["A1"].Value = "REPORTE DE SALDOS DE VACACIONES";
+            sheet.Cells["A1"].Style.Font.Bold = true;
+            sheet.Cells["A1"].Style.Font.Size = 14;
+            sheet.Cells["A1"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+
+            sheet.Cells["A2:D2"].Merge = true;
+            sheet.Cells["A2"].Value = sucursalId.HasValue && filas.Any()
+                ? $"Sucursal: {filas.First().Sucursal}"
+                : "Todas las sucursales visibles";
+            sheet.Cells["A2"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+
+            sheet.Cells["A3:D3"].Merge = true;
+            sheet.Cells["A3"].Value = $"Generado: {DateTime.Now:dd/MM/yyyy hh:mm tt}";
+            sheet.Cells["A3"].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+            sheet.Cells["A3"].Style.Font.Color.SetColor(DrawingColor.DimGray);
+
+            var startRow = 5;
+            sheet.Cells[startRow, 1].Value = "Nombre del colaborador";
+            sheet.Cells[startRow, 2].Value = "Sucursal de trabajo";
+            sheet.Cells[startRow, 3].Value = "Saldo dias de vacaciones";
+            sheet.Cells[startRow, 4].Value = "Firma";
+
+            var row = startRow + 1;
+            foreach (var item in filas)
+            {
+                sheet.Cells[row, 1].Value = item.NombreEmpleado;
+                sheet.Cells[row, 2].Value = item.Sucursal;
+                sheet.Cells[row, 3].Value = item.SaldoDisponible;
+                sheet.Cells[row, 4].Value = string.Empty;
+                row++;
+            }
+
+            var lastRow = Math.Max(row - 1, startRow + 1);
+
+            if (!filas.Any())
+            {
+                sheet.Cells[startRow + 1, 1].Value = "No hay colaboradores para el filtro seleccionado.";
+            }
+
+            var tableRange = sheet.Cells[startRow, 1, lastRow, 4];
+            var table = sheet.Tables.Add(tableRange, "TablaSaldosVacaciones");
+            table.TableStyle = TableStyles.Medium2;
+            table.ShowFilter = true;
+            table.ShowTotal = filas.Any();
+
+            if (filas.Any())
+            {
+                table.Columns[0].TotalsRowLabel = "Total";
+                table.Columns[2].TotalsRowFunction = RowFunctions.Sum;
+                sheet.Cells[lastRow + 1, 3].Style.Numberformat.Format = "#,##0.0000";
+                sheet.Cells[lastRow + 1, 3].Style.Font.Bold = true;
+            }
+
+            sheet.Cells[startRow + 1, 3, lastRow, 3].Style.Numberformat.Format = "#,##0.0000";
+            sheet.Cells[startRow, 1, startRow, 4].Style.Font.Bold = true;
+            sheet.Cells[startRow, 1, lastRow, 4].Style.Border.Top.Style = ExcelBorderStyle.Thin;
+            sheet.Cells[startRow, 1, lastRow, 4].Style.Border.Left.Style = ExcelBorderStyle.Thin;
+            sheet.Cells[startRow, 1, lastRow, 4].Style.Border.Right.Style = ExcelBorderStyle.Thin;
+            sheet.Cells[startRow, 1, lastRow, 4].Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
+            sheet.Column(1).Width = 42;
+            sheet.Column(2).Width = 26;
+            sheet.Column(3).Width = 24;
+            sheet.Column(4).Width = 28;
+            sheet.View.FreezePanes(startRow + 1, 1);
+
+            var fileName = $"saldos-vacaciones-{DateTime.Now:yyyyMMddHHmm}.xlsx";
+            return File(
+                package.GetAsByteArray(),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                fileName);
         }
 
         private static List<VacacionSolicitudListadoViewModel> OrdenarSolicitudesVacaciones(

@@ -21,11 +21,17 @@ public partial class AguinaldoDetalle
 
     public decimal SalarioPromedio { get; set; }
 
+    public decimal Viatico { get; set; }
+
+    public decimal ComisionMasAlta { get; set; }
+
     public int DiasLaborados { get; set; }
 
     public decimal MesesLaborados { get; set; }
 
     public decimal MontoAguinaldo { get; set; }
+
+    public decimal AdelantoAguinaldo { get; set; }
 
     public decimal Inss { get; set; }
 

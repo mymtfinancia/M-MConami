@@ -200,7 +200,8 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 return Json(new
                 {
                     success = true,
-                    message = "El adelanto fue confirmado por caja correctamente."
+                    message = "El adelanto fue confirmado por caja correctamente.",
+                    comprobanteUrl = Url.Action(nameof(Comprobante), "AdelantoSalario", new { area = "RecursosHumanos", id = vm.DeduccionId })
                 });
             }
             catch (Exception ex)
@@ -211,6 +212,26 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                     success = false,
                     message = ex.Message
                 });
+            }
+        }
+
+        [HttpGet]
+        [SecurityFilter("Index")]
+        public async Task<IActionResult> Comprobante(int id)
+        {
+            try
+            {
+                if (id <= 0)
+                    return RedirectToAction(nameof(Historial));
+
+                var modelo = await _adelantoSalarioDataAccess.ObtenerComprobanteAsync(id);
+                ViewBag.Title = "Comprobante de adelanto";
+                return View(modelo);
+            }
+            catch (Exception ex)
+            {
+                TempData["error"] = ex.Message;
+                return RedirectToAction(nameof(Historial));
             }
         }
 
@@ -230,6 +251,35 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 {
                     success = true,
                     message = "La solicitud de adelanto fue rechazada correctamente."
+                });
+            }
+            catch (Exception ex)
+            {
+                Response.StatusCode = 500;
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [SecurityFilter("Index")]
+        public async Task<IActionResult> Anular(RevisarAdelantoSalarioViewModel vm)
+        {
+            try
+            {
+                if (!PuedeEliminarRecurso())
+                    return JsonPermisoDenegado("anular adelantos de salario");
+
+                await _adelantoSalarioDataAccess.AnularPendienteAsync(vm, _userLoggedId);
+
+                return Json(new
+                {
+                    success = true,
+                    message = "La solicitud de adelanto fue anulada correctamente."
                 });
             }
             catch (Exception ex)

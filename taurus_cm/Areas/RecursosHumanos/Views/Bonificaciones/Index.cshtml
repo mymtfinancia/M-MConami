@@ -242,7 +242,10 @@
                                         <option value="">Seleccione...</option>
                                         @foreach (var item in Model.Empleados)
                                         {
-                                            <option value="@item.EmpleadoId" data-nombre="@item.NombreEmpleado" data-codigo="@item.CodigoEmpleado">
+                                            <option value="@item.EmpleadoId"
+                                                    data-nombre="@item.NombreEmpleado"
+                                                    data-codigo="@item.CodigoEmpleado"
+                                                    data-viatico="@((item.BonoFijo + item.ViaticoExtra).ToString(System.Globalization.CultureInfo.InvariantCulture))">
                                                 @item.CodigoEmpleado - @item.NombreEmpleado (@item.Sucursal)
                                             </option>
                                         }
@@ -255,9 +258,10 @@
                                 var empleadoActual = Model.Empleados.FirstOrDefault(x => x.EsEmpleadoActual);
                                 <input type="hidden" id="empleadoNombreActual" value="@(empleadoActual?.NombreEmpleado ?? "Sin seleccionar")" />
                                 <input type="hidden" id="empleadoCodigoActual" value="@(empleadoActual?.CodigoEmpleado ?? "")" />
+                                <input type="hidden" id="empleadoViaticoActual" value="@(((empleadoActual?.BonoFijo ?? 0) + (empleadoActual?.ViaticoExtra ?? 0)).ToString(System.Globalization.CultureInfo.InvariantCulture))" />
                             }
 
-                            <div class="col-md-12">
+                            <div class="col-md-12 d-none" id="seccionResumenBonificacion">
                                 <div class="summary-box">
                                     <div class="row g-3">
                                         <div class="col-md-6">
@@ -272,6 +276,8 @@
                                 </div>
                             </div>
 
+                            <div class="col-12 @(Model.PuedeSeleccionarEmpleado ? "d-none" : "")" id="seccionDatosBonificacion">
+                                <div class="row g-3">
                             <div class="col-lg-6">
                                 <div class="border rounded-3 p-3 tipo-card active" data-value="UNICA">
                                     <div class="fw-semibold">Bonificacion unica</div>
@@ -306,8 +312,9 @@
                                 <select class="form-control" name="TipoNomina" id="TipoNomina">
                                     <option value="EMPLEADO" selected>Empleado</option>
                                     <option value="COMISION">Comisión</option>
+                                    <option value="PERIODO_PRUEBA">Periodo de prueba</option>
                                 </select>
-                                <div class="small text-muted mt-1">Empleado y comisión se procesan por separado.</div>
+                                <div class="small text-muted mt-1">Empleado, comisión y período de prueba se procesan por separado.</div>
                             </div>
 
                             <div class="col-md-4">
@@ -356,6 +363,8 @@
                             <div class="col-md-12">
                                 <label class="fw-semibold">Observacion</label>
                                 <textarea class="form-control" rows="3" name="Observacion" id="Observacion" placeholder="Comentario opcional..."></textarea>
+                            </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -440,13 +449,64 @@
                 $('#resumenEmpleado').text(codigo ? `${codigo} - ${nombre}` : nombre);
             }
 
+            function obtenerViaticoEmpleadoSeleccionado() {
+                const tieneSelector = $('#EmpleadoId option').length > 0;
+                const valor = tieneSelector
+                    ? ($('#EmpleadoId option:selected').data('viatico') || 0)
+                    : ($('#empleadoViaticoActual').val() || 0);
+
+                return parseFloat(valor) || 0;
+            }
+
+            function configurarVisibilidadFormulario() {
+                const empleadoId = $('#EmpleadoId').val();
+                const tieneEmpleado = empleadoId && empleadoId !== '0';
+                $('#seccionResumenBonificacion').toggleClass('d-none', !tieneEmpleado);
+                $('#seccionDatosBonificacion').toggleClass('d-none', !tieneEmpleado);
+            }
+
+            function configurarAplicacionPorDestino() {
+                const viatico = obtenerViaticoEmpleadoSeleccionado();
+                const puedeUsarViatico = viatico > 0;
+                const $tipoAplicacion = $('#TipoAplicacion');
+                const tipoNomina = ($('#TipoNomina').val() || 'EMPLEADO').toUpperCase();
+
+                $tipoAplicacion.empty();
+
+                if (tipoNomina === 'COMISION') {
+                    $tipoAplicacion.append(new Option('Viatico', 'BONO'));
+                    $tipoAplicacion.val('BONO');
+                    return;
+                }
+
+                $tipoAplicacion.append(new Option('Salario base', 'BASE'));
+
+                if (puedeUsarViatico) {
+                    $tipoAplicacion.append(new Option('Viatico', 'BONO'));
+                    $tipoAplicacion.append(new Option('Mixto', 'MIXTO'));
+                }
+
+                $tipoAplicacion.val(puedeUsarViatico ? 'BONO' : 'BASE');
+            }
+
             $('.tipo-card').on('click', function () {
                 configurarTipo($(this).data('value'));
             });
 
-            $('#EmpleadoId').on('change', actualizarEmpleadoResumen);
+            $('#EmpleadoId').on('change', function () {
+                actualizarEmpleadoResumen();
+                configurarVisibilidadFormulario();
+                configurarAplicacionPorDestino();
+            });
+
+            $('#TipoNomina').on('change', function () {
+                configurarAplicacionPorDestino();
+            });
+
             configurarTipo('UNICA');
             actualizarEmpleadoResumen();
+            configurarVisibilidadFormulario();
+            configurarAplicacionPorDestino();
 
             $('#formRegistroBonificacion').on('submit', function (e) {
                 e.preventDefault();

@@ -148,6 +148,9 @@ BEGIN
         @FechaInicioPromedio DATE,
         @MesFinPromedio DATE,
         @DiasLaborados INT = 0,
+        @MesesCompletosPeriodo INT = 0,
+        @DiasResidualesPeriodo INT = 0,
+        @FechaDespuesMeses DATE,
         @MesesLaborados DECIMAL(10,2) = 0,
         @SalarioBase DECIMAL(18,2) = 0,
         @BonoFijo DECIMAL(18,2) = 0,
@@ -156,6 +159,8 @@ BEGIN
         @SalarioMensualAguinaldo DECIMAL(18,2) = 0,
         @SalarioDiarioAguinaldo DECIMAL(18,2) = 0,
         @MontoAguinaldo DECIMAL(18,2) = 0,
+        @MontoAdelantadoPeriodo DECIMAL(18,2) = 0,
+        @MontoDisponibleAdelanto DECIMAL(18,2) = 0,
         @NominasCalculoJson NVARCHAR(MAX) = N'[]';
 
     SET @FechaReferenciaSolicitud = @FechaReferencia;
@@ -191,11 +196,33 @@ BEGIN
         END;
 
     IF @FechaIngresoPeriodo > @FechaCorteCalculo
+    BEGIN
         SET @DiasLaborados = 0;
+        SET @MesesLaborados = 0;
+    END
     ELSE
+    BEGIN
         SET @DiasLaborados = DATEDIFF(DAY, @FechaIngresoPeriodo, @FechaCorteCalculo) + 1;
 
-    SET @MesesLaborados = ROUND(@DiasLaborados / 30.00, 2);
+        SET @MesesCompletosPeriodo = DATEDIFF(MONTH, @FechaIngresoPeriodo, @FechaCorteCalculo);
+
+        IF DATEADD(MONTH, @MesesCompletosPeriodo, @FechaIngresoPeriodo) > @FechaCorteCalculo
+            SET @MesesCompletosPeriodo = @MesesCompletosPeriodo - 1;
+
+        IF @MesesCompletosPeriodo < 0
+            SET @MesesCompletosPeriodo = 0;
+
+        SET @FechaDespuesMeses = DATEADD(MONTH, @MesesCompletosPeriodo, @FechaIngresoPeriodo);
+        SET @DiasResidualesPeriodo = DATEDIFF(DAY, @FechaDespuesMeses, @FechaCorteCalculo);
+
+        IF @FechaDespuesMeses < @FechaCorteCalculo
+            SET @DiasResidualesPeriodo = @DiasResidualesPeriodo + 1;
+
+        IF @DiasResidualesPeriodo < 0
+            SET @DiasResidualesPeriodo = 0;
+
+        SET @MesesLaborados = ROUND(@MesesCompletosPeriodo + (@DiasResidualesPeriodo / 30.00), 2);
+    END
 
     IF @MesesLaborados > 12
         SET @MesesLaborados = 12;
@@ -207,7 +234,7 @@ BEGIN
     SET @MesFinPromedio =
         CASE
             WHEN @FechaReferenciaSolicitud > @FechaCortePeriodo THEN DATEFROMPARTS(@Anio, 11, 1)
-            ELSE DATEADD(MONTH, -1, DATEFROMPARTS(YEAR(@FechaReferenciaSolicitud), MONTH(@FechaReferenciaSolicitud), 1))
+            ELSE DATEFROMPARTS(YEAR(@FechaReferenciaSolicitud), MONTH(@FechaReferenciaSolicitud), 1)
         END;
 
     IF @MesFinPromedio < @FechaInicioPromedio
@@ -234,7 +261,7 @@ BEGIN
         WHERE NE.EmpleadoId = @EmpleadoId
           AND NP.FechaInicio <= @FechaCorteCalculo
           AND NP.FechaFin >= @FechaInicioPromedio
-          AND ISNULL(NP.TipoNomina, 'EMPLEADO') IN ('EMPLEADO','COMISION')
+          AND ISNULL(NP.TipoNomina, 'EMPLEADO') IN ('EMPLEADO','COMISION','PERIODO_PRUEBA')
           AND M.MesReferencia BETWEEN DATEFROMPARTS(YEAR(@FechaInicioPromedio), MONTH(@FechaInicioPromedio), 1)
                                   AND @MesFinPromedio
         GROUP BY M.MesReferencia
@@ -254,7 +281,7 @@ BEGIN
         WHERE D.EmpleadoId = @EmpleadoId
           AND ISNULL(D.Aprobado, 0) = 1
           AND ISNULL(D.PrestacionesLey, 0) = 1
-          AND ISNULL(D.TipoNomina, 'EMPLEADO') IN ('EMPLEADO','COMISION')
+          AND ISNULL(D.TipoNomina, 'EMPLEADO') IN ('EMPLEADO','COMISION','PERIODO_PRUEBA')
           AND ISNULL(D.Monto, 0) > 0
           AND ISNULL(D.Fecha, D.FechaInicio) BETWEEN @FechaInicioPromedio AND EOMONTH(@MesFinPromedio)
         GROUP BY YEAR(ISNULL(D.Fecha, D.FechaInicio)), MONTH(ISNULL(D.Fecha, D.FechaInicio))
@@ -274,7 +301,7 @@ BEGIN
         WHERE M.CantidadNominas >= 2
     )
     SELECT
-        @SalarioMasAlto6Meses = MAX(TotalMes)
+        @SalarioMasAlto6Meses = ISNULL(MAX(TotalMes), 0)
     FROM MesesCompletos;
 
     ;WITH MesesNominaJson AS
@@ -304,7 +331,7 @@ BEGIN
         WHERE NE.EmpleadoId = @EmpleadoId
           AND NP.FechaInicio <= @FechaCorteCalculo
           AND NP.FechaFin >= @FechaInicioPromedio
-          AND ISNULL(NP.TipoNomina, 'EMPLEADO') IN ('EMPLEADO','COMISION')
+          AND ISNULL(NP.TipoNomina, 'EMPLEADO') IN ('EMPLEADO','COMISION','PERIODO_PRUEBA')
           AND M.MesReferencia BETWEEN DATEFROMPARTS(YEAR(@FechaInicioPromedio), MONTH(@FechaInicioPromedio), 1)
                                   AND @MesFinPromedio
         GROUP BY M.MesReferencia
@@ -324,7 +351,7 @@ BEGIN
         WHERE D.EmpleadoId = @EmpleadoId
           AND ISNULL(D.Aprobado, 0) = 1
           AND ISNULL(D.PrestacionesLey, 0) = 1
-          AND ISNULL(D.TipoNomina, 'EMPLEADO') IN ('EMPLEADO','COMISION')
+          AND ISNULL(D.TipoNomina, 'EMPLEADO') IN ('EMPLEADO','COMISION','PERIODO_PRUEBA')
           AND ISNULL(D.Monto, 0) > 0
           AND ISNULL(D.Fecha, D.FechaInicio) BETWEEN @FechaInicioPromedio AND EOMONTH(@MesFinPromedio)
         GROUP BY YEAR(ISNULL(D.Fecha, D.FechaInicio)), MONTH(ISNULL(D.Fecha, D.FechaInicio))
@@ -364,23 +391,41 @@ BEGIN
     SET @SalarioDiarioAguinaldo = ROUND(@SalarioMensualAguinaldo / 30.00, 2);
 
     SELECT
+        @MontoAdelantadoPeriodo = ISNULL(SUM(S.MontoSolicitado), 0)
+    FROM RH.AdelantoAguinaldoSolicitudes S
+    INNER JOIN RH.EstadoProcesoRH EP
+        ON EP.Id = S.EstadoProcesoId
+    WHERE S.EmpleadoId = @EmpleadoId
+      AND S.Anio = @Anio
+      AND EP.Codigo NOT IN ('RECHAZADO','ANULADO');
+
+    SET @MontoDisponibleAdelanto =
+        CASE
+            WHEN @MontoAguinaldo - @MontoAdelantadoPeriodo < 0 THEN 0
+            ELSE @MontoAguinaldo - @MontoAdelantadoPeriodo
+        END;
+
+    SELECT
         @EmpleadoId AS EmpleadoId,
         @Anio AS Anio,
-        @TipoCalculo AS TipoCalculo,
-        @FechaInicioPeriodo AS FechaInicioPeriodo,
-        @FechaCorteCalculo AS FechaCorteCalculo,
+        ISNULL(@TipoCalculo, '') AS TipoCalculo,
+        ISNULL(@FechaInicioPeriodo, DATEFROMPARTS(@Anio - 1, 12, 1)) AS FechaInicioPeriodo,
+        ISNULL(@FechaCorteCalculo, DATEFROMPARTS(@Anio, 11, 30)) AS FechaCorteCalculo,
         @FechaIngresoOriginal AS FechaIngresoOriginal,
         @FechaIngresoPeriodo AS FechaIngresoPeriodo,
-        @SalarioBase AS SalarioBase,
-        @BonoFijo AS BonoFijo,
-        @SalarioContrato AS SalarioContrato,
-        @SalarioMasAlto6Meses AS SalarioMasAlto6Meses,
-        @SalarioMensualAguinaldo AS SalarioMensualAguinaldo,
-        @SalarioDiarioAguinaldo AS SalarioDiarioAguinaldo,
-        @DiasLaborados AS DiasLaborados,
-        @MesesLaborados AS MesesLaborados,
-        @MontoAguinaldo AS MontoAguinaldo,
-        @NominasCalculoJson AS NominasCalculoJson;
+        ISNULL(@SalarioBase, 0) AS SalarioBase,
+        ISNULL(@BonoFijo, 0) AS BonoFijo,
+        ISNULL(@SalarioContrato, 0) AS SalarioContrato,
+        ISNULL(@SalarioMasAlto6Meses, 0) AS SalarioMasAlto6Meses,
+        ISNULL(@SalarioMensualAguinaldo, 0) AS SalarioMensualAguinaldo,
+        ISNULL(@SalarioDiarioAguinaldo, 0) AS SalarioDiarioAguinaldo,
+        ISNULL(@DiasLaborados, 0) AS DiasLaborados,
+        ISNULL(@MesesLaborados, 0) AS MesesLaborados,
+        ISNULL(@MontoAguinaldo, 0) AS MontoAguinaldo,
+        ISNULL(@MontoAguinaldo, 0) AS MontoAguinaldoAcumulado,
+        ISNULL(@MontoAdelantadoPeriodo, 0) AS MontoAdelantadoPeriodo,
+        ISNULL(@MontoDisponibleAdelanto, 0) AS MontoDisponibleAdelanto,
+        ISNULL(@NominasCalculoJson, N'[]') AS NominasCalculoJson;
 END
 GO
 
@@ -390,6 +435,7 @@ CREATE OR ALTER PROCEDURE RH.sp_CrearSolicitudAdelantoAguinaldo
     @Anio INT,
     @TipoCalculo VARCHAR(20),
     @FechaReferencia DATE = NULL,
+    @MontoSolicitado DECIMAL(18,2) = NULL,
     @Observacion NVARCHAR(500) = NULL,
     @UsuarioId UNIQUEIDENTIFIER = NULL
 )
@@ -407,18 +453,6 @@ BEGIN
 
     IF @EstadoPendienteId IS NULL
         THROW 52802, 'No existe estado PENDIENTE/GENERADO para registrar la solicitud.', 1;
-
-    IF EXISTS
-    (
-        SELECT 1
-        FROM RH.AdelantoAguinaldoSolicitudes S
-        INNER JOIN RH.EstadoProcesoRH E
-            ON E.Id = S.EstadoProcesoId
-        WHERE S.EmpleadoId = @EmpleadoId
-          AND S.Anio = @Anio
-          AND E.Codigo NOT IN ('RECHAZADO','ANULADO')
-    )
-        THROW 52803, 'El colaborador ya tiene una solicitud de adelanto de aguinaldo para este periodo.', 1;
 
     DECLARE @Calc TABLE
     (
@@ -438,6 +472,9 @@ BEGIN
         DiasLaborados INT,
         MesesLaborados DECIMAL(10,2),
         MontoAguinaldo DECIMAL(18,2),
+        MontoAguinaldoAcumulado DECIMAL(18,2),
+        MontoAdelantadoPeriodo DECIMAL(18,2),
+        MontoDisponibleAdelanto DECIMAL(18,2),
         NominasCalculoJson NVARCHAR(MAX)
     );
 
@@ -447,6 +484,18 @@ BEGIN
         @Anio = @Anio,
         @TipoCalculo = @TipoCalculo,
         @FechaReferencia = @FechaReferencia;
+
+    SET @MontoSolicitado = ISNULL(@MontoSolicitado, 0);
+
+    IF @MontoSolicitado <= 0
+        THROW 52803, 'El monto solicitado debe ser mayor a cero.', 1;
+
+    IF @MontoSolicitado >
+       (
+           SELECT TOP 1 MontoDisponibleAdelanto
+           FROM @Calc
+       )
+        THROW 52806, 'El monto solicitado supera el disponible para adelanto de aguinaldo.', 1;
 
     INSERT INTO RH.AdelantoAguinaldoSolicitudes
     (
@@ -482,7 +531,7 @@ BEGIN
         SalarioMensualAguinaldo,
         DiasLaborados,
         MesesLaborados,
-        MontoAguinaldo,
+        @MontoSolicitado,
         @EstadoPendienteId,
         @Observacion,
         @UsuarioId

@@ -4,6 +4,7 @@ using taurus_cm.Models.RecursosHumanos.ViewModel;
 using taurus_data.Constants;
 using taurus_data.Interfaces;
 using taurus_data.Models.Database;
+using taurus_data.Models.Vendor;
 
 namespace taurus_cm.DataAccess.RecursosHumanos
 {
@@ -23,20 +24,23 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             _applicationUser = applicationUser;
         }
 
-        public async Task<VacacionesIndexViewModel> ObtenerInicioAsync()
+        public async Task<VacacionesIndexViewModel> ObtenerInicioAsync(int? sucursalId = null)
         {
             var usuario = ObtenerUsuarioActual();
             var empleadoActual = await ObtenerEmpleadoActualAsync();
 
             var empleadoIdsVisibles = await ObtenerEmpleadoIdsVisiblesAsync();
             var resumenSolicitudes = await ObtenerSolicitudesPorEmpleadosAgrupadasAsync(empleadoIdsVisibles);
+            var sucursalesVisibles = await ObtenerSucursalesVisiblesAsync(empleadoIdsVisibles);
 
             var modelo = new VacacionesIndexViewModel
             {
                 PuedeCrearSolicitud = empleadoActual != null || PuedeGestionarSolicitudes(usuario.IdPuesto),
-                PuedeVerBandeja = PuedeGestionarSolicitudes(usuario.IdPuesto),
+                PuedeVerBandeja = PuedeVerBandejaSolicitudes(usuario.IdPuesto),
                 PuedeSeleccionarEmpleado = PuedeGestionarSolicitudes(usuario.IdPuesto),
-                EmpleadoActualId = empleadoActual?.Id
+                EmpleadoActualId = empleadoActual?.Id,
+                SucursalId = sucursalId,
+                Sucursales = sucursalesVisibles
             };
 
             if (empleadoIdsVisibles.Count > 0)
@@ -44,7 +48,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 var empleados = await _context.Empleados
                     .Include(x => x.Cargo)
                     .AsNoTracking()
-                    .Where(x => empleadoIdsVisibles.Contains(x.Id))
+                    .Where(x => empleadoIdsVisibles.Contains(x.Id)
+                        && (!sucursalId.HasValue || sucursalId.Value <= 0 || x.SucursalTrabajoId == sucursalId.Value))
                     .Select(x => new
                     {
                         x.Id,
@@ -70,6 +75,19 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     })
                     .ToDictionaryAsync(x => x.EmpleadoId, x => x);
 
+                var diasGanadosDiarios = await _context.VacacionMovimiento
+                    .AsNoTracking()
+                    .Where(x => x.TipoMovimiento == "GANADO_DIARIO"
+                        && ((x.EmpleadoId.HasValue && empleadoIdsVisibles.Contains(x.EmpleadoId.Value))
+                            || empleadoIdsVisibles.Contains(x.VacacionEmpleado.EmpleadoId)))
+                    .GroupBy(x => x.EmpleadoId ?? x.VacacionEmpleado.EmpleadoId)
+                    .Select(x => new
+                    {
+                        EmpleadoId = x.Key,
+                        DiasGanados = x.Sum(y => y.Dias)
+                    })
+                    .ToDictionaryAsync(x => x.EmpleadoId, x => x.DiasGanados);
+
                 var sucursalesIds = empleados
                     .Where(x => x.SucursalTrabajoId.HasValue)
                     .Select(x => x.SucursalTrabajoId!.Value)
@@ -88,6 +106,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     .Select(x =>
                     {
                         saldos.TryGetValue(x.Id, out var saldo);
+                        diasGanadosDiarios.TryGetValue(x.Id, out var diasGanados);
                         resumenSolicitudes.TryGetValue(x.Id, out var solicitud);
 
                         return new VacacionEmpleadoListadoViewModel
@@ -101,7 +120,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                                 : "Sin sucursal",
                             FechaIngreso = x.FechaIngreso,
                             SaldoDisponible = saldo?.SaldoDisponible ?? 0,
-                            DiasGanados = saldo?.DiasGanados ?? 0,
+                            DiasGanados = diasGanados,
                             DiasTomados = saldo?.DiasTomados ?? 0,
                             TotalSolicitudes = solicitud?.TotalSolicitudes ?? 0,
                             UltimoEstadoCodigo = solicitud?.UltimoEstadoCodigo ?? string.Empty,
@@ -115,12 +134,66 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             return modelo;
         }
 
+        public async Task<DataTableAjaxResult<VacacionEmpleadoListadoViewModel>> ObtenerSaldosDatatableAsync(
+            DataTableAjaxRequest dataTableRequest,
+            int? sucursalId = null)
+        {
+            var dataTable = dataTableRequest.GetProcessed();
+            var modelo = await ObtenerInicioAsync(sucursalId);
+            var filas = modelo.Empleados.ToList();
+            var totalGlobal = filas.Count;
+
+            if (!string.IsNullOrWhiteSpace(dataTable.Search))
+            {
+                var search = dataTable.Search.Trim();
+                filas = filas
+                    .Where(x =>
+                        x.NombreEmpleado.Contains(search, StringComparison.OrdinalIgnoreCase)
+                        || x.CodigoEmpleado.Contains(search, StringComparison.OrdinalIgnoreCase)
+                        || x.Cargo.Contains(search, StringComparison.OrdinalIgnoreCase)
+                        || x.Sucursal.Contains(search, StringComparison.OrdinalIgnoreCase)
+                        || x.UltimoEstadoNombre.Contains(search, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
+
+            var totalFiltrado = filas.Count;
+            filas = OrdenarSaldosVacaciones(filas, dataTable.SortColumnName, dataTable.SortAscending);
+
+            var data = filas
+                .Skip(dataTable.Start)
+                .Take(dataTable.Length)
+                .ToList();
+
+            return new DataTableAjaxResult<VacacionEmpleadoListadoViewModel>
+            {
+                Draw = dataTable.Draw,
+                RecordsTotal = totalGlobal,
+                RecordsFiltered = totalFiltrado,
+                Data = data
+            };
+        }
+
+        public async Task<List<VacacionEmpleadoListadoViewModel>> ObtenerSaldosExcelAsync(int? sucursalId = null)
+        {
+            var modelo = await ObtenerInicioAsync(sucursalId);
+            return modelo.Empleados
+                .OrderBy(x => x.Sucursal)
+                .ThenBy(x => x.NombreEmpleado)
+                .ToList();
+        }
+
+        public async Task<List<VacacionEmpleadoListadoViewModel>> ObtenerTopSaldosAltosAsync(int? sucursalId = null)
+        {
+            var modelo = await ObtenerInicioAsync(sucursalId);
+            return modelo.TopSaldosAltos;
+        }
+
         public async Task<VacacionesBandejaViewModel> ObtenerBandejaAsync(int? empleadoId = null)
         {
             var usuario = ObtenerUsuarioActual();
 
-            if (!PuedeGestionarSolicitudes(usuario.IdPuesto))
-                throw new UnauthorizedAccessException("No tienes permisos para gestionar solicitudes de vacaciones.");
+            if (!PuedeVerBandejaSolicitudes(usuario.IdPuesto))
+                throw new UnauthorizedAccessException("No tienes permisos para ver solicitudes de vacaciones.");
 
             var empleadoIdsVisibles = await ObtenerEmpleadoIdsVisiblesAsync();
 
@@ -133,6 +206,14 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             }
 
             var solicitudes = await ObtenerSolicitudesPorEmpleadosAsync(empleadoIdsVisibles);
+            var puedeGestionar = PuedeGestionarSolicitudes(usuario.IdPuesto);
+
+            if (usuario.IdPuesto == (int)EnumPuestos.Cajero)
+            {
+                solicitudes = solicitudes
+                    .Where(x => string.Equals(x.EstadoCodigo, "APROBADO", StringComparison.OrdinalIgnoreCase))
+                    .ToList();
+            }
 
             string empleadoFiltroNombre = string.Empty;
 
@@ -147,7 +228,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
 
             return new VacacionesBandejaViewModel
             {
-                PuedeGestionar = true,
+                PuedeGestionar = puedeGestionar,
+                PuedeDescargarComprobante = puedeGestionar || usuario.IdPuesto == (int)EnumPuestos.Cajero,
                 Solicitudes = solicitudes,
                 EmpleadoFiltroId = empleadoId,
                 EmpleadoFiltroNombre = empleadoFiltroNombre
@@ -368,12 +450,12 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 .ToDictionaryAsync(x => x.EmpleadoId, x => x.Saldo);
 
             var movimientosMes = await _context.VacacionMovimiento
-                .Include(x => x.VacacionEmpleado)
                 .AsNoTracking()
-                .Where(x => empleadosIds.Contains(x.VacacionEmpleado.EmpleadoId)
+                .Where(x => x.EmpleadoId.HasValue
+                    && empleadosIds.Contains(x.EmpleadoId.Value)
                     && x.FechaMovimiento >= inicioMes
                     && x.FechaMovimiento <= finMes)
-                .GroupBy(x => x.VacacionEmpleado.EmpleadoId)
+                .GroupBy(x => x.EmpleadoId!.Value)
                 .Select(x => new
                 {
                     EmpleadoId = x.Key,
@@ -528,10 +610,30 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     .FirstOrDefaultAsync()
                 : null;
 
+            var institucion = await _context.DatosInstitucion
+                .AsNoTracking()
+                .Select(x => new
+                {
+                    x.Nombre,
+                    x.Acronimo,
+                    x.Eslogan,
+                    x.TelefonoSucursal,
+                    x.Celular,
+                    x.Logo
+                })
+                .FirstOrDefaultAsync();
+
             return new VacacionSolicitudComprobanteViewModel
             {
                 Id = solicitud.Id,
                 EmpleadoId = solicitud.EmpleadoId,
+                EmpresaNombre = institucion?.Nombre ?? "M&M T-Financia",
+                EmpresaAcronimo = institucion?.Acronimo ?? string.Empty,
+                EmpresaEslogan = institucion?.Eslogan ?? string.Empty,
+                EmpresaTelefono = institucion?.TelefonoSucursal ?? institucion?.Celular ?? string.Empty,
+                EmpresaLogoDataUri = institucion?.Logo != null && institucion.Logo.Length > 0
+                    ? $"data:image/png;base64,{Convert.ToBase64String(institucion.Logo)}"
+                    : string.Empty,
                 NombreEmpleado = $"{empleado.Nombres} {empleado.Apellidos}".Trim(),
                 CodigoEmpleado = empleado.CodigoEmpleado ?? string.Empty,
                 Cargo = empleado.Cargo ?? "Sin cargo",
@@ -546,6 +648,12 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 ObservacionRevision = solicitud.ObservacionRevision ?? string.Empty,
                 FechaResolucion = solicitud.FechaResolucion
             };
+        }
+
+        public bool UsuarioActualPuedeDescargarComprobanteCaja()
+        {
+            var usuario = ObtenerUsuarioActual();
+            return usuario.IdPuesto == (int)EnumPuestos.Cajero;
         }
 
         private Usuarios ObtenerUsuarioActual()
@@ -618,7 +726,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             }
 
             if (usuario.IdPuesto == (int)EnumPuestos.SupervisorDeCreditos
-                || usuario.IdPuesto == (int)EnumPuestos.GerenteOperativa)
+                || usuario.IdPuesto == (int)EnumPuestos.GerenteOperativa
+                || usuario.IdPuesto == (int)EnumPuestos.Cajero)
             {
                 return await query
                     .Where(x => x.SucursalTrabajoId == usuario.IdSucursal)
@@ -633,6 +742,40 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 : new HashSet<int>();
         }
 
+        private async Task<List<SucursalFiltroVacacionesViewModel>> ObtenerSucursalesVisiblesAsync(HashSet<int> empleadoIdsVisibles)
+        {
+            return await _context.Sucursal
+                .AsNoTracking()
+                .Select(x => new SucursalFiltroVacacionesViewModel
+                {
+                    Id = x.Id,
+                    Nombre = x.Nombre ?? "N/A"
+                })
+                .OrderBy(x => x.Nombre)
+                .ToListAsync();
+        }
+
+        private static List<VacacionEmpleadoListadoViewModel> OrdenarSaldosVacaciones(
+            List<VacacionEmpleadoListadoViewModel> filas,
+            string? sortColumn,
+            bool ascending)
+        {
+            IOrderedEnumerable<VacacionEmpleadoListadoViewModel> ordenado = (sortColumn ?? string.Empty).ToLowerInvariant() switch
+            {
+                "nombreempleado" => ascending ? filas.OrderBy(x => x.NombreEmpleado) : filas.OrderByDescending(x => x.NombreEmpleado),
+                "sucursal" => ascending ? filas.OrderBy(x => x.Sucursal) : filas.OrderByDescending(x => x.Sucursal),
+                "fechaingreso" => ascending ? filas.OrderBy(x => x.FechaIngreso) : filas.OrderByDescending(x => x.FechaIngreso),
+                "saldodisponible" => ascending ? filas.OrderBy(x => x.SaldoDisponible) : filas.OrderByDescending(x => x.SaldoDisponible),
+                "diasganados" => ascending ? filas.OrderBy(x => x.DiasGanados) : filas.OrderByDescending(x => x.DiasGanados),
+                "diastomados" => ascending ? filas.OrderBy(x => x.DiasTomados) : filas.OrderByDescending(x => x.DiasTomados),
+                "totalsolicitudes" => ascending ? filas.OrderBy(x => x.TotalSolicitudes) : filas.OrderByDescending(x => x.TotalSolicitudes),
+                "ultimoestadonombre" => ascending ? filas.OrderBy(x => x.UltimoEstadoNombre) : filas.OrderByDescending(x => x.UltimoEstadoNombre),
+                _ => ascending ? filas.OrderBy(x => x.NombreEmpleado) : filas.OrderByDescending(x => x.NombreEmpleado)
+            };
+
+            return ordenado.ToList();
+        }
+
         private bool PuedeGestionarSolicitudes(int idPuesto)
         {
             return idPuesto == (int)EnumPuestos.SuperAdministrador
@@ -640,6 +783,12 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 || idPuesto == (int)EnumPuestos.GerenteRegional
                 || idPuesto == (int)EnumPuestos.SupervisorDeCreditos
                 || idPuesto == (int)EnumPuestos.GerenteOperativa;
+        }
+
+        private bool PuedeVerBandejaSolicitudes(int idPuesto)
+        {
+            return PuedeGestionarSolicitudes(idPuesto)
+                || idPuesto == (int)EnumPuestos.Cajero;
         }
 
         private async Task ValidarAccesoGestionSolicitudAsync(int solicitudVacacionId, string accion)
@@ -724,13 +873,14 @@ namespace taurus_cm.DataAccess.RecursosHumanos
 
             var movimientos = await _context.VacacionMovimiento
                 .Include(x => x.VacacionEmpleado)
-                .Where(x => x.VacacionEmpleado.EmpleadoId == empleadoId)
+                .Where(x => x.EmpleadoId == empleadoId || x.VacacionEmpleado.EmpleadoId == empleadoId)
                 .OrderByDescending(x => x.FechaMovimiento)
                 .ThenByDescending(x => x.Id)
                 .Take(100)
                 .Select(x => new VacacionMovimientoViewModel
                 {
                     Id = x.Id,
+                    Anio = x.VacacionEmpleado.Anio,
                     FechaMovimiento = x.FechaMovimiento,
                     TipoMovimiento = x.TipoMovimiento,
                     Dias = x.Dias,
@@ -742,7 +892,11 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 .AsNoTracking()
                 .ToListAsync();
 
-            var solicitudes = await ObtenerSolicitudesPorEmpleadoAsync(empleadoId);
+            var diasGanadosDiariosTotal = await _context.VacacionMovimiento
+                .AsNoTracking()
+                .Where(x => x.TipoMovimiento == "GANADO_DIARIO"
+                    && (x.EmpleadoId == empleadoId || x.VacacionEmpleado.EmpleadoId == empleadoId))
+                .SumAsync(x => (decimal?)x.Dias) ?? 0;
 
             return new VacacionEmpleadoDetalleViewModel
             {
@@ -753,14 +907,13 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 Sucursal = sucursal ?? "Sin sucursal",
                 FechaIngreso = empleado.FechaIngreso,
                 SaldoTotalDias = saldos.Sum(x => x.SaldoDias),
-                DiasGanadosTotal = saldos.Sum(x => x.DiasGanados),
+                DiasGanadosTotal = diasGanadosDiariosTotal,
                 DiasTomadosTotal = saldos.Sum(x => x.DiasTomados),
                 DiasPagadosTotal = saldos.Sum(x => x.DiasPagados),
                 DiasLiquidadosTotal = saldos.Sum(x => x.DiasLiquidados),
                 PuedeCrearSolicitud = await PuedeCrearSolicitudParaEmpleadoAsync(empleado.Id),
                 SaldosPorAnio = saldos,
-                Movimientos = movimientos,
-                Solicitudes = solicitudes
+                Movimientos = movimientos
             };
         }
 

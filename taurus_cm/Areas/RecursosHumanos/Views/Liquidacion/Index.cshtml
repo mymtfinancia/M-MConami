@@ -12,6 +12,7 @@
 @section styles
 {
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
     <style>
         .page-subtitle { color: rgba(0,0,0,.6); }
         .kpi-pill {
@@ -36,6 +37,71 @@
         .table-nowrap td, .table-nowrap th { white-space: nowrap; }
         .preview-box { border: 1px solid rgba(0,0,0,.08); border-radius: 14px; background: #f8fafc; }
         .preview-metric { border: 1px solid rgba(0,0,0,.06); border-radius: 10px; background: #fff; padding: .75rem; }
+        #modalGenerar .modal-dialog-liquidacion-full {
+            width: calc(100vw - 2rem);
+            max-width: none;
+            height: calc(100vh - 2rem);
+            margin: 1rem auto;
+        }
+        #modalGenerar .modal-content {
+            height: 100%;
+            border-radius: 18px;
+            overflow: hidden;
+        }
+        #modalGenerar .modal-body {
+            overflow-y: auto;
+            background: #f8fafc;
+        }
+        #modalGenerar .modal-footer {
+            background: #fff;
+            box-shadow: 0 -8px 24px rgba(15,23,42,.06);
+        }
+        .liquidacion-work-panel {
+            border: 1px solid rgba(15,23,42,.08);
+            border-radius: 16px;
+            background: #fff;
+            padding: 1rem;
+            height: 100%;
+        }
+        .liquidacion-preview-panel {
+            min-height: 520px;
+        }
+        .liquidacion-panel-title {
+            font-size: .78rem;
+            font-weight: 700;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+            color: #64748b;
+        }
+        .liquidacion-sticky-actions {
+            position: sticky;
+            bottom: 0;
+            z-index: 2;
+        }
+        #modalGenerar .select2-container { width: 100% !important; }
+        #modalGenerar .select2-container--default .select2-selection--single {
+            min-height: 38px;
+            border-color: #ced4da;
+            display: flex;
+            align-items: center;
+        }
+        #modalGenerar .select2-container--default .select2-selection--single .select2-selection__rendered {
+            line-height: 38px;
+            padding-left: .75rem;
+        }
+        #modalGenerar .select2-container--default .select2-selection--single .select2-selection__arrow {
+            height: 38px;
+        }
+        @@media (max-width: 991.98px) {
+            #modalGenerar .modal-dialog-liquidacion-full {
+                width: 100vw;
+                height: 100vh;
+                margin: 0;
+            }
+            #modalGenerar .modal-content {
+                border-radius: 0;
+            }
+        }
     </style>
 }
 
@@ -87,10 +153,10 @@
                             </span>
                             @if (puedeEditar)
                             {
-                                <button class="btn btn-primary" data-toggle="modal" data-target="#modalGenerar">
+                                <a class="btn btn-primary" href="@Url.Action("GenerarLiquidacion", "Liquidacion", new { area = "RecursosHumanos" })">
                                     <i class="fas fa-plus me-2"></i>
                                     Nueva liquidacion
-                                </button>
+                                </a>
                             }
                         </div>
                     </div>
@@ -235,15 +301,21 @@
 </div>
 
 <div class="modal fade" id="modalGenerar" tabindex="-1">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-dialog-liquidacion-full">
         <div class="modal-content border-0 shadow">
             <form id="formGenerarLiquidacion">
                 @Html.AntiForgeryToken()
-                <div class="modal-header border-0">
-                    <h5 class="modal-title">
-                        <i class="fas fa-file-invoice-dollar text-primary me-2"></i>
-                        Generar liquidacion
-                    </h5>
+                <div class="modal-header border-0 bg-white">
+                    <div>
+                        <h5 class="modal-title mb-1">
+                            <i class="fas fa-file-invoice-dollar text-primary me-2"></i>
+                            Generar liquidacion
+                        </h5>
+                        <div class="small text-muted">Calcula, revisa y luego guarda la liquidacion del colaborador.</div>
+                    </div>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
                 </div>
                 <div class="modal-body">
                     <div class="alert alert-info border-0">
@@ -252,79 +324,98 @@
                     </div>
 
                     <div class="row g-3">
-                        <div class="col-md-12">
-                            <label class="fw-semibold">Empleado</label>
-                            <select class="form-control" name="empleadoId" id="empleadoId" required>
-                                <option value="">Seleccione...</option>
-                                @foreach (var item in Model.Empleados)
-                                {
-                                    <option value="@item.Id">@item.Texto</option>
-                                }
-                            </select>
-                        </div>
+                        <div class="col-lg-4">
+                            <div class="liquidacion-work-panel">
+                                <div class="liquidacion-panel-title mb-3">Datos de liquidacion</div>
 
-                        <div class="col-md-6">
-                            <label class="fw-semibold">Fecha de salida</label>
-                            <input type="date" class="form-control" name="fechaSalida" id="fechaSalida" required />
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="fw-semibold">Tipo de salida</label>
-                            <select class="form-control" name="tipoSalidaId" id="tipoSalidaId" required>
-                                <option value="">Seleccione...</option>
-                                @foreach (var item in Model.TiposSalida)
-                                {
-                                    <option value="@item.Id">@item.Nombre</option>
-                                }
-                            </select>
-                        </div>
-
-                        <div class="col-md-12">
-                            <label class="fw-semibold">Observacion</label>
-                            <textarea class="form-control" rows="4" name="observacion" id="observacion" placeholder="Observacion opcional..."></textarea>
-                        </div>
-
-                        <div class="col-md-12">
-                            <div class="border rounded-3 p-3 bg-light">
-                                <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <div>
-                                        <div class="fw-semibold">Ingresos / deducciones manuales</div>
-                                        <div class="small text-muted">Usa esto para pagos fuera de nomina, como comisiones, ajustes o rebajos puntuales.</div>
-                                    </div>
-                                    <button type="button" class="btn btn-sm btn-outline-primary" id="btnAgregarAjuste">
-                                        <i class="fas fa-plus me-1"></i>
-                                        Agregar
-                                    </button>
+                                <div class="mb-3">
+                                    <label class="fw-semibold">Empleado</label>
+                                    <select class="form-control" name="empleadoId" id="empleadoId" required>
+                                        <option value="">Seleccione...</option>
+                                        @foreach (var item in Model.Empleados)
+                                        {
+                                            <option value="@item.Id">@item.Texto</option>
+                                        }
+                                    </select>
                                 </div>
-                                <div class="table-responsive">
-                                    <table class="table table-sm mb-0" id="tblAjustesLiquidacion">
-                                        <thead>
-                                            <tr>
-                                                <th style="width: 140px;">Tipo</th>
-                                                <th>Concepto</th>
-                                                <th style="width: 160px;">Monto</th>
-                                                <th style="width: 50px;"></th>
-                                            </tr>
-                                        </thead>
-                                        <tbody></tbody>
-                                    </table>
+
+                                <div class="mb-3">
+                                    <label class="fw-semibold">Fecha de salida</label>
+                                    <input type="date" class="form-control" name="fechaSalida" id="fechaSalida" required />
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="fw-semibold">Tipo de salida</label>
+                                    <select class="form-control" name="tipoSalidaId" id="tipoSalidaId" required>
+                                        <option value="">Seleccione...</option>
+                                        @foreach (var item in Model.TiposSalida)
+                                        {
+                                            <option value="@item.Id">@item.Nombre</option>
+                                        }
+                                    </select>
+                                </div>
+
+                                <div class="mb-0">
+                                    <label class="fw-semibold">Observacion</label>
+                                    <textarea class="form-control" rows="5" name="observacion" id="observacion" placeholder="Observacion opcional..."></textarea>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="col-md-12">
-                            <div id="previewLiquidacion" class="preview-box p-3 d-none">
-                                <div class="d-flex justify-content-between align-items-center mb-3">
-                                    <h6 class="mb-0 text-primary">Vista previa del calculo</h6>
-                                    <span class="small text-muted">Revisa antes de generar</span>
+                        <div class="col-lg-8">
+                            <div class="liquidacion-work-panel liquidacion-preview-panel">
+                                <div class="d-flex justify-content-between align-items-start mb-3">
+                                    <div>
+                                        <div class="liquidacion-panel-title">Resultado y ajustes</div>
+                                        <div class="small text-muted">Agrega ajustes puntuales y calcula para revisar el desglose completo.</div>
+                                    </div>
                                 </div>
-                                <div id="previewContenido"></div>
+
+                                <div class="border rounded-3 p-3 bg-light mb-3">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <div>
+                                            <div class="fw-semibold">Ingresos / deducciones manuales</div>
+                                            <div class="small text-muted">Pagos fuera de nomina, comisiones, ajustes o rebajos puntuales.</div>
+                                        </div>
+                                        <button type="button" class="btn btn-sm btn-outline-primary" id="btnAgregarAjuste">
+                                            <i class="fas fa-plus me-1"></i>
+                                            Agregar
+                                        </button>
+                                    </div>
+                                    <div class="table-responsive">
+                                        <table class="table table-sm mb-0" id="tblAjustesLiquidacion">
+                                            <thead>
+                                                <tr>
+                                                    <th style="width: 140px;">Tipo</th>
+                                                    <th>Concepto</th>
+                                                    <th style="width: 160px;">Monto</th>
+                                                    <th style="width: 50px;"></th>
+                                                </tr>
+                                            </thead>
+                                            <tbody></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div id="previewLiquidacion" class="preview-box p-3 d-none">
+                                    <div class="d-flex justify-content-between align-items-center mb-3">
+                                        <h6 class="mb-0 text-primary">Vista previa del calculo</h6>
+                                        <span class="small text-muted">Revisa antes de generar</span>
+                                    </div>
+                                    <div id="previewContenido"></div>
+                                </div>
+
+                                <div id="previewLiquidacionVacio" class="preview-box p-5 text-center text-muted">
+                                    <i class="fas fa-calculator fa-3x mb-3 text-primary opacity-50"></i>
+                                    <h6 class="mb-1">Calcula para ver el resultado</h6>
+                                    <div>El desglose de ingresos, deducciones, prestaciones y neto aparecera aqui.</div>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="modal-footer border-0">
+                <div class="modal-footer border-0 liquidacion-sticky-actions">
                     <button type="button" class="btn btn-light" data-dismiss="modal">Cancelar</button>
                     <button type="button" class="btn btn-outline-primary" id="btnCalcularLiquidacion">
                         <i class="fas fa-calculator me-2"></i>
@@ -344,11 +435,40 @@
 {
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
     <script>
         $(document).ready(function () {
             var table = $('#tblLiquidaciones').DataTable({
                 pageLength: 10,
                 ordering: false
+            });
+
+            function inicializarSelectLiquidacion(selector, placeholder) {
+                const $selects = $(selector);
+
+                $selects.each(function () {
+                    const $select = $(this);
+
+                    if ($select.hasClass('select2-hidden-accessible')) {
+                        $select.select2('destroy');
+                    }
+
+                    $select.select2({
+                        width: '100%',
+                        placeholder: placeholder || 'Seleccione...',
+                        allowClear: true,
+                        dropdownParent: $('#modalGenerar')
+                    });
+                });
+            }
+
+            function inicializarSelectsModalLiquidacion() {
+                inicializarSelectLiquidacion('#empleadoId', 'Seleccione un colaborador');
+                inicializarSelectLiquidacion('#tipoSalidaId', 'Seleccione el tipo de salida');
+            }
+
+            $('#modalGenerar').on('shown.bs.modal', function () {
+                inicializarSelectsModalLiquidacion();
             });
 
             $('#inputSearch').on('keyup', function () { table.search(this.value).draw(); });
@@ -415,6 +535,10 @@
                         </td>
                     </tr>
                 `);
+
+                const row = $('#tblAjustesLiquidacion tbody tr').last();
+                inicializarSelectLiquidacion(row.find('.ajuste-tipo'), 'Tipo');
+                inicializarSelectLiquidacion(row.find('.ajuste-concepto'), 'Concepto');
             }
 
             function obtenerAjustesJson() {
@@ -536,7 +660,14 @@
 
             $(document).on('change', '.ajuste-tipo', function () {
                 const row = $(this).closest('tr');
-                row.find('.ajuste-concepto').html(opcionesConceptos($(this).val()));
+                const concepto = row.find('.ajuste-concepto');
+
+                if (concepto.hasClass('select2-hidden-accessible')) {
+                    concepto.select2('destroy');
+                }
+
+                concepto.html(opcionesConceptos($(this).val()));
+                inicializarSelectLiquidacion(concepto, 'Concepto');
             });
 
             $(document).on('click', '.btn-remover-ajuste', function () {
@@ -556,6 +687,7 @@
                     },
                     success: function (response) {
                         renderPreview(response.data);
+                        $('#previewLiquidacionVacio').addClass('d-none');
                         $('#previewLiquidacion').removeClass('d-none');
                         $('#btnGenerarLiquidacion').removeClass('d-none');
                     },
@@ -600,9 +732,16 @@
             });
 
             $('#modalGenerar').on('hidden.bs.modal', function () {
+                $('#empleadoId, #tipoSalidaId').each(function () {
+                    if ($(this).hasClass('select2-hidden-accessible')) {
+                        $(this).select2('destroy');
+                    }
+                });
+
                 $('#formGenerarLiquidacion')[0].reset();
                 $('#tblAjustesLiquidacion tbody').empty();
                 $('#previewLiquidacion').addClass('d-none');
+                $('#previewLiquidacionVacio').removeClass('d-none');
                 $('#previewContenido').html('');
                 $('#btnGenerarLiquidacion').addClass('d-none');
             });

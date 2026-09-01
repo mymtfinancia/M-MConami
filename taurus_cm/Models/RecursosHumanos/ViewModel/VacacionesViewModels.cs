@@ -3,6 +3,8 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
     public class VacacionesIndexViewModel
     {
         public List<VacacionEmpleadoListadoViewModel> Empleados { get; set; } = new();
+        public List<SucursalFiltroVacacionesViewModel> Sucursales { get; set; } = new();
+        public int? SucursalId { get; set; }
         public List<VacacionEmpleadoListadoViewModel> TopSaldosAltos => Empleados
             .OrderByDescending(x => x.SaldoDisponible)
             .Take(10)
@@ -40,6 +42,7 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
     {
         public List<VacacionSolicitudListadoViewModel> Solicitudes { get; set; } = new();
         public bool PuedeGestionar { get; set; }
+        public bool PuedeDescargarComprobante { get; set; }
         public int? EmpleadoFiltroId { get; set; }
         public string EmpleadoFiltroNombre { get; set; } = string.Empty;
     }
@@ -116,7 +119,6 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public bool PuedeCrearSolicitud { get; set; }
         public List<VacacionSaldoResumenViewModel> SaldosPorAnio { get; set; } = new();
         public List<VacacionMovimientoViewModel> Movimientos { get; set; } = new();
-        public List<VacacionSolicitudListadoViewModel> Solicitudes { get; set; } = new();
     }
 
     public class VacacionSaldoResumenViewModel
@@ -135,6 +137,7 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
     public class VacacionMovimientoViewModel
     {
         public int Id { get; set; }
+        public int Anio { get; set; }
         public DateTime FechaMovimiento { get; set; }
         public string TipoMovimiento { get; set; } = string.Empty;
         public decimal Dias { get; set; }
@@ -186,6 +189,11 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
     {
         public int Id { get; set; }
         public int EmpleadoId { get; set; }
+        public string EmpresaNombre { get; set; } = string.Empty;
+        public string EmpresaAcronimo { get; set; } = string.Empty;
+        public string EmpresaEslogan { get; set; } = string.Empty;
+        public string EmpresaTelefono { get; set; } = string.Empty;
+        public string EmpresaLogoDataUri { get; set; } = string.Empty;
         public string NombreEmpleado { get; set; } = string.Empty;
         public string CodigoEmpleado { get; set; } = string.Empty;
         public string Cargo { get; set; } = string.Empty;

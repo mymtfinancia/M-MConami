@@ -22,6 +22,8 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public string Cargo { get; set; } = string.Empty;
         public string Sucursal { get; set; } = string.Empty;
         public DateTime? FechaIngreso { get; set; }
+        public decimal BonoFijo { get; set; }
+        public decimal ViaticoExtra { get; set; }
         public int TotalBonificacionesActivas { get; set; }
         public decimal MontoBonificacionesActivas { get; set; }
         public DateTime? UltimoMovimiento { get; set; }
@@ -38,6 +40,7 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public DateTime? FechaIngreso { get; set; }
         public decimal SalarioBase { get; set; }
         public decimal BonoFijo { get; set; }
+        public decimal ViaticoExtra { get; set; }
         public bool PuedeCrearRegistro { get; set; }
         public bool PuedeDescartarRegistro { get; set; }
         public List<BonificacionRegistroListadoViewModel> Bonificaciones { get; set; } = new();
@@ -75,6 +78,7 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
             TipoNomina switch
             {
                 "COMISION" => "Comision",
+                "PERIODO_PRUEBA" => "Periodo de prueba",
                 _ => "Empleado"
             };
     }

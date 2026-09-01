@@ -81,7 +81,13 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<CobrosDelDiaV> CobrosDelDiaV { get; set; }
 
+    public virtual DbSet<ComisionesMensualesRhV> ComisionesMensualesRhV { get; set; }
+
     public virtual DbSet<ComisionesMensualesV> ComisionesMensualesV { get; set; }
+
+    public virtual DbSet<ComisionesRevisionRh> ComisionesRevisionRh { get; set; }
+
+    public virtual DbSet<ComisionesRevisionRhV> ComisionesRevisionRhV { get; set; }
 
     public virtual DbSet<ComiteMoraHistorico> ComiteMoraHistorico { get; set; }
 
@@ -506,6 +512,9 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.MontoAguinaldo)
                 .HasAnnotation("Relational:DefaultConstraintName", "DF_AguinaldoDetalle_Monto")
                 .HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.AdelantoAguinaldo)
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_AguinaldoDetalle_AdelantoAguinaldo")
+                .HasColumnType("decimal(18, 2)");
             entity.Property(e => e.NetoPagar)
                 .HasAnnotation("Relational:DefaultConstraintName", "DF_AguinaldoDetalle_Neto")
                 .HasColumnType("decimal(18, 2)");
@@ -515,6 +524,12 @@ public partial class credit_managerContext : DbContext
                 .HasColumnType("decimal(18, 2)");
             entity.Property(e => e.SalarioPromedio)
                 .HasAnnotation("Relational:DefaultConstraintName", "DF_AguinaldoDetalle_SalarioPromedio")
+                .HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.Viatico)
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_AguinaldoDetalle_Viatico")
+                .HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.ComisionMasAlta)
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_AguinaldoDetalle_ComisionMasAlta")
                 .HasColumnType("decimal(18, 2)");
 
             entity.HasOne(d => d.Aguinaldo).WithMany(p => p.AguinaldoDetalle)
@@ -1876,6 +1891,28 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.Tasa).HasColumnType("decimal(12, 4)");
         });
 
+        modelBuilder.Entity<ComisionesMensualesRhV>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("comisionesMensualesRH_V", "Comisiones");
+
+            entity.Property(e => e.Comision).HasColumnType("decimal(14, 2)");
+            entity.Property(e => e.FechaGeneracion).HasColumnType("date");
+            entity.Property(e => e.Nombre)
+                .HasMaxLength(511)
+                .IsUnicode(false);
+            entity.Property(e => e.PorMora).HasColumnType("decimal(5, 2)");
+            entity.Property(e => e.Puesto)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.RecuperacionMes).HasColumnType("decimal(14, 2)");
+            entity.Property(e => e.Sucursal)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.UserId).HasMaxLength(450);
+        });
+
         modelBuilder.Entity<ComisionesMensualesV>(entity =>
         {
             entity
@@ -1895,6 +1932,46 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.Sucursal)
                 .HasMaxLength(50)
                 .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<ComisionesRevisionRh>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Comision__3214EC074F7AEA02");
+
+            entity.ToTable("ComisionesRevisionRH", "Comisiones");
+
+            entity.Property(e => e.ComisionCalculada).HasColumnType("decimal(14, 2)");
+            entity.Property(e => e.FechaComision).HasColumnType("date");
+            entity.Property(e => e.FechaModificacion).HasColumnType("datetime");
+            entity.Property(e => e.FechaRegistro).HasColumnType("datetime");
+            entity.Property(e => e.MontoApoyo).HasColumnType("decimal(14, 2)");
+            entity.Property(e => e.MontoTitular).HasColumnType("decimal(14, 2)");
+        });
+
+        modelBuilder.Entity<ComisionesRevisionRhV>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("comisionesRevisionRH_V", "Comisiones");
+
+            entity.Property(e => e.ComisionCalculada).HasColumnType("decimal(14, 2)");
+            entity.Property(e => e.FechaGeneracion).HasColumnType("date");
+            entity.Property(e => e.FechaModificacion).HasColumnType("datetime");
+            entity.Property(e => e.FechaRegistro).HasColumnType("datetime");
+            entity.Property(e => e.MontoApoyo).HasColumnType("decimal(14, 2)");
+            entity.Property(e => e.MontoTitular).HasColumnType("decimal(14, 2)");
+            entity.Property(e => e.Nombre)
+                .HasMaxLength(511)
+                .IsUnicode(false);
+            entity.Property(e => e.PorMora).HasColumnType("decimal(5, 2)");
+            entity.Property(e => e.Puesto)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.RecuperacionMes).HasColumnType("decimal(14, 2)");
+            entity.Property(e => e.Sucursal)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.UserId).HasMaxLength(450);
         });
 
         modelBuilder.Entity<ComiteMoraHistorico>(entity =>
@@ -3091,6 +3168,7 @@ public partial class credit_managerContext : DbContext
                 .HasMaxLength(20);
             entity.Property(e => e.TipoSangre).HasMaxLength(5);
             entity.Property(e => e.UsuarioVinculadoId).HasMaxLength(450);
+            entity.Property(e => e.ViaticoExtra).HasColumnType("decimal(12, 2)");
 
             entity.HasOne(d => d.Cargo).WithMany(p => p.Empleados)
                 .HasForeignKey(d => d.CargoId)
@@ -3958,6 +4036,7 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.DistPrincipal).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.DistSeguro).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.Estado)
+                .IsRequired()
                 .HasMaxLength(50)
                 .IsUnicode(false);
             entity.Property(e => e.Fecha).HasColumnType("datetime");
@@ -3976,7 +4055,8 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.SaldoActual).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.SaldoAnterior).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.Situacion)
-                .HasMaxLength(50)
+                .IsRequired()
+                .HasMaxLength(30)
                 .IsUnicode(false);
             entity.Property(e => e.Sucursal)
                 .HasMaxLength(50)
@@ -6138,19 +6218,19 @@ public partial class credit_managerContext : DbContext
                 .HasAnnotation("Relational:DefaultConstraintName", "DF_VacacionEmpleado_CreadoEn");
             entity.Property(e => e.DiasGanados)
                 .HasAnnotation("Relational:DefaultConstraintName", "DF_VacacionEmpleado_Ganados")
-                .HasColumnType("decimal(10, 2)");
+                .HasColumnType("decimal(10, 4)");
             entity.Property(e => e.DiasLiquidados)
                 .HasAnnotation("Relational:DefaultConstraintName", "DF_VacacionEmpleado_Liquidados")
-                .HasColumnType("decimal(10, 2)");
+                .HasColumnType("decimal(10, 4)");
             entity.Property(e => e.DiasPagados)
                 .HasAnnotation("Relational:DefaultConstraintName", "DF_VacacionEmpleado_Pagados")
-                .HasColumnType("decimal(10, 2)");
+                .HasColumnType("decimal(10, 4)");
             entity.Property(e => e.DiasTomados)
                 .HasAnnotation("Relational:DefaultConstraintName", "DF_VacacionEmpleado_Tomados")
-                .HasColumnType("decimal(10, 2)");
+                .HasColumnType("decimal(10, 4)");
             entity.Property(e => e.SaldoDias)
-                .HasComputedColumnSql("((([DiasGanados]-[DiasTomados])-[DiasPagados])-[DiasLiquidados])", false)
-                .HasColumnType("decimal(13, 2)");
+                .HasComputedColumnSql("(CONVERT([decimal](13,4),(([DiasGanados]-[DiasTomados])-[DiasPagados])-[DiasLiquidados]))", false)
+                .HasColumnType("decimal(13, 4)");
 
             entity.HasOne(d => d.Empleado).WithMany(p => p.VacacionEmpleado)
                 .HasForeignKey(d => d.EmpleadoId)
@@ -6162,13 +6242,15 @@ public partial class credit_managerContext : DbContext
         {
             entity.ToTable("VacacionMovimiento", "RH");
 
+            entity.HasIndex(e => new { e.EmpleadoId, e.FechaMovimiento }, "IX_VacacionMovimiento_Empleado_Fecha");
+
             entity.HasIndex(e => new { e.VacacionEmpleadoId, e.FechaMovimiento }, "IX_VacacionMovimiento_VacacionEmpleado_Fecha");
 
             entity.Property(e => e.CreadoEn)
                 .HasPrecision(0)
                 .HasDefaultValueSql("(sysdatetime())")
                 .HasAnnotation("Relational:DefaultConstraintName", "DF_VacacionMovimiento_CreadoEn");
-            entity.Property(e => e.Dias).HasColumnType("decimal(10, 2)");
+            entity.Property(e => e.Dias).HasColumnType("decimal(10, 4)");
             entity.Property(e => e.EsCierreMensual).HasAnnotation("Relational:DefaultConstraintName", "DF_VacacionMovimiento_EsCierreMensual_Temp");
             entity.Property(e => e.FechaMovimiento).HasColumnType("date");
             entity.Property(e => e.Observacion).HasMaxLength(500);
@@ -6176,6 +6258,10 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.TipoMovimiento)
                 .IsRequired()
                 .HasMaxLength(30);
+
+            entity.HasOne(d => d.Empleado).WithMany(p => p.VacacionMovimiento)
+                .HasForeignKey(d => d.EmpleadoId)
+                .HasConstraintName("FK_VacacionMovimiento_Empleado");
 
             entity.HasOne(d => d.VacacionEmpleado).WithMany(p => p.VacacionMovimiento)
                 .HasForeignKey(d => d.VacacionEmpleadoId)

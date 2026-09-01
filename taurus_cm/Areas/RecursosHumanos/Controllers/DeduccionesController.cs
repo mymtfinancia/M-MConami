@@ -31,6 +31,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             return View(modelo);
         }
 
+        [SecurityFilter("Index")]
         public async Task<IActionResult> DetalleEmpleado(int id)
         {
             try
@@ -57,6 +58,31 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         {
             TempData["warning"] = "Las deducciones de creditos personales ahora se generan automaticamente al calcular la nomina.";
             return RedirectToAction(nameof(Index));
+        }
+
+        [HttpGet]
+        [SecurityFilter("Index")]
+        public async Task<IActionResult> TiposNominaDisponibles(int empleadoId)
+        {
+            try
+            {
+                var tipos = await _deduccionesDataAccess.ObtenerTiposNominaDisponiblesAsync(empleadoId);
+
+                return Json(new
+                {
+                    success = true,
+                    data = tipos
+                });
+            }
+            catch (Exception ex)
+            {
+                Response.StatusCode = 500;
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
         }
 
         [HttpGet]
@@ -105,7 +131,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         {
             try
             {
-                if (!PuedeEliminarRecurso())
+                if (!PuedeEditarRecurso() && !PuedeEliminarRecurso())
                     return JsonPermisoDenegado("descartar deducciones");
 
                 await _deduccionesDataAccess.DescartarRegistroAsync(deduccionId, motivo);

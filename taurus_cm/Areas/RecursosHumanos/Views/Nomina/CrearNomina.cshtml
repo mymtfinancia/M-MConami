@@ -2,12 +2,14 @@
 @model NominaViewModels.GestionNominaViewModel
 @{
     ViewBag.Title = "Gestión de Nómina";
-    var esNominaEmpleado = Model.TipoNomina == "EMPLEADO";
-    var controllerGestion = esNominaEmpleado ? "Nomina" : "NominaComision";
-    var actionListado = esNominaEmpleado ? "PeriodosNomina" : "PeriodosComision";
-    var actionGenerar = esNominaEmpleado ? "GenerarNomina" : "GenerarComision";
-    var actionConfirmarCierre = esNominaEmpleado ? "ConfirmarCierreNomina" : "ConfirmarCierreComision";
-    var actionExcelEspecial = esNominaEmpleado ? "ExcelNominaPeriodo" : "ExcelNominaComision";
+    var tipoNominaActual = (Model.TipoNomina ?? "EMPLEADO").ToUpperInvariant();
+    var esNominaEmpleado = tipoNominaActual == "EMPLEADO";
+    var esPeriodoPrueba = tipoNominaActual == "PERIODO_PRUEBA";
+    var controllerGestion = (ViewBag.ControllerNomina as string) ?? (tipoNominaActual == "COMISION" ? "NominaComision" : esPeriodoPrueba ? "NominaPeriodoPrueba" : "Nomina");
+    var actionListado = (ViewBag.ActionListado as string) ?? (tipoNominaActual == "COMISION" ? "PeriodosComision" : esPeriodoPrueba ? "PeriodosPeriodoPrueba" : "PeriodosNomina");
+    var actionGenerar = (ViewBag.ActionGenerar as string) ?? (tipoNominaActual == "COMISION" ? "GenerarComision" : esPeriodoPrueba ? "GenerarPeriodoPrueba" : "GenerarNomina");
+    var actionConfirmarCierre = (ViewBag.ActionConfirmarCierre as string) ?? (tipoNominaActual == "COMISION" ? "ConfirmarCierreComision" : esPeriodoPrueba ? "ConfirmarCierrePeriodoPrueba" : "ConfirmarCierreNomina");
+    var actionExcelEspecial = (ViewBag.ActionExcel as string) ?? (tipoNominaActual == "COMISION" ? "ExcelNominaComision" : esPeriodoPrueba ? "ExcelNominaPeriodoPrueba" : "ExcelNominaPeriodo");
     taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
     var puedeEditar = securityModel?.PermisoPorRecurso.PuedeEditar == true;
     var puedeDescargar = securityModel?.PermisoPorRecurso.DescargaReportes == true;
@@ -17,6 +19,8 @@
         .OrderBy(x => x.Key.Sucursal)
         .Select(x => x.Key)
         .ToList() ?? new();
+    var revisionComision = ViewBag.RevisionComision as ComisionRevisionEstadoViewModel;
+    var generarComisionBloqueado = tipoNominaActual == "COMISION" && (revisionComision == null || !revisionComision.TodoRevisado || revisionComision.TieneInconsistencias);
 }
 
 @section styles {
@@ -168,9 +172,17 @@
                                 <div class="d-inline-flex flex-wrap gap-2 align-items-center">
                                     @if (puedeEditar)
                                     {
+                                        @if (tipoNominaActual == "COMISION")
+                                        {
+                                            <a href="@Url.Action("RevisionComision", "NominaComision", new { area = "RecursosHumanos", id = Model.PeriodoId })"
+                                               class="btn btn-white text-info border">
+                                                <i class="fas fa-tasks me-2"></i>Revisar comisiones
+                                            </a>
+                                        }
+
                                         <form id="frmGenerarNomina" action="@Url.Action(actionGenerar, controllerGestion, new { area = "RecursosHumanos" })" method="post" class="d-inline">
                                             <input type="hidden" name="id" value="@Model.PeriodoId" />
-                                            <button type="button" id="btnGenerar" class="btn btn-white text-primary border">
+                                            <button type="button" id="btnGenerar" class="btn btn-white text-primary border" @(generarComisionBloqueado ? "disabled" : "")>
                                                 <i class="fas fa-calculator me-2"></i>Generar nómina
                                             </button>
                                         </form>
@@ -181,7 +193,7 @@
                                         </a>
                                     }
 
-                                    @if (puedeDescargar)
+                                    @if (puedeDescargar && tipoNominaActual != "COMISION")
                                     {
                                         <div class="dropdown d-inline-block">
                                             <button type="button"
@@ -247,6 +259,14 @@
                                 </div>
                             </div>
                         </div>
+                        @if (generarComisionBloqueado)
+                        {
+                            <div class="alert alert-warning mt-3 mb-0">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Antes de generar la nómina de comisión debes completar la revisión por sucursal.
+                                Revisadas: @(revisionComision?.SucursalesRevisadas ?? 0) / @(revisionComision?.TotalSucursales ?? 0).
+                            </div>
+                        }
                         <div class="mt-3 row g-2 align-items-end">
                             <div class="col-md-4 col-lg-3">
                                 <label class="form-label text-uppercase text-muted-2 mb-1" style="font-size: 0.72rem;">Sucursal de trabajo</label>
@@ -289,7 +309,11 @@
                                     var index = 1;
                                     foreach (var item in Model.Detalles)
                                     {
-                                        <tr data-sucursal-id="@(item.SucursalTrabajoId?.ToString() ?? "")">
+                                        <tr data-sucursal-id="@(item.SucursalTrabajoId?.ToString() ?? "")"
+                                            data-ingresos-base="@item.IngresosBase.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                            data-ingresos-bono="@item.IngresosBono.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                            data-deducciones="@item.Deducciones.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                                            data-neto="@item.Neto.ToString(System.Globalization.CultureInfo.InvariantCulture)">
                                             <td class="ps-4 text-muted">@index</td>
 
                                             <td>
@@ -306,7 +330,11 @@
                                                            data-detalle-completo-url="@Url.Action("DetNominaEmpleado", controllerGestion, new { area = "RecursosHumanos", id = item.NominaEmpleadoId })">
                                                             @item.NombreCompleto
                                                         </a>
-                                                        <div class="small text-muted">ID: @item.CodigoEmpleado</div>
+                                                        <div class="small text-muted">
+                                                            ID: @item.CodigoEmpleado
+                                                            <span class="mx-1">|</span>
+                                                            INSS: @(string.IsNullOrWhiteSpace(item.CodigoInss) ? "N/A" : item.CodigoInss)
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </td>
@@ -363,19 +391,19 @@
                             {
                                 <tfoot class="border-top bg-light bg-opacity-50">
                                     <tr>
-                                        <td colspan="4" class="text-end text-uppercase py-3 pe-4 text-muted-2">
+                                        <td colspan="4" class="text-end text-uppercase py-3 pe-4 text-muted-2" id="lblTotalesNomina">
                                             Totales generales
                                         </td>
-                                        <td class="text-end py-3 text-secondary">
+                                        <td class="text-end py-3 text-secondary" id="totalNominaIngresosBase">
                                             C$ @Model.Detalles.Sum(x => x.IngresosBase).ToString("N2")
                                         </td>
-                                        <td class="text-end py-3 text-secondary">
+                                        <td class="text-end py-3 text-secondary" id="totalNominaIngresosBono">
                                             C$ @Model.Detalles.Sum(x => x.IngresosBono).ToString("N2")
                                         </td>
-                                        <td class="text-end py-3 text-danger">
+                                        <td class="text-end py-3 text-danger" id="totalNominaDeducciones">
                                             C$ @Model.TotalDeduccionesGeneral.ToString("N2")
                                         </td>
-                                        <td class="text-end py-3 text-success fs-6 pe-4">
+                                        <td class="text-end py-3 text-success fs-6 pe-4" id="totalNominaNeto">
                                             <i class="fas fa-wallet me-2"></i>
                                             C$ @Model.TotalNetoGeneral.ToString("N2")
                                         </td>
@@ -559,6 +587,43 @@
                 maximumFractionDigits: 2
             })}`;
 
+            const leerNumeroFila = (row, atributo) => Number(row.getAttribute(atributo) || 0);
+
+            function actualizarTotalesNominaFiltrada() {
+                const filasVisibles = Array.from(document.querySelectorAll('tr[data-sucursal-id]'))
+                    .filter(row => !row.classList.contains('d-none'));
+
+                const totales = filasVisibles.reduce((acc, row) => {
+                    acc.ingresosBase += leerNumeroFila(row, 'data-ingresos-base');
+                    acc.ingresosBono += leerNumeroFila(row, 'data-ingresos-bono');
+                    acc.deducciones += leerNumeroFila(row, 'data-deducciones');
+                    acc.neto += leerNumeroFila(row, 'data-neto');
+                    return acc;
+                }, {
+                    ingresosBase: 0,
+                    ingresosBono: 0,
+                    deducciones: 0,
+                    neto: 0
+                });
+
+                const label = document.getElementById('lblTotalesNomina');
+                const totalBase = document.getElementById('totalNominaIngresosBase');
+                const totalBono = document.getElementById('totalNominaIngresosBono');
+                const totalDeducciones = document.getElementById('totalNominaDeducciones');
+                const totalNeto = document.getElementById('totalNominaNeto');
+
+                if (label) {
+                    label.textContent = filtroSucursal && filtroSucursal.value
+                        ? 'Totales filtrados'
+                        : 'Totales generales';
+                }
+
+                if (totalBase) totalBase.textContent = money(totales.ingresosBase);
+                if (totalBono) totalBono.textContent = money(totales.ingresosBono);
+                if (totalDeducciones) totalDeducciones.textContent = money(totales.deducciones);
+                if (totalNeto) totalNeto.innerHTML = `<i class="fas fa-wallet me-2"></i>${money(totales.neto)}`;
+            }
+
             function pintarFilasDetalleRapido(selector, filas, esDeduccion) {
                 const tbody = document.querySelector(selector);
                 tbody.innerHTML = '';
@@ -653,6 +718,8 @@
                 if (excelEspecial) {
                     excelEspecial.setAttribute('href', excelUrl);
                 }
+
+                actualizarTotalesNominaFiltrada();
             }
 
             if (filtroSucursal) {

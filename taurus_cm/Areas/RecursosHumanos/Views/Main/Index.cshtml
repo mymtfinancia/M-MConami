@@ -11,6 +11,57 @@
 @section Styles {
     <link href="~/assets/vendor/libs/datatables/datatables.css" rel="stylesheet" />
     <link href="~/assets/vendor/libs/sweetalert2/sweetalert2.css" rel="stylesheet" />
+    <style>
+        .table-actions-dropdown {
+            display: inline-flex;
+            justify-content: center;
+        }
+
+        .table-actions-dropdown .dropdown-menu {
+            min-width: 178px;
+            padding: .35rem;
+            border: 1px solid rgba(0, 0, 0, .08);
+            border-radius: .65rem;
+            box-shadow: 0 12px 28px rgba(15, 23, 42, .16);
+            font-size: .82rem;
+        }
+
+        .table-actions-dropdown .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: .45rem;
+            padding: .45rem .65rem;
+            border-radius: .45rem;
+            white-space: nowrap;
+        }
+
+        .table-actions-dropdown .dropdown-item:hover,
+        .table-actions-dropdown .dropdown-item:focus {
+            background: #f4f8fb;
+        }
+
+        .table-actions-dropdown .dropdown-header {
+            padding: .35rem .65rem .25rem;
+            color: #9aa0a6;
+            font-size: .75rem;
+            font-weight: 600;
+        }
+
+        .table-actions-dropdown .rh-actions-toggle {
+            width: 38px;
+            height: 30px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: .5rem;
+            box-shadow: 0 4px 10px rgba(0, 176, 116, .18);
+        }
+
+        .table-actions-dropdown .rh-actions-toggle::after {
+            margin-left: .35rem;
+        }
+    </style>
 }
 
 <div class="container-fluid mt-2">
@@ -54,33 +105,9 @@
     </div>
 </div>
 
-<!-- Modal Activación -->
-<form id="formActivar" method="post" action="@Url.Action("ActivarEmpleado", "Main", new { Area = "RecursosHumanos" })">
+<form id="formEstadoEmpleado" method="post">
     @Html.AntiForgeryToken()
-    <input type="hidden" name="id" id="activarId" />
 </form>
-
-<!-- Modal Desactivación -->
-<div class="modal fade" id="modalDesactivar" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog">
-        <form method="post" action="@Url.Action("DesactivarEmpleado", "Main", new { Area = "RecursosHumanos" })"
-              class="modal-content">
-            @Html.AntiForgeryToken()
-            <input type="hidden" name="id" id="desactivarId" />
-            <div class="modal-header">
-                <h5 class="modal-title">Desactivar Empleado</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <p>¿Está seguro que desea desactivar al empleado <strong id="nombreDesactivar"></strong>?</p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
-                <button type="submit" class="btn btn-danger">Confirmar Desactivación</button>
-            </div>
-        </form>
-    </div>
-</div>
 
 @section Scripts {
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
@@ -91,6 +118,9 @@
             const puedeEliminar = @puedeEliminar.ToString().ToLowerInvariant();
             const editarBaseUrl = '@Url.Action("Editar", "Main", new { area = "RecursosHumanos" })';
             const detalleBaseUrl = '@Url.Action("Detalles", "Main", new { area = "RecursosHumanos" })';
+            const contratoBaseUrl = '@Url.Action("Contrato", "Main", new { area = "RecursosHumanos" })';
+            const activarUrl = '@Url.Action("ActivarEmpleado", "Main", new { area = "RecursosHumanos" })';
+            const desactivarUrl = '@Url.Action("DesactivarEmpleado", "Main", new { area = "RecursosHumanos" })';
             const escapeHtml = value => $('<div/>').text(value || '').html();
             const escapeAttr = value => escapeHtml(value).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
             const formatDate = value => {
@@ -118,34 +148,57 @@
             const renderAcciones = row => {
                 const nombre = escapeAttr(row.nombreEmpleado);
                 const activar = puedeEditar && (row.estadoId === 1 || row.estadoId === 3)
-                    ? `<button type="button" class="btn btn-sm btn-light text-success"
+                    ? `<button type="button" class="dropdown-item text-success js-activar-empleado"
+                            data-id="${row.id}"
+                            data-nombre="${nombre}"
                             title="${row.estadoId === 3 ? 'Reactivar Empleado' : 'Activar Empleado'}"
-                            onclick="confirmarActivacion(${row.id}, '${nombre}')">
-                            <i class="fas fa-check fs-5"></i>
+                            >
+                            <i class="fas fa-check"></i>
+                            <span>${row.estadoId === 3 ? 'Reactivar empleado' : 'Activar empleado'}</span>
                        </button>` : '';
                 const desactivar = puedeEliminar && row.estadoId === 2
-                    ? `<button type="button" class="btn btn-sm btn-light text-danger"
+                    ? `<button type="button" class="dropdown-item text-danger js-desactivar-empleado"
+                            data-id="${row.id}"
+                            data-nombre="${nombre}"
                             title="Desactivar Empleado"
-                            onclick="confirmarDesactivacion(${row.id}, '${nombre}')">
-                            <i class="fas fa-ban fs-5"></i>
+                            >
+                            <i class="fas fa-ban"></i>
+                            <span>Inactivar empleado</span>
                        </button>` : '';
                 const editar = puedeEditar
-                    ? `<a href="${editarBaseUrl}/${row.id}" class="btn btn-sm btn-light text-primary" title="Editar Expediente">
-                            <i class="fas fa-pencil-alt fs-5"></i>
+                    ? `<a href="${editarBaseUrl}/${row.id}" class="dropdown-item text-primary" title="Editar Expediente">
+                            <i class="fas fa-pencil-alt"></i>
+                            <span>Editar expediente</span>
                        </a>` : '';
 
                 return `
-                    <div class="btn-group">
+                    <div class="dropdown table-actions-dropdown text-center">
+                        <button class="btn btn-sm btn-success dropdown-toggle rh-actions-toggle"
+                                type="button"
+                                title="Opciones"
+                                data-toggle="dropdown"
+                                data-bs-toggle="dropdown"
+                                data-boundary="window"
+                                data-bs-boundary="window"
+                                aria-haspopup="true"
+                                aria-expanded="false">
+                            <span class="ti ti-dots-vertical"></span>
+                        </button>
+                        <div class="dropdown-menu dropdown-menu-right dropdown-menu-end">
+                            <h6 class="dropdown-header">Opciones</h6>
+                            <a href="${detalleBaseUrl}/${row.id}" class="dropdown-item text-primary" title="Ver expediente">
+                                <i class="fas fa-eye"></i>
+                                <span>Ver expediente</span>
+                            </a>
+
                         ${activar}
                         ${desactivar}
                         ${editar}
-                        <a href="${detalleBaseUrl}/${row.id}" class="btn btn-sm btn-light text-primary" title="Ver expediente">
-                            <i class="fas fa-eye fs-5"></i>
-                        </a>
+                        </div>
                     </div>`;
             };
 
-            $('.table-empleados-rh').DataTable({
+            const empleadosTable = $('.table-empleados-rh').DataTable({
                 serverSide: true,
                 processing: true,
                 ajax: function (data, callback) {
@@ -193,35 +246,84 @@
                     { data: 'cargo', name: 'cargo', autoWidth: true, render: data => escapeHtml(data || 'N/A') },
                     { data: 'fechaIngreso', name: 'fechaIngreso', autoWidth: true, render: data => formatDate(data) },
                     { data: null, name: 'estadoNombre', autoWidth: true, className: 'text-center', render: (data, type, row) => renderEstado(row) },
-                    { data: null, name: 'acciones', autoWidth: true, orderable: false, render: (data, type, row) => renderAcciones(row) }
+                    { data: null, name: 'acciones', autoWidth: true, orderable: false, className: 'text-center', render: (data, type, row) => renderAcciones(row) }
                 ],
                 order: [[1, 'asc']],
                 pageLength: 50,
                 lengthMenu: [[50, 100, 150], [50, 100, 150]],
                 language: { url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json' }
             });
-        });
 
-        window.confirmarActivacion = function (id, nombre) {
-            Swal.fire({
-                title: '¿Activar Empleado?',
-                text: `El empleado ${nombre} pasará a estado ACTIVO y será visible en nómina.`,
-                icon: 'question',
-                showCancelButton: true,
-                confirmButtonText: 'Sí, activar',
-                cancelButtonText: 'Cancelar'
-            }).then((result) => {
-                if (result.isConfirmed) {
-                    $('#activarId').val(id);
-                    $('#formActivar').submit();
-                }
+            const cerrarMenusAcciones = () => {
+                $('.table-actions-dropdown .dropdown-menu.show').removeClass('show');
+                $('.table-actions-dropdown .dropdown-toggle[aria-expanded="true"]').attr('aria-expanded', 'false');
+            };
+
+            const cambiarEstadoEmpleado = (url, id, mensajeExito) => {
+                return $.ajax({
+                    url,
+                    type: 'POST',
+                    data: {
+                        id,
+                        __RequestVerificationToken: $('#formEstadoEmpleado input[name="__RequestVerificationToken"]').val()
+                    }
+                }).then(function (response) {
+                    if (response && response.success === false) {
+                        Swal.fire('Atencion', response.message || 'No se pudo completar la accion.', 'warning');
+                        return;
+                    }
+
+                    Swal.fire({
+                        icon: 'success',
+                        title: response?.message || mensajeExito,
+                        timer: 1400,
+                        showConfirmButton: false
+                    });
+                    empleadosTable.ajax.reload(null, false);
+                }).catch(function (xhr) {
+                    const mensaje = xhr?.responseJSON?.message || 'No se pudo completar la accion.';
+                    Swal.fire('Error', mensaje, 'error');
+                });
+            };
+
+            $(document).on('click', '.js-activar-empleado', function () {
+                const id = $(this).data('id');
+                const nombre = $(this).data('nombre');
+                cerrarMenusAcciones();
+
+                Swal.fire({
+                    title: 'Activar colaborador',
+                    text: `El colaborador ${nombre} pasara a estado activo.`,
+                    icon: 'question',
+                    showCancelButton: true,
+                    confirmButtonText: 'Si, activar',
+                    cancelButtonText: 'Cancelar'
+                }).then(result => {
+                    if (result.isConfirmed) {
+                        cambiarEstadoEmpleado(activarUrl, id, 'Colaborador activado');
+                    }
+                });
             });
-        };
 
-        window.confirmarDesactivacion = function (id, nombre) {
-            $('#desactivarId').val(id);
-            $('#nombreDesactivar').text(nombre);
-            new bootstrap.Modal(document.getElementById('modalDesactivar')).show();
-        };
+            $(document).on('click', '.js-desactivar-empleado', function () {
+                const id = $(this).data('id');
+                const nombre = $(this).data('nombre');
+                cerrarMenusAcciones();
+
+                Swal.fire({
+                    title: 'Inactivar colaborador',
+                    text: `El colaborador ${nombre} dejara de mostrarse como activo para los procesos de RH.`,
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Si, inactivar',
+                    cancelButtonText: 'Cancelar',
+                    confirmButtonColor: '#dc3545'
+                }).then(result => {
+                    if (result.isConfirmed) {
+                        cambiarEstadoEmpleado(desactivarUrl, id, 'Colaborador inactivado');
+                    }
+                });
+            });
+        });
     </script>
 }

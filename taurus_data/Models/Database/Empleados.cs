@@ -101,6 +101,10 @@ public partial class Empleados
 
     public bool ExcluirPrestamos { get; set; }
 
+    public bool PeriodoPrueba { get; set; }
+
+    public decimal ViaticoExtra { get; set; }
+
     public virtual ICollection<AdelantoAguinaldoSolicitudes> AdelantoAguinaldoSolicitudes { get; set; } = new List<AdelantoAguinaldoSolicitudes>();
 
     public virtual ICollection<AguinaldoDetalle> AguinaldoDetalle { get; set; } = new List<AguinaldoDetalle>();
@@ -160,6 +164,8 @@ public partial class Empleados
     public virtual TiposJornada TipoJornada { get; set; }
 
     public virtual ICollection<VacacionEmpleado> VacacionEmpleado { get; set; } = new List<VacacionEmpleado>();
+
+    public virtual ICollection<VacacionMovimiento> VacacionMovimiento { get; set; } = new List<VacacionMovimiento>();
 
     public virtual ICollection<Vacaciones> Vacaciones { get; set; } = new List<Vacaciones>();
 

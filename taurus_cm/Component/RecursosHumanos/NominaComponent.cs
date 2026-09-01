@@ -275,7 +275,7 @@ namespace taurus_cm.Component.RecursosHumanos
                     Monto = ir.MontoRetenido ?? 0
                 });
 
-            var deduccionesVarias = await _nominaData.ObtenerDeduccionesPorPeriodo(nomina.EmpleadoId, fInicio, fFin);
+            var deduccionesVarias = await _nominaData.ObtenerDeduccionesPorPeriodo(nomina.EmpleadoId, fInicio, fFin, tipoNomina);
             foreach (var d in deduccionesVarias)
             {
                 var montoAplicado = (d.MontoAplicadoBase ?? 0) + (d.MontoAplicadoBono ?? 0);
@@ -312,7 +312,7 @@ namespace taurus_cm.Component.RecursosHumanos
                     concepto = $"Pago de préstamo - {codigoCredito}";
                 }
 
-                return (concepto, string.IsNullOrWhiteSpace(observacion) ? "Crédito personal" : observacion);
+                return (concepto, string.Empty);
             }
 
             return (concepto, observacion);
@@ -404,6 +404,7 @@ namespace taurus_cm.Component.RecursosHumanos
                         {
                             NominaEmpleadoId = x.NominaEmpleadoId,
                             CodigoEmpleado = x.CodigoEmpleado,
+                            CodigoInss = x.CodigoInss,
                             NombreEmpleado = x.NombreCompleto,
                             Cargo = x.Cargo,
                             SucursalTrabajoId = x.SucursalTrabajoId,
@@ -524,7 +525,7 @@ namespace taurus_cm.Component.RecursosHumanos
         private static string NormalizarTipoNomina(string? tipoNomina)
         {
             var tipo = (tipoNomina ?? "EMPLEADO").Trim().ToUpperInvariant();
-            return tipo is "EMPLEADO" or "COMISION" ? tipo : "EMPLEADO";
+            return tipo is "EMPLEADO" or "COMISION" or "PERIODO_PRUEBA" ? tipo : "EMPLEADO";
         }
 
         private static string ObtenerTextoTipoNomina(string? tipoNomina)
@@ -532,6 +533,7 @@ namespace taurus_cm.Component.RecursosHumanos
             return NormalizarTipoNomina(tipoNomina) switch
             {
                 "COMISION" => "Nómina de comisión",
+                "PERIODO_PRUEBA" => "Nómina período de prueba",
                 _ => "Nómina de empleado"
             };
         }

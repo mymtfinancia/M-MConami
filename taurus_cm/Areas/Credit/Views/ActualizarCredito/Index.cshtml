@@ -44,15 +44,15 @@
                 <label class="font-weight-bold m-0" for="nuevaModalidad">Modalidad</label>
             </div>
             <div class="d-flex g-3 align-items-center mt-3 mb-3" style="gap:6px">
-                <input class="custom-checkbox" type="checkbox" id="CuotaCalculada" name="name" value="cuota-calculada" />
+                <input class="custom-checkbox opcion-siempre-habilitada" type="checkbox" id="CuotaCalculada" name="name" value="cuota-calculada" checked disabled />
                 <label class="font-weight-bold m-0" for="CuotaCalculada">Cuota</label>
             </div>
             <div class="d-flex g-3 align-items-center mt-3 mb-3" style="gap:6px">
-                <input class="custom-checkbox" type="checkbox" id="TasaMensual" name="name" value="tasa-mensual" />
+                <input class="custom-checkbox opcion-siempre-habilitada" type="checkbox" id="TasaMensual" name="name" value="tasa-mensual" checked disabled />
                 <label class="font-weight-bold m-0" for="TasaMensual">Tasa Mensual</label>
             </div>
             <div class="d-flex g-3 align-items-center mt-3 mb-3" style="gap:6px">
-                <input class="custom-checkbox" type="checkbox" id="montoSolicitado" name="name" value="monto-solicitado" />
+                <input class="custom-checkbox opcion-siempre-habilitada" type="checkbox" id="montoSolicitado" name="name" value="monto-solicitado" checked disabled />
                 <label class="font-weight-bold m-0" for="montoSolicitado">Monto Desembolsado</label>
             </div>
 
@@ -132,7 +132,7 @@
                     <div class="col-md-6">
                         <div class="form-group">
                             <label>Plazo</label>
-                            <input type="number" class="form-control plazo-meses" disabled />
+                            <input type="number" step="0.01" class="form-control plazo-meses" disabled />
                         </div>
                     </div>
                     <div class="col-md-6">
@@ -194,8 +194,17 @@
     <script>
         $(document).ready(function () {
 
-            let selectedValues = [];
-            let idCredito = 0
+            const camposSiempreHabilitados = ["cuota-calculada", "tasa-mensual", "monto-solicitado"];
+            let selectedValues = camposSiempreHabilitados.slice();
+            let idCredito = 0;
+            let plazoOriginal = null;
+            let plazoFueModificado = false;
+            let modalidadOriginal = null;
+            let modalidadFueModificada = false;
+            let calculandoCuota = false;
+            let cuotaCalculadaValida = true;
+
+            $(".btn-step1").removeClass("disabled").prop("disabled", false);
 
             $('.desembolso-date , .primeraCuota-date').datepicker({
                 format: 'dd/mm/yyyy',
@@ -230,6 +239,8 @@
                 selectedValues = $(".custom-checkbox:checked").map(function () {
                     return $(this).val();
                 }).get();
+
+                selectedValues = Array.from(new Set(selectedValues.concat(camposSiempreHabilitados)));
 
                 if (selectedValues.length > 0) {
                     $(".btn-step1").removeClass("disabled")
@@ -284,6 +295,11 @@
                             $(".monto-solicitado").val(data.credito.montoSolicitado);
                             $(".tasa-mensual").val(data.credito.tasaMensual);
                             $(".select-modalidad").val(data.credito.idFormaPago);
+                            plazoOriginal = parseFloat(data.credito.plazoMeses);
+                            plazoFueModificado = false;
+                            modalidadOriginal = String(data.credito.idFormaPago);
+                            modalidadFueModificada = false;
+                            cuotaCalculadaValida = true;
 
                             selectedValues.forEach(clase => {
                                 $(`.${clase}`).prop("disabled", false);
@@ -299,7 +315,12 @@
                     }
                 });
             });
-            $(".btn-actualizar").click(function () {``
+            $(".btn-actualizar").click(function () {
+                if (calculandoCuota || !cuotaCalculadaValida) {
+                    toastr.warning("Espere a que termine el cálculo de la cuota.");
+                    return;
+                }
+
                 let btn = $(this);
                 let icon = btn.find("i");
 
@@ -314,7 +335,7 @@
                     const otrosGatos = $(".otros-gastos").val();
                     const diasCredito = $(".dias-credito").val();
                     const plazo = $(".plazo-meses").val();
-                    const nuevaCuota = $(".cuota-calculada").val();
+                    const nuevaCuota = (plazoFueModificado || modalidadFueModificada) ? null : $(".cuota-calculada").val();
                     const nuevaModalidad = $(".select-modalidad").val();
                     const TasaMensual = $(".tasa-mensual").val();
                     const MontoSolicitado = $(".monto-solicitado").val();
@@ -338,7 +359,15 @@
                             if (data.success) {
                                 Swal.fire({ title: data.message, icon: "success" });
                                 setTimeout(() => location.reload(), 1200);
-                            } 
+                            } else {
+                                Swal.fire({
+                                    title: "No se pudo actualizar el crédito",
+                                    text: data.message || "Error inesperado",
+                                    icon: "error"
+                                });
+                                btn.prop("disabled", false);
+                                icon.removeClass("fa-spinner fa-spin").addClass("fa-arrow-circle-right");
+                            }
                         },
                         error: function (xhr) {
                             const data = xhr.responseJSON;
@@ -366,7 +395,7 @@
             $('.tasa-mensual, .plazo-meses, .select-modalidad, .monto-solicitado').change(function () {
                 const interesMensualRaw = $('.tasa-mensual').val();
                 const plazoMesesRaw = $('.plazo-meses').val();
-                const capitalRaw = $('.monto-solicitado').val();
+                    const capitalRaw = $('.monto-solicitado').val();
 
                 // Validación para campos vacíos o no numéricos
                 if (!interesMensualRaw || isNaN(interesMensualRaw) ||
@@ -378,18 +407,18 @@
                     return;
                 }
 
-                const interesMensual = parseFloat(interesMensualRaw);
-                const plazoMeses = parseInt(plazoMesesRaw);
-                const capital = parseInt(capitalRaw);
+                    const interesMensual = parseFloat(interesMensualRaw);
+                    const plazoMeses = parseFloat(plazoMesesRaw);
+                    const capital = parseInt(capitalRaw);
 
-                const hayErrores = validarParametros(interesMensual, plazoMeses, capital);
-                if (hayErrores) {
+                    plazoFueModificado = plazoOriginal !== null && parseFloat(plazoMesesRaw) !== plazoOriginal;
+                    modalidadFueModificada = modalidadOriginal !== null && String($('.select-modalidad').val()) !== modalidadOriginal;
+
+                    const hayErrores = validarParametros(interesMensual, plazoMeses, capital);
+                    if (hayErrores) {
                     $(".btn-actualizar").prop("disabled", true);
                     return;
                 }
-
-                $(".btn-actualizar").prop("disabled", false);
-
                 const modeloCuota = {
                     modalidad: $('.select-modalidad').val(),
                     capital: capital,
@@ -405,7 +434,7 @@
 
             $('.cuota-calculada').change(function () {
                 const montoCuota = parseFloat($('.cuota-calculada').val());
-                const plazoMeses = parseInt($('.plazo-meses').val());
+                const plazoMeses = parseFloat($('.plazo-meses').val());
 
                 if (montoCuota <= 0) {
                     toastr.error("La cuota no puede ser menor o igual a 0.");
@@ -431,6 +460,7 @@
 
 
             function calcularCuota(modeloCuota) {
+                actualizarEstadoCalculo(true);
                 const xhr = $.ajax({
                     url: "@Url.Action("calcularCuota")",
                     type: "POST",
@@ -449,8 +479,38 @@
                         let cuota = parseFloat(response.totalCouta.replace(/,/g, ''));
                         $('.cuota-calculada').val(cuota);
                         $('.tasa-mensual').val(response.interesMensual);
+                        cuotaCalculadaValida = true;
+                    } else {
+                        cuotaCalculadaValida = false;
+                        toastr.error(response.message || "No se pudo calcular la cuota.");
                     }
                 });
+                xhr.fail(function () {
+                    cuotaCalculadaValida = false;
+                    toastr.error("No se pudo calcular la cuota.");
+                });
+                xhr.always(function () {
+                    actualizarEstadoCalculo(false);
+                });
+            }
+            function actualizarEstadoCalculo(estaCalculando) {
+                calculandoCuota = estaCalculando;
+                const btn = $(".btn-actualizar");
+                const icon = btn.find("i");
+
+                btn.prop("disabled", calculandoCuota || !cuotaCalculadaValida);
+
+                if (calculandoCuota) {
+                    icon.removeClass("fa-arrow-circle-right").addClass("fa-spinner fa-spin");
+                    btn.contents().filter(function () {
+                        return this.nodeType === 3;
+                    }).last().replaceWith(" Calculando cuota...");
+                } else {
+                    icon.removeClass("fa-spinner fa-spin").addClass("fa-arrow-circle-right");
+                    btn.contents().filter(function () {
+                        return this.nodeType === 3;
+                    }).last().replaceWith(" Siguiente");
+                }
             }
             function validarParametros(interesMensual, plazoMeses,capital) {
                 let esvalido = false

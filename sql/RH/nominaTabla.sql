@@ -76,7 +76,7 @@ GO
 
 ALTER TABLE RH.NominaPeriodos WITH CHECK
     ADD CONSTRAINT CK_NominaPeriodos_TipoNomina
-        CHECK (TipoNomina IN ('EMPLEADO','COMISION'));
+        CHECK (TipoNomina IN ('EMPLEADO','COMISION','PERIODO_PRUEBA'));
 GO
 
 CREATE TABLE [RH].[NominaEmpleados](

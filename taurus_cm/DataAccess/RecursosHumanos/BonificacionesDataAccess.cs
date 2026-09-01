@@ -48,7 +48,9 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     x.Apellidos,
                     Cargo = x.Cargo != null ? x.Cargo.Nombre : null,
                     x.SucursalTrabajoId,
-                    x.FechaIngreso
+                    x.FechaIngreso,
+                    x.Bonofijo,
+                    x.ViaticoExtra
                 })
                 .ToListAsync();
 
@@ -93,6 +95,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                             ? sucursal
                             : "Sin sucursal",
                         FechaIngreso = x.FechaIngreso,
+                        BonoFijo = x.Bonofijo ?? 0,
+                        ViaticoExtra = x.ViaticoExtra,
                         TotalBonificacionesActivas = resumen?.TotalActivas ?? 0,
                         MontoBonificacionesActivas = resumen?.MontoActivo ?? 0,
                         UltimoMovimiento = resumen?.UltimaFecha,
@@ -159,6 +163,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 FechaIngreso = empleado.FechaIngreso,
                 SalarioBase = empleado.SalarioBase,
                 BonoFijo = empleado.Bonofijo ?? 0,
+                ViaticoExtra = empleado.ViaticoExtra,
                 PuedeCrearRegistro = await PuedeCrearRegistroParaEmpleadoAsync(empleado.Id),
                 PuedeDescartarRegistro = await PuedeCrearRegistroParaEmpleadoAsync(empleado.Id),
                 Conceptos = await ObtenerConceptosMovimientoAsync(),
@@ -171,6 +176,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             var empleadoId = await ResolverEmpleadoIdAsync(vm.EmpleadoId);
 
             ValidarModelo(vm);
+            await ValidarTipoAplicacionPermitidaAsync(empleadoId, vm.TipoAplicacion, vm.TipoNomina);
 
             switch (vm.TipoBonificacion)
             {
@@ -256,6 +262,12 @@ namespace taurus_cm.DataAccess.RecursosHumanos
 
         private static void ValidarModelo(BonificacionCreateViewModel vm)
         {
+            vm.TipoBonificacion = (vm.TipoBonificacion ?? string.Empty).Trim().ToUpperInvariant();
+            vm.TipoAplicacion = (vm.TipoAplicacion ?? string.Empty).Trim().ToUpperInvariant();
+            vm.TipoNomina = string.IsNullOrWhiteSpace(vm.TipoNomina)
+                ? "EMPLEADO"
+                : vm.TipoNomina.Trim().ToUpperInvariant();
+
             if (string.IsNullOrWhiteSpace(vm.TipoBonificacion))
                 throw new InvalidOperationException("Debes indicar el tipo de bonificacion.");
 
@@ -271,10 +283,11 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             if (vm.TipoAplicacion is not ("BASE" or "BONO" or "MIXTO"))
                 throw new InvalidOperationException("Tipo de aplicacion invalido.");
 
-            vm.TipoNomina = (vm.TipoNomina ?? "EMPLEADO").Trim().ToUpperInvariant();
-
-            if (vm.TipoNomina is not ("EMPLEADO" or "COMISION"))
+            if (vm.TipoNomina is not ("EMPLEADO" or "COMISION" or "PERIODO_PRUEBA"))
                 throw new InvalidOperationException("Tipo de nomina invalido.");
+
+            if (vm.TipoNomina == "COMISION" && vm.TipoAplicacion != "BONO")
+                throw new InvalidOperationException("Las bonificaciones de nomina comision solo pueden aplicarse al viatico.");
 
             if (vm.TipoBonificacion == "CICLICA")
             {
@@ -286,6 +299,24 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             }
 
             vm.Habitual = false;
+        }
+
+        private async Task ValidarTipoAplicacionPermitidaAsync(int empleadoId, string tipoAplicacion, string tipoNomina)
+        {
+            if (tipoNomina == "COMISION")
+                return;
+
+            if (tipoAplicacion == "BASE")
+                return;
+
+            var viatico = await _context.Empleados
+                .AsNoTracking()
+                .Where(x => x.Id == empleadoId)
+                .Select(x => (x.Bonofijo ?? 0) + x.ViaticoExtra)
+                .FirstOrDefaultAsync();
+
+            if (viatico <= 0)
+                throw new InvalidOperationException("Este colaborador no tiene viatico. La bonificacion solo puede aplicarse al salario base.");
         }
 
         private async Task<List<ConceptoMovimientoRhViewModel>> ObtenerConceptosMovimientoAsync()

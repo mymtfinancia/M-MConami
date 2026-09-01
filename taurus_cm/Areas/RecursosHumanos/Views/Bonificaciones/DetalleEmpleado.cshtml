@@ -243,15 +243,16 @@
 
                             <div class="col-md-4">
                                 <label class="fw-semibold">Nómina destino</label>
-                                <select class="form-control" name="TipoNomina">
+                                <select class="form-control" name="TipoNomina" id="TipoNominaDetalle">
                                     <option value="EMPLEADO" selected>Empleado</option>
                                     <option value="COMISION">Comisión</option>
+                                    <option value="PERIODO_PRUEBA">Periodo de prueba</option>
                                 </select>
                             </div>
 
                             <div class="col-md-4">
                                 <label class="fw-semibold">Aplicar a</label>
-                                <select class="form-control" name="TipoAplicacion">
+                                <select class="form-control" name="TipoAplicacion" id="TipoAplicacionDetalle">
                                     <option value="BASE">Salario base</option>
                                     <option value="BONO" selected>Viatico</option>
                                     <option value="MIXTO">Mixto</option>
@@ -345,6 +346,35 @@
             });
 
             configurarTipoDetalle('UNICA');
+
+            function configurarAplicacionDetallePorDestino() {
+                const tieneViatico = @(((Model.BonoFijo + Model.ViaticoExtra) > 0).ToString().ToLowerInvariant());
+                const $tipoAplicacion = $('#TipoAplicacionDetalle');
+                const tipoNomina = ($('#TipoNominaDetalle').val() || 'EMPLEADO').toUpperCase();
+
+                $tipoAplicacion.empty();
+
+                if (tipoNomina === 'COMISION') {
+                    $tipoAplicacion.append(new Option('Viatico', 'BONO'));
+                    $tipoAplicacion.val('BONO');
+                    return;
+                }
+
+                $tipoAplicacion.append(new Option('Salario base', 'BASE'));
+
+                if (tieneViatico) {
+                    $tipoAplicacion.append(new Option('Viatico', 'BONO'));
+                    $tipoAplicacion.append(new Option('Mixto', 'MIXTO'));
+                }
+
+                $tipoAplicacion.val(tieneViatico ? 'BONO' : 'BASE');
+            }
+
+            configurarAplicacionDetallePorDestino();
+
+            $('#TipoNominaDetalle').on('change', function () {
+                configurarAplicacionDetallePorDestino();
+            });
 
             $('#formRegistroDetalle').on('submit', function (e) {
                 e.preventDefault();

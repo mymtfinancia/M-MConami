@@ -27,5 +27,9 @@ public partial class VacacionMovimiento
 
     public bool EsCierreMensual { get; set; }
 
+    public int? EmpleadoId { get; set; }
+
+    public virtual Empleados Empleado { get; set; }
+
     public virtual VacacionEmpleado VacacionEmpleado { get; set; }
 }

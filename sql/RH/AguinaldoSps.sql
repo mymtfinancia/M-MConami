@@ -17,6 +17,9 @@ BEGIN
             @FechaInicioPromedio DATE,
 
             @DiasLaborados INT = 0,
+            @MesesCompletosPeriodo INT = 0,
+            @DiasResidualesPeriodo INT = 0,
+            @FechaDespuesMeses DATE,
             @MesesLaborados DECIMAL(10,2) = 0,
 
             @SalarioBaseMensual DECIMAL(18,2) = 0,
@@ -25,8 +28,10 @@ BEGIN
 
             @SalarioMasAlto6Meses DECIMAL(18,2) = 0,
             @SalarioMensualAguinaldo DECIMAL(18,2) = 0,
+            @ComisionMasAlta DECIMAL(18,2) = 0,
 
             @MontoAguinaldo DECIMAL(18,2) = 0,
+            @AdelantoAguinaldo DECIMAL(18,2) = 0,
             @INSS DECIMAL(18,2) = 0,
             @IR DECIMAL(18,2) = 0,
             @NetoPagar DECIMAL(18,2) = 0;
@@ -67,13 +72,31 @@ BEGIN
         IF @FechaIngreso > @FechaCorte
         BEGIN
             SET @DiasLaborados = 0;
+            SET @MesesLaborados = 0;
         END
         ELSE
         BEGIN
             SET @DiasLaborados = DATEDIFF(DAY, @FechaIngreso, @FechaCorte) + 1;
-        END;
 
-        SET @MesesLaborados = ROUND(@DiasLaborados / 30.00, 2);
+            SET @MesesCompletosPeriodo = DATEDIFF(MONTH, @FechaIngreso, @FechaCorte);
+
+            IF DATEADD(MONTH, @MesesCompletosPeriodo, @FechaIngreso) > @FechaCorte
+                SET @MesesCompletosPeriodo = @MesesCompletosPeriodo - 1;
+
+            IF @MesesCompletosPeriodo < 0
+                SET @MesesCompletosPeriodo = 0;
+
+            SET @FechaDespuesMeses = DATEADD(MONTH, @MesesCompletosPeriodo, @FechaIngreso);
+            SET @DiasResidualesPeriodo = DATEDIFF(DAY, @FechaDespuesMeses, @FechaCorte);
+
+            IF @FechaDespuesMeses < @FechaCorte
+                SET @DiasResidualesPeriodo = @DiasResidualesPeriodo + 1;
+
+            IF @DiasResidualesPeriodo < 0
+                SET @DiasResidualesPeriodo = 0;
+
+            SET @MesesLaborados = ROUND(@MesesCompletosPeriodo + (@DiasResidualesPeriodo / 30.00), 2);
+        END;
 
         IF @MesesLaborados > 12
             SET @MesesLaborados = 12;
@@ -100,7 +123,7 @@ BEGIN
                 ON NP.Id = NE.NominaPeriodoId
             WHERE NE.EmpleadoId = @EmpleadoId
               AND NP.FechaFin BETWEEN @FechaInicioPromedio AND @FechaCorte
-              AND ISNULL(NP.TipoNomina, 'EMPLEADO') IN ('EMPLEADO','COMISION')
+              AND ISNULL(NP.TipoNomina, 'EMPLEADO') IN ('EMPLEADO','COMISION','PERIODO_PRUEBA')
             GROUP BY YEAR(NP.FechaFin), MONTH(NP.FechaFin)
         ),
         DeduccionesPrestaciones AS
@@ -118,7 +141,7 @@ BEGIN
             WHERE D.EmpleadoId = @EmpleadoId
               AND ISNULL(D.Aprobado, 0) = 1
               AND ISNULL(D.PrestacionesLey, 0) = 1
-              AND ISNULL(D.TipoNomina, 'EMPLEADO') IN ('EMPLEADO','COMISION')
+              AND ISNULL(D.TipoNomina, 'EMPLEADO') IN ('EMPLEADO','COMISION','PERIODO_PRUEBA')
               AND ISNULL(D.Monto, 0) > 0
               AND ISNULL(D.Fecha, D.FechaInicio) BETWEEN @FechaInicioPromedio AND @FechaCorte
             GROUP BY YEAR(ISNULL(D.Fecha, D.FechaInicio)), MONTH(ISNULL(D.Fecha, D.FechaInicio))
@@ -154,6 +177,12 @@ BEGIN
         ELSE
             SET @SalarioMensualAguinaldo = @SalarioMasAlto6Meses;
 
+        SET @ComisionMasAlta =
+            CASE
+                WHEN @SalarioMensualAguinaldo - @SalarioContrato < 0 THEN 0
+                ELSE @SalarioMensualAguinaldo - @SalarioContrato
+            END;
+
         SET @MontoAguinaldo =
             ROUND
             (
@@ -164,7 +193,16 @@ BEGIN
         SET @INSS = 0;
         SET @IR = 0;
 
-        SET @NetoPagar = @MontoAguinaldo - @INSS - @IR;
+        SELECT
+            @AdelantoAguinaldo = ISNULL(SUM(AA.MontoSolicitado), 0)
+        FROM RH.AdelantoAguinaldoSolicitudes AA
+        INNER JOIN RH.EstadoProcesoRH EP
+            ON EP.Id = AA.EstadoProcesoId
+        WHERE AA.EmpleadoId = @EmpleadoId
+          AND AA.Anio = @Anio
+          AND EP.Codigo = 'APROBADO';
+
+        SET @NetoPagar = @MontoAguinaldo - @AdelantoAguinaldo - @INSS - @IR;
 
         IF @NetoPagar < 0
             SET @NetoPagar = 0;
@@ -183,11 +221,14 @@ BEGIN
 
             @SalarioMasAlto6Meses AS SalarioMasAlto6Meses,
             @SalarioMensualAguinaldo AS SalarioMensualAguinaldo,
+            @BonoFijoMensual AS Viatico,
+            @ComisionMasAlta AS ComisionMasAlta,
 
             @DiasLaborados AS DiasLaborados,
             @MesesLaborados AS MesesLaborados,
 
             @MontoAguinaldo AS MontoAguinaldo,
+            @AdelantoAguinaldo AS AdelantoAguinaldo,
             @INSS AS INSS,
             @IR AS IR,
             @NetoPagar AS NetoPagar;
@@ -324,12 +365,15 @@ BEGIN
             SalarioContrato DECIMAL(18,2),
             SalarioMasAlto6Meses DECIMAL(18,2),
             SalarioMensualAguinaldo DECIMAL(18,2),
+            Viatico DECIMAL(18,2),
+            ComisionMasAlta DECIMAL(18,2),
 
             DiasLaborados INT,
             MesesLaborados DECIMAL(10,2),
 
             MontoAguinaldo DECIMAL(18,2),
 
+            AdelantoAguinaldo DECIMAL(18,2),
             INSS DECIMAL(18,2),
             IR DECIMAL(18,2),
 
@@ -345,17 +389,7 @@ BEGIN
 
             SELECT E.Id
             FROM RH.Empleados E
-            WHERE E.EstadoId = 2
-              AND NOT EXISTS
-              (
-                  SELECT 1
-                  FROM RH.AdelantoAguinaldoSolicitudes AA
-                  INNER JOIN RH.EstadoProcesoRH EP
-                      ON EP.Id = AA.EstadoProcesoId
-                  WHERE AA.EmpleadoId = E.Id
-                    AND AA.Anio = @Anio
-                    AND EP.Codigo = 'APROBADO'
-              );
+            WHERE E.EstadoId = 2;
 
         OPEN empleados_cursor;
 
@@ -388,12 +422,15 @@ BEGIN
 
                 SalarioBase,
                 SalarioPromedio,
+                Viatico,
+                ComisionMasAlta,
 
                 DiasLaborados,
                 MesesLaborados,
 
                 MontoAguinaldo,
 
+                AdelantoAguinaldo,
                 INSS,
                 IR,
 
@@ -410,12 +447,15 @@ BEGIN
 
                 SalarioBase,
                 SalarioMensualAguinaldo,
+                Viatico,
+                ComisionMasAlta,
 
                 DiasLaborados,
                 MesesLaborados,
 
                 MontoAguinaldo,
 
+                AdelantoAguinaldo,
                 INSS,
                 IR,
 
@@ -427,7 +467,8 @@ BEGIN
                     N' | Bono fijo: C$', CONVERT(NVARCHAR(30), CAST(BonoFijo AS DECIMAL(18,2))),
                     N' | Salario contrato: C$', CONVERT(NVARCHAR(30), CAST(SalarioContrato AS DECIMAL(18,2))),
                     N' | Salario mas alto 6 meses: C$', CONVERT(NVARCHAR(30), CAST(SalarioMasAlto6Meses AS DECIMAL(18,2))),
-                    N' | Salario usado para aguinaldo: C$', CONVERT(NVARCHAR(30), CAST(SalarioMensualAguinaldo AS DECIMAL(18,2)))
+                    N' | Salario usado para aguinaldo: C$', CONVERT(NVARCHAR(30), CAST(SalarioMensualAguinaldo AS DECIMAL(18,2))),
+                    N' | Adelantos aplicados: C$', CONVERT(NVARCHAR(30), CAST(AdelantoAguinaldo AS DECIMAL(18,2)))
                 ),
 
                 NetoPagar
@@ -442,6 +483,7 @@ BEGIN
 
                 @TotalDeducciones =
                     @TotalDeducciones
+                    + ISNULL(AdelantoAguinaldo,0)
                     + ISNULL(INSS,0)
                     + ISNULL(IR,0),
 

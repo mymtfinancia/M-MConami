@@ -876,7 +876,7 @@ namespace taurus_data.Models.Database
             return _;
         }
 
-        public virtual async Task<List<IndicadoresPromotorResult>> IndicadoresPromotorAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        public virtual async Task<int> IndicadoresPromotorAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
             {
@@ -889,7 +889,7 @@ namespace taurus_data.Models.Database
             {
                 parameterreturnValue,
             };
-            var _ = await _context.SqlQueryAsync<IndicadoresPromotorResult>("EXEC @returnValue = [Reporte].[IndicadoresPromotor]", sqlParameters, cancellationToken);
+            var _ = await _context.Database.ExecuteSqlRawAsync("EXEC @returnValue = [Reporte].[IndicadoresPromotor]", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 

@@ -42,6 +42,27 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             return View(vm);
         }
 
+        [SecurityFilter("Index")]
+        public async Task<IActionResult> GenerarLiquidacion()
+        {
+            if (!PuedeEditarRecurso())
+            {
+                TempData["error"] = "No tienes permiso para generar liquidaciones.";
+                return RedirectToAction("Index");
+            }
+
+            var vm = new LiquidacionIndexViewModel
+            {
+                Empleados = await _liquidacionDataAccess.ObtenerEmpleadosAsync(),
+                TiposSalida = await _liquidacionDataAccess.ObtenerTiposSalidaAsync(),
+                ConceptosAjuste = await _liquidacionDataAccess.ObtenerConceptosAjusteAsync()
+            };
+
+            ViewBag.Title = "Generar liquidacion";
+
+            return View(vm);
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         [SecurityFilter("Index")]

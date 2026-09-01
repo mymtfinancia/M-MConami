@@ -171,6 +171,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Comisiones].[ComisionesRevisionRH]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Contabilidad].[Monedas]",
          "ObjectType": 0
       },
@@ -487,7 +491,15 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Comisiones].[comisionesMensualesRH_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Comisiones].[comisionesMensualesV]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Comisiones].[comisionesRevisionRH_V]",
          "ObjectType": 3
       },
       {

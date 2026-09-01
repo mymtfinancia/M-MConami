@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Component.RecursosHumanos;
+using taurus_cm.DataAccess.RecursosHumanos;
 using taurus_cm.Models.RecursosHumanos.ViewModel;
 using taurus_cm.Utils;
 using taurus_data.Models.Database;
@@ -16,6 +17,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         private readonly credit_managerContext _context;
         private readonly NominaComponent _nominaComponent;
+        private readonly ComisionRevisionRhDataAccess _comisionRevisionDataAccess;
 
         public NominaComisionController(
             credit_managerContext context,
@@ -24,6 +26,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         {
             _context = context;
             _nominaComponent = new NominaComponent(context, httpContextAccessor);
+            _comisionRevisionDataAccess = new ComisionRevisionRhDataAccess(context);
         }
 
         public IActionResult PeriodosComision()
@@ -101,6 +104,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
                 var modelo = _nominaComponent.ObtenerGestionNomina(id);
                 ViewBag.EsComision = true;
+                ViewBag.RevisionComision = await _comisionRevisionDataAccess.ObtenerEstadoAsync(id);
                 return View("~/Areas/RecursosHumanos/Views/Nomina/CrearNomina.cshtml", modelo);
             }
             catch (Exception)
@@ -121,6 +125,13 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                     return RedirectToAction("GestionComision", new { id });
                 }
 
+                var estadoRevision = await _comisionRevisionDataAccess.ObtenerEstadoAsync(id);
+                if (!estadoRevision.TodoRevisado || estadoRevision.TieneInconsistencias)
+                {
+                    TempData["Error"] = "Debes completar la revision de comisiones por sucursal antes de generar la nomina.";
+                    return RedirectToAction("GestionComision", new { id });
+                }
+
                 await _nominaComponent.GenerarNominaAsync(id);
                 TempData["MensajeExito"] = "La nómina de comisión se ha generado correctamente.";
             }
@@ -130,6 +141,76 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             }
 
             return RedirectToAction("GestionComision", new { id });
+        }
+
+        [SecurityFilter("PeriodosComision")]
+        public async Task<IActionResult> RevisionComision(int id)
+        {
+            try
+            {
+                if (id <= 0) return RedirectToAction("PeriodosComision");
+                if (!await EsNominaComisionAsync(id))
+                    return RedirectToAction("PeriodosComision");
+
+                var modelo = await _comisionRevisionDataAccess.ObtenerPaginaAsync(id, PuedeEditarRecurso());
+                return View(modelo);
+            }
+            catch (Exception ex)
+            {
+                TempData["Error"] = "No se pudo cargar la revision de comisiones: " + ex.Message;
+                return RedirectToAction("GestionComision", new { id });
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [SecurityFilter("PeriodosComision")]
+        public async Task<IActionResult> InicializarRevision(int id)
+        {
+            try
+            {
+                if (!PuedeEditarRecurso())
+                    return JsonPermisoDenegado("revisar comisiones");
+
+                await _comisionRevisionDataAccess.InicializarRevisionAsync(id, _userLoggedId);
+
+                return Json(new
+                {
+                    success = true,
+                    message = "Revision de comisiones inicializada correctamente."
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [SecurityFilter("PeriodosComision")]
+        public async Task<IActionResult> GuardarRevisionSucursal([FromBody] ComisionRevisionGuardarSucursalRequest request)
+        {
+            try
+            {
+                if (!PuedeEditarRecurso())
+                    return JsonPermisoDenegado("guardar revision de comisiones");
+
+                if (request == null || request.PeriodoId <= 0 || request.SucursalId <= 0)
+                    return Json(new { success = false, message = "Solicitud invalida." });
+
+                await _comisionRevisionDataAccess.GuardarSucursalAsync(request, _userLoggedId);
+
+                return Json(new
+                {
+                    success = true,
+                    message = "Sucursal revisada correctamente."
+                });
+            }
+            catch (Exception ex)
+            {
+                return Json(new { success = false, message = ex.Message });
+            }
         }
 
         [SecurityFilter("PeriodosComision")]

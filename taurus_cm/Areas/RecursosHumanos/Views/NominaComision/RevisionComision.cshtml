@@ -1,0 +1,710 @@
+@using System.Text.Encodings.Web
+@using System.Text.Json
+@using taurus_cm.Models.RecursosHumanos.ViewModel
+@model ComisionRevisionRhPageViewModel
+@{
+    ViewBag.Title = "Revision de comisiones";
+    var jsonOptions = new JsonSerializerOptions
+    {
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    };
+}
+
+@section styles {
+    <link href="~/plugins/sweetalert2/sweetalert2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
+
+    <style>
+        .revision-shell {
+            background: #f6f8fb;
+        }
+
+        .revision-card {
+            border: 1px solid #e5ebf3;
+            border-radius: 14px;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, .05);
+        }
+
+        .revision-card .card-header {
+            padding-top: .75rem !important;
+            padding-bottom: .75rem !important;
+        }
+
+        .revision-card .card-body {
+            padding-top: .85rem;
+        }
+
+        .metric-box {
+            border: 1px solid #e7edf5;
+            border-radius: 16px;
+            padding: 1rem;
+            background: #fff;
+            min-height: 92px;
+        }
+
+        .metric-label {
+            color: #6b7280;
+            font-size: .74rem;
+            font-weight: 700;
+            letter-spacing: .04em;
+            text-transform: uppercase;
+        }
+
+        .metric-value {
+            color: #0f172a;
+            font-size: 1.3rem;
+            font-weight: 800;
+        }
+
+        .sucursal-chip {
+            border: 1px solid #dbe5f1;
+            border-radius: 999px;
+            background: #fff;
+            color: #475569;
+            font-weight: 700;
+            padding: .55rem .85rem;
+            transition: .15s ease;
+        }
+
+        .sucursal-chip:hover,
+        .sucursal-chip.active {
+            border-color: #0d6efd;
+            color: #0d6efd;
+            box-shadow: 0 8px 20px rgba(13, 110, 253, .12);
+        }
+
+        .sucursal-chip.estado-revisada {
+            border-color: rgba(25, 135, 84, .35);
+        }
+
+        .sucursal-chip.estado-inconsistencia {
+            border-color: rgba(220, 53, 69, .45);
+            color: #dc3545;
+        }
+
+        .revision-table th {
+            white-space: nowrap;
+            background: #eef6ff;
+            color: #1f3b73;
+            font-size: .75rem;
+            text-transform: uppercase;
+        }
+
+        .revision-table td {
+            vertical-align: middle;
+        }
+
+        .monto-input {
+            min-width: 120px;
+        }
+
+        .select2-container {
+            width: 100% !important;
+        }
+
+        .empty-state {
+            border: 1px dashed #cbd5e1;
+            border-radius: 18px;
+            padding: 3rem 1rem;
+            color: #64748b;
+            background: #fff;
+        }
+
+        .wizard-step {
+            border: 1px solid #dbe5f1;
+            border-radius: 999px;
+            background: #fff;
+            color: #64748b;
+            font-weight: 700;
+            padding: .45rem .85rem;
+        }
+
+        .wizard-step.active {
+            border-color: #0d6efd;
+            color: #0d6efd;
+            background: #eef6ff;
+        }
+
+        .step-panel.d-none {
+            display: none !important;
+        }
+    </style>
+}
+
+<div id="frmAntiForgeryRevision" class="d-none">
+    @Html.AntiForgeryToken()
+</div>
+
+<div class="container-fluid revision-shell py-2">
+    <div class="card revision-card">
+        <div class="card-header bg-white border-0 py-2">
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center">
+                <div>
+                    <h5 class="mb-1 text-primary">
+                        <i class="fas fa-clipboard-check mr-2"></i>Revision de comisiones
+                    </h5>
+                    <div class="text-muted small">
+                        @Model.NombrePeriodo | @Model.FechaInicio.ToString("dd/MM/yyyy") - @Model.FechaFin.ToString("dd/MM/yyyy")
+                    </div>
+                </div>
+                <div class="mt-2 mt-lg-0">
+                    <a href="@Url.Action("GestionComision", "NominaComision", new { area = "RecursosHumanos", id = Model.PeriodoId })"
+                       class="btn btn-sm btn-outline-secondary">
+                        <i class="fas fa-arrow-left mr-1"></i>Volver
+                    </a>
+                    @if (Model.PuedeEditar && !Model.Estado.Inicializada && Model.Filas.Any())
+                    {
+                        <button type="button" class="btn btn-sm btn-primary" id="btnInicializarRevisionTop">
+                            <i class="fas fa-play mr-1"></i>Iniciar revision
+                        </button>
+                    }
+                    @if (Model.Estado.Inicializada)
+                    {
+                        <button type="button" class="btn btn-sm btn-success" id="btnConfirmarRevision" @(Model.Estado.TodoRevisado && !Model.Estado.TieneInconsistencias ? "" : "disabled")>
+                            <i class="fas fa-check-double mr-1"></i>Confirmar revision
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body">
+            @if (!Model.Filas.Any())
+            {
+                <div class="empty-state text-center">
+                    <i class="fas fa-info-circle fa-2x mb-2"></i>
+                    <h5 class="mb-1">No hay comisiones mayores a cero en este periodo.</h5>
+                    <div>Cuando existan comisiones calculadas, apareceran aqui para revision de RH.</div>
+                </div>
+            }
+            else
+            {
+                @if (!Model.Estado.Inicializada)
+                {
+                    <div class="empty-state text-center">
+                        <i class="fas fa-play-circle fa-2x mb-2 text-primary"></i>
+                        <h5 class="mb-1">La revision de este periodo aun no ha sido iniciada.</h5>
+                        <div class="mb-3">
+                            Se encontraron @Model.Filas.Count comisiones mayores a cero, pero todavia no se han registrado en la tabla de revision.
+                        </div>
+                        @if (Model.PuedeEditar)
+                        {
+                            <button type="button" class="btn btn-primary" id="btnInicializarRevisionCentral">
+                                <i class="fas fa-play mr-1"></i>Iniciar revision
+                            </button>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+                    <div class="d-flex flex-wrap">
+                        <button type="button" class="wizard-step active mr-2 mb-2" data-step="revision">
+                            <i class="fas fa-list-check mr-1"></i>1. Revision por sucursal
+                        </button>
+                        <button type="button" class="wizard-step mr-2 mb-2" data-step="resumen">
+                            <i class="fas fa-chart-pie mr-1"></i>2. Resumen consolidado
+                        </button>
+                    </div>
+                    <div class="small text-muted mb-2">
+                        Revisadas: <strong id="miniRevisadas">@Model.Estado.SucursalesRevisadas / @Model.Estado.TotalSucursales</strong>
+                        <span class="mx-2">|</span>
+                        Original: <strong id="miniOriginal">C$ @Model.Estado.TotalComisionOriginal.ToString("N2")</strong>
+                    </div>
+                </div>
+
+                    <div id="stepRevision" class="step-panel">
+                    <div class="alert @(Model.Estado.TodoRevisado && !Model.Estado.TieneInconsistencias ? "alert-success" : "alert-warning") py-2">
+                        <strong>Regla principal:</strong> monto titular + monto apoyo debe ser igual a la comision calculada original.
+                        La comision original nunca se modifica.
+                    </div>
+
+                    <div class="mb-2">
+                        <div class="small text-muted text-uppercase font-weight-bold mb-2">Sucursales</div>
+                        <div class="d-flex flex-wrap" id="sucursalNavigator"></div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm mb-0">
+                        <div class="card-header bg-white py-2">
+                            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center">
+                                <div>
+                                    <h5 class="mb-0" id="tituloSucursal">Sucursal</h5>
+                                    <div class="text-muted small" id="subtituloSucursal">Selecciona una sucursal para revisar.</div>
+                                </div>
+                                @if (Model.PuedeEditar)
+                                {
+                                    <button type="button" class="btn btn-sm btn-primary mt-2 mt-md-0" id="btnGuardarSucursal">
+                                        <i class="fas fa-save mr-1"></i>Guardar sucursal revisada
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-hover mb-0 revision-table text-nowrap">
+                                    <thead>
+                                        <tr>
+                                            <th>Colaborador</th>
+                                            <th class="text-right">Comision</th>
+                                            <th class="text-center">Tiene apoyo</th>
+                                            <th>Colaborador de apoyo</th>
+                                            <th class="text-right">Monto titular</th>
+                                            <th class="text-right">Monto apoyo</th>
+                                            <th class="text-right">Total</th>
+                                            <th>Estado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbodyRevision"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                    <div id="stepResumen" class="step-panel d-none">
+                    <div class="row mb-3">
+                        <div class="col-md-3 mb-2">
+                            <div class="metric-box">
+                                <div class="metric-label">Sucursales revisadas</div>
+                                <div class="metric-value" id="resumenSucursales">@Model.Estado.SucursalesRevisadas / @Model.Estado.TotalSucursales</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <div class="metric-box">
+                                <div class="metric-label">Colaboradores</div>
+                                <div class="metric-value" id="resumenColaboradores">@Model.Estado.TotalColaboradores</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <div class="metric-box">
+                                <div class="metric-label">Comision original</div>
+                                <div class="metric-value" id="resumenOriginal">C$ @Model.Estado.TotalComisionOriginal.ToString("N2")</div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-2">
+                            <div class="metric-box">
+                                <div class="metric-label">Total distribuido</div>
+                                <div class="metric-value" id="resumenDistribuido">C$ @Model.Estado.TotalFinal.ToString("N2")</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white py-2">
+                            <h5 class="mb-0">Resumen consolidado</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered mb-0">
+                                    <thead class="bg-light">
+                                        <tr>
+                                            <th>Sucursal</th>
+                                            <th class="text-right">Colaboradores</th>
+                                            <th class="text-right">Con apoyo</th>
+                                            <th class="text-right">Comision original</th>
+                                            <th class="text-right">Titulares</th>
+                                            <th class="text-right">Apoyos</th>
+                                            <th>Estado</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbodyResumen"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script src="~/plugins/sweetalert2/sweetalert2.min.js"></script>
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
+
+    <script>
+        const periodoId = @Model.PeriodoId;
+        const puedeEditar = @Model.PuedeEditar.ToString().ToLowerInvariant();
+        let filas = @Html.Raw(JsonSerializer.Serialize(Model.Filas, jsonOptions));
+        let sucursales = @Html.Raw(JsonSerializer.Serialize(Model.Sucursales, jsonOptions));
+        const empleadosApoyo = @Html.Raw(JsonSerializer.Serialize(Model.EmpleadosApoyo, jsonOptions));
+        let sucursalActual = sucursales.length ? sucursales[0].SucursalId : null;
+
+        const token = () => $('#frmAntiForgeryRevision input[name="__RequestVerificationToken"]').val();
+        const money = value => `C$ ${Number(value || 0).toLocaleString('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        const parseMonto = value => {
+            if (value === null || value === undefined) return 0;
+            const limpio = String(value).replace(/,/g, '.').replace(/[^\d.-]/g, '');
+            const numero = Number(limpio);
+            return Number.isFinite(numero) ? numero : 0;
+        };
+        const round2 = value => Math.round((parseMonto(value) + Number.EPSILON) * 100) / 100;
+
+        function estadoFila(fila) {
+            const total = round2(fila.MontoTitular + fila.MontoApoyo);
+            if (fila.TieneApoyo && !fila.EmpleadoApoyoId) return 'INCONSISTENCIA';
+            if (total !== round2(fila.ComisionCalculada)) return 'INCONSISTENCIA';
+            if (!fila.RevisionId || !fila.FechaModificacion) return 'PENDIENTE';
+            return 'REVISADA';
+        }
+
+        function recalcularSucursales() {
+            sucursales = sucursales.map(sucursal => {
+                const fs = filas.filter(x => x.SucursalId === sucursal.SucursalId);
+                const tienePendientes = fs.some(x => !x.RevisionId || !x.FechaModificacion);
+                const tieneInconsistencias = fs.some(x => estadoFila(x) === 'INCONSISTENCIA');
+                return {
+                    ...sucursal,
+                    Colaboradores: fs.length,
+                    ConApoyo: fs.filter(x => x.TieneApoyo).length,
+                    ComisionOriginal: fs.reduce((acc, x) => acc + Number(x.ComisionCalculada || 0), 0),
+                    Titulares: fs.reduce((acc, x) => acc + Number(x.MontoTitular || 0), 0),
+                    Apoyos: fs.reduce((acc, x) => acc + Number(x.MontoApoyo || 0), 0),
+                    Estado: tieneInconsistencias ? 'INCONSISTENCIA' : (tienePendientes ? 'PENDIENTE' : 'REVISADA')
+                };
+            });
+        }
+
+        function obtenerTotales() {
+            return {
+                revisadas: sucursales.filter(x => x.Estado === 'REVISADA').length,
+                sucursales: sucursales.length,
+                colaboradores: filas.length,
+                original: filas.reduce((acc, x) => acc + Number(x.ComisionCalculada || 0), 0),
+                distribuido: filas.reduce((acc, x) => acc + Number(x.MontoTitular || 0) + Number(x.MontoApoyo || 0), 0)
+            };
+        }
+
+        function refrescarMetricas() {
+            const totales = obtenerTotales();
+            $('#miniRevisadas').text(`${totales.revisadas} / ${totales.sucursales}`);
+            $('#miniOriginal').text(money(totales.original));
+            $('#resumenSucursales').text(`${totales.revisadas} / ${totales.sucursales}`);
+            $('#resumenColaboradores').text(totales.colaboradores);
+            $('#resumenOriginal').text(money(totales.original));
+            $('#resumenDistribuido').text(money(totales.distribuido));
+        }
+
+        function cambiarPaso(step) {
+            $('.wizard-step').removeClass('active');
+            $(`.wizard-step[data-step="${step}"]`).addClass('active');
+            $('#stepRevision').toggleClass('d-none', step !== 'revision');
+            $('#stepResumen').toggleClass('d-none', step !== 'resumen');
+        }
+
+        function pintarNavegador() {
+            recalcularSucursales();
+            const contenedor = $('#sucursalNavigator').empty();
+
+            sucursales.forEach(sucursal => {
+                const active = sucursal.SucursalId === sucursalActual ? 'active' : '';
+                const estadoClass = sucursal.Estado === 'REVISADA'
+                    ? 'estado-revisada'
+                    : sucursal.Estado === 'INCONSISTENCIA'
+                        ? 'estado-inconsistencia'
+                        : '';
+                const icono = sucursal.Estado === 'REVISADA'
+                    ? 'fa-check-circle text-success'
+                    : sucursal.Estado === 'INCONSISTENCIA'
+                        ? 'fa-exclamation-triangle text-danger'
+                        : sucursal.SucursalId === sucursalActual
+                            ? 'fa-dot-circle text-primary'
+                            : 'fa-circle text-muted';
+
+                contenedor.append(`
+                    <button type="button" class="sucursal-chip ${active} ${estadoClass} mr-2 mb-2" data-sucursal-id="${sucursal.SucursalId}">
+                        <i class="fas ${icono} mr-1"></i>${sucursal.Sucursal}
+                    </button>
+                `);
+            });
+
+            refrescarMetricas();
+        }
+
+        function pintarResumen() {
+            const tbody = $('#tbodyResumen').empty();
+            sucursales.forEach(sucursal => {
+                const badge = sucursal.Estado === 'REVISADA'
+                    ? '<span class="badge badge-success">Revisada</span>'
+                    : sucursal.Estado === 'INCONSISTENCIA'
+                        ? '<span class="badge badge-danger">Inconsistencia</span>'
+                        : '<span class="badge badge-warning">Pendiente</span>';
+
+                tbody.append(`
+                    <tr>
+                        <td>${sucursal.Sucursal}</td>
+                        <td class="text-right">${sucursal.Colaboradores}</td>
+                        <td class="text-right">${sucursal.ConApoyo}</td>
+                        <td class="text-right">${money(sucursal.ComisionOriginal)}</td>
+                        <td class="text-right">${money(sucursal.Titulares)}</td>
+                        <td class="text-right">${money(sucursal.Apoyos)}</td>
+                        <td>${badge}</td>
+                    </tr>
+                `);
+            });
+        }
+
+        function empleadoOptions(empleadoSeleccionadoId) {
+            let html = '<option value="">Seleccione apoyo</option>';
+            empleadosApoyo.forEach(empleado => {
+                const selected = Number(empleado.Id) === Number(empleadoSeleccionadoId) ? 'selected' : '';
+                html += `<option value="${empleado.Id}" title="${empleado.Sucursal || ''}" ${selected}>${empleado.Nombre}</option>`;
+            });
+            return html;
+        }
+
+        function pintarTablaSucursal() {
+            const sucursal = sucursales.find(x => x.SucursalId === sucursalActual);
+            const fs = filas.filter(x => x.SucursalId === sucursalActual);
+            $('#tituloSucursal').text(sucursal ? sucursal.Sucursal : 'Sucursal');
+            $('#subtituloSucursal').text(`${fs.length} colaboradores | ${sucursal ? sucursal.Estado : 'PENDIENTE'}`);
+
+            const tbody = $('#tbodyRevision').empty();
+            fs.forEach(fila => {
+                const estado = estadoFila(fila);
+                const total = round2(fila.MontoTitular + fila.MontoApoyo);
+                const badge = estado === 'REVISADA'
+                    ? '<span class="badge badge-success">Cuadrada</span>'
+                    : estado === 'INCONSISTENCIA'
+                        ? '<span class="badge badge-danger">Revisar</span>'
+                        : '<span class="badge badge-warning">Pendiente</span>';
+
+                tbody.append(`
+                    <tr data-comision-id="${fila.ComisionMensualId}">
+                        <td>
+                            <div class="font-weight-bold">${fila.Nombre}</div>
+                            ${fila.TieneEmpleadoVinculado ? '' : `
+                                <div class="small text-danger font-weight-bold mt-1">
+                                    <i class="fas fa-exclamation-circle mr-1"></i>Este usuario no tiene expediente vinculado
+                                </div>
+                            `}
+                        </td>
+                        <td class="text-right font-weight-bold">${money(fila.ComisionCalculada)}</td>
+                        <td class="text-center">
+                            <input type="checkbox" class="chk-apoyo" ${fila.TieneApoyo ? 'checked' : ''} ${puedeEditar ? '' : 'disabled'} />
+                        </td>
+                        <td style="min-width:280px;">
+                            <select class="form-control select-apoyo" ${fila.TieneApoyo && puedeEditar ? '' : 'disabled'}>
+                                ${empleadoOptions(fila.EmpleadoApoyoId)}
+                            </select>
+                        </td>
+                        <td>
+                            <input type="text" inputmode="decimal" autocomplete="off" class="form-control text-right monto-input monto-titular"
+                                   value="${Number(fila.MontoTitular || 0).toFixed(2)}" ${puedeEditar ? '' : 'disabled'} />
+                        </td>
+                        <td>
+                            <input type="text" inputmode="decimal" autocomplete="off" class="form-control text-right monto-input monto-apoyo"
+                                   value="${Number(fila.MontoApoyo || 0).toFixed(2)}" ${fila.TieneApoyo && puedeEditar ? '' : 'disabled'} />
+                        </td>
+                        <td class="text-right total-fila ${total === round2(fila.ComisionCalculada) ? 'text-success' : 'text-danger'}">${money(total)}</td>
+                        <td class="estado-fila">${badge}</td>
+                    </tr>
+                `);
+            });
+
+            $('.select-apoyo').select2({
+                placeholder: 'Seleccione apoyo',
+                allowClear: true,
+                dropdownCssClass: 'select2-limit-height'
+            });
+        }
+
+        function actualizarFilaDesdeTr(tr) {
+            const id = Number(tr.data('comision-id'));
+            const fila = filas.find(x => x.ComisionMensualId === id);
+            if (!fila) return;
+
+            fila.TieneApoyo = tr.find('.chk-apoyo').is(':checked');
+            fila.EmpleadoApoyoId = fila.TieneApoyo ? Number(tr.find('.select-apoyo').val() || 0) || null : null;
+            fila.MontoTitular = round2(tr.find('.monto-titular').val());
+            fila.MontoApoyo = fila.TieneApoyo ? round2(tr.find('.monto-apoyo').val()) : 0;
+
+            if (!fila.TieneApoyo) {
+                fila.MontoTitular = round2(fila.ComisionCalculada);
+            }
+        }
+
+        function refrescarFila(tr, formatearMontos) {
+            actualizarFilaDesdeTr(tr);
+            const id = Number(tr.data('comision-id'));
+            const fila = filas.find(x => x.ComisionMensualId === id);
+            const total = round2(fila.MontoTitular + fila.MontoApoyo);
+            const estado = estadoFila(fila);
+
+            if (formatearMontos) {
+                tr.find('.monto-titular').val(Number(fila.MontoTitular || 0).toFixed(2));
+                tr.find('.monto-apoyo').val(Number(fila.MontoApoyo || 0).toFixed(2));
+            }
+
+            tr.find('.total-fila')
+                .toggleClass('text-success', total === round2(fila.ComisionCalculada))
+                .toggleClass('text-danger', total !== round2(fila.ComisionCalculada))
+                .text(money(total));
+            tr.find('.estado-fila').html(estado === 'INCONSISTENCIA'
+                ? '<span class="badge badge-danger">Revisar</span>'
+                : '<span class="badge badge-warning">Pendiente</span>');
+
+            pintarNavegador();
+            pintarResumen();
+            actualizarConfirmacion();
+            refrescarMetricas();
+        }
+
+        function actualizarConfirmacion() {
+            const todoRevisado = sucursales.length > 0 && sucursales.every(x => x.Estado === 'REVISADA');
+            $('#btnConfirmarRevision').prop('disabled', !todoRevisado);
+        }
+
+        function guardarSucursal() {
+            const fs = filas.filter(x => x.SucursalId === sucursalActual);
+            const sucursal = sucursales.find(x => x.SucursalId === sucursalActual);
+
+            if (fs.some(x => estadoFila(x) === 'INCONSISTENCIA')) {
+                Swal.fire('Hay inconsistencias', 'Revisa que todos los montos cuadren y que el colaborador de apoyo este seleccionado.', 'warning');
+                return;
+            }
+
+            Swal.fire({
+                title: `Guardar ${sucursal?.Sucursal || 'sucursal'}?`,
+                text: 'Se almacenara la distribucion revisada por RH.',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Si, guardar',
+                cancelButtonText: 'Cancelar'
+            }).then(result => {
+                if (!result.isConfirmed) return;
+
+                $.ajax({
+                    url: '@Url.Action("GuardarRevisionSucursal", "NominaComision", new { area = "RecursosHumanos" })',
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    dataType: 'json',
+                    headers: { 'RequestVerificationToken': token() },
+                    data: JSON.stringify({
+                        periodoId,
+                        sucursalId: sucursalActual,
+                        filas: fs.map(x => ({
+                            comisionMensualId: x.ComisionMensualId,
+                            tieneApoyo: x.TieneApoyo,
+                            empleadoApoyoId: x.EmpleadoApoyoId,
+                            montoTitular: x.MontoTitular,
+                            montoApoyo: x.MontoApoyo
+                        }))
+                    })
+                }).done(response => {
+                    if (!response || !response.success) {
+                        Swal.fire('No se pudo guardar', response?.message || 'Ocurrio un error al guardar.', 'error');
+                        return;
+                    }
+
+                    fs.forEach(x => {
+                        x.RevisionId = x.RevisionId || -1;
+                        x.FechaModificacion = new Date().toISOString();
+                    });
+                    pintarNavegador();
+                    pintarResumen();
+                    pintarTablaSucursal();
+                    actualizarConfirmacion();
+                    Swal.fire('Guardado', response.message, 'success');
+                }).fail(() => {
+                    Swal.fire('Error', 'No se pudo guardar la revision de la sucursal.', 'error');
+                });
+            });
+        }
+
+        $(document).on('click', '.sucursal-chip', function () {
+            sucursalActual = Number($(this).data('sucursal-id'));
+            pintarNavegador();
+            pintarTablaSucursal();
+        });
+
+        $(document).on('click', '.wizard-step', function () {
+            cambiarPaso($(this).data('step'));
+        });
+
+        $(document).on('change', '.chk-apoyo', function () {
+            const tr = $(this).closest('tr');
+            const fila = filas.find(x => x.ComisionMensualId === Number(tr.data('comision-id')));
+
+            if ($(this).is(':checked')) {
+                fila.TieneApoyo = true;
+                fila.MontoTitular = round2(fila.ComisionCalculada / 2);
+                fila.MontoApoyo = round2(fila.ComisionCalculada - fila.MontoTitular);
+                tr.find('.select-apoyo').prop('disabled', false);
+                tr.find('.monto-apoyo').prop('disabled', false);
+            } else {
+                fila.TieneApoyo = false;
+                fila.EmpleadoApoyoId = null;
+                fila.MontoTitular = round2(fila.ComisionCalculada);
+                fila.MontoApoyo = 0;
+                tr.find('.select-apoyo').val(null).trigger('change.select2').prop('disabled', true);
+                tr.find('.monto-apoyo').prop('disabled', true);
+            }
+
+            refrescarFila(tr, true);
+        });
+
+        $(document).on('change', '.select-apoyo', function () {
+            refrescarFila($(this).closest('tr'), true);
+        });
+
+        $(document).on('input', '.monto-titular,.monto-apoyo', function () {
+            refrescarFila($(this).closest('tr'), false);
+        });
+
+        $(document).on('blur', '.monto-titular,.monto-apoyo', function () {
+            refrescarFila($(this).closest('tr'), true);
+        });
+
+        $('#btnGuardarSucursal').on('click', guardarSucursal);
+
+        $('#btnInicializarRevisionTop, #btnInicializarRevisionCentral').on('click', function () {
+            Swal.fire({
+                title: 'Iniciar revision?',
+                text: 'Se registraran las comisiones calculadas mayores a cero para que RH pueda revisarlas.',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Si, iniciar',
+                cancelButtonText: 'Cancelar'
+            }).then(result => {
+                if (!result.isConfirmed) return;
+
+                $.ajax({
+                    url: '@Url.Action("InicializarRevision", "NominaComision", new { area = "RecursosHumanos" })',
+                    type: 'POST',
+                    dataType: 'json',
+                    headers: { 'RequestVerificationToken': token() },
+                    data: { id: periodoId }
+                }).done(response => {
+                    if (!response || !response.success) {
+                        Swal.fire('No se pudo iniciar', response?.message || 'Ocurrio un error.', 'error');
+                        return;
+                    }
+
+                    Swal.fire('Listo', response.message, 'success').then(() => location.reload());
+                }).fail(() => {
+                    Swal.fire('Error', 'No se pudo iniciar la revision.', 'error');
+                });
+            });
+        });
+
+        $('#btnConfirmarRevision').on('click', function () {
+            Swal.fire({
+                icon: 'success',
+                title: 'Revision lista',
+                text: 'Ya puedes volver a la gestion de comision y generar la nomina.',
+                confirmButtonText: 'Volver a gestion'
+            }).then(() => {
+                window.location.href = '@Url.Action("GestionComision", "NominaComision", new { area = "RecursosHumanos", id = Model.PeriodoId })';
+            });
+        });
+
+        $(function () {
+            pintarNavegador();
+            pintarResumen();
+            pintarTablaSucursal();
+            actualizarConfirmacion();
+        });
+    </script>
+}

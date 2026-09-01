@@ -76,6 +76,7 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
             public int EmpleadoId { get; set; }
             public string NombreCompleto { get; set; }
             public string CodigoEmpleado { get; set; }
+            public string CodigoInss { get; set; }
             public string Iniciales => ObtenerIniciales(NombreCompleto);
             public string Cargo { get; set; }
             public int? SucursalTrabajoId { get; set; }
@@ -210,6 +211,7 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         {
             public int NominaEmpleadoId { get; set; }
             public string CodigoEmpleado { get; set; }
+            public string CodigoInss { get; set; }
             public string NombreEmpleado { get; set; }
             public string Cargo { get; set; }
             public int? SucursalTrabajoId { get; set; }

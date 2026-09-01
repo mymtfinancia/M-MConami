@@ -1,0 +1,459 @@
+@using System.Globalization
+@model taurus_cm.Models.RecursosHumanos.ViewModel.AdelantoSalarioComprobanteViewModel
+
+@{
+    Layout = null;
+    ViewBag.Title = "Comprobante de adelanto de salario";
+
+    var culture = new CultureInfo("es-NI");
+    string Money(decimal value) => $"C$ {value.ToString("N2", culture)}";
+    string DateText(DateTime? value) => value.HasValue ? value.Value.ToString("dd/MM/yyyy hh:mm tt", culture) : "N/A";
+    var copias = new[] { "ORIGINAL", "COPIA" };
+    var observacion = string.IsNullOrWhiteSpace(Model.ObservacionSolicitud)
+        ? "Adelanto de salario confirmado por caja."
+        : Model.ObservacionSolicitud;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <title>@ViewBag.Title</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 12px;
+            color: #000;
+            background: #f2f2f2;
+            margin: 0;
+            padding: 14px;
+        }
+
+        .toolbar {
+            max-width: 850px;
+            margin: 0 auto 12px auto;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .btn {
+            border: 1px solid #bbb;
+            background: #fff;
+            color: #111;
+            padding: 9px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: #111;
+            color: #fff;
+            border-color: #111;
+        }
+
+        .pagina {
+            width: 850px;
+            min-height: 1050px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 22px 36px;
+            border: 1px solid #ccc;
+        }
+
+        .comprobante {
+            min-height: 455px;
+            padding: 8px 12px 10px;
+        }
+
+        .corte {
+            border-top: 1px dashed #999;
+            margin: 12px 0;
+            text-align: center;
+            color: #777;
+            font-size: 10px;
+            line-height: 16px;
+        }
+
+        .encabezado {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 18px;
+        }
+
+        .encabezado td {
+            vertical-align: middle;
+        }
+
+        .logo {
+            height: 65px;
+            max-width: 180px;
+            object-fit: contain;
+        }
+
+        .logo-texto {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .titulo {
+            text-align: center;
+            font-size: 15px;
+            font-weight: bold;
+            letter-spacing: .5px;
+        }
+
+        .subtitulo {
+            text-align: center;
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        .copia {
+            text-align: center;
+            font-size: 12px;
+            font-weight: bold;
+            margin-top: 4px;
+        }
+
+        .linea-campo {
+            border-bottom: 1px solid #000;
+            min-height: 21px;
+            padding: 2px 6px;
+            overflow-wrap: anywhere;
+        }
+
+        .datos {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 14px;
+        }
+
+        .datos td {
+            padding: 6px 4px;
+            vertical-align: bottom;
+        }
+
+        .label {
+            font-weight: bold;
+            white-space: nowrap;
+            width: 112px;
+        }
+
+        .label-sm {
+            font-weight: bold;
+            white-space: nowrap;
+            width: 75px;
+        }
+
+        .concepto {
+            margin-top: 20px;
+        }
+
+        .concepto .texto {
+            border-bottom: 1px solid #000;
+            min-height: 42px;
+            padding: 8px 4px;
+            line-height: 18px;
+        }
+
+        .texto-legal {
+            margin-top: 18px;
+            text-align: justify;
+            line-height: 19px;
+            overflow-wrap: anywhere;
+        }
+
+        .firmas {
+            width: 100%;
+            margin-top: 58px;
+            border-collapse: collapse;
+        }
+
+        .firmas td {
+            width: 33.333%;
+            text-align: center;
+            padding: 0 16px;
+            vertical-align: top;
+        }
+
+        .firma-linea {
+            border-top: 1px solid #000;
+            padding-top: 6px;
+            font-weight: bold;
+            min-height: 35px;
+        }
+
+        .firma-sub {
+            font-size: 10px;
+            color: #333;
+            line-height: 13px;
+        }
+
+        .pie {
+            margin-top: 18px;
+            font-size: 10px;
+            text-align: center;
+            color: #555;
+        }
+
+        @@media print {
+            @@page {
+                size: letter portrait;
+                margin: 8mm 10mm;
+            }
+
+            body {
+                background: #fff;
+                padding: 0;
+                margin: 0;
+                font-size: 10.5px;
+            }
+
+            .toolbar {
+                display: none;
+            }
+
+            .pagina {
+                width: 100%;
+                min-height: auto;
+                border: none;
+                padding: 0;
+                margin: 0;
+            }
+
+            .comprobante {
+                min-height: 4.55in;
+                padding: 7mm 6mm 5mm;
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            .corte {
+                margin: 3px 0;
+                line-height: 7px;
+                font-size: 8px;
+            }
+
+            .encabezado {
+                margin-bottom: 8px;
+            }
+
+            .logo {
+                height: 45px;
+                max-width: 145px;
+            }
+
+            .logo-texto {
+                font-size: 14px;
+            }
+
+            .titulo {
+                font-size: 12px;
+            }
+
+            .subtitulo,
+            .copia {
+                font-size: 9.5px;
+                margin-top: 2px;
+            }
+
+            .datos {
+                margin-top: 7px;
+            }
+
+            .datos td {
+                padding: 3px 3px;
+            }
+
+            .linea-campo {
+                min-height: 16px;
+                padding: 1px 4px;
+            }
+
+            .label {
+                width: 96px;
+            }
+
+            .label-sm {
+                width: 62px;
+            }
+
+            .concepto {
+                margin-top: 9px;
+            }
+
+            .concepto .texto {
+                min-height: 28px;
+                padding: 4px 3px;
+                line-height: 13px;
+            }
+
+            .texto-legal {
+                margin-top: 8px;
+                line-height: 14px;
+            }
+
+            .firmas {
+                margin-top: 24px;
+            }
+
+            .firmas td {
+                padding: 0 10px;
+            }
+
+            .firma-linea {
+                padding-top: 4px;
+                min-height: 24px;
+            }
+
+            .firma-sub {
+                font-size: 8.5px;
+                line-height: 10px;
+            }
+
+            .pie {
+                margin-top: 7px;
+                font-size: 8.5px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="toolbar">
+        <button type="button" class="btn" onclick="window.close()">Cerrar</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()">Imprimir / Descargar</button>
+    </div>
+
+    <div class="pagina">
+        @foreach (var copia in copias)
+        {
+            <div class="comprobante">
+                <table class="encabezado">
+                    <tr>
+                        <td style="width: 28%;">
+                            @if (!string.IsNullOrWhiteSpace(Model.EmpresaLogoDataUri))
+                            {
+                                <img src="@Model.EmpresaLogoDataUri" class="logo" />
+                            }
+                            else
+                            {
+                                <div class="logo-texto">@Model.EmpresaNombre</div>
+                            }
+                        </td>
+
+                        <td style="width: 44%;">
+                            <div class="titulo">COMPROBANTE DE ADELANTO DE SALARIO</div>
+                            <div class="subtitulo">Recursos Humanos / Caja</div>
+                            <div class="copia">@copia</div>
+                        </td>
+
+                        <td style="width: 28%;">
+                            <table style="width:100%;">
+                                <tr>
+                                    <td class="label-sm">Fecha:</td>
+                                    <td class="linea-campo">@DateText(Model.FechaConfirmacionCaja)</td>
+                                </tr>
+                                <tr>
+                                    <td class="label-sm">No.:</td>
+                                    <td class="linea-campo">@Model.DeduccionId</td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                </table>
+
+                <br/>
+
+                <table class="datos">
+                    <tr>
+                        <td class="label">Empresa:</td>
+                        <td class="linea-campo" colspan="5">@Model.EmpresaNombre</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Empleado:</td>
+                        <td class="linea-campo" colspan="3">@Model.NombreEmpleado</td>
+
+                        <td class="label-sm">Código:</td>
+                        <td class="linea-campo">@Model.CodigoEmpleado</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Cédula:</td>
+                        <td class="linea-campo">@Model.CedulaEmpleado</td>
+
+                        <td class="label-sm">Cargo:</td>
+                        <td class="linea-campo">@Model.CargoEmpleado</td>
+
+                        <td class="label-sm">Sucursal:</td>
+                        <td class="linea-campo">@Model.SucursalTrabajo</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Monto:</td>
+                        <td class="linea-campo" colspan="5">@Money(Model.Monto)</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Caja origen:</td>
+                        <td class="linea-campo" colspan="5">@Model.CajaSucursal</td>
+                    </tr>
+                    <tr>
+                        <td class="label">Aprobador:</td>
+                        <td class="linea-campo" colspan="5">@Model.AprobadorNombre</td>
+                    </tr>
+                </table>
+
+                <div class="concepto">
+                    <strong>CONCEPTO / OBSERVACIÓN:</strong>
+                    <div class="texto">
+                        @observacion
+                        @if (!string.IsNullOrWhiteSpace(Model.ObservacionCaja))
+                        {
+                            <span> | Caja: @Model.ObservacionCaja</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="texto-legal">
+                    Por medio del presente documento, el colaborador hace constar que recibe el monto indicado
+                    en concepto de adelanto de salario, el cual será deducido según la aplicación aprobada por
+                    Recursos Humanos y confirmado por la caja de origen correspondiente.
+                </div>
+
+                <table class="firmas">
+                    <tr>
+                        <td>
+                            <div class="firma-linea">@Model.NombreEmpleado</div>
+                            <div class="firma-sub">Recibí conforme</div>
+                        </td>
+                        <td>
+                            <div class="firma-linea">@Model.ConfirmadoPorNombre</div>
+                            <div class="firma-sub">@Model.ConfirmadoPorCargo</div>
+                        </td>
+                        <td>
+                            <div class="firma-linea">@Model.GerenteSucursalNombre</div>
+                            <div class="firma-sub">@Model.GerenteSucursalCargo</div>
+                        </td>
+                    </tr>
+                </table>
+
+                <div class="pie">
+                    @(string.IsNullOrWhiteSpace(Model.EmpresaEslogan) ? "Documento generado por el sistema." : Model.EmpresaEslogan)
+                </div>
+            </div>
+
+            @if (copia == "ORIGINAL")
+            {
+                <div class="corte">Cortar aquí</div>
+            }
+        }
+    </div>
+</body>
+</html>
