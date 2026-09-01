@@ -545,22 +545,16 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             if (registro.CajaConfirmada)
                 throw new InvalidOperationException("Este adelanto ya fue confirmado por caja.");
 
-            await _context.Database.ExecuteSqlInterpolatedAsync($@"
-                EXEC RH.sp_CrearTransaccionCajaSolicitudAdelantoSalario
-                    @DeduccionId = {vm.DeduccionId},
-                    @UsuarioId = {usuarioId}");
+            if (!registro.CajaId.HasValue || registro.CajaId.Value <= 0)
+                throw new InvalidOperationException("Este adelanto no tiene caja asignada. Debe seleccionarse al aprobar la solicitud.");
 
-            if (!string.IsNullOrWhiteSpace(vm.Observacion))
-            {
-                await _context.Database.ExecuteSqlInterpolatedAsync($@"
-                    UPDATE RH.Deducciones
-                    SET CajaConfirmacionObservacion =
-                        CASE
-                            WHEN ISNULL(CajaConfirmacionObservacion, '') = '' THEN {vm.Observacion}
-                            ELSE CONCAT(CajaConfirmacionObservacion, ' | ', {vm.Observacion})
-                        END
-                    WHERE Id = {vm.DeduccionId}");
-            }
+            await _context.Database.ExecuteSqlInterpolatedAsync($@"
+                EXEC RH.sp_CrearTransaccionCajaAdelantoSalario
+                    @IdCaja = {registro.CajaId.Value},
+                    @UsuarioId = {usuarioId},
+                    @MontoAprobado = {registro.Monto},
+                    @DeduccionId = {vm.DeduccionId},
+                    @Observacion = {vm.Observacion}");
         }
 
         public async Task<AdelantoSalarioComprobanteViewModel> ObtenerComprobanteAsync(int deduccionId)
