@@ -75,6 +75,10 @@ public partial class SolicitudCredito
 
     public decimal? MontoSolicitudOriginal { get; set; }
 
+    public string ComentarioPreAprovador { get; set; }
+
+    public int? IdDesembolsador { get; set; }
+
     public virtual ICollection<ConsultaCrediticia> ConsultaCrediticia { get; set; } = new List<ConsultaCrediticia>();
 
     public virtual ICollection<DatosDelFiador> DatosDelFiador { get; set; } = new List<DatosDelFiador>();

@@ -14,4 +14,6 @@ public partial class TipoNegocio
     public bool Estado { get; set; }
 
     public string Descripcion { get; set; }
+
+    public int? GrupoTipoNegocioId { get; set; }
 }

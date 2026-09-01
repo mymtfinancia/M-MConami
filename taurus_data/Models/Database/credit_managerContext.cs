@@ -5665,6 +5665,9 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.ComentarioFinal)
                 .HasMaxLength(500)
                 .IsUnicode(false);
+            entity.Property(e => e.ComentarioPreAprovador)
+                .HasMaxLength(300)
+                .IsUnicode(false);
             entity.Property(e => e.CreadoEn).HasColumnType("datetime");
             entity.Property(e => e.CuotaCalculada).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.DiasCredito).HasAnnotation("Relational:DefaultConstraintName", "DF__Solicitud__DiasC__02E7657A");
