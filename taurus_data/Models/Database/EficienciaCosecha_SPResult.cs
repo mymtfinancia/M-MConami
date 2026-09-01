@@ -8,5 +8,27 @@ namespace taurus_data.Models.Database
 {
     public partial class EficienciaCosecha_SPResult
     {
+        public int IdPromotor { get; set; }
+        public string Promotor { get; set; }
+        public int IdSucursal { get; set; }
+        public string Sucursal { get; set; }
+
+        public string TipoNuevo { get; set; }
+        public int ClientesColocadosNuevo { get; set; }
+        public int EnMoraNuevos { get; set; }
+        public int AldiaNuevos { get; set; }
+        public decimal PorNuevos { get; set; }
+
+        public string TipoReprestamo { get; set; }
+        public int ClientesColocadosReprestamos { get; set; }
+        public int EnMoraReprestamos { get; set; }
+        public int AldiaReprestamos { get; set; }
+        public decimal PorReprestamos { get; set; }
+
+        public string TipoReactivacion { get; set; }
+        public int ClientesColocadosReactivacion { get; set; }
+        public int EnMoraReactivacion { get; set; }
+        public int AldiaReactivacion { get; set; }
+        public decimal PorReactivacion { get; set; }
     }
 }
