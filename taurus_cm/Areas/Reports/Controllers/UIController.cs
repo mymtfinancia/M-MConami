@@ -338,6 +338,288 @@ namespace taurus_cm.Areas.Reports.Controllers
             return Json(dataTableResult);
         }
 
+        public async Task<IActionResult> RepTipoNegocio()
+        {
+            var usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+                .FirstOrDefaultAsync();
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+
+            var sucursales = await _context.Sucursal.ToListAsync();
+            var grupos = await _context.GrupoTipoNegocio
+                .Where(a => a.IdEstado == 1)
+                .OrderBy(a => a.Nombre)
+                .ToListAsync();
+            var tipos = await _context.TipoNegocio
+                .Where(a => a.Estado)
+                .OrderBy(a => a.Nombre)
+                .ToListAsync();
+
+            if (usuarioLogeado.Puesto == (int)EnumPuestos.GerenteRegional)
+            {
+                sucursales = sucursales.Where(s => idsSucursales.Contains(s.Id)).ToList();
+            }
+
+            if (usuarioLogeado.Puesto != (int)EnumPuestos.GerenteGeneral
+                && usuarioLogeado.Puesto != (int)EnumPuestos.SuperAdministrador
+                && usuarioLogeado.Puesto != (int)EnumPuestos.GerenteRegional)
+            {
+                sucursales = sucursales.Where(s => s.Id == usuarioLogeado.Sucursal).ToList();
+            }
+
+            ViewBag.Sucursal = sucursales;
+            ViewBag.GruposTipoNegocio = grupos;
+            ViewBag.TiposNegocio = tipos;
+
+            return View();
+        }
+
+        [HttpPost]
+        [SecurityFilter("RepTipoNegocio")]
+        public async Task<IActionResult> RepTipoNegocioDetalleTable(
+            DataTableAjaxRequest dataTableRequest,
+            int idSucursal = 0,
+            int idGrupoTipoNegocio = 0,
+            int idTipoNegocio = 0,
+            string estadoMora = "",
+            DateTime? fechaInicio = null,
+            DateTime? fechaFin = null)
+        {
+            var dataTable = dataTableRequest.GetProcessed();
+            var query = _context.CreditoTipoNegocioView.AsQueryable();
+
+            query = await AplicarRestriccionesTipoNegocio(query);
+            query = AplicarFiltrosTipoNegocio(query, idSucursal, idGrupoTipoNegocio, idTipoNegocio, estadoMora, fechaInicio, fechaFin);
+            var queryFiltrada = query;
+
+            if (!string.IsNullOrWhiteSpace(dataTable.Search))
+            {
+                queryFiltrada = queryFiltrada.Where(x =>
+                    x.NombreCliente.Contains(dataTable.Search)
+                    || x.Cedula.Contains(dataTable.Search)
+                    || x.Sucursal.Contains(dataTable.Search)
+                    || x.GrupoTipoNegocio.Contains(dataTable.Search)
+                    || x.TipoNegocio.Contains(dataTable.Search)
+                    || x.EstadoCredito.Contains(dataTable.Search));
+            }
+
+            var result = await query.GetPaginatedForDataTable(
+                dataTable,
+                x => x.NombreCliente.Contains(dataTable.Search)
+                    || x.Cedula.Contains(dataTable.Search)
+                    || x.Sucursal.Contains(dataTable.Search)
+                    || x.GrupoTipoNegocio.Contains(dataTable.Search)
+                    || x.TipoNegocio.Contains(dataTable.Search)
+                    || x.EstadoCredito.Contains(dataTable.Search),
+                x => x.Saldo,
+                x => x.MontoEnMora);
+
+            return Json(new
+            {
+                result.Draw,
+                result.RecordsFiltered,
+                result.RecordsTotal,
+                result.TotalSum,
+                result.TotalSum2,
+                result.Data
+            });
+        }
+
+        [HttpPost]
+        [SecurityFilter("RepTipoNegocio")]
+        public async Task<IActionResult> RepTipoNegocioResumenTable(
+            DataTableAjaxRequest dataTableRequest,
+            int idSucursal = 0,
+            int idGrupoTipoNegocio = 0,
+            int idTipoNegocio = 0,
+            string estadoMora = "",
+            DateTime? fechaInicio = null,
+            DateTime? fechaFin = null)
+        {
+            var dataTable = dataTableRequest.GetProcessed();
+            var query = await ObtenerConsultaResumenTipoNegocioAsync(
+                idSucursal,
+                idGrupoTipoNegocio,
+                idTipoNegocio,
+                estadoMora,
+                fechaInicio,
+                fechaFin);
+
+            var result = await query.GetPaginatedForDataTable(
+                dataTable,
+                x => x.Sucursal.Contains(dataTable.Search)
+                    || x.GrupoTipoNegocio.Contains(dataTable.Search),
+                x => x.SaldoCartera,
+                x => x.MontoTotalEnMora);
+
+            return Json(result);
+        }
+
+        [HttpPost]
+        [SecurityFilter("RepTipoNegocio")]
+        public async Task<IActionResult> RepTipoNegocioResumenAcordeon(
+            int idSucursal = 0,
+            int idGrupoTipoNegocio = 0,
+            int idTipoNegocio = 0,
+            string estadoMora = "",
+            DateTime? fechaInicio = null,
+            DateTime? fechaFin = null)
+        {
+            var query = await ObtenerConsultaResumenTipoNegocioAsync(
+                idSucursal,
+                idGrupoTipoNegocio,
+                idTipoNegocio,
+                estadoMora,
+                fechaInicio,
+                fechaFin);
+
+            var data = await query
+                .OrderBy(x => x.Sucursal)
+                .ThenBy(x => x.GrupoTipoNegocio)
+                .ToListAsync();
+
+            return Json(data);
+        }
+
+        private async Task<IQueryable<ResumenTipoNegocioReporteViewModel>> ObtenerConsultaResumenTipoNegocioAsync(
+            int idSucursal,
+            int idGrupoTipoNegocio,
+            int idTipoNegocio,
+            string estadoMora,
+            DateTime? fechaInicio,
+            DateTime? fechaFin)
+        {
+            var resumen = _context.ResumenTipoNegocioSucursalView.AsQueryable();
+            resumen = await AplicarRestriccionesResumenTipoNegocio(resumen);
+
+            if (idSucursal != 0)
+                resumen = resumen.Where(x => x.SucursalId == idSucursal);
+
+            if (idGrupoTipoNegocio != 0)
+                resumen = resumen.Where(x => x.GrupoTipoNegocioId == idGrupoTipoNegocio);
+
+            if (idTipoNegocio != 0)
+                resumen = resumen.Where(x => x.IdTipoNegocio == idTipoNegocio);
+
+            return resumen.Select(x => new ResumenTipoNegocioReporteViewModel
+                {
+                    SucursalId = x.SucursalId,
+                    Sucursal = x.Sucursal,
+                    GrupoTipoNegocioId = x.GrupoTipoNegocioId,
+                    GrupoTipoNegocio = x.GrupoTipoNegocio,
+                    CantidadClientes = x.CantidadClientes ?? 0,
+                    CantidadClientesEnMora = x.CantidadClientesMora ?? 0,
+                    CantidadCreditos = x.CantidadCreditos ?? 0,
+                    CantidadCreditosEnMora = x.CantidadCreditosEnMora ?? 0,
+                    CantidadCreditosVencidos = x.CantidadCreditosVencidos ?? 0,
+                    SaldoCartera = x.SaldoCartera ?? 0,
+                    MontoTotalEnMora = x.MontoTotalEnMora ?? 0,
+                    MontoMora = x.MontoEnMoraCreditosEnMora ?? 0,
+                    MontoVencido = x.MontoEnMoraCreditosVencidos ?? 0,
+                    PorcentajeCreditosEnMora = x.PorcentajeCreditosEnMora ?? 0,
+                    PorcentajeCreditosVencidos = x.PorcentajeCreditosVencidos ?? 0,
+                    PorcentajeMoraSobreSaldo = x.PorcentajeSaldoEnMora ?? 0,
+                    PorcentajeSaldoVencido = x.PorcentajeSaldoVencido ?? 0,
+                    PorcentajeCreditosMora = x.PorcentajeCreditosConProblemas ?? 0
+                });
+        }
+
+        private async Task<IQueryable<CreditoTipoNegocioView>> AplicarRestriccionesTipoNegocio(IQueryable<CreditoTipoNegocioView> query)
+        {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+            var usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+                .FirstOrDefaultAsync();
+
+            return RestriccionesHelper.AplicarRestricciones(
+                query,
+                _applicationUser.UsuarioLogeado,
+                data => data.Where(a => a.SucursalId == usuarioLogeado.Sucursal),
+                data => data.Where(a => idsSucursales.Contains(a.SucursalId)),
+                data => data);
+        }
+
+        private async Task<IQueryable<ResumenTipoNegocioSucursalView>> AplicarRestriccionesResumenTipoNegocio(IQueryable<ResumenTipoNegocioSucursalView> query)
+        {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+            var usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+                .FirstOrDefaultAsync();
+
+            return RestriccionesHelper.AplicarRestricciones(
+                query,
+                _applicationUser.UsuarioLogeado,
+                data => data.Where(a => a.SucursalId == usuarioLogeado.Sucursal),
+                data => data.Where(a => idsSucursales.Contains(a.SucursalId)),
+                data => data);
+        }
+
+        private static IQueryable<CreditoTipoNegocioView> AplicarFiltrosTipoNegocio(
+            IQueryable<CreditoTipoNegocioView> query,
+            int idSucursal,
+            int idGrupoTipoNegocio,
+            int idTipoNegocio,
+            string estadoMora,
+            DateTime? fechaInicio,
+            DateTime? fechaFin)
+        {
+            if (idSucursal != 0)
+                query = query.Where(x => x.SucursalId == idSucursal);
+
+            if (idGrupoTipoNegocio != 0)
+                query = query.Where(x => x.GrupoTipoNegocioId == idGrupoTipoNegocio);
+
+            if (idTipoNegocio != 0)
+                query = query.Where(x => x.IdTipoNegocio == idTipoNegocio);
+
+            if (!string.IsNullOrWhiteSpace(estadoMora))
+            {
+                if (estadoMora == "CON_MORA")
+                    query = query.Where(x => x.IdEstado == 2 || x.IdEstado == 4 || x.TieneMora == true);
+                else if (estadoMora == "EN_MORA")
+                    query = query.Where(x => x.IdEstado == 2);
+                else if (estadoMora == "VENCIDO")
+                    query = query.Where(x => x.IdEstado == 4);
+                else if (estadoMora == "SIN_MORA")
+                    query = query.Where(x => x.IdEstado != 2 && x.IdEstado != 4 && x.TieneMora != true);
+            }
+
+            if (fechaInicio.HasValue)
+                query = query.Where(x => x.FechaDesembolso.Date >= fechaInicio.Value.Date);
+
+            if (fechaFin.HasValue)
+                query = query.Where(x => x.FechaDesembolso.Date <= fechaFin.Value.Date);
+
+            return query;
+        }
+
+        private class ResumenTipoNegocioReporteViewModel
+        {
+            public int SucursalId { get; set; }
+            public string Sucursal { get; set; }
+            public int GrupoTipoNegocioId { get; set; }
+            public string GrupoTipoNegocio { get; set; }
+            public int CantidadClientes { get; set; }
+            public int CantidadClientesEnMora { get; set; }
+            public int CantidadCreditos { get; set; }
+            public int CantidadCreditosEnMora { get; set; }
+            public int CantidadCreditosVencidos { get; set; }
+            public decimal SaldoCartera { get; set; }
+            public decimal MontoTotalEnMora { get; set; }
+            public decimal MontoMora { get; set; }
+            public decimal MontoVencido { get; set; }
+            public decimal PorcentajeCreditosEnMora { get; set; }
+            public decimal PorcentajeClientesEnMora { get; set; }
+            public decimal PorcentajeCreditosVencidos { get; set; }
+            public decimal PorcentajeMoraSobreSaldo { get; set; }
+            public decimal PorcentajeSaldoExpuesto { get; set; }
+            public decimal PorcentajeSaldoVencido { get; set; }
+            public decimal PorcentajeCreditosMora { get; set; }
+        }
+
         public async Task<IActionResult> RepHistorialPagos()
         {
             var sucursales = await _context.Sucursal.ToListAsync();
