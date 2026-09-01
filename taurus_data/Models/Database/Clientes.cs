@@ -64,4 +64,10 @@ public partial class Clientes
     public int DiasDeVencimiento { get; set; }
 
     public int IdEstadoEnCartera { get; set; }
+
+    public decimal PromedioDiasMora { get; set; }
+
+    public int? ClasificacionId { get; set; }
+
+    public string Clasificacion { get; set; }
 }
