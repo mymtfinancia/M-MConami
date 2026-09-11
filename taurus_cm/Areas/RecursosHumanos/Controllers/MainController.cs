@@ -42,8 +42,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         {
             var dataTable = dataTableRequest.GetProcessed();
 
-            var empleados = await _context.Empleados
-                .Include(x => x.Cargo)
+            var empleados = await _context.EmpleadosV
                 .AsNoTracking()
                 .Select(x => new
                 {
@@ -56,7 +55,8 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                     x.FechaIngreso,
                     x.EstadoId,
                     x.SucursalTrabajoId,
-                    Cargo = x.Cargo != null ? x.Cargo.Nombre : null
+                    x.Cargo,
+                    x.TiempoLaborado
                 })
                 .ToListAsync();
 
@@ -81,6 +81,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                     NombreEmpleado = $"{x.Nombres} {x.Apellidos}".Trim(),
                     Cedula = x.Cedula ?? string.Empty,
                     Correo = x.Correo ?? string.Empty,
+                    TiempoLaborado = x.TiempoLaborado ?? string.Empty,
                     FechaIngreso = x.FechaIngreso,
                     EstadoId = x.EstadoId,
                     EstadoNombre = x.EstadoId switch
@@ -109,6 +110,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                         || x.NombreEmpleado.Contains(search, StringComparison.OrdinalIgnoreCase)
                         || x.Cedula.Contains(search, StringComparison.OrdinalIgnoreCase)
                         || x.Correo.Contains(search, StringComparison.OrdinalIgnoreCase)
+                        || x.TiempoLaborado.Contains(search, StringComparison.OrdinalIgnoreCase)
                         || x.Sucursal.Contains(search, StringComparison.OrdinalIgnoreCase)
                         || x.Cargo.Contains(search, StringComparison.OrdinalIgnoreCase)
                         || x.EstadoNombre.Contains(search, StringComparison.OrdinalIgnoreCase))
@@ -142,6 +144,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             {
                 "codigoempleado" => ascending ? filas.OrderBy(x => x.CodigoEmpleado) : filas.OrderByDescending(x => x.CodigoEmpleado),
                 "nombreempleado" => ascending ? filas.OrderBy(x => x.NombreEmpleado) : filas.OrderByDescending(x => x.NombreEmpleado),
+                "tiempolaborado" => ascending ? filas.OrderBy(x => x.TiempoLaborado) : filas.OrderByDescending(x => x.TiempoLaborado),
                 "cedula" => ascending ? filas.OrderBy(x => x.Cedula) : filas.OrderByDescending(x => x.Cedula),
                 "sucursal" => ascending ? filas.OrderBy(x => x.Sucursal) : filas.OrderByDescending(x => x.Sucursal),
                 "cargo" => ascending ? filas.OrderBy(x => x.Cargo) : filas.OrderByDescending(x => x.Cargo),

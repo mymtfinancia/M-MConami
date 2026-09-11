@@ -127,6 +127,10 @@
                             "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
                         }
                     });
+
+                    $('a[data-toggle="tab"]').on('shown.bs.tab', function () {
+                        $.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
+                    });
                 });
                 xhr.fail(function (data, textStatus) { });
                 xhr.always(function () { $('.loading').hide(); });

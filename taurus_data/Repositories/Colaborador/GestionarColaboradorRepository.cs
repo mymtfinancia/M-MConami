@@ -131,6 +131,7 @@ namespace taurus_data.Repositories.Colaborador
                     item.NombreEnRecibo= entry.NombreEnRecibo;
                     item.Celular = entry.Celular;
                     item.AplicaDispensa = entry.AplicaDispensa;
+                    item.EsResponsableRecuperacion = entry.Puesto == (int)EnumPuestos.OficialDeCredito && entry.EsResponsableRecuperacion;
                                         
                     await _dbContext.SaveChangesAsync();
                 }

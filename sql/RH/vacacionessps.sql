@@ -966,15 +966,31 @@ BEGIN
                 ELSE 0
             END;
 
+        DECLARE @FechaUnicaEsFeriado BIT =
+            CASE
+                WHEN EXISTS
+                (
+                    SELECT 1
+                    FROM RH.DiasFeriadosNacionales DF
+                    WHERE DF.Activo = 1
+                      AND DF.Mes = MONTH(@FechaInicio)
+                      AND DF.Dia = DAY(@FechaInicio)
+                )
+                    THEN 1
+                ELSE 0
+            END;
+
         IF @FechaInicio = @FechaFin
         BEGIN
             SET @DiasSolicitados =
                 CASE
+                    WHEN @FechaUnicaEsFeriado = 1 THEN 0.0000
                     WHEN @FechaFinEsSabado = 1 THEN 0.5000
                     ELSE ISNULL(@DiasSolicitadosManual, 1)
                 END;
 
-            IF @DiasSolicitados NOT IN (0.5000, 1.0000)
+            IF @FechaUnicaEsFeriado = 0
+               AND @DiasSolicitados NOT IN (0.5000, 1.0000)
                 THROW 52532, 'Para solicitudes de un solo dia debe seleccionar dia completo o medio dia.', 1;
         END
         ELSE
@@ -982,11 +998,32 @@ BEGIN
             IF @DiasSolicitadosManual IS NOT NULL
                 THROW 52532, 'El medio dia solo aplica cuando fecha inicio y fecha fin son el mismo dia.', 1;
 
-		    SET @DiasSolicitados = DATEDIFF(DAY, @FechaInicio, @FechaFin) + 1;
-
-            IF @FechaFinEsSabado = 1
-                SET @DiasSolicitados = @DiasSolicitados - 0.5000;
+            ;WITH RangoFechas AS
+            (
+                SELECT @FechaInicio AS Fecha
+                UNION ALL
+                SELECT DATEADD(DAY, 1, Fecha)
+                FROM RangoFechas
+                WHERE Fecha < @FechaFin
+            )
+            SELECT
+                @DiasSolicitados = CAST(SUM(
+                    CASE
+                        WHEN DF.Id IS NOT NULL THEN 0.0000
+                        WHEN Fecha = @FechaFin AND DATEDIFF(DAY, CONVERT(DATE, '19000106'), Fecha) % 7 = 0 THEN 0.5000
+                        ELSE 1.0000
+                    END
+                ) AS DECIMAL(10,4))
+            FROM RangoFechas RF
+            LEFT JOIN RH.DiasFeriadosNacionales DF
+                ON DF.Activo = 1
+               AND DF.Mes = MONTH(RF.Fecha)
+               AND DF.Dia = DAY(RF.Fecha)
+            OPTION (MAXRECURSION 32767);
         END
+
+        IF ISNULL(@DiasSolicitados, 0) <= 0
+            THROW 52532, 'El rango seleccionado no genera dias validos para la solicitud.', 1;
 
         SELECT TOP 1 @EstadoPendienteId = Id
         FROM RH.EstadoProcesoRH

@@ -39,6 +39,8 @@ public partial class DatosGeneralesColaborador
 
     public int? Idsupervisor { get; set; }
 
+    public bool EsResponsableRecuperacion { get; set; }
+
     public virtual ICollection<Cajas> Cajas { get; set; } = new List<Cajas>();
 
     public virtual ICollection<HistorialCierresCaja> HistorialCierresCaja { get; set; } = new List<HistorialCierresCaja>();

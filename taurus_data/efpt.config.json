@@ -139,6 +139,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Catalogo].[TipoComision]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Catalogo].[TipoContrato]",
          "ObjectType": 0
       },
@@ -348,6 +352,10 @@
       },
       {
          "Name": "[RH].[Departamentos]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[DiasFeriadosNacionales]",
          "ObjectType": 0
       },
       {

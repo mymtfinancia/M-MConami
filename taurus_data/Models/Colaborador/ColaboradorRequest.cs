@@ -43,6 +43,8 @@ namespace taurus_data.Models.Colaborador
 
         public bool AplicaDispensaSi { get; set; }
 
+        public bool EsResponsableRecuperacion { get; set; }
+
     }
 
     public record CrearColaboradorRequest : ColaboradorRequest

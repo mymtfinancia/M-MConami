@@ -29,7 +29,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             var modelo = await _bonificacionesDataAccess.ObtenerInicioAsync();
             return View(modelo);
         }
-
+        [SecurityFilter("Index")]
         public async Task<IActionResult> DetalleEmpleado(int id)
         {
             try
@@ -88,15 +88,15 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         {
             try
             {
-                if (!PuedeEliminarRecurso())
-                    return JsonPermisoDenegado("descartar bonificaciones");
+                if (!PuedeEditarRecurso() && !PuedeEliminarRecurso())
+                    return JsonPermisoDenegado("anular bonificaciones");
 
                 await _bonificacionesDataAccess.DescartarRegistroAsync(bonificacionId, motivo);
 
                 return Json(new
                 {
                     success = true,
-                    message = "La bonificacion fue descartada y ya no se tomara en cuenta."
+                    message = "La bonificacion fue anulada y ya no se tomara en cuenta."
                 });
             }
             catch (Exception ex)

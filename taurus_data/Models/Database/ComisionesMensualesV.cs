@@ -36,4 +36,14 @@ public partial class ComisionesMensualesV
     public decimal? Comision { get; set; }
 
     public int Tipo { get; set; }
+
+    public int? TipoComisionId { get; set; }
+
+    public string TipoComision { get; set; }
+
+    public decimal? BaseCalculo { get; set; }
+
+    public decimal? PorcentajeAplicado { get; set; }
+
+    public decimal? CantidadMeta { get; set; }
 }
