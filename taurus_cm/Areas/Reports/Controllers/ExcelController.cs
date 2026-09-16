@@ -2255,13 +2255,35 @@ namespace taurus_cm.Areas.Reports.Controllers
                 result = result.Where(q => q.SucursalId == idSucursal);
             }
 
-            var gestoresSupervisores = result.Where(a => a.Tipo == 1).ToList();
+            var resultList = result.AsEnumerable().ToList();
 
-            var sucursales = result.Where(a => a.Tipo == 2).ToList();
+            var gestoresSupervisores = resultList
+                .Where(a => a.Tipo == 1 && ObtenerTipoComisionReporte(a) != 5 && ObtenerTipoComisionReporte(a) != 6)
+                .Select(CrearFilaComisionExcel)
+                .ToList();
+
+            var recuperacionVencido = resultList
+                .Where(a => ObtenerTipoComisionReporte(a) == 5)
+                .AsEnumerable()
+                .Select(CrearFilaComisionExcel)
+                .ToList();
+
+            var promotores = resultList
+                .Where(a => ObtenerTipoComisionReporte(a) == 6)
+                .Select(CrearFilaComisionPromotorExcel)
+                .ToList();
+
+            var sucursales = resultList
+                .Where(a => a.Tipo == 2 && ObtenerTipoComisionReporte(a) != 5 && ObtenerTipoComisionReporte(a) != 6)
+                .AsEnumerable()
+                .Select(CrearFilaComisionExcel)
+                .ToList();
 
             using var package = new ExcelPackage();
-            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Gestores/Supervisores");
+            using ExcelWorksheet sheet = package.Workbook.Worksheets.Add("Cajera Gestor Supervisor");
             using ExcelWorksheet sheet2 = package.Workbook.Worksheets.Add("Sucursal");
+            using ExcelWorksheet sheet3 = package.Workbook.Worksheets.Add("Recuperacion vencido");
+            using ExcelWorksheet sheet4 = package.Workbook.Worksheets.Add("Promotor");
 
             sheet.Cells["A2"].Value = "COMISIONES DEL MES";
             sheet.Cells["C1"].Value = "Mes seleccionado";
@@ -2271,12 +2293,26 @@ namespace taurus_cm.Areas.Reports.Controllers
             sheet2.Cells["C1"].Value = "Mes seleccionado";
             sheet2.Cells["C2"].Value = $"{fecha:dd/MM/yyyy}";
 
+            sheet3.Cells["A2"].Value = "COMISIONES DEL MES";
+            sheet3.Cells["C1"].Value = "Mes seleccionado";
+            sheet3.Cells["C2"].Value = $"{fecha:dd/MM/yyyy}";
+
+            sheet4.Cells["A2"].Value = "COMISIONES DEL MES";
+            sheet4.Cells["C1"].Value = "Mes seleccionado";
+            sheet4.Cells["C2"].Value = $"{fecha:dd/MM/yyyy}";
+
             //Cargando tabla.
             var range = sheet.Cells["A4"].LoadFromCollection(gestoresSupervisores, true, TableStyles.Light20);
             var table = sheet.Tables.FirstOrDefault();
 
             var range2 = sheet2.Cells["A4"].LoadFromCollection(sucursales, true, TableStyles.Light20);
             var table2 = sheet2.Tables.FirstOrDefault();
+
+            var range3 = sheet3.Cells["A4"].LoadFromCollection(recuperacionVencido, true, TableStyles.Light20);
+            var table3 = sheet3.Tables.FirstOrDefault();
+
+            var range4 = sheet4.Cells["A4"].LoadFromCollection(promotores, true, TableStyles.Light20);
+            var table4 = sheet4.Tables.FirstOrDefault();
 
             //Formato de columnas de tabla.
             if (table is not null)
@@ -2299,12 +2335,123 @@ namespace taurus_cm.Areas.Reports.Controllers
                 ExcelHelper.SetColumnsFormat(sheet2, table2, numberColumns2, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
                 ExcelHelper.SetColumnsFormat(sheet2, table2, dateColumns2, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
             }
+            if (table3 is not null)
+            {
+                int[] numberColumns3 = new[] { 9, 10, 11, 12, 14 };
+                int[] dateColumns3 = new[] { 8 };
+                table3.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet3, table3, numberColumns3, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet3, table3, dateColumns3, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
+            if (table4 is not null)
+            {
+                int[] numberColumns4 = new[] { 8, 9, 10 };
+                int[] dateColumns4 = new[] { 7 };
+                table4.ShowTotal = true;
+
+                ExcelHelper.SetColumnsFormat(sheet4, table4, numberColumns4, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet4, table4, dateColumns4, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+            }
             //Ajustando todas las columnas.
             range.AutoFitColumns();
             range2.AutoFitColumns();
+            range3.AutoFitColumns();
+            range4.AutoFitColumns();
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Comisiones_del_mes {DateTime.Now}.xlsx");
 
         }
+
+        private static int ObtenerTipoComisionReporte(ComisionesMensualesV item)
+        {
+            return item.TipoComisionId ?? item.Tipo;
+        }
+
+        private static ComisionExcelRow CrearFilaComisionExcel(ComisionesMensualesV item)
+        {
+            var prestamosTotales = item.ClientesTotales ?? 0;
+            var creditosVencidos = item.ClientesVencidos ?? 0;
+
+            return new ComisionExcelRow
+            {
+                Id = item.Id,
+                ColaboradorId = item.ColaboradorId,
+                Nombre = item.Nombre,
+                PuestoId = item.PuestoId,
+                Puesto = item.Puesto,
+                SucursalId = item.SucursalId,
+                Sucursal = item.Sucursal,
+                FechaGeneracion = item.FechaGeneracion,
+                PrestamosTotales = prestamosTotales,
+                CreditosVencidos = creditosVencidos,
+                ClientesCorrientes = prestamosTotales - creditosVencidos,
+                RecuperacionMes = item.RecuperacionMes,
+                PorMora = item.PorMora,
+                Comision = item.Comision,
+                Tipo = item.Tipo,
+                TipoComisionId = item.TipoComisionId,
+                TipoComision = item.TipoComision,
+                BaseCalculo = item.BaseCalculo,
+                PorcentajeAplicado = item.PorcentajeAplicado,
+                CantidadMeta = item.CantidadMeta
+            };
+        }
+
+        private static ComisionPromotorExcelRow CrearFilaComisionPromotorExcel(ComisionesMensualesV item)
+        {
+            return new ComisionPromotorExcelRow
+            {
+                Id = item.Id,
+                ColaboradorId = item.ColaboradorId,
+                Nombre = item.Nombre,
+                SucursalId = item.SucursalId,
+                Sucursal = item.Sucursal,
+                Puesto = item.Puesto,
+                FechaGeneracion = item.FechaGeneracion,
+                BaseCalculo = item.BaseCalculo,
+                Meta = item.CantidadMeta,
+                Comision = item.Comision
+            };
+        }
+
+        private sealed class ComisionExcelRow
+        {
+            public int Id { get; set; }
+            public int? ColaboradorId { get; set; }
+            public string Nombre { get; set; }
+            public int? PuestoId { get; set; }
+            public string Puesto { get; set; }
+            public int? SucursalId { get; set; }
+            public string Sucursal { get; set; }
+            public DateTime? FechaGeneracion { get; set; }
+            public int PrestamosTotales { get; set; }
+            public int CreditosVencidos { get; set; }
+            public int ClientesCorrientes { get; set; }
+            public decimal? RecuperacionMes { get; set; }
+            public decimal? PorMora { get; set; }
+            public decimal? Comision { get; set; }
+            public int Tipo { get; set; }
+            public int? TipoComisionId { get; set; }
+            public string TipoComision { get; set; }
+            public decimal? BaseCalculo { get; set; }
+            public decimal? PorcentajeAplicado { get; set; }
+            public decimal? CantidadMeta { get; set; }
+        }
+
+        private sealed class ComisionPromotorExcelRow
+        {
+            public int Id { get; set; }
+            public int? ColaboradorId { get; set; }
+            public string Nombre { get; set; }
+            public int? SucursalId { get; set; }
+            public string Sucursal { get; set; }
+            public string Puesto { get; set; }
+            public DateTime? FechaGeneracion { get; set; }
+            public decimal? BaseCalculo { get; set; }
+            public decimal? Meta { get; set; }
+            public decimal? Comision { get; set; }
+        }
+
         public async Task<IActionResult> DesgloseCartera(int? idSucursal, int? idGestor)
         {
 

@@ -87,6 +87,9 @@
                                             <a href="javascript:void(0);" class="btn btn-outline-primary btn-ver" data-id="@item.IdCredito" data-fecha="@item.FechaRegistro" data-nombre="@item.NombreCliente" title="Ver">
                                                 <i class="fa fa-eye"></i>
                                             </a>
+                                            <a href="javascript:void(0);" class="btn btn-outline-info btn-estado-cuenta" data-idcredito="@item.IdCredito" data-nombre="@item.NombreCliente" title="Estado de cuenta">
+                                                <i class="fas fa-credit-card"></i>
+                                            </a>
 
                                             @if (item.FechaRegistro.Date == DateTime.Today || new int[] { (int)EnumPuestos.GerenteGeneral,
                                                                         (int)EnumPuestos.SuperAdministrador,
@@ -184,6 +187,9 @@
                                             <a href="javascript:void(0);" class="btn btn-outline-primary btn-ver" data-id="@item.IdCredito" data-fecha="@item.FechaRegistro" data-nombre="@item.NombreCliente" title="Ver">
                                                 <i class="fa fa-eye"></i>
                                             </a>
+                                            <a href="javascript:void(0);" class="btn btn-outline-info btn-estado-cuenta" data-idcredito="@item.IdCredito" data-nombre="@item.NombreCliente" title="Estado de cuenta">
+                                                <i class="fas fa-credit-card"></i>
+                                            </a>
 
                                             @if (item.FechaRegistro == DateTime.Now.Date || securityModel.PermisoPorRecurso.Puesto == 4)
                                             {
@@ -276,6 +282,9 @@
                                         <div class="btn-group btn-group-sm" role="group">
                                             <a href="javascript:void(0);" class="btn btn-outline-primary btn-ver" data-id="@item.IdCredito" data-fecha="@item.FechaRegistro" data-nombre="@item.NombreCliente" title="Ver">
                                                 <i class="fa fa-eye"></i>
+                                            </a>
+                                            <a href="javascript:void(0);" class="btn btn-outline-info btn-estado-cuenta" data-idcredito="@item.IdCredito" data-nombre="@item.NombreCliente" title="Estado de cuenta">
+                                                <i class="fas fa-credit-card"></i>
                                             </a>
 
                                             @if (item.FechaRegistro == DateTime.Now.Date || securityModel.PermisoPorRecurso.Puesto == 4)

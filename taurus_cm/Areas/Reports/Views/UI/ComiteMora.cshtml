@@ -84,6 +84,25 @@
     </div>
 </div>
 
+<div class="modal fade" id="modalEstadoCuenta" tabindex="-1" aria-labelledby="modalEstadoCuentaLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl" style="max-width: 96%;">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title" id="modalEstadoCuentaLabel">Estado de cuenta</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Cerrar">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-0">
+                <iframe id="iframeEstadoCuenta"
+                        src="about:blank"
+                        style="width: 100%; height: 82vh; border: 0;"
+                        loading="lazy"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+
 <div class="modal fade" id="modalComite" tabindex="-1" aria-labelledby="modalComiteLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -230,6 +249,24 @@
                         alert('No se pudo obtener la información del crédito.');
                     }
                 });
+            });
+
+            $(document).on('click', '.btn-estado-cuenta', function () {
+                const idCredito = $(this).data('idcredito');
+                const nombre = $(this).data('nombre');
+
+                if (!idCredito) {
+                    toastr.warning('No se encontró el crédito seleccionado.');
+                    return;
+                }
+
+                $('#modalEstadoCuentaLabel').text(`Estado de cuenta: ${nombre || ''}`);
+                $('#iframeEstadoCuenta').attr('src', `@Url.Action("EstadoDeCuenta", "Home", new { area = "Credit" })?idCredito=${idCredito}`);
+                $('#modalEstadoCuenta').modal('show');
+            });
+
+            $('#modalEstadoCuenta').on('hidden.bs.modal', function () {
+                $('#iframeEstadoCuenta').attr('src', 'about:blank');
             });
 
             $(document).on('click', '.btn-escribir', function () {
