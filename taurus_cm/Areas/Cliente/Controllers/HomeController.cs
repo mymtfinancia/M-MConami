@@ -621,7 +621,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
         public async Task<IActionResult> ResumenCliente(int id)
         {
             InformacionClienteV cliente = await _unitOfWork.DatosGeneralesCliente.ObtenerInfoCliente(id);
-            IEnumerable<Cartera> creditos = await _unitOfWork.DatosGeneralesCliente.ObtenerCarteraCliente(id);
+            IEnumerable<CarteraV> creditos = await _unitOfWork.DatosGeneralesCliente.ObtenerCarteraCliente(id);
             IEnumerable<FileData> files = await _unitOfWork.FileData.RetriveMultipleFileData(cliente.GuidId);
 
             this.ViewBag.Files = files;

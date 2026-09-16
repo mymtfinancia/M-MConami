@@ -36,7 +36,7 @@ namespace taurus_data.Models.Database
         Task<List<IndicadoresGlobalesResult>> IndicadoresGlobalesAsync(string listaId, DateTime? fechaIndicador, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<List<IndicadoresPorSucursalResult>> IndicadoresPorSucursalAsync(string listaId, DateTime? fechaIndicador, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<List<IndicadoresPorSupervisorResult>> IndicadoresPorSupervisorAsync(string listaId, DateTime? fechaIndicador, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
-        Task<int> IndicadoresPromotorAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
+        Task<List<IndicadoresPromotorResult>> IndicadoresPromotorAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<List<InformeDelMesResult>> InformeDelMesAsync(DateTime? start, DateTime? end, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<List<ObtenerDatosParaAbonoPagoResult>> ObtenerDatosParaAbonoPagoAsync(int? id, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);
         Task<List<ObtenerEstadisticasResult>> ObtenerEstadisticasAsync(Guid? userId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default);

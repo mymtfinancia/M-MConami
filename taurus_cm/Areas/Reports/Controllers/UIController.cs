@@ -289,12 +289,17 @@ namespace taurus_cm.Areas.Reports.Controllers
               data => data.Where(a => a.Id == _applicationUser.UsuarioLogeado.Id).ToList());
 
             var sucursales = await _context.Sucursal.ToListAsync();
+            var clasificacionesCredito = await _context.ClasificacionCredito
+                .Where(c => c.Activo)
+                .OrderBy(c => c.Codigo)
+                .ToListAsync();
 
             ViewBag.Sucursal = sucursales;
+            ViewBag.ClasificacionesCredito = clasificacionesCredito;
             return View(colaboradores);
         }
         public async Task<IActionResult> RepClientesTable(DataTableAjaxRequest dataTableRequest, string estadoCliente, int idOficialCredito,
-            DateTime? initDate, DateTime? endDate,int idSucursal)
+            DateTime? initDate, DateTime? endDate,int idSucursal, int clasificacionCreditoId = 0)
         {
             var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
             var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
@@ -317,6 +322,10 @@ namespace taurus_cm.Areas.Reports.Controllers
             {
                 model = model.Where(a => a.IdPromotor == idOficialCredito);
             }
+            if (clasificacionCreditoId > 0)
+            {
+                model = model.Where(a => a.ClasificacionId == clasificacionCreditoId);
+            }
             if (initDate != null && endDate != null)
             {
                 model = model.Where(a => a.DateFecCancelacion.HasValue
@@ -331,7 +340,9 @@ namespace taurus_cm.Areas.Reports.Controllers
                data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
 
             var dataTableResult = await model.GetPaginatedForDataTable(dataTable,
-                (x => x.Cliente.Contains(dataTable.Search) || x.Cedula.Contains(dataTable.Search)),
+                (x => x.Cliente.Contains(dataTable.Search)
+                    || x.Cedula.Contains(dataTable.Search)
+                    || (x.Clasificacion != null && x.Clasificacion.Contains(dataTable.Search))),
                 x => x.SaldoCliente);
 
             await _context.DisposeAsync();

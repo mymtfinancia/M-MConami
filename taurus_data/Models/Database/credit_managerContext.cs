@@ -1502,6 +1502,9 @@ public partial class credit_managerContext : DbContext
                 .IsRequired()
                 .HasMaxLength(50)
                 .IsUnicode(false);
+            entity.Property(e => e.Clasificacion)
+                .HasMaxLength(5)
+                .IsUnicode(false);
             entity.Property(e => e.CodigoCredito)
                 .IsRequired()
                 .HasMaxLength(20)
@@ -1535,6 +1538,7 @@ public partial class credit_managerContext : DbContext
                 .IsUnicode(false);
             entity.Property(e => e.Plazo).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.PorcentajePagado).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.PromedioDiasMora).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.Promotor)
                 .IsRequired()
                 .HasMaxLength(100)
@@ -3945,6 +3949,9 @@ public partial class credit_managerContext : DbContext
                 .ToView("HistorialCreditos", "Reporte");
 
             entity.Property(e => e.Capital).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.Clasificacion)
+                .HasMaxLength(5)
+                .IsUnicode(false);
             entity.Property(e => e.Cliente)
                 .IsRequired()
                 .HasMaxLength(201)
@@ -3966,6 +3973,7 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.InteresDelCredito).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.MontoTotalDelCredito).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.Plazo).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.PromedioDiasMora).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.Tasa).HasColumnType("decimal(12, 4)");
         });
 

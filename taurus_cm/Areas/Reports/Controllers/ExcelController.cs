@@ -670,7 +670,7 @@ namespace taurus_cm.Areas.Reports.Controllers
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Reporte_Historial_Pagos_NotaDeCredito {DateTime.Now}.xlsx");
 
         }
-        public async Task<IActionResult> RepClientes(DateTime? fecInicio, DateTime? fecFinal, string estado, int idOficialCredito,int idSucursal, int? estadoCartera = null)
+        public async Task<IActionResult> RepClientes(DateTime? fecInicio, DateTime? fecFinal, string estado, int idOficialCredito,int idSucursal, int? estadoCartera = null, int clasificacionCreditoId = 0)
         {
             var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
             var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
@@ -691,6 +691,8 @@ namespace taurus_cm.Areas.Reports.Controllers
                 a.Celular,
                 a.EstadoDelCliente,
                 a.EstadoEnCartera,
+                a.ClasificacionId,
+                a.Clasificacion,
                 a.NumeroDeCiclos,
                 a.DireccionDomicilio,
                 a.DireccionNegocio,
@@ -731,6 +733,10 @@ namespace taurus_cm.Areas.Reports.Controllers
             {
                 model = model.Where(a => a.IdPromotor == idOficialCredito);
             }
+            if (clasificacionCreditoId > 0)
+            {
+                model = model.Where(a => a.ClasificacionId == clasificacionCreditoId);
+            }
             if (fecInicio != null && fecFinal != null)
             {
                 model = model.Where(a => a.DateFecCancelacion.HasValue
@@ -751,15 +757,15 @@ namespace taurus_cm.Areas.Reports.Controllers
             {
                 int[] numberColumns = new[]
                 {
-                    17,21,23
+                    19,23,25
                 };
 
 
                 int[] dateColumns = new[]
                 {
-                    25, // FechaDesembolso
-                    26, // FechaVencimiento
-                    27  // DateFecCancelacion
+                    27, // FechaDesembolso
+                    28, // FechaVencimiento
+                    29  // DateFecCancelacion
                 };
 
                 table.ShowTotal = true;

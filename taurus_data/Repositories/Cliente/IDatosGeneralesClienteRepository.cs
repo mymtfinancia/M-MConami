@@ -16,7 +16,7 @@ namespace taurus_data.Interfaces
         Task<SP_CalcularCuotaResult> CalcularCuota(int modalidad, decimal capital, decimal seguro, decimal interesMensual, decimal plazoMeses, decimal cuotaDigitada, int diasDeCredito);
         Task<IEnumerable<DatosGeneralesColaboradorV>> ObtenerColaboradores();
         Task<IEnumerable<InformacionClienteV>> ObtenerInfoClienteMultiple();
-        Task<IEnumerable<Cartera>> ObtenerCarteraCliente(int idCliente);
+        Task<IEnumerable<CarteraV>> ObtenerCarteraCliente(int idCliente);
         Task<DatosGeneralesCliente> ObtenerClientePorCedula(string cedula);
     }
 }

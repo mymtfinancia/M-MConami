@@ -36,4 +36,8 @@ public partial class HistorialCreditos
     public decimal MontoTotalDelCredito { get; set; }
 
     public int IdCliente { get; set; }
+
+    public decimal PromedioDiasMora { get; set; }
+
+    public string Clasificacion { get; set; }
 }

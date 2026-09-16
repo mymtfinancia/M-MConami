@@ -100,4 +100,8 @@ public partial class CarteraV
     public int IdSucursal { get; set; }
 
     public string Sucursal { get; set; }
+
+    public decimal PromedioDiasMora { get; set; }
+
+    public string Clasificacion { get; set; }
 }

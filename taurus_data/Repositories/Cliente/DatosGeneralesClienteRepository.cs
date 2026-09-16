@@ -620,9 +620,9 @@ namespace taurus_data.Repositories
             return await _dbContext.DatosGeneralesColaboradorV.ToListAsync();
         }
 
-        public async Task<IEnumerable<Cartera>> ObtenerCarteraCliente(int idCliente)
+        public async Task<IEnumerable<CarteraV>> ObtenerCarteraCliente(int idCliente)
         {
-            return await _dbContext.Cartera.Where(a => a.IdCliente == idCliente).ToListAsync();
+            return await _dbContext.CarteraV.Where(a => a.IdCliente == idCliente).ToListAsync();
         }
 
         public async Task<DatosGeneralesCliente> ObtenerClientePorCedula(string cedula)
