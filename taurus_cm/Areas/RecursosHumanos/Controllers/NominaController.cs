@@ -998,9 +998,11 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             sheet.Cells[totalRow, 1].Value = "Totales";
 
             var footerRow = totalRow + 5;
-            sheet.Cells[footerRow, 6].Value = "Elaborado Por";
-            sheet.Cells[footerRow, 13].Value = "Revisado Por";
-            sheet.Cells[footerRow, 6, footerRow, 9].Style.Border.Top.Style = ExcelBorderStyle.Thin;
+            sheet.Cells[footerRow, 3].Value = "Elaborado Por";
+            sheet.Cells[footerRow, 8].Value = "Revisado Por";
+            sheet.Cells[footerRow, 13].Value = "Gerente de Sucursal";
+            sheet.Cells[footerRow, 3, footerRow, 6].Style.Border.Top.Style = ExcelBorderStyle.Thin;
+            sheet.Cells[footerRow, 8, footerRow, 11].Style.Border.Top.Style = ExcelBorderStyle.Thin;
             sheet.Cells[footerRow, 13, footerRow, 16].Style.Border.Top.Style = ExcelBorderStyle.Thin;
 
             AplicarFormatoHojaPlanilla(sheet, totalRow, footerRow, totalColumns);
@@ -1120,6 +1122,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         {
             sheet.Cells[5, 1, 5, totalColumns].Style.Font.Bold = true;
             sheet.Cells[5, 1, 5, totalColumns].Style.Font.Color.SetColor(DrawingColor.Black);
+            sheet.Cells[5, 1, 5, totalColumns].Style.WrapText = true;
             sheet.Cells[5, 1, 5, totalColumns].Style.Fill.PatternType = ExcelFillStyle.Solid;
             sheet.Cells[5, 1, 5, totalColumns].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(221, 235, 247));
 
@@ -1141,15 +1144,28 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             sheet.Cells[totalRow, 1, totalRow, totalColumns].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(221, 235, 247));
             sheet.Cells[totalRow, 17].Style.Font.Color.SetColor(DrawingColor.Black);
 
-            sheet.Column(1).Width = 36;
-            sheet.Column(3).Width = 18;
-            sheet.Column(6).Width = 24;
-            sheet.Column(7).Width = 22;
-            sheet.Column(17).Width = 28;
+            sheet.Column(1).Width = 30;
+            sheet.Column(2).Width = 13;
+            sheet.Column(3).Width = 13;
+            sheet.Column(4).Width = 22;
+            sheet.Column(5).Width = 14;
+            sheet.Column(6).Width = 16;
+            sheet.Column(7).Width = 15;
+            sheet.Column(8).Width = 13;
+            sheet.Column(9).Width = 14;
+            sheet.Column(10).Width = 16;
+            sheet.Column(11).Width = 17;
+            sheet.Column(12).Width = 13;
+            sheet.Column(13).Width = 17;
+            sheet.Column(14).Width = 16;
+            sheet.Column(15).Width = 12;
+            sheet.Column(16).Width = 18;
+            sheet.Column(17).Width = 20;
+            sheet.Column(18).Width = 10;
+            sheet.Row(5).Height = 31;
             sheet.Cells[1, 1, footerRow, totalColumns].Style.VerticalAlignment = ExcelVerticalAlignment.Center;
             sheet.Cells[1, 1, footerRow, totalColumns].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
             sheet.Cells[6, 1, totalRow, 1].Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
-            sheet.Cells[1, 1, footerRow, totalColumns].AutoFitColumns();
         }
 
         private static void ConfigurarTotalesTablaPlanillaComision(ExcelTable table)
@@ -1178,6 +1194,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
         {
             sheet.Cells[5, 1, 5, totalColumns].Style.Font.Bold = true;
             sheet.Cells[5, 1, 5, totalColumns].Style.Font.Color.SetColor(DrawingColor.Black);
+            sheet.Cells[5, 1, 5, totalColumns].Style.WrapText = true;
             sheet.Cells[5, 1, 5, totalColumns].Style.Fill.PatternType = ExcelFillStyle.Solid;
             sheet.Cells[5, 1, 5, totalColumns].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(221, 235, 247));
 
@@ -1198,17 +1215,17 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             sheet.Cells[totalRow, 1, totalRow, totalColumns].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(221, 235, 247));
             sheet.Cells[totalRow, 6].Style.Font.Color.SetColor(DrawingColor.Black);
 
-            sheet.Column(1).Width = 38;
-            sheet.Column(2).Width = 18;
-            sheet.Column(3).Width = 18;
-            sheet.Column(4).Width = 20;
-            sheet.Column(5).Width = 22;
-            sheet.Column(6).Width = 24;
-            sheet.Column(7).Width = 32;
+            sheet.Column(1).Width = 30;
+            sheet.Column(2).Width = 16;
+            sheet.Column(3).Width = 14;
+            sheet.Column(4).Width = 15;
+            sheet.Column(5).Width = 16;
+            sheet.Column(6).Width = 18;
+            sheet.Column(7).Width = 10;
+            sheet.Row(5).Height = 31;
             sheet.Cells[1, 1, footerRow, totalColumns].Style.VerticalAlignment = ExcelVerticalAlignment.Center;
             sheet.Cells[1, 1, footerRow, totalColumns].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
             sheet.Cells[6, 1, totalRow, 1].Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
-            sheet.Cells[1, 1, footerRow, totalColumns].AutoFitColumns();
         }
 
         private static string CrearNombreHoja(ExcelPackage package, string nombreBase)
@@ -1430,6 +1447,8 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         private IActionResult ArchivoExcel(ExcelPackage package, string fileName)
         {
+            ExcelProtectionHelper.ProtegerLibroSoloLectura(package);
+
             var bytes = package.GetAsByteArray();
             return File(
                 bytes,

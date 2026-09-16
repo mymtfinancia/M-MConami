@@ -145,6 +145,8 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<Desembolsos> Desembolsos { get; set; }
 
+    public virtual DbSet<DiasFeriadosNacionales> DiasFeriadosNacionales { get; set; }
+
     public virtual DbSet<DiasLaborales> DiasLaborales { get; set; }
 
     public virtual DbSet<Empleados> Empleados { get; set; }
@@ -332,6 +334,8 @@ public partial class credit_managerContext : DbContext
     public virtual DbSet<TasaDeCambio> TasaDeCambio { get; set; }
 
     public virtual DbSet<TipoCaja> TipoCaja { get; set; }
+
+    public virtual DbSet<TipoComision> TipoComision { get; set; }
 
     public virtual DbSet<TipoContrato> TipoContrato { get; set; }
 
@@ -1948,18 +1952,24 @@ public partial class credit_managerContext : DbContext
                 .HasNoKey()
                 .ToView("comisionesMensualesV", "Comisiones");
 
+            entity.Property(e => e.BaseCalculo).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.CantidadMeta).HasColumnType("decimal(18, 2)");
             entity.Property(e => e.Comision).HasColumnType("decimal(14, 2)");
             entity.Property(e => e.FechaGeneracion).HasColumnType("date");
             entity.Property(e => e.Nombre)
                 .HasMaxLength(511)
                 .IsUnicode(false);
             entity.Property(e => e.PorMora).HasColumnType("decimal(5, 2)");
+            entity.Property(e => e.PorcentajeAplicado).HasColumnType("decimal(8, 4)");
             entity.Property(e => e.Puesto)
                 .HasMaxLength(50)
                 .IsUnicode(false);
             entity.Property(e => e.RecuperacionMes).HasColumnType("decimal(14, 2)");
             entity.Property(e => e.Sucursal)
                 .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.TipoComision)
+                .HasMaxLength(100)
                 .IsUnicode(false);
         });
 
@@ -2654,6 +2664,7 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.Correo)
                 .HasMaxLength(255)
                 .IsUnicode(false);
+            entity.Property(e => e.EsResponsableRecuperacion).HasAnnotation("Relational:DefaultConstraintName", "DF_Colaborador_EsResponsableRecuperacion");
             entity.Property(e => e.Estado)
                 .HasDefaultValue(true)
                 .HasAnnotation("Relational:DefaultConstraintName", "DF__DatosGene__Estad__1AD3FDA4");
@@ -3088,6 +3099,20 @@ public partial class credit_managerContext : DbContext
                 .IsUnicode(false);
         });
 
+        modelBuilder.Entity<DiasFeriadosNacionales>(entity =>
+        {
+            entity.ToTable("DiasFeriadosNacionales", "RH");
+
+            entity.Property(e => e.Activo)
+                .HasDefaultValue(true)
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_DiasFeriadosNacionales_Activo");
+            entity.Property(e => e.ActualizadoEn).HasPrecision(0);
+            entity.Property(e => e.CreadoEn).HasPrecision(0);
+            entity.Property(e => e.Nombre)
+                .IsRequired()
+                .HasMaxLength(100);
+        });
+
         modelBuilder.Entity<DiasLaborales>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PK__DiasLabo__3214EC077F592A97");
@@ -3300,6 +3325,10 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.Telefono)
                 .IsRequired()
                 .HasMaxLength(20);
+            entity.Property(e => e.TiempoLaborado)
+                .IsRequired()
+                .HasMaxLength(58)
+                .IsUnicode(false);
             entity.Property(e => e.TipoContrato)
                 .IsRequired()
                 .HasMaxLength(100);
@@ -5665,9 +5694,6 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.ComentarioFinal)
                 .HasMaxLength(500)
                 .IsUnicode(false);
-            entity.Property(e => e.ComentarioPreAprovador)
-                .HasMaxLength(300)
-                .IsUnicode(false);
             entity.Property(e => e.CreadoEn).HasColumnType("datetime");
             entity.Property(e => e.CuotaCalculada).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.DiasCredito).HasAnnotation("Relational:DefaultConstraintName", "DF__Solicitud__DiasC__02E7657A");
@@ -5846,6 +5872,20 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.Nombre)
                 .IsRequired()
                 .HasMaxLength(50)
+                .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<TipoComision>(entity =>
+        {
+            entity.ToTable("TipoComision", "Catalogo");
+
+            entity.Property(e => e.Descripcion)
+                .HasMaxLength(300)
+                .IsUnicode(false);
+            entity.Property(e => e.Estado).HasDefaultValue(true);
+            entity.Property(e => e.Nombre)
+                .IsRequired()
+                .HasMaxLength(100)
                 .IsUnicode(false);
         });
 

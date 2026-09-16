@@ -259,66 +259,73 @@
                                 else
                                 {
                                     <div class="card-body">
-                                        @if (files.Any(a => a.SectionId == 1))
-                                        {
-                                            <h4 class="text-info">Fotos de cédula</h4>
-                                            <div id="photoswipe-section-cedula" class="row mt-2" itemscope itemtype="http://schema.org/ImageGallery">
-                                                @foreach (var file in files.Where(a => a.SectionId == 1))
-                                                {
-                                                    <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-5">
-                                                        <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension })"
-                                                           itemprop="contentUrl" data-size="1920x1280">
-                                                            <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension, width = 260 })"
-                                                                 itemprop="thumbnail" alt="@file.Description">
-                                                        </a>
-                                                    </figure>
-                                                }
+                                        <div class="alert alert-info mb-3">
+                                            <i class="fas fa-info-circle mr-1"></i>
+                                            Actualiza las fotos de la solicitud antes de confirmar el desembolso.
+                                        </div>
+                                        <div class="nav-tabs-top">
+                                            <ul class="nav nav-tabs">
+                                                <li class="nav-item">
+                                                    <a class="nav-link active" data-toggle="tab" href="#desembolso-cargar-fotos">
+                                                        <i class="fa fa-plus"></i> Agregar
+                                                    </a>
+                                                </li>
+                                                <li class="nav-item">
+                                                    <a class="nav-link" data-toggle="tab" href="#desembolso-ver-fotos">
+                                                        <i class="fas fa-camera"></i> Cargadas
+                                                    </a>
+                                                </li>
+                                            </ul>
+                                            <div class="tab-content">
+                                                <div class="tab-pane fade active show" id="desembolso-cargar-fotos">
+                                                    <div class="p-3">
+                                                        <form action="@Url.Action("UploadFile", "FileData", new { Area = "Core"})" class="dropzone desembolso-solicitud-dropzone" id="desembolso-dropzone-cedula" data-section-id="1" data-belongs-to="@cliente.GuidId" data-description="Cargado desde revision de desembolso">
+                                                            <div class="dz-message needsclick">
+                                                                <i class="ion ion-md-card"></i> Fotos de la cedula
+                                                            </div>
+                                                            <div class="fallback">
+                                                                <input name="file" type="file" multiple>
+                                                            </div>
+                                                        </form>
+                                                    </div>
+                                                    <div class="p-3">
+                                                        <form action="@Url.Action("UploadFile", "FileData", new { Area = "Core"})" class="dropzone desembolso-solicitud-dropzone" id="desembolso-dropzone-garantias" data-section-id="2" data-belongs-to="@Model.GuidId" data-description="Cargado desde revision de desembolso">
+                                                            <div class="dz-message needsclick">
+                                                                <i class="ion ion-md-clipboard"></i> Fotos de las garantias
+                                                            </div>
+                                                            <div class="fallback">
+                                                                <input name="file" type="file" multiple>
+                                                            </div>
+                                                        </form>
+                                                    </div>
+                                                    <div class="p-3">
+                                                        <form action="@Url.Action("UploadFile", "FileData", new { Area = "Core"})" class="dropzone desembolso-solicitud-dropzone" id="desembolso-dropzone-negocio" data-section-id="5" data-belongs-to="@Model.GuidId" data-description="Cargado desde revision de desembolso">
+                                                            <div class="dz-message needsclick">
+                                                                <i class="ion ion-md-clipboard"></i> Fotos del negocio
+                                                            </div>
+                                                            <div class="fallback">
+                                                                <input name="file" type="file" multiple>
+                                                            </div>
+                                                        </form>
+                                                    </div>
+                                                    <div class="p-3">
+                                                        <form action="@Url.Action("UploadFile", "FileData", new { Area = "Core"})" class="dropzone desembolso-solicitud-dropzone" id="desembolso-dropzone-fiador" data-section-id="6" data-belongs-to="@Model.GuidId" data-description="Cargado desde revision de desembolso">
+                                                            <div class="dz-message needsclick">
+                                                                <i class="ion ion-md-clipboard"></i> Fotos del fiador
+                                                            </div>
+                                                            <div class="fallback">
+                                                                <input name="file" type="file" multiple>
+                                                            </div>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                                <div class="tab-pane fade" id="desembolso-ver-fotos">
+                                                    <div class="p-2 photo-image-section">
+                                                        @Html.Partial("~/Areas/Core/Views/_SimpleFileList.cshtml", files)
+                                                    </div>
+                                                </div>
                                             </div>
-                                            <hr />
-                                        }
-
-                                        @if (files.Any(a => a.SectionId == 5))
-                                        {
-                                            <h4 class="text-info">Fotos del negocio</h4>
-                                            <div id="photoswipe-section-negocio" class="row mt-2" itemscope itemtype="http://schema.org/ImageGallery">
-                                                @foreach (var file in files.Where(a => a.SectionId == 5))
-                                                {
-                                                    <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-5">
-                                                        <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension })"
-                                                           itemprop="contentUrl" data-size="1920x1280">
-                                                            <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension, width = 260 })"
-                                                                 itemprop="thumbnail" alt="@file.Description">
-                                                        </a>
-                                                    </figure>
-                                                }
-                                            </div>
-                                            <hr />
-                                        }
-
-                                        @if (files.Any(a => a.SectionId == 6))
-                                        {
-                                            <h4 class="text-info">Fotos de cédula del fiador</h4>
-                                            <div id="photoswipe-section-fiador" class="row mt-2" itemscope itemtype="http://schema.org/ImageGallery">
-                                                @foreach (var file in files.Where(a => a.SectionId == 6))
-                                                {
-                                                    <figure itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject" class="col-sm-5">
-                                                        <a href="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension })"
-                                                           itemprop="contentUrl" data-size="1920x1280">
-                                                            <img src="@Url.Action("GetFile", "FileData", new { Area = "Core", id = file.FileDataId + "." + file.Extension, width = 260 })"
-                                                                 itemprop="thumbnail" alt="@file.Description">
-                                                        </a>
-                                                    </figure>
-                                                }
-                                            </div>
-                                            <hr />
-                                        }
-
-                                        @if (!files.Any(a => a.SectionId == 1 || a.SectionId == 5 || a.SectionId == 6))
-                                        {
-                                            <div class="text-center p-2">
-                                                <h4>Actualmente no hay fotos de la solicitud cargadas.</h4>
-                                            </div>
-                                        }
+                                        </div>
                                     </div>
                                 }
                                 @if (desdeTabla)
@@ -766,6 +773,70 @@
                     $('#modalActualizarCredito').on('shown.bs.modal', function () {
                         initActualizarCreditoSelects();
                     });
+
+                    function refreshSolicitudImageSection() {
+                        const url = '@Url.Action("SimpleFileList", "FileData", new { Area = "Core" })';
+                        const guidCredito = '@Model.GuidId';
+                        const guidCliente = '@cliente.GuidId';
+
+                        $.ajax({
+                            url: `${url}?belongsToId=${guidCredito}&secondBelongsToId=${guidCliente}`,
+                            type: 'POST'
+                        }).done(function (response) {
+                            $('.photo-image-section').html(response);
+                        }).fail(function () {
+                            toastr.error('No se pudieron recargar las fotos de la solicitud.');
+                        });
+                    }
+
+                    window.globalRefreshImageSection = refreshSolicitudImageSection;
+
+                    if ($('.desembolso-solicitud-dropzone').length > 0) {
+                        Dropzone.autoDiscover = false;
+
+                        $('.desembolso-solicitud-dropzone').each(function () {
+                            const form = this;
+                            const $form = $(form);
+
+                            if (form.dropzone) {
+                                return;
+                            }
+
+                            const dz = new Dropzone(form, {
+                                maxFilesize: 6,
+                                acceptedFiles: 'image/png,image/jpeg,image/jpg',
+                                thumbnailWidth: 80,
+                                thumbnailHeight: 80,
+                                parallelUploads: 1,
+                                resizeWidth: 3000,
+                                resizeHeight: 3000,
+                                autoQueue: true,
+                                dictInvalidFileType: 'Tipo de archivo no permitido. Solo se aceptan PNG, JPG y JPEG.',
+                                dictFileTooBig: 'El archivo es demasiado grande. El tamaño máximo permitido es 6 MB.'
+                            });
+
+                            dz.on('sending', function (file, xhr, data) {
+                                data.append('belongsToId', $form.data('belongs-to'));
+                                data.append('description', $form.data('description'));
+                                data.append('sectionId', $form.data('section-id'));
+                                data.append('processId', 1);
+                            });
+
+                            dz.on('success', function () {
+                                refreshSolicitudImageSection();
+                                toastr.success('Archivo cargado correctamente');
+                            });
+
+                            dz.on('complete', function (file) {
+                                dz.removeFile(file);
+                            });
+
+                            dz.on('error', function (file, errorMessage) {
+                                toastr.error(errorMessage);
+                            });
+                        });
+                    }
+
                     const localeDate = {
                         "format": "DD/MM/YYYY",
                         "separator": " - ",

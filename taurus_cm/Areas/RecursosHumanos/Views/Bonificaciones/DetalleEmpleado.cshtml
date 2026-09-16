@@ -6,6 +6,7 @@
     var securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
     var puedeEditar = securityModel?.PermisoPorRecurso.PuedeEditar == true;
     var puedeEliminar = securityModel?.PermisoPorRecurso.PuedeEliminar == true;
+    var puedeDescartar = puedeEditar || puedeEliminar;
 }
 
 @section styles
@@ -173,13 +174,14 @@
                                         }
                                     </td>
                                     <td class="text-center">
-                                        @if (Model.PuedeDescartarRegistro && puedeEliminar && item.PuedeDescartar)
+                                        @if (Model.PuedeDescartarRegistro && puedeDescartar && item.PuedeDescartar)
                                         {
                                             <button type="button"
                                                     class="btn btn-sm btn-outline-danger btn-descartar-bonificacion"
                                                     data-id="@item.Id"
                                                     data-concepto="@item.Concepto">
-                                                Descartar
+                                                <i class="fas fa-ban me-1"></i>
+                                                Anular
                                             </button>
                                         }
                                     </td>
@@ -405,13 +407,13 @@
                 const concepto = $(this).data('concepto');
 
                 Swal.fire({
-                    title: 'Descartar bonificacion',
+                    title: 'Anular bonificacion',
                     text: 'Este registro dejara de tomarse en cuenta en nomina.',
                     input: 'text',
                     inputLabel: 'Motivo',
                     inputPlaceholder: 'Ej. monto incorrecto',
                     showCancelButton: true,
-                    confirmButtonText: 'Descartar',
+                    confirmButtonText: 'Anular',
                     cancelButtonText: 'Cancelar',
                     confirmButtonColor: '#dc3545'
                 }).then((result) => {
@@ -425,10 +427,10 @@
                         data: {
                             __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').first().val(),
                             bonificacionId: bonificacionId,
-                            motivo: result.value || ('Registro descartado: ' + concepto)
+                            motivo: result.value || ('Registro anulado: ' + concepto)
                         },
                         success: function (response) {
-                            Swal.fire('Registro descartado', response.message, 'success')
+                            Swal.fire('Registro anulado', response.message, 'success')
                                 .then(() => location.reload());
                         },
                         error: function (xhr) {

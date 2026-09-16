@@ -354,6 +354,18 @@
                                             <div class="fw-semibold text-primary"><span id="diasSolicitadosVista">0</span> días</div>
                                         </div>
                                     </div>
+                                    <div class="border-top mt-3 pt-3 d-none" id="resumenFeriadosVacaciones">
+                                        <div class="d-flex flex-column flex-md-row justify-content-between gap-2">
+                                            <div>
+                                                <div class="small text-muted">Feriados dentro del rango</div>
+                                                <div class="fw-semibold" id="feriadosDentroRango">Sin feriados aplicables</div>
+                                            </div>
+                                            <div class="text-md-end">
+                                                <div class="small text-muted">Dias descontados por feriado</div>
+                                                <div class="fw-semibold text-danger"><span id="diasFeriadosDescontados">0</span> dias</div>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
@@ -390,6 +402,8 @@
             const detalleEmpleadoUrl = '@Url.Action("DetalleEmpleado", "Vacaciones", new { area = "RecursosHumanos" })';
             const excelBaseUrl = '@Url.Action("DescargarExcelSaldos", "Vacaciones", new { area = "RecursosHumanos" })';
             const topSaldosUrl = '@Url.Action("TopSaldosAltos", "Vacaciones", new { area = "RecursosHumanos" })';
+            const diasFeriadosUrl = '@Url.Action("DiasFeriadosNacionales", "Vacaciones", new { area = "RecursosHumanos" })';
+            let diasFeriadosNacionales = @Json.Serialize(Model.DiasFeriadosNacionales);
 
             function escapeHtml(value) {
                 return $('<div/>').text(value || '').html();
@@ -414,6 +428,45 @@
                     minimumFractionDigits: 4,
                     maximumFractionDigits: 4
                 });
+            }
+
+            function cargarDiasFeriadosNacionales() {
+                $.ajax({
+                    url: diasFeriadosUrl,
+                    type: 'GET',
+                    success: function (dias) {
+                        if (dias && dias.length) {
+                            diasFeriadosNacionales = dias;
+                        }
+                        actualizarResumenSolicitud();
+                    },
+                    error: function () {
+                        actualizarResumenSolicitud();
+                    }
+                });
+            }
+
+            function valorFeriado(feriado, propiedad) {
+                if (!feriado) {
+                    return null;
+                }
+
+                const camel = propiedad.charAt(0).toLowerCase() + propiedad.slice(1);
+                return feriado[camel] ?? feriado[propiedad];
+            }
+
+            function esDiaFeriadoNacional(fecha) {
+                const mes = fecha.getMonth() + 1;
+                const dia = fecha.getDate();
+
+                return diasFeriadosNacionales.some(x => Number(valorFeriado(x, 'Mes')) === mes && Number(valorFeriado(x, 'Dia')) === dia);
+            }
+
+            function obtenerDiaFeriadoNacional(fecha) {
+                const mes = fecha.getMonth() + 1;
+                const dia = fecha.getDate();
+
+                return diasFeriadosNacionales.find(x => Number(valorFeriado(x, 'Mes')) === mes && Number(valorFeriado(x, 'Dia')) === dia);
             }
 
             function actualizarUrlExcel() {
@@ -572,35 +625,57 @@
                 container: '#modalSolicitud'
             }).on('changeDate', actualizarResumenSolicitud);
 
-            function calcularDiasSolicitados() {
+            function calcularDetalleDiasSolicitados() {
                 const fechaInicio = $('#fechaInicio').val();
                 const fechaFin = $('#fechaFin').val();
+                const detalle = {
+                    dias: 0,
+                    feriados: [],
+                    diasFeriadosDescontados: 0
+                };
 
                 if (!fechaInicio || !fechaFin) {
-                    return 0;
+                    return detalle;
                 }
 
                 const inicio = new Date(fechaInicio + 'T00:00:00');
                 const fin = new Date(fechaFin + 'T00:00:00');
 
                 if (fin < inicio) {
-                    return 0;
+                    return detalle;
                 }
 
-                const finEsSabado = fin.getDay() === 6;
+                let dias = 0;
+                const actual = new Date(inicio);
 
-                if (fechaInicio === fechaFin) {
-                    if (finEsSabado) {
-                        return 0.5;
+                while (actual <= fin) {
+                    const feriado = obtenerDiaFeriadoNacional(actual);
+
+                    if (feriado) {
+                        detalle.feriados.push({
+                            fecha: new Date(actual),
+                            nombre: valorFeriado(feriado, 'Nombre') || 'Feriado nacional'
+                        });
+                        detalle.diasFeriadosDescontados += 1;
+                    } else if (fechaInicio === fechaFin) {
+                        dias += actual.getDay() === 6
+                            ? 0.5
+                            : parseFloat($('#diasSolicitadosManual').val() || 1);
+                    } else {
+                        const esFechaFinalSabado = actual.getTime() === fin.getTime()
+                            && actual.getDay() === 6;
+                        dias += esFechaFinalSabado ? 0.5 : 1;
                     }
 
-                    return parseFloat($('#diasSolicitadosManual').val() || 1);
+                    actual.setDate(actual.getDate() + 1);
                 }
 
-                const diff = Math.floor((fin - inicio) / (1000 * 60 * 60 * 24)) + 1;
-                const dias = finEsSabado ? diff - 0.5 : diff;
+                detalle.dias = dias > 0 ? dias : 0;
+                return detalle;
+            }
 
-                return dias > 0 ? dias : 0;
+            function calcularDiasSolicitados() {
+                return calcularDetalleDiasSolicitados().dias;
             }
 
             function actualizarSelectorTipoDia() {
@@ -624,6 +699,25 @@
                     : dias.toFixed(1);
             }
 
+            function actualizarResumenFeriados(detalle) {
+                const $resumen = $('#resumenFeriadosVacaciones');
+
+                if (!detalle.feriados.length) {
+                    $resumen.addClass('d-none');
+                    $('#feriadosDentroRango').text('Sin feriados aplicables');
+                    $('#diasFeriadosDescontados').text('0');
+                    return;
+                }
+
+                const textoFeriados = detalle.feriados
+                    .map(x => `${x.fecha.toLocaleDateString('es-NI')} - ${x.nombre}`)
+                    .join(', ');
+
+                $resumen.removeClass('d-none');
+                $('#feriadosDentroRango').text(textoFeriados);
+                $('#diasFeriadosDescontados').text(formatearDiasVacaciones(detalle.diasFeriadosDescontados));
+            }
+
             function actualizarResumenSolicitud() {
                 actualizarSelectorTipoDia();
 
@@ -638,14 +732,16 @@
                 const codigo = tieneSelector
                     ? ($selected.data('codigo') || '')
                     : ($('#empleadoCodigoActual').val() || '');
-                const dias = calcularDiasSolicitados();
+                const detalleDias = calcularDetalleDiasSolicitados();
 
                 $('#saldoDisponible').text(saldo.toFixed(4));
-                $('#diasSolicitadosVista').text(formatearDiasVacaciones(dias));
+                $('#diasSolicitadosVista').text(formatearDiasVacaciones(detalleDias.dias));
                 $('#resumenEmpleado').text(codigo ? `${codigo} - ${nombre}` : nombre);
+                actualizarResumenFeriados(detalleDias);
             }
 
             $('#empleadoId, #fechaInicio, #fechaFin, #diasSolicitadosManual').on('change', actualizarResumenSolicitud);
+            cargarDiasFeriadosNacionales();
             actualizarResumenSolicitud();
 
             $('#formSolicitudVacacion').on('submit', function (e) {

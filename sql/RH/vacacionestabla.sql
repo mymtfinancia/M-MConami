@@ -650,6 +650,137 @@ END
 GO
 
 /* ==========================================
+   3.1 DIAS FERIADOS NACIONALES
+   ========================================== */
+
+IF OBJECT_ID('RH.DiasFeriadosNacionales', 'U') IS NULL
+BEGIN
+    CREATE TABLE [RH].[DiasFeriadosNacionales]
+    (
+        [Id] [int] IDENTITY(1,1) NOT NULL,
+        [Mes] [tinyint] NOT NULL,
+        [Dia] [tinyint] NOT NULL,
+        [Nombre] [nvarchar](100) NOT NULL,
+        [Activo] [bit] NOT NULL,
+        [CreadoEn] [datetime2](0) NOT NULL,
+        [ActualizadoEn] [datetime2](0) NULL,
+        CONSTRAINT [PK_DiasFeriadosNacionales] PRIMARY KEY CLUSTERED ([Id] ASC)
+    );
+END
+GO
+
+IF COL_LENGTH('RH.DiasFeriadosNacionales', 'Activo') IS NOT NULL
+AND NOT EXISTS
+(
+    SELECT 1
+    FROM sys.default_constraints dc
+    INNER JOIN sys.columns c ON c.default_object_id = dc.object_id
+    INNER JOIN sys.tables t ON t.object_id = c.object_id
+    INNER JOIN sys.schemas s ON s.schema_id = t.schema_id
+    WHERE s.name = 'RH'
+      AND t.name = 'DiasFeriadosNacionales'
+      AND c.name = 'Activo'
+)
+BEGIN
+    ALTER TABLE [RH].[DiasFeriadosNacionales]
+        ADD CONSTRAINT [DF_DiasFeriadosNacionales_Activo]
+            DEFAULT ((1)) FOR [Activo];
+END
+GO
+
+IF COL_LENGTH('RH.DiasFeriadosNacionales', 'CreadoEn') IS NOT NULL
+AND NOT EXISTS
+(
+    SELECT 1
+    FROM sys.default_constraints dc
+    INNER JOIN sys.columns c ON c.default_object_id = dc.object_id
+    INNER JOIN sys.tables t ON t.object_id = c.object_id
+    INNER JOIN sys.schemas s ON s.schema_id = t.schema_id
+    WHERE s.name = 'RH'
+      AND t.name = 'DiasFeriadosNacionales'
+      AND c.name = 'CreadoEn'
+)
+BEGIN
+    ALTER TABLE [RH].[DiasFeriadosNacionales]
+        ADD CONSTRAINT [DF_DiasFeriadosNacionales_CreadoEn]
+            DEFAULT (sysdatetime()) FOR [CreadoEn];
+END
+GO
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.check_constraints ck
+    INNER JOIN sys.tables t ON t.object_id = ck.parent_object_id
+    INNER JOIN sys.schemas s ON s.schema_id = t.schema_id
+    WHERE ck.name = 'CK_DiasFeriadosNacionales_Mes'
+      AND s.name = 'RH'
+      AND t.name = 'DiasFeriadosNacionales'
+)
+BEGIN
+    ALTER TABLE [RH].[DiasFeriadosNacionales] WITH CHECK
+        ADD CONSTRAINT [CK_DiasFeriadosNacionales_Mes]
+            CHECK ([Mes] BETWEEN 1 AND 12);
+END
+GO
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.check_constraints ck
+    INNER JOIN sys.tables t ON t.object_id = ck.parent_object_id
+    INNER JOIN sys.schemas s ON s.schema_id = t.schema_id
+    WHERE ck.name = 'CK_DiasFeriadosNacionales_Dia'
+      AND s.name = 'RH'
+      AND t.name = 'DiasFeriadosNacionales'
+)
+BEGIN
+    ALTER TABLE [RH].[DiasFeriadosNacionales] WITH CHECK
+        ADD CONSTRAINT [CK_DiasFeriadosNacionales_Dia]
+            CHECK ([Dia] BETWEEN 1 AND 31);
+END
+GO
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.indexes
+    WHERE name = 'UX_DiasFeriadosNacionales_Mes_Dia'
+      AND object_id = OBJECT_ID('RH.DiasFeriadosNacionales')
+)
+BEGIN
+    CREATE UNIQUE INDEX [UX_DiasFeriadosNacionales_Mes_Dia]
+        ON [RH].[DiasFeriadosNacionales]([Mes], [Dia]);
+END
+GO
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM RH.DiasFeriadosNacionales
+    WHERE Mes = 9
+      AND Dia = 14
+)
+BEGIN
+    INSERT INTO RH.DiasFeriadosNacionales (Mes, Dia, Nombre, Activo)
+    VALUES (9, 14, N'Batalla de San Jacinto', 1);
+END
+GO
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM RH.DiasFeriadosNacionales
+    WHERE Mes = 9
+      AND Dia = 15
+)
+BEGIN
+    INSERT INTO RH.DiasFeriadosNacionales (Mes, Dia, Nombre, Activo)
+    VALUES (9, 15, N'Independencia de Nicaragua', 1);
+END
+GO
+
+/* ==========================================
    4. SOLICITUDES DE VACACIONES
    ========================================== */
 

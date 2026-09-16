@@ -153,6 +153,8 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 CrearHojaSinDatos(package, "Sin datos", "No hay registros disponibles para exportar.");
 
             var sufijoSucursal = sucursalId.HasValue ? $"_Sucursal_{sucursalId.Value}" : string.Empty;
+            ExcelProtectionHelper.ProtegerLibroSoloLectura(package);
+
             return File(
                 package.GetAsByteArray(),
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",

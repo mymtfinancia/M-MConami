@@ -15,6 +15,7 @@ using DocumentFormat.OpenXml.Spreadsheet;
 using taurus_cm.Utils;
 using taurus_cm.Areas.Core.Controllers;
 using Microsoft.EntityFrameworkCore;
+using taurus_data.Constants;
 using taurus_data.Models.ModelDTO;
 
 namespace taurus_cm.Areas.Usuario.Controllers
@@ -81,6 +82,11 @@ namespace taurus_cm.Areas.Usuario.Controllers
                                              }).ToListAsync();
 
             ViewBag.SucursalesAsignadas = sucursalesAsignadas;
+            ViewBag.EsResponsableRecuperacion = await _context.DatosGeneralesColaborador
+                .AsNoTracking()
+                .Where(x => x.Id == Id)
+                .Select(x => x.EsResponsableRecuperacion)
+                .FirstOrDefaultAsync();
 
             return View("Item", model);
         }
@@ -115,7 +121,8 @@ namespace taurus_cm.Areas.Usuario.Controllers
                         GestionaCreditos = entry.GestionaCreditosSi ? true : false,
                         NombreEnRecibo = entry.NombreEnRecibo,
                         Celular = entry.Celular,
-                        AplicaDispensa = entry.AplicaDispensaSi ? true : false
+                        AplicaDispensa = entry.AplicaDispensaSi ? true : false,
+                        EsResponsableRecuperacion = entry.Puesto == (int)EnumPuestos.OficialDeCredito && entry.EsResponsableRecuperacion
                     },
                     entry.NuevaContraseña, _userManager, _userStore, _emailStore); ;
 
@@ -168,7 +175,8 @@ namespace taurus_cm.Areas.Usuario.Controllers
                     GestionaCreditos = entry.GestionaCreditosSi ? true : false,
                     NombreEnRecibo = entry.NombreEnRecibo,
                     Celular = entry.Celular,
-                    AplicaDispensa = entry.AplicaDispensaSi ? true : false
+                    AplicaDispensa = entry.AplicaDispensaSi ? true : false,
+                    EsResponsableRecuperacion = entry.Puesto == (int)EnumPuestos.OficialDeCredito && entry.EsResponsableRecuperacion
                 };
 
                 bool success = await _unitOfWork.DatosGeneralesColaborador.ModificarColaboradorAsync(model);

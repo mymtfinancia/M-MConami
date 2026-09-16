@@ -4,6 +4,7 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
     {
         public List<VacacionEmpleadoListadoViewModel> Empleados { get; set; } = new();
         public List<SucursalFiltroVacacionesViewModel> Sucursales { get; set; } = new();
+        public List<DiaFeriadoNacionalVacacionesViewModel> DiasFeriadosNacionales { get; set; } = new();
         public int? SucursalId { get; set; }
         public List<VacacionEmpleadoListadoViewModel> TopSaldosAltos => Empleados
             .OrderByDescending(x => x.SaldoDisponible)
@@ -64,6 +65,13 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
     public class SucursalFiltroVacacionesViewModel
     {
         public int Id { get; set; }
+        public string Nombre { get; set; } = string.Empty;
+    }
+
+    public class DiaFeriadoNacionalVacacionesViewModel
+    {
+        public byte Mes { get; set; }
+        public byte Dia { get; set; }
         public string Nombre { get; set; } = string.Empty;
     }
 

@@ -83,12 +83,13 @@
                 </div>
 
                 <div class="card-datatable">
-                    <div style="overflow-x:scroll; min-height:400%;">
+                    <div style="overflow-x:scroll;">
                         <table class="table table-empleados-rh table-bordered display nowrap" id="tableEmpleados" style="width:100%">
                             <thead>
                                 <tr class="table-primary">
                                     <th>Código</th>
                                     <th>Colaborador</th>
+                                    <th>Tiempo laborado</th>
                                     <th>Cédula</th>
                                     <th>Sucursal</th>
                                     <th>Cargo</th>
@@ -177,9 +178,7 @@
                                 type="button"
                                 title="Opciones"
                                 data-toggle="dropdown"
-                                data-bs-toggle="dropdown"
                                 data-boundary="window"
-                                data-bs-boundary="window"
                                 aria-haspopup="true"
                                 aria-expanded="false">
                             <span class="ti ti-dots-vertical"></span>
@@ -240,6 +239,12 @@
                                     ${correo}
                                 </div>`;
                         }
+                    },
+                    {
+                        data: 'tiempoLaborado',
+                        name: 'tiempoLaborado',
+                        autoWidth: true,
+                        render: data => `<span class="badge bg-info-subtle text-info border border-info-subtle">${escapeHtml(data || 'N/A')}</span>`
                     },
                     { data: 'cedula', name: 'cedula', autoWidth: true, render: data => `<span class="text-secondary">${escapeHtml(data)}</span>` },
                     { data: 'sucursal', name: 'sucursal', autoWidth: true, render: data => escapeHtml(data || 'N/A') },

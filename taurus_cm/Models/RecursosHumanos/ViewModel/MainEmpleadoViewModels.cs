@@ -7,6 +7,7 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public string NombreEmpleado { get; set; } = string.Empty;
         public string Cedula { get; set; } = string.Empty;
         public string Correo { get; set; } = string.Empty;
+        public string TiempoLaborado { get; set; } = string.Empty;
         public string Sucursal { get; set; } = "N/A";
         public string Cargo { get; set; } = "N/A";
         public DateTime FechaIngreso { get; set; }

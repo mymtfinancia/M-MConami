@@ -1,0 +1,303 @@
+@{
+    ViewData["Title"] = "Dias feriados nacionales";
+    var puedeEditar = ViewBag.PuedeEditar == true;
+    var puedeEliminar = ViewBag.PuedeEliminar == true;
+}
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white border-0 py-3">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center">
+                <div>
+                    <h4 class="mb-1 text-primary">
+                        <i class="far fa-calendar-alt mr-2"></i>
+                        Dias feriados nacionales
+                    </h4>
+                    <div class="text-muted">
+                        Feriados recurrentes por mes y dia que no se descuentan en solicitudes de vacaciones.
+                    </div>
+                </div>
+                @if (puedeEditar)
+                {
+                    <button type="button" class="btn btn-primary mt-3 mt-md-0" id="btnNuevoFeriado">
+                        <i class="fas fa-plus mr-2"></i>
+                        Agregar feriado
+                    </button>
+                }
+            </div>
+        </div>
+
+        <div class="card-body pt-0">
+            <div class="table-responsive">
+                <table id="tblDiasFeriadosNacionales" class="table table-hover align-middle mb-0 w-100">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Mes</th>
+                            <th>Dia</th>
+                            <th>Nombre</th>
+                            <th class="text-center">Estado</th>
+                            <th class="text-right">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalDiaFeriadoNacional" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <form class="modal-content" id="formDiaFeriadoNacional" autocomplete="off">
+            <div class="modal-header">
+                <h5 class="modal-title" id="tituloModalFeriado">Agregar feriado</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="feriadoId" value="0" />
+
+                <div class="form-row">
+                    <div class="form-group col-md-7">
+                        <label class="form-label">Mes</label>
+                        <select class="form-control" id="feriadoMes" required>
+                            <option value="">Seleccione...</option>
+                            <option value="1">Enero</option>
+                            <option value="2">Febrero</option>
+                            <option value="3">Marzo</option>
+                            <option value="4">Abril</option>
+                            <option value="5">Mayo</option>
+                            <option value="6">Junio</option>
+                            <option value="7">Julio</option>
+                            <option value="8">Agosto</option>
+                            <option value="9">Septiembre</option>
+                            <option value="10">Octubre</option>
+                            <option value="11">Noviembre</option>
+                            <option value="12">Diciembre</option>
+                        </select>
+                    </div>
+                    <div class="form-group col-md-5">
+                        <label class="form-label">Dia</label>
+                        <input type="number" class="form-control" id="feriadoDia" min="1" max="31" step="1" required />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Nombre</label>
+                    <input type="text" class="form-control" id="feriadoNombre" maxlength="100" required
+                           placeholder="Ej. Independencia de Nicaragua" />
+                </div>
+
+                <div class="custom-control custom-switch">
+                    <input type="checkbox" class="custom-control-input" id="feriadoActivo" checked>
+                    <label class="custom-control-label" for="feriadoActivo">Activo para calculo de vacaciones</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-primary" id="btnGuardarFeriado">
+                    <i class="fas fa-save mr-2"></i>
+                    Guardar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+}
+
+@section Scripts {
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script>
+        $(document).ready(function () {
+            const puedeEditar = @(puedeEditar ? "true" : "false");
+            const puedeEliminar = @(puedeEliminar ? "true" : "false");
+            const meses = {
+                1: 'Enero',
+                2: 'Febrero',
+                3: 'Marzo',
+                4: 'Abril',
+                5: 'Mayo',
+                6: 'Junio',
+                7: 'Julio',
+                8: 'Agosto',
+                9: 'Septiembre',
+                10: 'Octubre',
+                11: 'Noviembre',
+                12: 'Diciembre'
+            };
+
+            const tabla = $('#tblDiasFeriadosNacionales').DataTable({
+                serverSide: true,
+                processing: true,
+                ajax: {
+                    url: '@Url.Action("Tabla", "DiasFeriadosNacionales", new { area = "Catalogo" })',
+                    type: 'POST'
+                },
+                columns: [
+                    {
+                        data: 'mes',
+                        name: 'mes',
+                        render: data => meses[Number(data)] || data
+                    },
+                    { data: 'dia', name: 'dia' },
+                    { data: 'nombre', name: 'nombre' },
+                    {
+                        data: 'activo',
+                        name: 'activo',
+                        className: 'text-center',
+                        render: data => data
+                            ? '<span class="badge badge-success">Activo</span>'
+                            : '<span class="badge badge-secondary">Inactivo</span>'
+                    },
+                    {
+                        data: null,
+                        orderable: false,
+                        className: 'text-right',
+                        render: function (data, type, row) {
+                            const acciones = [];
+                            const estadoTexto = row.activo ? 'Inactivar' : 'Activar';
+                            const estadoIcono = row.activo ? 'fa-ban' : 'fa-check';
+                            const estadoClase = row.activo ? 'btn-outline-warning' : 'btn-outline-success';
+
+                            if (puedeEditar) {
+                                acciones.push(`
+                                    <button type="button"
+                                            class="btn btn-outline-primary btn-editar"
+                                            data-id="${row.id}"
+                                            data-mes="${row.mes}"
+                                            data-dia="${row.dia}"
+                                            data-nombre="${escapeHtml(row.nombre)}"
+                                            data-activo="${row.activo}">
+                                        <i class="fas fa-edit"></i>
+                                    </button>`);
+                            }
+
+                            if (puedeEliminar) {
+                                acciones.push(`
+                                    <button type="button"
+                                            class="btn ${estadoClase} btn-estado"
+                                            data-id="${row.id}"
+                                            data-activo="${!row.activo}">
+                                        <i class="fas ${estadoIcono} mr-1"></i>${estadoTexto}
+                                    </button>`);
+                            }
+
+                            if (!acciones.length) {
+                                return '<span class="text-muted">Sin acciones</span>';
+                            }
+
+                            return `<div class="btn-group btn-group-sm" role="group">${acciones.join('')}</div>`;
+                        }
+                    }
+                ],
+                order: [[0, 'asc'], [1, 'asc']],
+                pageLength: 10,
+                language: { url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json' }
+            });
+
+            function escapeHtml(value) {
+                return $('<div/>').text(value || '').html();
+            }
+
+            function limpiarFormulario() {
+                $('#feriadoId').val(0);
+                $('#feriadoMes').val('');
+                $('#feriadoDia').val('');
+                $('#feriadoNombre').val('');
+                $('#feriadoActivo').prop('checked', true);
+                $('#tituloModalFeriado').text('Agregar feriado');
+            }
+
+            $('#btnNuevoFeriado').on('click', function () {
+                limpiarFormulario();
+                $('#modalDiaFeriadoNacional').modal('show');
+            });
+
+            $('#tblDiasFeriadosNacionales').on('click', '.btn-editar', function () {
+                const btn = $(this);
+                $('#feriadoId').val(btn.data('id'));
+                $('#feriadoMes').val(btn.data('mes'));
+                $('#feriadoDia').val(btn.data('dia'));
+                $('#feriadoNombre').val(btn.data('nombre'));
+                $('#feriadoActivo').prop('checked', String(btn.data('activo')).toLowerCase() === 'true');
+                $('#tituloModalFeriado').text('Editar feriado');
+                $('#modalDiaFeriadoNacional').modal('show');
+            });
+
+            $('#formDiaFeriadoNacional').on('submit', function (e) {
+                e.preventDefault();
+
+                const request = {
+                    Id: Number($('#feriadoId').val() || 0),
+                    Mes: Number($('#feriadoMes').val() || 0),
+                    Dia: Number($('#feriadoDia').val() || 0),
+                    Nombre: $('#feriadoNombre').val(),
+                    Activo: $('#feriadoActivo').is(':checked')
+                };
+
+                if (!request.Mes || !request.Dia || !request.Nombre) {
+                    Swal.fire('Atencion', 'Mes, dia y nombre son requeridos.', 'warning');
+                    return;
+                }
+
+                $('#btnGuardarFeriado').prop('disabled', true);
+
+                $.post('@Url.Action("Guardar", "DiasFeriadosNacionales", new { area = "Catalogo" })', request)
+                    .done(function (response) {
+                        toastr.success(response.message || 'Feriado guardado correctamente.');
+                        $('#modalDiaFeriadoNacional').modal('hide');
+                        tabla.ajax.reload(null, false);
+                    })
+                    .fail(function (xhr) {
+                        const response = xhr.responseJSON;
+                        Swal.fire('Error', response?.message || 'No se pudo guardar el feriado.', 'error');
+                    })
+                    .always(function () {
+                        $('#btnGuardarFeriado').prop('disabled', false);
+                    });
+            });
+
+            $('#tblDiasFeriadosNacionales').on('click', '.btn-estado', async function () {
+                const btn = $(this);
+                const activo = String(btn.data('activo')).toLowerCase() === 'true';
+
+                const result = await Swal.fire({
+                    icon: 'question',
+                    title: activo ? 'Activar feriado' : 'Inactivar feriado',
+                    text: activo
+                        ? 'Este dia se excluira del conteo de vacaciones solicitadas.'
+                        : 'Este dia volvera a contar como dia de vacaciones solicitado.',
+                    showCancelButton: true,
+                    confirmButtonText: 'Si, continuar',
+                    cancelButtonText: 'Cancelar'
+                });
+
+                if (!result.value) {
+                    return;
+                }
+
+                btn.prop('disabled', true);
+
+                $.post('@Url.Action("CambiarEstado", "DiasFeriadosNacionales", new { area = "Catalogo" })', {
+                    id: btn.data('id'),
+                    activo: activo
+                })
+                    .done(function (response) {
+                        toastr.success(response.message || 'Estado actualizado.');
+                        tabla.ajax.reload(null, false);
+                    })
+                    .fail(function (xhr) {
+                        const response = xhr.responseJSON;
+                        Swal.fire('Error', response?.message || 'No se pudo cambiar el estado.', 'error');
+                    })
+                    .always(function () {
+                        btn.prop('disabled', false);
+                    });
+            });
+        });
+    </script>
+}

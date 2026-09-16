@@ -40,7 +40,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 PuedeSeleccionarEmpleado = PuedeGestionarSolicitudes(usuario.IdPuesto),
                 EmpleadoActualId = empleadoActual?.Id,
                 SucursalId = sucursalId,
-                Sucursales = sucursalesVisibles
+                Sucursales = sucursalesVisibles,
+                DiasFeriadosNacionales = await ObtenerDiasFeriadosNacionalesActivosAsync()
             };
 
             if (empleadoIdsVisibles.Count > 0)
@@ -186,6 +187,22 @@ namespace taurus_cm.DataAccess.RecursosHumanos
         {
             var modelo = await ObtenerInicioAsync(sucursalId);
             return modelo.TopSaldosAltos;
+        }
+
+        public async Task<List<DiaFeriadoNacionalVacacionesViewModel>> ObtenerDiasFeriadosNacionalesActivosAsync()
+        {
+            return await _context.DiasFeriadosNacionales
+                .AsNoTracking()
+                .Where(x => x.Activo)
+                .OrderBy(x => x.Mes)
+                .ThenBy(x => x.Dia)
+                .Select(x => new DiaFeriadoNacionalVacacionesViewModel
+                {
+                    Mes = x.Mes,
+                    Dia = x.Dia,
+                    Nombre = x.Nombre
+                })
+                .ToListAsync();
         }
 
         public async Task<VacacionesBandejaViewModel> ObtenerBandejaAsync(int? empleadoId = null)

@@ -112,4 +112,8 @@ public partial class EmpleadosV
     public int? RangoHorasId { get; set; }
 
     public string RangoHoras { get; set; }
+
+    public string TiempoLaborado { get; set; }
+
+    public int? SucursalTrabajoId { get; set; }
 }

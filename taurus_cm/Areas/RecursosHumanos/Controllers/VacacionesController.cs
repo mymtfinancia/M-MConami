@@ -116,6 +116,15 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             var filas = await _vacacionesDataAccess.ObtenerTopSaldosAltosAsync(sucursalId);
             return Json(filas);
         }
+
+        [HttpGet]
+        [SecurityFilter("Index")]
+        public async Task<IActionResult> DiasFeriadosNacionales()
+        {
+            var dias = await _vacacionesDataAccess.ObtenerDiasFeriadosNacionalesActivosAsync();
+            return Json(dias);
+        }
+
         [SecurityFilter("Index")]
         public async Task<IActionResult> Bandeja(int? empleadoId = null)
         {
@@ -535,6 +544,8 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             sheet.View.FreezePanes(startRow + 1, 1);
 
             var fileName = $"saldos-vacaciones-{DateTime.Now:yyyyMMddHHmm}.xlsx";
+            ExcelProtectionHelper.ProtegerLibroSoloLectura(package);
+
             return File(
                 package.GetAsByteArray(),
                 "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
