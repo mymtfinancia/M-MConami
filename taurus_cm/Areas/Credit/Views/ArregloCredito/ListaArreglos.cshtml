@@ -6,9 +6,6 @@
     taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
     List<Sucursal> sucu = ViewBag.Sucursal;
 
-    int currentYear = DateTime.Now.Year;
-    int currentMonth = DateTime.Now.Month;
-    int lastDay = DateTime.DaysInMonth(currentYear, currentMonth);
 }
 
 <style>
@@ -24,15 +21,7 @@
             <div class="row">
                 <div class="col-md-9">
                     <div class="row">
-                        <div class="col-md-3 mb-2">
-                            <label class="form-label">Fecha inicio</label>
-                            <input type="text" class="form-control" id="date-init" readonly value="@(new DateTime(currentYear, currentMonth, 1).ToString("dd/MM/yyyy"))" autocomplete="off">
-                        </div>
-                        <div class="col-md-3 mb-2">
-                            <label class="form-label">Fecha fin</label>
-                            <input type="text" class="form-control" id="date-end" readonly value="@(new DateTime(currentYear, currentMonth, lastDay).ToString("dd/MM/yyyy"))" autocomplete="off">
-                        </div>
-                        <div class="col-md-3 mb-2 mb-sm-2 mt-2 mt-md-4">
+                        <div class="col-md-4 mb-2 mb-sm-2">
                             <select class="form-control sucursales required-field sucursal">
                                 <option value=0>Todas las Sucursales</option>
                                 @foreach (var item in sucu)
@@ -42,7 +31,7 @@
                             </select>
                         </div>
 
-                        <div class="col-md-3 mb-2 mb-sm-2 mt-2 mt-md-4">
+                        <div class="col-md-4 mb-2 mb-sm-2">
                             <select class="form-control oficiales-credito" id="colaboradores">
                                 @{
                                     <option value="0" selected>** Todos los oficiales **</option>
@@ -100,14 +89,12 @@
 </div>
 
 @section Styles {
-    <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
 }
 
 @section Scripts {
-    <script src="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.js"></script>
     <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
     <script src="~/assets/vendor/libs/select2/select2.js"></script>
@@ -121,10 +108,6 @@
                 dropdownAutoWidth: true,
                 width: '100%',
                 dropdownCssClass: "select2-limit-height"
-            });
-            $('#date-init, #date-end').datepicker({
-                format: 'dd/mm/yyyy',
-                autoclose: true
             });
 
             let table = $(".table-clientes").DataTable({
@@ -140,8 +123,6 @@
 
                     data.idSucursal = $(".sucursal").val();
                     data.idOficialCredito = $('.oficiales-credito').val();
-                    data.fechaInicio = $("#date-init").val().ToServerStringDate();
-                    data.fechaFin = $("#date-end").val().ToServerStringDate();
 
                     $.ajax({
                         url: "@Url.Action("ListaArreglos")",
@@ -175,7 +156,7 @@
                 responsive: false
             });
 
-            $(".oficiales-credito, .sucursal , #date-init, #date-end").on("change", function () {
+            $(".oficiales-credito, .sucursal").on("change", function () {
                 table.ajax.reload(null, false);
             });
 
@@ -184,10 +165,8 @@
                 const baseUrl = $(this).attr("data-url");
                 const sucursal = $(".sucursal").val();
                 const idgestor = $(".oficiales-credito").val();
-                const fecInicio = $("#date-init").val().ToServerStringDate();
-                const fecFinal = $("#date-end").val().ToServerStringDate();
 
-                window.open(`${baseUrl}?sucursal=${sucursal}&idgestor=${idgestor}&fecinicio=${fecInicio}&fecfin=${fecFinal}`);
+                window.open(`${baseUrl}?sucursal=${sucursal}&idgestor=${idgestor}`);
             });
 
             $(document).on('click', '.btn-inactivar', function (e) {

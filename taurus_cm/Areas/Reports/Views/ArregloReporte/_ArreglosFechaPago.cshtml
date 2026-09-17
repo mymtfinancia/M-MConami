@@ -29,7 +29,7 @@
                 {
                     <tr>
                         <td><a href="@Url.Action("EstadoDeCuenta", "Home", new { area = "Credit", idCredito = item.idCredito })"> @item.CodigoCredito</a></td>
-                        <td><a href="@Url.Action("Detalle","Arreglos", new {area = "Credit", idCliente = item.IdCliente })"> @item.Cliente </a> </td>
+                        <td><a href="@Url.Action("Detalle", "ArregloCredito", new { area = "Credit", idCliente = item.IdCliente })"> @item.Cliente </a> </td>
                         <td>@item.TipoCredito</td>
                         <td>@item.Estado</td>
                         <td>@item.Sucursal</td>

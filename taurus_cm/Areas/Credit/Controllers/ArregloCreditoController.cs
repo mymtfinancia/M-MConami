@@ -68,28 +68,21 @@ namespace taurus_cm.Areas.Credit.Controllers
         public async Task<IActionResult> ListaArreglos(
              DataTableAjaxRequest dataTableRequest,
              int idOficialCredito,
-             int idSucursal,
-             DateTime fechaInicio,
-             DateTime fechaFin)
+             int idSucursal)
         {
             var dataTable = dataTableRequest.GetProcessed();
 
             var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
             var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
 
-            var model = _context.ArreglosPagoV
-             .FromSqlInterpolated($@"
-                SELECT *
-                FROM Credito.ArreglosPago_V
-                WHERE FechaArreglo >= {fechaInicio}
-                AND FechaArreglo <= {fechaFin}
-                AND ({idSucursal} = 0 OR IdSucursal = {idSucursal})
-            ")
-             .AsNoTracking();
+            IQueryable<ArreglosPagoV> model = _context.ArreglosPagoV.AsNoTracking();
 
 
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .FirstOrDefaultAsync(a => a.UserId.ToLower() == _userLoggedId.ToString().ToLower());
+
+            if (idSucursal > 0)
+                model = model.Where(a => a.IdSucursal == idSucursal);
 
             if (idOficialCredito > 0)
                 model = model.Where(a => a.IdPromotor == idOficialCredito);
@@ -781,7 +774,7 @@ namespace taurus_cm.Areas.Credit.Controllers
         }
 
         #region Excel
-        public async Task<IActionResult> ExcelArreglos(int sucursal, int idgestor,DateTime fecinicio, DateTime fecfin)
+        public async Task<IActionResult> ExcelArreglos(int sucursal, int idgestor)
         {
             var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
             var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
@@ -789,7 +782,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
               .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower())).FirstOrDefaultAsync();
 
-            IQueryable<ArreglosPagoV> data = _context.ArreglosPagoV.Where(a => a.FechaArreglo.Date >= fecinicio.Date && a.FechaArreglo <= fecfin.Date).OrderBy(c => c.Cliente);
+            IQueryable<ArreglosPagoV> data = _context.ArreglosPagoV.OrderBy(c => c.Cliente);
 
             data = RestriccionesHelper.AplicarRestricciones(
                data,
