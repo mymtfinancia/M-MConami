@@ -327,6 +327,8 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<SolicitudCreditoV> SolicitudCreditoV { get; set; }
 
+    public virtual DbSet<SubsidiosEmpleado> SubsidiosEmpleado { get; set; }
+
     public virtual DbSet<Sucursal> Sucursal { get; set; }
 
     public virtual DbSet<SucursalesAsignadasGerenteRegional> SucursalesAsignadasGerenteRegional { get; set; }
@@ -346,6 +348,8 @@ public partial class credit_managerContext : DbContext
     public virtual DbSet<TipoTransaccion> TipoTransaccion { get; set; }
 
     public virtual DbSet<TiposJornada> TiposJornada { get; set; }
+
+    public virtual DbSet<TiposSubsidios> TiposSubsidios { get; set; }
 
     public virtual DbSet<TransaccionV> TransaccionV { get; set; }
 
@@ -1502,6 +1506,9 @@ public partial class credit_managerContext : DbContext
                 .IsRequired()
                 .HasMaxLength(50)
                 .IsUnicode(false);
+            entity.Property(e => e.Clasificacion)
+                .HasMaxLength(5)
+                .IsUnicode(false);
             entity.Property(e => e.CodigoCredito)
                 .IsRequired()
                 .HasMaxLength(20)
@@ -1535,6 +1542,7 @@ public partial class credit_managerContext : DbContext
                 .IsUnicode(false);
             entity.Property(e => e.Plazo).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.PorcentajePagado).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.PromedioDiasMora).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.Promotor)
                 .IsRequired()
                 .HasMaxLength(100)
@@ -3945,6 +3953,9 @@ public partial class credit_managerContext : DbContext
                 .ToView("HistorialCreditos", "Reporte");
 
             entity.Property(e => e.Capital).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.Clasificacion)
+                .HasMaxLength(5)
+                .IsUnicode(false);
             entity.Property(e => e.Cliente)
                 .IsRequired()
                 .HasMaxLength(201)
@@ -3966,6 +3977,7 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.InteresDelCredito).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.MontoTotalDelCredito).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.Plazo).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.PromedioDiasMora).HasColumnType("decimal(12, 2)");
             entity.Property(e => e.Tasa).HasColumnType("decimal(12, 4)");
         });
 
@@ -5815,6 +5827,27 @@ public partial class credit_managerContext : DbContext
                 .IsUnicode(false);
         });
 
+        modelBuilder.Entity<SubsidiosEmpleado>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Subsidio__3214EC0707AFF221");
+
+            entity.ToTable("SubsidiosEmpleado", "RH");
+
+            entity.Property(e => e.Activo)
+                .HasDefaultValue(true)
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_SubsidiosEmpleado_Activo");
+            entity.Property(e => e.CreadoEn)
+                .HasDefaultValueSql("(getdate())")
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_SubsidiosEmpleado_CreadoEn")
+                .HasColumnType("datetime");
+            entity.Property(e => e.FechaFin).HasColumnType("date");
+            entity.Property(e => e.FechaInicio).HasColumnType("date");
+            entity.Property(e => e.ModificadoEn).HasColumnType("datetime");
+            entity.Property(e => e.Observacion)
+                .HasMaxLength(500)
+                .IsUnicode(false);
+        });
+
         modelBuilder.Entity<Sucursal>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PK__Sucursal__3214EC07D891225A");
@@ -6013,6 +6046,18 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.Nombre)
                 .IsRequired()
                 .HasMaxLength(50);
+        });
+
+        modelBuilder.Entity<TiposSubsidios>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__TiposSub__3214EC070496D2B9");
+
+            entity.ToTable("TiposSubsidios", "Catalogo");
+
+            entity.Property(e => e.Activo).HasDefaultValue(true);
+            entity.Property(e => e.Nombre)
+                .HasMaxLength(50)
+                .IsUnicode(false);
         });
 
         modelBuilder.Entity<TransaccionV>(entity =>

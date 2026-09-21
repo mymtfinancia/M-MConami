@@ -151,6 +151,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Catalogo].[TiposSubsidios]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Catalogo].[TipoTransaccion]",
          "ObjectType": 0
       },
@@ -420,6 +424,10 @@
       },
       {
          "Name": "[RH].[ReferenciasPersonales]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[RH].[SubsidiosEmpleado]",
          "ObjectType": 0
       },
       {

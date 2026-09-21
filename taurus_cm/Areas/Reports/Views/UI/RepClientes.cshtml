@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = "Clientes";
     List<Sucursal> sucu = ViewBag.Sucursal;
+    List<ClasificacionCredito> clasificacionesCredito = ViewBag.ClasificacionesCredito ?? new List<ClasificacionCredito>();
 }
 
 <style>
@@ -52,7 +53,16 @@
                         }
                     </select>
                 </div>
-                <div class="col-md-4">
+                <div class="col-md-2 mb-2 mb-sm-2">
+                    <select class="form-control clasificacion-credito">
+                        <option value="0" selected>** Todas las clasificaciones **</option>
+                        @foreach (var item in clasificacionesCredito)
+                        {
+                            <option value="@item.Id">@item.Codigo</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
                     <a href="javascript:void(0);" data-url="@Url.Action("RepClientes", "Excel")" class="btn btn-success descargar-reporte mb-2 mb-sm-2 w-100 w-sm-auto"><i class="far fa-file-excel"></i> Descargar Reporte</a>
                     <a href="@Url.Action("RepClientesCreditos", "Excel")" class="btn btn-success mb-2 mb-sm-2 descargar-excel w-100 w-sm-auto"><i class="far fa-file-excel"></i> Descargar cartera</a>
                 </div>
@@ -85,6 +95,7 @@
                             <th>Oficial de crédito</th>
                             <th>Sucursal</th>
                             <th>Estado</th>
+                            <th>Clasificación</th>
                             <th>Fecha cancelación</th>
                         </tr>
                     </thead>
@@ -121,6 +132,13 @@
                 width: '100%',
                 dropdownCssClass: "select2-limit-height"
             });
+            $('.clasificacion-credito').select2({
+                placeholder: "** Todas las clasificaciones **",
+                minimumResultsForSearch: 0,
+                dropdownAutoWidth: true,
+                width: '100%',
+                dropdownCssClass: "select2-limit-height"
+            });
 
             $('.init-date, .end-date').datepicker({
                 format: 'dd/mm/yyyy',
@@ -135,6 +153,7 @@
                     data.idSucursal = $(".sucursal").val();
                     data.idOficialCredito = $('.oficiales-credito').val();
                     data.estadoCliente = $('.estados-cliente').val();
+                    data.clasificacionCreditoId = $('.clasificacion-credito').val();
 
                     if ($(".estados-cliente").val() == 'Inactivo') {
                         data.initDate = $('.init-date').val().ToServerStringDate();
@@ -161,12 +180,13 @@
                     { data: 'promotor', autoWidth: true },
                     { data: 'sucursal', autoWidth: true },
                     { data: 'estadoDelCliente', autoWidth: true },
+                    { data: 'clasificacion', autoWidth: true, defaultContent: '' },
                     { data: 'dateFecCancelacion', "autoWidth": true, render: RenderFecha }
                 ],
                 order: [[1, 'desc']]
             });
 
-            $(".oficiales-credito, .sucursal").on("change", function () {
+            $(".oficiales-credito, .sucursal, .clasificacion-credito").on("change", function () {
                 table.ajax.reload(null, false);
             });
             $(".estados-cliente").on("change", function () {
@@ -190,8 +210,9 @@
                 const estado = $(".estados-cliente").val();
                 const idOficialCredito = $(".oficiales-credito").val();
                 const sucursal = $(".sucursal").val();
+                const clasificacionCreditoId = $(".clasificacion-credito").val();
 
-                window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&estado=${estado}&idOficialCredito=${idOficialCredito}&idSucursal=${sucursal}`);
+                window.open(`${baseUrl}?fecInicio=${fecInicio}&fecFinal=${fecFinal}&estado=${estado}&idOficialCredito=${idOficialCredito}&idSucursal=${sucursal}&clasificacionCreditoId=${clasificacionCreditoId}`);
 
             })
 

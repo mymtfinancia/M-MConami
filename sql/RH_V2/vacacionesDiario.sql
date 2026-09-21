@@ -121,26 +121,51 @@ BEGIN
             EmpleadoId INT NOT NULL PRIMARY KEY,
             FechaIngreso DATE NOT NULL,
             FechaInicioDevengo DATE NOT NULL,
-            DiasElegiblesMes INT NOT NULL
+            DiasElegiblesMes INT NOT NULL,
+            DiasSubsidioMes INT NOT NULL
         );
 
+        ;WITH DiasCalendario AS
+        (
+            SELECT
+                DATEADD
+                (
+                    DAY,
+                    ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) - 1,
+                    @FechaInicioMes
+                ) AS Fecha
+            FROM sys.all_objects
+        )
         INSERT INTO #EmpleadosActivos
         (
             EmpleadoId,
             FechaIngreso,
             FechaInicioDevengo,
-            DiasElegiblesMes
+            DiasElegiblesMes,
+            DiasSubsidioMes
         )
         SELECT
             E.Id,
             F.FechaIngreso,
             D.FechaInicioDevengo,
-            DATEDIFF
-            (
-                DAY,
-                D.FechaInicioDevengo,
-                @FechaProceso
-            ) + 1
+            CASE
+                WHEN
+                    DATEDIFF
+                    (
+                        DAY,
+                        D.FechaInicioDevengo,
+                        @FechaProceso
+                    ) + 1 - ISNULL(S.DiasSubsidioMes, 0) < 0
+                    THEN 0
+                ELSE
+                    DATEDIFF
+                    (
+                        DAY,
+                        D.FechaInicioDevengo,
+                        @FechaProceso
+                    ) + 1 - ISNULL(S.DiasSubsidioMes, 0)
+            END,
+            ISNULL(S.DiasSubsidioMes, 0)
         FROM RH.Empleados AS E
         CROSS APPLY
         (
@@ -160,6 +185,21 @@ BEGIN
                     ELSE @FechaInicioMes
                 END AS FechaInicioDevengo
         ) AS D
+        OUTER APPLY
+        (
+            SELECT
+                COUNT(DISTINCT DC.Fecha) AS DiasSubsidioMes
+            FROM RH.SubsidiosEmpleado AS SE
+            INNER JOIN DiasCalendario AS DC
+                ON DC.Fecha >= D.FechaInicioDevengo
+               AND DC.Fecha <= @FechaProceso
+               AND DC.Fecha >= SE.FechaInicio
+               AND DC.Fecha <= SE.FechaFin
+            WHERE SE.EmpleadoId = E.Id
+              AND SE.Activo = 1
+              AND SE.FechaInicio <= @FechaProceso
+              AND SE.FechaFin >= D.FechaInicioDevengo
+        ) AS S
         WHERE F.FechaIngreso <= @FechaProceso
           AND
           (
@@ -236,6 +276,7 @@ BEGIN
                 CASE
                     WHEN EA.FechaInicioDevengo = @FechaInicioMes
                          AND @FechaProceso = @FechaFinMes
+                         AND EA.DiasElegiblesMes = @DiasDelMes
                         THEN @DiasVacacionesMes
                     ELSE @DiasDiarios * EA.DiasElegiblesMes
                 END
@@ -253,6 +294,7 @@ BEGIN
                 CASE
                     WHEN EA.FechaInicioDevengo = @FechaInicioMes
                          AND @FechaProceso = @FechaFinMes
+                         AND EA.DiasElegiblesMes = @DiasDelMes
                         THEN @DiasVacacionesMes
                     ELSE @DiasDiarios * EA.DiasElegiblesMes
                 END

@@ -33,6 +33,12 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         public async Task<IActionResult> Index()
         {
+            ViewBag.TiposSubsidios = await _context.TiposSubsidios
+                .AsNoTracking()
+                .Where(x => x.Activo)
+                .OrderBy(x => x.Nombre)
+                .ToListAsync();
+
             return View(new List<Empleados>());
         }
 
@@ -73,29 +79,71 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                     .Where(x => sucursalIds.Contains(x.Id))
                     .ToDictionaryAsync(x => x.Id, x => x.Nombre ?? "N/A");
 
-            var filas = empleados
-                .Select(x => new MainEmpleadoListadoViewModel
-                {
-                    Id = x.Id,
-                    CodigoEmpleado = x.CodigoEmpleado ?? string.Empty,
-                    NombreEmpleado = $"{x.Nombres} {x.Apellidos}".Trim(),
-                    Cedula = x.Cedula ?? string.Empty,
-                    Correo = x.Correo ?? string.Empty,
-                    TiempoLaborado = x.TiempoLaborado ?? string.Empty,
-                    FechaIngreso = x.FechaIngreso,
-                    EstadoId = x.EstadoId,
-                    EstadoNombre = x.EstadoId switch
+            var empleadoIds = empleados.Select(x => x.Id).ToList();
+            var fechaHoy = DateTime.Today;
+            var subsidiosActivosLista = empleadoIds.Count == 0
+                ? new List<SubsidioEmpleadoListadoItem>()
+                : await _context.SubsidiosEmpleado
+                    .AsNoTracking()
+                    .Where(x => empleadoIds.Contains(x.EmpleadoId)
+                        && x.Activo
+                        && x.FechaInicio.Date <= fechaHoy
+                        && x.FechaFin.Date >= fechaHoy)
+                    .GroupJoin(
+                        _context.TiposSubsidios.AsNoTracking(),
+                        subsidio => subsidio.TipoSubsidioId,
+                        tipo => tipo.Id,
+                        (subsidio, tipos) => new { subsidio, tipo = tipos.FirstOrDefault() })
+                    .Select(x => new SubsidioEmpleadoListadoItem
                     {
-                        1 => "Creado",
-                        2 => "Activo",
-                        3 => "Inactivo",
-                        _ => "Otro"
-                    },
-                    Cargo = string.IsNullOrWhiteSpace(x.Cargo) ? "N/A" : x.Cargo,
-                    Sucursal = x.SucursalTrabajoId.HasValue
-                        && sucursales.TryGetValue(x.SucursalTrabajoId.Value, out var sucursal)
-                            ? sucursal
-                            : "N/A"
+                        EmpleadoId = x.subsidio.EmpleadoId,
+                        Tipo = x.tipo != null ? x.tipo.Nombre : "Tipo " + x.subsidio.TipoSubsidioId,
+                        FechaInicio = x.subsidio.FechaInicio,
+                        FechaFin = x.subsidio.FechaFin
+                    })
+                    .ToListAsync();
+
+            var subsidiosActivos = subsidiosActivosLista
+                .GroupBy(x => x.EmpleadoId)
+                .ToDictionary(
+                    g => g.Key,
+                    g => g
+                        .OrderByDescending(x => x.FechaFin)
+                        .ThenByDescending(x => x.FechaInicio)
+                        .First());
+
+            var filas = empleados
+                .Select(x =>
+                {
+                    subsidiosActivos.TryGetValue(x.Id, out var subsidioActivo);
+
+                    return new MainEmpleadoListadoViewModel
+                    {
+                        Id = x.Id,
+                        CodigoEmpleado = x.CodigoEmpleado ?? string.Empty,
+                        NombreEmpleado = $"{x.Nombres} {x.Apellidos}".Trim(),
+                        Cedula = x.Cedula ?? string.Empty,
+                        Correo = x.Correo ?? string.Empty,
+                        TiempoLaborado = x.TiempoLaborado ?? string.Empty,
+                        FechaIngreso = x.FechaIngreso,
+                        EstadoId = x.EstadoId,
+                        EstadoNombre = x.EstadoId switch
+                        {
+                            1 => "Creado",
+                            2 => "Activo",
+                            3 => "Inactivo",
+                            _ => "Otro"
+                        },
+                        Cargo = string.IsNullOrWhiteSpace(x.Cargo) ? "N/A" : x.Cargo,
+                        Sucursal = x.SucursalTrabajoId.HasValue
+                            && sucursales.TryGetValue(x.SucursalTrabajoId.Value, out var sucursal)
+                                ? sucursal
+                                : "N/A",
+                        TieneSubsidioActivo = subsidioActivo != null,
+                        SubsidioTipo = subsidioActivo?.Tipo ?? string.Empty,
+                        SubsidioFechaInicio = subsidioActivo?.FechaInicio,
+                        SubsidioFechaFin = subsidioActivo?.FechaFin
+                    };
                 })
                 .ToList();
 
@@ -447,6 +495,173 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 return Json(new { success = true, message = "Colaborador inactivado correctamente." });
 
             return RedirectToAction("Index");
+        }
+
+        [HttpGet]
+        [SecurityFilter("Index")]
+        public async Task<IActionResult> ObtenerSubsidiosEmpleado(int empleadoId)
+        {
+            var empleado = await _context.EmpleadosV
+                .AsNoTracking()
+                .Where(x => x.Id == empleadoId)
+                .Select(x => new
+                {
+                    x.Id,
+                    Nombre = ((x.Nombres ?? "") + " " + (x.Apellidos ?? "")).Trim(),
+                    x.CodigoEmpleado
+                })
+                .FirstOrDefaultAsync();
+
+            if (empleado == null)
+                return Json(new { success = false, message = "No se encontro el colaborador seleccionado." });
+
+            var tiposSubsidios = await _context.TiposSubsidios
+                .AsNoTracking()
+                .ToDictionaryAsync(x => x.Id, x => x.Nombre ?? $"Tipo {x.Id}");
+
+            var subsidiosData = await _context.SubsidiosEmpleado
+                .AsNoTracking()
+                .Where(x => x.EmpleadoId == empleadoId)
+                .OrderByDescending(x => x.Activo)
+                .ThenByDescending(x => x.FechaInicio)
+                .ToListAsync();
+
+            var subsidios = subsidiosData
+                .Select(x => new
+                {
+                    x.Id,
+                    x.EmpleadoId,
+                    x.TipoSubsidioId,
+                    TipoSubsidioNombre = tiposSubsidios.TryGetValue(x.TipoSubsidioId, out var tipoNombre)
+                        ? tipoNombre
+                        : $"Tipo {x.TipoSubsidioId}",
+                    FechaInicio = x.FechaInicio.ToString("yyyy-MM-dd"),
+                    FechaFin = x.FechaFin.ToString("yyyy-MM-dd"),
+                    x.Observacion,
+                    x.Activo
+                })
+                .ToList();
+
+            return Json(new
+            {
+                success = true,
+                empleado,
+                subsidios,
+                puedeEditar = PuedeEditarRecurso(),
+                puedeEliminar = PuedeEliminarRecurso()
+            });
+        }
+
+        [HttpPost]
+        [SecurityFilter("Index")]
+        public async Task<IActionResult> GuardarSubsidioEmpleado([FromBody] SubsidioEmpleadoFormViewModel vm)
+        {
+            try
+            {
+                if (!PuedeEditarRecurso())
+                    return JsonPermisoDenegado("crear o editar subsidios");
+
+                if (vm == null)
+                    return Json(new { success = false, message = "La informacion del subsidio es requerida." });
+
+                if (vm.EmpleadoId <= 0)
+                    return Json(new { success = false, message = "Debe seleccionar un colaborador valido." });
+
+                if (vm.TipoSubsidioId <= 0)
+                    return Json(new { success = false, message = "Debe indicar el tipo de subsidio." });
+
+                var tipoSubsidioValido = await _context.TiposSubsidios
+                    .AsNoTracking()
+                    .AnyAsync(x => x.Id == vm.TipoSubsidioId && x.Activo);
+
+                if (!tipoSubsidioValido)
+                    return Json(new { success = false, message = "Debe seleccionar un tipo de subsidio activo." });
+
+                if (vm.FechaInicio == default || vm.FechaFin == default)
+                    return Json(new { success = false, message = "Debe indicar fecha de inicio y fecha fin." });
+
+                if (vm.FechaFin.Date < vm.FechaInicio.Date)
+                    return Json(new { success = false, message = "La fecha fin no puede ser menor que la fecha inicio." });
+
+                var existeEmpleado = await _context.Empleados
+                    .AsNoTracking()
+                    .AnyAsync(x => x.Id == vm.EmpleadoId);
+
+                if (!existeEmpleado)
+                    return Json(new { success = false, message = "No se encontro el colaborador seleccionado." });
+
+                SubsidiosEmpleado subsidio;
+
+                if (vm.Id > 0)
+                {
+                    subsidio = await _context.SubsidiosEmpleado
+                        .FirstOrDefaultAsync(x => x.Id == vm.Id && x.EmpleadoId == vm.EmpleadoId);
+
+                    if (subsidio == null)
+                        return Json(new { success = false, message = "No se encontro el subsidio seleccionado." });
+
+                    subsidio.TipoSubsidioId = vm.TipoSubsidioId;
+                    subsidio.FechaInicio = vm.FechaInicio.Date;
+                    subsidio.FechaFin = vm.FechaFin.Date;
+                    subsidio.Observacion = string.IsNullOrWhiteSpace(vm.Observacion) ? null : vm.Observacion.Trim();
+                    subsidio.ModificadoPor = _userLoggedId;
+                    subsidio.ModificadoEn = DateTime.Now;
+                }
+                else
+                {
+                    subsidio = new SubsidiosEmpleado
+                    {
+                        EmpleadoId = vm.EmpleadoId,
+                        TipoSubsidioId = vm.TipoSubsidioId,
+                        FechaInicio = vm.FechaInicio.Date,
+                        FechaFin = vm.FechaFin.Date,
+                        Observacion = string.IsNullOrWhiteSpace(vm.Observacion) ? null : vm.Observacion.Trim(),
+                        Activo = true,
+                        CreadoPor = _userLoggedId,
+                        CreadoEn = DateTime.Now
+                    };
+
+                    _context.SubsidiosEmpleado.Add(subsidio);
+                }
+
+                await _context.SaveChangesAsync();
+
+                return Json(new { success = true, message = "Subsidio guardado correctamente." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al guardar subsidio de empleado.");
+                return Json(new { success = false, message = "No se pudo guardar el subsidio: " + ex.Message });
+            }
+        }
+
+        [HttpPost]
+        [SecurityFilter("Index")]
+        public async Task<IActionResult> AnularSubsidioEmpleado(int id)
+        {
+            try
+            {
+                if (!PuedeEliminarRecurso())
+                    return JsonPermisoDenegado("anular subsidios");
+
+                var subsidio = await _context.SubsidiosEmpleado.FirstOrDefaultAsync(x => x.Id == id);
+
+                if (subsidio == null)
+                    return Json(new { success = false, message = "No se encontro el subsidio seleccionado." });
+
+                subsidio.Activo = false;
+                subsidio.ModificadoPor = _userLoggedId;
+                subsidio.ModificadoEn = DateTime.Now;
+
+                await _context.SaveChangesAsync();
+
+                return Json(new { success = true, message = "Subsidio anulado correctamente." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al anular subsidio de empleado.");
+                return Json(new { success = false, message = "No se pudo anular el subsidio: " + ex.Message });
+            }
         }
 
         private bool EsSolicitudAjax()

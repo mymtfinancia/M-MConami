@@ -2,7 +2,7 @@
 
 @{
     IEnumerable<FileData> files = this.ViewBag.Files;
-    List<Cartera> creditos = this.ViewBag.Creditos;
+    List<CarteraV> creditos = this.ViewBag.Creditos;
 }
 
 <div class="container-fluid flex-grow-1 container-p-y">
@@ -133,6 +133,7 @@
                                                     <th>Fecha cancelación</th>
                                                     <th>Monto capital</th>
                                                     <th>Saldo</th>
+                                                    <th>Clasificacion</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
@@ -152,6 +153,7 @@
                                                                 <td>@item.CanceladoEn?.ToString("dd/MM/yyyy")</td>
                                                                 <td>@item.MontoDesembolsado.ToString("N")</td>
                                                                 <td>@item.Saldo.ToString("N")</td>
+                                                                <td>@item.Clasificacion</td>
                                                             </tr>
                                                     }
                                                 }
