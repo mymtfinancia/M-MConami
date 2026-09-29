@@ -59,6 +59,8 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<CarteraActivaCumpleanosV> CarteraActivaCumpleanosV { get; set; }
 
+    public virtual DbSet<CarteraHistoricaV> CarteraHistoricaV { get; set; }
+
     public virtual DbSet<CarteraPromotoresV> CarteraPromotoresV { get; set; }
 
     public virtual DbSet<CarteraRecuperacionV> CarteraRecuperacionV { get; set; }
@@ -1345,6 +1347,52 @@ public partial class credit_managerContext : DbContext
                 .HasMaxLength(50)
                 .IsUnicode(false);
             entity.Property(e => e.Tasa).HasColumnType("decimal(12, 4)");
+        });
+
+        modelBuilder.Entity<CarteraHistoricaV>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("CarteraHistorica_V", "Reporte");
+
+            entity.Property(e => e.CapitalPagadoHastaCierre).HasColumnType("decimal(38, 2)");
+            entity.Property(e => e.Cedula)
+                .IsRequired()
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.Clasificacion)
+                .HasMaxLength(5)
+                .IsUnicode(false);
+            entity.Property(e => e.Cliente)
+                .IsRequired()
+                .HasMaxLength(201)
+                .IsUnicode(false);
+            entity.Property(e => e.DireccionDomicilio)
+                .IsRequired()
+                .HasMaxLength(500)
+                .IsUnicode(false);
+            entity.Property(e => e.DireccionNegocio)
+                .HasMaxLength(350)
+                .IsUnicode(false);
+            entity.Property(e => e.EstadoCartera)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.FechaCierre).HasColumnType("date");
+            entity.Property(e => e.FechaDesembolso).HasColumnType("datetime");
+            entity.Property(e => e.FechaGeneracion).HasColumnType("date");
+            entity.Property(e => e.InteresPagadoHastaCierre).HasColumnType("decimal(38, 2)");
+            entity.Property(e => e.MontoDesembolsado).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.Oficial)
+                .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.SaldoCapitalCierre).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.SaldoCierre).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.SaldoInteresCierre).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.Sucursal)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.Tasa).HasColumnType("decimal(12, 4)");
+            entity.Property(e => e.TotalPagadoCierre).HasColumnType("decimal(38, 2)");
         });
 
         modelBuilder.Entity<CarteraPromotoresV>(entity =>
@@ -6019,6 +6067,9 @@ public partial class credit_managerContext : DbContext
             entity.HasIndex(e => e.Nombre, "UQ__TipoTran__75E3EFCFBFE2CF4B").IsUnique();
 
             entity.Property(e => e.Id).ValueGeneratedNever();
+            entity.Property(e => e.AplicaAcaja)
+                .HasDefaultValue(true)
+                .HasColumnName("AplicaACaja");
             entity.Property(e => e.Codigo)
                 .HasMaxLength(20)
                 .IsUnicode(false);

@@ -42,6 +42,14 @@
                     </span>
                 </a>
             </li>
+            @if (!desdeTabla)
+            {
+                <li class="nav-item">
+                    <a class="nav-link" data-toggle="tab" href="#historial-credito-interno">
+                        <i class="fas fa-file-invoice"></i>&nbsp; Historial interno
+                    </a>
+                </li>
+            }
         </ul>
 
         <div class="tab-content">
@@ -492,6 +500,28 @@
                     }
                 </div>
             </div>
+            @if (!desdeTabla)
+            {
+                <div class="tab-pane fade" id="historial-credito-interno">
+                    <div class="card">
+                        <div class="card-header d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0 text-info">
+                                <i class="fas fa-file-invoice mr-1"></i> Historial de credito interno
+                            </h5>
+                            <a class="btn btn-outline-info btn-sm"
+                               target="_blank"
+                               href="@Url.Action("HistorialCreditoInterno", "Credito", new { area = "Reports", idCliente = Model.IdCliente })">
+                                <i class="fas fa-external-link-alt mr-1"></i> Abrir en otra pantalla
+                            </a>
+                        </div>
+                        <div class="card-body p-0">
+                            <iframe src="@Url.Action("HistorialCreditoInterno", "Credito", new { area = "Reports", idCliente = Model.IdCliente })"
+                                    style="width:100%; min-height:780px; border:0;"
+                                    title="Historial de credito interno"></iframe>
+                        </div>
+                    </div>
+                </div>
+            }
         </div>
     </div>
     <div class="modal fade" id="modal-devolucion" tabindex="-1" role="dialog" aria-hidden="true">

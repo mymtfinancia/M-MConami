@@ -473,6 +473,14 @@
                                 </a>
                             </div>
                             <div class="form-group col-md-3">
+                                <a style="min-width:220px;"
+                                   target="_blank"
+                                   href="@Url.Action("HistorialCreditoInterno", "Credito", new { area = "Reports", idCliente = Model.IdCliente })"
+                                   class="btn btn-outline-warning">
+                                    <i class="fas fa-file-invoice"></i> Historial crédito interno
+                                </a>
+                            </div>
+                            <div class="form-group col-md-3">
                                 <a style="min-width:220px;" href="@Url.Action("Pic", "Credito", new { area = "Reports", idCliente = Model.IdCliente, idCredito = Model.IdCredito })" class="btn btn-outline-info">
                                     <i class="fas fa-user-tag"></i> PIC
                                 </a>

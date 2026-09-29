@@ -639,6 +639,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Reporte].[CarteraHistorica_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Reporte].[CarteraRecuperacion_v]",
          "ObjectType": 3
       },

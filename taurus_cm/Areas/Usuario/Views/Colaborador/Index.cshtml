@@ -1,5 +1,7 @@
 ﻿@model List<DatosGeneralesColaboradorV>
 
+@using taurus_data.Constants
+
 @{
 }
 
@@ -33,6 +35,10 @@
                     <tbody>
                         @foreach (var item in Model)
                         {
+                            var puedeEliminarArqueoDesembolsador = item.Puesto == (int)EnumPuestos.Desembolsador
+                                || item.Puesto == (int)EnumPuestos.GerenteOperativa
+                                || item.Puesto == (int)EnumPuestos.SupervisorDeCreditos;
+
                             <tr>
                                 <td>@item.Id</td>
                                 <td>
@@ -61,6 +67,15 @@
                                         <button type="button" class="btn btn-secondary dropdown-toggle" data-toggle="dropdown" aria-expanded="false">Acciones</button>
                                         <div class="dropdown-menu" style="">
                                             <a class="dropdown-item accion-usuario" data-idaccion="1" data-idusuario="@item.Id" href="javascript:void(0)">Eliminar arqueo del día</a>
+                                            @if (puedeEliminarArqueoDesembolsador)
+                                            {
+                                                <a class="dropdown-item text-danger btn-eliminar-arqueo-desembolsador"
+                                                   data-idusuario="@item.Id"
+                                                   data-nombre="@($"{item.Nombres} {item.Apellidos}".Trim())"
+                                                   href="javascript:void(0)">
+                                                    <i class="fa fa-trash mr-1"></i> Eliminar arqueo desembolsador de hoy
+                                                </a>
+                                            }
                                             <a class="dropdown-item accion-usuario" data-idaccion="2" data-idusuario="@item.Id" href="javascript:void(0)">Desbloquear</a>
                                             <a class="dropdown-item accion-usuario" data-idaccion="3" data-idusuario="@item.Id" href="javascript:void(0)">Bloquear temporalmente</a>
                                         </div>
@@ -114,6 +129,36 @@
                     }
                 });
                 xhr.always(function () { });
+            });
+
+            $('.table-container').on('click', '.btn-eliminar-arqueo-desembolsador', function () {
+                const idUsuario = $(this).attr('data-idusuario');
+                const nombre = $(this).attr('data-nombre');
+
+                if (!confirm(`Se eliminara el arqueo de desembolsador de hoy para ${nombre}. ¿Desea continuar?`)) {
+                    return;
+                }
+
+                const xhr = $.ajax({
+                    url: "@Url.Action("EliminarArqueoDesembolsadorDia")",
+                    type: "POST",
+                    data: {
+                        idUsuario: idUsuario
+                    }
+                });
+
+                xhr.done(function (response) {
+                    if (response.success) {
+                        toastr.success(response.message || "Arqueo eliminado correctamente");
+                    }
+                    else {
+                        toastr.warning(response.message || "No se pudo eliminar el arqueo de desembolsador");
+                    }
+                });
+
+                xhr.fail(function () {
+                    toastr.error("Se produjo un error al eliminar el arqueo de desembolsador");
+                });
             });
         });
     </script>

@@ -17,6 +17,8 @@ public partial class TipoTransaccion
 
     public string Codigo { get; set; }
 
+    public bool AplicaAcaja { get; set; }
+
     public virtual Movimiento Movimiento { get; set; }
 
     public virtual ICollection<TransaccionesCaja> TransaccionesCaja { get; set; } = new List<TransaccionesCaja>();
