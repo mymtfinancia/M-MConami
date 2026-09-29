@@ -56,6 +56,9 @@ namespace taurus_cm.Areas.Reports.Controllers
         [SecurityFilter("")]
         public async Task<IActionResult> GerenteAsync()
         {
+            if (ReporteCierreHelper.EstaEnVentanaCierreIndicadores(DateTime.Now))
+                return View("BloqueoCierreIndicadores");
+
             var usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .FirstOrDefaultAsync(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()));
 
@@ -159,6 +162,9 @@ namespace taurus_cm.Areas.Reports.Controllers
         [HttpPost]
         public async Task<IActionResult> IndicadoresPromotorFiltro([FromBody] FiltroAnalistasDTO filtro)
         {
+            if (ReporteCierreHelper.EstaEnVentanaCierreIndicadores(DateTime.Now))
+                return StatusCode(StatusCodes.Status423Locked, ReporteCierreHelper.ObtenerRespuestaBloqueoIndicadores());
+
             //generar metas actuales y guardar en la tabla
             await _context.Procedures.IndicadoresPromotorAsync();
 
@@ -1123,6 +1129,9 @@ namespace taurus_cm.Areas.Reports.Controllers
         [SecurityFilter("ComparativoMes")]
         public async Task<IActionResult> ComparativoMes()
         {
+            if (ReporteCierreHelper.EstaEnVentanaCierreIndicadores(DateTime.Now))
+                return View("BloqueoCierreIndicadores");
+
             var usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .FirstOrDefaultAsync(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()));
 
@@ -1213,6 +1222,9 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> ComparativoMesFiltro([FromBody] ComparativaMesDTO filtro)
         {
+            if (ReporteCierreHelper.EstaEnVentanaCierreIndicadores(DateTime.Now))
+                return StatusCode(StatusCodes.Status423Locked, ReporteCierreHelper.ObtenerRespuestaBloqueoIndicadores());
+
             //generar metas actuales y guardar en la tabla
             await _context.Procedures.IndicadoresPromotorAsync();
 
