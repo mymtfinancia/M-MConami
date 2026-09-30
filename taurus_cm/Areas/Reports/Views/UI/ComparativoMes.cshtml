@@ -369,6 +369,11 @@
                          $("#navs-top-vencidosSupervisor .card-body").html(data.vista7);
                     },
                     error: function (xhr, textStatus, errorThrown) {
+                        if (xhr.status === 423) {
+                            alert(obtenerMensajeBloqueo(xhr));
+                            return;
+                        }
+
                         console.error("Error al cargar los datos filtrados: " + errorThrown);
                     },
                     complete: function () {
@@ -382,6 +387,14 @@
                         $('.fechafin').text(fechaFin)
                     }
                 });
+            }
+
+            function obtenerMensajeBloqueo(xhr) {
+                if (xhr.responseJSON && xhr.responseJSON.message) {
+                    return xhr.responseJSON.message;
+                }
+
+                return xhr.responseText || 'El reporte esta temporalmente bloqueado por el proceso de cierre diario.';
             }
 
             //animaciones

@@ -9,6 +9,7 @@ using System.Data;
 using System.Data.SqlClient;
 using DrawingColor = System.Drawing.Color;
 using System.Globalization;
+using System.IO.Compression;
 using System.Security.Claims;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Component.RecursosHumanos;
@@ -639,8 +640,6 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         private IActionResult DescargarExcelNominaPeriodo(NominaViewModels.GestionNominaViewModel modelo, int? sucursalId)
         {
-            using var package = new ExcelPackage();
-
             var filas = modelo.Detalles
                 .Where(x => !sucursalId.HasValue || x.SucursalTrabajoId == sucursalId.Value)
                 .OrderBy(x => x.Sucursal)
@@ -653,32 +652,13 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
             if (modelo.TipoNomina == "COMISION")
             {
-                var gruposSucursal = filas
-                    .GroupBy(x => new
-                    {
-                        Id = x.SucursalTrabajoId,
-                        Nombre = string.IsNullOrWhiteSpace(x.Sucursal) ? "Sin sucursal" : x.Sucursal
-                    })
-                    .OrderBy(x => x.Key.Nombre)
-                    .ToList();
+                if (!sucursalId.HasValue)
+                    return DescargarZipNominaComisionPorSucursal(modelo, filas);
 
-                var hojaCreada = false;
-                foreach (var grupo in gruposSucursal)
-                {
-                    hojaCreada |= CrearHojaPlanillaComisionSucursal(
-                        package,
-                        modelo,
-                        grupo.Key.Nombre,
-                        grupo.OrderBy(x => x.NombreCompleto).ToList());
-                }
-
-                if (!hojaCreada)
-                    CrearHojaSinDatos(package, "Sin datos", "No hay registros de comision disponibles para exportar.");
-
-                var sufijoSucursalComision = sucursalId.HasValue ? $"_Sucursal_{sucursalId}" : string.Empty;
-                return ArchivoExcel(package, $"Nomina_COMISION_{modelo.PeriodoId}{sufijoSucursalComision}.xlsx");
+                return DescargarExcelNominaComisionSucursal(modelo, filas, sucursalNombre, sucursalId);
             }
 
+            using var package = new ExcelPackage();
             var sheet = package.Workbook.Worksheets.Add("Nomina");
 
             sheet.Cells["A1"].Value = $"NOMINA {modelo.TipoNominaTexto}".ToUpperInvariant();
@@ -747,6 +727,113 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             var tipo = (modelo.TipoNomina ?? "EMPLEADO").ToUpperInvariant();
             var sufijoSucursal = sucursalId.HasValue ? $"_Sucursal_{sucursalId}" : string.Empty;
             return ArchivoExcel(package, $"Nomina_{tipo}_{modelo.PeriodoId}{sufijoSucursal}.xlsx");
+        }
+
+        private IActionResult DescargarZipNominaComisionPorSucursal(
+            NominaViewModels.GestionNominaViewModel modelo,
+            List<NominaViewModels.DetalleEmpleadoNominaViewModel> filas)
+        {
+            var gruposSucursal = ObtenerGruposNominaComisionPorSucursal(filas);
+
+            using var zipStream = new MemoryStream();
+            using (var zip = new ZipArchive(zipStream, ZipArchiveMode.Create, true))
+            {
+                if (!gruposSucursal.Any())
+                {
+                    var bytesSinDatos = CrearBytesNominaComisionSucursal(
+                        modelo,
+                        new List<NominaViewModels.DetalleEmpleadoNominaViewModel>(),
+                        "Sin datos");
+
+                    AgregarArchivoZip(zip, "Nomina_COMISION_Sin_Datos.xlsx", bytesSinDatos);
+                }
+
+                foreach (var grupo in gruposSucursal)
+                {
+                    var filasSucursal = grupo.Filas
+                        .OrderBy(x => x.NombreCompleto)
+                        .ToList();
+
+                    var bytes = CrearBytesNominaComisionSucursal(modelo, filasSucursal, grupo.Nombre);
+                    var sufijoSucursal = grupo.SucursalId.HasValue
+                        ? $"{grupo.SucursalId}_{SanitizarNombreArchivo(grupo.Nombre)}"
+                        : SanitizarNombreArchivo(grupo.Nombre);
+                    var nombreArchivo = $"Nomina_COMISION_{modelo.PeriodoId}_{sufijoSucursal}.xlsx";
+
+                    AgregarArchivoZip(zip, nombreArchivo, bytes);
+                }
+            }
+
+            return File(
+                zipStream.ToArray(),
+                "application/zip",
+                $"Nomina_COMISION_{modelo.PeriodoId}_Sucursales.zip");
+        }
+
+        private IActionResult DescargarExcelNominaComisionSucursal(
+            NominaViewModels.GestionNominaViewModel modelo,
+            List<NominaViewModels.DetalleEmpleadoNominaViewModel> filas,
+            string sucursalNombre,
+            int? sucursalId)
+        {
+            using var package = CrearPackageNominaComisionSucursal(modelo, filas, sucursalNombre);
+            var sufijoSucursalComision = sucursalId.HasValue ? $"_Sucursal_{sucursalId}" : string.Empty;
+
+            return ArchivoExcel(package, $"Nomina_COMISION_{modelo.PeriodoId}{sufijoSucursalComision}.xlsx");
+        }
+
+        private static byte[] CrearBytesNominaComisionSucursal(
+            NominaViewModels.GestionNominaViewModel modelo,
+            List<NominaViewModels.DetalleEmpleadoNominaViewModel> filas,
+            string sucursal)
+        {
+            using var package = CrearPackageNominaComisionSucursal(modelo, filas, sucursal);
+            ExcelProtectionHelper.ProtegerLibroSoloLectura(package);
+            return package.GetAsByteArray();
+        }
+
+        private static ExcelPackage CrearPackageNominaComisionSucursal(
+            NominaViewModels.GestionNominaViewModel modelo,
+            List<NominaViewModels.DetalleEmpleadoNominaViewModel> filas,
+            string sucursal)
+        {
+            var package = new ExcelPackage();
+            var hojaCreada = CrearHojaPlanillaComisionSucursal(
+                package,
+                modelo,
+                sucursal,
+                filas.OrderBy(x => x.NombreCompleto).ToList());
+
+            if (!hojaCreada)
+                CrearHojaSinDatos(package, "Sin datos", "No hay registros de comision disponibles para exportar.");
+
+            return package;
+        }
+
+        private static List<NominaComisionSucursalGrupo> ObtenerGruposNominaComisionPorSucursal(
+            List<NominaViewModels.DetalleEmpleadoNominaViewModel> filas)
+        {
+            return filas
+                .GroupBy(x => new
+                {
+                    Id = x.SucursalTrabajoId,
+                    Nombre = string.IsNullOrWhiteSpace(x.Sucursal) ? "Sin sucursal" : x.Sucursal
+                })
+                .OrderBy(x => x.Key.Nombre)
+                .Select(x => new NominaComisionSucursalGrupo
+                {
+                    SucursalId = x.Key.Id,
+                    Nombre = x.Key.Nombre,
+                    Filas = x.ToList()
+                })
+                .ToList();
+        }
+
+        private sealed class NominaComisionSucursalGrupo
+        {
+            public int? SucursalId { get; set; }
+            public string Nombre { get; set; }
+            public List<NominaViewModels.DetalleEmpleadoNominaViewModel> Filas { get; set; } = new();
         }
 
         private Dictionary<int, ComisionFuenteNominaRow> ObtenerComisionesFuenteNomina(int periodoId)
@@ -883,33 +970,130 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         private IActionResult DescargarExcelReporteBaseBono(NominaViewModels.ReporteNominaBaseBonoViewModel modelo)
         {
-            using var package = new ExcelPackage();
+            if (!modelo.SucursalId.HasValue)
+                return DescargarZipReporteBaseBonoPorSucursal(modelo);
 
-            var gruposSucursal = modelo.Filas
+            return DescargarExcelReporteBaseBonoSucursal(modelo, modelo.Filas, modelo.SucursalNombre);
+        }
+
+        private IActionResult DescargarZipReporteBaseBonoPorSucursal(NominaViewModels.ReporteNominaBaseBonoViewModel modelo)
+        {
+            var gruposSucursal = ObtenerGruposReporteBaseBonoPorSucursal(modelo);
+
+            using var zipStream = new MemoryStream();
+            using (var zip = new ZipArchive(zipStream, ZipArchiveMode.Create, true))
+            {
+                if (!gruposSucursal.Any())
+                {
+                    var bytesSinDatos = CrearBytesExcelReporteBaseBonoSucursal(modelo, new List<NominaViewModels.ReporteNominaBaseBonoFilaViewModel>(), "Sin datos");
+                    AgregarArchivoZip(zip, "Reporte_Base_Viatico_Sin_Datos.xlsx", bytesSinDatos);
+                }
+
+                foreach (var grupo in gruposSucursal)
+                {
+                    var filasSucursal = grupo.Filas
+                        .OrderBy(x => x.NombreEmpleado)
+                        .ToList();
+
+                    var bytes = CrearBytesExcelReporteBaseBonoSucursal(modelo, filasSucursal, grupo.Nombre);
+                    var sufijoSucursal = grupo.SucursalId.HasValue
+                        ? $"{grupo.SucursalId}_{SanitizarNombreArchivo(grupo.Nombre)}"
+                        : SanitizarNombreArchivo(grupo.Nombre);
+                    var nombreArchivo = $"Reporte_Base_Viatico_Nomina_{modelo.PeriodoId}_{sufijoSucursal}.xlsx";
+
+                    AgregarArchivoZip(zip, nombreArchivo, bytes);
+                }
+            }
+
+            return File(
+                zipStream.ToArray(),
+                "application/zip",
+                $"Reporte_Base_Viatico_Nomina_{modelo.PeriodoId}_Sucursales.zip");
+        }
+
+        private IActionResult DescargarExcelReporteBaseBonoSucursal(
+            NominaViewModels.ReporteNominaBaseBonoViewModel modelo,
+            List<NominaViewModels.ReporteNominaBaseBonoFilaViewModel> filas,
+            string sucursal)
+        {
+            using var package = CrearPackageReporteBaseBonoSucursal(modelo, filas, sucursal);
+
+            var sufijoSucursal = modelo.SucursalId.HasValue ? $"_Sucursal_{modelo.SucursalId}" : string.Empty;
+            return ArchivoExcel(package, $"Reporte_Base_Viatico_Nomina_{modelo.PeriodoId}{sufijoSucursal}.xlsx");
+        }
+
+        private static byte[] CrearBytesExcelReporteBaseBonoSucursal(
+            NominaViewModels.ReporteNominaBaseBonoViewModel modelo,
+            List<NominaViewModels.ReporteNominaBaseBonoFilaViewModel> filas,
+            string sucursal)
+        {
+            using var package = CrearPackageReporteBaseBonoSucursal(modelo, filas, sucursal);
+            ExcelProtectionHelper.ProtegerLibroSoloLectura(package);
+            return package.GetAsByteArray();
+        }
+
+        private static ExcelPackage CrearPackageReporteBaseBonoSucursal(
+            NominaViewModels.ReporteNominaBaseBonoViewModel modelo,
+            List<NominaViewModels.ReporteNominaBaseBonoFilaViewModel> filas,
+            string sucursal)
+        {
+            var package = new ExcelPackage();
+            var filasOrdenadas = filas
+                .OrderBy(x => x.NombreEmpleado)
+                .ToList();
+
+            var hojaCreada = false;
+            hojaCreada |= CrearHojaPlanillaSucursal(package, modelo, sucursal, filasOrdenadas, false);
+            hojaCreada |= CrearHojaPlanillaSucursal(package, modelo, sucursal, filasOrdenadas, true);
+
+            if (!hojaCreada)
+                CrearHojaSinDatos(package, "Sin datos", "No hay registros disponibles para exportar.");
+
+            return package;
+        }
+
+        private static List<ReporteBaseBonoSucursalGrupo> ObtenerGruposReporteBaseBonoPorSucursal(
+            NominaViewModels.ReporteNominaBaseBonoViewModel modelo)
+        {
+            return modelo.Filas
                 .GroupBy(x => new
                 {
                     Id = x.SucursalTrabajoId,
                     Nombre = string.IsNullOrWhiteSpace(x.Sucursal) ? "Sin sucursal" : x.Sucursal
                 })
                 .OrderBy(x => x.Key.Nombre)
+                .Select(x => new ReporteBaseBonoSucursalGrupo
+                {
+                    SucursalId = x.Key.Id,
+                    Nombre = x.Key.Nombre,
+                    Filas = x.ToList()
+                })
                 .ToList();
+        }
 
-            var hojaCreada = false;
-            foreach (var grupo in gruposSucursal)
-            {
-                var filasSucursal = grupo
-                    .OrderBy(x => x.NombreEmpleado)
-                    .ToList();
+        private static void AgregarArchivoZip(ZipArchive zip, string nombreArchivo, byte[] bytes)
+        {
+            var entry = zip.CreateEntry(nombreArchivo, System.IO.Compression.CompressionLevel.Fastest);
+            using var entryStream = entry.Open();
+            entryStream.Write(bytes, 0, bytes.Length);
+        }
 
-                hojaCreada |= CrearHojaPlanillaSucursal(package, modelo, grupo.Key.Nombre, filasSucursal, false);
-                hojaCreada |= CrearHojaPlanillaSucursal(package, modelo, grupo.Key.Nombre, filasSucursal, true);
-            }
+        private static string SanitizarNombreArchivo(string nombre)
+        {
+            var invalidos = Path.GetInvalidFileNameChars();
+            var limpio = new string((nombre ?? "Sucursal")
+                .Select(ch => invalidos.Contains(ch) ? '_' : ch)
+                .ToArray())
+                .Trim();
 
-            if (!hojaCreada)
-                CrearHojaSinDatos(package, "Sin datos", "No hay registros disponibles para exportar.");
+            return string.IsNullOrWhiteSpace(limpio) ? "Sucursal" : limpio;
+        }
 
-            var sufijoSucursal = modelo.SucursalId.HasValue ? $"_Sucursal_{modelo.SucursalId}" : string.Empty;
-            return ArchivoExcel(package, $"Reporte_Base_Viatico_Nomina_{modelo.PeriodoId}{sufijoSucursal}.xlsx");
+        private sealed class ReporteBaseBonoSucursalGrupo
+        {
+            public int? SucursalId { get; set; }
+            public string Nombre { get; set; }
+            public List<NominaViewModels.ReporteNominaBaseBonoFilaViewModel> Filas { get; set; } = new();
         }
 
         private static bool CrearHojaPlanillaSucursal(

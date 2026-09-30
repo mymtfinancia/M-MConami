@@ -47,6 +47,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Catalogo].[ComentarioComiteMora]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Catalogo].[Departamentos]",
          "ObjectType": 0
       },
@@ -636,6 +640,10 @@
       },
       {
          "Name": "[Reporte].[ArreglosPendientesComite_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[CarteraHistorica_V]",
          "ObjectType": 3
       },
       {

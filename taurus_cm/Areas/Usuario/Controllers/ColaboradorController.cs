@@ -382,6 +382,62 @@ namespace taurus_cm.Areas.Usuario.Controllers
                 return Json(new { success = false });
             }
         }
+
+        [HttpPost]
+        public async Task<IActionResult> EliminarArqueoDesembolsadorDia(int idUsuario)
+        {
+            try
+            {
+                var puestosPermitidos = new[]
+                {
+                    (int)EnumPuestos.Desembolsador,
+                    (int)EnumPuestos.GerenteOperativa,
+                    (int)EnumPuestos.SupervisorDeCreditos
+                };
+
+                var colaborador = await _context.DatosGeneralesColaborador
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.Id == idUsuario);
+
+                if (colaborador == null)
+                {
+                    return Json(new { success = false, message = "No se encontro el colaborador." });
+                }
+
+                if (!puestosPermitidos.Contains(colaborador.Puesto))
+                {
+                    return Json(new { success = false, message = "Este colaborador no aplica para arqueo de desembolsador." });
+                }
+
+                var fechaInicio = DateTime.Now.Date;
+                var fechaFin = fechaInicio.AddDays(1);
+                var arqueos = await _context.ArqueoDesembolsador
+                    .Where(x => x.IdColaborador == idUsuario
+                        && x.CreadoEn >= fechaInicio
+                        && x.CreadoEn < fechaFin)
+                    .ToListAsync();
+
+                if (!arqueos.Any())
+                {
+                    return Json(new { success = false, message = "No se encontraron arqueos de desembolsador del dia actual." });
+                }
+
+                _context.ArqueoDesembolsador.RemoveRange(arqueos);
+                await _context.SaveChangesAsync();
+
+                return Json(new
+                {
+                    success = true,
+                    message = $"Se eliminaron {arqueos.Count} arqueo(s) de desembolsador del dia actual."
+                });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error al eliminar arqueo de desembolsador del dia");
+                return Json(new { success = false, message = "Error al eliminar el arqueo de desembolsador." });
+            }
+        }
+
         [HttpPost]
         public async Task<IActionResult> AgregarSucursal(int userId, int IdSucursal)
         {

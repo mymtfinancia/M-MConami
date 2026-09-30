@@ -33,6 +33,9 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> CreditoIndicadoresPorPromotorAsync(string sucursal , string gestores,DateTime fechaIndicador)
         {
+            if (ReporteCierreHelper.EstaEnVentanaCierreIndicadores(DateTime.Now))
+                return StatusCode(StatusCodes.Status423Locked, ReporteCierreHelper.MensajeBloqueoIndicadores);
+
             //generar metas actuales y guardar en la tabla
             await _context.Procedures.IndicadoresPromotorAsync();
 
@@ -289,6 +292,9 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> CreditoReporteMora(string sucursal, string gestores)
         {
+            if (ReporteCierreHelper.EstaEnVentanaCierreIndicadores(DateTime.Now))
+                return StatusCode(StatusCodes.Status423Locked, ReporteCierreHelper.MensajeBloqueoIndicadores);
+
             var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
 
             DatosGeneralesColaboradorV usuarioLogeado = await _context.DatosGeneralesColaboradorV
@@ -1218,6 +1224,9 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> ComparativaMes(DateTime fechaInicio, DateTime fechaFin, string gestores, string filtroSucursal)
         {
+            if (ReporteCierreHelper.EstaEnVentanaCierreIndicadores(DateTime.Now))
+                return StatusCode(StatusCodes.Status423Locked, ReporteCierreHelper.MensajeBloqueoIndicadores);
+
             List<int> listaGestores = new();
             if (!string.IsNullOrEmpty(gestores))
             {

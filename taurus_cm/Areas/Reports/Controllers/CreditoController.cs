@@ -51,6 +51,15 @@ namespace taurus_cm.Areas.Reports.Controllers
                 IdSolicitud = id
             }));
         }
+
+        public IActionResult HistorialCreditoInterno(int idCliente)
+        {
+            return View("TemplateStandalone", new ReportRecord("Credito/HistorialCreditoInterno", new
+            {
+                IdCliente = idCliente
+            }));
+        }
+
         public IActionResult EstadoDeCuentaComite(int id)
         {
             return View("Template", new ReportRecord("Credito/EstadoDeCuentaComite", new

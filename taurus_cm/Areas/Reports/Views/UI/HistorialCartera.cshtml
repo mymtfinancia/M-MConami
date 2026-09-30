@@ -1,0 +1,276 @@
+@model List<ObtenerUsuariosConCarteraResult>
+
+@{
+    ViewData["Title"] = "Historial de cartera";
+    List<Sucursal> sucursales = ViewBag.Sucursal ?? new List<Sucursal>();
+    DateTime fechaCierre = ViewBag.FechaCierre ?? DateTime.Now.Date.AddDays(-1);
+}
+
+<style>
+    .historial-card {
+        border: 0;
+        border-radius: 12px;
+        box-shadow: 0 8px 22px rgba(15, 23, 42, .08);
+    }
+
+    .historial-title {
+        color: #13233f;
+        font-weight: 700;
+    }
+
+    .historial-summary {
+        border: 1px solid #dbe7f3;
+        border-radius: 10px;
+        padding: .75rem 1rem;
+        background: #f8fbff;
+    }
+
+    .historial-summary span {
+        color: #7b8794;
+        display: block;
+        font-size: .75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .historial-summary strong {
+        color: #0f766e;
+        display: block;
+        font-size: 1.15rem;
+        margin-top: .15rem;
+    }
+
+    .table-historial-cartera thead th {
+        background: #eef5fb;
+        color: #183153;
+        font-size: .78rem;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+</style>
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="card historial-card">
+        <div class="card-header bg-white border-bottom">
+            <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center">
+                <div>
+                    <h4 class="historial-title mb-1">
+                        <i class="fas fa-history text-info mr-2"></i> Historial de cartera
+                    </h4>
+                    <div class="text-muted">
+                        Consulta los creditos activos segun el cierre historico seleccionado.
+                    </div>
+                </div>
+                <div class="mt-3 mt-lg-0">
+                    <button type="button" class="btn btn-success btn-descargar-excel">
+                        <i class="far fa-file-excel mr-1"></i> Exportar Excel
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle mr-1"></i>
+                El historico generado hoy corresponde al cierre de ayer. Por eso el reporte filtra por <strong>fecha de cierre</strong>.
+            </div>
+
+            <div class="row align-items-end">
+                <div class="col-md-3 mb-3">
+                    <label class="form-label font-weight-bold">Fecha de cierre</label>
+                    <input type="date" id="fechaCierre" class="form-control" value="@fechaCierre.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label font-weight-bold">Sucursal</label>
+                    <select class="form-control select2-filtro sucursal">
+                        <option value="0">Todas las sucursales</option>
+                        @foreach (var item in sucursales)
+                        {
+                            <option value="@item.Id">@item.Nombre</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <label class="form-label font-weight-bold">Oficial</label>
+                    <select class="form-control select2-filtro oficiales-credito">
+                        <option value="0">Todos los oficiales</option>
+                        @foreach (var col in Model ?? new List<ObtenerUsuariosConCarteraResult>())
+                        {
+                            <option value="@col.Id">@(col.Nombre + " " + col.Apellido)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <button type="button" class="btn btn-outline-secondary btn-block btn-restablecer">
+                        <i class="fas fa-undo mr-1"></i> Restablecer filtros
+                    </button>
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-3 mb-2">
+                    <div class="historial-summary">
+                        <span>Creditos filtrados</span>
+                        <strong class="total-creditos">0</strong>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <div class="historial-summary">
+                        <span>Saldo cartera</span>
+                        <strong class="total-saldo">C$ 0.00</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-datatable">
+                <div style="overflow-x:auto;">
+                    <table class="table table-historial-cartera table-bordered display text-nowrap" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>Fecha cierre</th>
+                                <th>Fecha generacion</th>
+                                <th>Sucursal</th>
+                                <th>Oficial</th>
+                                <th>Cliente</th>
+                                <th>Cedula</th>
+                                <th>Credito</th>
+                                <th>Estado</th>
+                                <th>Clasificacion</th>
+                                <th>Desembolso</th>
+                                <th>Monto desemb.</th>
+                                <th>Saldo capital</th>
+                                <th>Saldo interes</th>
+                                <th>Saldo cierre</th>
+                                <th>Tasa</th>
+                                <th>Total pagado</th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
+}
+
+@section Scripts {
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            const fechaDefault = '@fechaCierre.ToString("yyyy-MM-dd")';
+
+            $('.select2-filtro').select2({
+                width: '100%',
+                minimumResultsForSearch: 0
+            });
+
+            const table = $('.table-historial-cartera').DataTable({
+                serverSide: true,
+                processing: true,
+                pageLength: 50,
+                lengthMenu: [25, 50, 75, 100],
+                dom:
+                    "<'row'<'col-sm-6'l><'col-sm-6'f>>" +
+                    "rt" +
+                    "<'row'<'col-sm-5'i><'col-sm-7'p>>",
+                ajax: function (data, callback) {
+                    data.fechaCierre = $('#fechaCierre').val();
+                    data.idSucursal = $('.sucursal').val();
+                    data.idOficialCredito = $('.oficiales-credito').val();
+
+                    $.ajax({
+                        url: '@Url.Action("HistorialCarteraTable")',
+                        type: 'POST',
+                        data: data,
+                        success: function (result) {
+                            renderTotales(result);
+                            callback(result);
+                        },
+                        error: function () {
+                            callback({ draw: data.draw, recordsTotal: 0, recordsFiltered: 0, data: [] });
+                        }
+                    });
+                },
+                columns: [
+                    { data: 'fechaCierre', name: 'FechaCierre', render: renderFecha },
+                    { data: 'fechaGeneracion', name: 'FechaGeneracion', render: renderFecha },
+                    { data: 'sucursal', name: 'Sucursal' },
+                    { data: 'oficial', name: 'Oficial' },
+                    { data: 'cliente', name: 'Cliente', render: renderCliente },
+                    { data: 'cedula', name: 'Cedula' },
+                    { data: 'idCredito', name: 'IdCredito', render: renderCredito },
+                    { data: 'estadoCartera', name: 'EstadoCartera' },
+                    { data: 'clasificacion', name: 'Clasificacion' },
+                    { data: 'fechaDesembolso', name: 'FechaDesembolso', render: renderFecha },
+                    { data: 'montoDesembolsado', name: 'MontoDesembolsado', render: renderMoneda },
+                    { data: 'saldoCapitalCierre', name: 'SaldoCapitalCierre', render: renderMoneda },
+                    { data: 'saldoInteresCierre', name: 'SaldoInteresCierre', render: renderMoneda },
+                    { data: 'saldoCierre', name: 'SaldoCierre', render: renderMoneda },
+                    { data: 'tasa', name: 'Tasa', render: renderPorcentaje },
+                    { data: 'totalPagadoCierre', name: 'TotalPagadoCierre', render: renderMoneda }
+                ],
+                order: [[2, 'asc'], [3, 'asc'], [4, 'asc']],
+                autoWidth: false,
+                responsive: false
+            });
+
+            $('#fechaCierre, .sucursal, .oficiales-credito').on('change', function () {
+                table.ajax.reload();
+            });
+
+            $('.btn-restablecer').on('click', function () {
+                $('#fechaCierre').val(fechaDefault);
+                $('.sucursal').val('0').trigger('change.select2');
+                $('.oficiales-credito').val('0').trigger('change.select2');
+                table.ajax.reload();
+            });
+
+            $('.btn-descargar-excel').on('click', function () {
+                const url = '@Url.Action("DescargarHistorialCarteraExcel")'
+                    + `?fechaCierre=${encodeURIComponent($('#fechaCierre').val())}`
+                    + `&idSucursal=${encodeURIComponent($('.sucursal').val())}`
+                    + `&idOficialCredito=${encodeURIComponent($('.oficiales-credito').val())}`;
+
+                window.open(url, '_blank');
+            });
+
+            function renderTotales(result) {
+                $('.total-creditos').text((result.recordsFiltered || 0).toLocaleString('en-US'));
+                $('.total-saldo').text(renderMoneda(result.totalSum || 0));
+            }
+
+            function renderCliente(data, type, row) {
+                if (!data) return '';
+                return `<a target="_blank" href="../../Cliente/Home/ResumenCliente?id=${row.idCliente}">${data}</a>`;
+            }
+
+            function renderCredito(data) {
+                if (!data) return '';
+                return `<a target="_blank" href="../../Credit/Home/EstadoDeCuenta?idCredito=${data}">${data}</a>`;
+            }
+
+            function renderFecha(data) {
+                if (!data) return '';
+                const fecha = new Date(data);
+                if (Number.isNaN(fecha.getTime())) return '';
+                return fecha.toLocaleDateString('es-NI');
+            }
+
+            function renderMoneda(data) {
+                const valor = Number(data || 0);
+                return 'C$ ' + valor.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+
+            function renderPorcentaje(data) {
+                const valor = Number(data || 0);
+                return valor.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+            }
+        });
+    </script>
+}

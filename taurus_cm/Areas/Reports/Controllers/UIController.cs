@@ -56,6 +56,9 @@ namespace taurus_cm.Areas.Reports.Controllers
         [SecurityFilter("")]
         public async Task<IActionResult> GerenteAsync()
         {
+            if (ReporteCierreHelper.EstaEnVentanaCierreIndicadores(DateTime.Now))
+                return View("BloqueoCierreIndicadores");
+
             var usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .FirstOrDefaultAsync(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()));
 
@@ -159,6 +162,9 @@ namespace taurus_cm.Areas.Reports.Controllers
         [HttpPost]
         public async Task<IActionResult> IndicadoresPromotorFiltro([FromBody] FiltroAnalistasDTO filtro)
         {
+            if (ReporteCierreHelper.EstaEnVentanaCierreIndicadores(DateTime.Now))
+                return StatusCode(StatusCodes.Status423Locked, ReporteCierreHelper.ObtenerRespuestaBloqueoIndicadores());
+
             //generar metas actuales y guardar en la tabla
             await _context.Procedures.IndicadoresPromotorAsync();
 
@@ -1123,6 +1129,9 @@ namespace taurus_cm.Areas.Reports.Controllers
         [SecurityFilter("ComparativoMes")]
         public async Task<IActionResult> ComparativoMes()
         {
+            if (ReporteCierreHelper.EstaEnVentanaCierreIndicadores(DateTime.Now))
+                return View("BloqueoCierreIndicadores");
+
             var usuarioLogeado = await _context.DatosGeneralesColaboradorV
                 .FirstOrDefaultAsync(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()));
 
@@ -1213,6 +1222,9 @@ namespace taurus_cm.Areas.Reports.Controllers
 
         public async Task<IActionResult> ComparativoMesFiltro([FromBody] ComparativaMesDTO filtro)
         {
+            if (ReporteCierreHelper.EstaEnVentanaCierreIndicadores(DateTime.Now))
+                return StatusCode(StatusCodes.Status423Locked, ReporteCierreHelper.ObtenerRespuestaBloqueoIndicadores());
+
             //generar metas actuales y guardar en la tabla
             await _context.Procedures.IndicadoresPromotorAsync();
 
@@ -1388,7 +1400,15 @@ namespace taurus_cm.Areas.Reports.Controllers
         public async Task<IActionResult> ComiteMora()
         {
             var sucursales = await _context.Sucursal.ToListAsync();
+            var comentarios = await _context.ComentarioComiteMora
+                .AsNoTracking()
+                .Where(x => x.Activo)
+                .OrderBy(x => x.Orden)
+                .ThenBy(x => x.Nombre)
+                .ToListAsync();
+
             ViewBag.Sucursal = sucursales;
+            ViewBag.ComentariosComiteMora = comentarios;
 
             await _context.DisposeAsync();
             return View();
@@ -1751,6 +1771,198 @@ namespace taurus_cm.Areas.Reports.Controllers
             var desgloseCartera = await _context.Procedures.ConsolidadoCredito_SPAsync(idSucursal,idGestor);
 
             return PartialView("../Preview/_DesgloseCartera", desgloseCartera);
+        }
+
+        public async Task<IActionResult> HistorialCartera()
+        {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+
+            var sucursales = await _context.Sucursal.ToListAsync();
+            List<ObtenerUsuariosConCarteraResult> colaboradores = await _context.Procedures.ObtenerUsuariosConCarteraAsync(this._userLoggedId);
+
+            colaboradores = RestriccionesHelper.AplicarRestricciones_SP(
+              colaboradores,
+              _applicationUser.UsuarioLogeado,
+              data => data.Where(a => a.Sucursal == _applicationUser.UsuarioLogeado.Sucursal).ToList(),
+              data => data.Where(a => sucursalesAsignadas.Any(s => s.Nombre.Equals(a.Sucursal))).ToList(),
+              data => data.Where(a => a.Id == _applicationUser.UsuarioLogeado.Id).ToList());
+
+            sucursales = RestriccionesHelper.AplicarRestricciones_SP(
+              sucursales,
+              _applicationUser.UsuarioLogeado,
+              data => data.Where(a => a.Nombre == _applicationUser.UsuarioLogeado.Sucursal).ToList(),
+              data => data.Where(a => sucursalesAsignadas.Any(s => s.IdSucursal == a.Id)).ToList(),
+              data => data.Where(a => a.Nombre == _applicationUser.UsuarioLogeado.Sucursal).ToList());
+
+            ViewBag.Sucursal = sucursales;
+            ViewBag.FechaCierre = DateTime.Now.Date.AddDays(-1);
+
+            return View(colaboradores);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> HistorialCarteraTable(DataTableAjaxRequest dataTableRequest, DateTime fechaCierre, int idOficialCredito, int idSucursal)
+        {
+            var dataTable = dataTableRequest.GetProcessed();
+            var model = await ObtenerConsultaHistorialCarteraAsync(fechaCierre, idOficialCredito, idSucursal);
+
+            var dataTableResult = await model.GetPaginatedForDataTable(
+                dataTable,
+                x => x.Cliente.Contains(dataTable.Search)
+                    || x.Cedula.Contains(dataTable.Search)
+                    || x.IdCredito.ToString().Contains(dataTable.Search)
+                    || (x.Oficial != null && x.Oficial.Contains(dataTable.Search))
+                    || (x.Sucursal != null && x.Sucursal.Contains(dataTable.Search))
+                    || (x.EstadoCartera != null && x.EstadoCartera.Contains(dataTable.Search))
+                    || (x.Clasificacion != null && x.Clasificacion.Contains(dataTable.Search)),
+                x => x.SaldoCierre);
+
+            return Json(dataTableResult);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> DescargarHistorialCarteraExcel(DateTime fechaCierre, int idOficialCredito = 0, int idSucursal = 0)
+        {
+            var model = await ObtenerConsultaHistorialCarteraAsync(fechaCierre, idOficialCredito, idSucursal);
+            var data = await model
+                .OrderBy(x => x.Sucursal)
+                .ThenBy(x => x.Oficial)
+                .ThenBy(x => x.Cliente)
+                .Select(x => new HistorialCarteraExcelRow
+                {
+                    FechaCierre = x.FechaCierre,
+                    FechaGeneracion = x.FechaGeneracion,
+                    Sucursal = x.Sucursal,
+                    Oficial = x.Oficial,
+                    IdCliente = x.IdCliente,
+                    Cliente = x.Cliente,
+                    Cedula = x.Cedula,
+                    IdCredito = x.IdCredito,
+                    EstadoCartera = x.EstadoCartera,
+                    Clasificacion = x.Clasificacion,
+                    FechaDesembolso = x.FechaDesembolso,
+                    MontoDesembolsado = x.MontoDesembolsado,
+                    SaldoCapitalCierre = x.SaldoCapitalCierre,
+                    SaldoInteresCierre = x.SaldoInteresCierre,
+                    SaldoCierre = x.SaldoCierre,
+                    Tasa = x.Tasa,
+                    CapitalPagadoHastaCierre = x.CapitalPagadoHastaCierre,
+                    InteresPagadoHastaCierre = x.InteresPagadoHastaCierre,
+                    TotalPagadoCierre = x.TotalPagadoCierre
+                })
+                .ToListAsync();
+
+            using var package = new ExcelPackage();
+            var sheet = package.Workbook.Worksheets.Add("Historial cartera");
+
+            sheet.Cells["A1:S1"].Merge = true;
+            sheet.Cells["A1"].Value = $"Historial de cartera al {fechaCierre:dd/MM/yyyy}";
+            sheet.Cells["A1"].Style.Font.Bold = true;
+            sheet.Cells["A1"].Style.Font.Size = 14;
+
+            sheet.Cells["A2:S2"].Merge = true;
+            sheet.Cells["A2"].Value = "La fecha de cierre corresponde al dia anterior de la fecha real en que se genero el historico.";
+
+            var tableRange = sheet.Cells["A4"].LoadFromCollection(data, true, OfficeOpenXml.Table.TableStyles.Medium2);
+            var table = sheet.Tables.FirstOrDefault();
+
+            string[] headers =
+            {
+                "Fecha cierre",
+                "Fecha generacion",
+                "Sucursal",
+                "Oficial",
+                "Id cliente",
+                "Cliente",
+                "Cedula",
+                "Id credito",
+                "Estado cartera",
+                "Clasificacion",
+                "Fecha desembolso",
+                "Monto desembolsado",
+                "Saldo capital cierre",
+                "Saldo interes cierre",
+                "Saldo cierre",
+                "Tasa",
+                "Capital pagado cierre",
+                "Interes pagado cierre",
+                "Total pagado cierre"
+            };
+
+            for (int i = 0; i < headers.Length; i++)
+            {
+                sheet.Cells[4, i + 1].Value = headers[i];
+            }
+
+            if (table is not null)
+            {
+                table.Name = "TablaHistorialCartera";
+                table.ShowTotal = true;
+                ExcelHelper.SetColumnsFormat(sheet, table, new[] { 1, 2, 11 }, ExcelHelper.SHORTDATE_FORMAT, RowFunctions.None);
+                ExcelHelper.SetColumnsFormat(sheet, table, new[] { 12, 13, 14, 15, 17, 18, 19 }, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.Sum);
+                ExcelHelper.SetColumnsFormat(sheet, table, new[] { 16 }, ExcelHelper.NUMBER_PRECISION_2_FORMAT, RowFunctions.None);
+            }
+
+            sheet.Cells[tableRange.Start.Row, tableRange.Start.Column, tableRange.End.Row, tableRange.End.Column].AutoFitColumns();
+
+            var fileName = $"Historial_Cartera_{fechaCierre:yyyyMMdd}.xlsx";
+            return File(package.GetAsByteArray(), MimeType.EXCEL, fileName);
+        }
+
+        private async Task<IQueryable<CarteraHistoricaV>> ObtenerConsultaHistorialCarteraAsync(DateTime fechaCierre, int idOficialCredito, int idSucursal)
+        {
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
+            var usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .Where(a => a.UserId.ToLower().Equals(_userLoggedId.ToString().ToLower()))
+                .FirstOrDefaultAsync();
+            var fecha = fechaCierre.Date;
+
+            IQueryable<CarteraHistoricaV> model = _context.CarteraHistoricaV
+                .AsNoTracking()
+                .Where(x => x.FechaCierre.HasValue && x.FechaCierre.Value.Date == fecha);
+
+            if (idSucursal > 0)
+            {
+                model = model.Where(a => a.IdSucursal == idSucursal);
+            }
+
+            if (idOficialCredito > 0)
+            {
+                model = model.Where(a => a.IdPromotor == idOficialCredito);
+            }
+
+            model = RestriccionesHelper.AplicarRestricciones(
+               model,
+               _applicationUser.UsuarioLogeado,
+               data => data.Where(a => a.IdSucursal == usuarioLogeado.Sucursal),
+               data => data.Where(a => idsSucursales.Contains(a.IdSucursal)),
+               data => data.Where(a => a.IdPromotor == usuarioLogeado.Id));
+
+            return model;
+        }
+
+        private sealed class HistorialCarteraExcelRow
+        {
+            public DateTime? FechaCierre { get; set; }
+            public DateTime? FechaGeneracion { get; set; }
+            public string Sucursal { get; set; }
+            public string Oficial { get; set; }
+            public int IdCliente { get; set; }
+            public string Cliente { get; set; }
+            public string Cedula { get; set; }
+            public int IdCredito { get; set; }
+            public string EstadoCartera { get; set; }
+            public string Clasificacion { get; set; }
+            public DateTime FechaDesembolso { get; set; }
+            public decimal MontoDesembolsado { get; set; }
+            public decimal? SaldoCapitalCierre { get; set; }
+            public decimal? SaldoInteresCierre { get; set; }
+            public decimal? SaldoCierre { get; set; }
+            public decimal Tasa { get; set; }
+            public decimal CapitalPagadoHastaCierre { get; set; }
+            public decimal InteresPagadoHastaCierre { get; set; }
+            public decimal TotalPagadoCierre { get; set; }
         }
 
         public async Task<IActionResult> RepClientesVencidos()
