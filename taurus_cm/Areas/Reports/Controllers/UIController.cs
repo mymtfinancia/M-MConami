@@ -1400,7 +1400,15 @@ namespace taurus_cm.Areas.Reports.Controllers
         public async Task<IActionResult> ComiteMora()
         {
             var sucursales = await _context.Sucursal.ToListAsync();
+            var comentarios = await _context.ComentarioComiteMora
+                .AsNoTracking()
+                .Where(x => x.Activo)
+                .OrderBy(x => x.Orden)
+                .ThenBy(x => x.Nombre)
+                .ToListAsync();
+
             ViewBag.Sucursal = sucursales;
+            ViewBag.ComentariosComiteMora = comentarios;
 
             await _context.DisposeAsync();
             return View();

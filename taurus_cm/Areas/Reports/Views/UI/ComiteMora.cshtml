@@ -3,6 +3,7 @@
     ViewData["Title"] = "Comite de Mora";
     taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;
     List<Sucursal> sucu = ViewBag.Sucursal;
+    List<ComentarioComiteMora> comentariosComite = ViewBag.ComentariosComiteMora ?? new List<ComentarioComiteMora>();
 }
 
 <div class="container-fluid flex-grow-1 container-p-y">
@@ -112,8 +113,21 @@
             </div>
             <div class="modal-body">
                 <input type="hidden" id="modalIdCredito" />
+                <div class="mb-3 comentario-catalogo-section">
+                    <label for="catalogoComentarioComite" class="form-label">Plantilla de comentario</label>
+                    <select class="form-control" id="catalogoComentarioComite">
+                        <option value="">Seleccione una plantilla para autocompletar</option>
+                        @foreach (var item in comentariosComite)
+                        {
+                            <option value="@item.Id" data-comentario="@item.Comentario">@item.Nombre</option>
+                        }
+                    </select>
+                    <small class="text-muted">
+                        Al seleccionar una plantilla se mostrara el texto en el comentario para que puedas ajustarlo antes de guardar.
+                    </small>
+                </div>
                 <div class="mb-3">
-                    <label for="modalComentario" class="form-label">Comentario</label>
+                    <label for="modalComentario" class="form-label">Preview / comentario final</label>
                     <textarea class="form-control" id="modalComentario" rows="3"></textarea>
                 </div>
                 <div class="form-group mt-2">
@@ -149,9 +163,28 @@
     <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
     <script src="~/assets/vendor/libs/bootstrap-select/bootstrap-select.js"></script>
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
 
     <script>
         $(document).ready(function () {
+            $('#catalogoComentarioComite').select2({
+                placeholder: 'Seleccione una plantilla para autocompletar',
+                allowClear: true,
+                width: '100%',
+                dropdownParent: $('#modalComite')
+            });
+
+            $('#catalogoComentarioComite').on('change', function () {
+                const comentario = $(this).find(':selected').data('comentario') || '';
+                if (comentario) {
+                    $('#modalComentario').val(comentario).trigger('input');
+                }
+            });
+
+            function prepararCatalogoComentarios(modoLectura) {
+                $('#catalogoComentarioComite').val('').trigger('change.select2');
+                $('.comentario-catalogo-section').toggle(!modoLectura);
+            }
 
             $('#date-init, #date-end').datepicker({
                 format: 'dd/mm/yyyy',
@@ -227,6 +260,7 @@
                     success: function (data) {
 
                         $('#modalComiteLabel').text(`Ver Cliente: ${nombre}`);
+                        prepararCatalogoComentarios(true);
 
                         $('#modalComentario')
                             .val(data.comentario || 'El cliente no tiene comentario de pago.')
@@ -275,6 +309,7 @@
                 const fecha = $(this).data('fecha');
 
                 $('#modalComiteLabel').text(`Agregar Comentario para ${nombre}`);
+                prepararCatalogoComentarios(false);
                 $('#modalComentario').val('').prop('readonly', false);
                 $('#modalArreglo').val('').prop('readonly', false);
                 $('#btnGuardarModal')
@@ -319,6 +354,7 @@
                     data: { idCredito: id,FechaRegistro: fecha },
                     success: function (data) {
                         $('#modalComiteLabel').text(`Editar Comentario de ${nombre}`);
+                        prepararCatalogoComentarios(false);
                         $('#modalComentario').val(data.comentario).prop('readonly', false);
                         $('#modalArreglo').val(data.arreglo).prop('readonly', false);
                         $('#btnGuardarModal')

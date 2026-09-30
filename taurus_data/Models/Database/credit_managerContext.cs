@@ -87,6 +87,8 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<CobrosDelDiaV> CobrosDelDiaV { get; set; }
 
+    public virtual DbSet<ComentarioComiteMora> ComentarioComiteMora { get; set; }
+
     public virtual DbSet<ComisionesMensualesRhV> ComisionesMensualesRhV { get; set; }
 
     public virtual DbSet<ComisionesMensualesV> ComisionesMensualesV { get; set; }
@@ -1978,6 +1980,30 @@ public partial class credit_managerContext : DbContext
                 .HasMaxLength(50)
                 .IsUnicode(false);
             entity.Property(e => e.Tasa).HasColumnType("decimal(12, 4)");
+        });
+
+        modelBuilder.Entity<ComentarioComiteMora>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Comentar__3214EC0752D929BE");
+
+            entity.ToTable("ComentarioComiteMora", "Catalogo");
+
+            entity.Property(e => e.Activo)
+                .HasDefaultValue(true)
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_ComentarioComiteMora_Activo");
+            entity.Property(e => e.Comentario)
+                .IsRequired()
+                .HasMaxLength(500)
+                .IsUnicode(false);
+            entity.Property(e => e.CreadoEn)
+                .HasDefaultValueSql("(getdate())")
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_ComentarioComiteMora_CreadoEn")
+                .HasColumnType("datetime");
+            entity.Property(e => e.Nombre)
+                .IsRequired()
+                .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.Orden).HasAnnotation("Relational:DefaultConstraintName", "DF_ComentarioComiteMora_Orden");
         });
 
         modelBuilder.Entity<ComisionesMensualesRhV>(entity =>
