@@ -161,6 +161,60 @@
     </div>
 </div>
 
+<div class="modal fade" id="modalDetalleSolicitud" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content border-0 shadow">
+            <div class="modal-header border-0">
+                <div>
+                    <h5 class="modal-title mb-0">
+                        <i class="fas fa-list-check text-primary me-2"></i>
+                        Detalle de solicitud aprobada
+                    </h5>
+                    <div class="small text-muted" id="detalleSolicitudSubtitulo"></div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <div class="small text-muted">Colaborador</div>
+                        <div class="fw-semibold" id="detalleSolicitudEmpleado">-</div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="small text-muted">Sucursal</div>
+                        <div class="fw-semibold" id="detalleSolicitudSucursal">-</div>
+                    </div>
+                    <div class="col-md-3 text-md-end">
+                        <div class="small text-muted">Total solicitado</div>
+                        <div class="fw-semibold text-primary"><span id="detalleSolicitudTotal">0.00</span> dias</div>
+                    </div>
+                </div>
+
+                <div class="table-responsive border rounded">
+                    <table class="table table-sm mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Dia</th>
+                                <th class="text-end">Dias</th>
+                                <th>Observacion</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyDetalleSolicitud">
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-3">Cargando detalle...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @Html.AntiForgeryToken()
 
 @section scripts
@@ -179,6 +233,7 @@
             const puedeDescargar = @((puedeDescargar || Model.PuedeDescargarComprobante).ToString().ToLowerInvariant());
             const empleadoFiltroId = @(Model.EmpleadoFiltroId?.ToString() ?? "null");
             const comprobanteBaseUrl = '@Url.Action("Comprobante", "Vacaciones", new { area = "RecursosHumanos" })';
+            const detalleSolicitudUrl = '@Url.Action("DetalleSolicitud", "Vacaciones", new { area = "RecursosHumanos" })';
             const escapeHtml = value => $('<div/>').text(value || '').html();
             const formatDate = value => {
                 if (!value) return '';
@@ -221,6 +276,14 @@
                         <button type="button" class="btn btn-sm btn-light text-danger btn-accion"
                                 title="Anular" data-action="anular" data-id="${row.id}">
                             <i class="fas fa-times-circle fs-5"></i>
+                        </button>`);
+                }
+
+                if (esAprobado) {
+                    acciones.push(`
+                        <button type="button" class="btn btn-sm btn-light text-info btn-detalle-solicitud"
+                                title="Ver detalle" data-id="${row.id}">
+                            <i class="fas fa-list-ul fs-5"></i>
                         </button>`);
                 }
 
@@ -404,6 +467,84 @@
                             Swal.fire('Error', response?.message || 'No se pudo completar la accion.', 'error');
                         }
                     });
+                });
+            });
+
+            $(document).on('click', '.btn-detalle-solicitud', function () {
+                const id = $(this).data('id');
+                const modal = new bootstrap.Modal(document.getElementById('modalDetalleSolicitud'));
+
+                $('#detalleSolicitudSubtitulo').text(`Solicitud #${id}`);
+                $('#detalleSolicitudEmpleado').text('-');
+                $('#detalleSolicitudSucursal').text('-');
+                $('#detalleSolicitudTotal').text('0.00');
+                $('#tbodyDetalleSolicitud').html(`
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-3">Cargando detalle...</td>
+                    </tr>`);
+
+                modal.show();
+
+                $.ajax({
+                    url: detalleSolicitudUrl,
+                    type: 'GET',
+                    data: { id: id },
+                    success: function (response) {
+                        if (!response?.success || !response.data) {
+                            $('#tbodyDetalleSolicitud').html(`
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-3">
+                                        No se encontro detalle para esta solicitud.
+                                    </td>
+                                </tr>`);
+                            return;
+                        }
+
+                        const item = response.data;
+                        const detalle = item.detalle || [];
+
+                        $('#detalleSolicitudEmpleado').text(`${item.codigoEmpleado || ''} - ${item.nombreEmpleado || ''}`);
+                        $('#detalleSolicitudSucursal').text(item.sucursal || 'Sin sucursal');
+                        $('#detalleSolicitudTotal').text(formatDecimal(item.diasSolicitados));
+                        $('#detalleSolicitudSubtitulo').text(`${formatDate(item.fechaInicio)} - ${formatDate(item.fechaFin)}`);
+
+                        if (!detalle.length) {
+                            $('#tbodyDetalleSolicitud').html(`
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-3">
+                                        Esta solicitud fue aprobada antes de habilitar el detalle por dia.
+                                    </td>
+                                </tr>`);
+                            return;
+                        }
+
+                        const rows = detalle.map(x => {
+                            const fecha = formatDate(x.fecha);
+                            const date = x.fecha ? new Date(String(x.fecha).substring(0, 10) + 'T00:00:00') : null;
+                            const dia = date && !Number.isNaN(date.getTime())
+                                ? date.toLocaleDateString('es-NI', { weekday: 'long' })
+                                : '';
+
+                            return `
+                                <tr>
+                                    <td>${escapeHtml(fecha)}</td>
+                                    <td class="text-capitalize">${escapeHtml(dia)}</td>
+                                    <td class="text-end fw-semibold">${formatDecimal(x.dias)}</td>
+                                    <td>${escapeHtml(x.observacion || '')}</td>
+                                </tr>`;
+                        }).join('');
+
+                        $('#tbodyDetalleSolicitud').html(rows);
+                    },
+                    error: function (xhr) {
+                        const response = xhr.responseJSON;
+                        $('#tbodyDetalleSolicitud').html(`
+                            <tr>
+                                <td colspan="4" class="text-center text-danger py-3">
+                                    ${escapeHtml(response?.message || 'No se pudo cargar el detalle.')}
+                                </td>
+                            </tr>`);
+                    }
                 });
             });
         });

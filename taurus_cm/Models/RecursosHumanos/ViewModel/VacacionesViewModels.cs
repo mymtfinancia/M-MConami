@@ -75,6 +75,13 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public string Nombre { get; set; } = string.Empty;
     }
 
+    public class SolicitudVacacionDetalleInputViewModel
+    {
+        public DateTime Fecha { get; set; }
+        public decimal Dias { get; set; }
+        public string? Observacion { get; set; }
+    }
+
     public class VacacionesCargaInicialViewModel
     {
         public int Anio { get; set; }
@@ -191,6 +198,26 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
             EstadoCodigo == "APROBADO" ? "estado-aprobado" :
             EstadoCodigo == "RECHAZADO" || EstadoCodigo == "ANULADO" ? "estado-anulado" :
             "estado-pendiente";
+    }
+
+    public class SolicitudVacacionDetalleViewModel
+    {
+        public int Id { get; set; }
+        public string NombreEmpleado { get; set; } = string.Empty;
+        public string CodigoEmpleado { get; set; } = string.Empty;
+        public string Sucursal { get; set; } = string.Empty;
+        public DateTime FechaInicio { get; set; }
+        public DateTime FechaFin { get; set; }
+        public decimal DiasSolicitados { get; set; }
+        public string ObservacionEmpleado { get; set; } = string.Empty;
+        public List<SolicitudVacacionDetalleDiaViewModel> Detalle { get; set; } = new();
+    }
+
+    public class SolicitudVacacionDetalleDiaViewModel
+    {
+        public DateTime Fecha { get; set; }
+        public decimal Dias { get; set; }
+        public string Observacion { get; set; } = string.Empty;
     }
 
     public class VacacionSolicitudComprobanteViewModel

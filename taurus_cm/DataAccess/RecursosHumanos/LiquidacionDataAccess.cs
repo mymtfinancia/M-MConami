@@ -148,6 +148,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     @GeneradoPorId = {usuarioId},
                     @Observacion = {observacion},
                     @AjustesJson = {ajustesJson}");
+
+            await AplicarReglaAntiguedadEspecialAsync(empleadoId, fechaSalida);
         }
 
         public async Task AprobarAsync(int liquidacionId, Guid usuarioId)
@@ -246,6 +248,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 Observacion = GetString(reader, "Observacion")
             };
 
+            await AplicarReglaAntiguedadEspecialAsync(modelo);
+
             if (modelo.Vacaciones > 0)
                 modelo.Ingresos.Add(new LiquidacionConceptoViewModel { Nombre = "Vacaciones pendientes", Monto = modelo.Vacaciones, Tipo = "I" });
             if (modelo.Aguinaldo > 0)
@@ -279,6 +283,205 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             }
 
             return modelo;
+        }
+
+        private async Task AplicarReglaAntiguedadEspecialAsync(LiquidacionPreviewViewModel modelo)
+        {
+            if (!modelo.FechaIngreso.HasValue || !modelo.FechaSalida.HasValue)
+                return;
+
+            var tipoSalida = await _context.TipoSalida
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.Id == modelo.TipoSalidaId);
+
+            if (tipoSalida == null)
+                return;
+
+            var valores = CalcularReglaAntiguedadEspecial(
+                modelo.FechaIngreso.Value,
+                modelo.FechaSalida.Value,
+                modelo.SalarioPromedio,
+                modelo.SalarioDiario,
+                modelo.Aguinaldo,
+                modelo.Indemnizacion,
+                tipoSalida.AplicaAguinaldo,
+                tipoSalida.AplicaIndemnizacion,
+                tipoSalida.DiasIndemnizacionPorAnio);
+
+            if (!valores.Aplica)
+                return;
+
+            modelo.DiasAguinaldo = valores.DiasAguinaldo;
+            modelo.Aguinaldo = valores.Aguinaldo;
+            modelo.DiasIndemnizacion = valores.DiasIndemnizacion;
+            modelo.Indemnizacion = valores.Indemnizacion;
+            modelo.TotalIngresos = Math.Round(modelo.TotalIngresos + valores.DeltaAguinaldo + valores.DeltaIndemnizacion, 2);
+            modelo.NetoPagar = Math.Round(modelo.TotalIngresos - modelo.TotalDeducciones, 2);
+
+            if (!string.IsNullOrWhiteSpace(valores.Observacion))
+            {
+                modelo.Observacion = AnexarObservacion(modelo.Observacion, valores.Observacion);
+            }
+        }
+
+        private async Task AplicarReglaAntiguedadEspecialAsync(int empleadoId, DateTime fechaSalida)
+        {
+            var liquidacion = await _context.Liquidaciones
+                .Include(x => x.TipoSalida)
+                .Include(x => x.LiquidacionDetalle)
+                .Where(x => x.EmpleadoId == empleadoId && x.FechaSalida == fechaSalida.Date)
+                .OrderByDescending(x => x.Id)
+                .FirstOrDefaultAsync();
+
+            if (liquidacion?.TipoSalida == null || !liquidacion.FechaIngreso.HasValue || !liquidacion.FechaSalida.HasValue)
+                return;
+
+            var salarioPromedio = liquidacion.SalarioPromedio ?? 0;
+            var salarioDiario = salarioPromedio / 30m;
+            var aguinaldoAnterior = liquidacion.Aguinaldo ?? 0;
+            var indemnizacionAnterior = liquidacion.Indemnizacion ?? 0;
+            var valores = CalcularReglaAntiguedadEspecial(
+                liquidacion.FechaIngreso.Value,
+                liquidacion.FechaSalida.Value,
+                salarioPromedio,
+                salarioDiario,
+                aguinaldoAnterior,
+                indemnizacionAnterior,
+                liquidacion.TipoSalida.AplicaAguinaldo,
+                liquidacion.TipoSalida.AplicaIndemnizacion,
+                liquidacion.TipoSalida.DiasIndemnizacionPorAnio);
+
+            if (!valores.Aplica)
+                return;
+
+            liquidacion.DiasAguinaldoPendiente = valores.DiasAguinaldo;
+            liquidacion.Aguinaldo = valores.Aguinaldo;
+            liquidacion.DiasIndemnizacion = valores.DiasIndemnizacion;
+            liquidacion.Indemnizacion = valores.Indemnizacion;
+            liquidacion.TotalIngresos = Math.Round((liquidacion.TotalIngresos ?? 0) + valores.DeltaAguinaldo + valores.DeltaIndemnizacion, 2);
+            liquidacion.NetoPagar = Math.Round((liquidacion.TotalIngresos ?? 0) - (liquidacion.TotalDeducciones ?? 0), 2);
+            liquidacion.TotalPagar = liquidacion.NetoPagar;
+            liquidacion.ObservacionCalculo = AnexarObservacion(liquidacion.ObservacionCalculo, valores.Observacion);
+
+            SincronizarDetallePrestacion(liquidacion, "Aguinaldo proporcional", valores.Aguinaldo);
+            SincronizarDetallePrestacion(liquidacion, "Indemnizacion", valores.Indemnizacion);
+
+            await _context.SaveChangesAsync();
+        }
+
+        private static LiquidacionReglaAntiguedadResult CalcularReglaAntiguedadEspecial(
+            DateTime fechaIngreso,
+            DateTime fechaSalida,
+            decimal salarioPromedio,
+            decimal salarioDiario,
+            decimal aguinaldoActual,
+            decimal indemnizacionActual,
+            bool aplicaAguinaldo,
+            bool aplicaIndemnizacion,
+            decimal diasIndemnizacionPorAnio)
+        {
+            var ingreso = fechaIngreso.Date;
+            var salida = fechaSalida.Date;
+
+            if (salida < ingreso || salida >= ingreso.AddMonths(3))
+                return LiquidacionReglaAntiguedadResult.NoAplica;
+
+            var menosDeUnMes = salida < ingreso.AddMonths(1);
+            var diasAntiguedad = Math.Max(0, (salida - ingreso).Days + 1);
+            var diasAguinaldo = 0m;
+            var aguinaldo = 0m;
+            var diasIndemnizacion = 0m;
+            var indemnizacion = 0m;
+
+            if (aplicaAguinaldo && !menosDeUnMes)
+            {
+                var inicioPeriodoAguinaldo = ObtenerInicioPeriodoAguinaldo(salida);
+                var inicioCalculoAguinaldo = ingreso > inicioPeriodoAguinaldo ? ingreso : inicioPeriodoAguinaldo;
+                diasAguinaldo = Math.Max(0, (salida - inicioCalculoAguinaldo).Days + 1);
+                aguinaldo = Math.Round((salarioPromedio / 360m) * diasAguinaldo, 2);
+            }
+
+            if (aplicaIndemnizacion)
+            {
+                var diasPorAnio = diasIndemnizacionPorAnio > 0 ? diasIndemnizacionPorAnio : 30m;
+                diasIndemnizacion = Math.Round((diasAntiguedad * diasPorAnio) / 360m, 2);
+                indemnizacion = Math.Round(salarioDiario * diasIndemnizacion, 2);
+            }
+
+            var observacionAguinaldo = menosDeUnMes
+                ? "Sin aguinaldo proporcional por antiguedad menor a un mes."
+                : "Aguinaldo proporcional aplicado por antiguedad menor a tres meses.";
+
+            var observaciones = new List<string> { observacionAguinaldo };
+            observaciones.Add(aplicaIndemnizacion
+                ? "Indemnizacion proporcional aplicada."
+                : "Sin indemnizacion por parametro del tipo de salida.");
+
+            return new LiquidacionReglaAntiguedadResult
+            {
+                Aplica = true,
+                DiasAguinaldo = diasAguinaldo,
+                Aguinaldo = aguinaldo,
+                DiasIndemnizacion = diasIndemnizacion,
+                Indemnizacion = indemnizacion,
+                DeltaAguinaldo = aguinaldo - aguinaldoActual,
+                DeltaIndemnizacion = indemnizacion - indemnizacionActual,
+                Observacion = $"Regla especial menor a tres meses: {string.Join(" ", observaciones)}"
+            };
+        }
+
+        private static DateTime ObtenerInicioPeriodoAguinaldo(DateTime fecha)
+        {
+            var anioInicio = fecha.Month == 12 ? fecha.Year : fecha.Year - 1;
+            return new DateTime(anioInicio, 12, 1);
+        }
+
+        private void SincronizarDetallePrestacion(Liquidaciones liquidacion, string observacion, decimal monto)
+        {
+            var detalle = liquidacion.LiquidacionDetalle
+                .FirstOrDefault(x => (x.Observacion ?? string.Empty).Contains(observacion, StringComparison.OrdinalIgnoreCase)
+                    || (observacion.Contains("Aguinaldo", StringComparison.OrdinalIgnoreCase)
+                        && (x.Observacion ?? string.Empty).Contains("Aguinaldo", StringComparison.OrdinalIgnoreCase)));
+
+            if (monto <= 0)
+            {
+                if (detalle != null)
+                    _context.LiquidacionDetalle.Remove(detalle);
+
+                return;
+            }
+
+            if (detalle == null)
+            {
+                liquidacion.LiquidacionDetalle.Add(new LiquidacionDetalle
+                {
+                    ConceptoNominaId = 0,
+                    Tipo = "I",
+                    Monto = monto,
+                    Observacion = observacion,
+                    CreadoEn = DateTime.Now
+                });
+
+                return;
+            }
+
+            detalle.Monto = monto;
+        }
+
+        private static string AnexarObservacion(string observacionActual, string observacionNueva)
+        {
+            if (string.IsNullOrWhiteSpace(observacionNueva))
+                return observacionActual;
+
+            if (!string.IsNullOrWhiteSpace(observacionActual)
+                && observacionActual.Contains(observacionNueva, StringComparison.OrdinalIgnoreCase))
+                return observacionActual.Length <= 500 ? observacionActual : observacionActual.Substring(0, 500);
+
+            var observacion = string.IsNullOrWhiteSpace(observacionActual)
+                ? observacionNueva
+                : $"{observacionActual} | {observacionNueva}";
+
+            return observacion.Length <= 500 ? observacion : observacion.Substring(0, 500);
         }
 
         public async Task<LiquidacionDetalleViewModel?> ObtenerDetalleAsync(int liquidacionId)
@@ -411,6 +614,19 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             {
                 return new List<LiquidacionAjusteManualViewModel>();
             }
+        }
+
+        private sealed class LiquidacionReglaAntiguedadResult
+        {
+            public static LiquidacionReglaAntiguedadResult NoAplica { get; } = new();
+            public bool Aplica { get; set; }
+            public decimal DiasAguinaldo { get; set; }
+            public decimal Aguinaldo { get; set; }
+            public decimal DiasIndemnizacion { get; set; }
+            public decimal Indemnizacion { get; set; }
+            public decimal DeltaAguinaldo { get; set; }
+            public decimal DeltaIndemnizacion { get; set; }
+            public string Observacion { get; set; } = string.Empty;
         }
     }
 }
