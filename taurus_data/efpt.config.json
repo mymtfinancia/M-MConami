@@ -51,6 +51,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Catalogo].[ComentariosProspeccion]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Catalogo].[Departamentos]",
          "ObjectType": 0
       },
@@ -284,6 +288,10 @@
       },
       {
          "Name": "[Credito].[PlanDePago]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Credito].[Prospecciones]",
          "ObjectType": 0
       },
       {
@@ -616,6 +624,10 @@
       },
       {
          "Name": "[Credito].[PlanDePago_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Credito].[Prospecciones_V]",
          "ObjectType": 3
       },
       {

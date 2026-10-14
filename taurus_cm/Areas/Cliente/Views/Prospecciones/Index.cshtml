@@ -1,0 +1,453 @@
+@model taurus_cm.Models.Cliente.ProspeccionFormViewModel
+
+@{
+    ViewData["Title"] = "Prospecciones";
+}
+
+<style>
+    .prospect-page {
+        background: #f4f8fb;
+        margin: -1.5rem;
+        min-height: calc(100vh - 90px);
+        padding: 1.5rem;
+    }
+
+    .prospect-hero {
+        background: linear-gradient(135deg, #0f766e 0%, #0b5f91 100%);
+        border-radius: 18px;
+        color: #fff;
+        overflow: hidden;
+        padding: 1.5rem;
+        position: relative;
+    }
+
+    .prospect-hero:after {
+        background: rgba(255, 255, 255, .12);
+        border-radius: 999px;
+        content: "";
+        height: 190px;
+        position: absolute;
+        right: -55px;
+        top: -70px;
+        width: 190px;
+    }
+
+    .prospect-card {
+        border: 0;
+        border-radius: 18px;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, .08);
+    }
+
+    .prospect-label {
+        color: #64748b;
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+    }
+
+    .prospect-readonly {
+        background: #eef6ff;
+        border: 1px solid #dbeafe;
+        border-radius: 14px;
+        color: #0f172a;
+        padding: .85rem 1rem;
+    }
+
+    .prospect-pill {
+        background: #e0f2fe;
+        border-radius: 999px;
+        color: #075985;
+        display: inline-flex;
+        font-weight: 700;
+        padding: .35rem .75rem;
+    }
+
+    .prospect-table thead th {
+        background: #eaf2f9;
+        border: 0;
+        color: #334155;
+        font-size: .75rem;
+        letter-spacing: .03em;
+        text-transform: uppercase;
+    }
+</style>
+
+<div class="prospect-page">
+    <div class="prospect-hero mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center">
+            <div>
+                <div class="prospect-pill mb-3">
+                    <span class="ti ti-user-plus mr-2"></span> Nueva prospeccion
+                </div>
+                <h3 class="mb-1 text-white">Registro de prospectos</h3>
+                <p class="mb-0 text-white-50">Captura clientes nuevos o reactivaciones para dar seguimiento desde tu sucursal.</p>
+            </div>
+            <div class="mt-3 mt-md-0 text-md-right">
+                <small class="d-block text-white-50">Sucursal asignada</small>
+                <strong>@Model.SucursalNombre</strong>
+            </div>
+        </div>
+    </div>
+
+    <div id="prospectAlert"></div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card prospect-card mb-4">
+                <div class="card-body p-4">
+                    <form id="frmProspeccion" autocomplete="off">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" id="Id" name="Id" value="@Model.Id" />
+
+                        <div class="form-row">
+                            <div class="form-group col-md-8">
+                                <label for="Nombre" class="prospect-label">Nombre del prospecto</label>
+                                <input id="Nombre" name="Nombre" value="@Model.Nombre" class="form-control form-control-lg text-uppercase" placeholder="Nombre completo" />
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label class="prospect-label">Fecha</label>
+                                <div class="prospect-readonly">
+                                    <span class="ti ti-calendar mr-1"></span> @Model.Fecha.ToString("dd/MM/yyyy")
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label class="prospect-label">Sucursal</label>
+                                <div class="prospect-readonly">
+                                    <span class="ti ti-building-store mr-1"></span> @Model.SucursalNombre
+                                </div>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label for="TipoCliente" class="prospect-label">Tipo de cliente</label>
+                                <select id="TipoCliente" name="TipoCliente" class="form-control">
+                                    @if (Model.TipoCliente == "REACTIVACIONES")
+                                    {
+                                        <option value="NUEVOS">NUEVOS</option>
+                                        <option value="REACTIVACIONES" selected>REACTIVACIONES</option>
+                                    }
+                                    else
+                                    {
+                                        <option value="NUEVOS" selected>NUEVOS</option>
+                                        <option value="REACTIVACIONES">REACTIVACIONES</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label for="TipoNegocioId" class="prospect-label">Tipo de negocio</label>
+                                <select id="TipoNegocioId" name="TipoNegocioId" class="form-control select2-prospeccion">
+                                    <option value="">Seleccione tipo de negocio</option>
+                                    @foreach (var tipo in Model.TiposNegocio)
+                                    {
+                                        if (Model.TipoNegocioId == tipo.Id)
+                                        {
+                                            <option value="@tipo.Id" selected>@tipo.Nombre</option>
+                                        }
+                                        else
+                                        {
+                                            <option value="@tipo.Id">@tipo.Nombre</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label for="Cedula" class="prospect-label">Cedula opcional</label>
+                                <input id="Cedula" name="Cedula" value="@Model.Cedula" class="form-control cedula-prospeccion" placeholder="000-000000-0000A" />
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label for="Telefono" class="prospect-label">Celular opcional</label>
+                                <input id="Telefono" name="Telefono" value="@Model.Telefono" class="form-control celular-prospeccion" placeholder="0000-0000" inputmode="numeric" />
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="Direccion" class="prospect-label">Direccion</label>
+                            <textarea id="Direccion" name="Direccion" class="form-control" rows="2" placeholder="Referencia o direccion del prospecto">@Model.Direccion</textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group col-md-8">
+                                <label for="ResultadoVisita" class="prospect-label">Resultado / observacion</label>
+                                <textarea id="ResultadoVisita" name="ResultadoVisita" class="form-control" rows="2" placeholder="Comentario breve de la visita o contacto">@Model.ResultadoVisita</textarea>
+                            </div>
+                            <div class="form-group col-md-4">
+                                <label for="FechaProximaVisita" class="prospect-label">Proxima visita</label>
+                                <input id="FechaProximaVisita" name="FechaProximaVisita" value="@(Model.FechaProximaVisita.HasValue ? Model.FechaProximaVisita.Value.ToString("yyyy-MM-dd") : "")" type="date" class="form-control" />
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-end mt-3">
+                            <button type="reset" class="btn btn-light mr-2">
+                                <span class="ti ti-eraser mr-1"></span> Limpiar
+                            </button>
+                            <button type="submit" id="btnGuardarProspeccion" class="btn btn-success">
+                                <span class="ti ti-device-floppy mr-1"></span> <span class="btn-text">Guardar prospeccion</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card prospect-card mb-4">
+                <div class="card-body p-4">
+                    <h5 class="mb-3">Datos controlados</h5>
+                    <div class="mb-3">
+                        <label class="prospect-label mb-1">Fecha de registro</label>
+                        <div class="font-weight-bold">@Model.Fecha.ToString("dd/MM/yyyy")</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="prospect-label mb-1">Sucursal del colaborador</label>
+                        <div class="font-weight-bold">@Model.SucursalNombre</div>
+                    </div>
+                    <div class="alert alert-info mb-0">
+                        La cedula y el celular son opcionales. Si se ingresan, se aplicara el formato correcto para evitar datos desordenados.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card prospect-card">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h5 class="mb-1">Prospecciones de hoy</h5>
+                    <small class="text-muted">Registros creados hoy por el usuario actual.</small>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table prospect-table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Prospecto</th>
+                            <th>Tipo cliente</th>
+                            <th>Tipo negocio</th>
+                            <th>Celular</th>
+                            <th>Fecha</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbodyProspeccionesDia">
+                        @if (Model.UltimasProspecciones.Any())
+                        {
+                            foreach (var item in Model.UltimasProspecciones)
+                            {
+                                <tr data-row-id="@item.Id">
+                                    <td class="font-weight-bold">@item.Nombre</td>
+                                    <td><span class="badge badge-info">@item.TipoCliente</span></td>
+                                    <td>@item.TipoNegocio</td>
+                                    <td>@(string.IsNullOrWhiteSpace(item.Telefono) ? "No indicado" : item.Telefono)</td>
+                                    <td>@(item.CreadoEn.HasValue ? item.CreadoEn.Value.ToString("dd/MM/yyyy hh:mm tt") : "-")</td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr class="empty-row">
+                                <td colspan="5" class="text-center text-muted py-4">No hay prospecciones registradas para esta sucursal.</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/assets/vendor/libs/input-mask/jquery.inputmask.js"></script>
+    <script>
+        $(function () {
+            $('.cedula-prospeccion').inputmask({ mask: '999-999999-9999A' });
+            $('.celular-prospeccion').inputmask({ mask: '9999-9999' });
+
+            $('.select2-prospeccion').select2({
+                width: '100%',
+                placeholder: 'Seleccione tipo de negocio'
+            });
+
+            $('#frmProspeccion').on('submit', function (event) {
+                event.preventDefault();
+
+                if (!validarFormularioProspeccion()) {
+                    mostrarMensaje('danger', 'Revise los campos marcados antes de guardar.');
+                    return;
+                }
+
+                guardarProspeccion();
+            });
+
+            $('#frmProspeccion').on('reset', function () {
+                setTimeout(function () {
+                    $('#Id').val(0);
+                    $('.select2-prospeccion').val('').trigger('change');
+                    limpiarValidaciones();
+                    $('#btnGuardarProspeccion .btn-text').text('Guardar prospeccion');
+                    $('#prospectAlert').empty();
+                }, 0);
+            });
+        });
+
+        function guardarProspeccion() {
+            const $btn = $('#btnGuardarProspeccion');
+            const data = {
+                id: parseInt(getValue('#Id') || '0'),
+                nombre: getValue('#Nombre'),
+                cedula: getValue('#Cedula'),
+                telefono: getValue('#Telefono'),
+                direccion: getValue('#Direccion'),
+                tipoNegocioId: getValue('#TipoNegocioId') ? parseInt(getValue('#TipoNegocioId')) : null,
+                tipoCliente: getValue('#TipoCliente'),
+                resultadoVisita: getValue('#ResultadoVisita'),
+                fechaProximaVisita: getValue('#FechaProximaVisita') || null
+            };
+
+            $btn.prop('disabled', true);
+            $('#btnGuardarProspeccion .btn-text').text('Guardando...');
+
+            $.ajax({
+                url: '@Url.Action("Guardar", "Prospecciones", new { area = "Cliente" })',
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                data: JSON.stringify(data),
+                headers: {
+                    RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function (response) {
+                    limpiarValidaciones();
+
+                    if (!response || !response.success) {
+                        pintarErroresServidor(response ? response.errors : null);
+                        mostrarMensaje('danger', response && response.message ? response.message : 'No se pudo guardar la prospeccion.');
+                        return;
+                    }
+
+                    $('#Id').val(response.item.id);
+                    $('#btnGuardarProspeccion .btn-text').text('Actualizar prospeccion');
+                    upsertFilaProspeccion(response.item);
+                    mostrarMensaje('success', response.message);
+                },
+                error: function () {
+                    mostrarMensaje('danger', 'Ocurrio un error al guardar la prospeccion.');
+                },
+                complete: function () {
+                    $btn.prop('disabled', false);
+                    if (parseInt(getValue('#Id') || '0') > 0) {
+                        $('#btnGuardarProspeccion .btn-text').text('Actualizar prospeccion');
+                    } else {
+                        $('#btnGuardarProspeccion .btn-text').text('Guardar prospeccion');
+                    }
+                }
+            });
+        }
+
+        function validarFormularioProspeccion() {
+            limpiarValidaciones();
+            let valido = true;
+
+            if (!getValue('#Nombre').trim()) {
+                marcarCampoInvalido('#Nombre', 'Ingrese el nombre del prospecto.');
+                valido = false;
+            }
+
+            if (!getValue('#TipoNegocioId')) {
+                marcarCampoInvalido('#TipoNegocioId', 'Seleccione el tipo de negocio.');
+                valido = false;
+            }
+
+            if (!getValue('#TipoCliente')) {
+                marcarCampoInvalido('#TipoCliente', 'Seleccione el tipo de cliente.');
+                valido = false;
+            }
+
+            return valido;
+        }
+
+        function pintarErroresServidor(errors) {
+            if (!errors) return;
+
+            Object.keys(errors).forEach(function (key) {
+                marcarCampoInvalido('#' + key, errors[key]);
+            });
+        }
+
+        function marcarCampoInvalido(selector, mensaje) {
+            const $campo = $(selector);
+            const $grupo = $campo.closest('.form-group');
+
+            $campo.addClass('is-invalid');
+            $grupo.find('.ajax-validation-message').remove();
+            $grupo.append('<small class="text-danger ajax-validation-message">' + escapeHtml(mensaje) + '</small>');
+        }
+
+        function limpiarValidaciones() {
+            $('.is-invalid').removeClass('is-invalid');
+            $('.ajax-validation-message').remove();
+        }
+
+        function mostrarMensaje(tipo, mensaje) {
+            $('#prospectAlert').html(
+                '<div class="alert alert-' + tipo + ' alert-dismissible fade show" role="alert">' +
+                    escapeHtml(mensaje) +
+                    '<button type="button" class="close" data-dismiss="alert" aria-label="Cerrar">' +
+                        '<span aria-hidden="true">&times;</span>' +
+                    '</button>' +
+                '</div>'
+            );
+        }
+
+        function upsertFilaProspeccion(item) {
+            $('.empty-row').remove();
+
+            const rowHtml =
+                '<tr data-row-id="' + item.id + '">' +
+                    '<td class="font-weight-bold">' + escapeHtml(item.nombre || '') + '</td>' +
+                    '<td><span class="badge badge-info">' + escapeHtml(item.tipoCliente || '') + '</span></td>' +
+                    '<td>' + escapeHtml(item.tipoNegocio || 'Sin tipo') + '</td>' +
+                    '<td>' + escapeHtml(item.telefono || 'No indicado') + '</td>' +
+                    '<td>' + formatearFecha(item.creadoEn) + '</td>' +
+                '</tr>';
+
+            const $row = $('#tbodyProspeccionesDia tr[data-row-id="' + item.id + '"]');
+            if ($row.length) {
+                $row.replaceWith(rowHtml);
+            } else {
+                $('#tbodyProspeccionesDia').prepend(rowHtml);
+            }
+        }
+
+        function formatearFecha(value) {
+            if (!value) return '-';
+
+            const fecha = new Date(value);
+            if (isNaN(fecha.getTime())) return '-';
+
+            return fecha.toLocaleString('es-NI', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function escapeHtml(value) {
+            return $('<div/>').text(value || '').html();
+        }
+
+        function getValue(selector) {
+            const $element = $(selector);
+            if (!$element.length) return '';
+
+            const value = $element.val();
+            return value === undefined || value === null ? '' : value.toString();
+        }
+    </script>
+}

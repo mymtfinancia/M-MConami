@@ -89,6 +89,8 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<ComentarioComiteMora> ComentarioComiteMora { get; set; }
 
+    public virtual DbSet<ComentariosProspeccion> ComentariosProspeccion { get; set; }
+
     public virtual DbSet<ComisionesMensualesRhV> ComisionesMensualesRhV { get; set; }
 
     public virtual DbSet<ComisionesMensualesV> ComisionesMensualesV { get; set; }
@@ -302,6 +304,10 @@ public partial class credit_managerContext : DbContext
     public virtual DbSet<Profesiones> Profesiones { get; set; }
 
     public virtual DbSet<PromotoresV> PromotoresV { get; set; }
+
+    public virtual DbSet<Prospecciones> Prospecciones { get; set; }
+
+    public virtual DbSet<ProspeccionesV> ProspeccionesV { get; set; }
 
     public virtual DbSet<Puesto> Puesto { get; set; }
 
@@ -2004,6 +2010,19 @@ public partial class credit_managerContext : DbContext
                 .HasMaxLength(100)
                 .IsUnicode(false);
             entity.Property(e => e.Orden).HasAnnotation("Relational:DefaultConstraintName", "DF_ComentarioComiteMora_Orden");
+        });
+
+        modelBuilder.Entity<ComentariosProspeccion>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Comentar__3214EC0744610E95");
+
+            entity.ToTable("ComentariosProspeccion", "Catalogo");
+
+            entity.Property(e => e.Activo).HasDefaultValue(true);
+            entity.Property(e => e.Descripcion)
+                .IsRequired()
+                .HasMaxLength(250)
+                .IsUnicode(false);
         });
 
         modelBuilder.Entity<ComisionesMensualesRhV>(entity =>
@@ -5506,6 +5525,82 @@ public partial class credit_managerContext : DbContext
 
             entity.Property(e => e.Promotor)
                 .HasMaxLength(511)
+                .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<Prospecciones>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Prospecc__3214EC07D8B4275E");
+
+            entity.ToTable("Prospecciones", "Credito");
+
+            entity.Property(e => e.Cedula)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.ComentarioSupervisor)
+                .HasMaxLength(250)
+                .IsUnicode(false);
+            entity.Property(e => e.CreadoEn).HasColumnType("datetime");
+            entity.Property(e => e.Direccion)
+                .HasMaxLength(250)
+                .IsUnicode(false);
+            entity.Property(e => e.FechaProximaVisita).HasColumnType("datetime");
+            entity.Property(e => e.ModificadoEn).HasColumnType("datetime");
+            entity.Property(e => e.Nombre)
+                .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.ResultadoVisita)
+                .HasMaxLength(250)
+                .IsUnicode(false);
+            entity.Property(e => e.Telefono)
+                .IsRequired()
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.TipoCliente)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<ProspeccionesV>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("Prospecciones_V", "Credito");
+
+            entity.Property(e => e.Cedula)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.ComentarioSupervisor)
+                .HasMaxLength(250)
+                .IsUnicode(false);
+            entity.Property(e => e.CreadoEn).HasColumnType("datetime");
+            entity.Property(e => e.Direccion)
+                .HasMaxLength(250)
+                .IsUnicode(false);
+            entity.Property(e => e.EstadoProximaVisita)
+                .IsRequired()
+                .HasMaxLength(13)
+                .IsUnicode(false);
+            entity.Property(e => e.FechaProximaVisita).HasColumnType("datetime");
+            entity.Property(e => e.ModificadoEn).HasColumnType("datetime");
+            entity.Property(e => e.Nombre)
+                .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.ResultadoVisita)
+                .HasMaxLength(250)
+                .IsUnicode(false);
+            entity.Property(e => e.Sucursal)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.Telefono)
+                .IsRequired()
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.TipoCliente)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.TipoNegocio)
+                .HasMaxLength(300)
                 .IsUnicode(false);
         });
 

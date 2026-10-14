@@ -1,0 +1,26 @@
+@{
+    var tableId = ViewData["TableId"]?.ToString() ?? "tablaProspecciones";
+    var filtroComentario = ViewData["FiltroComentario"]?.ToString() ?? "0";
+}
+
+<div class="table-responsive">
+    <table id="@tableId"
+           class="table table-bordered table-hover table-prospecciones nowrap js-tabla-prospecciones"
+           data-filtro-comentario="@filtroComentario"
+           style="width:100%">
+        <thead>
+            <tr>
+                <th>Acciones</th>
+                <th>Prospecto</th>
+                <th>Telefono</th>
+                <th>Sucursal</th>
+                <th>Gestor</th>
+                <th>Tipo negocio</th>
+                <th>Tipo cliente</th>
+                <th>Comentario</th>
+                <th>Proxima visita</th>
+                <th>Creado</th>
+            </tr>
+        </thead>
+    </table>
+</div>
