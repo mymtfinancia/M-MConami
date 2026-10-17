@@ -42,4 +42,5 @@ namespace taurus_cm.Models.Cliente
 
         public int Todos { get; set; }
     }
+
 }

@@ -1,4 +1,5 @@
 @model taurus_cm.Models.Cliente.ProspeccionFormViewModel
+@using taurus_data.Models.Database
 
 @{
     ViewData["Title"] = "Prospecciones";
@@ -182,6 +183,9 @@
                         </div>
 
                         <div class="d-flex justify-content-end mt-3">
+                            <a id="btnIrSolicitud" href="#" class="btn btn-primary mr-2 d-none">
+                                <span class="ti ti-arrow-right mr-1"></span> Ir a solicitud
+                            </a>
                             <button type="reset" class="btn btn-light mr-2">
                                 <span class="ti ti-eraser mr-1"></span> Limpiar
                             </button>
@@ -258,6 +262,7 @@
             </div>
         </div>
     </div>
+
 </div>
 
 @section Scripts {
@@ -294,6 +299,7 @@
                 }, 0);
             });
         });
+
 
         function guardarProspeccion() {
             const $btn = $('#btnGuardarProspeccion');
@@ -332,6 +338,7 @@
                     $('#Id').val(response.item.id);
                     $('#btnGuardarProspeccion .btn-text').text('Actualizar prospeccion');
                     upsertFilaProspeccion(response.item);
+                    configurarBotonSolicitud(response);
                     mostrarMensaje('success', response.message);
                 },
                 error: function () {
@@ -346,6 +353,20 @@
                     }
                 }
             });
+        }
+
+        function configurarBotonSolicitud(response) {
+            const $btn = $('#btnIrSolicitud');
+
+            if (response && response.tieneCedula && response.solicitudUrl) {
+                $btn.attr('href', response.solicitudUrl)
+                    .removeClass('d-none')
+                    .html(response.clienteExistente
+                        ? '<span class="ti ti-refresh mr-1"></span> Ir a represtamo'
+                        : '<span class="ti ti-arrow-right mr-1"></span> Ir a solicitud');
+            } else {
+                $btn.attr('href', '#').addClass('d-none');
+            }
         }
 
         function validarFormularioProspeccion() {

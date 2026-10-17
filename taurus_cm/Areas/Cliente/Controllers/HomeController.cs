@@ -577,7 +577,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
         /// <returns></returns>
         ///
         [HttpGet]
-        public async Task<IActionResult> Edit(int id = 0, int idSolicitud = 0, string pageAction = "")
+        public async Task<IActionResult> Edit(int id = 0, int idSolicitud = 0, string pageAction = "", int idProspeccion = 0)
         {
             ModeloCliente model = new();
             var colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
@@ -589,6 +589,26 @@ namespace taurus_cm.Areas.Cliente.Controllers
             }
             else
                 model = await _unitOfWork.DatosGeneralesCliente.ObtenerDatosCredito(id, idSolicitud);
+
+            if (id <= 0 && idSolicitud <= 0 && idProspeccion > 0)
+            {
+                var prospeccion = await _context.Prospecciones
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.Id == idProspeccion);
+
+                if (prospeccion != null)
+                {
+                    model ??= new ModeloCliente();
+                    model.DatosGeneralesCliente ??= new DatosGeneralesCliente();
+                    model.DatosGeneralesCliente.Nombres = prospeccion.Nombre;
+                    model.DatosGeneralesCliente.Cedula = prospeccion.Cedula;
+                    model.DatosGeneralesCliente.Celular = prospeccion.Telefono;
+                    model.DatosGeneralesCliente.DireccionDomicilio = prospeccion.Direccion;
+                    model.DatosGeneralesCliente.IdSucursal = prospeccion.SucursalId ?? 0;
+                    model.DatosGeneralesCliente.IdPromotor = prospeccion.GestorId ?? 0;
+                    model.DatosGeneralesCliente.IdEstado = 1;
+                }
+            }
 
             if (model != null && model.DatosGeneralesCliente == null)
                 model = new ModeloCliente();

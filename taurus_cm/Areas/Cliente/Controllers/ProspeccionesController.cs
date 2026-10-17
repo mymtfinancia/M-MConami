@@ -4,6 +4,7 @@ using OfficeOpenXml;
 using OfficeOpenXml.Table;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.DataAccess.Cliente;
+using taurus_cm.Helpers;
 using taurus_cm.Models.Cliente;
 using taurus_cm.Utils;
 using taurus_data.Constants;
@@ -399,11 +400,47 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 CreadoEn = prospeccion.CreadoEn
             };
 
+            string? solicitudUrl = null;
+            var cedula = prospeccion.Cedula?.Trim();
+
+            if (!string.IsNullOrWhiteSpace(cedula))
+            {
+                var cedulaNormalizada = cedula.Replace("-", string.Empty).ToUpper();
+                var clienteExistente = await _context.DatosGeneralesCliente
+                    .AsNoTracking()
+                    .Where(x => x.Cedula != null)
+                    .Where(x => x.Cedula == cedula ||
+                                x.Cedula.Replace("-", string.Empty).ToUpper() == cedulaNormalizada)
+                    .Select(x => new { x.Id })
+                    .FirstOrDefaultAsync();
+
+                solicitudUrl = clienteExistente != null
+                    ? Url.Action("Represtar", "Datos", new
+                    {
+                        area = "Credit",
+                        Id = clienteExistente.Id,
+                        idSolicitud = 0,
+                        pageAction = "represtamo",
+                        puedeEditar = true
+                    })
+                    : Url.Action("Edit", "Home", new
+                    {
+                        area = "Cliente",
+                        id = 0,
+                        idSolicitud = 0,
+                        pageAction = "prospeccion",
+                        idProspeccion = prospeccion.Id
+                    });
+            }
+
             return Json(new
             {
                 success = true,
                 message = esEdicion ? "Prospeccion actualizada correctamente." : "Prospeccion registrada correctamente.",
-                item = itemGuardado
+                item = itemGuardado,
+                tieneCedula = !string.IsNullOrWhiteSpace(cedula),
+                clienteExistente = !string.IsNullOrWhiteSpace(solicitudUrl) && solicitudUrl.Contains("Represtar", StringComparison.OrdinalIgnoreCase),
+                solicitudUrl
             });
         }
 

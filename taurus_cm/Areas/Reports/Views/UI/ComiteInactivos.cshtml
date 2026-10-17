@@ -1,0 +1,297 @@
+@using taurus_data.Models.Database
+@{
+    ViewData["Title"] = "Comité de Inactivos";
+    var sucursales = ViewBag.Sucursal as List<Sucursal> ?? new List<Sucursal>();
+    var fechaHoy = DateTime.Now.Date;
+    var fechaInicioSemana = fechaHoy.AddDays(-6);
+}
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <form id="frmAntiForgeryComiteInactivos">
+        @Html.AntiForgeryToken()
+    </form>
+    <div class="card">
+        <div class="card-header">
+            <h4 class="text-info mb-3"><i class="fas fa-user-slash mr-2"></i>Comité de Inactivos</h4>
+            <div class="form-row align-items-end">
+                <div class="form-group col-md-2">
+                    <label for="fechaInicio">Fecha desde</label>
+                    <input type="date" id="fechaInicio" class="form-control" value="@fechaInicioSemana.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="form-group col-md-2">
+                    <label for="fechaFin">Fecha hasta</label>
+                    <input type="date" id="fechaFin" class="form-control" value="@fechaHoy.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="form-group col-md-3">
+                    <label for="sucursal">Sucursal</label>
+                    <select id="sucursal" class="form-control select2-filter">
+                        <option value="0">Todas las sucursales</option>
+                        @foreach (var sucursal in sucursales)
+                        {
+                            <option value="@sucursal.Id">@sucursal.Nombre</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group col-md-3">
+                    <label for="idOficial">Gestor / promotor</label>
+                    <select id="idOficial" class="form-control select2-filter">
+                        <option value="0">Todos los gestores</option>
+                    </select>
+                </div>
+                <div class="form-group col-md-2">
+                    <button type="button" id="btnConsultar" class="btn btn-primary btn-block">
+                        <i class="fas fa-search mr-1"></i> Consultar
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <ul class="nav nav-tabs mb-3" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link active" data-toggle="tab" href="#pendientesTab" role="tab">Clientes pendientes <span class="badge badge-info ml-1" id="contadorPendientes">0</span></a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-toggle="tab" href="#historialTab" role="tab">Historial de comité <span class="badge badge-secondary ml-1" id="contadorHistorial">0</span></a>
+                </li>
+            </ul>
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="pendientesTab" role="tabpanel">
+                    <div class="comite-table-container">
+                        <table id="tablaPendientesInactivos" class="table table-bordered table-hover nowrap comite-table" style="width:100%">
+                            <thead><tr>
+                                <th>Acciones</th><th>Nombre</th><th>Sucursal</th><th>Ciclo</th><th>Cédula</th><th>Dirección</th>
+                                <th>Negocio</th><th>Teléfono</th><th>Calif</th><th>Estado canc.</th><th>Días venc.</th>
+                            </tr></thead>
+                        </table>
+                    </div>
+                </div>
+                <div class="tab-pane fade" id="historialTab" role="tabpanel">
+                    <div class="comite-table-container">
+                        <table id="tablaHistorialInactivos" class="table table-bordered table-hover nowrap comite-table" style="width:100%">
+                            <thead><tr>
+                                <th>Acciones</th><th>Nombre</th><th>Sucursal</th><th>Ciclo</th><th>Cédula</th><th>Dirección</th>
+                                <th>Negocio</th><th>Teléfono</th><th>Calif</th><th>Estado canc.</th><th>Días venc.</th>
+                                <th>Comentario</th><th>Fecha comité</th>
+                            </tr></thead>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalComiteInactivo" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="modalComiteInactivoTitulo">Comentario de comité</h5>
+                <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="comiteInactivoId" />
+                <input type="hidden" id="comiteClienteId" />
+                <input type="hidden" id="comiteCreditoId" />
+                <p class="mb-2"><strong>Cliente:</strong> <span id="comiteClienteNombre"></span></p>
+                <p class="mb-3"><strong>Crédito:</strong> <span id="comiteCreditoNombre"></span></p>
+                <label for="comiteDescripcion">Comentario del supervisor</label>
+                <textarea id="comiteDescripcion" class="form-control" rows="5" maxlength="500"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-dismiss="modal">Cancelar</button>
+                <button type="button" id="btnGuardarComiteInactivo" class="btn btn-success">Guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css" />
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css" />
+    <style>
+        .comite-table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .comite-table {
+            min-width: 1450px;
+        }
+
+        .comite-table th,
+        .comite-table td {
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .comite-table td:not(:first-child) {
+            max-width: 260px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .dataTables_scrollHeadInner,
+        .dataTables_scrollHeadInner table,
+        .dataTables_scrollBody table {
+            width: 100% !important;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
+    <script>
+        let tablaPendientes;
+        let tablaHistorial;
+        let modoComentario = 'crear';
+
+        $(function () {
+            $('.select2-filter').select2({ width: '100%' });
+            cargarGestores(0);
+            tablaPendientes = crearTabla('#tablaPendientesInactivos', '@Url.Action("ClientesInactivosComiteTable")', false);
+            tablaHistorial = crearTabla('#tablaHistorialInactivos', '@Url.Action("HistorialComiteInactivosTable")', true);
+
+            $('#sucursal').on('change', function () {
+                cargarGestores($(this).val());
+                consultar();
+            });
+            $('#btnConsultar, #fechaInicio, #fechaFin, #idOficial').on('click change', consultar);
+            $('#btnGuardarComiteInactivo').on('click', guardarComentario);
+        });
+
+        function parametros(data) {
+            data.fechaInicio = $('#fechaInicio').val();
+            data.fechaFin = $('#fechaFin').val();
+            data.sucursal = $('#sucursal').val() || 0;
+            data.idOficial = $('#idOficial').val() || 0;
+        }
+
+        function crearTabla(selector, url, historial) {
+            return $(selector).DataTable({
+                serverSide: true,
+                processing: true,
+                scrollX: false,
+                autoWidth: false,
+                scrollCollapse: false,
+                ajax: function (data, callback) {
+                    parametros(data);
+                    $.post(url, data).done(function (response) {
+                        $(historial ? '#contadorHistorial' : '#contadorPendientes').text(response.recordsFiltered || 0);
+                        callback(response);
+                    }).fail(function () {
+                        toastr.error('No se pudo cargar la información del comité.');
+                    });
+                },
+                columns: historial ? columnasHistorial() : columnasPendientes(),
+                ordering: true,
+                order: historial ? [[1, 'asc']] : [[2, 'asc']],
+                language: { url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json' }
+            });
+        }
+
+        function columnasBase() {
+            return [
+                { data: null, orderable: false, searchable: false, render: function (_, __, row) {
+                    if (row.tieneComiteHoy) {
+                        return '<button class="btn btn-sm btn-secondary" disabled title="Ya tiene comité registrado hoy"><i class="fas fa-check"></i></button>';
+                    }
+                    return '<button class="btn btn-sm btn-info btn-comite" data-cliente="' + row.clienteId + '" data-credito="' + row.creditoId + '" data-nombre="' + escapeHtml(row.cliente) + '" data-codigo="' + escapeHtml(row.creditoId) + '"><i class="fas fa-comment-dots"></i></button>';
+                }},
+                { data: 'cliente', name: 'Cliente', render: function (data, type, row) {
+                    if (type !== 'display') return data;
+                    const marca = row.tieneComiteHoy
+                        ? ' <span class="badge badge-success ml-1"><i class="fas fa-check mr-1"></i>Comité hoy</span>'
+                        : '';
+                    return escapeHtml(data || '') + marca;
+                }},
+                { data: 'sucursal', name: 'Sucursal' },
+                { data: 'ciclo', name: 'Ciclo' },
+                { data: 'cedula', name: 'Cedula' },
+                { data: 'direccionDomicilio', name: 'DireccionDomicilio' },
+                { data: 'tipoNegocio', name: 'TipoNegocio' },
+                { data: 'celular', name: 'Celular' },
+                { data: 'clasificacion', name: 'Clasificacion' },
+                { data: 'estadoCancelacion', name: 'EstadoCancelacion' },
+                { data: 'diasVencidos', name: 'DiasVencidos' }
+            ];
+        }
+
+        function columnasPendientes() { return columnasBase(); }
+
+        function columnasHistorial() {
+            const columnas = columnasBase();
+            columnas[0].render = function (_, __, row) {
+                if (!row.fechaComite || new Date(row.fechaComite).toDateString() !== new Date().toDateString()) return '';
+                return '<button class="btn btn-sm btn-warning btn-editar-comite" data-id="' + row.id + '" data-nombre="' + escapeHtml(row.cliente) + '" data-descripcion="' + escapeHtml(row.descripcion || '') + '"><i class="fas fa-edit"></i></button>';
+            };
+            columnas.push({ data: 'descripcion', name: 'Descripcion', render: function (data) { return '<span title="' + escapeHtml(data || '') + '">' + escapeHtml(data || '') + '</span>'; } });
+            columnas.push({ data: 'fechaComite', name: 'FechaComite', render: renderFecha });
+            return columnas;
+        }
+
+        function consultar() {
+            if (tablaPendientes) tablaPendientes.ajax.reload(null, false);
+            if (tablaHistorial) tablaHistorial.ajax.reload(null, false);
+        }
+
+        function cargarGestores(sucursalId) {
+            const $gestor = $('#idOficial');
+            $gestor.html('<option value="0">Todos los gestores</option>');
+            $.get('@Url.Action("OficialSucursal")', { idSucursal: sucursalId }).done(function (data) {
+                (data || []).forEach(function (item) {
+                    $gestor.append('<option value="' + item.id + '">' + escapeHtml(item.nombre + ' ' + item.apellido) + '</option>');
+                });
+                $gestor.trigger('change.select2');
+            });
+        }
+
+        $(document).on('click', '.btn-comite', function () {
+            modoComentario = 'crear';
+            $('#comiteInactivoId').val('');
+            $('#comiteClienteId').val($(this).data('cliente'));
+            $('#comiteCreditoId').val($(this).data('credito'));
+            $('#comiteClienteNombre').text($(this).data('nombre'));
+            $('#comiteCreditoNombre').text($(this).data('codigo'));
+            $('#comiteDescripcion').val('').prop('readonly', false);
+            $('#modalComiteInactivoTitulo').text('Agregar comentario de comité');
+            $('#modalComiteInactivo').modal('show');
+        });
+
+        $(document).on('click', '.btn-editar-comite', function () {
+            modoComentario = 'editar';
+            $('#comiteInactivoId').val($(this).data('id'));
+            $('#comiteClienteNombre').text($(this).data('nombre'));
+            $('#comiteCreditoNombre').text('');
+            $('#comiteDescripcion').val($(this).data('descripcion')).prop('readonly', false);
+            $('#modalComiteInactivoTitulo').text('Editar comentario de comité');
+            $('#modalComiteInactivo').modal('show');
+        });
+
+        function guardarComentario() {
+            const descripcion = ($('#comiteDescripcion').val() || '').trim();
+            if (!descripcion) {
+                toastr.warning('Ingrese un comentario.');
+                return;
+            }
+            const request = modoComentario === 'crear'
+                ? { clienteId: $('#comiteClienteId').val(), creditoId: $('#comiteCreditoId').val(), descripcion: descripcion }
+                : { id: $('#comiteInactivoId').val(), descripcion: descripcion };
+            const url = modoComentario === 'crear'
+                ? '@Url.Action("GuardarComiteInactivo")'
+                : '@Url.Action("EditarComiteInactivo")';
+            $('#btnGuardarComiteInactivo').prop('disabled', true);
+            $.ajax({ url: url, type: 'POST', contentType: 'application/json', data: JSON.stringify(request), headers: { RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() } })
+                .done(function (response) {
+                    $('#modalComiteInactivo').modal('hide');
+                    toastr.success(response.message);
+                    consultar();
+                }).fail(function (xhr) {
+                    toastr.error(xhr.responseJSON?.message || 'No se pudo guardar el comentario.');
+                }).always(function () { $('#btnGuardarComiteInactivo').prop('disabled', false); });
+        }
+
+        function renderFecha(data) { return data ? new Date(data).toLocaleDateString('es-NI') : ''; }
+        function escapeHtml(value) { return $('<div>').text(value || '').html(); }
+    </script>
+}

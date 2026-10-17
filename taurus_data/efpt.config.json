@@ -255,6 +255,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Credito].[ComiteInactivos]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Credito].[ConsultaCrediticia]",
          "ObjectType": 0
       },
@@ -591,6 +595,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Credito].[ComiteInactivos_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Credito].[CosechaColocacion_V]",
          "ObjectType": 3
       },
@@ -672,6 +680,10 @@
       },
       {
          "Name": "[Reporte].[ClientesInactivos]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[ClientesInactivosComite_V]",
          "ObjectType": 3
       },
       {
