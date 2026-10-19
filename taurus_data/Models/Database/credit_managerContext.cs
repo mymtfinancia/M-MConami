@@ -337,6 +337,8 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<SaldosPorPromotorV> SaldosPorPromotorV { get; set; }
 
+    public virtual DbSet<SeguimientoProspeccionesV> SeguimientoProspeccionesV { get; set; }
+
     public virtual DbSet<SituacionCredito> SituacionCredito { get; set; }
 
     public virtual DbSet<SolicitudCredito> SolicitudCredito { get; set; }
@@ -5954,6 +5956,26 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.SaldoIntCorriente).HasColumnType("decimal(38, 2)");
             entity.Property(e => e.SaldoOtrosGastos).HasColumnType("decimal(38, 2)");
             entity.Property(e => e.SaldoTotal).HasColumnType("decimal(38, 2)");
+        });
+
+        modelBuilder.Entity<SeguimientoProspeccionesV>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("SeguimientoProspecciones_V", "Credito");
+
+            entity.Property(e => e.Gestor)
+                .IsRequired()
+                .HasMaxLength(511)
+                .IsUnicode(false);
+            entity.Property(e => e.MontoNuevo).HasColumnType("decimal(38, 2)");
+            entity.Property(e => e.MontoReactivacion).HasColumnType("decimal(38, 2)");
+            entity.Property(e => e.MontoReprestamo).HasColumnType("decimal(38, 2)");
+            entity.Property(e => e.MontoTotal).HasColumnType("decimal(38, 2)");
+            entity.Property(e => e.Sucursal)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.UltimaProspeccion).HasColumnType("datetime");
         });
 
         modelBuilder.Entity<SituacionCredito>(entity =>

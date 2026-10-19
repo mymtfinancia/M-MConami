@@ -32,6 +32,8 @@ namespace taurus_cm.Models.Cliente
         public int Id { get; set; }
 
         public string Comentario { get; set; } = string.Empty;
+
+        public DateTime? FechaProximaVisita { get; set; }
     }
 
     public class ProspeccionSeguimientoConteosViewModel

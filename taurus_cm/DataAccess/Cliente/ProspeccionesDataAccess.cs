@@ -175,6 +175,39 @@ namespace taurus_cm.DataAccess.Cliente
             };
         }
 
+        public async Task<DataTableAjaxResult<SeguimientoProspeccionesV>> ObtenerResumenProspeccionesAsync(
+            DataTableAjaxRequest dataTableRequest,
+            int sucursalId = 0,
+            int gestorId = 0)
+        {
+            var dataTable = dataTableRequest.GetProcessed();
+            var query = _context.SeguimientoProspeccionesV.AsNoTracking();
+            query = await AplicarRestriccionesResumenAsync(query);
+
+            if (sucursalId > 0)
+                query = query.Where(x => x.SucursalId == sucursalId);
+            if (gestorId > 0)
+                query = query.Where(x => x.GestorId == gestorId);
+
+            return await query.GetPaginatedForDataTable(dataTable,
+                x => x.Gestor.Contains(dataTable.Search) || x.Sucursal.Contains(dataTable.Search));
+        }
+
+        public async Task<List<SeguimientoProspeccionesV>> ObtenerResumenProspeccionesExcelAsync(
+            int sucursalId = 0,
+            int gestorId = 0)
+        {
+            var query = _context.SeguimientoProspeccionesV.AsNoTracking();
+            query = await AplicarRestriccionesResumenAsync(query);
+
+            if (sucursalId > 0)
+                query = query.Where(x => x.SucursalId == sucursalId);
+            if (gestorId > 0)
+                query = query.Where(x => x.GestorId == gestorId);
+
+            return await query.OrderBy(x => x.Sucursal).ThenBy(x => x.Gestor).ToListAsync();
+        }
+
         private async Task<IQueryable<ProspeccionesV>> AplicarRestriccionesProspeccionesAsync(IQueryable<ProspeccionesV> query)
         {
             var usuario = _applicationUser.UsuarioLogeado;
@@ -189,6 +222,24 @@ namespace taurus_cm.DataAccess.Cliente
                 usuario,
                 data => data.Where(x => x.SucursalId == usuario.IdSucursal),
                 data => data.Where(x => x.SucursalId.HasValue && idsSucursales.Contains(x.SucursalId.Value)),
+                data => data.Where(x => x.GestorId == usuario.Id));
+        }
+
+        private async Task<IQueryable<SeguimientoProspeccionesV>> AplicarRestriccionesResumenAsync(
+            IQueryable<SeguimientoProspeccionesV> query)
+        {
+            var usuario = _applicationUser.UsuarioLogeado;
+            if (usuario == null)
+                return query.Where(x => false);
+
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(x => x.IdSucursal).ToList();
+
+            return RestriccionesHelper.AplicarRestricciones(
+                query,
+                usuario,
+                data => data.Where(x => x.SucursalId == usuario.IdSucursal),
+                data => data.Where(x => idsSucursales.Contains(x.SucursalId)),
                 data => data.Where(x => x.GestorId == usuario.Id));
         }
     }

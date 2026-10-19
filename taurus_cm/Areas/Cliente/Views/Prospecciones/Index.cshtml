@@ -124,16 +124,20 @@
                             <div class="form-group col-md-6">
                                 <label for="TipoCliente" class="prospect-label">Tipo de cliente</label>
                                 <select id="TipoCliente" name="TipoCliente" class="form-control">
-                                    @if (Model.TipoCliente == "REACTIVACIONES")
-                                    {
-                                        <option value="NUEVOS">NUEVOS</option>
-                                        <option value="REACTIVACIONES" selected>REACTIVACIONES</option>
-                                    }
-                                    else
-                                    {
-                                        <option value="NUEVOS" selected>NUEVOS</option>
-                                        <option value="REACTIVACIONES">REACTIVACIONES</option>
-                                    }
+                                    <option value="NUEVOS"
+                                            selected="@(Model.TipoCliente == "NUEVOS")">
+                                        NUEVOS
+                                    </option>
+
+                                    <option value="REPRESTAMO"
+                                            selected="@(Model.TipoCliente == "REPRESTAMO")">
+                                        REPRESTAMO
+                                    </option>
+
+                                    <option value="REACTIVACIONES"
+                                            selected="@(Model.TipoCliente == "REACTIVACIONES")">
+                                        REACTIVACIONES
+                                    </option>
                                 </select>
                             </div>
                         </div>
@@ -169,17 +173,6 @@
                         <div class="form-group">
                             <label for="Direccion" class="prospect-label">Direccion</label>
                             <textarea id="Direccion" name="Direccion" class="form-control" rows="2" placeholder="Referencia o direccion del prospecto">@Model.Direccion</textarea>
-                        </div>
-
-                        <div class="form-row">
-                            <div class="form-group col-md-8">
-                                <label for="ResultadoVisita" class="prospect-label">Resultado / observacion</label>
-                                <textarea id="ResultadoVisita" name="ResultadoVisita" class="form-control" rows="2" placeholder="Comentario breve de la visita o contacto">@Model.ResultadoVisita</textarea>
-                            </div>
-                            <div class="form-group col-md-4">
-                                <label for="FechaProximaVisita" class="prospect-label">Proxima visita</label>
-                                <input id="FechaProximaVisita" name="FechaProximaVisita" value="@(Model.FechaProximaVisita.HasValue ? Model.FechaProximaVisita.Value.ToString("yyyy-MM-dd") : "")" type="date" class="form-control" />
-                            </div>
                         </div>
 
                         <div class="d-flex justify-content-end mt-3">
@@ -311,8 +304,6 @@
                 direccion: getValue('#Direccion'),
                 tipoNegocioId: getValue('#TipoNegocioId') ? parseInt(getValue('#TipoNegocioId')) : null,
                 tipoCliente: getValue('#TipoCliente'),
-                resultadoVisita: getValue('#ResultadoVisita'),
-                fechaProximaVisita: getValue('#FechaProximaVisita') || null
             };
 
             $btn.prop('disabled', true);

@@ -137,6 +137,11 @@
                         <span class="badge badge-light ml-1" id="countTodos">0</span>
                     </a>
                 </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="tab-resumen-tab" data-toggle="tab" href="#tab-resumen" role="tab" data-table-id="tablaResumenProspecciones">
+                        Avance de ventas
+                    </a>
+                </li>
             </ul>
 
             <div class="tab-content">
@@ -160,6 +165,24 @@
                         ["TableId"] = "tablaProspeccionesTodos",
                         ["FiltroComentario"] = "0"
                     })
+                </div>
+                <div class="tab-pane fade" id="tab-resumen" role="tabpanel">
+                    <div class="d-flex justify-content-end mb-3">
+                        <button type="button" id="btnDescargarExcelResumen" class="btn btn-success">
+                            <span class="ti ti-file-spreadsheet mr-1"></span> Descargar reporte
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table id="tablaResumenProspecciones" class="table table-bordered table-hover nowrap table-prospecciones" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>Promotor/Gestor</th><th>Prospección</th><th>Nuevo</th><th>Monto</th>
+                                    <th>Représtamo</th><th>Monto</th><th>Reactivación</th><th>Monto</th>
+                                    <th>Total</th><th>Monto total</th><th>Último registro</th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
@@ -193,6 +216,11 @@
                     <div class="form-group">
                         <label class="follow-label" for="comentarioProspeccion">Preview / comentario final</label>
                         <textarea id="comentarioProspeccion" class="form-control" rows="4" maxlength="250"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="follow-label" for="fechaProximaVisita">Próxima visita</label>
+                        <input type="date" id="fechaProximaVisita" class="form-control" />
+                        <small class="text-muted">Opcional. Déjelo vacío si no se programará una próxima visita.</small>
                     </div>
                     <div class="comment-preview" id="previewComentarioProspeccion">Sin comentario.</div>
                 </form>
@@ -235,6 +263,11 @@
                 const tableId = $(this).data('table-id');
                 activeTableId = tableId;
 
+                if (tableId === 'tablaResumenProspecciones') {
+                    inicializarTablaResumen();
+                    return;
+                }
+
                 if (tableId && tablasProspecciones[tableId]) {
                     tablasProspecciones[tableId].columns.adjust();
                     return;
@@ -252,6 +285,7 @@
             });
 
             $('#btnDescargarExcel').on('click', descargarExcelSeguimiento);
+            $('#btnDescargarExcelResumen').on('click', descargarExcelResumen);
 
             $('#sucursalId').on('change', function () {
                 cargarGestores($(this).val());
@@ -278,6 +312,7 @@
                 $('#prospeccionIdComentario').val(id);
                 $('#catalogoComentarioProspeccion').val('').trigger('change');
                 $('#comentarioProspeccion').val('');
+                $('#fechaProximaVisita').val('');
                 $('#previewComentarioProspeccion').text('Cargando comentario...');
                 $('#modalComentarioProspeccionLabel').text('Comentario: ' + nombre);
 
@@ -285,6 +320,7 @@
                     .done(function (response) {
                         const comentario = response.comentario || '';
                         $('#comentarioProspeccion').val(comentario).trigger('input');
+                        $('#fechaProximaVisita').val(response.fechaProximaVisita ? response.fechaProximaVisita.substring(0, 10) : '');
                         $('#modalComentarioProspeccion').modal('show');
                     })
                     .fail(function () {
@@ -341,6 +377,65 @@
             Object.keys(tablasProspecciones).forEach(function (key) {
                 tablasProspecciones[key].ajax.reload();
             });
+            if (tablaResumenProspecciones) tablaResumenProspecciones.ajax.reload();
+        }
+
+        let tablaResumenProspecciones;
+
+        function inicializarTablaResumen() {
+            if (tablaResumenProspecciones) {
+                tablaResumenProspecciones.columns.adjust();
+                return;
+            }
+
+            tablaResumenProspecciones = $('#tablaResumenProspecciones').DataTable({
+                serverSide: true,
+                processing: true,
+                scrollX: true,
+                ajax: function (data, callback) {
+                    data.sucursalId = $('#sucursalId').val() || 0;
+                    data.gestorId = $('#gestorId').val() || 0;
+                    $.ajax({
+                        url: '@Url.Action("SeguimientoResumenTabla", "Prospecciones", new { area = "Cliente" })',
+                        type: 'POST',
+                        data: data,
+                        success: callback,
+                        error: function () { mostrarError('No se pudo cargar el resumen de prospecciones.'); }
+                    });
+                },
+                columns: [
+                    { data: 'gestor', name: 'Gestor' },
+                    { data: 'prospecciones', name: 'Prospecciones' },
+                    { data: 'nuevo', name: 'Nuevo' },
+                    { data: 'montoNuevo', name: 'MontoNuevo', render: renderMonto },
+                    { data: 'represtamo', name: 'Represtamo' },
+                    { data: 'montoReprestamo', name: 'MontoReprestamo', render: renderMonto },
+                    { data: 'reactivacion', name: 'Reactivacion' },
+                    { data: 'montoReactivacion', name: 'MontoReactivacion', render: renderMonto },
+                    { data: 'total', name: 'Total' },
+                    { data: 'montoTotal', name: 'MontoTotal', render: renderMonto },
+                    { data: 'ultimaProspeccion', name: 'UltimaProspeccion', render: renderHora }
+                ],
+                order: [[0, 'asc']],
+                language: { url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json' }
+            });
+        }
+
+        function renderMonto(data) {
+            return data == null ? '0.00' : Number(data).toLocaleString('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function renderHora(data) {
+            if (!data) return '00:00:00';
+            const fecha = new Date(data);
+            return isNaN(fecha.getTime()) ? '' : fecha.toLocaleTimeString('es-NI');
+        }
+
+        function descargarExcelResumen() {
+            const url = '@Url.Action("DescargarExcelResumenProspecciones", "Prospecciones", new { area = "Cliente" })'
+                + '?sucursalId=' + encodeURIComponent($('#sucursalId').val() || '0')
+                + '&gestorId=' + encodeURIComponent($('#gestorId').val() || '0');
+            window.location.href = url;
         }
 
         function cargarConteosProspecciones() {
@@ -382,7 +477,8 @@
         function guardarComentario() {
             const request = {
                 id: parseInt($('#prospeccionIdComentario').val() || '0'),
-                comentario: $('#comentarioProspeccion').val()
+                comentario: $('#comentarioProspeccion').val(),
+                fechaProximaVisita: $('#fechaProximaVisita').val() || null
             };
 
             if (!request.comentario || !request.comentario.trim()) {

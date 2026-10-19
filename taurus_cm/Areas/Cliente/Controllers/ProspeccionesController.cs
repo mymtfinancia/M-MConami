@@ -254,6 +254,57 @@ namespace taurus_cm.Areas.Cliente.Controllers
             return Json(conteos);
         }
 
+        [HttpPost]
+        [SecurityFilter("Seguimiento")]
+        public async Task<IActionResult> SeguimientoResumenTabla(
+            DataTableAjaxRequest dataTableRequest,
+            int sucursalId = 0,
+            int gestorId = 0)
+        {
+            var result = await _prospeccionesDataAccess.ObtenerResumenProspeccionesAsync(
+                dataTableRequest, sucursalId, gestorId);
+            return Json(result);
+        }
+
+        [HttpGet]
+        [SecurityFilter("Seguimiento")]
+        public async Task<IActionResult> DescargarExcelResumenProspecciones(
+            int sucursalId = 0,
+            int gestorId = 0)
+        {
+            var registros = await _prospeccionesDataAccess.ObtenerResumenProspeccionesExcelAsync(
+                sucursalId, gestorId);
+
+            var reporte = registros.Select(x => new
+            {
+                PromotorGestor = x.Gestor,
+                Prospeccion = x.Prospecciones,
+                Nuevo = x.Nuevo,
+                MontoNuevo = x.MontoNuevo,
+                Represtamo = x.Represtamo,
+                MontoReprestamo = x.MontoReprestamo,
+                Reactivacion = x.Reactivacion,
+                MontoReactivacion = x.MontoReactivacion,
+                Total = x.Total,
+                MontoTotal = x.MontoTotal,
+                UltimoRegistro = x.UltimaProspeccion
+            }).ToList();
+
+            using var package = new ExcelPackage();
+            var sheet = package.Workbook.Worksheets.Add("Avance de ventas");
+            sheet.Cells["A1"].Value = registros.FirstOrDefault()?.Sucursal ?? "Todas las sucursales";
+            sheet.Cells["A1:K1"].Merge = true;
+            sheet.Cells["A1"].Style.Font.Bold = true;
+            sheet.Cells["A1"].Style.Font.Size = 16;
+            var range = sheet.Cells["A3"].LoadFromCollection(reporte, true, TableStyles.Medium2);
+            range.AutoFitColumns();
+            if (reporte.Any())
+                sheet.Column(11).Style.Numberformat.Format = "hh:mm:ss";
+
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL,
+                $"Avance_Prospecciones_{DateTime.Now:yyyyMMddHHmmss}.xlsx");
+        }
+
         [HttpGet]
         [SecurityFilter("Seguimiento")]
         public async Task<IActionResult> GestoresPorSucursal(int sucursalId)
@@ -284,10 +335,14 @@ namespace taurus_cm.Areas.Cliente.Controllers
             var comentario = await _context.Prospecciones
                 .AsNoTracking()
                 .Where(x => x.Id == id)
-                .Select(x => x.ResultadoVisita)
+                .Select(x => new { x.ResultadoVisita, x.FechaProximaVisita })
                 .FirstOrDefaultAsync();
 
-            return Json(new { comentario = comentario ?? string.Empty });
+            return Json(new
+            {
+                comentario = comentario?.ResultadoVisita ?? string.Empty,
+                fechaProximaVisita = comentario?.FechaProximaVisita
+            });
         }
 
         [HttpPost]
@@ -307,6 +362,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 return NotFound(new { success = false, message = "No se encontro la prospeccion." });
 
             prospeccion.ResultadoVisita = string.IsNullOrWhiteSpace(request.Comentario) ? null : request.Comentario.Trim();
+            prospeccion.FechaProximaVisita = request.FechaProximaVisita?.Date;
             prospeccion.ModificadoPor = _userLoggedId;
             prospeccion.ModificadoEn = DateTime.Now;
 
