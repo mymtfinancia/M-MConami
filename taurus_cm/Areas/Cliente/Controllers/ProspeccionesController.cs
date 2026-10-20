@@ -559,6 +559,9 @@ namespace taurus_cm.Areas.Cliente.Controllers
             if (string.IsNullOrWhiteSpace(model.Nombre))
                 errores[nameof(model.Nombre)] = "Ingrese el nombre del prospecto.";
 
+            if (string.IsNullOrWhiteSpace(model.Telefono))
+                errores[nameof(model.Telefono)] = "Ingrese el celular del prospecto.";
+
             if (!model.TipoNegocioId.HasValue)
                 errores[nameof(model.TipoNegocioId)] = "Seleccione el tipo de negocio.";
 

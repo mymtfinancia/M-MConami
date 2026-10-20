@@ -165,8 +165,8 @@
                                 <input id="Cedula" name="Cedula" value="@Model.Cedula" class="form-control cedula-prospeccion" placeholder="000-000000-0000A" />
                             </div>
                             <div class="form-group col-md-3">
-                                <label for="Telefono" class="prospect-label">Celular opcional</label>
-                                <input id="Telefono" name="Telefono" value="@Model.Telefono" class="form-control celular-prospeccion" placeholder="0000-0000" inputmode="numeric" />
+                                <label for="Telefono" class="prospect-label">Celular <span class="text-danger">*</span></label>
+                                <input id="Telefono" name="Telefono" value="@Model.Telefono" class="form-control celular-prospeccion required-field" placeholder="0000-0000" inputmode="numeric" required />
                             </div>
                         </div>
 
@@ -204,7 +204,7 @@
                         <div class="font-weight-bold">@Model.SucursalNombre</div>
                     </div>
                     <div class="alert alert-info mb-0">
-                        La cedula y el celular son opcionales. Si se ingresan, se aplicara el formato correcto para evitar datos desordenados.
+                        La cedula es opcional. El celular es obligatorio para registrar la prospeccion.
                     </div>
                 </div>
             </div>
@@ -376,6 +376,11 @@
 
             if (!getValue('#TipoCliente')) {
                 marcarCampoInvalido('#TipoCliente', 'Seleccione el tipo de cliente.');
+                valido = false;
+            }
+
+            if (!getValue('#Telefono').trim()) {
+                marcarCampoInvalido('#Telefono', 'Ingrese el celular del prospecto.');
                 valido = false;
             }
 
