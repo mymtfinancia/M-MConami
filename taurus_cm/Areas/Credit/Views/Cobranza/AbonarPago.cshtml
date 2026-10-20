@@ -4,6 +4,7 @@
     ViewData["Title"] = "Abonos";
 
     string telefono = this.ViewBag.Telefono;
+    string urlUbicacion = ViewBag.UrlUbicacion as string;
     int idGestion = this.ViewBag.IdGestion;
     List<PlanDePagoV> planPago = this.ViewBag.PlanPago;
     List<PagosV> pagos = this.ViewBag.Historico;
@@ -304,6 +305,28 @@
                                 </div>
                             </div>
                             <div class="tab-pane fade" id="info">
+                                <div class="form-row">
+                                    <div class="form-group col-12">
+                                        <label class="form-label">URL de ubicación del cliente</label>
+                                        <div class="input-group">
+                                            <input type="text" class="form-control js-url-ubicacion-cobranza"
+                                                   data-id-cliente="@Model.IdCliente" maxlength="500"
+                                                   value="@urlUbicacion" placeholder="https://maps.google.com/..." />
+                                            <div class="input-group-append">
+                                                <button type="button" class="btn btn-info js-guardar-url-cobranza">
+                                                    <i class="fa fa-save"></i> Guardar
+                                                </button>
+                                            </div>
+                                        </div>
+                                        @if (!string.IsNullOrWhiteSpace(urlUbicacion))
+                                        {
+                                            <a class="d-inline-block mt-1" href="@urlUbicacion" target="_blank" rel="noopener noreferrer">
+                                                <i class="fa fa-map-marker-alt"></i> Abrir ubicación
+                                            </a>
+                                        }
+                                        <small class="form-text text-muted">Use una URL http:// o https://</small>
+                                    </div>
+                                </div>
                                 <div class="form-row">
                                     <div class="form-group col-sm-12 col">
                                         <label class="form-label">Oficial de crédito</label>
@@ -756,6 +779,45 @@
                         maximumFractionDigits: 2
                     });
                 }
+
+                $(document).on('click', '.js-guardar-url-cobranza', function () {
+                    const $input = $('.js-url-ubicacion-cobranza');
+                    const idCliente = parseInt($input.data('id-cliente'), 10);
+                    const urlUbicacion = ($input.val() || '').toString().trim();
+
+                    if (!idCliente) {
+                        toastr.warning('No se pudo identificar al cliente.');
+                        return;
+                    }
+
+                    if (urlUbicacion && !/^https?:\/\/[^\s]+$/i.test(urlUbicacion)) {
+                        toastr.warning('La URL no es válida. Use una dirección que inicie con http:// o https://.');
+                        $input.focus();
+                        return;
+                    }
+
+                    const $button = $(this).prop('disabled', true);
+                    $.ajax({
+                        url: '@Url.Action("ActualizarUrlUbicacion", "Operaciones", new { Area = "Credit" })',
+                        type: 'POST',
+                        dataType: 'json',
+                        data: { idCliente: idCliente, urlUbicacion: urlUbicacion }
+                    })
+                    .done(function (response) {
+                        if (response && response.success) {
+                            toastr.success(response.message || 'URL actualizada correctamente.');
+                            setTimeout(() => location.reload(), 700);
+                        } else {
+                            toastr.warning(response?.message || 'No se pudo actualizar la URL.');
+                        }
+                    })
+                    .fail(function () {
+                        toastr.error('Error actualizando la URL de ubicación.');
+                    })
+                    .always(function () {
+                        $button.prop('disabled', false);
+                    });
+                });
             })
         </script>
     }

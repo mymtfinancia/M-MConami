@@ -63,22 +63,79 @@ function sendTextMessage(number, message, callback) {
 
 function obtenerGeolocalizacion() {
     return new Promise((resolve, reject) => {
-        if ("geolocation" in navigator) {
-            navigator.geolocation.getCurrentPosition((position) => {
-                resolve(position.coords);
-            }, (error) => {
-                reject(error);
-            }
-            );
-        } else {
-            reject(new Error("La geolocalización no está disponible en este navegador."));
+
+        if (!navigator.geolocation) {
+            reject(new Error("Geolocalización no disponible."));
+            return;
         }
+
+        let mejorUbicacion = null;
+        let watchId = null;
+        let timeoutId = null;
+        let finalizado = false;
+
+        const finalizar = (error = null) => {
+            if (finalizado) return;
+            finalizado = true;
+
+            if (watchId !== null) {
+                navigator.geolocation.clearWatch(watchId);
+            }
+
+            clearTimeout(timeoutId);
+
+            if (mejorUbicacion) {
+                resolve(mejorUbicacion);
+            } else {
+                reject(error || new Error("No se pudo obtener la ubicación."));
+            }
+        };
+
+        watchId = navigator.geolocation.watchPosition(
+            (position) => {
+
+                const coords = position.coords;
+
+                console.log("Precisión GPS:", coords.accuracy, "metros");
+
+                if (
+                    !mejorUbicacion ||
+                    coords.accuracy < mejorUbicacion.accuracy
+                ) {
+                    mejorUbicacion = {
+                        latitude: coords.latitude,
+                        longitude: coords.longitude,
+                        accuracy: coords.accuracy,
+                        timestamp: position.timestamp
+                    };
+                }
+
+                // Precisión objetivo: 15 metros
+                if (coords.accuracy <= 15) {
+                    finalizar();
+                }
+
+            },
+            (error) => {
+                finalizar(error);
+            },
+            {
+                enableHighAccuracy: true,
+                maximumAge: 0,
+                timeout: 20000
+            }
+        );
+
+        // Esperar como máximo 30 segundos
+        timeoutId = setTimeout(() => {
+            finalizar();
+        }, 30000);
     });
 }
 function saveCurrentGeoData() {
     obtenerGeolocalizacion()
         .then((coords) => {
-
+            console.log(coords)
             const url = `${basePath}Core/GeoData/SaveGeoData`;
             var settings = {
                 "async": true,

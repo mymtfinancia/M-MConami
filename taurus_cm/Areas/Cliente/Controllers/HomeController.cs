@@ -809,6 +809,9 @@ namespace taurus_cm.Areas.Cliente.Controllers
         {
             try
             {
+                if (!EsUrlUbicacionValida(cliente.UrlUbicacion))
+                    return Json(new { Success = false, Message = "La URL de ubicación no es válida. Use una dirección que inicie con http:// o https://." });
+
                 await _unitOfWork.DatosGeneralesCliente.ActualizarDatosCliente(cliente, credito);
                 _unitOfWork.Dispose();
 
@@ -832,6 +835,9 @@ namespace taurus_cm.Areas.Cliente.Controllers
         {
             try
             {
+                if (!EsUrlUbicacionValida(cliente.UrlUbicacion))
+                    return Json(new { Success = false, Message = "La URL de ubicación no es válida. Use una dirección que inicie con http:// o https://." });
+
                 //Validar que el cliente con la cedula no exista.
                 DatosGeneralesCliente clienteActual = await _unitOfWork.DatosGeneralesCliente.ObtenerClientePorCedula(cliente.Cedula);
                 if (clienteActual != null && clienteActual.Id > 0)
@@ -882,6 +888,9 @@ namespace taurus_cm.Areas.Cliente.Controllers
         {
             try
             {
+                if (!EsUrlUbicacionValida(cliente.UrlUbicacion))
+                    return Json(new { Success = false, Message = "La URL de ubicación no es válida. Use una dirección que inicie con http:// o https://." });
+
                 accion = accion + "";
                 if ((accion.ToLower().Equals("represtamo") || accion.ToLower().Equals("reestructuracion")) && cliente.Id > 0)
                 {
@@ -903,6 +912,16 @@ namespace taurus_cm.Areas.Cliente.Controllers
             {
                 return Json(new { Success = false, Message = ex.Message });
             }
+        }
+
+        private static bool EsUrlUbicacionValida(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url))
+                return true;
+
+            return Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri)
+                && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+                && !string.IsNullOrWhiteSpace(uri.Host);
         }
 
         public async Task<IActionResult> CalcularCuota(int modalidad, decimal capital, decimal seguro, decimal interesMensual, decimal plazoMeses,

@@ -69,6 +69,11 @@ namespace taurus_cm.Areas.Credit.Controllers
             List<PlanDePagoV> planPago = await _context.PlanDePagoV.Where(a => a.IdCredito == cartera.IdCredito).ToListAsync();
             List<PagosV> pagos = await _context.PagosV.Where(a => a.IdCredito == cartera.IdCredito).ToListAsync();
             string telefonoCliente = _context.InformacionClienteV.Where(a => a.Id == cartera.IdCliente).Select(s => s.Celular).FirstOrDefault();
+            string urlUbicacion = await _context.DatosGeneralesCliente
+                .AsNoTracking()
+                .Where(a => a.Id == cartera.IdCliente)
+                .Select(a => a.UrlUbicacion)
+                .FirstOrDefaultAsync();
             var excusas = await _context.Excusas.Where(a => a.Activo == true).ToListAsync();
 
             //obtener arreglos del dia y del cliente actual 
@@ -84,6 +89,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             this.ViewBag.Historico = pagos;
             this.ViewBag.DiaCerrado = diaCerrado;
             this.ViewBag.Telefono = telefonoCliente;
+            this.ViewBag.UrlUbicacion = urlUbicacion;
             this.ViewBag.Excusas = excusas;
             this.ViewBag.EsCumple = infoCliente?.EsCumpleHoy;
             this.ViewBag.Arreglo = arreglo;
@@ -426,6 +432,11 @@ namespace taurus_cm.Areas.Credit.Controllers
                data => data.Where(a => idsSucursales.Contains(a.IdSucursal.Value)).ToList(),
                data => data.Where(a => a.IdPromotor == usuarioLogeado.Id).ToList());
 
+            this.ViewBag.UrlUbicaciones = await _context.DatosGeneralesCliente
+                .AsNoTracking()
+                .Where(c => model.Select(r => r.IdCliente).Contains(c.Id) && c.UrlUbicacion != null && c.UrlUbicacion != "")
+                .ToDictionaryAsync(c => c.Id, c => c.UrlUbicacion);
+
             promotores = RestriccionesHelper.AplicarRestricciones_SP(
                promotores,
                _applicationUser.UsuarioLogeado,
@@ -478,6 +489,11 @@ namespace taurus_cm.Areas.Credit.Controllers
                 model = model.Where(a => a.IdEstadoEnRuta == idFiltroEstadoRuta).ToList();
             if (!string.IsNullOrEmpty(barrio))
                 model = model.Where(a => a.BarrioComarca.ToUpper().Contains(barrio.ToUpper())).ToList();
+
+            this.ViewBag.UrlUbicaciones = await _context.DatosGeneralesCliente
+                .AsNoTracking()
+                .Where(c => model.Select(r => r.IdCliente).Contains(c.Id) && c.UrlUbicacion != null && c.UrlUbicacion != "")
+                .ToDictionaryAsync(c => c.Id, c => c.UrlUbicacion);
 
             await _context.DisposeAsync();
 

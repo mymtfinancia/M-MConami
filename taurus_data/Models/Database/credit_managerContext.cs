@@ -47,6 +47,8 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<BilletajeArqueo> BilletajeArqueo { get; set; }
 
+    public virtual DbSet<BitacoraActualizacionUbicacion> BitacoraActualizacionUbicacion { get; set; }
+
     public virtual DbSet<BitacoraCambios> BitacoraCambios { get; set; }
 
     public virtual DbSet<Bonificaciones> Bonificaciones { get; set; }
@@ -1087,6 +1089,24 @@ public partial class credit_managerContext : DbContext
                 .HasConstraintName("FK_BilletajeArqueo_Cajas");
         });
 
+        modelBuilder.Entity<BitacoraActualizacionUbicacion>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Bitacora__3214EC070E3144AC");
+
+            entity.ToTable("BitacoraActualizacionUbicacion", "Cliente");
+
+            entity.Property(e => e.ModificadoEn)
+                .HasDefaultValueSql("(getdate())")
+                .HasColumnType("datetime");
+            entity.Property(e => e.UrlAnterior)
+                .HasMaxLength(450)
+                .IsUnicode(false);
+            entity.Property(e => e.UrlNueva)
+                .IsRequired()
+                .HasMaxLength(450)
+                .IsUnicode(false);
+        });
+
         modelBuilder.Entity<BitacoraCambios>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PK__Bitacora__3214EC07BFDF5153");
@@ -1489,6 +1509,9 @@ public partial class credit_managerContext : DbContext
                 .HasMaxLength(16)
                 .IsUnicode(false);
             entity.Property(e => e.TotalRecibidoHoy).HasColumnType("decimal(38, 2)");
+            entity.Property(e => e.UrlUbicacion)
+                .HasMaxLength(450)
+                .IsUnicode(false);
         });
 
         modelBuilder.Entity<CarteraRecuperacionV>(entity =>
@@ -2853,6 +2876,9 @@ public partial class credit_managerContext : DbContext
                 .IsUnicode(false);
             entity.Property(e => e.TiempoResidir)
                 .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.UrlUbicacion)
+                .HasMaxLength(450)
                 .IsUnicode(false);
         });
 
@@ -4798,6 +4824,9 @@ public partial class credit_managerContext : DbContext
                 .HasMaxLength(16)
                 .IsUnicode(false);
             entity.Property(e => e.TotalRecibidoHoy).HasColumnType("decimal(38, 2)");
+            entity.Property(e => e.UrlUbicacion)
+                .HasMaxLength(450)
+                .IsUnicode(false);
         });
 
         modelBuilder.Entity<Logs>(entity =>

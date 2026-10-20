@@ -167,6 +167,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Cliente].[BitacoraActualizacionUbicacion]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Cliente].[DatosConyugue]",
          "ObjectType": 0
       },
