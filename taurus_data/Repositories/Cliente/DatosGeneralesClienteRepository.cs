@@ -94,6 +94,7 @@ namespace taurus_data.Repositories
                     temCliente.IdDepartamento = cliente.IdDepartamento;
                     temCliente.NumeroDependientes = cliente.NumeroDependientes;
                     temCliente.ExperienciaCredito = cliente.ExperienciaCredito;
+                    temCliente.UrlUbicacion = cliente.UrlUbicacion;
 
                     await _dbContext.SaveChangesAsync();
 
@@ -238,6 +239,9 @@ namespace taurus_data.Repositories
                     temCliente.IdDepartamento = cliente.IdDepartamento;
                     temCliente.NumeroDependientes = cliente.NumeroDependientes;
                     temCliente.ExperienciaCredito = cliente.ExperienciaCredito;
+                    temCliente.UrlUbicacion = string.IsNullOrWhiteSpace(cliente.UrlUbicacion)
+                        ? null
+                        : cliente.UrlUbicacion.Trim();
 
                     await _dbContext.SaveChangesAsync();
                 }

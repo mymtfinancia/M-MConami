@@ -47,6 +47,8 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<BilletajeArqueo> BilletajeArqueo { get; set; }
 
+    public virtual DbSet<BitacoraActualizacionUbicacion> BitacoraActualizacionUbicacion { get; set; }
+
     public virtual DbSet<BitacoraCambios> BitacoraCambios { get; set; }
 
     public virtual DbSet<Bonificaciones> Bonificaciones { get; set; }
@@ -79,6 +81,8 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<ClientesInactivos> ClientesInactivos { get; set; }
 
+    public virtual DbSet<ClientesInactivosComiteV> ClientesInactivosComiteV { get; set; }
+
     public virtual DbSet<ClientesReprestamo> ClientesReprestamo { get; set; }
 
     public virtual DbSet<CobroDelDia> CobroDelDia { get; set; }
@@ -89,6 +93,8 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<ComentarioComiteMora> ComentarioComiteMora { get; set; }
 
+    public virtual DbSet<ComentariosProspeccion> ComentariosProspeccion { get; set; }
+
     public virtual DbSet<ComisionesMensualesRhV> ComisionesMensualesRhV { get; set; }
 
     public virtual DbSet<ComisionesMensualesV> ComisionesMensualesV { get; set; }
@@ -96,6 +102,10 @@ public partial class credit_managerContext : DbContext
     public virtual DbSet<ComisionesRevisionRh> ComisionesRevisionRh { get; set; }
 
     public virtual DbSet<ComisionesRevisionRhV> ComisionesRevisionRhV { get; set; }
+
+    public virtual DbSet<ComiteInactivos> ComiteInactivos { get; set; }
+
+    public virtual DbSet<ComiteInactivosV> ComiteInactivosV { get; set; }
 
     public virtual DbSet<ComiteMoraHistorico> ComiteMoraHistorico { get; set; }
 
@@ -303,6 +313,10 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<PromotoresV> PromotoresV { get; set; }
 
+    public virtual DbSet<Prospecciones> Prospecciones { get; set; }
+
+    public virtual DbSet<ProspeccionesV> ProspeccionesV { get; set; }
+
     public virtual DbSet<Puesto> Puesto { get; set; }
 
     public virtual DbSet<RangoFechaSoliAdelanto> RangoFechaSoliAdelanto { get; set; }
@@ -324,6 +338,8 @@ public partial class credit_managerContext : DbContext
     public virtual DbSet<RutaTrabajo> RutaTrabajo { get; set; }
 
     public virtual DbSet<SaldosPorPromotorV> SaldosPorPromotorV { get; set; }
+
+    public virtual DbSet<SeguimientoProspeccionesV> SeguimientoProspeccionesV { get; set; }
 
     public virtual DbSet<SituacionCredito> SituacionCredito { get; set; }
 
@@ -1073,6 +1089,24 @@ public partial class credit_managerContext : DbContext
                 .HasConstraintName("FK_BilletajeArqueo_Cajas");
         });
 
+        modelBuilder.Entity<BitacoraActualizacionUbicacion>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Bitacora__3214EC070E3144AC");
+
+            entity.ToTable("BitacoraActualizacionUbicacion", "Cliente");
+
+            entity.Property(e => e.ModificadoEn)
+                .HasDefaultValueSql("(getdate())")
+                .HasColumnType("datetime");
+            entity.Property(e => e.UrlAnterior)
+                .HasMaxLength(450)
+                .IsUnicode(false);
+            entity.Property(e => e.UrlNueva)
+                .IsRequired()
+                .HasMaxLength(450)
+                .IsUnicode(false);
+        });
+
         modelBuilder.Entity<BitacoraCambios>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PK__Bitacora__3214EC07BFDF5153");
@@ -1475,6 +1509,9 @@ public partial class credit_managerContext : DbContext
                 .HasMaxLength(16)
                 .IsUnicode(false);
             entity.Property(e => e.TotalRecibidoHoy).HasColumnType("decimal(38, 2)");
+            entity.Property(e => e.UrlUbicacion)
+                .HasMaxLength(450)
+                .IsUnicode(false);
         });
 
         modelBuilder.Entity<CarteraRecuperacionV>(entity =>
@@ -1815,6 +1852,51 @@ public partial class credit_managerContext : DbContext
                 .IsUnicode(false);
         });
 
+        modelBuilder.Entity<ClientesInactivosComiteV>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("ClientesInactivosComite_V", "Reporte");
+
+            entity.Property(e => e.CanceladoEn).HasColumnType("date");
+            entity.Property(e => e.Cedula)
+                .IsRequired()
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.Celular)
+                .HasMaxLength(16)
+                .IsUnicode(false);
+            entity.Property(e => e.Clasificacion)
+                .HasMaxLength(5)
+                .IsUnicode(false);
+            entity.Property(e => e.Cliente)
+                .IsRequired()
+                .HasMaxLength(201)
+                .IsUnicode(false);
+            entity.Property(e => e.ComentarioHoy).HasMaxLength(500);
+            entity.Property(e => e.DireccionDomicilio)
+                .IsRequired()
+                .HasMaxLength(500)
+                .IsUnicode(false);
+            entity.Property(e => e.EstadoCancelacion)
+                .IsRequired()
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.FechaCancelacion).HasColumnType("datetime");
+            entity.Property(e => e.FechaComite).HasColumnType("date");
+            entity.Property(e => e.FechaUltimoPago).HasColumnType("date");
+            entity.Property(e => e.Promotor)
+                .IsRequired()
+                .HasMaxLength(511)
+                .IsUnicode(false);
+            entity.Property(e => e.Sucursal)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.TipoNegocio)
+                .HasMaxLength(300)
+                .IsUnicode(false);
+        });
+
         modelBuilder.Entity<ClientesReprestamo>(entity =>
         {
             entity
@@ -2006,6 +2088,19 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.Orden).HasAnnotation("Relational:DefaultConstraintName", "DF_ComentarioComiteMora_Orden");
         });
 
+        modelBuilder.Entity<ComentariosProspeccion>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Comentar__3214EC0744610E95");
+
+            entity.ToTable("ComentariosProspeccion", "Catalogo");
+
+            entity.Property(e => e.Activo).HasDefaultValue(true);
+            entity.Property(e => e.Descripcion)
+                .IsRequired()
+                .HasMaxLength(250)
+                .IsUnicode(false);
+        });
+
         modelBuilder.Entity<ComisionesMensualesRhV>(entity =>
         {
             entity
@@ -2093,6 +2188,67 @@ public partial class credit_managerContext : DbContext
                 .HasMaxLength(50)
                 .IsUnicode(false);
             entity.Property(e => e.UserId).HasMaxLength(450);
+        });
+
+        modelBuilder.Entity<ComiteInactivos>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__ComiteIn__3214EC07AEBC2F47");
+
+            entity.ToTable("ComiteInactivos", "Credito");
+
+            entity.Property(e => e.CreadoEn)
+                .HasDefaultValueSql("(getdate())")
+                .HasColumnType("datetime");
+            entity.Property(e => e.Descripcion).HasMaxLength(500);
+            entity.Property(e => e.FechaComite).HasColumnType("date");
+            entity.Property(e => e.ModificadoEn).HasColumnType("datetime");
+        });
+
+        modelBuilder.Entity<ComiteInactivosV>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("ComiteInactivos_V", "Credito");
+
+            entity.Property(e => e.CanceladoEn).HasColumnType("date");
+            entity.Property(e => e.Cedula)
+                .IsRequired()
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.Celular)
+                .HasMaxLength(16)
+                .IsUnicode(false);
+            entity.Property(e => e.Clasificacion)
+                .HasMaxLength(5)
+                .IsUnicode(false);
+            entity.Property(e => e.Cliente)
+                .IsRequired()
+                .HasMaxLength(201)
+                .IsUnicode(false);
+            entity.Property(e => e.CreadoEn).HasColumnType("datetime");
+            entity.Property(e => e.Descripcion).HasMaxLength(500);
+            entity.Property(e => e.DireccionDomicilio)
+                .IsRequired()
+                .HasMaxLength(500)
+                .IsUnicode(false);
+            entity.Property(e => e.EstadoCancelacion)
+                .IsRequired()
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.FechaCancelacion).HasColumnType("datetime");
+            entity.Property(e => e.FechaComite).HasColumnType("date");
+            entity.Property(e => e.FechaUltimoPago).HasColumnType("date");
+            entity.Property(e => e.ModificadoEn).HasColumnType("datetime");
+            entity.Property(e => e.Promotor)
+                .IsRequired()
+                .HasMaxLength(511)
+                .IsUnicode(false);
+            entity.Property(e => e.Sucursal)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.TipoNegocio)
+                .HasMaxLength(300)
+                .IsUnicode(false);
         });
 
         modelBuilder.Entity<ComiteMoraHistorico>(entity =>
@@ -2720,6 +2876,9 @@ public partial class credit_managerContext : DbContext
                 .IsUnicode(false);
             entity.Property(e => e.TiempoResidir)
                 .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.UrlUbicacion)
+                .HasMaxLength(450)
                 .IsUnicode(false);
         });
 
@@ -4665,6 +4824,9 @@ public partial class credit_managerContext : DbContext
                 .HasMaxLength(16)
                 .IsUnicode(false);
             entity.Property(e => e.TotalRecibidoHoy).HasColumnType("decimal(38, 2)");
+            entity.Property(e => e.UrlUbicacion)
+                .HasMaxLength(450)
+                .IsUnicode(false);
         });
 
         modelBuilder.Entity<Logs>(entity =>
@@ -5509,6 +5671,82 @@ public partial class credit_managerContext : DbContext
                 .IsUnicode(false);
         });
 
+        modelBuilder.Entity<Prospecciones>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Prospecc__3214EC07D8B4275E");
+
+            entity.ToTable("Prospecciones", "Credito");
+
+            entity.Property(e => e.Cedula)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.ComentarioSupervisor)
+                .HasMaxLength(250)
+                .IsUnicode(false);
+            entity.Property(e => e.CreadoEn).HasColumnType("datetime");
+            entity.Property(e => e.Direccion)
+                .HasMaxLength(250)
+                .IsUnicode(false);
+            entity.Property(e => e.FechaProximaVisita).HasColumnType("datetime");
+            entity.Property(e => e.ModificadoEn).HasColumnType("datetime");
+            entity.Property(e => e.Nombre)
+                .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.ResultadoVisita)
+                .HasMaxLength(250)
+                .IsUnicode(false);
+            entity.Property(e => e.Telefono)
+                .IsRequired()
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.TipoCliente)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<ProspeccionesV>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("Prospecciones_V", "Credito");
+
+            entity.Property(e => e.Cedula)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.ComentarioSupervisor)
+                .HasMaxLength(250)
+                .IsUnicode(false);
+            entity.Property(e => e.CreadoEn).HasColumnType("datetime");
+            entity.Property(e => e.Direccion)
+                .HasMaxLength(250)
+                .IsUnicode(false);
+            entity.Property(e => e.EstadoProximaVisita)
+                .IsRequired()
+                .HasMaxLength(13)
+                .IsUnicode(false);
+            entity.Property(e => e.FechaProximaVisita).HasColumnType("datetime");
+            entity.Property(e => e.ModificadoEn).HasColumnType("datetime");
+            entity.Property(e => e.Nombre)
+                .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.ResultadoVisita)
+                .HasMaxLength(250)
+                .IsUnicode(false);
+            entity.Property(e => e.Sucursal)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.Telefono)
+                .IsRequired()
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.TipoCliente)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.TipoNegocio)
+                .HasMaxLength(300)
+                .IsUnicode(false);
+        });
+
         modelBuilder.Entity<Puesto>(entity =>
         {
             entity.HasKey(e => e.Id).HasName("PK__Puesto__3214EC07873D7A7E");
@@ -5747,6 +5985,26 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.SaldoIntCorriente).HasColumnType("decimal(38, 2)");
             entity.Property(e => e.SaldoOtrosGastos).HasColumnType("decimal(38, 2)");
             entity.Property(e => e.SaldoTotal).HasColumnType("decimal(38, 2)");
+        });
+
+        modelBuilder.Entity<SeguimientoProspeccionesV>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("SeguimientoProspecciones_V", "Credito");
+
+            entity.Property(e => e.Gestor)
+                .IsRequired()
+                .HasMaxLength(511)
+                .IsUnicode(false);
+            entity.Property(e => e.MontoNuevo).HasColumnType("decimal(38, 2)");
+            entity.Property(e => e.MontoReactivacion).HasColumnType("decimal(38, 2)");
+            entity.Property(e => e.MontoReprestamo).HasColumnType("decimal(38, 2)");
+            entity.Property(e => e.MontoTotal).HasColumnType("decimal(38, 2)");
+            entity.Property(e => e.Sucursal)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.UltimaProspeccion).HasColumnType("datetime");
         });
 
         modelBuilder.Entity<SituacionCredito>(entity =>

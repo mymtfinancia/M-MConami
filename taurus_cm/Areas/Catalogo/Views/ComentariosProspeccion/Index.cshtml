@@ -1,0 +1,181 @@
+@{
+    ViewData["Title"] = "Comentarios de prospeccion";
+}
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <h4 class="text-success mb-1"><i class="far fa-comments"></i> Comentarios de prospeccion</h4>
+                <small class="text-muted">Plantillas usadas para el seguimiento de prospecciones.</small>
+            </div>
+            <button type="button" class="btn btn-success" id="btnNuevoComentario">
+                <i class="fas fa-plus"></i> Agregar
+            </button>
+        </div>
+        <div class="card-datatable p-3">
+            <table id="tablaComentariosProspeccion" class="table table-bordered table-hover display nowrap" style="width:100%">
+                <thead>
+                    <tr>
+                        <th>Descripcion</th>
+                        <th>Orden</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalComentarioCatalogo" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title">Comentario de prospeccion</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Cerrar">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="frmComentarioCatalogo">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="comentarioId" value="0" />
+                    <div class="form-group">
+                        <label>Descripcion</label>
+                        <textarea id="comentarioDescripcion" class="form-control" rows="4" maxlength="250"></textarea>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label>Orden</label>
+                            <input type="number" id="comentarioOrden" class="form-control" value="0" />
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label>Estado</label>
+                            <select id="comentarioActivo" class="form-control">
+                                <option value="true">Activo</option>
+                                <option value="false">Inactivo</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-success" id="btnGuardarComentarioCatalogo">Guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+}
+
+@section Scripts {
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script>
+        let tablaComentarios;
+
+        $(function () {
+            tablaComentarios = $('#tablaComentariosProspeccion').DataTable({
+                serverSide: true,
+                processing: true,
+                ajax: {
+                    url: '@Url.Action("Tabla", "ComentariosProspeccion", new { area = "Catalogo" })',
+                    type: 'POST'
+                },
+                columns: [
+                    { data: 'descripcion', name: 'Descripcion' },
+                    { data: 'orden', name: 'Orden' },
+                    { data: 'activo', name: 'Activo', render: renderEstado },
+                    { data: 'id', name: 'Id', orderable: false, searchable: false, render: renderAcciones }
+                ],
+                order: [[1, 'asc']],
+                language: { url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json' }
+            });
+
+            $('#btnNuevoComentario').on('click', function () {
+                limpiarModal();
+                $('#modalComentarioCatalogo').modal('show');
+            });
+
+            $(document).on('click', '.btn-editar-comentario', function () {
+                const item = $(this).data('item');
+                $('#comentarioId').val(item.id);
+                $('#comentarioDescripcion').val(item.descripcion);
+                $('#comentarioOrden').val(item.orden);
+                $('#comentarioActivo').val(item.activo ? 'true' : 'false');
+                $('#modalComentarioCatalogo').modal('show');
+            });
+
+            $(document).on('click', '.btn-estado-comentario', function () {
+                const id = $(this).data('id');
+                $.ajax({
+                    url: '@Url.Action("CambiarEstado", "ComentariosProspeccion", new { area = "Catalogo" })',
+                    type: 'POST',
+                    data: { id: id },
+                    headers: { RequestVerificationToken: $('#frmComentarioCatalogo input[name="__RequestVerificationToken"]').val() },
+                    success: function (response) {
+                        tablaComentarios.ajax.reload(null, false);
+                        if (window.toastr) toastr.success(response.message);
+                    }
+                });
+            });
+
+            $('#btnGuardarComentarioCatalogo').on('click', guardarComentario);
+        });
+
+        function guardarComentario() {
+            const request = {
+                id: parseInt($('#comentarioId').val() || '0'),
+                descripcion: $('#comentarioDescripcion').val(),
+                orden: parseInt($('#comentarioOrden').val() || '0'),
+                activo: $('#comentarioActivo').val() === 'true'
+            };
+
+            if (!request.descripcion || !request.descripcion.trim()) {
+                alert('Ingrese la descripcion.');
+                return;
+            }
+
+            $.ajax({
+                url: '@Url.Action("Guardar", "ComentariosProspeccion", new { area = "Catalogo" })',
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                data: JSON.stringify(request),
+                headers: { RequestVerificationToken: $('#frmComentarioCatalogo input[name="__RequestVerificationToken"]').val() },
+                success: function (response) {
+                    $('#modalComentarioCatalogo').modal('hide');
+                    tablaComentarios.ajax.reload(null, false);
+                    if (window.toastr) toastr.success(response.message);
+                },
+                error: function () {
+                    alert('No se pudo guardar el comentario.');
+                }
+            });
+        }
+
+        function limpiarModal() {
+            $('#comentarioId').val(0);
+            $('#comentarioDescripcion').val('');
+            $('#comentarioOrden').val(0);
+            $('#comentarioActivo').val('true');
+        }
+
+        function renderEstado(data) {
+            return data
+                ? '<span class="badge badge-success">Activo</span>'
+                : '<span class="badge badge-secondary">Inactivo</span>';
+        }
+
+        function renderAcciones(data, type, row) {
+            const json = JSON.stringify(row).replace(/'/g, '&#39;');
+            const estadoTexto = row.activo ? 'Inactivar' : 'Activar';
+            return `<div class="btn-group btn-group-sm">
+                        <button type="button" class="btn btn-info btn-editar-comentario" data-item='${json}'>Editar</button>
+                        <button type="button" class="btn btn-outline-secondary btn-estado-comentario" data-id="${data}">${estadoTexto}</button>
+                    </div>`;
+        }
+    </script>
+}

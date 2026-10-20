@@ -51,6 +51,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Catalogo].[ComentariosProspeccion]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Catalogo].[Departamentos]",
          "ObjectType": 0
       },
@@ -163,6 +167,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Cliente].[BitacoraActualizacionUbicacion]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Cliente].[DatosConyugue]",
          "ObjectType": 0
       },
@@ -251,6 +259,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[Credito].[ComiteInactivos]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[Credito].[ConsultaCrediticia]",
          "ObjectType": 0
       },
@@ -284,6 +296,10 @@
       },
       {
          "Name": "[Credito].[PlanDePago]",
+         "ObjectType": 0
+      },
+      {
+         "Name": "[Credito].[Prospecciones]",
          "ObjectType": 0
       },
       {
@@ -583,6 +599,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Credito].[ComiteInactivos_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Credito].[CosechaColocacion_V]",
          "ObjectType": 3
       },
@@ -616,6 +636,14 @@
       },
       {
          "Name": "[Credito].[PlanDePago_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Credito].[Prospecciones_V]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Credito].[SeguimientoProspecciones_V]",
          "ObjectType": 3
       },
       {
@@ -660,6 +688,10 @@
       },
       {
          "Name": "[Reporte].[ClientesInactivos]",
+         "ObjectType": 3
+      },
+      {
+         "Name": "[Reporte].[ClientesInactivosComite_V]",
          "ObjectType": 3
       },
       {

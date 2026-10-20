@@ -89,6 +89,12 @@ BEGIN
         IF OBJECT_ID('RH.VacacionCierreMensual', 'U') IS NOT NULL
             DELETE FROM RH.VacacionCierreMensual;
 
+        IF OBJECT_ID('RH.SolicitudVacacionAjusteBitacora', 'U') IS NOT NULL
+            DELETE FROM RH.SolicitudVacacionAjusteBitacora;
+
+        IF OBJECT_ID('RH.SolicitudVacacionDetalle', 'U') IS NOT NULL
+            DELETE FROM RH.SolicitudVacacionDetalle;
+
         IF OBJECT_ID('RH.SolicitudVacacion', 'U') IS NOT NULL
             DELETE FROM RH.SolicitudVacacion;
 

@@ -1,5 +1,8 @@
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using System.Data;
 using System.Globalization;
+using System.Text.Json;
 using taurus_cm.Models.RecursosHumanos.ViewModel;
 using taurus_data.Constants;
 using taurus_data.Interfaces;
@@ -540,9 +543,39 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             DateTime fechaFin,
             string? observacionEmpleado,
             Guid usuarioId,
-            decimal? diasSolicitadosManual)
+            decimal? diasSolicitadosManual,
+            string? detalleJson = null)
         {
             var empleadoSeleccionadoId = await ResolverEmpleadoSolicitudAsync(empleadoId);
+            var detalle = ConstruirDetalleSolicitudVacacion(detalleJson);
+
+            if (detalle.Rows.Count > 0)
+            {
+                await _context.Database.ExecuteSqlRawAsync(
+                    @"EXEC RH.sp_GuardarSolicitudVacacion
+                        @SolicitudVacacionId,
+                        @EmpleadoId,
+                        @FechaInicio,
+                        @FechaFin,
+                        @ObservacionEmpleado,
+                        @UsuarioId,
+                        @MotivoAjuste,
+                        @Detalle",
+                    new SqlParameter("@SolicitudVacacionId", SqlDbType.Int) { Value = DBNull.Value },
+                    new SqlParameter("@EmpleadoId", SqlDbType.Int) { Value = empleadoSeleccionadoId },
+                    new SqlParameter("@FechaInicio", SqlDbType.Date) { Value = fechaInicio.Date },
+                    new SqlParameter("@FechaFin", SqlDbType.Date) { Value = fechaFin.Date },
+                    new SqlParameter("@ObservacionEmpleado", SqlDbType.NVarChar, 500) { Value = (object?)observacionEmpleado ?? DBNull.Value },
+                    new SqlParameter("@UsuarioId", SqlDbType.UniqueIdentifier) { Value = usuarioId },
+                    new SqlParameter("@MotivoAjuste", SqlDbType.NVarChar, 500) { Value = DBNull.Value },
+                    new SqlParameter("@Detalle", SqlDbType.Structured)
+                    {
+                        TypeName = "RH.SolicitudVacacionDetalleType",
+                        Value = detalle
+                    });
+
+                return;
+            }
 
             await _context.Database.ExecuteSqlInterpolatedAsync($@"
                 EXEC RH.sp_CrearSolicitudVacacion
@@ -552,6 +585,34 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     @ObservacionEmpleado = {observacionEmpleado},
                     @UsuarioId = {usuarioId},
                     @DiasSolicitadosManual = {diasSolicitadosManual}");
+        }
+
+        private static DataTable ConstruirDetalleSolicitudVacacion(string? detalleJson)
+        {
+            var table = new DataTable();
+            table.Columns.Add("Fecha", typeof(DateTime));
+            table.Columns.Add("Dias", typeof(decimal));
+            table.Columns.Add("Observacion", typeof(string));
+
+            if (string.IsNullOrWhiteSpace(detalleJson))
+                return table;
+
+            var detalle = JsonSerializer.Deserialize<List<SolicitudVacacionDetalleInputViewModel>>(
+                detalleJson,
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true }) ?? new();
+
+            foreach (var item in detalle)
+            {
+                if (item.Fecha == default)
+                    continue;
+
+                if (item.Dias < 0.01m || item.Dias > 1m)
+                    throw new InvalidOperationException("Cada dia de vacaciones debe estar entre 0.01 y 1.");
+
+                table.Rows.Add(item.Fecha.Date, item.Dias, (object?)item.Observacion ?? DBNull.Value);
+            }
+
+            return table;
         }
 
         public async Task AprobarSolicitudAsync(int solicitudVacacionId, Guid usuarioId, string? observacionRevision)
@@ -585,6 +646,80 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     @SolicitudVacacionId = {solicitudVacacionId},
                     @UsuarioId = {usuarioId},
                     @ObservacionRevision = {observacionRevision}");
+        }
+
+        public async Task<SolicitudVacacionDetalleViewModel?> ObtenerDetalleSolicitudAprobadaAsync(int solicitudVacacionId)
+        {
+            var solicitud = (await ObtenerSolicitudesRawAsync())
+                .FirstOrDefault(x => x.Id == solicitudVacacionId);
+
+            if (solicitud == null)
+                return null;
+
+            if (!await PuedeVerEmpleadoAsync(solicitud.EmpleadoId))
+                throw new UnauthorizedAccessException("No tienes permisos para ver el detalle de esta solicitud.");
+
+            if (!string.Equals(solicitud.EstadoCodigo, "APROBADO", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException("El detalle solo esta disponible para solicitudes aprobadas.");
+
+            var empleado = await _context.Empleados
+                .Include(x => x.Cargo)
+                .AsNoTracking()
+                .Where(x => x.Id == solicitud.EmpleadoId)
+                .Select(x => new
+                {
+                    x.CodigoEmpleado,
+                    x.Nombres,
+                    x.Apellidos,
+                    x.SucursalTrabajoId
+                })
+                .FirstOrDefaultAsync();
+
+            var sucursal = empleado?.SucursalTrabajoId.HasValue == true
+                ? await _context.Sucursal
+                    .AsNoTracking()
+                    .Where(x => x.Id == empleado.SucursalTrabajoId.Value)
+                    .Select(x => x.Nombre)
+                    .FirstOrDefaultAsync()
+                : null;
+
+            var detalle = await _context.SqlQueryAsync<SolicitudVacacionDetalleDiaViewModel>(
+                @"
+                IF OBJECT_ID('RH.SolicitudVacacionDetalle', 'U') IS NULL
+                BEGIN
+                    SELECT
+                        CAST(NULL AS DATE) AS Fecha,
+                        CAST(0 AS DECIMAL(10,4)) AS Dias,
+                        CAST('' AS NVARCHAR(250)) AS Observacion
+                    WHERE 1 = 0;
+                END
+                ELSE
+                BEGIN
+                    SELECT
+                        SVD.Fecha,
+                        SVD.Dias,
+                        ISNULL(SVD.Observacion, '') AS Observacion
+                    FROM RH.SolicitudVacacionDetalle SVD
+                    WHERE SVD.SolicitudVacacionId = @SolicitudVacacionId
+                    ORDER BY SVD.Fecha;
+                END",
+                new object[]
+                {
+                    new SqlParameter("@SolicitudVacacionId", SqlDbType.Int) { Value = solicitudVacacionId }
+                });
+
+            return new SolicitudVacacionDetalleViewModel
+            {
+                Id = solicitud.Id,
+                NombreEmpleado = empleado != null ? $"{empleado.Nombres} {empleado.Apellidos}".Trim() : "Sin colaborador",
+                CodigoEmpleado = empleado?.CodigoEmpleado ?? string.Empty,
+                Sucursal = sucursal ?? "Sin sucursal",
+                FechaInicio = solicitud.FechaInicio,
+                FechaFin = solicitud.FechaFin,
+                DiasSolicitados = solicitud.DiasSolicitados,
+                ObservacionEmpleado = solicitud.ObservacionEmpleado ?? string.Empty,
+                Detalle = detalle
+            };
         }
 
         public async Task<VacacionSolicitudComprobanteViewModel?> ObtenerComprobanteSolicitudAsync(int solicitudVacacionId)

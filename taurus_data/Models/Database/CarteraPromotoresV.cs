@@ -100,4 +100,6 @@ public partial class CarteraPromotoresV
     public bool? TocaPagoHoy { get; set; }
 
     public string TelefonoCasa { get; set; }
+
+    public string UrlUbicacion { get; set; }
 }

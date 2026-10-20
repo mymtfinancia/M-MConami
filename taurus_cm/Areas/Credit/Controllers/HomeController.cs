@@ -101,6 +101,11 @@ namespace taurus_cm.Areas.Credit.Controllers
             }
 
             InformacionClienteV cliente = await _context.InformacionClienteV.Where(a => a.Id == idCliente).FirstOrDefaultAsync();
+            string urlUbicacion = await _context.DatosGeneralesCliente
+                .AsNoTracking()
+                .Where(a => a.Id == idCliente)
+                .Select(a => a.UrlUbicacion)
+                .FirstOrDefaultAsync();
             List<FileData> totalFileData = new();
             List<Garantias> garantias = await _context.Garantias.Where(a => a.IdCredito == idSolicitud).ToListAsync();
             List<ConsultaCrediticia> cdr = await _context.ConsultaCrediticia.Where(a => a.IdCredito == idSolicitud).ToListAsync();
@@ -112,6 +117,7 @@ namespace taurus_cm.Areas.Credit.Controllers
 
             this.ViewBag.Files = totalFileData;
             this.ViewBag.Cliente = cliente;
+            this.ViewBag.UrlUbicacion = urlUbicacion;
             this.ViewBag.Garantias = garantias;
             this.ViewBag.Colaboradores = colaboradores;
             this.ViewBag.CDR = cdr;

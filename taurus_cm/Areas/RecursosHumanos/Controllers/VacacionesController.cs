@@ -316,6 +316,41 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             }
         }
 
+        [HttpGet]
+        [SecurityFilter("Index")]
+        public async Task<IActionResult> DetalleSolicitud(int id)
+        {
+            try
+            {
+                var detalle = await _vacacionesDataAccess.ObtenerDetalleSolicitudAprobadaAsync(id);
+
+                if (detalle == null)
+                {
+                    Response.StatusCode = 404;
+                    return Json(new
+                    {
+                        success = false,
+                        message = "No se encontro la solicitud de vacaciones."
+                    });
+                }
+
+                return Json(new
+                {
+                    success = true,
+                    data = detalle
+                });
+            }
+            catch (Exception ex)
+            {
+                Response.StatusCode = ex is UnauthorizedAccessException ? 403 : 500;
+                return Json(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         [SecurityFilter("Index")]
@@ -353,7 +388,8 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             DateTime fechaInicio,
             DateTime fechaFin,
             string? observacionEmpleado,
-            decimal? diasSolicitadosManual)
+            decimal? diasSolicitadosManual,
+            string? detalleJson)
         {
             try
             {
@@ -366,7 +402,8 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                     fechaFin,
                     observacionEmpleado,
                     _userLoggedId,
-                    diasSolicitadosManual);
+                    diasSolicitadosManual,
+                    detalleJson);
 
                 return Json(new
                 {

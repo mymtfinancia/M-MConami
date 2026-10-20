@@ -72,6 +72,8 @@ public partial class DatosGeneralesCliente
 
     public int? IdPromotorOriginal { get; set; }
 
+    public string UrlUbicacion { get; set; }
+
     public virtual ICollection<DatosConyugue> DatosConyugue { get; set; } = new List<DatosConyugue>();
 
     public virtual ICollection<SolicitudCredito> SolicitudCredito { get; set; } = new List<SolicitudCredito>();

@@ -110,4 +110,6 @@ public partial class ListadoRutaDeTrabajoV
     public string TelefonoCasa { get; set; }
 
     public bool? ArregloPagoDia { get; set; }
+
+    public string UrlUbicacion { get; set; }
 }

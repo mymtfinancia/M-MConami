@@ -577,7 +577,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
         /// <returns></returns>
         ///
         [HttpGet]
-        public async Task<IActionResult> Edit(int id = 0, int idSolicitud = 0, string pageAction = "")
+        public async Task<IActionResult> Edit(int id = 0, int idSolicitud = 0, string pageAction = "", int idProspeccion = 0)
         {
             ModeloCliente model = new();
             var colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
@@ -589,6 +589,26 @@ namespace taurus_cm.Areas.Cliente.Controllers
             }
             else
                 model = await _unitOfWork.DatosGeneralesCliente.ObtenerDatosCredito(id, idSolicitud);
+
+            if (id <= 0 && idSolicitud <= 0 && idProspeccion > 0)
+            {
+                var prospeccion = await _context.Prospecciones
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.Id == idProspeccion);
+
+                if (prospeccion != null)
+                {
+                    model ??= new ModeloCliente();
+                    model.DatosGeneralesCliente ??= new DatosGeneralesCliente();
+                    model.DatosGeneralesCliente.Nombres = prospeccion.Nombre;
+                    model.DatosGeneralesCliente.Cedula = prospeccion.Cedula;
+                    model.DatosGeneralesCliente.Celular = prospeccion.Telefono;
+                    model.DatosGeneralesCliente.DireccionDomicilio = prospeccion.Direccion;
+                    model.DatosGeneralesCliente.IdSucursal = prospeccion.SucursalId ?? 0;
+                    model.DatosGeneralesCliente.IdPromotor = prospeccion.GestorId ?? 0;
+                    model.DatosGeneralesCliente.IdEstado = 1;
+                }
+            }
 
             if (model != null && model.DatosGeneralesCliente == null)
                 model = new ModeloCliente();
@@ -789,6 +809,9 @@ namespace taurus_cm.Areas.Cliente.Controllers
         {
             try
             {
+                if (!EsUrlUbicacionValida(cliente.UrlUbicacion))
+                    return Json(new { Success = false, Message = "La URL de ubicación no es válida. Use una dirección que inicie con http:// o https://." });
+
                 await _unitOfWork.DatosGeneralesCliente.ActualizarDatosCliente(cliente, credito);
                 _unitOfWork.Dispose();
 
@@ -812,6 +835,9 @@ namespace taurus_cm.Areas.Cliente.Controllers
         {
             try
             {
+                if (!EsUrlUbicacionValida(cliente.UrlUbicacion))
+                    return Json(new { Success = false, Message = "La URL de ubicación no es válida. Use una dirección que inicie con http:// o https://." });
+
                 //Validar que el cliente con la cedula no exista.
                 DatosGeneralesCliente clienteActual = await _unitOfWork.DatosGeneralesCliente.ObtenerClientePorCedula(cliente.Cedula);
                 if (clienteActual != null && clienteActual.Id > 0)
@@ -862,6 +888,9 @@ namespace taurus_cm.Areas.Cliente.Controllers
         {
             try
             {
+                if (!EsUrlUbicacionValida(cliente.UrlUbicacion))
+                    return Json(new { Success = false, Message = "La URL de ubicación no es válida. Use una dirección que inicie con http:// o https://." });
+
                 accion = accion + "";
                 if ((accion.ToLower().Equals("represtamo") || accion.ToLower().Equals("reestructuracion")) && cliente.Id > 0)
                 {
@@ -883,6 +912,16 @@ namespace taurus_cm.Areas.Cliente.Controllers
             {
                 return Json(new { Success = false, Message = ex.Message });
             }
+        }
+
+        private static bool EsUrlUbicacionValida(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url))
+                return true;
+
+            return Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri)
+                && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+                && !string.IsNullOrWhiteSpace(uri.Host);
         }
 
         public async Task<IActionResult> CalcularCuota(int modalidad, decimal capital, decimal seguro, decimal interesMensual, decimal plazoMeses,

@@ -426,6 +426,13 @@ $(document).ready(function () {
         setTimeout(function () {
 
             const modelo = crearObjetoNuevoCliente();
+            const urlUbicacion = (modelo.cliente.UrlUbicacion || '').trim();
+            if (urlUbicacion && !/^https?:\/\/[^\s]+$/i.test(urlUbicacion)) {
+                toastr.warning('La URL de ubicación no es válida. Use una dirección que inicie con http:// o https://.');
+                $('.btn-save-indicator').hide();
+                $('.btn-guardar-edit, .btn-regresar').show();
+                return;
+            }
 
             if (modelo.cliente.Id > 0 && $('#form-solicitud-credito').attr('data-guid') == '00000000-0000-0000-0000-000000000000') {
                 if (pageAction == "u_ficha")
@@ -719,6 +726,7 @@ function crearObjetoNuevoCliente() {
     cliente.IdEstado = '1';
     cliente.IdMunicipio = document.querySelector('#form-datos-generales .municipio-cliente').value;
     cliente.IdPromotor = document.querySelector('.promotores').value;
+    cliente.UrlUbicacion = (document.querySelector('.url-ubicacion')?.value || '').trim();
     //Nuevos campos agregados
     cliente.IdNacionalidad = document.querySelector('.nacionalidad').value;
     cliente.IdGenero = document.querySelector('.sexo').value;

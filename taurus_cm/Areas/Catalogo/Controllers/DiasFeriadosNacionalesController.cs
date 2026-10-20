@@ -23,7 +23,7 @@ namespace taurus_cm.Areas.Catalogo.Controllers
             _context = context;
             _logger = logger;
         }
-
+        [SecurityFilter("Index")]
         public IActionResult Index()
         {
             ViewBag.Title = "Dias feriados nacionales";
@@ -87,7 +87,7 @@ namespace taurus_cm.Areas.Catalogo.Controllers
                 return null;
             }
         }
-
+        [SecurityFilter("Index")]
         [HttpPost]
         public async Task<IActionResult> Guardar(DiaFeriadoNacionalCatalogoRequest request)
         {
@@ -146,7 +146,7 @@ namespace taurus_cm.Areas.Catalogo.Controllers
                 return Json(new { success = false, message = "No se pudo guardar el feriado nacional." });
             }
         }
-
+        [SecurityFilter("Index")]
         [HttpPost]
         public async Task<IActionResult> CambiarEstado(int id, bool activo)
         {

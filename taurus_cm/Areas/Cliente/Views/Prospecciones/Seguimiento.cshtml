@@ -1,0 +1,564 @@
+@using taurus_data.Models.Database
+@{
+    ViewData["Title"] = "Seguimiento de prospecciones";
+    List<Sucursal> sucursales = ViewBag.Sucursales ?? new List<Sucursal>();
+    List<ObtenerUsuariosConCarteraResult> gestores = ViewBag.Gestores ?? new List<ObtenerUsuariosConCarteraResult>();
+    List<ComentariosProspeccion> comentarios = ViewBag.ComentariosProspeccion ?? new List<ComentariosProspeccion>();
+}
+
+<style>
+    .prospect-follow-page {
+        background: #f5f8fb;
+        min-height: calc(100vh - 90px);
+        padding: 1.5rem;
+    }
+
+    .follow-header {
+        background: linear-gradient(135deg, #0f766e 0%, #155e75 100%);
+        border-radius: 18px;
+        color: #fff;
+        padding: 1.25rem 1.5rem;
+    }
+
+    .follow-card {
+        border: 0;
+        border-radius: 18px;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, .08);
+    }
+
+    .follow-label {
+        color: #64748b;
+        font-size: .75rem;
+        font-weight: 700;
+        letter-spacing: .04em;
+        text-transform: uppercase;
+    }
+
+    .table-prospecciones thead th {
+        background: #eaf2f9;
+        color: #334155;
+        font-size: .75rem;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .comment-preview {
+        background: #f8fafc;
+        border: 1px dashed #94a3b8;
+        border-radius: 12px;
+        color: #334155;
+        min-height: 58px;
+        padding: .75rem;
+    }
+
+    .follow-tabs .nav-link {
+        color: #64748b;
+        font-weight: 700;
+    }
+
+    .follow-tabs .nav-link.active {
+        color: #0f766e;
+    }
+
+    .follow-tabs .badge {
+        font-size: .72rem;
+    }
+
+</style>
+
+<div class="prospect-follow-page">
+    <div class="follow-header mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center">
+            <div>
+                <h3 class="mb-1 text-white">Seguimiento de prospecciones</h3>
+                <p class="mb-0 text-white-50">Consulta prospectos por fecha, sucursal y gestor para actualizar comentarios de seguimiento.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card follow-card mb-4">
+        <div class="card-body">
+            <div class="form-row align-items-end">
+                <div class="form-group col-md-2">
+                    <label class="follow-label" for="fechaInicio">Fecha inicial</label>
+                    <input type="date" id="fechaInicio" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="form-group col-md-2">
+                    <label class="follow-label" for="fechaFin">Fecha final</label>
+                    <input type="date" id="fechaFin" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="form-group col-md-3">
+                    <label class="follow-label" for="sucursalId">Sucursal</label>
+                    <select id="sucursalId" class="form-control select2-filter">
+                        <option value="0">Todas las sucursales</option>
+                        @foreach (var sucursal in sucursales)
+                        {
+                            <option value="@sucursal.Id">@sucursal.Nombre</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group col-md-3">
+                    <label class="follow-label" for="gestorId">Gestor</label>
+                    <select id="gestorId" class="form-control select2-filter">
+                        <option value="0">Todos los gestores</option>
+                        @foreach (var gestor in gestores)
+                        {
+                            <option value="@gestor.Id">@gestor.Nombre @gestor.Apellido</option>
+                        }
+                    </select>
+                </div>
+                <div class="form-group col-md-2">
+                    <button type="button" id="btnDescargarExcel" class="btn btn-success btn-block">
+                        <span class="ti ti-file-spreadsheet mr-1"></span> Excel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card follow-card">
+        <div class="card-body">
+            <ul class="nav nav-tabs follow-tabs mb-3" role="tablist">
+                <li class="nav-item">
+                    <a class="nav-link active" id="tab-sin-revision-tab" data-toggle="tab" href="#tab-sin-revision" role="tab" data-table-id="tablaProspeccionesSinRevision">
+                        Sin revision supervisor
+                        <span class="badge badge-light ml-1" id="countSinRevision">0</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="tab-con-comentario-tab" data-toggle="tab" href="#tab-con-comentario" role="tab" data-table-id="tablaProspeccionesConComentario">
+                        Con comentarios
+                        <span class="badge badge-light ml-1" id="countConComentarios">0</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="tab-todos-tab" data-toggle="tab" href="#tab-todos" role="tab" data-table-id="tablaProspeccionesTodos">
+                        Todos
+                        <span class="badge badge-light ml-1" id="countTodos">0</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" id="tab-resumen-tab" data-toggle="tab" href="#tab-resumen" role="tab" data-table-id="tablaResumenProspecciones">
+                        Avance de ventas
+                    </a>
+                </li>
+            </ul>
+
+            <div class="tab-content">
+                <div class="tab-pane fade show active" id="tab-sin-revision" role="tabpanel">
+                    @await Html.PartialAsync("_TablaSeguimiento", null, new ViewDataDictionary(ViewData)
+                    {
+                        ["TableId"] = "tablaProspeccionesSinRevision",
+                        ["FiltroComentario"] = "1"
+                    })
+                </div>
+                <div class="tab-pane fade" id="tab-con-comentario" role="tabpanel">
+                    @await Html.PartialAsync("_TablaSeguimiento", null, new ViewDataDictionary(ViewData)
+                    {
+                        ["TableId"] = "tablaProspeccionesConComentario",
+                        ["FiltroComentario"] = "2"
+                    })
+                </div>
+                <div class="tab-pane fade" id="tab-todos" role="tabpanel">
+                    @await Html.PartialAsync("_TablaSeguimiento", null, new ViewDataDictionary(ViewData)
+                    {
+                        ["TableId"] = "tablaProspeccionesTodos",
+                        ["FiltroComentario"] = "0"
+                    })
+                </div>
+                <div class="tab-pane fade" id="tab-resumen" role="tabpanel">
+                    <div class="d-flex justify-content-end mb-3">
+                        <button type="button" id="btnDescargarExcelResumen" class="btn btn-success">
+                            <span class="ti ti-file-spreadsheet mr-1"></span> Descargar reporte
+                        </button>
+                    </div>
+                    <div class="table-responsive">
+                        <table id="tablaResumenProspecciones" class="table table-bordered table-hover nowrap table-prospecciones" style="width:100%">
+                            <thead>
+                                <tr>
+                                    <th>Promotor/Gestor</th><th>Prospección</th><th>Nuevo</th><th>Monto</th>
+                                    <th>Représtamo</th><th>Monto</th><th>Reactivación</th><th>Monto</th>
+                                    <th>Total</th><th>Monto total</th><th>Último registro</th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalComentarioProspeccion" tabindex="-1" role="dialog" aria-labelledby="modalComentarioProspeccionLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title" id="modalComentarioProspeccionLabel">Comentario de prospeccion</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Cerrar">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="frmComentarioProspeccion">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" id="prospeccionIdComentario" />
+                    <div class="form-group">
+                        <label class="follow-label" for="catalogoComentarioProspeccion">Plantilla de comentario</label>
+                        <select id="catalogoComentarioProspeccion" class="form-control">
+                            <option value="">Seleccione una plantilla</option>
+                            @foreach (var comentario in comentarios)
+                            {
+                                <option value="@comentario.Id" data-comentario="@comentario.Descripcion">@comentario.Descripcion</option>
+                            }
+                        </select>
+                        <small class="text-muted">La plantilla completa el comentario, pero puede ajustarse antes de guardar.</small>
+                    </div>
+                    <div class="form-group">
+                        <label class="follow-label" for="comentarioProspeccion">Preview / comentario final</label>
+                        <textarea id="comentarioProspeccion" class="form-control" rows="4" maxlength="250"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="follow-label" for="fechaProximaVisita">Próxima visita</label>
+                        <input type="date" id="fechaProximaVisita" class="form-control" />
+                        <small class="text-muted">Opcional. Déjelo vacío si no se programará una próxima visita.</small>
+                    </div>
+                    <div class="comment-preview" id="previewComentarioProspeccion">Sin comentario.</div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-dismiss="modal">Cancelar</button>
+                <button type="button" id="btnGuardarComentarioProspeccion" class="btn btn-success">
+                    <span class="ti ti-device-floppy mr-1"></span> Guardar comentario
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
+}
+
+@section Scripts {
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
+    <script>
+        const tablasProspecciones = {};
+        let activeTableId = 'tablaProspeccionesSinRevision';
+
+        $(function () {
+            $('.select2-filter').select2({ width: '100%' });
+            $('#catalogoComentarioProspeccion').select2({
+                width: '100%',
+                dropdownParent: $('#modalComentarioProspeccion'),
+                placeholder: 'Seleccione una plantilla',
+                allowClear: true
+            });
+
+            cargarConteosProspecciones();
+            inicializarTablaProspecciones($('#' + activeTableId));
+
+            $('a[data-toggle="tab"]').on('shown.bs.tab', function () {
+                const tableId = $(this).data('table-id');
+                activeTableId = tableId;
+
+                if (tableId === 'tablaResumenProspecciones') {
+                    inicializarTablaResumen();
+                    return;
+                }
+
+                if (tableId && tablasProspecciones[tableId]) {
+                    tablasProspecciones[tableId].columns.adjust();
+                    return;
+                }
+
+                const $table = $('#' + tableId);
+                if ($table.length) {
+                    inicializarTablaProspecciones($table);
+                }
+            });
+
+            $('#fechaInicio, #fechaFin, #gestorId').on('change', function () {
+                cargarConteosProspecciones();
+                recargarTablasProspecciones();
+            });
+
+            $('#btnDescargarExcel').on('click', descargarExcelSeguimiento);
+            $('#btnDescargarExcelResumen').on('click', descargarExcelResumen);
+
+            $('#sucursalId').on('change', function () {
+                cargarGestores($(this).val());
+                cargarConteosProspecciones();
+                recargarTablasProspecciones();
+            });
+
+            $('#catalogoComentarioProspeccion').on('change', function () {
+                const comentario = $(this).find(':selected').data('comentario') || '';
+                if (comentario) {
+                    $('#comentarioProspeccion').val(comentario).trigger('input');
+                }
+            });
+
+            $('#comentarioProspeccion').on('input', function () {
+                const value = $(this).val();
+                $('#previewComentarioProspeccion').text(value ? value : 'Sin comentario.');
+            });
+
+            $(document).on('click', '.btn-comentario-prospeccion', function () {
+                const id = $(this).data('id');
+                const nombre = $(this).data('nombre');
+
+                $('#prospeccionIdComentario').val(id);
+                $('#catalogoComentarioProspeccion').val('').trigger('change');
+                $('#comentarioProspeccion').val('');
+                $('#fechaProximaVisita').val('');
+                $('#previewComentarioProspeccion').text('Cargando comentario...');
+                $('#modalComentarioProspeccionLabel').text('Comentario: ' + nombre);
+
+                $.get('@Url.Action("ObtenerComentarioSeguimiento", "Prospecciones", new { area = "Cliente" })', { id: id })
+                    .done(function (response) {
+                        const comentario = response.comentario || '';
+                        $('#comentarioProspeccion').val(comentario).trigger('input');
+                        $('#fechaProximaVisita').val(response.fechaProximaVisita ? response.fechaProximaVisita.substring(0, 10) : '');
+                        $('#modalComentarioProspeccion').modal('show');
+                    })
+                    .fail(function () {
+                        mostrarError('No se pudo obtener el comentario de la prospeccion.');
+                    });
+            });
+
+            $('#btnGuardarComentarioProspeccion').on('click', guardarComentario);
+        });
+
+        function inicializarTablaProspecciones($table) {
+            const tableId = $table.attr('id');
+            if (!tableId || tablasProspecciones[tableId]) return;
+
+            tablasProspecciones[tableId] = $table.DataTable({
+                serverSide: true,
+                processing: true,
+                scrollX: true,
+                ajax: function (data, callback) {
+                    data.fechaInicio = $('#fechaInicio').val();
+                    data.fechaFin = $('#fechaFin').val();
+                    data.sucursalId = $('#sucursalId').val();
+                    data.gestorId = $('#gestorId').val();
+                    data.filtroComentario = $table.data('filtro-comentario');
+
+                    $.ajax({
+                        url: '@Url.Action("SeguimientoTabla", "Prospecciones", new { area = "Cliente" })',
+                        type: 'POST',
+                        data: data,
+                        success: callback,
+                        error: function () {
+                            mostrarError('No se pudo cargar la informacion de prospecciones.');
+                        }
+                    });
+                },
+                columns: [
+                    { data: 'id', name: 'Id', orderable: false, searchable: false, render: renderAcciones },
+                    { data: 'nombre', name: 'Nombre' },
+                    { data: 'telefono', name: 'Telefono', render: renderTextoVacio },
+                    { data: 'sucursal', name: 'Sucursal' },
+                    { data: 'gestor', name: 'Gestor' },
+                    { data: 'tipoNegocio', name: 'TipoNegocio', render: renderTextoVacio },
+                    { data: 'tipoCliente', name: 'TipoCliente', render: renderTipoCliente },
+                    { data: 'resultadoVisita', name: 'ResultadoVisita', render: renderComentario },
+                    { data: 'fechaProximaVisita', name: 'FechaProximaVisita', render: renderFecha },
+                    { data: 'creadoEn', name: 'CreadoEn', render: renderFechaHora }
+                ],
+                order: [[9, 'desc']],
+                language: { url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json' }
+            });
+        }
+
+        function recargarTablasProspecciones() {
+            Object.keys(tablasProspecciones).forEach(function (key) {
+                tablasProspecciones[key].ajax.reload();
+            });
+            if (tablaResumenProspecciones) tablaResumenProspecciones.ajax.reload();
+        }
+
+        let tablaResumenProspecciones;
+
+        function inicializarTablaResumen() {
+            if (tablaResumenProspecciones) {
+                tablaResumenProspecciones.columns.adjust();
+                return;
+            }
+
+            tablaResumenProspecciones = $('#tablaResumenProspecciones').DataTable({
+                serverSide: true,
+                processing: true,
+                scrollX: true,
+                ajax: function (data, callback) {
+                    data.sucursalId = $('#sucursalId').val() || 0;
+                    data.gestorId = $('#gestorId').val() || 0;
+                    $.ajax({
+                        url: '@Url.Action("SeguimientoResumenTabla", "Prospecciones", new { area = "Cliente" })',
+                        type: 'POST',
+                        data: data,
+                        success: callback,
+                        error: function () { mostrarError('No se pudo cargar el resumen de prospecciones.'); }
+                    });
+                },
+                columns: [
+                    { data: 'gestor', name: 'Gestor' },
+                    { data: 'prospecciones', name: 'Prospecciones' },
+                    { data: 'nuevo', name: 'Nuevo' },
+                    { data: 'montoNuevo', name: 'MontoNuevo', render: renderMonto },
+                    { data: 'represtamo', name: 'Represtamo' },
+                    { data: 'montoReprestamo', name: 'MontoReprestamo', render: renderMonto },
+                    { data: 'reactivacion', name: 'Reactivacion' },
+                    { data: 'montoReactivacion', name: 'MontoReactivacion', render: renderMonto },
+                    { data: 'total', name: 'Total' },
+                    { data: 'montoTotal', name: 'MontoTotal', render: renderMonto },
+                    { data: 'ultimaProspeccion', name: 'UltimaProspeccion', render: renderHora }
+                ],
+                order: [[0, 'asc']],
+                language: { url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json' }
+            });
+        }
+
+        function renderMonto(data) {
+            return data == null ? '0.00' : Number(data).toLocaleString('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function renderHora(data) {
+            if (!data) return '00:00:00';
+            const fecha = new Date(data);
+            return isNaN(fecha.getTime()) ? '' : fecha.toLocaleTimeString('es-NI');
+        }
+
+        function descargarExcelResumen() {
+            const url = '@Url.Action("DescargarExcelResumenProspecciones", "Prospecciones", new { area = "Cliente" })'
+                + '?sucursalId=' + encodeURIComponent($('#sucursalId').val() || '0')
+                + '&gestorId=' + encodeURIComponent($('#gestorId').val() || '0');
+            window.location.href = url;
+        }
+
+        function cargarConteosProspecciones() {
+            $.get('@Url.Action("SeguimientoConteos", "Prospecciones", new { area = "Cliente" })', {
+                fechaInicio: $('#fechaInicio').val(),
+                fechaFin: $('#fechaFin').val(),
+                sucursalId: $('#sucursalId').val(),
+                gestorId: $('#gestorId').val()
+            }).done(function (response) {
+                $('#countSinRevision').text(response.sinRevision || 0);
+                $('#countConComentarios').text(response.conComentarios || 0);
+                $('#countTodos').text(response.todos || 0);
+            });
+        }
+
+        function descargarExcelSeguimiento() {
+            const url = '@Url.Action("DescargarExcelSeguimiento", "Prospecciones", new { area = "Cliente" })'
+                + '?fechaInicio=' + encodeURIComponent($('#fechaInicio').val())
+                + '&fechaFin=' + encodeURIComponent($('#fechaFin').val())
+                + '&sucursalId=' + encodeURIComponent($('#sucursalId').val() || '0')
+                + '&gestorId=' + encodeURIComponent($('#gestorId').val() || '0');
+
+            window.location.href = url;
+        }
+
+        function cargarGestores(sucursalId) {
+            const $gestor = $('#gestorId');
+            $gestor.html('<option value="0">Todos los gestores</option>');
+
+            $.get('@Url.Action("GestoresPorSucursal", "Prospecciones", new { area = "Cliente" })', { sucursalId: sucursalId })
+                .done(function (data) {
+                    data.forEach(function (item) {
+                        $gestor.append('<option value="' + item.id + '">' + escapeHtml(item.nombre) + '</option>');
+                    });
+                    $gestor.val('0').trigger('change.select2');
+                });
+        }
+
+        function guardarComentario() {
+            const request = {
+                id: parseInt($('#prospeccionIdComentario').val() || '0'),
+                comentario: $('#comentarioProspeccion').val(),
+                fechaProximaVisita: $('#fechaProximaVisita').val() || null
+            };
+
+            if (!request.comentario || !request.comentario.trim()) {
+                mostrarError('Ingrese un comentario antes de guardar.');
+                return;
+            }
+
+            $('#btnGuardarComentarioProspeccion').prop('disabled', true);
+
+            $.ajax({
+                url: '@Url.Action("GuardarComentarioSeguimiento", "Prospecciones", new { area = "Cliente" })',
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                data: JSON.stringify(request),
+                headers: {
+                    RequestVerificationToken: $('#frmComentarioProspeccion input[name="__RequestVerificationToken"]').val()
+                },
+                success: function (response) {
+                    if (!response || !response.success) {
+                        mostrarError(response && response.message ? response.message : 'No se pudo guardar el comentario.');
+                        return;
+                    }
+
+                    $('#modalComentarioProspeccion').modal('hide');
+                    cargarConteosProspecciones();
+                    recargarTablasProspecciones();
+                    if (window.toastr) toastr.success(response.message);
+                },
+                error: function () {
+                    mostrarError('No se pudo guardar el comentario.');
+                },
+                complete: function () {
+                    $('#btnGuardarComentarioProspeccion').prop('disabled', false);
+                }
+            });
+        }
+
+        function renderAcciones(data, type, row) {
+            return `<button type="button" class="btn btn-sm btn-info btn-comentario-prospeccion" data-id="${data}" data-nombre="${escapeHtml(row.nombre)}">
+                        <span class="ti ti-message-circle mr-1"></span> Comentario
+                    </button>`;
+        }
+
+        function renderTipoCliente(data) {
+            return `<span class="badge badge-primary">${escapeHtml(data || '')}</span>`;
+        }
+
+        function renderComentario(data) {
+            if (!data) return '<span class="badge badge-light">Sin comentario</span>';
+            return `<span title="${escapeHtml(data)}">${escapeHtml(data.length > 55 ? data.substring(0, 55) + '...' : data)}</span>`;
+        }
+
+        function renderTextoVacio(data) {
+            return data ? escapeHtml(data) : '<span class="text-muted">No indicado</span>';
+        }
+
+        function renderFecha(data) {
+            if (!data) return '';
+            const fecha = new Date(data);
+            if (isNaN(fecha.getTime())) return '';
+            return fecha.toLocaleDateString('es-NI');
+        }
+
+        function renderFechaHora(data) {
+            if (!data) return '';
+            const fecha = new Date(data);
+            if (isNaN(fecha.getTime())) return '';
+            return fecha.toLocaleString('es-NI', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        }
+
+        function mostrarError(message) {
+            if (window.toastr) {
+                toastr.error(message);
+            } else {
+                alert(message);
+            }
+        }
+
+        function escapeHtml(value) {
+            return $('<div/>').text(value || '').html();
+        }
+    </script>
+}

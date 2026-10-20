@@ -5,6 +5,7 @@
     ViewData["Title"] = "Desembolso de credito";
     List<FileData> files = this.ViewBag.Files;
     InformacionClienteV cliente = this.ViewBag.Cliente;
+    string direccionNegocio = ViewBag.DireccionNegocio as string;
     List<Garantias> garantias = this.ViewBag.Garantias;
     bool desdeTabla = this.ViewBag.desdeTabla;
     bool esAdmin = this.ViewBag.esAdmin;
@@ -132,10 +133,35 @@
                                                             <td class="text-muted">Tipo de negocio:</td>
                                                             <td>@cliente.TipoNegocio</td>
                                                         </tr>
-                                                        <tr>
-                                                            <td><span class="text-muted">Direc. negocio:</span></td>
-                                                            <td>@cliente.DireccionNegocio</td>
-                                                        </tr>
+                                                        @if (desdeTabla)
+                                                        {
+                                                            <tr>
+                                                                <td><span class="text-muted">Direc. negocio:</span></td>
+                                                                <td>@(string.IsNullOrWhiteSpace(direccionNegocio) ? "No registrada" : direccionNegocio)</td>
+                                                            </tr>
+                                                            <tr>
+                                                                <td class="text-muted">URL ubicación:</td>
+                                                                <td>
+                                                                    <div class="input-group input-group-sm" style="max-width: 520px;">
+                                                                        <input type="text" class="form-control js-url-ubicacion-cliente"
+                                                                               data-id-cliente="@Model.IdCliente" maxlength="500"
+                                                                               value="@ViewBag.UrlUbicacion"
+                                                                               placeholder="https://maps.google.com/..." />
+                                                                        <div class="input-group-append">
+                                                                            <button type="button" class="btn btn-info js-actualizar-url-ubicacion" title="Guardar URL">
+                                                                                <i class="fa fa-save"></i>
+                                                                            </button>
+                                                                        </div>
+                                                                    </div>
+                                                                    @if (!string.IsNullOrWhiteSpace((string)ViewBag.UrlUbicacion))
+                                                                    {
+                                                                        <a class="d-inline-block mt-1" href="@ViewBag.UrlUbicacion" target="_blank" rel="noopener noreferrer">
+                                                                            <i class="fa fa-map-marker-alt"></i> Abrir ubicación
+                                                                        </a>
+                                                                    }
+                                                                </td>
+                                                            </tr>
+                                                        }
                                                     </tbody>
                                                 </table>
                                                 <hr class="mt-0" />
@@ -1029,6 +1055,45 @@
 
                         });
 
+                    });
+
+                    $(document).on('click', '.js-actualizar-url-ubicacion', function () {
+                        const $btn = $(this);
+                        const $input = $('.js-url-ubicacion-cliente');
+                        const idCliente = parseInt($input.data('id-cliente'), 10);
+                        const urlUbicacion = ($input.val() || '').toString().trim();
+
+                        if (!idCliente) {
+                            toastr.warning('No se pudo identificar al cliente.');
+                            return;
+                        }
+
+                        if (urlUbicacion && !/^https?:\/\/[^\s]+$/i.test(urlUbicacion)) {
+                            toastr.warning('La URL no es válida. Use una dirección que inicie con http:// o https://.');
+                            $input.focus();
+                            return;
+                        }
+
+                        $btn.prop('disabled', true);
+                        $.ajax({
+                            url: '@Url.Action("ActualizarUrlUbicacion", "Operaciones", new { Area = "Credit" })',
+                            type: 'POST',
+                            dataType: 'json',
+                            data: { idCliente: idCliente, urlUbicacion: urlUbicacion }
+                        })
+                        .done(function (res) {
+                            if (res && res.success) {
+                                toastr.success(res.message || 'URL de ubicación actualizada correctamente.');
+                            } else {
+                                toastr.warning(res?.message || 'No se pudo actualizar la URL.');
+                            }
+                        })
+                        .fail(function (xhr) {
+                            toastr.error(xhr?.responseJSON?.message || 'Error actualizando la URL de ubicación.');
+                        })
+                        .always(function () {
+                            $btn.prop('disabled', false);
+                        });
                     });
 
                     $('.btn-guardar').click(function () {

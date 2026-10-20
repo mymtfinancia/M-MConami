@@ -1413,6 +1413,178 @@ namespace taurus_cm.Areas.Reports.Controllers
             await _context.DisposeAsync();
             return View();
         }
+
+        [SecurityFilter("ComiteInactivos")]
+        public async Task<IActionResult> ComiteInactivos()
+        {
+            ViewBag.Sucursal = await _context.Sucursal
+                .AsNoTracking()
+                .OrderBy(x => x.Nombre)
+                .ToListAsync();
+            return View();
+        }
+
+        [HttpPost]
+        [SecurityFilter("ComiteInactivos")]
+        public async Task<IActionResult> ClientesInactivosComiteTable(
+            DataTableAjaxRequest dataTableRequest,
+            DateTime fechaInicio,
+            DateTime fechaFin,
+            int sucursal = 0,
+            int idOficial = 0)
+        {
+            var dataTable = dataTableRequest.GetProcessed();
+            var inicio = fechaInicio.Date;
+            var fin = fechaFin.Date.AddDays(1);
+            var query = _context.ClientesInactivosComiteV
+                .AsNoTracking()
+                .Where(x => x.FechaCancelacion >= inicio && x.FechaCancelacion < fin);
+
+            query = await AplicarRestriccionesComiteInactivosAsync(query);
+            if (sucursal > 0) query = query.Where(x => x.IdSucursal == sucursal);
+            if (idOficial > 0) query = query.Where(x => x.IdPromotor == idOficial);
+            query = query.OrderBy(x => x.TieneComiteHoy == true).ThenBy(x => x.Cliente);
+
+            return Json(await query.GetPaginatedForDataTable(
+                dataTable,
+                x => x.Cliente.Contains(dataTable.Search) ||
+                     x.Cedula.Contains(dataTable.Search) ||
+                     x.Promotor.Contains(dataTable.Search) ||
+                     x.TipoNegocio.Contains(dataTable.Search)));
+        }
+
+        [HttpPost]
+        [SecurityFilter("ComiteInactivos")]
+        public async Task<IActionResult> HistorialComiteInactivosTable(
+            DataTableAjaxRequest dataTableRequest,
+            DateTime fechaInicio,
+            DateTime fechaFin,
+            int sucursal = 0,
+            int idOficial = 0)
+        {
+            var dataTable = dataTableRequest.GetProcessed();
+            var inicio = fechaInicio.Date;
+            var fin = fechaFin.Date.AddDays(1);
+            var query = _context.ComiteInactivosV
+                .AsNoTracking()
+                .Where(x => x.FechaComite >= inicio && x.FechaComite < fin);
+
+            query = await AplicarRestriccionesComiteInactivosAsync(query);
+            if (sucursal > 0) query = query.Where(x => x.IdSucursal == sucursal);
+            if (idOficial > 0) query = query.Where(x => x.IdPromotor == idOficial);
+
+            return Json(await query.GetPaginatedForDataTable(
+                dataTable,
+                x => x.Cliente.Contains(dataTable.Search) ||
+                     x.Cedula.Contains(dataTable.Search) ||
+                     x.Promotor.Contains(dataTable.Search) ||
+                     x.Descripcion.Contains(dataTable.Search)));
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [SecurityFilter("ComiteInactivos")]
+        public async Task<IActionResult> GuardarComiteInactivo([FromBody] ComiteInactivosGuardarDto request)
+        {
+            var descripcion = request?.Descripcion?.Trim();
+            if (request == null || request.ClienteId <= 0 || request.CreditoId <= 0 || string.IsNullOrWhiteSpace(descripcion))
+                return BadRequest(new { success = false, message = "El cliente, crédito y comentario son obligatorios." });
+
+            var hoy = DateTime.Now.Date;
+            var existe = await _context.ComiteInactivos.AnyAsync(x =>
+                x.ClienteId == request.ClienteId &&
+                x.CreditoId == request.CreditoId &&
+                x.FechaComite == hoy);
+
+            if (existe)
+                return Conflict(new { success = false, message = "Ya existe un comentario para este cliente y crédito en la fecha actual." });
+
+            var pendiente = await _context.ClientesInactivosComiteV
+                .AsNoTracking()
+                .Where(x => x.ClienteId == request.ClienteId && x.CreditoId == request.CreditoId)
+                .Select(x => new { x.ClienteId })
+                .FirstOrDefaultAsync();
+
+            if (pendiente == null)
+                return BadRequest(new { success = false, message = "El cliente ya no está disponible como pendiente para el comité." });
+
+            _context.ComiteInactivos.Add(new ComiteInactivos
+            {
+                ClienteId = request.ClienteId,
+                CreditoId = request.CreditoId,
+                FechaComite = hoy,
+                Descripcion = descripcion,
+                CreadoPorId = _userLoggedId,
+                CreadoEn = DateTime.Now
+            });
+
+            await _context.SaveChangesAsync();
+            return Json(new { success = true, message = "Comentario guardado correctamente." });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [SecurityFilter("ComiteInactivos")]
+        public async Task<IActionResult> EditarComiteInactivo([FromBody] ComiteInactivosEditarDto request)
+        {
+            var descripcion = request?.Descripcion?.Trim();
+            if (request == null || request.Id <= 0 || string.IsNullOrWhiteSpace(descripcion))
+                return BadRequest(new { success = false, message = "El comentario es obligatorio." });
+
+            var registro = await _context.ComiteInactivos.FirstOrDefaultAsync(x => x.Id == request.Id);
+            if (registro == null)
+                return NotFound(new { success = false, message = "El comentario no existe." });
+
+            if (registro.FechaComite != DateTime.Now.Date)
+                return BadRequest(new { success = false, message = "Solo se pueden modificar comentarios de la fecha actual." });
+
+            registro.Descripcion = descripcion;
+            registro.ModificadoPorId = _userLoggedId;
+            registro.ModificadoEn = DateTime.Now;
+            await _context.SaveChangesAsync();
+
+            return Json(new { success = true, message = "Comentario actualizado correctamente." });
+        }
+
+        private async Task<IQueryable<ClientesInactivosComiteV>> AplicarRestriccionesComiteInactivosAsync(
+            IQueryable<ClientesInactivosComiteV> query)
+        {
+            var usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.UserId == _userLoggedId.ToString());
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(x => x.IdSucursal).ToList();
+
+            if (usuarioLogeado == null)
+                return query.Where(_ => false);
+
+            return RestriccionesHelper.AplicarRestricciones(
+                query,
+                _applicationUser.UsuarioLogeado,
+                data => data.Where(x => x.IdSucursal == usuarioLogeado.Sucursal),
+                data => data.Where(x => idsSucursales.Contains(x.IdSucursal ?? 0)),
+                data => data.Where(x => x.IdPromotor == usuarioLogeado.Id));
+        }
+
+        private async Task<IQueryable<ComiteInactivosV>> AplicarRestriccionesComiteInactivosAsync(
+            IQueryable<ComiteInactivosV> query)
+        {
+            var usuarioLogeado = await _context.DatosGeneralesColaboradorV
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.UserId == _userLoggedId.ToString());
+            var sucursalesAsignadas = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+            var idsSucursales = sucursalesAsignadas.Select(x => x.IdSucursal).ToList();
+
+            if (usuarioLogeado == null)
+                return query.Where(_ => false);
+
+            return RestriccionesHelper.AplicarRestricciones(
+                query,
+                _applicationUser.UsuarioLogeado,
+                data => data.Where(x => x.IdSucursal == usuarioLogeado.Sucursal),
+                data => data.Where(x => idsSucursales.Contains(x.IdSucursal ?? 0)),
+                data => data.Where(x => x.IdPromotor == usuarioLogeado.Id));
+        }
         [SecurityFilter("ComiteMora")]
         public async Task<IActionResult> InfoComiteMora(DateTime fecInicio, DateTime fecFinal, int sucursal, int IdOficial)
         {

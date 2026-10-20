@@ -50,6 +50,14 @@ namespace taurus_cm.Areas.Credit.Controllers
             var gestores_promotores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
 
             InformacionClienteV cliente = _context.InformacionClienteV.Where(a => a.Id == idCliente).FirstOrDefault();
+            string direccionNegocio = await _context.DatosDelNegocio
+                .AsNoTracking()
+                .Where(a => a.IdSolicitudCredito == idSolicitud)
+                .Select(a => a.DireccionNegocio)
+                .FirstOrDefaultAsync();
+            var datosCliente = await _context.DatosGeneralesCliente
+                .AsNoTracking()
+                .FirstOrDefaultAsync(a => a.Id == idCliente);
             List<FileData> totalFileData = new();
             List<Garantias> garantias = _context.Garantias.Where(a => a.IdCredito == idSolicitud).ToList();
 
@@ -80,6 +88,10 @@ namespace taurus_cm.Areas.Credit.Controllers
 
             this.ViewBag.Files = totalFileData;
             this.ViewBag.Cliente = cliente;
+            this.ViewBag.DireccionNegocio = string.IsNullOrWhiteSpace(direccionNegocio)
+                ? cliente?.DireccionNegocio
+                : direccionNegocio;
+            this.ViewBag.UrlUbicacion = datosCliente?.UrlUbicacion;
             this.ViewBag.Garantias = garantias;
             this.ViewBag.desdeTabla = desdeTabla;
             this.ViewBag.esAdmin = esAdmin;
@@ -131,6 +143,55 @@ namespace taurus_cm.Areas.Credit.Controllers
             {
                 _logger.LogError(ex, "Error actualizando celular. IdCliente={IdCliente}", idCliente);
                 return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> ActualizarUrlUbicacion(int idCliente, string urlUbicacion)
+        {
+            try
+            {
+                if (idCliente <= 0)
+                    return Json(new { success = false, message = "IdCliente inválido." });
+
+                urlUbicacion = (urlUbicacion ?? string.Empty).Trim();
+                if (!string.IsNullOrWhiteSpace(urlUbicacion)
+                    && (!Uri.TryCreate(urlUbicacion, UriKind.Absolute, out var uri)
+                        || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps)
+                        || string.IsNullOrWhiteSpace(uri.Host)))
+                {
+                    return Json(new { success = false, message = "La URL no es válida. Use una dirección que inicie con http:// o https://." });
+                }
+
+                var cliente = await _context.DatosGeneralesCliente
+                    .FirstOrDefaultAsync(c => c.Id == idCliente);
+                if (cliente == null)
+                    return Json(new { success = false, message = "Cliente no encontrado." });
+
+                var anterior = (cliente.UrlUbicacion ?? string.Empty).Trim();
+                if (string.Equals(anterior, urlUbicacion, StringComparison.OrdinalIgnoreCase))
+                    return Json(new { success = true, message = "La ubicación no tuvo cambios." });
+
+                _context.BitacoraActualizacionUbicacion.Add(new BitacoraActualizacionUbicacion
+                {
+                    ClienteId = idCliente,
+                    UrlAnterior = string.IsNullOrWhiteSpace(anterior) ? null : anterior,
+                    UrlNueva = string.IsNullOrWhiteSpace(urlUbicacion) ? null : urlUbicacion,
+                    ModificadoPor = _userLoggedId,
+                    ModificadoEn = DateTime.Now
+                });
+
+                cliente.UrlUbicacion = string.IsNullOrWhiteSpace(urlUbicacion) ? null : urlUbicacion;
+                cliente.ModificadoEn = DateTime.Now;
+                cliente.IdModificadoPor = _userLoggedId;
+                await _context.SaveChangesAsync();
+
+                return Json(new { success = true, message = "URL de ubicación actualizada correctamente." });
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error actualizando URL de ubicación. IdCliente={IdCliente}", idCliente);
+                return Json(new { success = false, message = "No se pudo actualizar la URL de ubicación." });
             }
         }
         [HttpGet]
