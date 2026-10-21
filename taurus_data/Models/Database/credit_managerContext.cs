@@ -277,6 +277,8 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<NotaCreditoV> NotaCreditoV { get; set; }
 
+    public virtual DbSet<NotificacionAniversarioLaboral> NotificacionAniversarioLaboral { get; set; }
+
     public virtual DbSet<Pagos> Pagos { get; set; }
 
     public virtual DbSet<PagosPorUsuarioV> PagosPorUsuarioV { get; set; }
@@ -5183,6 +5185,19 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.TipoNota)
                 .HasMaxLength(20)
                 .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<NotificacionAniversarioLaboral>(entity =>
+        {
+            entity.HasKey(e => e.Id).HasName("PK__Notifica__3214EC0744B77CE3");
+
+            entity.ToTable("NotificacionAniversarioLaboral", "RH");
+
+            entity.HasIndex(e => new { e.ColaboradorId, e.UsuarioId, e.AnioAniversario }, "UQ_NotificacionAniversarioLaboral").IsUnique();
+
+            entity.Property(e => e.VistoEn)
+                .HasDefaultValueSql("(getdate())")
+                .HasColumnType("datetime");
         });
 
         modelBuilder.Entity<Pagos>(entity =>

@@ -435,6 +435,10 @@
          "ObjectType": 0
       },
       {
+         "Name": "[RH].[NotificacionAniversarioLaboral]",
+         "ObjectType": 0
+      },
+      {
          "Name": "[RH].[Permisos]",
          "ObjectType": 0
       },

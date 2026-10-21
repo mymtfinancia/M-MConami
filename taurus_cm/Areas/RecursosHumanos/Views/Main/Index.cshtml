@@ -135,6 +135,37 @@
     </div>
 </div>
 
+<div class="modal fade" id="modalSolicitudesVacacionesEmpleado" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title"><i class="fas fa-umbrella-beach mr-2"></i>Solicitudes de vacaciones</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div id="solicitudesVacacionesEmpleadoLoading" class="text-center py-4">
+                    <i class="fas fa-spinner fa-spin mr-2"></i>Cargando solicitudes...
+                </div>
+                <div id="solicitudesVacacionesEmpleadoEmpty" class="alert alert-info d-none">Este colaborador no tiene solicitudes de vacaciones.</div>
+                <div class="table-responsive d-none" id="solicitudesVacacionesEmpleadoTableContainer">
+                    <table class="table table-bordered table-sm mb-0">
+                        <thead class="thead-light">
+                            <tr>
+                                <th>Solicitud</th>
+                                <th>Fecha solicitud</th>
+                                <th>Periodo</th>
+                                <th>Días</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="solicitudesVacacionesEmpleadoBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <form id="formEstadoEmpleado" method="post">
     @Html.AntiForgeryToken()
 </form>
@@ -213,6 +244,7 @@
             const obtenerSubsidiosUrl = '@Url.Action("ObtenerSubsidiosEmpleado", "Main", new { area = "RecursosHumanos" })';
             const guardarSubsidioUrl = '@Url.Action("GuardarSubsidioEmpleado", "Main", new { area = "RecursosHumanos" })';
             const anularSubsidioUrl = '@Url.Action("AnularSubsidioEmpleado", "Main", new { area = "RecursosHumanos" })';
+            const solicitudesVacacionesUrl = '@Url.Action("SolicitudesVacacionesEmpleado", "Main", new { area = "RecursosHumanos" })';
             const escapeHtml = value => $('<div/>').text(value || '').html();
             const escapeAttr = value => escapeHtml(value).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
             const formatDate = value => {
@@ -340,7 +372,13 @@
                         data: 'codigoEmpleado',
                         name: 'codigoEmpleado',
                         autoWidth: true,
-                        render: data => `<span class="badge bg-light text-dark border">${escapeHtml(data)}</span>`
+                        render: function (data, type, row) {
+                            return `<a href="javascript:void(0);" class="badge bg-light text-dark border js-solicitudes-vacaciones"
+                                        data-id="${row.id}" data-nombre="${escapeAttr(row.nombreEmpleado)}"
+                                        title="Ver solicitudes de vacaciones">
+                                        ${escapeHtml(data)}
+                                    </a>`;
+                        }
                     },
                     {
                         data: 'nombreEmpleado',
@@ -650,6 +688,55 @@
                         cambiarEstadoEmpleado(desactivarUrl, id, 'Colaborador inactivado');
                     }
                 });
+            });
+
+            $(document).on('click', '.js-solicitudes-vacaciones', function () {
+                const empleadoId = $(this).data('id');
+                const nombre = $(this).data('nombre') || '';
+                const $modal = $('#modalSolicitudesVacacionesEmpleado');
+                const $loading = $('#solicitudesVacacionesEmpleadoLoading');
+                const $empty = $('#solicitudesVacacionesEmpleadoEmpty');
+                const $container = $('#solicitudesVacacionesEmpleadoTableContainer');
+                const $body = $('#solicitudesVacacionesEmpleadoBody');
+
+                $modal.find('.modal-title').html('<i class="fas fa-umbrella-beach mr-2"></i>Solicitudes de vacaciones de ' + escapeHtml(nombre));
+                $loading.removeClass('d-none');
+                $empty.addClass('d-none');
+                $container.addClass('d-none');
+                $body.empty();
+                $modal.modal('show');
+
+                $.get(solicitudesVacacionesUrl, { empleadoId: empleadoId })
+                    .done(function (response) {
+                        if (!response || !response.success) {
+                            $empty.removeClass('alert-info').addClass('alert-danger').text(response?.message || 'No se pudo cargar el historial.').removeClass('d-none');
+                            return;
+                        }
+
+                        const solicitudes = response.data || [];
+                        if (!solicitudes.length) {
+                            $empty.removeClass('alert-danger').addClass('alert-info').text('Este colaborador no tiene solicitudes de vacaciones.').removeClass('d-none');
+                            return;
+                        }
+
+                        solicitudes.forEach(function (item) {
+                            const estado = item.estadoNombre || item.estadoCodigo || 'Sin estado';
+                            $body.append(`<tr>
+                                <td>${item.id}</td>
+                                <td>${formatDate(item.fechaSolicitud)}</td>
+                                <td>${formatDate(item.fechaInicio)} - ${formatDate(item.fechaFin)}</td>
+                                <td>${item.diasSolicitados}</td>
+                                <td>${escapeHtml(estado)}</td>
+                            </tr>`);
+                        });
+                        $container.removeClass('d-none');
+                    })
+                    .fail(function () {
+                        $empty.removeClass('alert-info').addClass('alert-danger').text('No se pudo cargar el historial de vacaciones.').removeClass('d-none');
+                    })
+                    .always(function () {
+                        $loading.addClass('d-none');
+                    });
             });
         });
     </script>

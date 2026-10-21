@@ -4,8 +4,10 @@ using Microsoft.EntityFrameworkCore;
 using OfficeOpenXml;
 using OfficeOpenXml.Table;
 using System.Linq;
+using System.Text.Json;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.Helpers;
+using taurus_data.Models.ViewModels;
 using taurus_cm.Utils;
 using taurus_data.Constants;
 using taurus_data.Interfaces;
@@ -56,6 +58,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
         [HttpGet]
         public async Task<IActionResult> Wellcome(int? idSucursal, int? idOficial)
         {
+            var aniversarios = await ObtenerAniversariosLaboralesAsync();
             var sucursalesAsignadas = await _aplication.ObtenerSucursalesAsignadasAsync();
             var idsSucursales = sucursalesAsignadas.Select(s => s.IdSucursal).ToList();
 
@@ -115,8 +118,63 @@ namespace taurus_cm.Areas.Cliente.Controllers
             ViewBag.Sucursal = sucursales;
             ViewBag.sp_MetasConsolidadoSucursalResult = resul;
             ViewBag.PrimerosPagos = primerPagoVs;
+            ViewBag.AniversariosLaborales = aniversarios;
             await _context.DisposeAsync();
             return View(MetasGestor);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> MarcarAniversariosLaboralesVistos([FromBody] MarcarAniversariosLaboralesRequest request)
+        {
+            if (request?.ColaboradorIds == null || request.ColaboradorIds.Count == 0)
+                return Json(new { success = false, message = "No hay aniversarios para marcar." });
+
+            var puestosPermitidos = new[] { 4, 2, 9 };
+            if (_aplication.UsuarioLogeado == null || !puestosPermitidos.Contains(_aplication.UsuarioLogeado.IdPuesto))
+                return Forbid();
+
+            var ids = request.ColaboradorIds.Distinct().ToList();
+            var jsonIds = JsonSerializer.Serialize(ids);
+            var anio = DateTime.Now.Year;
+
+            await _context.Database.ExecuteSqlInterpolatedAsync(
+                $"EXEC RH.sp_MarcarAniversariosLaboralesVistos @UsuarioId={_userLoggedId}, @AnioAniversario={anio}, @Colaboradores={jsonIds}");
+
+            return Json(new { success = true });
+        }
+
+        private async Task<List<AniversarioLaboralViewModel>> ObtenerAniversariosLaboralesAsync()
+        {
+            var puestosPermitidos = new[] { 4, 2, 9 };
+            if (_aplication.UsuarioLogeado == null || !puestosPermitidos.Contains(_aplication.UsuarioLogeado.IdPuesto))
+                return new List<AniversarioLaboralViewModel>();
+
+            var hoy = DateTime.Now;
+            var anio = hoy.Year;
+            var empleados = await _context.EmpleadosV
+                .AsNoTracking()
+                .Where(e => e.EstadoId == 2
+                    && !string.IsNullOrEmpty(e.TiempoLaborado)
+                    && e.FechaIngreso.Month == hoy.Month
+                    && e.FechaIngreso.Day == hoy.Day
+                    && e.FechaIngreso.Year < anio
+                    && !_context.NotificacionAniversarioLaboral.Any(n =>
+                        n.ColaboradorId == e.Id &&
+                        n.UsuarioId == _userLoggedId &&
+                        n.AnioAniversario == anio))
+                .Select(e => new { e.Id, e.NombreCompleto, e.FechaIngreso })
+                .ToListAsync();
+
+            return empleados
+                .Select(e => new AniversarioLaboralViewModel
+                {
+                    ColaboradorId = e.Id,
+                    NombreCompleto = e.NombreCompleto,
+                    AniosCumplidos = anio - e.FechaIngreso.Year
+                })
+                .Where(e => e.AniosCumplidos >= 1)
+                .ToList();
         }
 
         public async Task<IActionResult> ExcelMetaSucursal(int idSucursal)
@@ -809,6 +867,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
         {
             try
             {
+                cliente.UrlUbicacion = NormalizarUrlUbicacion(cliente.UrlUbicacion);
                 if (!EsUrlUbicacionValida(cliente.UrlUbicacion))
                     return Json(new { Success = false, Message = "La URL de ubicación no es válida. Use una dirección que inicie con http:// o https://." });
 
@@ -835,6 +894,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
         {
             try
             {
+                cliente.UrlUbicacion = NormalizarUrlUbicacion(cliente.UrlUbicacion);
                 if (!EsUrlUbicacionValida(cliente.UrlUbicacion))
                     return Json(new { Success = false, Message = "La URL de ubicación no es válida. Use una dirección que inicie con http:// o https://." });
 
@@ -888,6 +948,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
         {
             try
             {
+                cliente.UrlUbicacion = NormalizarUrlUbicacion(cliente.UrlUbicacion);
                 if (!EsUrlUbicacionValida(cliente.UrlUbicacion))
                     return Json(new { Success = false, Message = "La URL de ubicación no es válida. Use una dirección que inicie con http:// o https://." });
 
@@ -922,6 +983,17 @@ namespace taurus_cm.Areas.Cliente.Controllers
             return Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri)
                 && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
                 && !string.IsNullOrWhiteSpace(uri.Host);
+        }
+
+        private static string NormalizarUrlUbicacion(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url))
+                return null;
+
+            return url.Replace("\r", string.Empty)
+                .Replace("\n", string.Empty)
+                .Replace("\t", string.Empty)
+                .Trim();
         }
 
         public async Task<IActionResult> CalcularCuota(int modalidad, decimal capital, decimal seguro, decimal interesMensual, decimal plazoMeses,

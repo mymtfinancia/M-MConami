@@ -43,6 +43,7 @@ namespace taurus_data.Repositories
                     cliente.ModificadoEn = DateTime.Now;
                     cliente.GuidId = Guid.NewGuid();
                     cliente.IdSucursal = idSucursal;
+                    cliente.UrlUbicacion = NormalizarUrlUbicacion(cliente.UrlUbicacion);
 
                     if (cliente.DatosConyugue != null)
                     {
@@ -94,7 +95,7 @@ namespace taurus_data.Repositories
                     temCliente.IdDepartamento = cliente.IdDepartamento;
                     temCliente.NumeroDependientes = cliente.NumeroDependientes;
                     temCliente.ExperienciaCredito = cliente.ExperienciaCredito;
-                    temCliente.UrlUbicacion = cliente.UrlUbicacion;
+                    temCliente.UrlUbicacion = NormalizarUrlUbicacion(cliente.UrlUbicacion);
 
                     await _dbContext.SaveChangesAsync();
 
@@ -239,9 +240,7 @@ namespace taurus_data.Repositories
                     temCliente.IdDepartamento = cliente.IdDepartamento;
                     temCliente.NumeroDependientes = cliente.NumeroDependientes;
                     temCliente.ExperienciaCredito = cliente.ExperienciaCredito;
-                    temCliente.UrlUbicacion = string.IsNullOrWhiteSpace(cliente.UrlUbicacion)
-                        ? null
-                        : cliente.UrlUbicacion.Trim();
+                    temCliente.UrlUbicacion = NormalizarUrlUbicacion(cliente.UrlUbicacion);
 
                     await _dbContext.SaveChangesAsync();
                 }
@@ -431,6 +430,17 @@ namespace taurus_data.Repositories
                 _logger.LogError(ex, "Error al actualizar los datos del cliente");
                 throw;
             }
+        }
+
+        private static string NormalizarUrlUbicacion(string url)
+        {
+            if (string.IsNullOrWhiteSpace(url))
+                return null;
+
+            return url.Replace("\r", string.Empty)
+                .Replace("\n", string.Empty)
+                .Replace("\t", string.Empty)
+                .Trim();
         }
 
         public async Task<ModeloCliente> ObtenerDatosCredito(int id, int idSolicitud)

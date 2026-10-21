@@ -1,5 +1,6 @@
 ﻿@model List<MetasGestorV>
 @{
+    var aniversariosLaborales = ViewBag.AniversariosLaborales as List<taurus_data.Models.ViewModels.AniversarioLaboralViewModel> ?? new List<taurus_data.Models.ViewModels.AniversarioLaboralViewModel>();
     ViewData["Title"] = "Inicio";
     List<sp_MetasConsolidadoSucursalResult> resul = ViewBag.sp_MetasConsolidadoSucursalResult;
     List<Sucursal> sucu = ViewBag.Sucursal;
@@ -503,6 +504,59 @@
 
 @section Scripts {
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    @Html.AntiForgeryToken()
+    <script>
+        $(function () {
+            const aniversarios = @Html.Raw(Json.Serialize(aniversariosLaborales));
+            if (!aniversarios || aniversarios.length === 0 || typeof Swal === 'undefined') return;
+
+            const plural = aniversarios.length !== 1;
+            const detalle = aniversarios.map(function (item) {
+                return `<div class="d-flex align-items-center text-left mb-2 p-2" style="background:#fff8e1;border-radius:10px;">
+                            <span style="font-size:24px;margin-right:10px;">🎉</span>
+                            <span><strong>${escapeHtmlAniversario(item.nombreCompleto)}</strong><br>
+                            <small>${item.aniosCumplidos} ${item.aniosCumplidos === 1 ? 'año' : 'años'} en la empresa</small></span>
+                        </div>`;
+            }).join('');
+
+            Swal.fire({
+                title: '🎉 ¡Aniversarios laborales!',
+                html: `<p>Hoy celebramos a los ${plural ? 'siguientes colaboradores' : 'siguiente colaborador'} de M&MT-FINANCIA que cumplen ${plural ? 'un año más' : 'un año más'} formando parte de nuestra empresa.</p>${detalle}`,
+                icon: 'success',
+                showCancelButton: true,
+                confirmButtonText: 'Marcar como visto',
+                cancelButtonText: 'Recordar más tarde',
+                reverseButtons: true,
+                allowOutsideClick: false
+            }).then(function (result) {
+                if (!result.isConfirmed) return;
+
+                $.ajax({
+                    url: '@Url.Action("MarcarAniversariosLaboralesVistos", "Home", new { area = "Cliente" })',
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    headers: {
+                        'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                    },
+                    data: JSON.stringify({
+                        colaboradorIds: aniversarios.map(function (item) { return item.colaboradorId; })
+                    })
+                }).done(function (response) {
+                    if (response && response.success) {
+                        Swal.fire({ icon: 'success', title: 'Guardado', text: 'Los aniversarios fueron marcados como vistos.', timer: 1600, showConfirmButton: false });
+                    } else {
+                        Swal.fire({ icon: 'error', title: 'No se pudo guardar', text: response.message || 'Intente nuevamente.' });
+                    }
+                }).fail(function () {
+                    Swal.fire({ icon: 'error', title: 'No se pudo guardar', text: 'Ocurrió un error al marcar los aniversarios.' });
+                });
+            });
+
+            function escapeHtmlAniversario(value) {
+                return $('<div>').text(value || '').html();
+            }
+        });
+    </script>
     <script>
         $(document).ready(function () {
             var datosSucursal = @Html.Raw(Json.Serialize(resul.Select(item => new

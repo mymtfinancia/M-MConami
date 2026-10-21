@@ -183,6 +183,38 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             });
         }
 
+        [HttpGet]
+        [SecurityFilter("Index")]
+        public async Task<IActionResult> SolicitudesVacacionesEmpleado(int empleadoId)
+        {
+            if (empleadoId <= 0)
+                return Json(new { success = false, message = "Colaborador inválido." });
+
+            const string sql = @"
+                SELECT
+                    SV.Id,
+                    SV.FechaSolicitud,
+                    SV.FechaInicio,
+                    SV.FechaFin,
+                    SV.DiasSolicitados,
+                    EPR.Codigo AS EstadoCodigo,
+                    EPR.Nombre AS EstadoNombre,
+                    SV.ObservacionEmpleado,
+                    SV.ObservacionRevision,
+                    SV.FechaResolucion
+                FROM RH.SolicitudVacacion SV
+                INNER JOIN RH.EstadoProcesoRH EPR ON EPR.Id = SV.EstadoProcesoId
+                WHERE SV.EmpleadoId = @EmpleadoId
+                  AND EPR.Codigo = 'APROBADO'
+                ORDER BY SV.FechaSolicitud ASC, SV.Id ASC";
+
+            var solicitudes = await _context.SqlQueryAsync<SolicitudVacacionEmpleadoViewModel>(
+                sql,
+                new object[] { new SqlParameter("@EmpleadoId", empleadoId) });
+
+            return Json(new { success = true, data = solicitudes });
+        }
+
         private static List<MainEmpleadoListadoViewModel> OrdenarEmpleados(
             List<MainEmpleadoListadoViewModel> filas,
             string sortColumn,

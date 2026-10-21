@@ -695,6 +695,7 @@ function crearObjetoNuevoCliente() {
         IdMunicipio: '',
         IdPromotor: '',
         IdSucursal: '',
+        UrlUbicacion: '',
         DatosConyugue: []
     }
     const credito = {
@@ -726,7 +727,9 @@ function crearObjetoNuevoCliente() {
     cliente.IdEstado = '1';
     cliente.IdMunicipio = document.querySelector('#form-datos-generales .municipio-cliente').value;
     cliente.IdPromotor = document.querySelector('.promotores').value;
-    cliente.UrlUbicacion = (document.querySelector('.url-ubicacion')?.value || '').trim();
+    cliente.UrlUbicacion = (document.querySelector('.url-ubicacion')?.value || '')
+        .replace(/[\r\n\t]+/g, '')
+        .trim();
     //Nuevos campos agregados
     cliente.IdNacionalidad = document.querySelector('.nacionalidad').value;
     cliente.IdGenero = document.querySelector('.sexo').value;
