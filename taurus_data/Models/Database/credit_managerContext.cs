@@ -337,6 +337,8 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<ReglasMora> ReglasMora { get; set; }
 
+    public virtual DbSet<RetornoCreditBitacoraV> RetornoCreditBitacoraV { get; set; }
+
     public virtual DbSet<RutaTrabajo> RutaTrabajo { get; set; }
 
     public virtual DbSet<SaldosPorPromotorV> SaldosPorPromotorV { get; set; }
@@ -5937,6 +5939,33 @@ public partial class credit_managerContext : DbContext
                 .HasColumnName("rango_min");
         });
 
+        modelBuilder.Entity<RetornoCreditBitacoraV>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("RetornoCreditBitacora_V", "Credito");
+
+            entity.Property(e => e.Cedula)
+                .IsRequired()
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.Cliente)
+                .IsRequired()
+                .HasMaxLength(201)
+                .IsUnicode(false);
+            entity.Property(e => e.Gestor)
+                .HasMaxLength(511)
+                .IsUnicode(false);
+            entity.Property(e => e.MontoSolicitado).HasColumnType("decimal(12, 2)");
+            entity.Property(e => e.RetornadoEn).HasColumnType("datetime");
+            entity.Property(e => e.RetornadoPor)
+                .IsRequired()
+                .HasMaxLength(50);
+            entity.Property(e => e.Sucursal)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+        });
+
         modelBuilder.Entity<RutaTrabajo>(entity =>
         {
             entity
@@ -6020,6 +6049,7 @@ public partial class credit_managerContext : DbContext
                 .HasMaxLength(50)
                 .IsUnicode(false);
             entity.Property(e => e.UltimaProspeccion).HasColumnType("datetime");
+            entity.Property(e => e.UltimaSolicitud).HasColumnType("datetime");
         });
 
         modelBuilder.Entity<SituacionCredito>(entity =>

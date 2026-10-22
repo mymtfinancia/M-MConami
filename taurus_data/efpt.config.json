@@ -647,6 +647,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Credito].[RetornoCreditBitacora_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Credito].[SeguimientoProspecciones_V]",
          "ObjectType": 3
       },

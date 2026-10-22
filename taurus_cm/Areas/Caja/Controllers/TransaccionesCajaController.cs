@@ -44,11 +44,35 @@ namespace taurus_cm.Areas.Caja.Controllers
             _userManager = userManager;
             _applicationUser = applicationUser;
         }
-        public IActionResult TransaccionesEntreSucursales()
+        public async Task<IActionResult> TransaccionesEntreSucursales()
         {
+            var usuario = await _context.DatosGeneralesColaboradorV
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.UserId.ToLower() == _userLoggedId.ToString().ToLower());
 
-            List<ListaCajas> Cajas = _context.ListaCajas.Where(c => c.IdEstado == 1).ToList();
-            this.ViewBag.ListaCajas = Cajas;
+            var cajas = _context.ListaCajas
+                .AsNoTracking()
+                .Where(c => c.IdEstado == 1);
+
+            var puedeVerTodas = usuario != null &&
+                (usuario.Puesto == (int)EnumPuestos.GerenteGeneral ||
+                 usuario.Puesto == (int)EnumPuestos.SuperAdministrador ||
+                 usuario.Puesto == (int)EnumPuestos.GerenteRegional);
+
+            if (!puedeVerTodas && usuario != null)
+                cajas = cajas.Where(c => c.IdSucursal == usuario.Sucursal);
+
+            var listaCajas = await cajas
+                .OrderBy(c => c.NombreSucursal)
+                .ThenBy(c => c.NombreCajero)
+                .ToListAsync();
+
+            ViewBag.ListaCajas = listaCajas;
+            ViewBag.PuedeVerTodasLasCajas = puedeVerTodas;
+            ViewBag.SucursalUsuario = usuario?.Sucursal;
+            ViewBag.CajaOrigenSeleccionada = !puedeVerTodas
+                ? listaCajas.FirstOrDefault()?.Id
+                : null;
 
             return View();
 

@@ -1481,6 +1481,43 @@ namespace taurus_cm.Areas.Reports.Controllers
                      x.Descripcion.Contains(dataTable.Search)));
         }
 
+        [HttpGet]
+        [SecurityFilter("ComiteInactivos")]
+        public async Task<IActionResult> DescargarExcelComiteInactivos(DateTime fechaInicio, DateTime fechaFin, int sucursal = 0, int idOficial = 0)
+        {
+            var inicio = fechaInicio.Date;
+            var fin = fechaFin.Date.AddDays(1);
+            var pendientes = _context.ClientesInactivosComiteV.AsNoTracking().Where(x => x.FechaCancelacion >= inicio && x.FechaCancelacion < fin);
+            pendientes = await AplicarRestriccionesComiteInactivosAsync(pendientes);
+            var comites = _context.ComiteInactivosV.AsNoTracking().Where(x => x.FechaComite >= inicio && x.FechaComite < fin);
+            comites = await AplicarRestriccionesComiteInactivosAsync(comites);
+            if (sucursal > 0) { pendientes = pendientes.Where(x => x.IdSucursal == sucursal); comites = comites.Where(x => x.IdSucursal == sucursal); }
+            if (idOficial > 0) { pendientes = pendientes.Where(x => x.IdPromotor == idOficial); comites = comites.Where(x => x.IdPromotor == idOficial); }
+            var clientes = await pendientes.ToListAsync();
+            var historial = await comites.OrderBy(x => x.FechaComite).ToListAsync();
+            var resumen = clientes.GroupBy(x => new { x.IdSucursal, Sucursal = x.Sucursal ?? "Sin sucursal", x.IdPromotor, Gestor = x.Promotor ?? "Sin gestor" }).Select(g =>
+            {
+                var ids = g.Select(x => x.ClienteId).Distinct().ToHashSet();
+                var conComite = historial.Where(x => x.IdSucursal == g.Key.IdSucursal && x.IdPromotor == g.Key.IdPromotor).Select(x => x.ClienteId).Where(ids.Contains).Distinct().Count();
+                return new { g.Key.Sucursal, g.Key.Gestor, Clientes = ids.Count, ClientesConComite = conComite, Porcentaje = ids.Count == 0 ? 0m : Math.Round(conComite * 100m / ids.Count, 2) };
+            }).OrderBy(x => x.Sucursal).ThenBy(x => x.Gestor).ToList();
+            var detalle = historial.Select(x => new { x.Cliente, x.Cedula, x.Sucursal, Gestor = x.Promotor, x.CreditoId, x.FechaComite, Comentario = x.Descripcion }).ToList();
+            using var package = new ExcelPackage();
+            var resumenSheet = package.Workbook.Worksheets.Add("Resumen comité");
+            resumenSheet.Cells["A1"].Value = "Cobertura de comité de inactivos";
+            resumenSheet.Cells["A2"].Value = $"Rango: {inicio:dd/MM/yyyy} - {fechaFin:dd/MM/yyyy}";
+            var resumenRange = resumenSheet.Cells["A4"].LoadFromCollection(resumen, true, OfficeOpenXml.Table.TableStyles.Medium2);
+            if (resumen.Any()) { resumenSheet.Column(5).Style.Numberformat.Format = "0.00%"; for (var i = 5; i < resumen.Count + 5; i++) resumenSheet.Cells[i, 5].Value = (decimal)resumenSheet.Cells[i, 5].Value / 100m; }
+            resumenRange.AutoFitColumns();
+            var detalleSheet = package.Workbook.Worksheets.Add("Historial comité");
+            detalleSheet.Cells["A1"].Value = "Historial de comités realizados";
+            detalleSheet.Cells["A2"].Value = $"Rango: {inicio:dd/MM/yyyy} - {fechaFin:dd/MM/yyyy}";
+            var detalleRange = detalleSheet.Cells["A4"].LoadFromCollection(detalle, true, OfficeOpenXml.Table.TableStyles.Light20);
+            if (detalle.Any()) detalleSheet.Column(6).Style.Numberformat.Format = "dd/MM/yyyy";
+            detalleRange.AutoFitColumns();
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL, $"Comite_Inactivos_{inicio:yyyyMMdd}_{fechaFin:yyyyMMdd}.xlsx");
+        }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         [SecurityFilter("ComiteInactivos")]

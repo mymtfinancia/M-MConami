@@ -20,6 +20,31 @@
             Notas de crédito
         </h4>
         <div class="p-2">
+            <div class="row align-items-end px-4 pt-3 mb-3" id="filtrosNotaCredito">
+                <div class="col-md-2 col-12 mb-3">
+                    <label>Fecha inicial</label>
+                    <input type="text" class="form-control" id="date-init" readonly autocomplete="off">
+                </div>
+                <div class="col-md-2 col-12 mb-3">
+                    <label>Fecha final</label>
+                    <input type="text" class="form-control" id="date-end" readonly autocomplete="off">
+                </div>
+                <div class="col-md-3 col-12 mb-3">
+                    <label>Sucursal</label>
+                    <select class="form-control sucursales" id="sucursal">
+                        <option value="0">Todas las sucursales</option>
+                        @foreach (var sucursal in sucursales)
+                        {
+                            <option value="@sucursal.Id">@sucursal.Nombre</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3 col-12 mb-3">
+                    <a href="javascript:void(0);" data-url="@Url.Action("DescargarNCConfirmadasExcel")" class="btn btn-success descargar-excel">
+                        <i class="far fa-file-excel"></i> Descargar confirmadas
+                    </a>
+                </div>
+            </div>
             <div class="nav-tabs-top mb-4">
                 <ul class="nav nav-tabs">
                     <li class="nav-item">
@@ -36,36 +61,6 @@
                     <div class="tab-pane fade active show" id="tab-lista">
 
                         <div class="table-container p-4" style="overflow-x:scroll;">
-                            <div class="row d-flex align-items-center">
-                                <div class="col-md-2 col-12 mb-3">
-                                    <label class="form-label">Fecha inicial</label>
-                                    <input type="text" class="form-control" id="date-init" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
-                                </div>
-
-                                <div class="col-md-2 col-12 mb-3">
-                                    <label class="form-label">Fecha final</label>
-                                    <input type="text" class="form-control" id="date-end" readonly value="@DateTime.Now.ToString("dd/MM/yyyy")" autocomplete="off">
-                                </div>
-
-                                <div class="col-md-3 col-12 mb-3">
-                                    <label class="form-label">Sucursal</label>
-                                    <select class="form-control sucursales required-field" id="sucursal">
-                                        <option value=0>Todas las Sucursales</option>
-                                        @foreach(var sucursal in sucursales)
-                                        {
-                                            <option value=@sucursal.Id>@sucursal.Nombre</option>
-                                        }
-                                    </select>
-                                </div>
-
-                                <div class="col-md-5 col-12 " style="display:flex; justify-content:end; align-items:center">
-                                    <a href="javascript:void(0);"
-                                       data-url="@Url.Action("DescargarNCConfirmadasExcel")"
-                                       class="btn btn-success descargar-excel w-100 w-md-auto mb-4 mb-md-0" >
-                                        <i class="far fa-file-excel"></i> Descargar
-                                    </a>
-                                </div>
-                            </div>
                             <table class="table tbl-confirmadas card-table display nowrap">
                                 <thead>
                                     <tr>
@@ -114,7 +109,7 @@
                                     @{
                                         foreach (var item in Model.Where(a => a.IdEstado == 1))
                                         {
-                                                <tr>
+                                                <tr data-sucursal="@item.IdSucursal">
                                                     <td>@item.Id</td>
                                                     <td><a href="~/Credit/Home/EstadoDeCuenta?idCredito=@item.IdCredito">@item.NombreCliente</a></td>
                                                     <td>@item.TipoNota</td>
@@ -216,6 +211,28 @@
                 format: 'dd/mm/yyyy',
                 autoclose: true
             });
+
+            const filtrosNCKey = 'notasCreditoFiltros';
+            const filtrosNC = JSON.parse(localStorage.getItem(filtrosNCKey) || '{}');
+            const hoy = moment().format('DD/MM/YYYY');
+            $('#date-init').val(filtrosNC.fechaInicio || hoy);
+            $('#date-end').val(filtrosNC.fechaFin || hoy);
+            $('#sucursal').val(filtrosNC.sucursal || '0');
+
+            function guardarFiltrosNC() {
+                localStorage.setItem(filtrosNCKey, JSON.stringify({
+                    fechaInicio: $('#date-init').val(),
+                    fechaFin: $('#date-end').val(),
+                    sucursal: $('#sucursal').val()
+                }));
+            }
+
+            function filtrarPendientesPorSucursal() {
+                const sucursal = $('#sucursal').val();
+                $('#tab-pendientes tbody tr').each(function () {
+                    $(this).toggle(sucursal === '0' || $(this).data('sucursal').toString() === sucursal);
+                });
+            }
 
             let montoTotal = 0;
             const languageConfig = {
@@ -332,8 +349,11 @@
             });
 
             $('#date-init, #date-end, .sucursales').on("change", function () {
+                guardarFiltrosNC();
+                filtrarPendientesPorSucursal();
                 table.ajax.reload(null, false);
             });
+            filtrarPendientesPorSucursal();
             $('body').on("click", ".btn-confirmar,.btn-eliminar", function () {
                 if (accionNotaCreditoEnProceso) {
                     return;
@@ -506,6 +526,8 @@
             })
 
             $('.descargar-excel').on('click', function () {
+
+                guardarFiltrosNC();
 
                 const baseUrl = $(this).attr("data-url");
                 const sucursal = $(".sucursales").val();

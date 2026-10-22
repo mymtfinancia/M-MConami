@@ -33,5 +33,7 @@ public partial class SeguimientoProspeccionesV
 
     public decimal MontoTotal { get; set; }
 
+    public DateTime? UltimaSolicitud { get; set; }
+
     public DateTime? UltimaProspeccion { get; set; }
 }

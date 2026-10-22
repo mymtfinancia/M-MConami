@@ -39,8 +39,8 @@
                     </select>
                 </div>
                 <div class="form-group col-md-2">
-                    <button type="button" id="btnConsultar" class="btn btn-primary btn-block">
-                        <i class="fas fa-search mr-1"></i> Consultar
+                    <button type="button" id="btnExportarComite" class="btn btn-success btn-block">
+                        <i class="far fa-file-excel mr-1"></i> Exportar Excel
                     </button>
                 </div>
             </div>
@@ -156,7 +156,8 @@
                 cargarGestores($(this).val());
                 consultar();
             });
-            $('#btnConsultar, #fechaInicio, #fechaFin, #idOficial').on('click change', consultar);
+            $('#fechaInicio, #fechaFin, #idOficial').on('change', consultar);
+            $('#btnExportarComite').on('click', exportarComite);
             $('#btnGuardarComiteInactivo').on('click', guardarComentario);
         });
 
@@ -233,6 +234,15 @@
         function consultar() {
             if (tablaPendientes) tablaPendientes.ajax.reload(null, false);
             if (tablaHistorial) tablaHistorial.ajax.reload(null, false);
+        }
+
+        function exportarComite() {
+            const url = '@Url.Action("DescargarExcelComiteInactivos")'
+                + '?fechaInicio=' + encodeURIComponent($('#fechaInicio').val())
+                + '&fechaFin=' + encodeURIComponent($('#fechaFin').val())
+                + '&sucursal=' + encodeURIComponent($('#sucursal').val() || 0)
+                + '&idOficial=' + encodeURIComponent($('#idOficial').val() || 0);
+            window.location.href = url;
         }
 
         function cargarGestores(sucursalId) {
