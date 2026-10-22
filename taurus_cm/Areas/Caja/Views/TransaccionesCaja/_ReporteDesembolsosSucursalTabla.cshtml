@@ -1,0 +1,50 @@
+@model List<ReporteDesembolsosSucursal_SPResult>
+@{
+    var cantidad = Model.Sum(x => x.CantidadDesembolsos ?? 0);
+    var monto = Model.Sum(x => x.MontoTotalDesembolsado ?? 0m);
+    var cantidadDevueltos = Model.Sum(x => x.CantidadDesembolsosDevueltos ?? 0);
+    var montoDevueltos = Model.Sum(x => x.MontoDesembolsosDevueltos ?? 0m);
+    var notasCredito = Model.Sum(x => x.MontoNotasCredito ?? 0m);
+    var totalEntregado = Model.Sum(x => x.MontoTotalEntregado ?? 0m);
+}
+
+<div class="table-responsive">
+    <table class="table table-bordered table-sm reporte-transacciones-sucursal">
+        <thead class="thead-light">
+            <tr>
+                <th>Sucursal</th>
+                <th class="text-right">Desembolsos</th>
+                <th class="text-right">Monto desembolsado</th>
+                <th class="text-right">Devueltos</th>
+                <th class="text-right">Monto devuelto</th>
+                <th class="text-right">Notas de crédito</th>
+                <th class="text-right">Total entregado</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model.OrderBy(x => x.Sucursal))
+            {
+                <tr>
+                    <td>@item.Sucursal</td>
+                    <td class="text-right">@(item.CantidadDesembolsos ?? 0)</td>
+                    <td class="text-right">@(item.MontoTotalDesembolsado == 0 || item.MontoTotalDesembolsado == null ? "-" : item.MontoTotalDesembolsado.Value.ToString("N2"))</td>
+                    <td class="text-right">@(item.CantidadDesembolsosDevueltos ?? 0)</td>
+                    <td class="text-right">@(item.MontoDesembolsosDevueltos == 0 || item.MontoDesembolsosDevueltos == null ? "-" : item.MontoDesembolsosDevueltos.Value.ToString("N2"))</td>
+                    <td class="text-right">@(item.MontoNotasCredito == 0 || item.MontoNotasCredito == null ? "-" : item.MontoNotasCredito.Value.ToString("N2"))</td>
+                    <td class="text-right">@(item.MontoTotalEntregado == 0 || item.MontoTotalEntregado == null ? "-" : item.MontoTotalEntregado.Value.ToString("N2"))</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr class="total-row">
+                <td>Total general</td>
+                <td class="text-right">@cantidad</td>
+                <td class="text-right">@(monto == 0 ? "-" : monto.ToString("N2"))</td>
+                <td class="text-right">@cantidadDevueltos</td>
+                <td class="text-right">@(montoDevueltos == 0 ? "-" : montoDevueltos.ToString("N2"))</td>
+                <td class="text-right">@(notasCredito == 0 ? "-" : notasCredito.ToString("N2"))</td>
+                <td class="text-right">@(totalEntregado == 0 ? "-" : totalEntregado.ToString("N2"))</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>
