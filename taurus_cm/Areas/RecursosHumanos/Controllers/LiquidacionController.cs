@@ -70,6 +70,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             int empleadoId,
             DateTime fechaSalida,
             int tipoSalidaId,
+            bool aplicaSalarioProporcional,
             string? observacion,
             string? ajustesJson)
         {
@@ -83,6 +84,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                     fechaSalida,
                     tipoSalidaId,
                     null,
+                    aplicaSalarioProporcional,
                     this._userLoggedId,
                     observacion,
                     ajustesJson);
@@ -112,6 +114,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             int empleadoId,
             DateTime fechaSalida,
             int tipoSalidaId,
+            bool aplicaSalarioProporcional,
             string? ajustesJson)
         {
             try
@@ -121,6 +124,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                     fechaSalida,
                     tipoSalidaId,
                     null,
+                    aplicaSalarioProporcional,
                     ajustesJson);
 
                 if (preview == null)

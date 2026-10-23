@@ -135,6 +135,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             DateTime fechaSalida,
             int tipoSalidaId,
             decimal? diasVacacionesPendientes,
+            bool aplicaSalarioProporcional,
             Guid usuarioId,
             string? observacion,
             string? ajustesJson)
@@ -145,6 +146,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     @FechaSalida = {fechaSalida},
                     @TipoSalidaId = {tipoSalidaId},
                     @DiasVacacionesPendientes = {diasVacacionesPendientes},
+                    @AplicaSalarioProporcional = {aplicaSalarioProporcional},
                     @GeneradoPorId = {usuarioId},
                     @Observacion = {observacion},
                     @AjustesJson = {ajustesJson}");
@@ -174,6 +176,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             DateTime fechaSalida,
             int tipoSalidaId,
             decimal? diasVacacionesPendientes,
+            bool aplicaSalarioProporcional,
             string? ajustesJson)
         {
             await using var connection = _context.Database.GetDbConnection();
@@ -214,6 +217,11 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             pAjustes.Value = string.IsNullOrWhiteSpace(ajustesJson) ? DBNull.Value : ajustesJson;
             command.Parameters.Add(pAjustes);
 
+            var pSalarioProporcional = command.CreateParameter();
+            pSalarioProporcional.ParameterName = "@AplicaSalarioProporcional";
+            pSalarioProporcional.Value = aplicaSalarioProporcional;
+            command.Parameters.Add(pSalarioProporcional);
+
             await using var reader = await command.ExecuteReaderAsync();
             if (!await reader.ReadAsync())
                 return null;
@@ -237,6 +245,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 Indemnizacion = GetDecimal(reader, "Indemnizacion"),
                 DiasSalarioPendiente = GetInt(reader, "DiasSalarioPendiente"),
                 SalarioProporcional = GetDecimal(reader, "SalarioProporcional"),
+                AplicaSalarioProporcional = aplicaSalarioProporcional,
                 INSSVacaciones = GetDecimal(reader, "INSSVacaciones"),
                 TotalINSS = GetDecimal(reader, "TotalINSS"),
                 TotalIR = GetDecimal(reader, "TotalIR"),

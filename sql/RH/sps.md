@@ -126,7 +126,8 @@ ALTER PROCEDURE [RH].[sp_CalcularLiquidacionEmpleado]
     @TipoSalidaId INT,
     @DiasVacacionesPendientes DECIMAL(10,2) = NULL,
     @AplicaPreaviso BIT = NULL,
-    @AjustesJson NVARCHAR(MAX) = NULL
+    @AjustesJson NVARCHAR(MAX) = NULL,
+    @AplicaSalarioProporcional BIT = 1
 )
 AS
 BEGIN
@@ -559,7 +560,7 @@ BEGIN
         SET @Preaviso = ROUND(@SalarioDiarioPromedio * @DiasPreaviso, 2);
     END
 
-    IF @ReglaAplicaSalarioPendiente = 1
+    IF @ReglaAplicaSalarioPendiente = 1 AND ISNULL(@AplicaSalarioProporcional, 1) = 1
     BEGIN
         IF DAY(@FechaSalida) <= 15
             SET @DiasSalarioPendiente = DAY(@FechaSalida);
@@ -813,7 +814,8 @@ CREATE OR ALTER PROCEDURE [RH].[sp_GenerarLiquidacionEmpleado]
     @AplicaPreaviso BIT = NULL,
     @GeneradoPorId UNIQUEIDENTIFIER = NULL,
     @Observacion NVARCHAR(500) = NULL,
-    @AjustesJson NVARCHAR(MAX) = NULL
+    @AjustesJson NVARCHAR(MAX) = NULL,
+    @AplicaSalarioProporcional BIT = 1
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -880,7 +882,8 @@ BEGIN
             @TipoSalidaId = @TipoSalidaId,
             @DiasVacacionesPendientes = @DiasVacacionesPendientes,
             @AplicaPreaviso = @AplicaPreaviso,
-            @AjustesJson = @AjustesJson;
+            @AjustesJson = @AjustesJson,
+            @AplicaSalarioProporcional = @AplicaSalarioProporcional;
 
         BEGIN TRAN;
 

@@ -121,6 +121,15 @@
                         </select>
                     </div>
 
+                    <div class="mb-3">
+                        <label class="fw-semibold" for="aplicaSalarioProporcional">Salario proporcional</label>
+                        <select class="form-control" name="aplicaSalarioProporcional" id="aplicaSalarioProporcional">
+                            <option value="true" selected>Si, agregar salario proporcional</option>
+                            <option value="false">No, no agregar salario proporcional</option>
+                        </select>
+                        <small class="form-text text-muted">Permite excluir el salario pendiente cuando la liquidacion no deba pagarlo.</small>
+                    </div>
+
                     <div class="mb-0">
                         <label class="fw-semibold">Observacion</label>
                         <textarea class="form-control" rows="6" name="observacion" id="observacion" placeholder="Observacion opcional..."></textarea>
@@ -133,7 +142,7 @@
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <div>
                             <div class="liquidacion-panel-title">Ingresos / deducciones manuales</div>
-                            <div class="small text-muted">Pagos fuera de nomina, comisiones, ajustes o rebajos puntuales.</div>
+                            <div class="small text-muted">Pagos fuera de nomina, comisiones, ajustes o rebajos puntuales. Los conceptos se cargan desde RH.ConceptosNomina.</div>
                         </div>
                         <button type="button" class="btn btn-sm btn-outline-primary" id="btnAgregarAjuste">
                             <i class="fas fa-plus me-1"></i>
@@ -173,17 +182,6 @@
             </div>
         </div>
 
-        <div class="liquidacion-actions mt-3 p-3 text-end">
-            <button type="button" class="btn btn-light border" onclick="history.back()">Cancelar</button>
-            <button type="button" class="btn btn-outline-primary" id="btnCalcularLiquidacionBottom">
-                <i class="fas fa-calculator me-2"></i>
-                Calcular
-            </button>
-            <button type="submit" class="btn btn-primary d-none" id="btnGenerarLiquidacionBottom">
-                <i class="fas fa-check me-2"></i>
-                Generar
-            </button>
-        </div>
     </form>
 </div>
 
@@ -332,6 +330,7 @@
                         empleadoId: $('#empleadoId').val(),
                         fechaSalida: $('#fechaSalida').val(),
                         tipoSalidaId: $('#tipoSalidaId').val(),
+                        aplicaSalarioProporcional: $('#aplicaSalarioProporcional').val() === 'true',
                         ajustesJson: obtenerAjustesJson()
                     },
                     success: function (response) {
@@ -388,6 +387,7 @@
                             empleadoId: $('#empleadoId').val(),
                             fechaSalida: $('#fechaSalida').val(),
                             tipoSalidaId: $('#tipoSalidaId').val(),
+                            aplicaSalarioProporcional: $('#aplicaSalarioProporcional').val() === 'true',
                             observacion: $('#observacion').val(),
                             ajustesJson: obtenerAjustesJson()
                         },
