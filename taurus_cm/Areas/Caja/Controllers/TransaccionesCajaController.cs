@@ -23,6 +23,7 @@ using DocumentFormat.OpenXml.Office2016.Excel;
 using TableStyles = OfficeOpenXml.Table.TableStyles;
 using SixLabors.ImageSharp.PixelFormats;
 using taurus_data.Interfaces;
+using taurus_cm.Areas.Caja.Models;
 
 namespace taurus_cm.Areas.Caja.Controllers
 {
@@ -43,11 +44,35 @@ namespace taurus_cm.Areas.Caja.Controllers
             _userManager = userManager;
             _applicationUser = applicationUser;
         }
-        public IActionResult TransaccionesEntreSucursales()
+        public async Task<IActionResult> TransaccionesEntreSucursales()
         {
+            var usuario = await _context.DatosGeneralesColaboradorV
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.UserId.ToLower() == _userLoggedId.ToString().ToLower());
 
-            List<ListaCajas> Cajas = _context.ListaCajas.Where(c => c.IdEstado == 1).ToList();
-            this.ViewBag.ListaCajas = Cajas;
+            var cajas = _context.ListaCajas
+                .AsNoTracking()
+                .Where(c => c.IdEstado == 1);
+
+            var puedeVerTodas = usuario != null &&
+                (usuario.Puesto == (int)EnumPuestos.GerenteGeneral ||
+                 usuario.Puesto == (int)EnumPuestos.SuperAdministrador ||
+                 usuario.Puesto == (int)EnumPuestos.GerenteRegional);
+
+            if (!puedeVerTodas && usuario != null)
+                cajas = cajas.Where(c => c.IdSucursal == usuario.Sucursal);
+
+            var listaCajas = await cajas
+                .OrderBy(c => c.NombreSucursal)
+                .ThenBy(c => c.NombreCajero)
+                .ToListAsync();
+
+            ViewBag.ListaCajas = listaCajas;
+            ViewBag.PuedeVerTodasLasCajas = puedeVerTodas;
+            ViewBag.SucursalUsuario = usuario?.Sucursal;
+            ViewBag.CajaOrigenSeleccionada = !puedeVerTodas
+                ? listaCajas.FirstOrDefault()?.Id
+                : null;
 
             return View();
 
@@ -63,6 +88,173 @@ namespace taurus_cm.Areas.Caja.Controllers
 
 
             return View();
+        }
+
+        [HttpGet]
+        [SecurityFilter("HistorialDeTransacciones")]
+        public async Task<IActionResult> ReporteTransaccionesSucursal(
+            DateTime? fechaInicio = null,
+            DateTime? fechaFin = null,
+            int? idMoneda = null,
+            int? tipoTransaccionId = null,
+            int? movimientoId = null,
+            int? idSucursal = null)
+        {
+            // Córdobas es la moneda principal del reporte cuando no se especifica otra.
+            idMoneda ??= 2;
+            var inicio = (fechaInicio ?? DateTime.Today).Date;
+            var fin = (fechaFin ?? inicio).Date;
+            if (fin < inicio)
+                (inicio, fin) = (fin, inicio);
+
+            var registros = await _context.Procedures.ReporteTransaccionesSucursal_SPAsync(
+                inicio,
+                fin,
+                idMoneda,
+                tipoTransaccionId,
+                movimientoId);
+
+            if (idSucursal.HasValue)
+                registros = registros.Where(x => x.Sucursal == idSucursal.Value).ToList();
+
+            var pagos = await _context.Procedures.ReportePagosSucursal_SPAsync(inicio, fin, idSucursal);
+            var pagosPersonales = await _context.Procedures.ReportePagosPersonalesSucursal_SPAsync(inicio, fin, idSucursal);
+            var desembolsos = await _context.Procedures.ReporteDesembolsosSucursal_SPAsync(inicio, fin, idSucursal);
+
+            ViewBag.Moneda = await _context.Moneda.AsNoTracking().OrderBy(x => x.Nombre).ToListAsync();
+            ViewBag.TipoTransaccion = await _context.TipoTransaccion.AsNoTracking().OrderBy(x => x.Nombre).ToListAsync();
+            ViewBag.Movimiento = await _context.Movimiento.AsNoTracking().OrderBy(x => x.Nombre).ToListAsync();
+            ViewBag.Sucursal = await _context.Sucursal.AsNoTracking().OrderBy(x => x.Nombre).ToListAsync();
+            ViewBag.FechaInicio = inicio;
+            ViewBag.FechaFin = fin;
+            ViewBag.IdMoneda = idMoneda;
+            ViewBag.TipoTransaccionId = tipoTransaccionId;
+            ViewBag.MovimientoId = movimientoId;
+            ViewBag.IdSucursal = idSucursal;
+
+            return View(new ReporteTransaccionesSucursalViewModel
+            {
+                Transacciones = registros,
+                Pagos = pagos,
+                PagosPersonales = pagosPersonales,
+                Desembolsos = desembolsos
+            });
+        }
+
+        [HttpGet]
+        [SecurityFilter("HistorialDeTransacciones")]
+        public async Task<IActionResult> ExcelReporteTransaccionesSucursal(
+            DateTime? fechaInicio = null,
+            DateTime? fechaFin = null,
+            int? idMoneda = null,
+            int? tipoTransaccionId = null,
+            int? movimientoId = null,
+            int? idSucursal = null)
+        {
+            idMoneda ??= 2;
+            var inicio = (fechaInicio ?? DateTime.Today).Date;
+            var fin = (fechaFin ?? inicio).Date;
+            if (fin < inicio)
+                (inicio, fin) = (fin, inicio);
+
+            var transacciones = await _context.Procedures.ReporteTransaccionesSucursal_SPAsync(
+                inicio, fin, idMoneda, tipoTransaccionId, movimientoId);
+            if (idSucursal.HasValue)
+                transacciones = transacciones.Where(x => x.Sucursal == idSucursal.Value).ToList();
+
+            var pagos = await _context.Procedures.ReportePagosSucursal_SPAsync(inicio, fin, idSucursal);
+            var pagosPersonales = await _context.Procedures.ReportePagosPersonalesSucursal_SPAsync(inicio, fin, idSucursal);
+            var desembolsos = await _context.Procedures.ReporteDesembolsosSucursal_SPAsync(inicio, fin, idSucursal);
+
+            using var package = new ExcelPackage();
+            AgregarHojaTransacciones(package, transacciones);
+            AgregarHojaPagos(package, "Pagos", pagos);
+            AgregarHojaPagos(package, "Pagos personales", pagosPersonales);
+            AgregarHojaDesembolsos(package, desembolsos);
+
+            return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL,
+                $"Reporte_Caja_{inicio:yyyyMMdd}_{fin:yyyyMMdd}.xlsx");
+        }
+
+        private static void PrepararHoja(ExcelWorksheet hoja, string titulo, int columnas)
+        {
+            hoja.Cells[1, 1].Value = titulo;
+            hoja.Cells[2, 1].Value = "Generado";
+            hoja.Cells[2, 2].Value = DateTime.Now;
+            hoja.Cells[1, 1, 1, columnas].Merge = true;
+            hoja.Cells[1, 1, 1, columnas].Style.Font.Bold = true;
+            hoja.Cells[1, 1, 1, columnas].Style.Font.Size = 14;
+            hoja.Cells[1, 1, 1, columnas].Style.Fill.PatternType = OfficeOpenXml.Style.ExcelFillStyle.Solid;
+            hoja.Cells[1, 1, 1, columnas].Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.LightBlue);
+            hoja.Cells.AutoFitColumns();
+        }
+
+        private static void AgregarHojaTransacciones(ExcelPackage package, List<ReporteTransaccionesSucursal_SPResult> datos)
+        {
+            var hoja = package.Workbook.Worksheets.Add("Transacciones");
+            var columnas = new[] { "Tipo transacción", "Movimiento", "Moneda", "Sucursal", "Cantidad", "Monto total" };
+            for (var i = 0; i < columnas.Length; i++) hoja.Cells[4, i + 1].Value = columnas[i];
+            var fila = 5;
+            foreach (var item in datos.OrderBy(x => x.Moneda).ThenBy(x => x.NombreSucursal).ThenBy(x => x.TipodeTransaccion))
+            {
+                hoja.Cells[fila, 1].Value = item.TipodeTransaccion;
+                hoja.Cells[fila, 2].Value = item.Movimiento;
+                hoja.Cells[fila, 3].Value = item.Moneda;
+                hoja.Cells[fila, 4].Value = item.NombreSucursal;
+                hoja.Cells[fila, 5].Value = item.CantidadTransacciones ?? 0;
+                hoja.Cells[fila, 6].Value = item.MontoTotal ?? 0;
+                hoja.Cells[fila, 6].Style.Numberformat.Format = "#,##0.00";
+                fila++;
+            }
+            PrepararHoja(hoja, "Reporte consolidado de Caja y Crédito", columnas.Length);
+            hoja.Cells[4, 1, Math.Max(4, fila - 1), columnas.Length].AutoFilter = true;
+            hoja.Cells[4, 1, 4, columnas.Length].Style.Font.Bold = true;
+        }
+
+        private static void AgregarHojaPagos<T>(ExcelPackage package, string nombre, List<T> datos) where T : class
+        {
+            var hoja = package.Workbook.Worksheets.Add(nombre);
+            var columnas = new[] { "Sucursal", "Cantidad de pagos", "Monto total", "Capital", "Interés" };
+            for (var i = 0; i < columnas.Length; i++) hoja.Cells[4, i + 1].Value = columnas[i];
+            var fila = 5;
+            foreach (var item in datos)
+            {
+                var pago = item as ReportePagosSucursal_SPResult;
+                var personal = item as ReportePagosPersonalesSucursal_SPResult;
+                hoja.Cells[fila, 1].Value = pago?.Sucursal ?? personal?.Sucursal;
+                hoja.Cells[fila, 2].Value = pago?.CantidadPagos ?? personal?.CantidadPagos ?? 0;
+                hoja.Cells[fila, 3].Value = pago?.MontoTotal ?? personal?.MontoTotal ?? 0;
+                hoja.Cells[fila, 4].Value = pago?.Capital ?? personal?.Capital ?? 0;
+                hoja.Cells[fila, 5].Value = pago?.Interes ?? personal?.Interes ?? 0;
+                hoja.Cells[fila, 3, fila, 5].Style.Numberformat.Format = "#,##0.00";
+                fila++;
+            }
+            PrepararHoja(hoja, nombre + " por sucursal", columnas.Length);
+            hoja.Cells[4, 1, Math.Max(4, fila - 1), columnas.Length].AutoFilter = true;
+            hoja.Cells[4, 1, 4, columnas.Length].Style.Font.Bold = true;
+        }
+
+        private static void AgregarHojaDesembolsos(ExcelPackage package, List<ReporteDesembolsosSucursal_SPResult> datos)
+        {
+            var hoja = package.Workbook.Worksheets.Add("Desembolsos");
+            var columnas = new[] { "Sucursal", "Desembolsos", "Monto desembolsado", "Devueltos", "Monto devuelto", "Notas de crédito", "Total entregado" };
+            for (var i = 0; i < columnas.Length; i++) hoja.Cells[4, i + 1].Value = columnas[i];
+            var fila = 5;
+            foreach (var item in datos)
+            {
+                hoja.Cells[fila, 1].Value = item.Sucursal;
+                hoja.Cells[fila, 2].Value = item.CantidadDesembolsos ?? 0;
+                hoja.Cells[fila, 3].Value = item.MontoTotalDesembolsado ?? 0;
+                hoja.Cells[fila, 4].Value = item.CantidadDesembolsosDevueltos ?? 0;
+                hoja.Cells[fila, 5].Value = item.MontoDesembolsosDevueltos ?? 0;
+                hoja.Cells[fila, 6].Value = item.MontoNotasCredito ?? 0;
+                hoja.Cells[fila, 7].Value = item.MontoTotalEntregado ?? 0;
+                hoja.Cells[fila, 3, fila, 7].Style.Numberformat.Format = "#,##0.00";
+                fila++;
+            }
+            PrepararHoja(hoja, "Desembolsos por sucursal", columnas.Length);
+            hoja.Cells[4, 1, Math.Max(4, fila - 1), columnas.Length].AutoFilter = true;
+            hoja.Cells[4, 1, 4, columnas.Length].Style.Font.Bold = true;
         }
         public async Task<IActionResult> RepTransaccionesEntreSucursalesTable(DataTableAjaxRequest dataTableRequest, DateTime? fecInicio, DateTime? fecFinal, int tipoTransa, int sucursal, string nombreSucursal)
         {

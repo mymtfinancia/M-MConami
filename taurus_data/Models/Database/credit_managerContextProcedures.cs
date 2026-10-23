@@ -1206,6 +1206,44 @@ namespace taurus_data.Models.Database
             return _;
         }
 
+        public virtual async Task<List<ReporteDesembolsosSucursal_SPResult>> ReporteDesembolsosSucursal_SPAsync(DateTime? fechaInicio, DateTime? fechaFin, int? idSucursal, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "FechaInicio",
+                    Value = fechaInicio ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "FechaFin",
+                    Value = fechaFin ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "IdSucursal",
+                    Value = idSucursal ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.SqlQueryAsync<ReporteDesembolsosSucursal_SPResult>("EXEC @returnValue = [Credito].[ReporteDesembolsosSucursal_SP] @FechaInicio = @FechaInicio, @FechaFin = @FechaFin, @IdSucursal = @IdSucursal", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
         public virtual async Task<List<ReporteMoraResult>> ReporteMoraAsync(string listaId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter
@@ -1227,6 +1265,132 @@ namespace taurus_data.Models.Database
                 parameterreturnValue,
             };
             var _ = await _context.SqlQueryAsync<ReporteMoraResult>("EXEC @returnValue = [Reporte].[ReporteMora] @ListaId = @ListaId", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
+        public virtual async Task<List<ReportePagosPersonalesSucursal_SPResult>> ReportePagosPersonalesSucursal_SPAsync(DateTime? fechaInicio, DateTime? fechaFin, int? idSucursal, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "FechaInicio",
+                    Value = fechaInicio ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "FechaFin",
+                    Value = fechaFin ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "IdSucursal",
+                    Value = idSucursal ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.SqlQueryAsync<ReportePagosPersonalesSucursal_SPResult>("EXEC @returnValue = [Credito].[ReportePagosPersonalesSucursal_SP] @FechaInicio = @FechaInicio, @FechaFin = @FechaFin, @IdSucursal = @IdSucursal", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
+        public virtual async Task<List<ReportePagosSucursal_SPResult>> ReportePagosSucursal_SPAsync(DateTime? fechaInicio, DateTime? fechaFin, int? idSucursal, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "FechaInicio",
+                    Value = fechaInicio ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "FechaFin",
+                    Value = fechaFin ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "IdSucursal",
+                    Value = idSucursal ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.SqlQueryAsync<ReportePagosSucursal_SPResult>("EXEC @returnValue = [Credito].[ReportePagosSucursal_SP] @FechaInicio = @FechaInicio, @FechaFin = @FechaFin, @IdSucursal = @IdSucursal", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
+        public virtual async Task<List<ReporteTransaccionesSucursal_SPResult>> ReporteTransaccionesSucursal_SPAsync(DateTime? fechaInicio, DateTime? fechaFin, int? idMoneda, int? tipoTransaccionId, int? movimientoId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "FechaInicio",
+                    Value = fechaInicio ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "FechaFin",
+                    Value = fechaFin ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "IdMoneda",
+                    Value = idMoneda ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "TipoTransaccionId",
+                    Value = tipoTransaccionId ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "MovimientoId",
+                    Value = movimientoId ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.SqlQueryAsync<ReporteTransaccionesSucursal_SPResult>("EXEC @returnValue = [Caja].[ReporteTransaccionesSucursal_SP] @FechaInicio = @FechaInicio, @FechaFin = @FechaFin, @IdMoneda = @IdMoneda, @TipoTransaccionId = @TipoTransaccionId, @MovimientoId = @MovimientoId", sqlParameters, cancellationToken);
 
             returnValue?.SetValue(parameterreturnValue.Value);
 

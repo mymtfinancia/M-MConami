@@ -647,6 +647,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[Credito].[RetornoCreditBitacora_V]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Credito].[SeguimientoProspecciones_V]",
          "ObjectType": 3
       },
@@ -803,6 +807,10 @@
          "ObjectType": 1
       },
       {
+         "Name": "[Caja].[ReporteTransaccionesSucursal_SP]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Caja].[sp_actualizarTransaccion]",
          "ObjectType": 1
       },
@@ -900,6 +908,18 @@
       },
       {
          "Name": "[Credito].[RealizarAbono]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Credito].[ReporteDesembolsosSucursal_SP]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Credito].[ReportePagosPersonalesSucursal_SP]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Credito].[ReportePagosSucursal_SP]",
          "ObjectType": 1
       },
       {

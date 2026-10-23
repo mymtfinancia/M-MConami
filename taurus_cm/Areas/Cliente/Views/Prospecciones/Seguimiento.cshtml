@@ -178,7 +178,7 @@
                                 <tr>
                                     <th>Promotor/Gestor</th><th>Prospección</th><th>Nuevo</th><th>Monto</th>
                                     <th>Représtamo</th><th>Monto</th><th>Reactivación</th><th>Monto</th>
-                                    <th>Total</th><th>Monto total</th><th>Último registro</th>
+                                    <th>Total</th><th>Monto total</th><th>Último registro</th><th>Última solicitud</th>
                                 </tr>
                             </thead>
                         </table>
@@ -414,7 +414,8 @@
                     { data: 'montoReactivacion', name: 'MontoReactivacion', render: renderMonto },
                     { data: 'total', name: 'Total' },
                     { data: 'montoTotal', name: 'MontoTotal', render: renderMonto },
-                    { data: 'ultimaProspeccion', name: 'UltimaProspeccion', render: renderHora }
+                    { data: 'ultimaProspeccion', name: 'UltimaProspeccion', render: renderHora },
+                    { data: 'ultimaSolicitud', name: 'UltimaSolicitud', render: renderFechaHora }
                 ],
                 order: [[0, 'asc']],
                 language: { url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json' }

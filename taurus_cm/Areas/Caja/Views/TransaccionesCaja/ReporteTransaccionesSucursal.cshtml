@@ -1,0 +1,146 @@
+@using taurus_cm.Areas.Caja.Models
+@model ReporteTransaccionesSucursalViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Reporte consolidado de Caja y Crédito";
+    var monedas = ViewBag.Moneda as List<Moneda> ?? new List<Moneda>();
+    var tipos = ViewBag.TipoTransaccion as List<TipoTransaccion> ?? new List<TipoTransaccion>();
+    var movimientos = ViewBag.Movimiento as List<Movimiento> ?? new List<Movimiento>();
+    var sucursales = ViewBag.Sucursal as List<Sucursal> ?? new List<Sucursal>();
+    var fechaInicio = (DateTime)ViewBag.FechaInicio;
+    var fechaFin = (DateTime)ViewBag.FechaFin;
+    int? idMoneda = (int?)ViewBag.IdMoneda;
+    int? tipoTransaccionId = (int?)ViewBag.TipoTransaccionId;
+    int? movimientoId = (int?)ViewBag.MovimientoId;
+    int? idSucursal = (int?)ViewBag.IdSucursal;
+    var gruposMoneda = Model.Transacciones.GroupBy(x => new { x.IdMoneda, x.Moneda }).OrderBy(x => x.Key.IdMoneda).ToList();
+}
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h4 class="mb-0 text-info"><i class="fas fa-chart-column mr-2"></i>Reporte consolidado de Caja y Crédito</h4>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row align-items-end mb-4">
+                <div class="col-md-3 mb-2">
+                    <label>Fecha inicio</label>
+                    <input type="date" name="fechaInicio" class="form-control" value="@fechaInicio.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-md-3 mb-2">
+                    <label>Fecha fin</label>
+                    <input type="date" name="fechaFin" class="form-control" value="@fechaFin.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-md-2 mb-2">
+                    <label>Moneda</label>
+                    <select name="idMoneda" class="form-control select2">
+                        @foreach (var moneda in monedas)
+                        {
+                            <option value="@moneda.IdMoneda" @(idMoneda == moneda.IdMoneda ? "selected" : "")>@moneda.Nombre</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-3 mb-2">
+                    <label>Transacción</label>
+                    <select name="tipoTransaccionId" class="form-control select2">
+                        <option value="">Todas</option>
+                        @foreach (var tipo in tipos)
+                        {
+                            <option value="@tipo.Id" selected="@(tipoTransaccionId == tipo.Id)">@tipo.Nombre</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2 mb-2">
+                    <label>Movimiento</label>
+                    <select name="movimientoId" class="form-control select2">
+                        <option value="">Todos</option>
+                        @foreach (var movimiento in movimientos)
+                        {
+                            <option value="@movimiento.Id" @(movimientoId == movimiento.Id ? "selected" : "")>@movimiento.Nombre</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2 mb-2">
+                    <label>Sucursal</label>
+                    <select name="idSucursal" class="form-control select2">
+                        <option value="">Todas</option>
+                        @foreach (var sucursal in sucursales)
+                        {
+                            <option value="@sucursal.Id" @(idSucursal == sucursal.Id ? "selected" : "")>@sucursal.Nombre</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-1 mb-2">
+                    <button type="submit" class="btn btn-info btn-block" title="Consultar"><i class="fas fa-search"></i></button>
+                </div>
+                <div class="col-md-2 mb-2">
+                    <button type="submit" formaction="@Url.Action("ExcelReporteTransaccionesSucursal", "TransaccionesCaja", new { Area = "Caja" })" class="btn btn-success btn-block">
+                        <i class="far fa-file-excel mr-1"></i> Descargar Excel
+                    </button>
+                </div>
+            </form>
+
+            <ul class="nav nav-tabs" role="tablist">
+                <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tab-transacciones" role="tab">Transacciones</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab-pagos" role="tab">Pagos</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab-pagos-personales" role="tab">Pagos personales</a></li>
+                <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tab-desembolsos" role="tab">Desembolso</a></li>
+            </ul>
+            <div class="tab-content pt-3">
+                <div class="tab-pane fade show active" id="tab-transacciones" role="tabpanel">
+                @if (gruposMoneda.Count == 0)
+                {
+                    <div class="alert alert-info">No hay transacciones para los filtros seleccionados.</div>
+                }
+                else
+                {
+                <ul class="nav nav-tabs" role="tablist">
+                    @foreach (var grupo in gruposMoneda)
+                    {
+                        var tabId = $"moneda-{grupo.Key.IdMoneda}";
+                        <li class="nav-item">
+                            <a class="nav-link @(grupo == gruposMoneda.First() ? "active" : "")" data-toggle="tab" href="#@tabId" role="tab">
+                                @grupo.Key.Moneda
+                            </a>
+                        </li>
+                    }
+                </ul>
+                <div class="tab-content pt-3">
+                    @foreach (var grupo in gruposMoneda)
+                    {
+                        var tabId = $"moneda-{grupo.Key.IdMoneda}";
+                        <div class="tab-pane fade @(grupo == gruposMoneda.First() ? "show active" : "")" id="@tabId" role="tabpanel">
+                            @await Html.PartialAsync("_ReporteTransaccionesSucursalTabla", grupo.ToList())
+                        </div>
+                    }
+                </div>
+                }
+                </div>
+                <div class="tab-pane fade" id="tab-pagos" role="tabpanel">
+                    @await Html.PartialAsync("_ReportePagosSucursalTabla", Model.Pagos)
+                </div>
+                <div class="tab-pane fade" id="tab-pagos-personales" role="tabpanel">
+                    @await Html.PartialAsync("_ReportePagosPersonalesSucursalTabla", Model.PagosPersonales)
+                </div>
+                <div class="tab-pane fade" id="tab-desembolsos" role="tabpanel">
+                    @await Html.PartialAsync("_ReporteDesembolsosSucursalTabla", Model.Desembolsos)
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css" />
+    <style>
+        .reporte-transacciones-sucursal { min-width: 900px; }
+        .reporte-transacciones-sucursal th, .reporte-transacciones-sucursal td { white-space: nowrap; vertical-align: middle; }
+        .reporte-transacciones-sucursal .total-row { font-weight: 700; background: #d9e2f3; }
+    </style>
+}
+@section Scripts {
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
+    <script>
+        $(function () { $('.select2').select2({ width: '100%' }); });
+    </script>
+}

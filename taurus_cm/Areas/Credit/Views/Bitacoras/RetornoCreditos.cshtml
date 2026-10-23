@@ -1,0 +1,92 @@
+@using taurus_data.Models.Database
+@{
+    ViewData["Title"] = "Bitácora de retorno de créditos";
+    var sucursales = ViewBag.Sucursal as List<Sucursal> ?? new List<Sucursal>();
+    var inicio = DateTime.Today.AddDays(-6);
+    var fin = DateTime.Today;
+}
+
+<div class="container-fluid flex-grow-1 container-p-y">
+    <div class="card">
+        <div class="card-header">
+            <div class="row align-items-end">
+                <div class="col-md-3 mb-2">
+                    <h4 class="text-info mb-0"><i class="fas fa-history mr-2"></i>Bitácora de retorno de créditos</h4>
+                </div>
+                <div class="col-md-2 mb-2">
+                    <label>Fecha inicio</label>
+                    <input type="date" id="fechaInicio" class="form-control" value="@inicio.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-md-2 mb-2">
+                    <label>Fecha fin</label>
+                    <input type="date" id="fechaFin" class="form-control" value="@fin.ToString("yyyy-MM-dd")" />
+                </div>
+                <div class="col-md-3 mb-2">
+                    <label>Sucursal</label>
+                    <select id="sucursal" class="form-control select2">
+                        <option value="0">Todas las sucursales</option>
+                        @foreach (var item in sucursales)
+                        {
+                            <option value="@item.Id">@item.Nombre</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2 mb-2">
+                    <button type="button" id="btnExcel" class="btn btn-success btn-block"><i class="far fa-file-excel mr-1"></i> Exportar Excel</button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table id="tablaRetornoCreditos" class="table table-bordered table-hover nowrap" style="width:100%">
+                    <thead><tr>
+                        <th>Solicitud</th><th>Cliente</th><th>Cédula</th><th>Sucursal</th><th>Gestor</th>
+                        <th>Monto solicitado</th><th>Retornado por</th><th>Retornado en</th>
+                    </tr></thead>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css" />
+    <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css" />
+}
+@section Scripts {
+    <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
+    <script src="~/assets/vendor/libs/select2/select2.js"></script>
+    <script>
+        $(function () {
+            $('.select2').select2({ width: '100%' });
+            const tabla = $('#tablaRetornoCreditos').DataTable({
+                serverSide: true,
+                processing: true,
+                scrollX: true,
+                ajax: function (data, callback) {
+                    data.fechaInicio = $('#fechaInicio').val();
+                    data.fechaFin = $('#fechaFin').val();
+                    data.sucursal = $('#sucursal').val() || 0;
+                    $.post('@Url.Action("RetornoCreditosTable", "Bitacoras", new { area = "Credit" })', data)
+                        .done(callback)
+                        .fail(function () { toastr.error('No se pudo cargar la bitácora.'); });
+                },
+                columns: [
+                    { data: 'idSolicitudCredito' }, { data: 'cliente' }, { data: 'cedula' }, { data: 'sucursal' },
+                    { data: 'gestor' }, { data: 'montoSolicitado', render: $.fn.dataTable.render.number(',', '.', 2) },
+                    { data: 'retornadoPor' }, { data: 'retornadoEn', render: function (data) { return data ? moment(data).format('DD/MM/YYYY HH:mm') : ''; } }
+                ],
+                order: [[7, 'desc']],
+                language: { url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json' }
+            });
+            $('#fechaInicio, #fechaFin, #sucursal').on('change', function () { tabla.ajax.reload(null, false); });
+            $('#btnExcel').on('click', function () {
+                const url = '@Url.Action("DescargarRetornoCreditosExcel", "Bitacoras", new { area = "Credit" })'
+                    + '?fechaInicio=' + encodeURIComponent($('#fechaInicio').val())
+                    + '&fechaFin=' + encodeURIComponent($('#fechaFin').val())
+                    + '&sucursal=' + encodeURIComponent($('#sucursal').val() || 0);
+                window.location.href = url;
+            });
+        });
+    </script>
+}

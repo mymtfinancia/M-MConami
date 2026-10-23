@@ -287,19 +287,21 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 MontoReactivacion = x.MontoReactivacion,
                 Total = x.Total,
                 MontoTotal = x.MontoTotal,
-                UltimoRegistro = x.UltimaProspeccion
+                UltimoRegistro = x.UltimaProspeccion,
+                UltimaSolicitud = x.UltimaSolicitud
             }).ToList();
 
             using var package = new ExcelPackage();
             var sheet = package.Workbook.Worksheets.Add("Avance de ventas");
             sheet.Cells["A1"].Value = registros.FirstOrDefault()?.Sucursal ?? "Todas las sucursales";
-            sheet.Cells["A1:K1"].Merge = true;
+            sheet.Cells["A1:L1"].Merge = true;
             sheet.Cells["A1"].Style.Font.Bold = true;
             sheet.Cells["A1"].Style.Font.Size = 16;
             var range = sheet.Cells["A3"].LoadFromCollection(reporte, true, TableStyles.Medium2);
             range.AutoFitColumns();
             if (reporte.Any())
                 sheet.Column(11).Style.Numberformat.Format = "hh:mm:ss";
+                sheet.Column(12).Style.Numberformat.Format = "dd/mm/yyyy hh:mm";
 
             return File(new MemoryStream(package.GetAsByteArray()), MimeType.EXCEL,
                 $"Avance_Prospecciones_{DateTime.Now:yyyyMMddHHmmss}.xlsx");

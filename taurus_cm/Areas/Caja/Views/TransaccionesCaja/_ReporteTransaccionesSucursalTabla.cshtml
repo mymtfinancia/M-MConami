@@ -1,0 +1,54 @@
+@model List<ReporteTransaccionesSucursal_SPResult>
+@{
+    var sucursales = Model
+        .GroupBy(x => new { x.Sucursal, x.NombreSucursal })
+        .OrderBy(x => x.Key.NombreSucursal)
+        .ToList();
+    var tipos = Model
+        .GroupBy(x => new { x.TipoTransaccionId, x.TipodeTransaccion })
+        .OrderBy(x => x.Key.TipodeTransaccion)
+        .ToList();
+    decimal totalGeneral = Model.Sum(x => x.MontoTotal ?? 0m);
+}
+
+<div class="table-responsive">
+    <table class="table table-bordered table-sm reporte-transacciones-sucursal">
+        <thead class="thead-light">
+            <tr>
+                <th>Etiquetas de fila</th>
+                @foreach (var sucursal in sucursales)
+                {
+                    <th class="text-right">@sucursal.Key.NombreSucursal</th>
+                }
+                <th class="text-right">Total general</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var tipo in tipos)
+            {
+                decimal totalTipo = tipo.Sum(x => x.MontoTotal ?? 0m);
+                <tr>
+                    <td class="text-danger">@tipo.Key.TipodeTransaccion</td>
+                    @foreach (var sucursal in sucursales)
+                    {
+                        var registro = tipo.FirstOrDefault(x => x.Sucursal == sucursal.Key.Sucursal);
+                        var monto = registro?.MontoTotal ?? 0m;
+                        <td class="text-right text-danger">@(monto == 0 ? "-" : monto.ToString("N2"))</td>
+                    }
+                    <td class="text-right text-danger">@(totalTipo == 0 ? "-" : totalTipo.ToString("N2"))</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr class="total-row">
+                <td>Total general</td>
+                @foreach (var sucursal in sucursales)
+                {
+                    var totalSucursal = Model.Where(x => x.Sucursal == sucursal.Key.Sucursal).Sum(x => x.MontoTotal ?? 0m);
+                    <td class="text-right">@(totalSucursal == 0 ? "-" : totalSucursal.ToString("N2"))</td>
+                }
+                <td class="text-right">@(totalGeneral == 0 ? "-" : totalGeneral.ToString("N2"))</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>

@@ -1,0 +1,42 @@
+@model List<ReportePagosPersonalesSucursal_SPResult>
+@{
+    var totalMonto = Model.Sum(x => x.MontoTotal ?? 0m);
+    var totalCapital = Model.Sum(x => x.Capital ?? 0m);
+    var totalInteres = Model.Sum(x => x.Interes ?? 0m);
+    var totalPagos = Model.Sum(x => x.CantidadPagos ?? 0);
+}
+
+<div class="table-responsive">
+    <table class="table table-bordered table-sm reporte-transacciones-sucursal">
+        <thead class="thead-light">
+            <tr>
+                <th>Sucursal</th>
+                <th class="text-right">Cantidad de pagos</th>
+                <th class="text-right">Monto total</th>
+                <th class="text-right">Capital</th>
+                <th class="text-right">Interés</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var pago in Model.OrderBy(x => x.Sucursal))
+            {
+                <tr>
+                    <td>@pago.Sucursal</td>
+                    <td class="text-right">@(pago.CantidadPagos ?? 0)</td>
+                    <td class="text-right">@(pago.MontoTotal == 0 || pago.MontoTotal == null ? "-" : pago.MontoTotal.Value.ToString("N2"))</td>
+                    <td class="text-right">@(pago.Capital == 0 || pago.Capital == null ? "-" : pago.Capital.Value.ToString("N2"))</td>
+                    <td class="text-right">@(pago.Interes == 0 || pago.Interes == null ? "-" : pago.Interes.Value.ToString("N2"))</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr class="total-row">
+                <td>Total general</td>
+                <td class="text-right">@totalPagos</td>
+                <td class="text-right">@(totalMonto == 0 ? "-" : totalMonto.ToString("N2"))</td>
+                <td class="text-right">@(totalCapital == 0 ? "-" : totalCapital.ToString("N2"))</td>
+                <td class="text-right">@(totalInteres == 0 ? "-" : totalInteres.ToString("N2"))</td>
+            </tr>
+        </tfoot>
+    </table>
+</div>

@@ -3,6 +3,7 @@
 
     ViewData["Title"] = "Transacciones entre sucursales";
     List<ListaCajas> Cajas = ViewBag.ListaCajas; 
+    int? cajaOrigenSeleccionada = ViewBag.CajaOrigenSeleccionada;
     //List<Cajas> caja = ViewBag.Caja;
 
 }
@@ -32,7 +33,7 @@
                    @{
                     foreach (var item in Cajas)
                        {
-                            <option value="@item.Id">@(item.NombreCajero + " " + item.ApellidoCajero)</option>
+                            <option value="@item.Id" selected="@(cajaOrigenSeleccionada == item.Id ? "selected" : null)">@(item.NombreCajero + " " + item.ApellidoCajero) - @item.NombreSucursal</option>
                        }
                    }
                </select>
