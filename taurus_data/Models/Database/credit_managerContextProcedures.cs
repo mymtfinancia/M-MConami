@@ -372,6 +372,32 @@ namespace taurus_data.Models.Database
             return _;
         }
 
+        public virtual async Task<List<ConsolidadoCierreCaja_SPResult>> ConsolidadoCierreCaja_SPAsync(int? idCierre, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "IdCierre",
+                    Value = idCierre ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.SqlQueryAsync<ConsolidadoCierreCaja_SPResult>("EXEC @returnValue = [Caja].[ConsolidadoCierreCaja_SP] @IdCierre = @IdCierre", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
         public virtual async Task<List<ConsolidadoCredito_SPResult>> ConsolidadoCredito_SPAsync(int? idSucursal, int? idPromotor, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter

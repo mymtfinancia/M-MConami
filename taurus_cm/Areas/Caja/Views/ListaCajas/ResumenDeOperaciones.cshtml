@@ -2,6 +2,7 @@
     ViewData["Title"] = "Resumen de Operaciones";
     HistorialCierresCaja infoCajaCerrada = ViewBag.HistorialCierresCaja;
     List<TransaccionV> transacciones = ViewBag.TransaccionV;
+    List<taurus_data.Models.Database.ConsolidadoCierreCaja_SPResult> consolidado = ViewBag.ConsolidadoCierre;
 
     // Filtrar transacciones por tipo de moneda
     List<TransaccionV> transaccionesIngreso = transacciones.Where(t => t.MovimientoId == 1).ToList();
@@ -16,6 +17,9 @@
                 <h4>Consolidado de Caja</h4>
             </div>
             <div class="col-12 col-md-4 text-md-end text-center mt-2 mt-md-0">
+                <a class="btn btn-outline-success mr-1" href="@Url.Action("DescargarConsolidadoCierreExcel", "ListaCajas", new { area = "Caja", idHistorialCierre = infoCajaCerrada.Id })">
+                    <i class="far fa-file-excel"></i> Consolidado
+                </a>
                 <a href="javascript:void(0);"
                    data-url="@Url.Action("DescargarTransaccionesCierreExcel")"
                    class="btn btn-success descargar-excel">
@@ -146,6 +150,42 @@
                         </table>
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="mb-0">Consolidado del cierre</h4>
+                <a class="btn btn-outline-primary" target="_blank" href="@Url.Action("ConsolidadoCierreCaja", "ListaCajas", new { area = "Caja", idHistorialCierre = infoCajaCerrada.Id })">
+                    <i class="fas fa-print mr-1"></i> Ver para imprimir
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-bordered table-hover">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Tipo de transacción</th>
+                            <th>Movimiento</th>
+                            <th>Moneda</th>
+                            <th class="text-right">Cantidad</th>
+                            <th class="text-right">Monto total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var item in consolidado ?? new List<taurus_data.Models.Database.ConsolidadoCierreCaja_SPResult>())
+                    {
+                        <tr>
+                            <td>@item.TipoTransaccion</td>
+                            <td>@item.Movimiento</td>
+                            <td>@item.Moneda</td>
+                            <td class="text-right">@(item.CantidadTransacciones ?? 0)</td>
+                            <td class="text-right">@((item.MontoTotal ?? 0).ToString("N2"))</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
             </div>
         </div>
     </div>

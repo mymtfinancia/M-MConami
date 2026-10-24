@@ -345,7 +345,7 @@
                                 </div>
                             </div>
                             <hr />
-                            <div class="p2  w-100 w-md-auto" style="margin: 0 auto">
+                            <div class="p2 w-100 d-flex justify-content-center align-items-center flex-wrap" style="margin: 0 auto; gap: .5rem;">
                                 @{
                                     if (Model.IdEstado != 2)
                                     {
@@ -354,9 +354,14 @@
                                     }
                                     if (Model.IdEstado == 2)
                                     {
-                                        <button class="btn btn-success btn-print w-100 w-md-25">
+                                        <button class="btn btn-success btn-print">
                                                 <i class="fas fa-print"></i> <span class="ml-1">Imprimir</span>
                                             </button>
+                                        <a class="btn btn-outline-primary btn-historial"
+                                           target="_blank"
+                                           href="@Url.Action("ConsolidadoCierrePorBilletaje", "ListaCajas", new { area = "Caja", idBilletaje = Model.Id })">
+                                            <i class="fas fa-file-invoice-dollar"></i> <span class="ml-1">Historial</span>
+                                        </a>
                                     }
                                 }
                             </div>
