@@ -178,6 +178,9 @@
             </button>
             <div class="dropdown-menu">
                 ${globalSecurityModel.descargaReportes ? `
+                    <a class="dropdown-item" style="color: black;" href="../../Caja/ListaCajas/ConsolidadoCierreCaja?idHistorialCierre=${data.id}">
+                        <i class="fas fa-file-invoice-dollar" style="color: #007bff;"></i> Imprimir consolidado
+                    </a>
                     <a class="dropdown-item btn-print" style="color: black;" data-id="${data.idBilletajeArqueo}" href="javascript:void(0)">
                         <i class="fas fa-print" style="color: #28a745;"></i> Reimprimir
                     </a>

@@ -799,6 +799,10 @@
          "ObjectType": 1
       },
       {
+         "Name": "[Caja].[ConsolidadoCierreCaja_SP]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Caja].[CrearCaja]",
          "ObjectType": 1
       },

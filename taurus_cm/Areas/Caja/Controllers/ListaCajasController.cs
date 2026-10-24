@@ -834,6 +834,11 @@ namespace taurus_cm.Areas.Caja.Controllers
             {
                 var infoCajaCerrada = await _context.HistorialCierresCaja.FirstOrDefaultAsync(a => a.Id == idHistorialCierre);
 
+                if (infoCajaCerrada == null)
+                    return NotFound("Información de cierre de caja no encontrada.");
+
+                var consolidado = await _context.Procedures.ConsolidadoCierreCaja_SPAsync(idHistorialCierre);
+
                 var transacciones = await _context.TransaccionV
                                     .Where(a => a.IdCaja == infoCajaCerrada.IdCaja
                                                 && a.FechaTransaccion >= infoCajaCerrada.FechaApertura
@@ -843,6 +848,7 @@ namespace taurus_cm.Areas.Caja.Controllers
 
                 ViewBag.HistorialCierresCaja = infoCajaCerrada;
                 ViewBag.TransaccionV = transacciones;
+                ViewBag.ConsolidadoCierre = consolidado;
 
                 return View();
             }
@@ -851,6 +857,61 @@ namespace taurus_cm.Areas.Caja.Controllers
                 _logger.LogError(ex, "Error al obtener la informacion de caja.");
                 return Json(new { MessagePack = ex.Message });
             }
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ConsolidadoCierreCaja(int idHistorialCierre)
+        {
+            var cierre = await _context.HistorialCierresCaja
+                .Include(x => x.IdCajaNavigation)
+                    .ThenInclude(x => x.IdSucursalNavigation)
+                .FirstOrDefaultAsync(x => x.Id == idHistorialCierre);
+
+            if (cierre == null)
+                return NotFound("Información de cierre de caja no encontrada.");
+
+            ViewBag.HistorialCierre = cierre;
+            ViewBag.Consolidado = await _context.Procedures.ConsolidadoCierreCaja_SPAsync(idHistorialCierre);
+            return View();
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> DescargarConsolidadoCierreExcel(int idHistorialCierre)
+        {
+            var cierre = await _context.HistorialCierresCaja
+                .Include(x => x.IdCajaNavigation)
+                .FirstOrDefaultAsync(x => x.Id == idHistorialCierre);
+
+            if (cierre == null)
+                return NotFound("Información de cierre de caja no encontrada.");
+
+            var consolidado = await _context.Procedures.ConsolidadoCierreCaja_SPAsync(idHistorialCierre);
+            using var package = new ExcelPackage();
+            var sheet = package.Workbook.Worksheets.Add("Consolidado cierre");
+
+            sheet.Cells["A1"].Value = "CONSOLIDADO DE CIERRE DE CAJA";
+            sheet.Cells["A2"].Value = $"Caja: #{cierre.IdCaja}";
+            sheet.Cells["A3"].Value = $"Apertura: {cierre.FechaApertura:dd/MM/yyyy HH:mm}";
+            sheet.Cells["A4"].Value = $"Cierre: {cierre.FechaCierre:dd/MM/yyyy HH:mm}";
+
+            var filas = consolidado.Select(x => new
+            {
+                TipoTransaccion = x.TipoTransaccion ?? "",
+                Movimiento = x.Movimiento ?? "",
+                Moneda = x.Moneda ?? "",
+                Cantidad = x.CantidadTransacciones ?? 0,
+                MontoTotal = x.MontoTotal ?? 0
+            }).ToList();
+
+            var range = sheet.Cells["A6"].LoadFromCollection(filas, true, TableStyles.Medium2);
+            range.AutoFitColumns();
+            sheet.Cells["E7:E" + Math.Max(7, filas.Count + 6)].Style.Numberformat.Format = "#,##0.00";
+            sheet.Cells["A1:E1"].Merge = true;
+            sheet.Cells["A1:E1"].Style.Font.Bold = true;
+            sheet.Cells["A1:E1"].Style.Font.Size = 14;
+
+            return File(package.GetAsByteArray(), MimeType.EXCEL,
+                $"Consolidado_Cierre_Caja_{idHistorialCierre}.xlsx");
         }
         public async Task<IActionResult> DescargarTransaccionesCierreExcel(int idHistorialCierre)
         {
@@ -940,6 +1001,22 @@ namespace taurus_cm.Areas.Caja.Controllers
             }
 
             return View("ArqueoCaja", arqueo);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ConsolidadoCierrePorBilletaje(int idBilletaje)
+        {
+            var historial = await _context.HistorialCierresCaja
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.IdBilletajeArqueo == idBilletaje);
+
+            if (historial == null)
+                return NotFound("Este arqueo todavía no tiene un historial de cierre asociado.");
+
+            return RedirectToAction(nameof(ConsolidadoCierreCaja), new
+            {
+                idHistorialCierre = historial.Id
+            });
         }
         public async Task<IActionResult> DescargarTransaccionesCajaExcel(int idCaja,int idTipoTransaccion)
         {
