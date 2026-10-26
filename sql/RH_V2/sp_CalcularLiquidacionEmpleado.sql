@@ -116,7 +116,6 @@ BEGIN
            AND C.Activo = 1
            AND C.Tipo = UPPER(A.Tipo)
            AND C.Tipo IN ('I', 'D')
-           AND C.Codigo IN ('LIQ_BONO', 'LIQ_COMISION', 'LIQ_DEPRECIACION', 'DEDUCCION_INTERNA')
         WHERE ISNULL(A.Monto, 0) > 0;
 
         IF EXISTS
@@ -134,11 +133,10 @@ BEGIN
                AND C.Activo = 1
                AND C.Tipo = UPPER(A.Tipo)
                AND C.Tipo IN ('I', 'D')
-               AND C.Codigo IN ('LIQ_BONO', 'LIQ_COMISION', 'LIQ_DEPRECIACION', 'DEDUCCION_INTERNA')
             WHERE C.Id IS NULL
                OR ISNULL(A.Monto, 0) <= 0
         )
-            THROW 52621, 'Los ajustes manuales de liquidacion solo permiten bono, comision, depreciacion o deduccion interna con monto mayor a cero.', 1;
+            THROW 52621, 'Los ajustes manuales de liquidacion requieren un concepto activo de ingreso o deduccion y un monto mayor a cero.', 1;
     END
 
     SELECT

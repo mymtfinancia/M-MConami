@@ -237,7 +237,6 @@ BEGIN
            AND C.Activo = 1
            AND C.Tipo = UPPER(A.Tipo)
            AND C.Tipo IN ('I', 'D')
-           AND C.Codigo IN ('LIQ_BONO', 'LIQ_COMISION', 'LIQ_DEPRECIACION', 'DEDUCCION_INTERNA')
         WHERE ISNULL(A.Monto, 0) > 0;
 
         IF EXISTS
@@ -255,11 +254,10 @@ BEGIN
                AND C.Activo = 1
                AND C.Tipo = UPPER(A.Tipo)
                AND C.Tipo IN ('I', 'D')
-               AND C.Codigo IN ('LIQ_BONO', 'LIQ_COMISION', 'LIQ_DEPRECIACION', 'DEDUCCION_INTERNA')
             WHERE C.Id IS NULL
                OR ISNULL(A.Monto, 0) <= 0
         )
-            THROW 52621, 'Los ajustes manuales de liquidacion solo permiten bono, comision, depreciacion o deduccion interna con monto mayor a cero.', 1;
+            THROW 52621, 'Los ajustes manuales de liquidacion requieren un concepto activo de ingreso o deduccion y un monto mayor a cero.', 1;
     END
 
     SELECT
@@ -747,22 +745,107 @@ BEGIN
 
     BEGIN TRY
         DECLARE @EmpleadoId INT;
+        DECLARE @DiasPorLiquidar DECIMAL(10,4);
+        DECLARE @EstadoActualCodigo VARCHAR(30);
+
+        BEGIN TRAN;
 
         SELECT
-            @EmpleadoId = EmpleadoId
-        FROM RH.Liquidaciones
-        WHERE Id = @LiquidacionId;
+            @EmpleadoId = EmpleadoId,
+            @DiasPorLiquidar = ISNULL(DiasVacacionesPendientes, 0),
+            @EstadoActualCodigo = EPR.Codigo
+        FROM RH.Liquidaciones L WITH (UPDLOCK, HOLDLOCK)
+        LEFT JOIN RH.EstadoProcesoRH EPR ON EPR.Id = EstadoProcesoId
+        WHERE L.Id = @LiquidacionId;
 
         IF @EmpleadoId IS NULL
             THROW 52630, 'La liquidacion no existe o no tiene empleado asociado.', 1;
 
-        BEGIN TRAN;
+        IF @EstadoActualCodigo = 'APROBADO'
+            THROW 52631, 'La liquidacion ya fue aprobada.', 1;
 
         UPDATE RH.Liquidaciones
         SET EstadoProcesoId = (SELECT TOP 1 Id FROM RH.EstadoProcesoRH WHERE Codigo = 'APROBADO'),
             AprobadoPorId = @UsuarioId,
             AprobadoEn = SYSDATETIME()
         WHERE Id = @LiquidacionId;
+
+        /*
+           La liquidacion paga el saldo de vacaciones pendiente. El movimiento
+           deja trazabilidad y evita que el saldo vuelva a aparecer en RH.
+           Se distribuye desde el saldo mas antiguo hacia los siguientes anos.
+        */
+        IF @DiasPorLiquidar > 0
+        BEGIN
+            DECLARE @SaldoId INT;
+            DECLARE @SaldoDisponible DECIMAL(10,4);
+            DECLARE @DiasAplicar DECIMAL(10,4);
+            DECLARE @Referencia VARCHAR(50) = CONCAT('LIQUIDACION:', @LiquidacionId);
+
+            CREATE TABLE #SaldosVacaciones
+            (
+                Id INT NOT NULL PRIMARY KEY,
+                SaldoDias DECIMAL(10,4) NOT NULL,
+                Anio INT NOT NULL
+            );
+
+            INSERT INTO #SaldosVacaciones (Id, SaldoDias, Anio)
+            SELECT
+                VE.Id,
+                CAST(VE.SaldoDias AS DECIMAL(10,4)),
+                VE.Anio
+            FROM RH.VacacionEmpleado VE WITH (UPDLOCK, HOLDLOCK)
+            WHERE VE.EmpleadoId = @EmpleadoId
+              AND VE.SaldoDias > 0;
+
+            WHILE @DiasPorLiquidar > 0
+              AND EXISTS (SELECT 1 FROM #SaldosVacaciones)
+            BEGIN
+                SELECT TOP (1)
+                    @SaldoId = Id,
+                    @SaldoDisponible = SaldoDias
+                FROM #SaldosVacaciones
+                ORDER BY Anio, Id;
+
+                SET @DiasAplicar = CASE
+                    WHEN @SaldoDisponible < @DiasPorLiquidar THEN @SaldoDisponible
+                    ELSE @DiasPorLiquidar
+                END;
+
+                INSERT INTO RH.VacacionMovimiento
+                (
+                    VacacionEmpleadoId,
+                    EmpleadoId,
+                    FechaMovimiento,
+                    TipoMovimiento,
+                    Dias,
+                    Referencia,
+                    Observacion,
+                    EsCierreMensual,
+                    CreadoPorId
+                )
+                VALUES
+                (
+                    @SaldoId,
+                    @EmpleadoId,
+                    CONVERT(DATE, GETDATE()),
+                    'LIQUIDADO',
+                    @DiasAplicar,
+                    @Referencia,
+                    N'Vacaciones pagadas en liquidacion laboral',
+                    0,
+                    @UsuarioId
+                );
+
+                EXEC RH.sp_RecalcularVacacionEmpleado @VacacionEmpleadoId = @SaldoId;
+
+                SET @DiasPorLiquidar -= @DiasAplicar;
+                DELETE FROM #SaldosVacaciones WHERE Id = @SaldoId;
+            END;
+
+            IF @DiasPorLiquidar > 0
+                THROW 52632, 'El saldo de vacaciones disponible es menor al registrado en la liquidacion.', 1;
+        END;
 
         UPDATE RH.Empleados
         SET
@@ -1031,7 +1114,6 @@ BEGIN
                AND C.Activo = 1
                AND C.Tipo = UPPER(A.Tipo)
                AND C.Tipo IN ('I', 'D')
-               AND C.Codigo IN ('LIQ_BONO', 'LIQ_COMISION', 'LIQ_DEPRECIACION', 'DEDUCCION_INTERNA')
             WHERE ISNULL(A.Monto, 0) > 0;
         END
 

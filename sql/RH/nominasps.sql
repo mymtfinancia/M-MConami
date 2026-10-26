@@ -1889,7 +1889,8 @@ END
 GO
 ALTER   PROCEDURE [RH].[sp_ObtenerConceptosNomina]
     @Tipo CHAR(1) = NULL,
-    @SoloActivos BIT = 1
+    @SoloActivos BIT = 1,
+    @SoloVisibles BIT = 0
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -1905,10 +1906,12 @@ BEGIN
         EsFormula,
         Formula,
         OrdenVisualizacion,
-        Activo
+        Activo,
+        VerEnPantalla
     FROM RH.ConceptosNomina
     WHERE (@Tipo IS NULL OR Tipo = @Tipo)
       AND (@SoloActivos = 0 OR Activo = 1)
+      AND (@SoloVisibles = 0 OR VerEnPantalla = 1)
     ORDER BY ISNULL(OrdenVisualizacion, 9999), Nombre;
 END
 /* ============================================================

@@ -197,6 +197,11 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                     SV.FechaInicio,
                     SV.FechaFin,
                     SV.DiasSolicitados,
+                    (
+                        SELECT ISNULL(SUM(VE.SaldoDias), 0)
+                        FROM RH.VacacionEmpleado VE
+                        WHERE VE.EmpleadoId = SV.EmpleadoId
+                    ) AS SaldoDias,
                     EPR.Codigo AS EstadoCodigo,
                     EPR.Nombre AS EstadoNombre,
                     SV.ObservacionEmpleado,

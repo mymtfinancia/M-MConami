@@ -149,6 +149,28 @@
                             Agregar
                         </button>
                     </div>
+                    <div class="row g-2 align-items-end mb-3" id="plantillaAjuste">
+                        <div class="col-md-3">
+                            <label class="small fw-semibold mb-1">Tipo</label>
+                            <select class="form-control form-control-sm" id="plantillaAjusteTipo">
+                                <option value="I">Ingreso</option>
+                                <option value="D">Deduccion</option>
+                            </select>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="small fw-semibold mb-1">Concepto</label>
+                            <select class="form-control form-control-sm" id="plantillaAjusteConcepto">
+                                <option value="">Seleccione...</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="small fw-semibold mb-1">Monto</label>
+                            <input type="number" class="form-control form-control-sm" id="plantillaAjusteMonto" min="0.01" step="0.01" placeholder="0.00" />
+                        </div>
+                        <div class="col-md-1 text-muted text-center" title="Al agregar se recalcula la liquidacion">
+                            <i class="fas fa-calculator"></i>
+                        </div>
+                    </div>
                     <div class="table-responsive">
                         <table class="table table-sm mb-0" id="tblAjustesLiquidacion">
                             <thead class="bg-light">
@@ -202,11 +224,6 @@
 
             const conceptosAjuste = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
                 Model.ConceptosAjuste
-                    .Where(x =>
-                        x.Codigo == "LIQ_BONO"
-                        || x.Codigo == "LIQ_COMISION"
-                        || x.Codigo == "LIQ_DEPRECIACION"
-                        || x.Codigo == "DEDUCCION_INTERNA")
                     .Select(x => new
                     {
                         id = x.Id,
@@ -231,6 +248,15 @@
                     .join('');
 
                 return `<option value="">Seleccione...</option>${opciones}`;
+            }
+
+            function actualizarConceptosPlantilla() {
+                const concepto = $('#plantillaAjusteConcepto');
+                if (concepto.hasClass('select2-hidden-accessible')) {
+                    concepto.select2('destroy');
+                }
+                concepto.html(opcionesConceptos($('#plantillaAjusteTipo').val()));
+                inicializarSelectLiquidacion(concepto, 'Concepto');
             }
 
             function agregarAjuste(tipo = 'I', conceptoNominaId = '', monto = '') {
@@ -346,8 +372,29 @@
             }
 
             $('#btnAgregarAjuste').on('click', function () {
-                agregarAjuste();
+                const empleadoId = Number($('#empleadoId').val() || 0);
+                const tipo = $('#plantillaAjusteTipo').val();
+                const conceptoNominaId = Number($('#plantillaAjusteConcepto').val() || 0);
+                const monto = Number($('#plantillaAjusteMonto').val() || 0);
+
+                if (!empleadoId) {
+                    Swal.fire({ icon: 'warning', title: 'Seleccione un colaborador', text: 'Debe seleccionar el colaborador antes de agregar el ajuste.' });
+                    return;
+                }
+
+                if (!conceptoNominaId || monto <= 0) {
+                    Swal.fire({ icon: 'warning', title: 'Datos incompletos', text: 'Seleccione un concepto e ingrese un monto mayor que cero.' });
+                    return;
+                }
+
+                agregarAjuste(tipo, conceptoNominaId, monto);
+                $('#plantillaAjusteConcepto').val('').trigger('change');
+                $('#plantillaAjusteMonto').val('');
+                calcularLiquidacion();
             });
+
+            $('#plantillaAjusteTipo').on('change', actualizarConceptosPlantilla);
+            actualizarConceptosPlantilla();
 
             $(document).on('change', '.ajuste-tipo', function () {
                 const row = $(this).closest('tr');

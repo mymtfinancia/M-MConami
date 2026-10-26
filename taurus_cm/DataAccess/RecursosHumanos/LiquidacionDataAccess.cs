@@ -81,14 +81,6 @@ namespace taurus_cm.DataAccess.RecursosHumanos
         public async Task<List<LiquidacionConceptoNominaSelectorViewModel>> ObtenerConceptosAjusteAsync()
         {
             var resultado = new List<LiquidacionConceptoNominaSelectorViewModel>();
-            var codigosPermitidos = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-            {
-                "LIQ_BONO",
-                "LIQ_COMISION",
-                "LIQ_DEPRECIACION",
-                "DEDUCCION_INTERNA"
-            };
-
             await using var connection = _context.Database.GetDbConnection();
             if (connection.State != ConnectionState.Open)
                 await connection.OpenAsync();
@@ -107,6 +99,11 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             pActivos.Value = true;
             command.Parameters.Add(pActivos);
 
+            var pVisibles = command.CreateParameter();
+            pVisibles.ParameterName = "@SoloVisibles";
+            pVisibles.Value = true;
+            command.Parameters.Add(pVisibles);
+
             await using var reader = await command.ExecuteReaderAsync();
             while (await reader.ReadAsync())
             {
@@ -115,8 +112,6 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     continue;
 
                 var codigo = GetString(reader, "Codigo").Trim();
-                if (!codigosPermitidos.Contains(codigo))
-                    continue;
 
                 resultado.Add(new LiquidacionConceptoNominaSelectorViewModel
                 {

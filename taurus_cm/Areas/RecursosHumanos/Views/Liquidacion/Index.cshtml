@@ -488,11 +488,6 @@
 
             const conceptosAjuste = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(
                 Model.ConceptosAjuste
-                    .Where(x =>
-                        x.Codigo == "LIQ_BONO"
-                        || x.Codigo == "LIQ_COMISION"
-                        || x.Codigo == "LIQ_DEPRECIACION"
-                        || x.Codigo == "DEDUCCION_INTERNA")
                     .Select(x => new
                     {
                         id = x.Id,
