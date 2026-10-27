@@ -70,6 +70,8 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             int empleadoId,
             DateTime fechaSalida,
             int tipoSalidaId,
+            DateTime? fechaInicioSalarioPendiente,
+            DateTime? fechaFinSalarioPendiente,
             bool aplicaSalarioProporcional,
             string? observacion,
             string? ajustesJson)
@@ -79,10 +81,19 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 if (!PuedeEditarRecurso())
                     return JsonPermisoDenegado("generar liquidaciones");
 
+                if (aplicaSalarioProporcional &&
+                    (!fechaInicioSalarioPendiente.HasValue || !fechaFinSalarioPendiente.HasValue))
+                    return Json(new { success = false, message = "Debe indicar el rango del salario pendiente." });
+
+                if (aplicaSalarioProporcional && fechaFinSalarioPendiente < fechaInicioSalarioPendiente)
+                    return Json(new { success = false, message = "La fecha fin del salario pendiente no puede ser menor que la fecha inicio." });
+
                 await _liquidacionDataAccess.GenerarAsync(
                     empleadoId,
                     fechaSalida,
                     tipoSalidaId,
+                    fechaInicioSalarioPendiente,
+                    fechaFinSalarioPendiente,
                     null,
                     aplicaSalarioProporcional,
                     this._userLoggedId,
@@ -114,15 +125,32 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             int empleadoId,
             DateTime fechaSalida,
             int tipoSalidaId,
+            DateTime? fechaInicioSalarioPendiente,
+            DateTime? fechaFinSalarioPendiente,
             bool aplicaSalarioProporcional,
             string? ajustesJson)
         {
             try
             {
+                if (aplicaSalarioProporcional &&
+                    (!fechaInicioSalarioPendiente.HasValue || !fechaFinSalarioPendiente.HasValue))
+                {
+                    Response.StatusCode = 400;
+                    return Json(new { success = false, message = "Debe indicar el rango del salario pendiente." });
+                }
+
+                if (aplicaSalarioProporcional && fechaFinSalarioPendiente < fechaInicioSalarioPendiente)
+                {
+                    Response.StatusCode = 400;
+                    return Json(new { success = false, message = "La fecha fin del salario pendiente no puede ser menor que la fecha inicio." });
+                }
+
                 var preview = await _liquidacionDataAccess.CalcularAsync(
                     empleadoId,
                     fechaSalida,
                     tipoSalidaId,
+                    fechaInicioSalarioPendiente,
+                    fechaFinSalarioPendiente,
                     null,
                     aplicaSalarioProporcional,
                     ajustesJson);

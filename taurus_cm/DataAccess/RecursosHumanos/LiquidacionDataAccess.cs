@@ -129,6 +129,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             int empleadoId,
             DateTime fechaSalida,
             int tipoSalidaId,
+            DateTime? fechaInicioSalarioPendiente,
+            DateTime? fechaFinSalarioPendiente,
             decimal? diasVacacionesPendientes,
             bool aplicaSalarioProporcional,
             Guid usuarioId,
@@ -140,6 +142,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     @EmpleadoId = {empleadoId},
                     @FechaSalida = {fechaSalida},
                     @TipoSalidaId = {tipoSalidaId},
+                    @FechaInicioSalarioPendiente = {fechaInicioSalarioPendiente},
+                    @FechaFinSalarioPendiente = {fechaFinSalarioPendiente},
                     @DiasVacacionesPendientes = {diasVacacionesPendientes},
                     @AplicaSalarioProporcional = {aplicaSalarioProporcional},
                     @GeneradoPorId = {usuarioId},
@@ -170,6 +174,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             int empleadoId,
             DateTime fechaSalida,
             int tipoSalidaId,
+            DateTime? fechaInicioSalarioPendiente,
+            DateTime? fechaFinSalarioPendiente,
             decimal? diasVacacionesPendientes,
             bool aplicaSalarioProporcional,
             string? ajustesJson)
@@ -196,6 +202,16 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             pTipo.ParameterName = "@TipoSalidaId";
             pTipo.Value = tipoSalidaId;
             command.Parameters.Add(pTipo);
+
+            var pFechaInicioSalario = command.CreateParameter();
+            pFechaInicioSalario.ParameterName = "@FechaInicioSalarioPendiente";
+            pFechaInicioSalario.Value = fechaInicioSalarioPendiente ?? (object)DBNull.Value;
+            command.Parameters.Add(pFechaInicioSalario);
+
+            var pFechaFinSalario = command.CreateParameter();
+            pFechaFinSalario.ParameterName = "@FechaFinSalarioPendiente";
+            pFechaFinSalario.Value = fechaFinSalarioPendiente ?? (object)DBNull.Value;
+            command.Parameters.Add(pFechaFinSalario);
 
             var pVacaciones = command.CreateParameter();
             pVacaciones.ParameterName = "@DiasVacacionesPendientes";

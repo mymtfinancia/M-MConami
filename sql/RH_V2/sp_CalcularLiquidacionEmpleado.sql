@@ -3,6 +3,8 @@ ALTER PROCEDURE [RH].[sp_CalcularLiquidacionEmpleado]
     @EmpleadoId INT,
     @FechaSalida DATE,
     @TipoSalidaId INT,
+    @FechaInicioSalarioPendiente DATE = NULL,
+    @FechaFinSalarioPendiente DATE = NULL,
     @DiasVacacionesPendientes DECIMAL(10,2) = NULL,
     @AplicaPreaviso BIT = NULL,
     @AjustesJson NVARCHAR(MAX) = NULL,
@@ -442,10 +444,20 @@ SET @FechaFinAguinaldoEfectiva = DATEADD(DAY, -2, @FechaSalida);
 
     IF @ReglaAplicaSalarioPendiente = 1 AND ISNULL(@AplicaSalarioProporcional, 1) = 1
     BEGIN
-        IF DAY(@FechaSalida) <= 15
-            SET @DiasSalarioPendiente = DAY(@FechaSalida);
-        ELSE
-            SET @DiasSalarioPendiente = DAY(@FechaSalida) - 15;
+        IF @FechaInicioSalarioPendiente IS NOT NULL
+           AND @FechaFinSalarioPendiente IS NOT NULL
+           AND @FechaFinSalarioPendiente >= @FechaInicioSalarioPendiente
+        BEGIN
+            SET @DiasSalarioPendiente = DATEDIFF(
+                DAY,
+                CASE WHEN @FechaInicioSalarioPendiente < @FechaIngreso
+                     THEN @FechaIngreso ELSE @FechaInicioSalarioPendiente END,
+                @FechaFinSalarioPendiente
+            ) + 1;
+
+            IF @DiasSalarioPendiente < 0
+                SET @DiasSalarioPendiente = 0;
+        END
 
         SET @SalarioProporcional = ROUND(@SalarioDiarioUltimo * @DiasSalarioPendiente, 2);
     END

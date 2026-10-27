@@ -124,6 +124,8 @@ ALTER PROCEDURE [RH].[sp_CalcularLiquidacionEmpleado]
     @EmpleadoId INT,
     @FechaSalida DATE,
     @TipoSalidaId INT,
+    @FechaInicioSalarioPendiente DATE = NULL,
+    @FechaFinSalarioPendiente DATE = NULL,
     @DiasVacacionesPendientes DECIMAL(10,2) = NULL,
     @AplicaPreaviso BIT = NULL,
     @AjustesJson NVARCHAR(MAX) = NULL,
@@ -560,10 +562,20 @@ BEGIN
 
     IF @ReglaAplicaSalarioPendiente = 1 AND ISNULL(@AplicaSalarioProporcional, 1) = 1
     BEGIN
-        IF DAY(@FechaSalida) <= 15
-            SET @DiasSalarioPendiente = DAY(@FechaSalida);
-        ELSE
-            SET @DiasSalarioPendiente = DAY(@FechaSalida) - 15;
+        IF @FechaInicioSalarioPendiente IS NOT NULL
+           AND @FechaFinSalarioPendiente IS NOT NULL
+           AND @FechaFinSalarioPendiente >= @FechaInicioSalarioPendiente
+        BEGIN
+            SET @DiasSalarioPendiente = DATEDIFF(
+                DAY,
+                CASE WHEN @FechaInicioSalarioPendiente < @FechaIngreso
+                     THEN @FechaIngreso ELSE @FechaInicioSalarioPendiente END,
+                @FechaFinSalarioPendiente
+            ) + 1;
+
+            IF @DiasSalarioPendiente < 0
+                SET @DiasSalarioPendiente = 0;
+        END
 
         SET @SalarioProporcional = ROUND(@SalarioDiarioUltimo * @DiasSalarioPendiente, 2);
     END
@@ -893,6 +905,8 @@ CREATE OR ALTER PROCEDURE [RH].[sp_GenerarLiquidacionEmpleado]
     @EmpleadoId INT,
     @FechaSalida DATE,
     @TipoSalidaId INT,
+    @FechaInicioSalarioPendiente DATE = NULL,
+    @FechaFinSalarioPendiente DATE = NULL,
     @DiasVacacionesPendientes DECIMAL(10,2) = NULL,
     @AplicaPreaviso BIT = NULL,
     @GeneradoPorId UNIQUEIDENTIFIER = NULL,
@@ -963,6 +977,8 @@ BEGIN
             @EmpleadoId = @EmpleadoId,
             @FechaSalida = @FechaSalida,
             @TipoSalidaId = @TipoSalidaId,
+            @FechaInicioSalarioPendiente = @FechaInicioSalarioPendiente,
+            @FechaFinSalarioPendiente = @FechaFinSalarioPendiente,
             @DiasVacacionesPendientes = @DiasVacacionesPendientes,
             @AplicaPreaviso = @AplicaPreaviso,
             @AjustesJson = @AjustesJson,

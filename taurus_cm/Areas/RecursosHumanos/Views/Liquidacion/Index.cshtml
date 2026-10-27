@@ -344,6 +344,17 @@
                                     <input type="date" class="form-control" name="fechaSalida" id="fechaSalida" required />
                                 </div>
 
+                                <div class="row g-2 mb-3">
+                                    <div class="col-md-6">
+                                        <label class="fw-semibold">Inicio salario pendiente</label>
+                                        <input type="date" class="form-control" name="fechaInicioSalarioPendiente" id="fechaInicioSalarioPendiente" required />
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="fw-semibold">Fin salario pendiente</label>
+                                        <input type="date" class="form-control" name="fechaFinSalarioPendiente" id="fechaFinSalarioPendiente" required />
+                                    </div>
+                                </div>
+
                                 <div class="mb-3">
                                     <label class="fw-semibold">Tipo de salida</label>
                                     <select class="form-control" name="tipoSalidaId" id="tipoSalidaId" required>
@@ -352,6 +363,14 @@
                                         {
                                             <option value="@item.Id">@item.Nombre</option>
                                         }
+                                    </select>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="fw-semibold" for="aplicaSalarioProporcional">Salario proporcional</label>
+                                    <select class="form-control" name="aplicaSalarioProporcional" id="aplicaSalarioProporcional">
+                                        <option value="true" selected>Si, agregar salario proporcional</option>
+                                        <option value="false">No, no agregar salario proporcional</option>
                                     </select>
                                 </div>
 
@@ -438,6 +457,20 @@
     <script src="~/assets/vendor/libs/select2/select2.js"></script>
     <script>
         $(document).ready(function () {
+            function actualizarRangoSalarioPendiente() {
+                const aplica = $('#aplicaSalarioProporcional').val() === 'true';
+                const $rango = $('#fechaInicioSalarioPendiente, #fechaFinSalarioPendiente');
+
+                $rango.prop('required', aplica).prop('disabled', !aplica);
+
+                if (!aplica) {
+                    $rango.val('');
+                }
+            }
+
+            $('#aplicaSalarioProporcional').on('change', actualizarRangoSalarioPendiente);
+            actualizarRangoSalarioPendiente();
+
             var table = $('#tblLiquidaciones').DataTable({
                 pageLength: 10,
                 ordering: false
@@ -677,7 +710,10 @@
                     data: {
                         empleadoId: $('#empleadoId').val(),
                         fechaSalida: $('#fechaSalida').val(),
+                        fechaInicioSalarioPendiente: $('#fechaInicioSalarioPendiente').val(),
+                        fechaFinSalarioPendiente: $('#fechaFinSalarioPendiente').val(),
                         tipoSalidaId: $('#tipoSalidaId').val(),
+                        aplicaSalarioProporcional: $('#aplicaSalarioProporcional').val() === 'true',
                         ajustesJson: obtenerAjustesJson()
                     },
                     success: function (response) {
@@ -711,7 +747,10 @@
                         data: {
                         empleadoId: $('#empleadoId').val(),
                         fechaSalida: $('#fechaSalida').val(),
+                        fechaInicioSalarioPendiente: $('#fechaInicioSalarioPendiente').val(),
+                        fechaFinSalarioPendiente: $('#fechaFinSalarioPendiente').val(),
                         tipoSalidaId: $('#tipoSalidaId').val(),
+                        aplicaSalarioProporcional: $('#aplicaSalarioProporcional').val() === 'true',
                         observacion: $('#observacion').val(),
                         ajustesJson: obtenerAjustesJson()
                     },

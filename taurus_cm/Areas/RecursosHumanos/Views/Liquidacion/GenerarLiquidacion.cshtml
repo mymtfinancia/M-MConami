@@ -130,6 +130,17 @@
                         <small class="form-text text-muted">Permite excluir el salario pendiente cuando la liquidacion no deba pagarlo.</small>
                     </div>
 
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-6">
+                            <label class="fw-semibold">Inicio salario pendiente</label>
+                            <input type="date" class="form-control" name="fechaInicioSalarioPendiente" id="fechaInicioSalarioPendiente" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="fw-semibold">Fin salario pendiente</label>
+                            <input type="date" class="form-control" name="fechaFinSalarioPendiente" id="fechaFinSalarioPendiente" />
+                        </div>
+                    </div>
+
                     <div class="mb-0">
                         <label class="fw-semibold">Observacion</label>
                         <textarea class="form-control" rows="6" name="observacion" id="observacion" placeholder="Observacion opcional..."></textarea>
@@ -212,6 +223,20 @@
     <script src="~/assets/vendor/libs/select2/select2.js"></script>
     <script>
         $(document).ready(function () {
+            function actualizarRangoSalarioPendiente() {
+                const aplica = $('#aplicaSalarioProporcional').val() === 'true';
+                const $rango = $('#fechaInicioSalarioPendiente, #fechaFinSalarioPendiente');
+
+                $rango.prop('required', aplica).prop('disabled', !aplica);
+
+                if (!aplica) {
+                    $rango.val('');
+                }
+            }
+
+            $('#aplicaSalarioProporcional').on('change', actualizarRangoSalarioPendiente);
+            actualizarRangoSalarioPendiente();
+
             $('.select-liquidacion').select2({
                 width: '100%',
                 placeholder: 'Seleccione...',
@@ -355,6 +380,8 @@
                     data: {
                         empleadoId: $('#empleadoId').val(),
                         fechaSalida: $('#fechaSalida').val(),
+                        fechaInicioSalarioPendiente: $('#fechaInicioSalarioPendiente').val(),
+                        fechaFinSalarioPendiente: $('#fechaFinSalarioPendiente').val(),
                         tipoSalidaId: $('#tipoSalidaId').val(),
                         aplicaSalarioProporcional: $('#aplicaSalarioProporcional').val() === 'true',
                         ajustesJson: obtenerAjustesJson()
@@ -433,6 +460,8 @@
                         data: {
                             empleadoId: $('#empleadoId').val(),
                             fechaSalida: $('#fechaSalida').val(),
+                            fechaInicioSalarioPendiente: $('#fechaInicioSalarioPendiente').val(),
+                            fechaFinSalarioPendiente: $('#fechaFinSalarioPendiente').val(),
                             tipoSalidaId: $('#tipoSalidaId').val(),
                             aplicaSalarioProporcional: $('#aplicaSalarioProporcional').val() === 'true',
                             observacion: $('#observacion').val(),
