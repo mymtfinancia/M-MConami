@@ -7,6 +7,7 @@ public class SolicitudVacacionEmpleadoViewModel
     public DateTime? FechaInicio { get; set; }
     public DateTime? FechaFin { get; set; }
     public decimal? DiasSolicitados { get; set; }
+    public decimal SaldoDias { get; set; }
     public string? EstadoCodigo { get; set; }
     public string? EstadoNombre { get; set; }
     public string? ObservacionEmpleado { get; set; }
