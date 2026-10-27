@@ -56,7 +56,7 @@ BEGIN
     DECLARE @Vacaciones DECIMAL(18,2) = 0;
     DECLARE @AguinaldoProporcional DECIMAL(18,2) = 0;
 
-    DECLARE @DiasIndemnizacion DECIMAL(10,2) = 0;
+    DECLARE @DiasIndemnizacion DECIMAL(10,4) = 0;
     DECLARE @Indemnizacion DECIMAL(18,2) = 0;
 
     DECLARE @DiasPreaviso INT = 0;
@@ -311,6 +311,10 @@ IF @FechaSalida < DATEADD(MONTH, 1, @FechaIngreso)
 
     SET @DiasVacacionesPendientes = ISNULL(@DiasVacacionesPendientes, 0);
 
+    -- Los saldos menores a medio dia no se pagan ni se trasladan a la liquidacion.
+    IF @DiasVacacionesPendientes < 0.5
+        SET @DiasVacacionesPendientes = 0;
+
     IF @ReglaAplicaVacaciones = 1
         SET @Vacaciones = ROUND(@SalarioDiarioPromedio * @DiasVacacionesPendientes, 2);
 
@@ -361,25 +365,8 @@ SET @FechaFinAguinaldoEfectiva = DATEADD(DAY, -2, @FechaSalida);
 
         IF @AniosCompletos < 3
         BEGIN
-            SET @FechaBaseIndemnizacion = DATEADD(YEAR, @AniosCompletos, @FechaIngreso);
-            SET @MesesRestantes = DATEDIFF(MONTH, @FechaBaseIndemnizacion, @FechaSalida);
-
-            IF DATEADD(MONTH, @MesesRestantes, @FechaBaseIndemnizacion) > @FechaSalida
-                SET @MesesRestantes = @MesesRestantes - 1;
-
-            IF @MesesRestantes < 0
-                SET @MesesRestantes = 0;
-
-            SET @FechaDespuesMeses = DATEADD(MONTH, @MesesRestantes, @FechaBaseIndemnizacion);
-            SET @DiasRestantes = DATEDIFF(DAY, @FechaDespuesMeses, @FechaSalida);
-
-            IF @DiasRestantes < 0
-                SET @DiasRestantes = 0;
-
-            SET @DiasIndemnizacion =
-                  (@AniosCompletos * 30.00)
-                + (@MesesRestantes * (30.00 / 12.00))
-                + (@DiasRestantes * (30.00 / 360.00));
+            -- La indemnizacion proporcional usa el ano calendario de 365 dias.
+            SET @DiasIndemnizacion = (@DiasAntiguedad * 30.00) / 365.00;
         END
         ELSE
         BEGIN
@@ -414,7 +401,7 @@ SET @FechaFinAguinaldoEfectiva = DATEADD(DAY, -2, @FechaSalida);
                 + (@DiasRestantes * (20.00 / 360.00));
         END
 
-        SET @DiasIndemnizacion = ROUND(@DiasIndemnizacion, 2);
+        SET @DiasIndemnizacion = ROUND(@DiasIndemnizacion, 4);
 
         IF ISNULL(@TopeMesesIndemnizacion, 0) > 0
         BEGIN
