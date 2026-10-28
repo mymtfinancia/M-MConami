@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using System.Data;
+using System.Globalization;
+using System.Text.RegularExpressions;
 using System.Text.Json;
 using taurus_data.Models.Database;
 using taurus_cm.Models.RecursosHumanos.ViewModel;
@@ -430,7 +432,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
 
             var observacionAguinaldo = menosDeUnMes
                 ? "Sin aguinaldo proporcional por antiguedad menor a un mes."
-                : "Aguinaldo proporcional aplicado por antiguedad menor a tres meses.";
+                : "Aguinaldo proporcional aplicado por antiguedad menor a un mes.";
 
             var observaciones = new List<string> { observacionAguinaldo };
             observaciones.Add(aplicaIndemnizacion
@@ -446,7 +448,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 Indemnizacion = indemnizacion,
                 DeltaAguinaldo = aguinaldo - aguinaldoActual,
                 DeltaIndemnizacion = indemnizacion - indemnizacionActual,
-                Observacion = $"Regla especial menor a tres meses: {string.Join(" ", observaciones)}"
+                Observacion = $"Regla especial menor a un mes: {string.Join(" ", observaciones)}"
             };
         }
 
@@ -504,6 +506,24 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             return observacion.Length <= 500 ? observacion : observacion.Substring(0, 500);
         }
 
+        private static string FormatearObservacionCalculo(string? observacion)
+        {
+            if (string.IsNullOrWhiteSpace(observacion))
+                return string.Empty;
+
+            var resultado = observacion
+                .Replace("Regla especial menor a tres meses", "Regla especial menor a un mes", StringComparison.OrdinalIgnoreCase)
+                .Replace("antiguedad menor a tres meses", "antiguedad menor a un mes", StringComparison.OrdinalIgnoreCase);
+
+            return Regex.Replace(resultado, @"C\$\s*([0-9.,]+)", match =>
+            {
+                var textoMonto = match.Groups[1].Value.Replace(",", "", StringComparison.Ordinal);
+                return decimal.TryParse(textoMonto, NumberStyles.Number, CultureInfo.InvariantCulture, out var monto)
+                    ? $"C$ {monto:N2}"
+                    : match.Value;
+            });
+        }
+
         public async Task<LiquidacionDetalleViewModel?> ObtenerDetalleAsync(int liquidacionId)
         {
             var liquidacion = await _context.Liquidaciones
@@ -517,6 +537,11 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             if (liquidacion == null)
                 return null;
 
+            var institucion = await _context.DatosInstitucion
+                .AsNoTracking()
+                .Select(x => new { x.Nombre, x.Eslogan, x.Logo })
+                .FirstOrDefaultAsync();
+
             var modelo = new LiquidacionDetalleViewModel
             {
                 Id = liquidacion.Id,
@@ -528,7 +553,12 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 Cargo = liquidacion.Empleado?.Cargo?.Nombre ?? "Sin cargo",
                 TipoSalidaNombre = liquidacion.TipoSalida?.Nombre ?? "Sin tipo de salida",
                 Motivo = liquidacion.Motivo ?? "",
-                ObservacionCalculo = liquidacion.ObservacionCalculo ?? "",
+                ObservacionCalculo = FormatearObservacionCalculo(liquidacion.ObservacionCalculo),
+                EmpresaNombre = institucion?.Nombre ?? "M&M T-FINANCIA",
+                EmpresaEslogan = institucion?.Eslogan ?? "",
+                EmpresaLogoDataUri = institucion?.Logo != null && institucion.Logo.Length > 0
+                    ? $"data:image/png;base64,{Convert.ToBase64String(institucion.Logo)}"
+                    : string.Empty,
                 FechaLiquidacion = liquidacion.FechaLiquidacion,
                 FechaIngreso = liquidacion.FechaIngreso,
                 FechaSalida = liquidacion.FechaSalida,

@@ -37,6 +37,9 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public string TipoSalidaNombre { get; set; } = string.Empty;
         public string Motivo { get; set; } = string.Empty;
         public string ObservacionCalculo { get; set; } = string.Empty;
+        public string EmpresaNombre { get; set; } = string.Empty;
+        public string EmpresaEslogan { get; set; } = string.Empty;
+        public string EmpresaLogoDataUri { get; set; } = string.Empty;
         public DateTime? FechaLiquidacion { get; set; }
         public DateTime? FechaIngreso { get; set; }
         public DateTime? FechaSalida { get; set; }

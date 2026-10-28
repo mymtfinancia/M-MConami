@@ -216,6 +216,61 @@
             margin-bottom: 8px;
         }
 
+        .empresa-header {
+            position: relative;
+            min-height: 125px;
+            border-bottom: 2px solid #111;
+            margin-bottom: 8px;
+            padding: 0 0 10px;
+            text-align: center;
+        }
+
+        .empresa-header > .text-center {
+            padding-top: 72px;
+        }
+
+        .empresa-logo {
+            width: auto;
+            height: auto;
+            max-width: 165px;
+            max-height: 70px;
+            object-fit: contain;
+            display: block;
+            position: absolute;
+            left: 4px;
+            top: 0;
+            margin: 0;
+        }
+
+        .empresa-nombre {
+            font-size: 18px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-success {
+            color: #008f4c;
+        }
+
+        .empresa-eslogan {
+            color: #555;
+            font-size: 10px;
+            margin-top: 3px;
+        }
+
+        .empresa-footer {
+            border-top: 1px solid #111;
+            color: #555;
+            font-size: 10px;
+            margin-top: 22px;
+            padding-top: 7px;
+            text-align: center;
+        }
+
         @@media print {
             @@page {
                 size: letter;
@@ -237,6 +292,36 @@
                 border: none;
                 margin: 0;
                 padding: 0;
+                zoom: 0.82;
+            }
+
+            .empresa-header {
+                min-height: 92px;
+                padding-bottom: 6px;
+            }
+
+            .empresa-header > .text-center {
+                padding-top: 58px;
+            }
+
+            .empresa-logo {
+                max-width: 135px;
+                max-height: 55px;
+            }
+
+            .section-title {
+                margin-top: 7px;
+                padding: 3px;
+            }
+
+            .legal {
+                margin-top: 7px;
+                padding: 5px;
+                font-size: 9px;
+            }
+
+            .firmas {
+                margin-top: 25px;
             }
         }
     </style>
@@ -248,6 +333,17 @@
     </div>
 
     <main class="documento">
+        <header class="empresa-header">
+            @if (!string.IsNullOrWhiteSpace(Model.EmpresaLogoDataUri))
+            {
+                <img src="@Model.EmpresaLogoDataUri"
+                     class="empresa-logo"
+                     alt="Logo de la empresa" />
+            }
+            <div class="text-center">
+                <div class="empresa-nombre text-success">@Model.EmpresaNombre</div>
+            </div>
+        </header>
         <div class="titulo">LIQUIDACION FINAL EN C$</div>
 
         <table class="grid mb-8">
@@ -442,6 +538,11 @@
                 </td>
             </tr>
         </table>
+
+        @if (!string.IsNullOrWhiteSpace(Model.EmpresaEslogan))
+        {
+            <footer class="empresa-footer">@Model.EmpresaEslogan</footer>
+        }
     </main>
 </body>
 </html>

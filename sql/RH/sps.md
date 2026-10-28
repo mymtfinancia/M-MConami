@@ -679,11 +679,11 @@ BEGIN
         CONCAT(
             N'Tipo de salida: ', @NombreTipoSalida,
             N'. ', ISNULL(@DescripcionTipoSalida, N''),
-            N' Salario contrato: C$', CONVERT(NVARCHAR(30), CAST(@SalarioContrato AS DECIMAL(18,2))),
-            N'. Salario base aguinaldo: C$', CONVERT(NVARCHAR(30), CAST(@SalarioBaseAguinaldo AS DECIMAL(18,2))),
-            N'. Promedio 6 meses: C$', CONVERT(NVARCHAR(30), CAST(@SalarioPromedio6Meses AS DECIMAL(18,2))),
-            N'. Salario mas alto 6 meses: C$', CONVERT(NVARCHAR(30), CAST(@SalarioMasAlto6Meses AS DECIMAL(18,2))),
-            N'. Ultimo salario ordinario: C$', CONVERT(NVARCHAR(30), CAST(@UltimoSalarioOrdinario AS DECIMAL(18,2))),
+            N' Salario contrato: C$ ', FORMAT(@SalarioContrato, 'N2', 'en-US'),
+            N'. Salario base aguinaldo: C$ ', FORMAT(@SalarioBaseAguinaldo, 'N2', 'en-US'),
+            N'. Promedio 6 meses: C$ ', FORMAT(@SalarioPromedio6Meses, 'N2', 'en-US'),
+            N'. Salario mas alto 6 meses: C$ ', FORMAT(@SalarioMasAlto6Meses, 'N2', 'en-US'),
+            N'. Ultimo salario ordinario: C$ ', FORMAT(@UltimoSalarioOrdinario, 'N2', 'en-US'),
             N'. Aguinaldo desde: ', ISNULL(CONVERT(NVARCHAR(10), @FechaInicioAguinaldoEfectiva, 103), N'No aplica'),
             N'. Meses laborados: ', CONVERT(NVARCHAR(20), @MesesLaborados),
             N'.'

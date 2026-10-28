@@ -872,6 +872,14 @@ namespace taurus_cm.Areas.Caja.Controllers
 
             ViewBag.HistorialCierre = cierre;
             ViewBag.Consolidado = await _context.Procedures.ConsolidadoCierreCaja_SPAsync(idHistorialCierre);
+            var anuladas = await _context.TransaccionesAnuladasV
+                .AsNoTracking()
+                .Where(x => x.IdSucursal == cierre.IdCajaNavigation.IdSucursal &&
+                            x.FechaAnulacion >= cierre.FechaApertura &&
+                            x.FechaAnulacion <= cierre.FechaCierre)
+                .OrderBy(x => x.FechaAnulacion)
+                .ToListAsync();
+            ViewBag.TransaccionesAnuladas = anuladas;
             return View();
         }
 
