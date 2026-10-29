@@ -2,7 +2,8 @@
 @{
 
     ViewData["Title"] = "Transacciones entre sucursales";
-    List<ListaCajas> Cajas = ViewBag.ListaCajas; 
+    List<ListaCajas> CajasOrigen = ViewBag.CajasOrigen;
+    List<ListaCajas> CajasDestino = ViewBag.CajasDestino;
     int? cajaOrigenSeleccionada = ViewBag.CajaOrigenSeleccionada;
     //List<Cajas> caja = ViewBag.Caja;
 
@@ -31,9 +32,9 @@
                <select class="form-control Caja-Origen required-field">
                    <option value="0">--</option>
                    @{
-                    foreach (var item in Cajas)
+                    foreach (var item in CajasOrigen)
                        {
-                            <option value="@item.Id" selected="@(cajaOrigenSeleccionada == item.Id ? "selected" : null)">@(item.NombreCajero + " " + item.ApellidoCajero) - @item.NombreSucursal</option>
+                            <option value="@item.Id" >@(item.NombreCajero + " " + item.ApellidoCajero) - @item.NombreSucursal</option>
                        }
                    }
                </select>
@@ -51,7 +52,7 @@
                <select class="form-control Caja-Destino required-field">
                    <option value="0">--</option>
                    @{
-                       foreach (var item in Cajas)
+                       foreach (var item in CajasDestino)
                        {
                            <option value="@item.Id">@(item.NombreCajero + " " + item.ApellidoCajero)</option>
                        }

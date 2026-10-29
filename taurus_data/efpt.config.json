@@ -795,6 +795,10 @@
          "ObjectType": 3
       },
       {
+         "Name": "[RH].[V_ReporteLiquidacionesDetalle]",
+         "ObjectType": 3
+      },
+      {
          "Name": "[Caja].[AbrirCaja]",
          "ObjectType": 1
       },
@@ -1008,6 +1012,10 @@
       },
       {
          "Name": "[Reporte].[SP_ComiteMora_AgregarManual]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[RH].[sp_ConsolidadoLiquidaciones]",
          "ObjectType": 1
       },
       {
