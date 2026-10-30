@@ -73,6 +73,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             DateTime? fechaInicioSalarioPendiente,
             DateTime? fechaFinSalarioPendiente,
             bool aplicaSalarioProporcional,
+            bool usarSalarioBase,
             string? observacion,
             string? ajustesJson)
         {
@@ -96,6 +97,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                     fechaFinSalarioPendiente,
                     null,
                     aplicaSalarioProporcional,
+                    usarSalarioBase,
                     this._userLoggedId,
                     observacion,
                     ajustesJson);
@@ -128,6 +130,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             DateTime? fechaInicioSalarioPendiente,
             DateTime? fechaFinSalarioPendiente,
             bool aplicaSalarioProporcional,
+            bool usarSalarioBase,
             string? ajustesJson)
         {
             try
@@ -153,6 +156,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                     fechaFinSalarioPendiente,
                     null,
                     aplicaSalarioProporcional,
+                    usarSalarioBase,
                     ajustesJson);
 
                 if (preview == null)

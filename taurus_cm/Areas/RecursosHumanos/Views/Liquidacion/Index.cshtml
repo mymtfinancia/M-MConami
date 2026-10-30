@@ -374,6 +374,15 @@
                                     </select>
                                 </div>
 
+                                <div class="mb-3">
+                                    <label class="fw-semibold" for="usarSalarioBase">Usar salario base</label>
+                                    <select class="form-control" name="usarSalarioBase" id="usarSalarioBase">
+                                        <option value="false" selected>No, usar salario calculado por el sistema</option>
+                                        <option value="true">Si, usar salario registrado del empleado</option>
+                                    </select>
+                                    <small class="form-text text-muted">Usa SalarioBase + ViaticoExtra + Bonofijo registrados en RH.Empleados.</small>
+                                </div>
+
                                 <div class="mb-0">
                                     <label class="fw-semibold">Observacion</label>
                                     <textarea class="form-control" rows="5" name="observacion" id="observacion" placeholder="Observacion opcional..."></textarea>
@@ -714,6 +723,7 @@
                         fechaFinSalarioPendiente: $('#fechaFinSalarioPendiente').val(),
                         tipoSalidaId: $('#tipoSalidaId').val(),
                         aplicaSalarioProporcional: $('#aplicaSalarioProporcional').val() === 'true',
+                        usarSalarioBase: $('#usarSalarioBase').val() === 'true',
                         ajustesJson: obtenerAjustesJson()
                     },
                     success: function (response) {
@@ -751,6 +761,7 @@
                         fechaFinSalarioPendiente: $('#fechaFinSalarioPendiente').val(),
                         tipoSalidaId: $('#tipoSalidaId').val(),
                         aplicaSalarioProporcional: $('#aplicaSalarioProporcional').val() === 'true',
+                        usarSalarioBase: $('#usarSalarioBase').val() === 'true',
                         observacion: $('#observacion').val(),
                         ajustesJson: obtenerAjustesJson()
                     },
