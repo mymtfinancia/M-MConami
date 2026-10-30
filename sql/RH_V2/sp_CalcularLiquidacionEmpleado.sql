@@ -8,7 +8,8 @@ ALTER PROCEDURE [RH].[sp_CalcularLiquidacionEmpleado]
     @DiasVacacionesPendientes DECIMAL(10,2) = NULL,
     @AplicaPreaviso BIT = NULL,
     @AjustesJson NVARCHAR(MAX) = NULL,
-    @AplicaSalarioProporcional BIT = 1
+    @AplicaSalarioProporcional BIT = 1,
+    @UsarSalarioBase BIT = 0
 )
 AS
 BEGIN
@@ -19,6 +20,7 @@ BEGIN
     DECLARE @CedulaEmpleado NVARCHAR(50);
     DECLARE @SalarioBase DECIMAL(18,2);
     DECLARE @BonoFijo DECIMAL(18,2);
+    DECLARE @ViaticoExtra DECIMAL(18,2);
     DECLARE @SalarioContrato DECIMAL(18,2);
     DECLARE @SalarioBaseAguinaldo DECIMAL(18,2);
 
@@ -145,7 +147,8 @@ BEGIN
         @FechaIngreso = ISNULL(E.FechaIngreso, E.FechaContratacion),
         @CedulaEmpleado = E.Cedula,
         @SalarioBase = ISNULL(E.SalarioBase, 0),
-        @BonoFijo = ISNULL(E.Bonofijo, 0)
+        @BonoFijo = ISNULL(E.Bonofijo, 0),
+        @ViaticoExtra = ISNULL(E.ViaticoExtra, 0)
     FROM RH.Empleados E
     WHERE E.Id = @EmpleadoId;
 
@@ -284,6 +287,14 @@ BEGIN
 
     IF ISNULL(@UltimoSalarioOrdinario, 0) < @SalarioContrato
         SET @UltimoSalarioOrdinario = @SalarioContrato;
+
+    IF ISNULL(@UsarSalarioBase, 0) = 1
+    BEGIN
+        SET @SalarioContrato = ISNULL(@SalarioBase, 0) + ISNULL(@ViaticoExtra, 0) + ISNULL(@BonoFijo, 0);
+        SET @SalarioPromedio6Meses = @SalarioContrato;
+        SET @SalarioMasAlto6Meses = @SalarioContrato;
+        SET @UltimoSalarioOrdinario = @SalarioContrato;
+    END
 
     SET @SalarioBaseAguinaldo = @SalarioMasAlto6Meses;
 

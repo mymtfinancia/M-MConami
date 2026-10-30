@@ -48,34 +48,48 @@ namespace taurus_cm.Areas.Caja.Controllers
         {
             var usuario = await _context.DatosGeneralesColaboradorV
                 .AsNoTracking()
-                .FirstOrDefaultAsync(x => x.UserId.ToLower() == _userLoggedId.ToString().ToLower());
+                .FirstOrDefaultAsync(x =>
+                    x.UserId.ToLower() == _userLoggedId.ToString().ToLower());
 
-            var cajas = _context.ListaCajas
+            if (usuario == null)
+                return Forbid();
+
+            // 1. Consultar todas las cajas activas
+            var cajasActivas = await _context.ListaCajas
                 .AsNoTracking()
-                .Where(c => c.IdEstado == 1);
-
-            var puedeVerTodas = usuario != null &&
-                (usuario.Puesto == (int)EnumPuestos.GerenteGeneral ||
-                 usuario.Puesto == (int)EnumPuestos.SuperAdministrador ||
-                 usuario.Puesto == (int)EnumPuestos.GerenteRegional);
-
-            if (!puedeVerTodas && usuario != null)
-                cajas = cajas.Where(c => c.IdSucursal == usuario.Sucursal);
-
-            var listaCajas = await cajas
+                .Where(c => c.IdEstado == 1)
                 .OrderBy(c => c.NombreSucursal)
                 .ThenBy(c => c.NombreCajero)
                 .ToListAsync();
 
-            ViewBag.ListaCajas = listaCajas;
+            // 2. Validar permisos
+            bool puedeVerTodas =
+                usuario.Puesto == (int)EnumPuestos.GerenteGeneral ||
+                usuario.Puesto == (int)EnumPuestos.SuperAdministrador ||
+                usuario.Puesto == (int)EnumPuestos.GerenteRegional;
+
+            // 3. Cajas destino: siempre todas las activas
+            var cajasDestino = cajasActivas;
+
+            // 4. Cajas origen: según permisos
+            var cajasOrigen = puedeVerTodas
+                ? cajasActivas
+                : cajasActivas
+                    .Where(c => c.IdSucursal == usuario.Sucursal)
+                    .ToList();
+
+            // 5. Enviar listas a la vista
+            ViewBag.CajasOrigen = cajasOrigen;
+            ViewBag.CajasDestino = cajasDestino;
+
             ViewBag.PuedeVerTodasLasCajas = puedeVerTodas;
-            ViewBag.SucursalUsuario = usuario?.Sucursal;
+            ViewBag.SucursalUsuario = usuario.Sucursal;
+
             ViewBag.CajaOrigenSeleccionada = !puedeVerTodas
-                ? listaCajas.FirstOrDefault()?.Id
+                ? cajasOrigen.FirstOrDefault()?.Id
                 : null;
 
             return View();
-
         }
 
         [HttpGet]

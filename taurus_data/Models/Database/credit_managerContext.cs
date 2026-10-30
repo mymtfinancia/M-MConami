@@ -385,6 +385,8 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<UsuariosConCobrosDelDiaV> UsuariosConCobrosDelDiaV { get; set; }
 
+    public virtual DbSet<VReporteLiquidacionesDetalle> VReporteLiquidacionesDetalle { get; set; }
+
     public virtual DbSet<VacacionCierreMensual> VacacionCierreMensual { get; set; }
 
     public virtual DbSet<VacacionEmpleado> VacacionEmpleado { get; set; }
@@ -6578,6 +6580,26 @@ public partial class credit_managerContext : DbContext
                 .HasMaxLength(511)
                 .IsUnicode(false);
             entity.Property(e => e.TotalCobrado).HasColumnType("decimal(38, 2)");
+        });
+
+        modelBuilder.Entity<VReporteLiquidacionesDetalle>(entity =>
+        {
+            entity
+                .HasNoKey()
+                .ToView("V_ReporteLiquidacionesDetalle", "RH");
+
+            entity.Property(e => e.AntiguedadAnios).HasColumnType("decimal(10, 2)");
+            entity.Property(e => e.DiasVacacionesPendientes).HasColumnType("decimal(10, 2)");
+            entity.Property(e => e.FechaIngreso).HasColumnType("date");
+            entity.Property(e => e.FechaSalida).HasColumnType("date");
+            entity.Property(e => e.NetoPagar).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.NombreCompleto)
+                .IsRequired()
+                .HasMaxLength(201);
+            entity.Property(e => e.Sucursal)
+                .HasMaxLength(50)
+                .IsUnicode(false);
+            entity.Property(e => e.VacacionesPendientes).HasColumnType("decimal(18, 2)");
         });
 
         modelBuilder.Entity<VacacionCierreMensual>(entity =>

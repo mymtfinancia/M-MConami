@@ -1863,6 +1863,44 @@ namespace taurus_data.Models.Database
             return _;
         }
 
+        public virtual async Task<List<sp_ConsolidadoLiquidacionesResult>> sp_ConsolidadoLiquidacionesAsync(DateTime? fechaInicio, DateTime? fechaFin, int? sucursalId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "FechaInicio",
+                    Value = fechaInicio ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "FechaFin",
+                    Value = fechaFin ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "SucursalId",
+                    Value = sucursalId ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.SqlQueryAsync<sp_ConsolidadoLiquidacionesResult>("EXEC @returnValue = [RH].[sp_ConsolidadoLiquidaciones] @FechaInicio = @FechaInicio, @FechaFin = @FechaFin, @SucursalId = @SucursalId", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
         public virtual async Task<int> SP_CrearTransaccionConversionAsync(int? idCaja, decimal? montoTransaccion, int? idMoneda, Guid? usuarioId, decimal? tasaCambio, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter

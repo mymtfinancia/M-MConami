@@ -135,6 +135,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             DateTime? fechaFinSalarioPendiente,
             decimal? diasVacacionesPendientes,
             bool aplicaSalarioProporcional,
+            bool usarSalarioBase,
             Guid usuarioId,
             string? observacion,
             string? ajustesJson)
@@ -148,6 +149,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     @FechaFinSalarioPendiente = {fechaFinSalarioPendiente},
                     @DiasVacacionesPendientes = {diasVacacionesPendientes},
                     @AplicaSalarioProporcional = {aplicaSalarioProporcional},
+                    @UsarSalarioBase = {usarSalarioBase},
                     @GeneradoPorId = {usuarioId},
                     @Observacion = {observacion},
                     @AjustesJson = {ajustesJson}");
@@ -180,6 +182,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             DateTime? fechaFinSalarioPendiente,
             decimal? diasVacacionesPendientes,
             bool aplicaSalarioProporcional,
+            bool usarSalarioBase,
             string? ajustesJson)
         {
             await using var connection = _context.Database.GetDbConnection();
@@ -234,6 +237,11 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             pSalarioProporcional.ParameterName = "@AplicaSalarioProporcional";
             pSalarioProporcional.Value = aplicaSalarioProporcional;
             command.Parameters.Add(pSalarioProporcional);
+
+            var pUsarSalarioBase = command.CreateParameter();
+            pUsarSalarioBase.ParameterName = "@UsarSalarioBase";
+            pUsarSalarioBase.Value = usarSalarioBase;
+            command.Parameters.Add(pUsarSalarioBase);
 
             await using var reader = await command.ExecuteReaderAsync();
             if (!await reader.ReadAsync())
