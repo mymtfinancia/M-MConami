@@ -26,6 +26,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             var empleadoIds = await ObtenerEmpleadoIdsVisiblesAsync();
             var usuario = ObtenerUsuarioActual();
             var puedeGestionar = PuedeGestionarAdelantos(usuario.IdPuesto);
+            var puedeConfirmarCaja = PuedeConfirmarCajaAdelantos(usuario.IdPuesto);
             var anioConsulta = anio ?? DateTime.Today.Year;
 
             var modelo = new AdelantoAguinaldoIndexViewModel
@@ -34,6 +35,9 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 PuedeCrearSolicitud = PuedeSolicitarAdelantos(usuario.IdPuesto),
                 PuedeAprobarSolicitud = puedeGestionar,
                 PuedeRechazarSolicitud = puedeGestionar,
+                PuedeConfirmarCaja = puedeConfirmarCaja,
+                EsUsuarioCaja = usuario.IdPuesto == (int)EnumPuestos.Cajero,
+                Cajas = puedeConfirmarCaja ? await ObtenerCajasDisponiblesAsync() : new(),
                 Sucursales = await _context.Sucursal
                     .AsNoTracking()
                     .OrderBy(x => x.Nombre)
@@ -44,6 +48,9 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     })
                     .ToListAsync()
             };
+
+            if (modelo.EsUsuarioCaja)
+                modelo.IdCajaPredeterminada = modelo.Cajas.FirstOrDefault()?.IdCaja;
 
             if (empleadoIds.Count == 0)
                 return modelo;
@@ -189,6 +196,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             if (empleadoIds.Count == 0)
                 return new List<AdelantoAguinaldoSolicitudViewModel>();
 
+            var puedeConfirmarCaja = PuedeConfirmarCajaAdelantos(ObtenerUsuarioActual().IdPuesto);
+
             var parametrosEmpleado = empleadoIds
                 .Select((_, i) => $"@EmpleadoId{i}")
                 .ToList();
@@ -206,6 +215,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     AA.Id,
                     AA.EmpleadoId,
                     ISNULL(E.CodigoEmpleado, '') AS CodigoEmpleado,
+                    ISNULL(E.Inss, '') AS CodigoInss,
                     LTRIM(RTRIM(CONCAT(ISNULL(E.Nombres, ''), ' ', ISNULL(E.Apellidos, '')))) AS NombreEmpleado,
                     ISNULL(C.Nombre, 'Sin cargo') AS Cargo,
                     ISNULL(S.Nombre, 'Sin sucursal') AS Sucursal,
@@ -222,7 +232,14 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     ISNULL(EP.Codigo, '') AS EstadoCodigo,
                     ISNULL(EP.Nombre, '') AS EstadoNombre,
                     ISNULL(AA.Observacion, '') AS Observacion,
-                    ISNULL(AA.ObservacionRevision, '') AS ObservacionRevision
+                    ISNULL(AA.ObservacionRevision, '') AS ObservacionRevision,
+                    LTRIM(RTRIM(CONCAT(ISNULL(RH.Nombres, ''), ' ', ISNULL(RH.Apellidos, '')))) AS AprobadoPor,
+                    ISNULL(AA.CajaConfirmada, 0) AS CajaConfirmada,
+                    AA.CajaConfirmadaPorId,
+                    AA.CajaConfirmadaEn,
+                    ISNULL(AA.CajaConfirmacionObservacion, '') AS CajaConfirmacionObservacion,
+                    AA.IdCaja,
+                    CAST(0 AS bit) AS PuedeConfirmarCaja
                 FROM RH.AdelantoAguinaldoSolicitudes AA
                 INNER JOIN RH.Empleados E
                     ON E.Id = AA.EmpleadoId
@@ -232,14 +249,89 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                     ON S.Id = E.SucursalTrabajoId
                 LEFT JOIN RH.EstadoProcesoRH EP
                     ON EP.Id = AA.EstadoProcesoId
+                LEFT JOIN Colaborador.DatosGeneralesColaborador RH
+                    ON RH.UserId = AA.RevisadoPorId
                 WHERE AA.EmpleadoId IN ({string.Join(",", parametrosEmpleado)})
                   AND AA.Anio = @Anio
                   AND (@SucursalTrabajoId IS NULL OR E.SucursalTrabajoId = @SucursalTrabajoId)
                 ORDER BY AA.Id DESC";
 
-            return await _context.SqlQueryAsync<AdelantoAguinaldoSolicitudViewModel>(
+            var solicitudes = await _context.SqlQueryAsync<AdelantoAguinaldoSolicitudViewModel>(
                 sql,
                 parametros.ToArray());
+
+            solicitudes.ForEach(x => x.PuedeConfirmarCaja = puedeConfirmarCaja && x.EsAprobado && !x.CajaConfirmada);
+            return solicitudes;
+        }
+
+        public async Task ConfirmarCajaAsync(ConfirmarCajaAdelantoAguinaldoViewModel vm, Guid usuarioId)
+        {
+            if (!PuedeConfirmarCajaAdelantos(ObtenerUsuarioActual().IdPuesto))
+                throw new UnauthorizedAccessException("No tienes permisos para confirmar entregas desde caja.");
+
+            var cajas = await ObtenerCajasDisponiblesAsync();
+            if (!cajas.Any(x => x.IdCaja == vm.IdCaja))
+                throw new UnauthorizedAccessException("La caja seleccionada no esta disponible para tu usuario.");
+
+            await _context.Database.ExecuteSqlRawAsync(
+                "EXEC RH.sp_ConfirmarCajaSolicitudAdelantoAguinaldo @SolicitudId, @IdCaja, @UsuarioId, @Observacion",
+                new object[]
+                {
+                    new SqlParameter("@SolicitudId", vm.SolicitudId),
+                    new SqlParameter("@IdCaja", vm.IdCaja),
+                    new SqlParameter("@UsuarioId", usuarioId),
+                    new SqlParameter("@Observacion", (object?)vm.Observacion ?? DBNull.Value)
+                });
+        }
+
+        public async Task<List<AdelantoAguinaldoSolicitudViewModel>> ObtenerSolicitudesAprobadasExportAsync(
+            int anio,
+            int? sucursalTrabajoId)
+        {
+            var solicitudes = await ObtenerSolicitudesAsync(
+                await ObtenerEmpleadoIdsVisiblesAsync(),
+                anio,
+                sucursalTrabajoId);
+
+            return solicitudes
+                .Where(x => x.EsAprobado)
+                .OrderBy(x => x.Sucursal)
+                .ThenBy(x => x.NombreEmpleado)
+                .ToList();
+        }
+
+        private async Task<List<AdelantoCajaDisponibleViewModel>> ObtenerCajasDisponiblesAsync()
+        {
+            var usuario = ObtenerUsuarioActual();
+            var query = _context.Cajas.AsNoTracking().Where(x => x.IdTipoCaja == 1 && x.IdEstado == 1);
+
+            if (usuario.IdPuesto == (int)EnumPuestos.GerenteRegional)
+            {
+                var sucursales = await _applicationUser.ObtenerSucursalesAsignadasAsync();
+                var ids = sucursales.Select(x => x.IdSucursal).ToList();
+                query = query.Where(x => ids.Contains(x.IdSucursal));
+            }
+            else if (usuario.IdPuesto != (int)EnumPuestos.GerenteGeneral && usuario.IdPuesto != (int)EnumPuestos.SuperAdministrador)
+            {
+                query = query.Where(x => x.IdSucursal == usuario.IdSucursal);
+            }
+
+            return await query.OrderBy(x => x.IdSucursalNavigation.Nombre)
+                .Select(x => new AdelantoCajaDisponibleViewModel
+                {
+                    IdCaja = x.Id,
+                    IdSucursal = x.IdSucursal,
+                    Sucursal = x.IdSucursalNavigation.Nombre ?? $"Sucursal {x.IdSucursal}"
+                }).ToListAsync();
+        }
+
+        private static bool PuedeConfirmarCajaAdelantos(int idPuesto)
+        {
+            return idPuesto == (int)EnumPuestos.SuperAdministrador
+                || idPuesto == (int)EnumPuestos.GerenteGeneral
+                || idPuesto == (int)EnumPuestos.GerenteRegional
+                || idPuesto == (int)EnumPuestos.GerenteOperativa
+                || idPuesto == (int)EnumPuestos.Cajero;
         }
 
         private async Task<SolicitudRevisionRow> ObtenerSolicitudRevisionAsync(int solicitudId)
@@ -305,7 +397,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             }
 
             if (usuario.IdPuesto == (int)EnumPuestos.SupervisorDeCreditos
-                || usuario.IdPuesto == (int)EnumPuestos.GerenteOperativa)
+                || usuario.IdPuesto == (int)EnumPuestos.GerenteOperativa
+                || usuario.IdPuesto == (int)EnumPuestos.Cajero)
             {
                 return await query
                     .Where(x => x.SucursalTrabajoId == usuario.IdSucursal)
@@ -334,7 +427,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
 
         private bool PuedeSolicitarAdelantos(int idPuesto)
         {
-            return PuedeGestionarAdelantos(idPuesto) || idPuesto > 0;
+            return idPuesto != (int)EnumPuestos.Cajero
+                && (PuedeGestionarAdelantos(idPuesto) || idPuesto > 0);
         }
 
         private sealed class SolicitudRevisionRow

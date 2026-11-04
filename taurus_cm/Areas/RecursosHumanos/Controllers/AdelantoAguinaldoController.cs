@@ -1,4 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using OfficeOpenXml;
+using OfficeOpenXml.Style;
+using OfficeOpenXml.Table;
+using System.IO.Compression;
 using taurus_cm.Areas.Core.Controllers;
 using taurus_cm.DataAccess.RecursosHumanos;
 using taurus_cm.Models.RecursosHumanos.ViewModel;
@@ -13,6 +18,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
     public class AdelantoAguinaldoController : BaseController
     {
         private readonly AdelantoAguinaldoDataAccess _adelantoAguinaldoDataAccess;
+        private readonly credit_managerContext _context;
 
         public AdelantoAguinaldoController(
             credit_managerContext context,
@@ -20,6 +26,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             IHttpContextAccessor httpContextAccessor,
             IApplicationUser applicationUser) : base(httpContextAccessor, configuration)
         {
+            _context = context;
             _adelantoAguinaldoDataAccess = new AdelantoAguinaldoDataAccess(context, applicationUser);
         }
 
@@ -30,6 +37,138 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
             var modelo = await _adelantoAguinaldoDataAccess.ObtenerIndexAsync(anio, sucursalTrabajoId);
             return View(modelo);
+        }
+
+        [HttpGet]
+        [SecurityFilter("Index")]
+        public async Task<IActionResult> ExportarAprobadas(int anio, int? sucursalTrabajoId = null)
+        {
+            if (!PuedeDescargarRecurso())
+                return Forbid();
+
+            var filas = await _adelantoAguinaldoDataAccess
+                .ObtenerSolicitudesAprobadasExportAsync(anio, sucursalTrabajoId);
+
+            var logo = await _context.DatosInstitucion
+                .AsNoTracking()
+                .Select(x => x.Logo)
+                .FirstOrDefaultAsync();
+            var grupos = filas
+                .GroupBy(x => string.IsNullOrWhiteSpace(x.Sucursal) ? "Sin sucursal" : x.Sucursal)
+                .OrderBy(x => x.Key)
+                .ToList();
+
+            byte[] CrearExcelSucursal(IGrouping<string, AdelantoAguinaldoSolicitudViewModel> grupo)
+            {
+                using var package = new ExcelPackage();
+                var nombreHoja = CrearNombreHoja(grupo.Key, package);
+                var hoja = package.Workbook.Worksheets.Add(nombreHoja);
+                hoja.Cells[2, 3].Value = $"ADELANTO DE AGUINALDO - {anio}";
+                hoja.Cells[3, 3].Value = $"Sucursal: {grupo.Key}";
+                if (logo is { Length: > 0 })
+                {
+                    using var stream = new MemoryStream(logo);
+                    var imagen = hoja.Drawings.AddPicture("LogoInstitucion", stream);
+                    imagen.SetPosition(0, 5, 0, 5);
+                    imagen.SetSize(125, 55);
+                }
+                var encabezados = new[]
+                {
+                    "Nombre", "Codigo empleado", "Codigo INSS", "Fecha solicitud",
+                    "Monto aprobado", "Aprobado por", "Recibido por"
+                };
+
+                for (var columna = 0; columna < encabezados.Length; columna++)
+                    hoja.Cells[5, columna + 1].Value = encabezados[columna];
+
+                var fila = 6;
+                foreach (var item in grupo)
+                {
+                    hoja.Cells[fila, 1].Value = item.NombreEmpleado;
+                    hoja.Cells[fila, 2].Value = item.CodigoEmpleado;
+                    hoja.Cells[fila, 3].Value = item.CodigoInss;
+                    hoja.Cells[fila, 4].Value = item.FechaSolicitud;
+                    hoja.Cells[fila, 5].Value = item.MontoSolicitado;
+                    hoja.Cells[fila, 6].Value = item.AprobadoPor;
+                    fila++;
+                }
+
+                hoja.Cells[2, 3, 2, 7].Merge = true;
+                hoja.Cells[3, 3, 3, 7].Merge = true;
+                hoja.Cells[2, 3, 3, 7].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+                hoja.Cells[2, 3].Style.Font.Bold = true;
+                hoja.Cells[2, 3].Style.Font.Size = 16;
+                hoja.Cells[3, 3].Style.Font.Italic = true;
+                using (var encabezado = hoja.Cells[5, 1, 5, 7])
+                {
+                    encabezado.Style.Font.Bold = true;
+                    encabezado.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                    encabezado.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(13, 110, 253));
+                    encabezado.Style.Font.Color.SetColor(System.Drawing.Color.White);
+                }
+
+                hoja.Cells[6, 4, Math.Max(6, fila - 1), 4].Style.Numberformat.Format = "dd/mm/yyyy";
+                hoja.Cells[6, 5, Math.Max(6, fila - 1), 5].Style.Numberformat.Format = "C$ #,##0.00";
+                var tabla = hoja.Tables.Add(hoja.Cells[5, 1, fila - 1, 7], "TablaAdelantoAguinaldo");
+                tabla.TableStyle = TableStyles.Medium2;
+                hoja.Cells.AutoFitColumns();
+                hoja.View.FreezePanes(6, 1);
+                return package.GetAsByteArray();
+            }
+
+            if (grupos.Count == 0)
+            {
+                using var package = new ExcelPackage();
+                var hoja = package.Workbook.Worksheets.Add("Sin datos");
+                hoja.Cells[1, 1].Value = "No hay solicitudes aprobadas para los filtros seleccionados.";
+                return File(
+                    package.GetAsByteArray(),
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    $"Adelantos_Aguinaldo_Aprobados_{anio}.xlsx");
+            }
+
+            if (grupos.Count == 1)
+                return File(
+                    CrearExcelSucursal(grupos[0]),
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    $"Adelanto_Aguinaldo_{grupos[0].Key}_{anio}.xlsx");
+
+            using var zipStream = new MemoryStream();
+            using (var archivoZip = new ZipArchive(zipStream, ZipArchiveMode.Create, true))
+            {
+                foreach (var grupo in grupos)
+                {
+                    var nombreArchivo = $"Adelanto_Aguinaldo_{LimpiarNombreArchivo(grupo.Key)}_{anio}.xlsx";
+                    var entrada = archivoZip.CreateEntry(nombreArchivo, System.IO.Compression.CompressionLevel.Fastest);
+                    using var entradaStream = entrada.Open();
+                    var contenido = CrearExcelSucursal(grupo);
+                    entradaStream.Write(contenido, 0, contenido.Length);
+                }
+            }
+
+            return File(zipStream.ToArray(), "application/zip", $"Adelantos_Aguinaldo_{anio}.zip");
+        }
+
+        private static string LimpiarNombreArchivo(string nombre)
+        {
+            var caracteresInvalidos = Path.GetInvalidFileNameChars();
+            var limpio = new string(nombre.Select(c => caracteresInvalidos.Contains(c) ? '_' : c).ToArray());
+            return string.IsNullOrWhiteSpace(limpio) ? "Sucursal" : limpio.Trim();
+        }
+
+        private static string CrearNombreHoja(string nombre, ExcelPackage package)
+        {
+            var baseNombre = new string(nombre.Where(char.IsLetterOrDigit).ToArray());
+            if (string.IsNullOrWhiteSpace(baseNombre))
+                baseNombre = "Sucursal";
+
+            baseNombre = baseNombre[..Math.Min(baseNombre.Length, 25)];
+            var nombreHoja = baseNombre;
+            var consecutivo = 1;
+            while (package.Workbook.Worksheets.Any(x => x.Name.Equals(nombreHoja, StringComparison.OrdinalIgnoreCase)))
+                nombreHoja = $"{baseNombre[..Math.Min(baseNombre.Length, 22)]}_{consecutivo++}";
+
+            return nombreHoja;
         }
 
         [HttpGet]
@@ -137,6 +276,23 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                     success = false,
                     message = ex.Message
                 });
+            }
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [SecurityFilter("Index")]
+        public async Task<IActionResult> ConfirmarCaja(ConfirmarCajaAdelantoAguinaldoViewModel vm)
+        {
+            try
+            {
+                await _adelantoAguinaldoDataAccess.ConfirmarCajaAsync(vm, _userLoggedId);
+                return Json(new { success = true, message = "El adelanto fue entregado y confirmado por caja correctamente." });
+            }
+            catch (Exception ex)
+            {
+                Response.StatusCode = 500;
+                return Json(new { success = false, message = ex.Message });
             }
         }
 
