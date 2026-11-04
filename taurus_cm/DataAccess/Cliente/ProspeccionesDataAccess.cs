@@ -123,6 +123,7 @@ namespace taurus_cm.DataAccess.Cliente
                     Gestor = g.Id > 0 ? ((g.Nombres ?? string.Empty) + " " + (g.Apellidos ?? string.Empty)).Trim() : "Sin gestor",
                     TipoNegocio = p.TipoNegocio ?? string.Empty,
                     TipoCliente = p.TipoCliente ?? string.Empty,
+                    Direccion = p.Direccion ?? string.Empty,
                     ResultadoVisita = p.ResultadoVisita ?? string.Empty,
                     FechaProximaVisita = p.FechaProximaVisita,
                     EstadoProximaVisita = p.EstadoProximaVisita ?? string.Empty,

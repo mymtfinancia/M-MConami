@@ -14,27 +14,120 @@
 {
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
     <style>
-        .table-nowrap td, .table-nowrap th { white-space: nowrap; }
-        .soft-chip { display: inline-flex; align-items: center; padding: .35rem .65rem; border-radius: 999px; font-size: .78rem; font-weight: 700; }
-        .soft-success { background: rgba(25,135,84,.12); color: #198754; }
-        .soft-warning { background: rgba(255,193,7,.18); color: #8a6400; }
-        .soft-danger { background: rgba(220,53,69,.12); color: #dc3545; }
-        .soft-secondary { background: rgba(108,117,125,.12); color: #6c757d; }
-        .preview-box { border: 1px dashed rgba(13,110,253,.45); border-radius: 14px; background: rgba(13,110,253,.04); }
-        .metric-label { color: #6c757d; font-size: .78rem; text-transform: uppercase; font-weight: 700; }
-        .metric-value { font-weight: 800; font-size: 1.2rem; }
-        .formula-box { border-radius: 12px; background: #fff; border: 1px solid rgba(0,0,0,.08); }
-        .formula-line { font-family: Consolas, "Liberation Mono", monospace; background: #f8f9fa; border-radius: 8px; padding: .65rem .75rem; }
-        .adelanto-modal .modal-dialog { max-width: min(1400px, 98vw); }
-        .adelanto-modal .modal-content { min-height: 86vh; }
-        .adelanto-modal .modal-body { background: #f8fafc; }
-        .adelanto-panel { border: 1px solid rgba(0,0,0,.07); border-radius: 14px; background: #fff; padding: 1rem; height: 100%; }
-        .adelanto-panel-title { font-weight: 800; color: #343a40; margin-bottom: .25rem; }
-        .adelanto-panel-subtitle { color: #6c757d; font-size: .85rem; margin-bottom: 1rem; }
-        .preview-metric { border: 1px solid rgba(0,0,0,.06); border-radius: 12px; padding: .85rem; background: #fff; height: 100%; }
+        .table-nowrap td, .table-nowrap th {
+            white-space: nowrap;
+        }
+
+        .soft-chip {
+            display: inline-flex;
+            align-items: center;
+            padding: .35rem .65rem;
+            border-radius: 999px;
+            font-size: .78rem;
+            font-weight: 700;
+        }
+
+        .soft-success {
+            background: rgba(25,135,84,.12);
+            color: #198754;
+        }
+
+        .soft-warning {
+            background: rgba(255,193,7,.18);
+            color: #8a6400;
+        }
+
+        .soft-danger {
+            background: rgba(220,53,69,.12);
+            color: #dc3545;
+        }
+
+        .soft-secondary {
+            background: rgba(108,117,125,.12);
+            color: #6c757d;
+        }
+
+        .preview-box {
+            border: 1px dashed rgba(13,110,253,.45);
+            border-radius: 14px;
+            background: rgba(13,110,253,.04);
+        }
+
+        .metric-label {
+            color: #6c757d;
+            font-size: .78rem;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .metric-value {
+            font-weight: 800;
+            font-size: 1.2rem;
+        }
+
+        .formula-box {
+            border-radius: 12px;
+            background: #fff;
+            border: 1px solid rgba(0,0,0,.08);
+        }
+
+        .formula-line {
+            font-family: Consolas, "Liberation Mono", monospace;
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: .65rem .75rem;
+        }
+
+        .adelanto-modal .modal-dialog {
+            max-width: min(1400px, 98vw);
+        }
+
+        .adelanto-modal .modal-content {
+            min-height: 86vh;
+        }
+
+        .adelanto-modal .modal-body {
+            background: #f8fafc;
+        }
+
+        .adelanto-panel {
+            border: 1px solid rgba(0,0,0,.07);
+            border-radius: 14px;
+            background: #fff;
+            padding: 1rem;
+            height: 100%;
+        }
+
+        .adelanto-panel-title {
+            font-weight: 800;
+            color: #343a40;
+            margin-bottom: .25rem;
+        }
+
+        .adelanto-panel-subtitle {
+            color: #6c757d;
+            font-size: .85rem;
+            margin-bottom: 1rem;
+        }
+
+        .preview-metric {
+            border: 1px solid rgba(0,0,0,.06);
+            border-radius: 12px;
+            padding: .85rem;
+            background: #fff;
+            height: 100%;
+        }
+
         @@media (max-width: 991.98px) {
-            .adelanto-modal .modal-dialog { max-width: 100vw; margin: 0; }
-            .adelanto-modal .modal-content { min-height: 100vh; border-radius: 0; }
+            .adelanto-modal .modal-dialog {
+                max-width: 100vw;
+                margin: 0;
+            }
+
+            .adelanto-modal .modal-content {
+                min-height: 100vh;
+                border-radius: 0;
+            }
         }
     </style>
 }
@@ -50,6 +143,10 @@
                             <div class="text-muted">Solicitudes independientes del aguinaldo final. Si se aprueba, el monto se descontara del aguinaldo anual del periodo.</div>
                         </div>
                         <div class="d-flex flex-wrap gap-2">
+                            <a class="btn btn-outline-success" id="btnExportarAprobadas" href="@Url.Action("ExportarAprobadas", "AdelantoAguinaldo", new { area = "RecursosHumanos", anio = Model.Anio, sucursalTrabajoId = sucursalTrabajoId })">
+                                <i class="far fa-file-excel me-2"></i>
+                                Exportar aprobadas
+                            </a>
                             <a href="javascript:void(0)" onclick="history.back()" class="btn btn-light">
                                 <i class="fas fa-arrow-left me-2"></i>
                                 Volver
@@ -138,6 +235,10 @@
                                             @if (item.EsAprobado)
                                             {
                                                 <span class="soft-chip soft-success">Aprobado</span>
+                                                @if (item.CajaConfirmada)
+                                                {
+                                                    <div class="small text-success mt-1"><i class="fas fa-cash-register mr-1"></i> Entregado por caja</div>
+                                                }
                                             }
                                             else if (item.EsPendiente)
                                             {
@@ -189,6 +290,14 @@
                                                         }
                                                     </div>
                                                 </div>
+                                            }
+                                            else if (item.PuedeConfirmarCaja)
+                                            {
+                                                <button type="button" class="btn btn-primary btn-sm btn-confirmar-caja-aguinaldo"
+                                                        data-id="@item.Id" data-empleado="@item.NombreEmpleado"
+                                                        data-monto="@item.MontoSolicitado.ToString(CultureInfo.InvariantCulture)">
+                                                    <i class="fas fa-cash-register mr-1"></i> Confirmar entrega
+                                                </button>
                                             }
                                         </td>
                                     </tr>
@@ -538,6 +647,47 @@
                         const response = xhr.responseJSON;
                         Swal.fire('Error', response?.message || 'No se pudo procesar la solicitud.', 'error');
                     }
+                });
+            });
+
+            const cajasDisponibles = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Cajas));
+
+            $(document).on('click', '.btn-confirmar-caja-aguinaldo', async function () {
+                const btn = $(this);
+                const esUsuarioCaja = @Model.EsUsuarioCaja.ToString().ToLowerInvariant();
+                const idCajaPredeterminada = '@Model.IdCajaPredeterminada';
+                const opciones = cajasDisponibles.map(x => `<option value="${x.IdCaja}" ${esUsuarioCaja && String(x.IdCaja) === idCajaPredeterminada ? 'selected' : ''}>${x.Sucursal}</option>`).join('');
+                const result = await Swal.fire({
+                    icon: 'question',
+                    title: 'Confirmar entrega del adelanto',
+                    html: `<div class="text-start">
+                        <div class="mb-2"><strong>Colaborador:</strong> ${btn.data('empleado')}</div>
+                        <div class="mb-3"><strong>Monto:</strong> ${formatMoney(btn.data('monto'))}</div>
+                        <label class="form-label fw-semibold">Caja</label>
+                        <select id="swalCajaAguinaldo" class="form-control"><option value="">Seleccione la caja</option>${opciones}</select>
+                    </div>`,
+                    showCancelButton: true,
+                    confirmButtonText: 'Confirmar entrega',
+                    cancelButtonText: 'Cancelar',
+                    confirmButtonColor: '#0d6efd',
+                    preConfirm: () => {
+                        const idCaja = $('#swalCajaAguinaldo').val();
+                        if (!idCaja) { Swal.showValidationMessage('Debe seleccionar la caja.'); return false; }
+                        return { idCaja };
+                    }
+                });
+
+                if (!result.isConfirmed) return;
+                $.ajax({
+                    url: '@Url.Action("ConfirmarCaja", "AdelantoAguinaldo", new { area = "RecursosHumanos" })',
+                    type: 'POST',
+                    data: {
+                        __RequestVerificationToken: $('#formCrearAdelantoAguinaldo input[name="__RequestVerificationToken"]').val(),
+                        SolicitudId: btn.data('id'),
+                        IdCaja: result.value.idCaja
+                    },
+                    success: response => Swal.fire('Entrega confirmada', response.message, 'success').then(() => location.reload()),
+                    error: xhr => Swal.fire('Error', xhr.responseJSON?.message || 'No se pudo confirmar la entrega.', 'error')
                 });
             });
         });

@@ -6,8 +6,12 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public bool PuedeCrearSolicitud { get; set; }
         public bool PuedeAprobarSolicitud { get; set; }
         public bool PuedeRechazarSolicitud { get; set; }
+        public bool PuedeConfirmarCaja { get; set; }
+        public bool EsUsuarioCaja { get; set; }
+        public int? IdCajaPredeterminada { get; set; }
         public List<AdelantoAguinaldoEmpleadoSelectViewModel> Empleados { get; set; } = new();
         public List<DeduccionSucursalFiltroViewModel> Sucursales { get; set; } = new();
+        public List<AdelantoCajaDisponibleViewModel> Cajas { get; set; } = new();
         public List<AdelantoAguinaldoSolicitudViewModel> Solicitudes { get; set; } = new();
     }
 
@@ -15,6 +19,7 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
     {
         public int Id { get; set; }
         public string CodigoEmpleado { get; set; } = string.Empty;
+        public string CodigoInss { get; set; } = string.Empty;
         public string NombreEmpleado { get; set; } = string.Empty;
         public string Sucursal { get; set; } = string.Empty;
     }
@@ -45,6 +50,7 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
     {
         public int Id { get; set; }
         public int EmpleadoId { get; set; }
+        public string CodigoInss { get; set; } = string.Empty;
         public string CodigoEmpleado { get; set; } = string.Empty;
         public string NombreEmpleado { get; set; } = string.Empty;
         public string Cargo { get; set; } = string.Empty;
@@ -63,6 +69,13 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public string EstadoNombre { get; set; } = string.Empty;
         public string Observacion { get; set; } = string.Empty;
         public string ObservacionRevision { get; set; } = string.Empty;
+        public string AprobadoPor { get; set; } = string.Empty;
+        public bool CajaConfirmada { get; set; }
+        public Guid? CajaConfirmadaPorId { get; set; }
+        public DateTime? CajaConfirmadaEn { get; set; }
+        public string CajaConfirmacionObservacion { get; set; } = string.Empty;
+        public int? IdCaja { get; set; }
+        public bool PuedeConfirmarCaja { get; set; }
         public bool EsPendiente => EstadoCodigo is "PENDIENTE" or "GENERADO";
         public bool EsAprobado => EstadoCodigo == "APROBADO";
         public string TipoCalculoTexto => TipoCalculo == "FECHA_CORTE"
@@ -84,5 +97,12 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
     {
         public int SolicitudId { get; set; }
         public string? ObservacionRevision { get; set; }
+    }
+
+    public class ConfirmarCajaAdelantoAguinaldoViewModel
+    {
+        public int SolicitudId { get; set; }
+        public int IdCaja { get; set; }
+        public string? Observacion { get; set; }
     }
 }

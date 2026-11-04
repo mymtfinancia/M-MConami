@@ -112,6 +112,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 Cedula = x.Cedula,
                 Sucursal = x.Sucursal,
                 Gestor = x.Gestor,
+                Direccion = x.Direccion,
                 TipoNegocio = x.TipoNegocio,
                 TipoCliente = x.TipoCliente,
                 Comentario = x.ResultadoVisita,
@@ -172,8 +173,8 @@ namespace taurus_cm.Areas.Cliente.Controllers
 
             if (detalle.Any())
             {
-                detalleSheet.Column(9).Style.Numberformat.Format = "dd/mm/yyyy";
-                detalleSheet.Column(10).Style.Numberformat.Format = "dd/mm/yyyy hh:mm";
+                detalleSheet.Column(10).Style.Numberformat.Format = "dd/mm/yyyy";
+                detalleSheet.Column(11).Style.Numberformat.Format = "dd/mm/yyyy hh:mm";
             }
             detalleRange.AutoFitColumns();
 

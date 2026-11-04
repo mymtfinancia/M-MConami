@@ -16,6 +16,9 @@ using taurus_data.Models.Database;
 using taurus_data.Models.Database.Manual;
 using Wangkanai.Detection.Services;
 using Wangkanai.Extensions;
+using Microsoft.EntityFrameworkCore.Diagnostics.Internal;
+using taurus_cm.Areas.RecursosHumanos.Controllers;
+using Telerik.Reporting;
 
 namespace taurus_cm.Areas.Cliente.Controllers
 {
@@ -122,7 +125,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
             await _context.DisposeAsync();
             return View(MetasGestor);
         }
-
+        
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> MarcarAniversariosLaboralesVistos([FromBody] MarcarAniversariosLaboralesRequest request)

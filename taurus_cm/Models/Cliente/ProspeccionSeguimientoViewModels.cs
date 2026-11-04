@@ -17,6 +17,7 @@ namespace taurus_cm.Models.Cliente
         public string TipoNegocio { get; set; } = string.Empty;
 
         public string TipoCliente { get; set; } = string.Empty;
+        public string Direccion { get; set; } = string.Empty;
 
         public string ResultadoVisita { get; set; } = string.Empty;
 
