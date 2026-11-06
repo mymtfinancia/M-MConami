@@ -6,11 +6,13 @@
     ViewBag.Title = "Comprobante de adelanto de salario";
 
     var culture = new CultureInfo("es-NI");
+    var esAguinaldo = string.Equals(ViewBag.TipoComprobante as string, "AGUINALDO", StringComparison.OrdinalIgnoreCase);
+    var tipoComprobante = esAguinaldo ? "AGUINALDO" : "SALARIO";
     string Money(decimal value) => $"C$ {value.ToString("N2", culture)}";
     string DateText(DateTime? value) => value.HasValue ? value.Value.ToString("dd/MM/yyyy hh:mm tt", culture) : "N/A";
     var copias = new[] { "ORIGINAL", "COPIA" };
     var observacion = string.IsNullOrWhiteSpace(Model.ObservacionSolicitud)
-        ? "Adelanto de salario confirmado por caja."
+        ? (esAguinaldo ? "Adelanto de aguinaldo." : "Adelanto de salario confirmado por caja.")
         : Model.ObservacionSolicitud;
 }
 
@@ -352,7 +354,7 @@
                         </td>
 
                         <td style="width: 44%;">
-                            <div class="titulo">COMPROBANTE DE ADELANTO DE SALARIO</div>
+                            <div class="titulo">COMPROBANTE DE ADELANTO DE @tipoComprobante</div>
                             <div class="subtitulo">Recursos Humanos / Caja</div>
                             <div class="copia">@copia</div>
                         </td>
@@ -404,10 +406,13 @@
                         <td class="label">Caja origen:</td>
                         <td class="linea-campo" colspan="5">@Model.CajaSucursal</td>
                     </tr>
-                    <tr>
-                        <td class="label">Aprobador:</td>
-                        <td class="linea-campo" colspan="5">@Model.AprobadorNombre</td>
-                    </tr>
+                    @if (!esAguinaldo)
+                    {
+                        <tr>
+                            <td class="label">Aprobador:</td>
+                            <td class="linea-campo" colspan="5">@Model.AprobadorNombre</td>
+                        </tr>
+                    }
                 </table>
 
                 <div class="concepto">

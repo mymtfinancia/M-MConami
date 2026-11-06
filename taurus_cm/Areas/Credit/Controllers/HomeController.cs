@@ -35,7 +35,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             return View(creditos);
         }
         [SecurityFilter("Activos")]
-        public async Task<IActionResult> EstadoDeCuenta(int idCredito)
+        public async Task<IActionResult> EstadoDeCuenta(int idCredito, bool sinLayout = false)
         {
             EstadoCuentaCartera cartera = _context.EstadoCuentaCartera.Where(a => a.IdCredito == idCredito).FirstOrDefault();
             List<PlanDePago> planPago = _context.PlanDePago.Where(a => a.IdCredito == idCredito).OrderBy(a => a.Id).ToList();
@@ -73,6 +73,7 @@ namespace taurus_cm.Areas.Credit.Controllers
             this.ViewBag.PlanPago = planPago;
             this.ViewBag.Pagos = pagos;
             this.ViewBag.Files = totalFileData;
+            this.ViewBag.SinLayout = sinLayout;
             this.ViewBag.DatosFiador = datosDelFiador;
             this.ViewBag.departamentos = departamento;
             this.ViewBag.municipios = municipios;

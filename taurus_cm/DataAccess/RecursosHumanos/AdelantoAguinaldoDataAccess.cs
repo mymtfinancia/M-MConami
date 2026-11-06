@@ -284,6 +284,113 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 });
         }
 
+        public async Task<AdelantoSalarioComprobanteViewModel> ObtenerComprobanteAsync(int solicitudId)
+        {
+            var filas = await _context.SqlQueryAsync<AdelantoAguinaldoComprobanteRow>(
+                @"SELECT
+                      AA.Id AS SolicitudId,
+                      AA.EmpleadoId,
+                      AA.FechaSolicitud,
+                      AA.MontoSolicitado AS Monto,
+                      ISNULL(AA.Observacion, '') AS ObservacionSolicitud,
+                      ISNULL(AA.ObservacionRevision, '') AS ObservacionRevision,
+                      AA.RevisadoPorId,
+                      AA.RevisadoEn,
+                      ISNULL(AA.CajaConfirmada, 0) AS CajaConfirmada,
+                      AA.CajaConfirmadaPorId,
+                      AA.CajaConfirmadaEn,
+                      ISNULL(AA.CajaConfirmacionObservacion, '') AS ObservacionCaja,
+                      AA.IdCaja AS CajaId,
+                      ISNULL(E.CodigoEmpleado, '') AS CodigoEmpleado,
+                      LTRIM(RTRIM(CONCAT(ISNULL(E.Nombres, ''), ' ', ISNULL(E.Apellidos, '')))) AS NombreEmpleado,
+                      ISNULL(E.Cedula, '') AS CedulaEmpleado,
+                      ISNULL(C.Nombre, 'Sin cargo') AS CargoEmpleado,
+                      ISNULL(S.Nombre, 'Sin sucursal') AS SucursalTrabajo,
+                      ISNULL(CJ.IdSucursal, 0) AS CajaSucursalId,
+                      ISNULL(SC.Nombre, 'Sin caja asignada') AS CajaSucursal,
+                      LTRIM(RTRIM(CONCAT(ISNULL(CC.Nombres, ''), ' ', ISNULL(CC.Apellidos, '')))) AS CajaCajero,
+                      LTRIM(RTRIM(CONCAT(ISNULL(AP.Nombres, ''), ' ', ISNULL(AP.Apellidos, '')))) AS AprobadorNombre,
+                      ISNULL(PA.Nombre, 'Aprobador') AS AprobadorCargo,
+                      LTRIM(RTRIM(CONCAT(ISNULL(CF.Nombres, ''), ' ', ISNULL(CF.Apellidos, '')))) AS ConfirmadoPorNombre,
+                      ISNULL(PC.Nombre, 'Cajero') AS ConfirmadoPorCargo
+                  FROM RH.AdelantoAguinaldoSolicitudes AA
+                  INNER JOIN RH.Empleados E ON E.Id = AA.EmpleadoId
+                  LEFT JOIN RH.Cargos C ON C.Id = E.CargoId
+                  LEFT JOIN Catalogo.Sucursal S ON S.Id = E.SucursalTrabajoId
+                  LEFT JOIN Caja.Cajas CJ ON CJ.Id = AA.IdCaja
+                  LEFT JOIN Catalogo.Sucursal SC ON SC.Id = CJ.IdSucursal
+                  LEFT JOIN Colaborador.DatosGeneralesColaborador CC ON CC.Id = CJ.IdCajero
+                  LEFT JOIN Colaborador.DatosGeneralesColaborador AP ON AP.UserId = CONVERT(varchar(36), AA.RevisadoPorId)
+                  LEFT JOIN Catalogo.Puesto PA ON PA.Id = AP.Puesto
+                  LEFT JOIN Colaborador.DatosGeneralesColaborador CF ON CF.UserId = CONVERT(varchar(36), AA.CajaConfirmadaPorId)
+                  LEFT JOIN Catalogo.Puesto PC ON PC.Id = CF.Puesto
+                  WHERE AA.Id = @SolicitudId",
+                new object[] { new SqlParameter("@SolicitudId", solicitudId) });
+
+            var registro = filas.FirstOrDefault()
+                ?? throw new InvalidOperationException("No se encontro el adelanto de aguinaldo solicitado.");
+
+            if (!registro.CajaConfirmada)
+                throw new InvalidOperationException("El comprobante solo esta disponible luego de confirmar caja.");
+
+            if (!await PuedeVerEmpleadoAsync(registro.EmpleadoId))
+                throw new UnauthorizedAccessException("No tienes permisos para ver este comprobante.");
+
+            var institucion = await _context.DatosInstitucion
+                .AsNoTracking()
+                .Select(x => new { x.Nombre, x.Acronimo, x.Eslogan, x.TelefonoSucursal, x.Celular, x.Logo })
+                .FirstOrDefaultAsync();
+
+            var gerente = registro.CajaSucursalId > 0
+                ? await _context.DatosGeneralesColaborador
+                    .Include(x => x.PuestoNavigation)
+                    .AsNoTracking()
+                    .Where(x => x.Sucursal == registro.CajaSucursalId)
+                    .Where(x => x.Puesto == (int)EnumPuestos.GerenteOperativa && x.Estado == true)
+                    .OrderBy(x => x.Nombres).ThenBy(x => x.Apellidos)
+                    .Select(x => new
+                    {
+                        Nombre = ((x.Nombres ?? "") + " " + (x.Apellidos ?? "")).Trim(),
+                        Cargo = x.PuestoNavigation != null ? x.PuestoNavigation.Nombre : "Gerente de sucursal"
+                    })
+                    .FirstOrDefaultAsync()
+                : null;
+
+            return new AdelantoSalarioComprobanteViewModel
+            {
+                DeduccionId = registro.SolicitudId,
+                EmpresaNombre = institucion?.Nombre ?? "M&M T-Financia",
+                EmpresaAcronimo = institucion?.Acronimo ?? string.Empty,
+                EmpresaEslogan = institucion?.Eslogan ?? string.Empty,
+                EmpresaTelefono = institucion?.TelefonoSucursal ?? institucion?.Celular ?? string.Empty,
+                EmpresaLogoDataUri = institucion?.Logo is { Length: > 0 }
+                    ? $"data:image/png;base64,{Convert.ToBase64String(institucion.Logo)}"
+                    : string.Empty,
+                CodigoEmpleado = registro.CodigoEmpleado,
+                NombreEmpleado = registro.NombreEmpleado,
+                CedulaEmpleado = registro.CedulaEmpleado,
+                CargoEmpleado = registro.CargoEmpleado,
+                SucursalTrabajo = registro.SucursalTrabajo,
+                FechaSolicitud = registro.FechaSolicitud,
+                FechaAprobacion = registro.RevisadoEn,
+                FechaConfirmacionCaja = registro.CajaConfirmadaEn,
+                Monto = registro.Monto,
+                ObservacionSolicitud = registro.ObservacionSolicitud,
+                ObservacionRevision = registro.ObservacionRevision,
+                ObservacionCaja = registro.ObservacionCaja,
+                CajaId = registro.CajaId,
+                CajaSucursal = registro.CajaSucursal,
+                CajaCajero = registro.CajaCajero,
+                AprobadorNombre = string.IsNullOrWhiteSpace(registro.AprobadorNombre) ? "Pendiente identificar" : registro.AprobadorNombre,
+                AprobadorCargo = registro.AprobadorCargo,
+                ConfirmadoPorNombre = string.IsNullOrWhiteSpace(registro.ConfirmadoPorNombre) ? "Pendiente identificar" : registro.ConfirmadoPorNombre,
+                ConfirmadoPorCargo = registro.ConfirmadoPorCargo,
+                GerenteSucursalNombre = gerente?.Nombre ?? "Pendiente identificar",
+                GerenteSucursalCargo = gerente?.Cargo ?? "Gerente de sucursal",
+                FechaEmision = DateTime.Now
+            };
+        }
+
         public async Task<List<AdelantoAguinaldoSolicitudViewModel>> ObtenerSolicitudesAprobadasExportAsync(
             int anio,
             int? sucursalTrabajoId)
@@ -436,6 +543,35 @@ namespace taurus_cm.DataAccess.RecursosHumanos
             public int Id { get; set; }
             public int EmpleadoId { get; set; }
             public string EstadoCodigo { get; set; } = string.Empty;
+        }
+
+        private sealed class AdelantoAguinaldoComprobanteRow
+        {
+            public int SolicitudId { get; set; }
+            public int EmpleadoId { get; set; }
+            public DateTime FechaSolicitud { get; set; }
+            public decimal Monto { get; set; }
+            public string ObservacionSolicitud { get; set; } = string.Empty;
+            public string ObservacionRevision { get; set; } = string.Empty;
+            public Guid? RevisadoPorId { get; set; }
+            public DateTime? RevisadoEn { get; set; }
+            public bool CajaConfirmada { get; set; }
+            public Guid? CajaConfirmadaPorId { get; set; }
+            public DateTime? CajaConfirmadaEn { get; set; }
+            public string ObservacionCaja { get; set; } = string.Empty;
+            public int? CajaId { get; set; }
+            public string CodigoEmpleado { get; set; } = string.Empty;
+            public string NombreEmpleado { get; set; } = string.Empty;
+            public string CedulaEmpleado { get; set; } = string.Empty;
+            public string CargoEmpleado { get; set; } = string.Empty;
+            public string SucursalTrabajo { get; set; } = string.Empty;
+            public int CajaSucursalId { get; set; }
+            public string CajaSucursal { get; set; } = string.Empty;
+            public string CajaCajero { get; set; } = string.Empty;
+            public string AprobadorNombre { get; set; } = string.Empty;
+            public string AprobadorCargo { get; set; } = string.Empty;
+            public string ConfirmadoPorNombre { get; set; } = string.Empty;
+            public string ConfirmadoPorCargo { get; set; } = string.Empty;
         }
     }
 }

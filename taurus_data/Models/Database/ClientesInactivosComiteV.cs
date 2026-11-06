@@ -52,4 +52,6 @@ public partial class ClientesInactivosComiteV
     public string ComentarioHoy { get; set; }
 
     public DateTime? FechaComite { get; set; }
+
+    public string CodigoCredito { get; set; }
 }

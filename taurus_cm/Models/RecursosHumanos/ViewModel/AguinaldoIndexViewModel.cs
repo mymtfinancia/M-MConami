@@ -25,6 +25,8 @@
 
         public string NombreEmpleado { get; set; } = string.Empty;
         public string CodigoEmpleado { get; set; } = string.Empty;
+        public string CodigoInss { get; set; } = string.Empty;
+        public string Cargo { get; set; } = "Sin cargo";
         public int? SucursalTrabajoId { get; set; }
         public string Sucursal { get; set; } = "Sin sucursal";
 

@@ -51,5 +51,17 @@ public partial class AdelantoAguinaldoSolicitudes
 
     public DateTime? RevisadoEn { get; set; }
 
+    public bool CajaConfirmada { get; set; }
+
+    public Guid? CajaConfirmadaPorId { get; set; }
+
+    public DateTime? CajaConfirmadaEn { get; set; }
+
+    public string CajaConfirmacionObservacion { get; set; }
+
+    public int? IdCaja { get; set; }
+
+    public int? IdTransaccionCaja { get; set; }
+
     public virtual Empleados Empleado { get; set; }
 }

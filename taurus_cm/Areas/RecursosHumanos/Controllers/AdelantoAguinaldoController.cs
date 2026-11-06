@@ -287,12 +287,38 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             try
             {
                 await _adelantoAguinaldoDataAccess.ConfirmarCajaAsync(vm, _userLoggedId);
-                return Json(new { success = true, message = "El adelanto fue entregado y confirmado por caja correctamente." });
+                return Json(new
+                {
+                    success = true,
+                    message = "El adelanto fue entregado y confirmado por caja correctamente.",
+                    comprobanteUrl = Url.Action(nameof(Comprobante), "AdelantoAguinaldo", new { area = "RecursosHumanos", id = vm.SolicitudId })
+                });
             }
             catch (Exception ex)
             {
                 Response.StatusCode = 500;
                 return Json(new { success = false, message = ex.Message });
+            }
+        }
+
+        [HttpGet]
+        [SecurityFilter("Index")]
+        public async Task<IActionResult> Comprobante(int id)
+        {
+            try
+            {
+                if (id <= 0)
+                    return RedirectToAction(nameof(Index));
+
+                var modelo = await _adelantoAguinaldoDataAccess.ObtenerComprobanteAsync(id);
+                ViewBag.Title = "Comprobante de adelanto de aguinaldo";
+                ViewBag.TipoComprobante = "AGUINALDO";
+                return View("~/Areas/RecursosHumanos/Views/AdelantoSalario/Comprobante.cshtml", modelo);
+            }
+            catch (Exception ex)
+            {
+                TempData["error"] = ex.Message;
+                return RedirectToAction(nameof(Index));
             }
         }
 

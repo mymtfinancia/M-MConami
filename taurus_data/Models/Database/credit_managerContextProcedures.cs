@@ -1455,6 +1455,88 @@ namespace taurus_data.Models.Database
             return _;
         }
 
+        public virtual async Task<List<SeguimientoProspeccionesSolicitudCreditoGestorResult>> SeguimientoProspeccionesSolicitudCreditoGestorAsync(DateTime? fechaInicio, DateTime? fechaFin, int? gestorId, int? sucursalId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "FechaInicio",
+                    Value = fechaInicio ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "FechaFin",
+                    Value = fechaFin ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "GestorId",
+                    Value = gestorId ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "SucursalId",
+                    Value = sucursalId ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.SqlQueryAsync<SeguimientoProspeccionesSolicitudCreditoGestorResult>("EXEC @returnValue = [Credito].[SeguimientoProspeccionesSolicitudCreditoGestor] @FechaInicio = @FechaInicio, @FechaFin = @FechaFin, @GestorId = @GestorId, @SucursalId = @SucursalId", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
+        public virtual async Task<List<SeguimientoProspeccionesSolicitudCreditoSucursalResult>> SeguimientoProspeccionesSolicitudCreditoSucursalAsync(DateTime? fechaInicio, DateTime? fechaFin, int? sucursalId, OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
+        {
+            var parameterreturnValue = new SqlParameter
+            {
+                ParameterName = "returnValue",
+                Direction = System.Data.ParameterDirection.Output,
+                SqlDbType = System.Data.SqlDbType.Int,
+            };
+
+            var sqlParameters = new []
+            {
+                new SqlParameter
+                {
+                    ParameterName = "FechaInicio",
+                    Value = fechaInicio ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "FechaFin",
+                    Value = fechaFin ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Date,
+                },
+                new SqlParameter
+                {
+                    ParameterName = "SucursalId",
+                    Value = sucursalId ?? Convert.DBNull,
+                    SqlDbType = System.Data.SqlDbType.Int,
+                },
+                parameterreturnValue,
+            };
+            var _ = await _context.SqlQueryAsync<SeguimientoProspeccionesSolicitudCreditoSucursalResult>("EXEC @returnValue = [Credito].[SeguimientoProspeccionesSolicitudCreditoSucursal] @FechaInicio = @FechaInicio, @FechaFin = @FechaFin, @SucursalId = @SucursalId", sqlParameters, cancellationToken);
+
+            returnValue?.SetValue(parameterreturnValue.Value);
+
+            return _;
+        }
+
         public virtual async Task<int> SincronizarDesembolsosDelDiaAsync(OutputParameter<int> returnValue = null, CancellationToken cancellationToken = default)
         {
             var parameterreturnValue = new SqlParameter

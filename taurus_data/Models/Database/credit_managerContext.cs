@@ -487,6 +487,9 @@ public partial class credit_managerContext : DbContext
             entity.HasIndex(e => new { e.EmpleadoId, e.Anio, e.EstadoProcesoId }, "IX_AdelantoAguinaldo_Empleado_Anio_Estado");
 
             entity.Property(e => e.BonoFijo).HasColumnType("decimal(18, 2)");
+            entity.Property(e => e.CajaConfirmacionObservacion).HasMaxLength(500);
+            entity.Property(e => e.CajaConfirmada).HasAnnotation("Relational:DefaultConstraintName", "DF_AdelantoAguinaldo_CajaConfirmada");
+            entity.Property(e => e.CajaConfirmadaEn).HasPrecision(0);
             entity.Property(e => e.CreadoEn)
                 .HasPrecision(0)
                 .HasDefaultValueSql("(sysdatetime())")
@@ -1878,6 +1881,10 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.Cliente)
                 .IsRequired()
                 .HasMaxLength(201)
+                .IsUnicode(false);
+            entity.Property(e => e.CodigoCredito)
+                .IsRequired()
+                .HasMaxLength(20)
                 .IsUnicode(false);
             entity.Property(e => e.ComentarioHoy).HasMaxLength(500);
             entity.Property(e => e.DireccionDomicilio)

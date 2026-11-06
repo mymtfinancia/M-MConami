@@ -931,6 +931,14 @@
          "ObjectType": 1
       },
       {
+         "Name": "[Credito].[SeguimientoProspeccionesSolicitudCreditoGestor]",
+         "ObjectType": 1
+      },
+      {
+         "Name": "[Credito].[SeguimientoProspeccionesSolicitudCreditoSucursal]",
+         "ObjectType": 1
+      },
+      {
          "Name": "[Credito].[SincronizarDesembolsosDelDia]",
          "ObjectType": 1
       },

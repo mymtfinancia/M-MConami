@@ -264,6 +264,7 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 Aguinaldo = GetDecimal(reader, "Aguinaldo"),
                 DiasIndemnizacion = GetDecimal(reader, "DiasIndemnizacion"),
                 Indemnizacion = GetDecimal(reader, "Indemnizacion"),
+                Preaviso = GetDecimal(reader, "Preaviso"),
                 DiasSalarioPendiente = GetInt(reader, "DiasSalarioPendiente"),
                 SalarioProporcional = GetDecimal(reader, "SalarioProporcional"),
                 AplicaSalarioProporcional = aplicaSalarioProporcional,
@@ -286,6 +287,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 modelo.Ingresos.Add(new LiquidacionConceptoViewModel { Nombre = "Aguinaldo proporcional", Monto = modelo.Aguinaldo, Tipo = "I" });
             if (modelo.Indemnizacion > 0)
                 modelo.Ingresos.Add(new LiquidacionConceptoViewModel { Nombre = "Indemnizacion", Monto = modelo.Indemnizacion, Tipo = "I" });
+            if (modelo.Preaviso > 0)
+                modelo.Ingresos.Add(new LiquidacionConceptoViewModel { Nombre = "Preaviso", Monto = modelo.Preaviso, Tipo = "I" });
             if (modelo.SalarioProporcional > 0)
                 modelo.Ingresos.Add(new LiquidacionConceptoViewModel { Nombre = "Salario proporcional", Monto = modelo.SalarioProporcional, Tipo = "I" });
             if (modelo.INSSVacaciones > 0)

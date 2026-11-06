@@ -2,6 +2,7 @@
 @model EstadoCuentaCartera
 
 @{
+    Layout = ViewBag.SinLayout == true ? "~/Views/Shared/_EmbedLayout.cshtml" : Layout;
     List<ArregloCobroHistItemVm> arreglos = ViewBag.Arreglos ?? new ArregloCobroHistItemVm();
     ViewData["Title"] = "Informacion de credito";
     taurus_cm.Utils.SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as taurus_cm.Utils.SecurityFilterModel;

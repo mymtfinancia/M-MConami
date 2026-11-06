@@ -131,6 +131,7 @@ namespace taurus_cm.Models.RecursosHumanos.ViewModel
         public decimal Aguinaldo { get; set; }
         public decimal DiasIndemnizacion { get; set; }
         public decimal Indemnizacion { get; set; }
+        public decimal Preaviso { get; set; }
         public int DiasSalarioPendiente { get; set; }
         public decimal SalarioProporcional { get; set; }
         public bool AplicaSalarioProporcional { get; set; }

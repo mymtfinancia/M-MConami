@@ -79,6 +79,8 @@ namespace taurus_cm.DataAccess.RecursosHumanos
 
                     NombreEmpleado = x.Empleado.Nombres + " " + x.Empleado.Apellidos,
                     CodigoEmpleado = x.Empleado.CodigoEmpleado,
+                    CodigoInss = x.Empleado.Inss ?? string.Empty,
+                    Cargo = x.Empleado.Cargo != null ? x.Empleado.Cargo.Nombre : "Sin cargo",
                     SucursalTrabajoId = x.Empleado.SucursalTrabajoId,
 
                     FechaIngreso = x.FechaIngreso,

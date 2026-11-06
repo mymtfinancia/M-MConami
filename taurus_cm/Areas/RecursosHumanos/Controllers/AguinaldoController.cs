@@ -11,12 +11,15 @@ using taurus_cm.Models.RecursosHumanos.ViewModel;
 using taurus_cm.Utils;
 using taurus_data.Models.Database;
 
+using System.IO.Compression;
+
 namespace taurus_cm.Areas.RecursosHumanos.Controllers
 {
     [SecurityFilter(actionName: "")]
     [Area("RecursosHumanos")]
     public class AguinaldoController : BaseController
     {
+        private const decimal SalarioMinimoAguinaldo = 13848.23m;
         private readonly credit_managerContext _context;
         private readonly IConfiguration _configuration;
         private readonly IHttpContextAccessor _httpContextAccessor;
@@ -126,7 +129,6 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
 
         private async Task<IActionResult> DescargarExcelDetalle(List<AguinaldoDetalleViewModel> lista, int aguinaldoId, int? sucursalId)
         {
-            using var package = new ExcelPackage();
             var institucion = await _context.DatosInstitucion
                 .AsNoTracking()
                 .Select(x => new { x.Logo })
@@ -138,27 +140,64 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 .OrderBy(x => x.Key)
                 .ToList();
 
-            var hojaCreada = false;
-            foreach (var grupo in gruposSucursal)
+            using var zipStream = new MemoryStream();
+            using (var zip = new ZipArchive(zipStream, ZipArchiveMode.Create, leaveOpen: true))
             {
-                var filas = grupo
-                    .OrderBy(x => x.NombreEmpleado)
-                    .ToList();
+                foreach (var grupo in gruposSucursal)
+                {
+                    var filas = grupo.OrderBy(x => x.NombreEmpleado).ToList();
+                    using var package = CrearPaqueteAguinaldoSucursal(filas, grupo.Key, aguinaldoId, logo);
+                    var entry = zip.CreateEntry(CrearNombreArchivo($"{grupo.Key}.xlsx"), System.IO.Compression.CompressionLevel.Fastest);
+                    using var entryStream = entry.Open();
+                    var contenido = package.GetAsByteArray();
+                    entryStream.Write(contenido, 0, contenido.Length);
+                }
 
-                hojaCreada |= CrearHojaAguinaldoBase(package, filas, grupo.Key, aguinaldoId, logo);
-                hojaCreada |= CrearHojaAguinaldoCompleto(package, filas, grupo.Key, aguinaldoId, logo);
+                if (gruposSucursal.Count == 0)
+                {
+                    using var package = new ExcelPackage();
+                    CrearHojaSinDatos(package, "Sin datos", "No hay registros disponibles para exportar.");
+                    ExcelProtectionHelper.ProtegerLibroSoloLectura(package);
+                    var entry = zip.CreateEntry($"Detalle_Aguinaldo_{aguinaldoId}.xlsx", System.IO.Compression.CompressionLevel.Fastest);
+                    using var entryStream = entry.Open();
+                    var contenido = package.GetAsByteArray();
+                    entryStream.Write(contenido, 0, contenido.Length);
+                }
             }
 
-            if (!hojaCreada)
+            var sufijoSucursal = sucursalId.HasValue ? $"_Sucursal_{sucursalId.Value}" : string.Empty;
+            return File(zipStream.ToArray(), "application/zip", $"Detalle_Aguinaldo_{aguinaldoId}{sufijoSucursal}.zip");
+        }
+
+        private static ExcelPackage CrearPaqueteAguinaldoSucursal(
+            List<AguinaldoDetalleViewModel> filas,
+            string sucursal,
+            int aguinaldoId,
+            byte[]? logo)
+        {
+            var package = new ExcelPackage();
+            var filasSalarioBase = filas.Where(x => x.SalarioBase >= SalarioMinimoAguinaldo).ToList();
+            var filasSalarioMenor = filas.Where(x => x.SalarioBase < SalarioMinimoAguinaldo).ToList();
+
+            CrearHojaAguinaldoBase(package, filasSalarioBase, sucursal, aguinaldoId, logo);
+            CrearHojaAguinaldoBase(package, filasSalarioMenor, sucursal, aguinaldoId, logo, true);
+            CrearHojaAguinaldoCompleto(package, filas, sucursal, aguinaldoId, logo);
+
+            if (!package.Workbook.Worksheets.Any())
                 CrearHojaSinDatos(package, "Sin datos", "No hay registros disponibles para exportar.");
 
-            var sufijoSucursal = sucursalId.HasValue ? $"_Sucursal_{sucursalId.Value}" : string.Empty;
             ExcelProtectionHelper.ProtegerLibroSoloLectura(package);
+            return package;
+        }
 
-            return File(
-                package.GetAsByteArray(),
-                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                $"Detalle_Aguinaldo_{aguinaldoId}{sufijoSucursal}.xlsx");
+        private static string CrearNombreArchivo(string nombre)
+        {
+            var invalidos = Path.GetInvalidFileNameChars();
+            var limpio = string.Join(" ", (nombre ?? "Sucursal.xlsx")
+                .Split(invalidos, StringSplitOptions.RemoveEmptyEntries))
+                .Trim();
+
+            return string.IsNullOrWhiteSpace(limpio) ? "Sucursal.xlsx" : limpio;
         }
 
         private static bool CrearHojaAguinaldoBase(
@@ -166,23 +205,32 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             List<AguinaldoDetalleViewModel> filas,
             string sucursal,
             int aguinaldoId,
-            byte[]? logo)
+            byte[]? logo,
+            bool salarioMenorMinimo = false)
         {
             if (!filas.Any())
                 return false;
 
-            const int totalColumns = 8;
-            var sheet = package.Workbook.Worksheets.Add(CrearNombreHoja(package, $"Base - {sucursal}"));
-            CrearEncabezadoAguinaldo(sheet, logo, $"AGUINALDO SALARIO BASE AÑO {ObtenerAnioAguinaldo(filas, aguinaldoId)} {sucursal}", totalColumns);
+            const int totalColumns = 12;
+            var prefijoHoja = salarioMenorMinimo ? "Salario menor minimo" : "Base";
+            var titulo = salarioMenorMinimo
+                ? "PAGO DE AGUINALDO - SALARIO MENOR AL MINIMO"
+                : "PAGO DE AGUINALDO CORRESPONDIENTE AL AÑO";
+            var sheet = package.Workbook.Worksheets.Add(CrearNombreHoja(package, $"{prefijoHoja} - {sucursal}"));
+            CrearEncabezadoAguinaldo(sheet, logo, $"{titulo} {ObtenerAnioAguinaldo(filas, aguinaldoId)} - {sucursal}", totalColumns);
 
             var headers = new[]
             {
                 "Nombres y Apellidos",
+                "Codigo",
+                "Codigo INSS",
+                "Cargo",
+                "Sucursal",
                 "Fecha de Ingreso",
                 "Dia de Corte",
                 "Salario Basico",
                 "Adelantos",
-                "Total",
+                "Aguinaldo",
                 "Neto a Recibir",
                 "Firma"
             };
@@ -197,18 +245,22 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                 var netoBase = Math.Max(totalBase - adelantoBase, 0);
 
                 sheet.Cells[row, 1].Value = item.NombreEmpleado;
-                sheet.Cells[row, 2].Value = item.FechaIngreso;
-                sheet.Cells[row, 3].Value = item.FechaCorte;
-                sheet.Cells[row, 4].Value = item.SalarioBase;
-                sheet.Cells[row, 5].Value = adelantoBase;
-                sheet.Cells[row, 6].Value = totalBase;
-                sheet.Cells[row, 7].Value = netoBase;
-                sheet.Cells[row, 8].Value = string.Empty;
+                sheet.Cells[row, 2].Value = item.CodigoEmpleado;
+                sheet.Cells[row, 3].Value = item.CodigoInss;
+                sheet.Cells[row, 4].Value = item.Cargo;
+                sheet.Cells[row, 5].Value = item.Sucursal;
+                sheet.Cells[row, 6].Value = item.FechaIngreso;
+                sheet.Cells[row, 7].Value = item.FechaCorte;
+                sheet.Cells[row, 8].Value = item.SalarioBase;
+                sheet.Cells[row, 9].Value = adelantoBase;
+                sheet.Cells[row, 10].Value = totalBase;
+                sheet.Cells[row, 11].Value = netoBase;
+                sheet.Cells[row, 12].Value = string.Empty;
                 row++;
             }
 
-            CrearTablaAguinaldo(package, sheet, row - 1, totalColumns, "TablaBaseAguinaldo");
-            AplicarFormatoAguinaldo(sheet, row, totalColumns, new[] { 4, 5, 6, 7 }, 7);
+            CrearTablaAguinaldo(package, sheet, row - 1, totalColumns, salarioMenorMinimo ? "TablaSalarioMenorAguinaldo" : "TablaBaseAguinaldo");
+            AplicarFormatoAguinaldo(sheet, row, totalColumns, new[] { 8, 9, 10, 11 }, 11);
             CrearFirmasAguinaldo(sheet, row + 5, totalColumns);
             return true;
         }
@@ -223,19 +275,23 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             if (!filas.Any())
                 return false;
 
-            const int totalColumns = 11;
+            const int totalColumns = 15;
             var sheet = package.Workbook.Worksheets.Add(CrearNombreHoja(package, $"Completo - {sucursal}"));
-            CrearEncabezadoAguinaldo(sheet, logo, $"AGUINALDO CORRESPONDIENTE AL AÑO {ObtenerAnioAguinaldo(filas, aguinaldoId)} {sucursal}", totalColumns);
+            CrearEncabezadoAguinaldo(sheet, logo, $"PAGO DE AGUINALDO CORRESPONDIENTE AL AÑO {ObtenerAnioAguinaldo(filas, aguinaldoId)} - {sucursal}", totalColumns);
 
             var headers = new[]
             {
                 "Nombres y Apellidos",
+                "Codigo",
+                "Codigo INSS",
+                "Cargo",
+                "Sucursal",
                 "Fecha de Ingreso",
                 "Dia de Corte",
                 "Salario Basico",
                 "Viatico",
                 "Comision Mas Alta",
-                "Total",
+                "Aguinaldo",
                 "Salario Mas Alto",
                 "Adelanto",
                 "Neto a Recibir",
@@ -248,21 +304,25 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             foreach (var item in filas)
             {
                 sheet.Cells[row, 1].Value = item.NombreEmpleado;
-                sheet.Cells[row, 2].Value = item.FechaIngreso;
-                sheet.Cells[row, 3].Value = item.FechaCorte;
-                sheet.Cells[row, 4].Value = item.SalarioBase;
-                sheet.Cells[row, 5].Value = item.Viatico;
-                sheet.Cells[row, 6].Value = item.ComisionMasAlta;
-                sheet.Cells[row, 7].Value = item.MontoAguinaldo;
-                sheet.Cells[row, 8].Value = item.SalarioPromedio;
-                sheet.Cells[row, 9].Value = item.AdelantoAguinaldo;
-                sheet.Cells[row, 10].Value = item.NetoPagar;
-                sheet.Cells[row, 11].Value = string.Empty;
+                sheet.Cells[row, 2].Value = item.CodigoEmpleado;
+                sheet.Cells[row, 3].Value = item.CodigoInss;
+                sheet.Cells[row, 4].Value = item.Cargo;
+                sheet.Cells[row, 5].Value = item.Sucursal;
+                sheet.Cells[row, 6].Value = item.FechaIngreso;
+                sheet.Cells[row, 7].Value = item.FechaCorte;
+                sheet.Cells[row, 8].Value = item.SalarioBase;
+                sheet.Cells[row, 9].Value = item.Viatico;
+                sheet.Cells[row, 10].Value = item.ComisionMasAlta;
+                sheet.Cells[row, 11].Value = item.MontoAguinaldo;
+                sheet.Cells[row, 12].Value = item.SalarioPromedio;
+                sheet.Cells[row, 13].Value = item.AdelantoAguinaldo;
+                sheet.Cells[row, 14].Value = item.NetoPagar;
+                sheet.Cells[row, 15].Value = string.Empty;
                 row++;
             }
 
             CrearTablaAguinaldo(package, sheet, row - 1, totalColumns, "TablaCompletoAguinaldo");
-            AplicarFormatoAguinaldo(sheet, row, totalColumns, new[] { 4, 5, 6, 7, 8, 9, 10 }, 10);
+            AplicarFormatoAguinaldo(sheet, row, totalColumns, new[] { 8, 9, 10, 11, 12, 13, 14 }, 14);
             CrearFirmasAguinaldo(sheet, row + 5, totalColumns);
             return true;
         }
@@ -305,6 +365,8 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             sheet.Cells[2, 2].Style.Font.Size = 13;
             sheet.Cells[2, 2].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
             sheet.Cells[2, 2].Style.VerticalAlignment = ExcelVerticalAlignment.Center;
+            sheet.Cells[1, 1, 3, totalColumns].Style.Fill.PatternType = ExcelFillStyle.Solid;
+            sheet.Cells[1, 1, 3, totalColumns].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(252, 228, 214));
         }
 
         private static void EscribirEncabezados(ExcelWorksheet sheet, string[] headers, int row)
@@ -330,6 +392,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
                     || column.Name.Contains("Viatico", StringComparison.OrdinalIgnoreCase)
                     || column.Name.Contains("Comision", StringComparison.OrdinalIgnoreCase)
                     || column.Name.Equals("Total", StringComparison.OrdinalIgnoreCase)
+                    || column.Name.Equals("Aguinaldo", StringComparison.OrdinalIgnoreCase)
                     || column.Name.Contains("Adelantos", StringComparison.OrdinalIgnoreCase)
                     || column.Name.Contains("Neto", StringComparison.OrdinalIgnoreCase))
                 {
@@ -343,20 +406,22 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             sheet.Cells[5, 1, 5, totalColumns].Style.Font.Bold = true;
             sheet.Cells[5, 1, 5, totalColumns].Style.Font.Color.SetColor(DrawingColor.Black);
             sheet.Cells[5, 1, 5, totalColumns].Style.Fill.PatternType = ExcelFillStyle.Solid;
-            sheet.Cells[5, 1, 5, totalColumns].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(237, 125, 49));
+            sheet.Cells[5, 1, 5, totalColumns].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(221, 235, 247));
             sheet.Cells[5, 1, totalRow, totalColumns].Style.Border.Top.Style = ExcelBorderStyle.Thin;
             sheet.Cells[5, 1, totalRow, totalColumns].Style.Border.Left.Style = ExcelBorderStyle.Thin;
             sheet.Cells[5, 1, totalRow, totalColumns].Style.Border.Right.Style = ExcelBorderStyle.Thin;
             sheet.Cells[5, 1, totalRow, totalColumns].Style.Border.Bottom.Style = ExcelBorderStyle.Thin;
 
-            sheet.Cells[6, 2, totalRow, 3].Style.Numberformat.Format = "dd/mm/yyyy";
+            sheet.Cells[6, 6, totalRow, 7].Style.Numberformat.Format = "dd/mm/yyyy";
             foreach (var column in moneyColumns)
                 sheet.Cells[6, column, totalRow, column].Style.Numberformat.Format = "#,##0.00";
 
             sheet.Cells[totalRow, 1, totalRow, totalColumns].Style.Font.Bold = true;
             sheet.Cells[totalRow, 1, totalRow, totalColumns].Style.Fill.PatternType = ExcelFillStyle.Solid;
-            sheet.Cells[totalRow, 1, totalRow, totalColumns].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(0, 176, 80));
-            sheet.Cells[6, netoColumn, totalRow - 1, netoColumn].Style.Font.Color.SetColor(DrawingColor.Red);
+            sheet.Cells[totalRow, 1, totalRow, totalColumns].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(221, 235, 247));
+            sheet.Cells[6, netoColumn, totalRow - 1, netoColumn].Style.Fill.PatternType = ExcelFillStyle.Solid;
+            sheet.Cells[6, netoColumn, totalRow - 1, netoColumn].Style.Fill.BackgroundColor.SetColor(DrawingColor.FromArgb(226, 239, 218));
+            sheet.Cells[6, netoColumn, totalRow - 1, netoColumn].Style.Font.Color.SetColor(DrawingColor.FromArgb(0, 97, 0));
             sheet.Cells[6, 1, totalRow, totalColumns].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
             sheet.Cells[6, 1, totalRow, 1].Style.HorizontalAlignment = ExcelHorizontalAlignment.Left;
             sheet.Cells[1, 1, totalRow, totalColumns].Style.VerticalAlignment = ExcelVerticalAlignment.Center;

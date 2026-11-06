@@ -105,6 +105,20 @@
     </div>
 </div>
 
+<div class="modal fade" id="modalEstadoCuentaInactivo" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-info text-white">
+                <h5 class="modal-title"><i class="fas fa-file-invoice-dollar mr-2"></i>Estado de cuenta</h5>
+                <button type="button" class="close text-white" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body p-0">
+                <iframe id="iframeEstadoCuentaInactivo" title="Estado de cuenta" class="estado-cuenta-iframe"></iframe>
+            </div>
+        </div>
+    </div>
+</div>
+
 @section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css" />
     <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css" />
@@ -134,6 +148,17 @@
         .dataTables_scrollHeadInner table,
         .dataTables_scrollBody table {
             width: 100% !important;
+        }
+
+        .estado-cuenta-iframe {
+            display: block;
+            width: 100%;
+            height: 75vh;
+            border: 0;
+        }
+
+        .credito-link {
+            font-size: 0.8rem;
         }
     </style>
 }
@@ -204,7 +229,10 @@
                     const marca = row.tieneComiteHoy
                         ? ' <span class="badge badge-success ml-1"><i class="fas fa-check mr-1"></i>Comité hoy</span>'
                         : '';
-                    return escapeHtml(data || '') + marca;
+                    const codigo = row.codigoCredito || ('Credito #' + row.creditoId);
+                    return '<div>' + escapeHtml(data || '') + marca + '</div>'
+                        + '<a href="#" class="credito-link btn-estado-cuenta" data-credito="' + row.creditoId + '">'
+                        + '<i class="fas fa-file-invoice-dollar mr-1"></i>' + escapeHtml(codigo) + '</a>';
                 }},
                 { data: 'sucursal', name: 'Sucursal' },
                 { data: 'ciclo', name: 'Ciclo' },
@@ -276,6 +304,18 @@
             $('#comiteDescripcion').val($(this).data('descripcion')).prop('readonly', false);
             $('#modalComiteInactivoTitulo').text('Editar comentario de comité');
             $('#modalComiteInactivo').modal('show');
+        });
+
+        $(document).on('click', '.btn-estado-cuenta', function (event) {
+            event.preventDefault();
+            const idCredito = $(this).data('credito');
+            if (!idCredito) return;
+            $('#iframeEstadoCuentaInactivo').attr('src', '@Url.Action("EstadoDeCuenta", "Home", new { area = "Credit" })?idCredito=' + encodeURIComponent(idCredito) + '&sinLayout=true');
+            $('#modalEstadoCuentaInactivo').modal('show');
+        });
+
+        $('#modalEstadoCuentaInactivo').on('hidden.bs.modal', function () {
+            $('#iframeEstadoCuentaInactivo').attr('src', 'about:blank');
         });
 
         function guardarComentario() {

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using taurus_cm.Helpers;
 using taurus_cm.Models.Cliente;
+using taurus_data.Constants;
 using taurus_data.Extensions;
 using taurus_data.Interfaces;
 using taurus_data.Models.Database;
@@ -133,6 +134,63 @@ namespace taurus_cm.DataAccess.Cliente
                 .ThenBy(x => x.Gestor)
                 .ThenByDescending(x => x.CreadoEn)
                 .ToListAsync();
+        }
+
+        public async Task<List<SeguimientoProspeccionesSolicitudCreditoSucursalResult>> ObtenerSeguimientoSolicitudSucursalAsync(
+            DateTime fechaInicio,
+            DateTime fechaFin,
+            int sucursalId = 0)
+        {
+            var resultado = await _context.Procedures.SeguimientoProspeccionesSolicitudCreditoSucursalAsync(
+                fechaInicio.Date,
+                fechaFin.Date,
+                sucursalId > 0 ? sucursalId : null);
+
+            var usuario = _applicationUser.UsuarioLogeado;
+            if (usuario == null)
+                return new List<SeguimientoProspeccionesSolicitudCreditoSucursalResult>();
+
+            var idsSucursales = (await _applicationUser.ObtenerSucursalesAsignadasAsync())
+                .Select(x => x.IdSucursal)
+                .ToHashSet();
+
+            if (usuario.IdPuesto == (int)EnumPuestos.Promotor
+                || usuario.IdPuesto == (int)EnumPuestos.OficialDeCredito)
+                return new List<SeguimientoProspeccionesSolicitudCreditoSucursalResult>();
+
+            return RestriccionesHelper.AplicarRestricciones_SP(
+                resultado,
+                usuario,
+                x => x.Where(r => r.SucursalId == usuario.IdSucursal).ToList(),
+                x => x.Where(r => idsSucursales.Contains(r.SucursalId)).ToList());
+        }
+
+        public async Task<List<SeguimientoProspeccionesSolicitudCreditoGestorResult>> ObtenerSeguimientoSolicitudGestorAsync(
+            DateTime fechaInicio,
+            DateTime fechaFin,
+            int sucursalId = 0,
+            int gestorId = 0)
+        {
+            var resultado = await _context.Procedures.SeguimientoProspeccionesSolicitudCreditoGestorAsync(
+                fechaInicio.Date,
+                fechaFin.Date,
+                gestorId > 0 ? gestorId : null,
+                sucursalId > 0 ? sucursalId : null);
+
+            var usuario = _applicationUser.UsuarioLogeado;
+            if (usuario == null)
+                return new List<SeguimientoProspeccionesSolicitudCreditoGestorResult>();
+
+            var idsSucursales = (await _applicationUser.ObtenerSucursalesAsignadasAsync())
+                .Select(x => x.IdSucursal)
+                .ToHashSet();
+
+            return RestriccionesHelper.AplicarRestricciones_SP(
+                resultado,
+                usuario,
+                x => x.Where(r => r.SucursalId == usuario.IdSucursal).ToList(),
+                x => x.Where(r => idsSucursales.Contains(r.SucursalId)).ToList(),
+                x => x.Where(r => r.GestorId == usuario.Id).ToList());
         }
 
         public async Task<bool> ExisteProspeccionPermitidaAsync(int id)

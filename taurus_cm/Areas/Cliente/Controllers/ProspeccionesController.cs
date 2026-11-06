@@ -232,6 +232,57 @@ namespace taurus_cm.Areas.Cliente.Controllers
             }
             gestorRange.AutoFitColumns();
 
+            var seguimientoSucursal = await _prospeccionesDataAccess
+                .ObtenerSeguimientoSolicitudSucursalAsync(inicio, fin, sucursalId);
+            var seguimientoGestor = await _prospeccionesDataAccess
+                .ObtenerSeguimientoSolicitudGestorAsync(inicio, fin, sucursalId, gestorId);
+            var nombresSucursales = await _context.Sucursal
+                .AsNoTracking()
+                .ToDictionaryAsync(x => x.Id, x => x.Nombre ?? $"Sucursal {x.Id}");
+
+            var solicitudSucursalSheet = package.Workbook.Worksheets.Add("Solicitudes por Sucursal");
+            solicitudSucursalSheet.Cells["A1"].Value = "Seguimiento de solicitudes por sucursal";
+            solicitudSucursalSheet.Cells["A1:F1"].Merge = true;
+            solicitudSucursalSheet.Cells["A1"].Style.Font.Bold = true;
+            solicitudSucursalSheet.Cells["A1"].Style.Font.Size = 14;
+            solicitudSucursalSheet.Cells["A2"].Value = "Rango:";
+            solicitudSucursalSheet.Cells["B2"].Value = $"{inicio:dd/MM/yyyy} - {fin:dd/MM/yyyy}";
+            var reporteSucursal = seguimientoSucursal.Select(x => new
+            {
+                Sucursal = x.Sucursal,
+                Prospecciones = x.Prospecciones ?? 0,
+                Nuevos = x.Nuevos ?? 0,
+                Reactivaciones = x.Reactivaciones ?? 0,
+                TotalSolicitudes = x.TotalColocaciones ?? 0,
+                PorcentajeColocacion = (x.PorcentajeColocacion ?? 0) / 100m
+            }).ToList();
+            var solicitudSucursalRange = solicitudSucursalSheet.Cells["A4"].LoadFromCollection(reporteSucursal, true, TableStyles.Medium2);
+            if (reporteSucursal.Any())
+                solicitudSucursalSheet.Column(6).Style.Numberformat.Format = "0.00%";
+            solicitudSucursalRange.AutoFitColumns();
+
+            var solicitudGestorSheet = package.Workbook.Worksheets.Add("Solicitudes por Gestor");
+            solicitudGestorSheet.Cells["A1"].Value = "Seguimiento de solicitudes por gestor";
+            solicitudGestorSheet.Cells["A1:F1"].Merge = true;
+            solicitudGestorSheet.Cells["A1"].Style.Font.Bold = true;
+            solicitudGestorSheet.Cells["A1"].Style.Font.Size = 14;
+            solicitudGestorSheet.Cells["A2"].Value = "Rango:";
+            solicitudGestorSheet.Cells["B2"].Value = $"{inicio:dd/MM/yyyy} - {fin:dd/MM/yyyy}";
+            var reporteGestor = seguimientoGestor.Select(x => new
+            {
+                Gestor = x.Gestor,
+                Sucursal = nombresSucursales.TryGetValue(x.SucursalId, out var nombreSucursal) ? nombreSucursal : $"Sucursal {x.SucursalId}",
+                Prospecciones = x.Prospecciones,
+                Nuevos = x.Nuevos,
+                Reactivaciones = x.Reactivaciones,
+                TotalSolicitudes = x.TotalColocaciones ?? 0,
+                PorcentajeColocacion = (x.PorcentajeColocacion ?? 0) / 100m
+            }).ToList();
+            var solicitudGestorRange = solicitudGestorSheet.Cells["A4"].LoadFromCollection(reporteGestor, true, TableStyles.Medium2);
+            if (reporteGestor.Any())
+                solicitudGestorSheet.Column(7).Style.Numberformat.Format = "0.00%";
+            solicitudGestorRange.AutoFitColumns();
+
             return File(
                 new MemoryStream(package.GetAsByteArray()),
                 MimeType.EXCEL,
