@@ -130,6 +130,7 @@
     <Folder Include="Areas\Notificaciones\Data\" />
     <Folder Include="Areas\Notificaciones\Models\" />
     <Folder Include="Script\" />
+    <Folder Include="Templates\Firmas\" />
     <Folder Include="wwwroot\Areas\Credito\Bandeja\" />
 	  
     <None Include="..\.editorconfig" Link=".editorconfig" />

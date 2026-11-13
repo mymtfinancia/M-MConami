@@ -449,6 +449,26 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             sheet.Cells[row + 1, terceraFirma].Value = "AUTORIZADO POR GERENTE GENERAL";
             sheet.Cells[row + 1, primeraFirma, row + 1, terceraFirma + 1].Style.Font.Bold = true;
             sheet.Cells[row + 1, primeraFirma, row + 1, terceraFirma + 1].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+            AgregarFirmaAguinaldo(sheet, row, 3, "firma3-Karlita.png", "FirmaKarlita");
+            AgregarFirmaAguinaldo(sheet, row, 6, "firma2-Valeska.png", "FirmaValeska");
+            AgregarFirmaAguinaldo(sheet, row, 10, "firma1-Wilfredo.png", "FirmaWilfredo");
+        }
+
+        private static void AgregarFirmaAguinaldo(
+            ExcelWorksheet sheet,
+            int filaFirma,
+            int columnaFirma,
+            string nombreArchivo,
+            string nombre)
+        {
+            var ruta = Path.Combine(Directory.GetCurrentDirectory(), "Templates", "Firmas", nombreArchivo);
+            if (!System.IO.File.Exists(ruta))
+                return;
+
+            using var stream = System.IO.File.OpenRead(ruta);
+            var picture = sheet.Drawings.AddPicture(nombre, stream);
+            picture.SetPosition(Math.Max(0, filaFirma - 4), 0, Math.Max(0, columnaFirma - 1), 2);
+            picture.SetSize(165, 70);
         }
 
         private static string CrearNombreHoja(ExcelPackage package, string nombreBase)

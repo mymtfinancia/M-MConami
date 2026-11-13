@@ -37,7 +37,7 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             IConfiguration configuration,
             IHttpContextAccessor httpContextAccessor,
             IColillaWhatsappQueueService colillaWhatsappQueueService,
-            ColillaPdfGenerator colillaPdfGenerator) : base(httpContextAccessor,configuration) 
+            ColillaPdfGenerator colillaPdfGenerator) : base(httpContextAccessor,configuration)
         {
             _context = context;
             _configuration = configuration;
@@ -1188,10 +1188,29 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             sheet.Cells[footerRow, 3, footerRow, 6].Style.Border.Top.Style = ExcelBorderStyle.Thin;
             sheet.Cells[footerRow, 8, footerRow, 11].Style.Border.Top.Style = ExcelBorderStyle.Thin;
             sheet.Cells[footerRow, 13, footerRow, 16].Style.Border.Top.Style = ExcelBorderStyle.Thin;
+            AgregarFirma(sheet, footerRow, 4, ObtenerFirma("firma3-Karlita.png"), "FirmaKarlita");
+            AgregarFirma(sheet, footerRow, 9, ObtenerFirma("firma2-Valeska.png"), "FirmaValeska");
 
             AplicarFormatoHojaPlanilla(sheet, totalRow, footerRow, totalColumns);
 
             return true;
+        }
+
+        private static byte[]? ObtenerFirma(string nombreArchivo)
+        {
+            var ruta = Path.Combine(Directory.GetCurrentDirectory(), "Templates", "Firmas", nombreArchivo);
+            return System.IO.File.Exists(ruta) ? System.IO.File.ReadAllBytes(ruta) : null;
+        }
+
+        private static void AgregarFirma(ExcelWorksheet sheet, int filaFirma, int columnaFirma, byte[]? bytes, string nombre)
+        {
+            if (bytes == null || bytes.Length == 0)
+                return;
+
+            using var stream = new MemoryStream(bytes);
+            var picture = sheet.Drawings.AddPicture(nombre, stream);
+            picture.SetPosition(Math.Max(0, filaFirma - 4), 0, Math.Max(0, columnaFirma - 1), 2);
+            picture.SetSize(165, 70);
         }
 
         private static bool CrearHojaPlanillaComisionSucursal(
@@ -1267,6 +1286,8 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             sheet.Cells[footerRow, 5].Value = "Revisado Por";
             sheet.Cells[footerRow, 2, footerRow, 3].Style.Border.Top.Style = ExcelBorderStyle.Thin;
             sheet.Cells[footerRow, 5, footerRow, 6].Style.Border.Top.Style = ExcelBorderStyle.Thin;
+            AgregarFirma(sheet, footerRow, 2, ObtenerFirma("firma3-Karlita.png"), $"FirmaKarlita_{nombreHoja}");
+            AgregarFirma(sheet, footerRow, 5, ObtenerFirma("firma2-Valeska.png"), $"FirmaValeska_{nombreHoja}");
 
             AplicarFormatoHojaPlanillaComision(sheet, totalRow, footerRow, totalColumns);
 
