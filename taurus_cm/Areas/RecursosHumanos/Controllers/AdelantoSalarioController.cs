@@ -6,6 +6,9 @@ using taurus_cm.Utils;
 using taurus_data.Interfaces;
 using taurus_data.Models.Database;
 using taurus_data.Models.Vendor;
+using OfficeOpenXml;
+using OfficeOpenXml.Table;
+using taurus_data.Constants;
 
 namespace taurus_cm.Areas.RecursosHumanos.Controllers
 {
@@ -55,6 +58,48 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             ViewBag.Title = "Historial de adelantos";
             var modelo = await _adelantoSalarioDataAccess.ObtenerHistorialAsync(sucursalTrabajoId, estadoCodigo, fechaInicio, fechaFin);
             return View(modelo);
+        }
+
+        [HttpGet]
+        [SecurityFilter("Index")]
+        public async Task<IActionResult> ExportarHistorial(int? sucursalTrabajoId = null, string? estadoCodigo = null, DateTime? fechaInicio = null, DateTime? fechaFin = null)
+        {
+            var historial = await _adelantoSalarioDataAccess.ObtenerHistorialAsync(sucursalTrabajoId, estadoCodigo, fechaInicio, fechaFin);
+            using var package = new ExcelPackage();
+            var hoja = package.Workbook.Worksheets.Add("Adelantos de salario");
+            hoja.Cells["A1"].Value = "HISTORIAL DE SOLICITUDES DE ADELANTO DE SALARIO";
+            hoja.Cells["A2"].Value = $"Periodo: {historial.FechaInicio:dd/MM/yyyy} - {historial.FechaFin:dd/MM/yyyy}";
+            hoja.Cells["A1:K1"].Merge = true;
+            hoja.Cells["A2:K2"].Merge = true;
+            hoja.Cells["A1:K2"].Style.Font.Bold = true;
+
+            var datos = historial.Registros.Select(x => new
+            {
+                Colaborador = x.NombreEmpleado,
+                Codigo = x.CodigoEmpleado,
+                Sucursal = x.Sucursal,
+                Cargo = x.Cargo,
+                Fecha = x.Fecha,
+                Monto = x.Monto,
+                Aplicacion = x.TipoAplicacion,
+                DeduccionBase = x.MontoAplicadoBase,
+                DeduccionViatico = x.MontoAplicadoBono,
+                Estado = x.EstadoNombre,
+                Observacion = string.IsNullOrWhiteSpace(x.ObservacionRevision) ? x.Observacion : x.ObservacionRevision
+            }).ToList();
+
+            var rango = hoja.Cells["A4"].LoadFromCollection(datos, true, TableStyles.Medium2);
+            if (datos.Count > 0)
+            {
+                hoja.Column(5).Style.Numberformat.Format = "dd/MM/yyyy";
+                hoja.Column(6).Style.Numberformat.Format = "#,##0.00";
+                hoja.Column(8).Style.Numberformat.Format = "#,##0.00";
+                hoja.Column(9).Style.Numberformat.Format = "#,##0.00";
+            }
+
+            hoja.Cells[hoja.Dimension.Address].AutoFitColumns();
+            hoja.Column(11).Width = 40;
+            return File(package.GetAsByteArray(), MimeType.EXCEL, $"Historial_Adelantos_Salario_{DateTime.Now:yyyyMMddHHmmss}.xlsx");
         }
 
         [HttpPost]

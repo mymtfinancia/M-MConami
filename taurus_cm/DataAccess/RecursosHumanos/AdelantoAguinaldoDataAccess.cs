@@ -407,6 +407,20 @@ namespace taurus_cm.DataAccess.RecursosHumanos
                 .ToList();
         }
 
+        public async Task<List<AdelantoAguinaldoSolicitudViewModel>> ObtenerHistorialExportAsync(
+            int anio,
+            int? sucursalTrabajoId)
+        {
+            var solicitudes = await ObtenerSolicitudesAsync(
+                await ObtenerEmpleadoIdsVisiblesAsync(),
+                anio,
+                sucursalTrabajoId);
+
+            return solicitudes
+                .Where(x => x.EsAprobado)
+                .ToList();
+        }
+
         private async Task<List<AdelantoCajaDisponibleViewModel>> ObtenerCajasDisponiblesAsync()
         {
             var usuario = ObtenerUsuarioActual();

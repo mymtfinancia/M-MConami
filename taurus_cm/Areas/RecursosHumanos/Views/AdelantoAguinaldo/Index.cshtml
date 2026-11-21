@@ -154,6 +154,10 @@
                                     Nueva solicitud
                                 </a>
                             }
+                            <button type="button" id="btnExportarHistorialAguinaldo" class="btn btn-outline-success">
+                                <i class="fas fa-file-excel mr-2"></i>
+                                Exportar listado
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -313,6 +317,19 @@
         </div>
     </div>
 </div>
+
+<script>
+    $(function () {
+        $('#btnExportarHistorialAguinaldo').on('click', function () {
+            const params = new URLSearchParams({
+                anio: $('input[name="anio"]').val() || '@Model.Anio'
+            });
+            const sucursal = $('select[name="sucursalTrabajoId"]').val();
+            if (sucursal) params.set('sucursalTrabajoId', sucursal);
+            window.location.href = '@Url.Action("ExportarHistorial", "AdelantoAguinaldo", new { area = "RecursosHumanos" })' + '?' + params.toString();
+        });
+    });
+</script>
 
 <div class="modal fade adelanto-modal" id="modalCrearAdelantoAguinaldo" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-xl modal-dialog-scrollable modal-fullscreen-lg-down" role="document">

@@ -149,6 +149,84 @@ namespace taurus_cm.Areas.RecursosHumanos.Controllers
             return File(zipStream.ToArray(), "application/zip", $"Adelantos_Aguinaldo_{anio}.zip");
         }
 
+        [HttpGet]
+        [SecurityFilter("Index")]
+        public async Task<IActionResult> ExportarHistorial(int anio, int? sucursalTrabajoId = null)
+        {
+            if (!PuedeDescargarRecurso())
+                return Forbid();
+
+            var filas = await _adelantoAguinaldoDataAccess
+                .ObtenerHistorialExportAsync(anio, sucursalTrabajoId);
+
+            using var package = new ExcelPackage();
+            var hoja = package.Workbook.Worksheets.Add("Adelantos aguinaldo");
+            hoja.Cells[1, 1].Value = $"HISTORIAL DE ADELANTOS DE AGUINALDO - {anio}";
+            hoja.Cells[2, 1].Value = sucursalTrabajoId.HasValue
+                ? $"Sucursal filtrada: {filas.FirstOrDefault()?.Sucursal ?? "Sin registros"}"
+                : "Todas las sucursales";
+
+            var encabezados = new[]
+            {
+                "Solicitud", "Fecha solicitud", "Colaborador", "Codigo empleado", "Codigo INSS",
+                "Sucursal", "Cargo", "Fecha corte", "Monto aprobado", "Estado"
+            };
+
+            for (var columna = 0; columna < encabezados.Length; columna++)
+                hoja.Cells[4, columna + 1].Value = encabezados[columna];
+
+            var fila = 5;
+            foreach (var item in filas.OrderBy(x => x.Sucursal).ThenBy(x => x.FechaSolicitud).ThenBy(x => x.NombreEmpleado))
+            {
+                hoja.Cells[fila, 1].Value = item.Id;
+                hoja.Cells[fila, 2].Value = item.FechaSolicitud;
+                hoja.Cells[fila, 3].Value = item.NombreEmpleado;
+                hoja.Cells[fila, 4].Value = item.CodigoEmpleado;
+                hoja.Cells[fila, 5].Value = item.CodigoInss;
+                hoja.Cells[fila, 6].Value = item.Sucursal;
+                hoja.Cells[fila, 7].Value = item.Cargo;
+                hoja.Cells[fila, 8].Value = item.FechaCorteCalculo;
+                hoja.Cells[fila, 9].Value = item.MontoSolicitado;
+                hoja.Cells[fila, 10].Value = item.EstadoNombre;
+                fila++;
+            }
+
+            hoja.Cells[1, 1, 1, encabezados.Length].Merge = true;
+            hoja.Cells[2, 1, 2, encabezados.Length].Merge = true;
+            hoja.Cells[1, 1, 2, encabezados.Length].Style.HorizontalAlignment = ExcelHorizontalAlignment.Center;
+            hoja.Cells[1, 1].Style.Font.Bold = true;
+            hoja.Cells[1, 1].Style.Font.Size = 15;
+            hoja.Cells[2, 1].Style.Font.Italic = true;
+
+            using (var encabezado = hoja.Cells[4, 1, 4, encabezados.Length])
+            {
+                encabezado.Style.Font.Bold = true;
+                encabezado.Style.Fill.PatternType = ExcelFillStyle.Solid;
+                encabezado.Style.Fill.BackgroundColor.SetColor(System.Drawing.Color.FromArgb(13, 110, 253));
+                encabezado.Style.Font.Color.SetColor(System.Drawing.Color.White);
+            }
+
+            if (fila > 5)
+            {
+                hoja.Cells[5, 2, fila - 1, 2].Style.Numberformat.Format = "dd/mm/yyyy";
+                hoja.Cells[5, 9, fila - 1, 9].Style.Numberformat.Format = "dd/mm/yyyy";
+                hoja.Cells[5, 9, fila - 1, 9].Style.Numberformat.Format = "C$ #,##0.00";
+                var tabla = hoja.Tables.Add(hoja.Cells[4, 1, fila - 1, encabezados.Length], "TablaHistorialAdelantoAguinaldo");
+                tabla.TableStyle = TableStyles.Medium2;
+            }
+            else
+            {
+                hoja.Cells[5, 1].Value = "No hay solicitudes para los filtros seleccionados.";
+            }
+
+            hoja.Cells.AutoFitColumns();
+            hoja.View.FreezePanes(5, 1);
+            return File(
+                package.GetAsByteArray(),
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                $"Historial_Adelantos_Aguinaldo_{anio}.xlsx");
+        }
+
         private static string LimpiarNombreArchivo(string nombre)
         {
             var caracteresInvalidos = Path.GetInvalidFileNameChars();

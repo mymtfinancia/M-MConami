@@ -425,6 +425,42 @@ namespace taurus_cm.Areas.Caja.Controllers
             }
         }
 
+        [HttpGet]
+        public async Task<IActionResult> UltimaTransaccionCaja(int idCaja, int tipoTransaccionId)
+        {
+            if (idCaja <= 0 || tipoTransaccionId <= 0)
+                return BadRequest(new { success = false, message = "La caja o el tipo de transacción no son válidos." });
+
+            var caja = await _context.Cajas.AsNoTracking().FirstOrDefaultAsync(x => x.Id == idCaja);
+            if (caja == null)
+                return NotFound(new { success = false, message = "Caja no encontrada." });
+
+            var fechaInicio = caja.FechaApertura ?? DateTime.MinValue;
+            var ultima = await _context.TransaccionV
+                .AsNoTracking()
+                .Where(x => x.IdCaja == idCaja
+                    && x.TipoTransaccionId == tipoTransaccionId
+                    && x.FechaTransaccion >= fechaInicio
+                    && x.FechaTransaccion <= DateTime.Now)
+                .OrderByDescending(x => x.FechaTransaccion)
+                .ThenByDescending(x => x.Id)
+                .Select(x => new
+                {
+                    id = x.Id,
+                    fecha = x.FechaTransaccion,
+                    hora = x.HoraTransaccion,
+                    monto = x.MontoTransaccion,
+                    moneda = x.Moneda,
+                    movimiento = x.Movimiento,
+                    descripcion = x.Descripcion,
+                    referencia = x.Referencia,
+                    creadoPor = x.CreadoPor
+                })
+                .FirstOrDefaultAsync();
+
+            return Ok(new { success = true, transaccion = ultima });
+        }
+
         [HttpPost]
         public async Task<ActionResult> CrearTransaccion(int TipoTransaccion, int movimiento, decimal monto, int Moneda, string descripcion, string referencia, int IdCaja, int? IdDesembolso)
         {

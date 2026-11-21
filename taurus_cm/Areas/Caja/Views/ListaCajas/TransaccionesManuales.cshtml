@@ -24,6 +24,22 @@
         .fs-6{
             font-size: 20px !important;
         }
+
+        .ultima-transaccion-card {
+            min-height: 250px;
+            background: #f8fafc;
+            border-left: 4px solid #28a745;
+        }
+        .ultima-transaccion-card .dato-ultima {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+            padding: .45rem 0;
+        }
+        .ultima-transaccion-card .dato-ultima:last-child { border-bottom: 0; }
+        .ultima-transaccion-card .dato-ultima span { color: #6c757d; }
+        .ultima-transaccion-card .dato-ultima strong { text-align: right; }
     </style>
 }
 
@@ -86,8 +102,8 @@
                 </div>
             </div>
 
-            <div class="row">
-                <div class="col-md-12 p-4 border">
+            <div class="row align-items-start">
+                <div class="col-md-8 p-4 border">
                     <div class="row justify-content-center mt-4">
                         <div class="col-12 col-md-6 text-info">
                             <h5>
@@ -155,6 +171,20 @@
                         </div>
                     </div>
                 </div>
+                <div class="col-md-4 mt-3 mt-md-0">
+                    <div class="card ultima-transaccion-card shadow-sm">
+                        <div class="card-header bg-transparent border-0">
+                            <h5 class="mb-0 text-success"><i class="fas fa-history mr-2"></i>Última transacción</h5>
+                            <small class="text-muted" id="ultimaTransaccionTipo">Seleccione un tipo de transacción</small>
+                        </div>
+                        <div class="card-body pt-0" id="ultimaTransaccionContenido">
+                            <div class="text-center text-muted py-4">
+                                <i class="fas fa-info-circle fa-2x mb-2"></i>
+                                <p class="mb-0">Seleccione un tipo para consultar la última transacción.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -175,6 +205,44 @@
                  width: '100%',
                  dropdownCssClass: "select2-limit-height"
             });
+
+            function cargarUltimaTransaccion(tipoTransaccionId) {
+                const $contenido = $('#ultimaTransaccionContenido');
+                const nombreTipo = $('#tipo option:selected').text();
+
+                if (!tipoTransaccionId || tipoTransaccionId === '0') {
+                    $('#ultimaTransaccionTipo').text('Seleccione un tipo de transacción');
+                    $contenido.html('<div class="text-center text-muted py-4"><i class="fas fa-info-circle fa-2x mb-2"></i><p class="mb-0">Seleccione un tipo para consultar la última transacción.</p></div>');
+                    return;
+                }
+
+                $('#ultimaTransaccionTipo').text(nombreTipo);
+                $contenido.html('<div class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin fa-2x"></i><p class="mb-0 mt-2">Consultando...</p></div>');
+
+                $.get('@Url.Action("UltimaTransaccionCaja")', {
+                    idCaja: IdCaja,
+                    tipoTransaccionId: tipoTransaccionId
+                }).done(function (response) {
+                    const transaccion = response.transaccion;
+                    if (!transaccion) {
+                        $contenido.html('<div class="text-center text-muted py-4"><i class="fas fa-inbox fa-2x mb-2"></i><p class="mb-0">No hay transacciones de este tipo desde la apertura de la caja.</p></div>');
+                        return;
+                    }
+
+                    const fecha = transaccion.fecha ? new Date(transaccion.fecha).toLocaleString('es-NI') : '-';
+                    const monto = Number(transaccion.monto || 0).toLocaleString('es-NI', { minimumFractionDigits: 2 });
+                    $contenido.html(`
+                        <div class="dato-ultima"><span>ID</span><strong>${transaccion.id}</strong></div>
+                        <div class="dato-ultima"><span>Fecha</span><strong>${fecha}</strong></div>
+                        <div class="dato-ultima"><span>Movimiento</span><strong>${transaccion.movimiento || '-'}</strong></div>
+                        <div class="dato-ultima"><span>Monto</span><strong>${transaccion.moneda || ''} ${monto}</strong></div>
+                        <div class="dato-ultima"><span>Referencia</span><strong>${transaccion.referencia || '-'}</strong></div>
+                        <div class="dato-ultima"><span>Descripción</span><strong>${transaccion.descripcion || '-'}</strong></div>
+                        <div class="dato-ultima"><span>Creado por</span><strong>${transaccion.creadoPor || '-'}</strong></div>`);
+                }).fail(function () {
+                    $contenido.html('<div class="text-center text-danger py-4"><i class="fas fa-exclamation-triangle fa-2x mb-2"></i><p class="mb-0">No se pudo consultar la última transacción.</p></div>');
+                });
+            }
             const guardarTransaccion = () => {
                 // Obtener los valores para la transacción
                 let tipodetransaccion = $('.TiposdeTransaccion').val();
@@ -264,6 +332,8 @@
             $('.TiposdeTransaccion').on('change', () => {
                 let tipotransaccionid = $(".TiposdeTransaccion option:selected").val();
                 let movimiento = $(".TiposdeTransaccion option:selected").data('movimientoid');
+
+                cargarUltimaTransaccion(tipotransaccionid);
 
                 if (movimiento) {
                     $('.TipodeMovimiento').val(movimiento).change();
