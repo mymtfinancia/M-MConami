@@ -426,10 +426,10 @@ namespace taurus_cm.Areas.Caja.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> UltimaTransaccionCaja(int idCaja, int tipoTransaccionId)
+        public async Task<IActionResult> UltimaTransaccionCaja(int idCaja, int? tipoTransaccionId = null)
         {
-            if (idCaja <= 0 || tipoTransaccionId <= 0)
-                return BadRequest(new { success = false, message = "La caja o el tipo de transacción no son válidos." });
+            if (idCaja <= 0)
+                return BadRequest(new { success = false, message = "La caja no es válida." });
 
             var caja = await _context.Cajas.AsNoTracking().FirstOrDefaultAsync(x => x.Id == idCaja);
             if (caja == null)
@@ -439,9 +439,10 @@ namespace taurus_cm.Areas.Caja.Controllers
             var ultima = await _context.TransaccionV
                 .AsNoTracking()
                 .Where(x => x.IdCaja == idCaja
-                    && x.TipoTransaccionId == tipoTransaccionId
                     && x.FechaTransaccion >= fechaInicio
                     && x.FechaTransaccion <= DateTime.Now)
+                .Where(x => !tipoTransaccionId.HasValue || tipoTransaccionId <= 0
+                    || x.TipoTransaccionId == tipoTransaccionId)
                 .OrderByDescending(x => x.FechaTransaccion)
                 .ThenByDescending(x => x.Id)
                 .Select(x => new

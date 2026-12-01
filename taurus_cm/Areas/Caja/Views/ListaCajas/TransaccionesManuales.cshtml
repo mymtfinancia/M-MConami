@@ -175,12 +175,12 @@
                     <div class="card ultima-transaccion-card shadow-sm">
                         <div class="card-header bg-transparent border-0">
                             <h5 class="mb-0 text-success"><i class="fas fa-history mr-2"></i>Última transacción</h5>
-                            <small class="text-muted" id="ultimaTransaccionTipo">Seleccione un tipo de transacción</small>
+                            <small class="text-muted" id="ultimaTransaccionTipo">Desde la apertura de la caja</small>
                         </div>
                         <div class="card-body pt-0" id="ultimaTransaccionContenido">
                             <div class="text-center text-muted py-4">
                                 <i class="fas fa-info-circle fa-2x mb-2"></i>
-                                <p class="mb-0">Seleccione un tipo para consultar la última transacción.</p>
+                                <p class="mb-0">Cargando la última transacción de la caja.</p>
                             </div>
                         </div>
                     </div>
@@ -206,26 +206,17 @@
                  dropdownCssClass: "select2-limit-height"
             });
 
-            function cargarUltimaTransaccion(tipoTransaccionId) {
+            function cargarUltimaTransaccion() {
                 const $contenido = $('#ultimaTransaccionContenido');
-                const nombreTipo = $('#tipo option:selected').text();
-
-                if (!tipoTransaccionId || tipoTransaccionId === '0') {
-                    $('#ultimaTransaccionTipo').text('Seleccione un tipo de transacción');
-                    $contenido.html('<div class="text-center text-muted py-4"><i class="fas fa-info-circle fa-2x mb-2"></i><p class="mb-0">Seleccione un tipo para consultar la última transacción.</p></div>');
-                    return;
-                }
-
-                $('#ultimaTransaccionTipo').text(nombreTipo);
+                $('#ultimaTransaccionTipo').text('Desde la apertura de la caja');
                 $contenido.html('<div class="text-center text-muted py-4"><i class="fas fa-spinner fa-spin fa-2x"></i><p class="mb-0 mt-2">Consultando...</p></div>');
 
                 $.get('@Url.Action("UltimaTransaccionCaja")', {
-                    idCaja: IdCaja,
-                    tipoTransaccionId: tipoTransaccionId
+                    idCaja: IdCaja
                 }).done(function (response) {
                     const transaccion = response.transaccion;
                     if (!transaccion) {
-                        $contenido.html('<div class="text-center text-muted py-4"><i class="fas fa-inbox fa-2x mb-2"></i><p class="mb-0">No hay transacciones de este tipo desde la apertura de la caja.</p></div>');
+                        $contenido.html('<div class="text-center text-muted py-4"><i class="fas fa-inbox fa-2x mb-2"></i><p class="mb-0">No hay transacciones desde la apertura de la caja.</p></div>');
                         return;
                     }
 
@@ -243,6 +234,8 @@
                     $contenido.html('<div class="text-center text-danger py-4"><i class="fas fa-exclamation-triangle fa-2x mb-2"></i><p class="mb-0">No se pudo consultar la última transacción.</p></div>');
                 });
             }
+            cargarUltimaTransaccion();
+
             const guardarTransaccion = () => {
                 // Obtener los valores para la transacción
                 let tipodetransaccion = $('.TiposdeTransaccion').val();
@@ -333,7 +326,7 @@
                 let tipotransaccionid = $(".TiposdeTransaccion option:selected").val();
                 let movimiento = $(".TiposdeTransaccion option:selected").data('movimientoid');
 
-                cargarUltimaTransaccion(tipotransaccionid);
+                cargarUltimaTransaccion();
 
                 if (movimiento) {
                     $('.TipodeMovimiento').val(movimiento).change();
