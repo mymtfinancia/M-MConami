@@ -375,6 +375,8 @@ public partial class credit_managerContext : DbContext
 
     public virtual DbSet<TiposSubsidios> TiposSubsidios { get; set; }
 
+    public virtual DbSet<TransaccionComprobante> TransaccionComprobante { get; set; }
+
     public virtual DbSet<TransaccionV> TransaccionV { get; set; }
 
     public virtual DbSet<TransaccionesAnuladasV> TransaccionesAnuladasV { get; set; }
@@ -6447,6 +6449,42 @@ public partial class credit_managerContext : DbContext
             entity.Property(e => e.Nombre)
                 .HasMaxLength(50)
                 .IsUnicode(false);
+        });
+
+        modelBuilder.Entity<TransaccionComprobante>(entity =>
+        {
+            entity.ToTable("TransaccionComprobante", "Caja");
+
+            entity.HasIndex(e => new { e.IdTransaccion, e.Activo }, "IX_TransaccionComprobante_IdTransaccion");
+
+            entity.Property(e => e.Activo)
+                .HasDefaultValue(true)
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_TransaccionComprobante_Activo");
+            entity.Property(e => e.CreadoEn)
+                .HasDefaultValueSql("(getdate())")
+                .HasAnnotation("Relational:DefaultConstraintName", "DF_TransaccionComprobante_CreadoEn")
+                .HasColumnType("datetime");
+            entity.Property(e => e.Extension)
+                .IsRequired()
+                .HasMaxLength(20)
+                .IsUnicode(false);
+            entity.Property(e => e.MimeType)
+                .IsRequired()
+                .HasMaxLength(100)
+                .IsUnicode(false);
+            entity.Property(e => e.NombreArchivo)
+                .IsRequired()
+                .HasMaxLength(255)
+                .IsUnicode(false);
+            entity.Property(e => e.RutaArchivo)
+                .IsRequired()
+                .HasMaxLength(500)
+                .IsUnicode(false);
+
+            entity.HasOne(d => d.IdTransaccionNavigation).WithMany(p => p.TransaccionComprobante)
+                .HasForeignKey(d => d.IdTransaccion)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_TransaccionComprobante_Transaccion");
         });
 
         modelBuilder.Entity<TransaccionV>(entity =>

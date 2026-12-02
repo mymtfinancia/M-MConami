@@ -101,8 +101,7 @@
                                         <tr class="table-success">
 
                                             <th id="id">N°</th>
-                                            <th>Fecha</th>
-                                            <th>Hora</th>
+                                            <th>Fecha y hora</th>
 
                                             <th>Tipo</th>
                                             <th>movimiento</th>
@@ -110,6 +109,7 @@
 
                                             <th>Monto</th>
                                             <th>Sucursal</th>
+                                            <th>Descripción</th>
                                             <th>--</th>
 
                                         </tr>
@@ -155,6 +155,18 @@
 
     </div>
 </div>
+<div class="modal fade" id="comprobantesModalHistorial" tabindex="-1" role="dialog" aria-labelledby="comprobantesModalHistorialLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="comprobantesModalHistorialLabel"><i class="fas fa-receipt mr-2"></i>Comprobantes de pago</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body"><div id="comprobantesContenidoHistorial" class="row justify-content-center"></div></div>
+        </div>
+    </div>
+</div>
+
 @section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/bootstrap-datepicker/bootstrap-datepicker.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
@@ -171,6 +183,34 @@
 
     <script>
         $(document).ready(function () {
+            $(document).on('click', '.btn-comprobantes', function () {
+                const idTransaccion = $(this).data('id');
+                const $contenido = $('#comprobantesContenidoHistorial');
+                $contenido.html('<div class="col-12 text-center text-muted py-4"><i class="fas fa-spinner fa-spin fa-2x"></i><p class="mt-2 mb-0">Consultando comprobantes...</p></div>');
+                $('#comprobantesModalHistorial').modal('show');
+
+                $.get('@Url.Action("ComprobantesTransaccion", "ListaCajas", new { Area = "Caja" })', { idTransaccion: idTransaccion })
+                    .done(function (response) {
+                        if (!response.success || !response.comprobantes || !response.comprobantes.length) {
+                            $contenido.html('<div class="col-12 text-center text-muted py-5"><i class="fas fa-file-image fa-3x mb-3"></i><p class="mb-0">No hay comprobantes asociados a esta transacción.</p></div>');
+                            return;
+                        }
+
+                        $contenido.empty();
+                        response.comprobantes.forEach(function (comprobante) {
+                            const nombre = $('<div>').text(comprobante.nombre || 'Comprobante').html();
+                            const esImagen = (comprobante.mimeType || '').toLowerCase().startsWith('image/');
+                            const vista = esImagen
+                                ? `<img src="${comprobante.url}" class="card-img-top" style="height:180px;object-fit:contain" alt="${nombre}">`
+                                : `<div class="text-center py-5 text-primary"><i class="fas fa-file fa-4x"></i><div class="mt-2">Abrir archivo</div></div>`;
+                            $contenido.append(`<div class="col-12 col-md-6 col-lg-4 mb-3"><div class="card h-100 shadow-sm"><a href="${comprobante.url}" target="_blank" rel="noopener">${vista}</a><div class="card-body py-2 text-center"><small class="text-muted text-break">${nombre}</small></div></div></div>`);
+                        });
+                    })
+                    .fail(function () {
+                        $contenido.html('<div class="col-12 text-center text-danger py-5"><i class="fas fa-exclamation-triangle fa-3x mb-3"></i><p class="mb-0">No se pudieron consultar los comprobantes.</p></div>');
+                    });
+            });
+
             $('#tipo').select2({
                  placeholder: "Tipo",
                  minimumResultsForSearch: 0, // activa buscador siempre
@@ -210,21 +250,23 @@
                     });
                 },
                 columns: [
-                    { data: 'id', autoWidth: true },
                     {
-                        data: 'fechaTransaccion',
-                        autoWidth: true,
-                        render: function (data) {
-                            if (!data) return ''; // Manejar valores nulos
-                            const fecha = moment(data);
-                            return fecha.format("DD/MM/YYYY");
+                        data: 'id', autoWidth: true,
+                        render: function (data, type) {
+                            if (type !== 'display') return data;
+                            return `<a href="javascript:void(0)" class="text-primary btn-comprobantes" data-id="${data}" title="Ver comprobantes">${data}</a>`;
                         }
                     },
                     {
-                        data: 'horaTransaccion',
+                        data: 'fechaTransaccion',
                         autoWidth: true,
-                        render: function (data) {
-                            return moment(data, "HH:mm:ss").format("hh:mm A");
+                        render: function (data, type, row) {
+                            if (!data) return '';
+                            const fecha = moment(data).format('DD/MM/YYYY');
+                            const hora = row.horaTransaccion
+                                ? moment(row.horaTransaccion, 'HH:mm:ss').format('hh:mm A')
+                                : '';
+                            return `${fecha} ${hora}`.trim();
                         }
                     },
                     { data: 'tipodeTransaccion', autoWidth: true },
@@ -247,6 +289,7 @@
                         }
                     },
                     { data: 'nombreSucursal', autoWidth: true },
+                    { data: 'descripcion', autoWidth: true, defaultContent: '-' },
                     {
                         data: null,
                         autoWidth: true,

@@ -313,6 +313,28 @@
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
 }
+<div class="modal fade" id="comprobantesModal" tabindex="-1" role="dialog" aria-labelledby="comprobantesModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="comprobantesModalLabel">
+                    <i class="fas fa-receipt mr-2"></i>Comprobantes de pago
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Cerrar">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="comprobantesContenido" class="row justify-content-center">
+                    <div class="col-12 text-center text-muted py-4">
+                        <i class="fas fa-spinner fa-spin fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 @section Scripts {
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <!-- Cargar el JS de DataTables -->
@@ -381,7 +403,13 @@
                     });
                 },
                  columns: [
-                    { data: 'id', autoWidth: true },
+                    {
+                        data: 'id', autoWidth: true,
+                        render: function (data, type) {
+                            if (type !== 'display') return data;
+                            return `<a href="javascript:void(0)" class="text-primary btn-comprobantes" data-id="${data}" title="Ver comprobantes">${data}</a>`;
+                        }
+                    },
                     { data: 'tipodeTransaccion', autoWidth: true },
                     {
                         data: 'movimientoId',
@@ -619,6 +647,45 @@
                 }
                 return true;
             }
+
+            $(document).on('click', '.btn-comprobantes', function () {
+                const idTransaccion = $(this).data('id');
+                const $contenido = $('#comprobantesContenido');
+
+                $contenido.html('<div class="col-12 text-center text-muted py-4"><i class="fas fa-spinner fa-spin fa-2x"></i><p class="mt-2 mb-0">Consultando comprobantes...</p></div>');
+                $('#comprobantesModal').modal('show');
+
+                $.get('@Url.Action("ComprobantesTransaccion")', { idTransaccion: idTransaccion })
+                    .done(function (response) {
+                        if (!response.success || !response.comprobantes || !response.comprobantes.length) {
+                            $contenido.html('<div class="col-12 text-center text-muted py-5"><i class="fas fa-file-image fa-3x mb-3"></i><p class="mb-0">No hay comprobantes asociados a esta transacción.</p></div>');
+                            return;
+                        }
+
+                        $contenido.empty();
+                        response.comprobantes.forEach(function (comprobante) {
+                            const nombre = $('<div>').text(comprobante.nombre || 'Comprobante').html();
+                            const esImagen = (comprobante.mimeType || '').toLowerCase().startsWith('image/');
+                            const vista = esImagen
+                                ? `<img src="${comprobante.url}" class="card-img-top" style="height: 180px; object-fit: contain;" alt="${nombre}">`
+                                : `<div class="text-center py-5 text-primary"><i class="fas fa-file fa-4x"></i><div class="mt-2">Abrir archivo</div></div>`;
+                            $contenido.append(`
+                                <div class="col-12 col-md-6 col-lg-4 mb-3">
+                                    <div class="card h-100 shadow-sm">
+                                        <a href="${comprobante.url}" target="_blank" rel="noopener">
+                                            ${vista}
+                                        </a>
+                                        <div class="card-body py-2 text-center">
+                                            <small class="text-muted text-break">${nombre}</small>
+                                        </div>
+                                    </div>
+                                </div>`);
+                        });
+                    })
+                    .fail(function () {
+                        $contenido.html('<div class="col-12 text-center text-danger py-5"><i class="fas fa-exclamation-triangle fa-3x mb-3"></i><p class="mb-0">No se pudieron consultar los comprobantes.</p></div>');
+                    });
+            });
 
             const AnularTransaccion = (id) => {
 

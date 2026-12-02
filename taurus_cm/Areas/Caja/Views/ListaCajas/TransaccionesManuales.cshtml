@@ -40,6 +40,32 @@
         .ultima-transaccion-card .dato-ultima:last-child { border-bottom: 0; }
         .ultima-transaccion-card .dato-ultima span { color: #6c757d; }
         .ultima-transaccion-card .dato-ultima strong { text-align: right; }
+
+        .comprobantes-dropzone .dz-preview {
+            position: relative;
+        }
+
+        .comprobantes-dropzone .comprobante-remove {
+            position: absolute;
+            top: .25rem;
+            right: .25rem;
+            z-index: 10;
+            width: 24px;
+            height: 24px;
+            border: 0;
+            border-radius: 50%;
+            background: #dc3545;
+            color: #fff;
+            font-size: 18px;
+            line-height: 22px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: 0 1px 4px rgba(0,0,0,.35);
+        }
+
+        .comprobantes-dropzone .comprobante-remove:hover {
+            background: #a71d2a;
+        }
     </style>
 }
 
@@ -164,6 +190,15 @@
                             <label class="form-label required-field  text-sm-center">Referencia</label>
                             <textarea class="form-control Referencia"></textarea>
                         </div>
+                        <div class="col-12 mt-4">
+                            <label class="form-label">Comprobantes de pago</label>
+                            <form action="@Url.Action("SubirComprobantesTransaccion")"
+                                  class="dropzone comprobantes-dropzone"
+                                  id="comprobantesDropzone">
+                                <div class="dz-message">Arrastre aquí los comprobantes o haga clic para seleccionarlos.</div>
+                            </form>
+                            <small class="form-text text-muted">Imágenes PNG/JPG, PDF o Excel XLS/XLSX, máximo 6 MB por archivo.</small>
+                        </div>
                     </div>
                     <div class="row col-md-12 justify-content-center mt-4">
                         <div class="col-md-6">
@@ -193,11 +228,42 @@
 
 
 @section Scripts {
+    <link rel="stylesheet" href="~/assets/vendor/libs/dropzone/dropzone.css" />
     <script src="~/assets/vendor/libs/sweetalert2/sweetalert2.js"></script>
     <script src="~/assets/vendor/libs/select2/select2.js"></script>
+    <script src="~/assets/vendor/libs/dropzone/dropzone.js"></script>
     <script>
         $(document).ready(function () {
              var IdCaja = "@caja.Id";
+            Dropzone.autoDiscover = false;
+            const comprobantesDropzone = new Dropzone('#comprobantesDropzone', {
+                autoProcessQueue: false,
+                maxFilesize: 6,
+                acceptedFiles: 'image/png,image/jpeg,image/jpg,application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                parallelUploads: 5,
+                addRemoveLinks: true,
+                dictRemoveFile: 'Quitar archivo',
+                dictCancelUpload: 'Cancelar carga',
+                dictCancelUploadConfirmation: '¿Desea quitar este archivo?',
+                dictInvalidFileType: 'Solo se aceptan imágenes, PDF o Excel.',
+                dictFileTooBig: 'El archivo no puede superar los 6 MB.'
+            });
+
+            comprobantesDropzone.on('addedfile', function (file) {
+                if (file.previewElement) {
+                    const $preview = $(file.previewElement);
+                    if (!$preview.find('.comprobante-remove').length) {
+                        $preview.append('<button type="button" class="comprobante-remove" title="Quitar archivo" aria-label="Quitar archivo">&times;</button>');
+                    }
+                    $preview.find('.comprobante-remove')
+                        .off('click.comprobante')
+                        .on('click.comprobante', function (event) {
+                            event.preventDefault();
+                            event.stopPropagation();
+                            comprobantesDropzone.removeFile(file);
+                        });
+                }
+            });
             $('#tipo').select2({
                  placeholder: "--",
                  minimumResultsForSearch: 0, // activa buscador siempre
@@ -273,27 +339,36 @@
                     if (result.isConfirmed) {
                         //Realizar la petición AJAX
                        $(".btn-guardar").attr("disabled", true);
+                        const datos = new FormData();
+                        datos.append('TipoTransaccion', tipodetransaccion);
+                        datos.append('Movimiento', movimiento);
+                        datos.append('Monto', monto);
+                        datos.append('Moneda', tipodemoneda);
+                        datos.append('Descripcion', descripcion);
+                        datos.append('Referencia', referencia);
+                        datos.append('IdCaja', IdCaja);
+                        if (idDesembolso) datos.append('IdDesembolso', idDesembolso);
                         $.ajax({
                             url: '@Url.Action("CrearTransaccion")', // Ruta al método en el controlador
                             type: 'POST',
-                            data: {
-                                TipoTransaccion: tipodetransaccion,
-                                Movimiento: movimiento,
-                                Monto: monto,
-                                Moneda: tipodemoneda,
-                                Descripcion: descripcion,
-                                Referencia: referencia,
-                                IdCaja: IdCaja,
-                                IdDesembolso: idDesembolso
-                            },
+                            data: datos,
+                            processData: false,
+                            contentType: false,
                             success: function (response) {
 
                                 if (response.success) {
                                     $(".btn-guardar").prop("disabled", true);
-                                    toastr.success(response.message);
-                                    setTimeout(function () {
-                                        location.reload();
-                                    }, 1200);
+                                    if (response.idTransaccion && comprobantesDropzone.getQueuedFiles().length) {
+                                        comprobantesDropzone.options.params = { idTransaccion: response.idTransaccion };
+                                        comprobantesDropzone.on('queuecomplete', function () {
+                                            toastr.success(response.message);
+                                            location.reload();
+                                        });
+                                        comprobantesDropzone.processQueue();
+                                    } else {
+                                        toastr.success(response.message);
+                                        setTimeout(function () { location.reload(); }, 1200);
+                                    }
                                 } else {
                                     toastr.error(response.message);
                                 }

@@ -42,4 +42,6 @@ public partial class TransaccionesCaja
     public virtual Movimiento Movimiento { get; set; }
 
     public virtual TipoTransaccion TipoTransaccion { get; set; }
+
+    public virtual ICollection<TransaccionComprobante> TransaccionComprobante { get; set; } = new List<TransaccionComprobante>();
 }

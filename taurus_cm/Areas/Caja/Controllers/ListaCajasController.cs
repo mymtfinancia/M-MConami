@@ -28,6 +28,7 @@ namespace taurus_cm.Areas.Caja.Controllers
         private readonly credit_managerContext _context;
         private readonly UserManager<IdentityUser> _userManager;
         private readonly IApplicationUser _applicationUser;
+        private readonly IConfiguration _configuration;
         public ListaCajasController(credit_managerContext context, UserManager<IdentityUser> userManager, ILogger<ListaCajasController> logger,
             IHttpContextAccessor accessor, IConfiguration configuration,IApplicationUser applicationUser)
             : base(accessor, configuration)
@@ -36,6 +37,7 @@ namespace taurus_cm.Areas.Caja.Controllers
             _context = context;
             _userManager = userManager;
             _applicationUser = applicationUser;
+            _configuration = configuration;
         }
         // GET: ListaCajasController
         [SecurityFilter("Index")]
@@ -512,6 +514,18 @@ namespace taurus_cm.Areas.Caja.Controllers
 
                 await _context.Procedures.CrearTransaccionAsync(IdCaja, monto, movimiento, Moneda, descripcion, referencia, fechaActual, TipoTransaccion, this._userLoggedId, null);
 
+                var idTransaccion = await _context.TransaccionesCaja
+                    .AsNoTracking()
+                    .Where(x => x.IdCaja == IdCaja
+                        && x.TipoTransaccionId == TipoTransaccion
+                        && x.MovimientoId == movimiento
+                        && x.IdMoneda == Moneda
+                        && x.MontoTransaccion == monto
+                        && x.FechaTransaccion >= fechaActual.AddSeconds(-5))
+                    .OrderByDescending(x => x.Id)
+                    .Select(x => (int?)x.Id)
+                    .FirstOrDefaultAsync();
+
                 //trasaccion de desembolso
                 if (TipoTransaccion == 26 && IdDesembolso.HasValue)
                 {
@@ -527,7 +541,8 @@ namespace taurus_cm.Areas.Caja.Controllers
                 return Json(new
                 {
                     Success = true,
-                    Message = "Transacción creada exitosamente."
+                    Message = "Transacción creada exitosamente.",
+                    IdTransaccion = idTransaccion
                 });
             }
             catch (Exception ex)
@@ -539,6 +554,110 @@ namespace taurus_cm.Areas.Caja.Controllers
             {
                 await _context.DisposeAsync();
             }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> SubirComprobantesTransaccion(int idTransaccion)
+        {
+            if (idTransaccion <= 0 || Request.Form.Files.Count == 0)
+                return BadRequest(new { success = false, message = "Debe seleccionar al menos un comprobante." });
+
+            await GuardarComprobantesAsync(idTransaccion, Request.Form.Files);
+            return Ok(new { success = true });
+        }
+
+        private async Task GuardarComprobantesAsync(int idTransaccion, IFormFileCollection archivos)
+        {
+            var rootPath = _configuration["AppSettings:ComprobantesTransacciones:RootPath"];
+            if (string.IsNullOrWhiteSpace(rootPath))
+                throw new InvalidOperationException("No está configurada la ruta de comprobantes de transacciones.");
+
+            var carpeta = Path.Combine(rootPath, idTransaccion.ToString());
+            Directory.CreateDirectory(carpeta);
+
+            foreach (var archivo in archivos)
+            {
+                var extensionesPermitidas = new[] { ".png", ".jpg", ".jpeg", ".pdf", ".xls", ".xlsx" };
+                var extension = Path.GetExtension(archivo.FileName).ToLowerInvariant();
+                if (archivo.Length <= 0 || !extensionesPermitidas.Contains(extension))
+                    continue;
+
+                var nombre = $"{Guid.NewGuid():N}{extension}";
+                var rutaFisica = Path.Combine(carpeta, nombre);
+                await using (var stream = new FileStream(rutaFisica, FileMode.CreateNew))
+                    await archivo.CopyToAsync(stream);
+
+                _context.TransaccionComprobante.Add(new TransaccionComprobante
+                {
+                    IdTransaccion = idTransaccion,
+                    NombreArchivo = Path.GetFileName(archivo.FileName),
+                    RutaArchivo = $"/uploads/caja/transacciones/{idTransaccion}/{nombre}",
+                    Extension = extension,
+                    MimeType = archivo.ContentType,
+                    Tamano = archivo.Length,
+                    CreadoEn = DateTime.Now,
+                    CreadoPorId = _userLoggedId,
+                    Activo = true
+                });
+            }
+
+            await _context.SaveChangesAsync();
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ComprobantesTransaccion(int idTransaccion)
+        {
+            if (idTransaccion <= 0)
+                return BadRequest(new { success = false, message = "Transacción no válida." });
+
+            var comprobantes = await _context.TransaccionComprobante
+                .AsNoTracking()
+                .Where(x => x.IdTransaccion == idTransaccion && x.Activo)
+                .OrderBy(x => x.Id)
+                .Select(x => new
+                {
+                    id = x.Id,
+                    nombre = x.NombreArchivo,
+                    mimeType = x.MimeType
+                })
+                .ToListAsync();
+
+            return Ok(new
+            {
+                success = true,
+                comprobantes = comprobantes.Select(x => new
+                {
+                    x.id,
+                    x.nombre,
+                    x.mimeType,
+                    url = Url.Action(nameof(ComprobanteTransaccionArchivo), new { id = x.id })
+                })
+            });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> ComprobanteTransaccionArchivo(int id)
+        {
+            var comprobante = await _context.TransaccionComprobante
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.Id == id && x.Activo);
+
+            if (comprobante == null)
+                return NotFound();
+
+            var rootPath = _configuration["AppSettings:ComprobantesTransacciones:RootPath"];
+            if (string.IsNullOrWhiteSpace(rootPath))
+                return NotFound();
+
+            var carpeta = Path.Combine(rootPath, comprobante.IdTransaccion.ToString());
+            var nombre = Path.GetFileName(comprobante.RutaArchivo);
+            var rutaFisica = Path.Combine(carpeta, nombre);
+
+            if (!System.IO.File.Exists(rutaFisica))
+                return NotFound();
+
+            var contenido = await System.IO.File.ReadAllBytesAsync(rutaFisica);
+            return File(contenido, comprobante.MimeType);
         }
 
         [HttpPost]
