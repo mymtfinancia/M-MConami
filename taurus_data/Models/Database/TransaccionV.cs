@@ -48,4 +48,6 @@ public partial class TransaccionV
     public int Sucursal { get; set; }
 
     public string NombreSucursal { get; set; }
+
+    public bool? TieneComprobante { get; set; }
 }

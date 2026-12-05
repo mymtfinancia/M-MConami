@@ -269,7 +269,15 @@
                             return `${fecha} ${hora}`.trim();
                         }
                     },
-                    { data: 'tipodeTransaccion', autoWidth: true },
+                    {
+                        data: 'tipodeTransaccion',
+                        autoWidth: true,
+                        render: function (data, type, row) {
+                            const clase = row.tieneComprobante ? 'text-success' : 'text-danger';
+                            const texto = row.tieneComprobante ? 'Con comprobante' : 'Sin comprobante';
+                            return `<span class="${clase}" title="${texto}"><i class="fas fa-receipt mr-1"></i>${data || ''} <small>(${texto})</small></span>`;
+                        }
+                    },
                     {
                         data: 'movimiento',
                         autoWidth: true,

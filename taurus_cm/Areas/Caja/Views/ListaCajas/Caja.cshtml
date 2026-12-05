@@ -193,8 +193,7 @@
                                             <th>Movimiento</th>
                                             <th>Monto</th>
                                             <th>Moneda</th>
-                                            <th>Fecha de Transacción</th>
-                                            <th>Hora</th>
+                                            <th>Fecha y hora</th>
                                             <th>Descripción</th>
                                             <th>Referencia</th>
                                             <th>Acciones</th>
@@ -312,6 +311,7 @@
 @section Styles {
     <link rel="stylesheet" href="~/assets/vendor/libs/datatables/datatables.css">
     <link rel="stylesheet" href="~/assets/vendor/libs/select2/select2.css">
+    <link rel="stylesheet" href="~/assets/vendor/libs/dropzone/dropzone.css">
 }
 <div class="modal fade" id="comprobantesModal" tabindex="-1" role="dialog" aria-labelledby="comprobantesModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
@@ -320,14 +320,43 @@
                 <h5 class="modal-title" id="comprobantesModalLabel">
                     <i class="fas fa-receipt mr-2"></i>Comprobantes de pago
                 </h5>
-                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Cerrar">
+                <button type="button" class="close text-white btn-cerrar-comprobantes" data-dismiss="modal" aria-label="Cerrar">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
             <div class="modal-body">
+                <ul class="nav nav-tabs mb-3" role="tablist">
+                    <li class="nav-item d-none" id="tabComprobantesCargarLink">
+                        <a class="nav-link" data-toggle="tab" href="#tabComprobantesCargar" role="tab">
+                            <i class="fas fa-upload mr-1"></i>Cargar comprobantes
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" data-toggle="tab" href="#tabComprobantesCargados" role="tab">
+                            <i class="fas fa-folder-open mr-1"></i>Comprobantes cargados
+                        </a>
+                    </li>
+                </ul>
+                <div class="tab-content">
+                    <div id="tabComprobantesCargar" class="tab-pane fade" role="tabpanel">
+                <div id="comprobantesAcciones" class="mb-3 p-2 border rounded bg-light">
+                    <form action="@Url.Action("SubirComprobantesTransaccion")"
+                          class="dropzone comprobantes-modal-dropzone"
+                          id="comprobantesModalDropzone">
+                        <div class="dz-message">Arrastre aquí los comprobantes o haga clic para seleccionarlos.</div>
+                    </form>
+                    <button type="button" id="btnSubirComprobantes" class="btn btn-primary btn-sm mt-2">
+                        <i class="fas fa-upload mr-1"></i>Agregar comprobantes
+                    </button>
+                    <small class="text-muted">Solo se permite modificar comprobantes el día de apertura de la caja.</small>
+                </div>
+                    </div>
+                    <div id="tabComprobantesCargados" class="tab-pane fade show active" role="tabpanel">
                 <div id="comprobantesContenido" class="row justify-content-center">
                     <div class="col-12 text-center text-muted py-4">
                         <i class="fas fa-spinner fa-spin fa-2x"></i>
+                    </div>
+                </div>
                     </div>
                 </div>
             </div>
@@ -336,14 +365,45 @@
 </div>
 
 @section Scripts {
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <!-- Cargar el JS de DataTables -->
     <script src="~/assets/vendor/libs/datatables/datatables.js"></script>
     <script src="~/assets/vendor/libs/select2/select2.js"></script>
+    <script src="~/assets/vendor/libs/dropzone/dropzone.js"></script>
 
     <script>
         $(document).ready(function(){
             let conversionEnProceso = false;
+            Dropzone.autoDiscover = false;
+            let comprobantesModalDropzone = new Dropzone('#comprobantesModalDropzone', {
+                autoProcessQueue: false,
+                maxFilesize: 6,
+                acceptedFiles: 'image/png,image/jpeg,image/jpg,application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                parallelUploads: 5,
+                addRemoveLinks: true,
+                dictRemoveFile: 'Quitar archivo',
+                dictCancelUpload: 'Cancelar carga',
+                dictCancelUploadConfirmation: '¿Desea quitar este archivo?',
+                dictInvalidFileType: 'Solo se aceptan imágenes, PDF o Excel.',
+                dictFileTooBig: 'El archivo no puede superar los 6 MB.'
+            });
+
+            function eliminarArchivoDropzoneSeguro(file) {
+                if (!file) return;
+
+                const indice = comprobantesModalDropzone.files.indexOf(file);
+                if (indice === -1) return;
+
+                // Dropzone puede haber removido el preview antes de notificar el evento.
+                if (file.previewElement && file.previewElement.parentNode) {
+                    comprobantesModalDropzone.removeFile(file);
+                } else {
+                    comprobantesModalDropzone.files.splice(indice, 1);
+                }
+            }
+
+            function limpiarArchivosDropzone() {
+                comprobantesModalDropzone.files.slice().forEach(eliminarArchivoDropzoneSeguro);
+            }
 
             function bloquearConversionMoneda() {
                 conversionEnProceso = true;
@@ -410,7 +470,15 @@
                             return `<a href="javascript:void(0)" class="text-primary btn-comprobantes" data-id="${data}" title="Ver comprobantes">${data}</a>`;
                         }
                     },
-                    { data: 'tipodeTransaccion', autoWidth: true },
+                    {
+                        data: 'tipodeTransaccion',
+                        autoWidth: true,
+                        render: function (data, type, row) {
+                            const clase = row.tieneComprobante ? 'text-success' : 'text-danger';
+                            const texto = row.tieneComprobante ? 'Con comprobante' : 'Sin comprobante';
+                            return `<span class="${clase}" title="${texto}"><i class="fas fa-receipt mr-1"></i>${data || ''} <small>(${texto})</small></span>`;
+                        }
+                    },
                     {
                         data: 'movimientoId',
                         autoWidth: true,
@@ -429,22 +497,12 @@
                         data: 'fechaTransaccion',
                         autoWidth: true,
                         render: function (data, type, row) {
-                             if (!data) return '';
-                             const fecha = moment(data);
-                            return fecha.format("DD/MM/YYYY");
-                        }
-                     },
-                    {
-                        data: 'horaTransaccion', autoWidth: true,
-                        render: function (data, type, row) {
-                            if (type === 'display' || type === 'filter') {
-                                const [hour, minute] = data.split(':');
-                                let h = parseInt(hour, 10);
-                                const suffix = h >= 12 ? 'PM' : 'AM';
-                                h = h % 12 || 12;
-                                return `${h}:${minute} ${suffix}`;
-                            }
-                            return data;
+                            if (!data) return '';
+                            const fecha = moment(data).format('DD/MM/YYYY');
+                            const hora = row.horaTransaccion
+                                ? moment(row.horaTransaccion, 'HH:mm:ss').format('hh:mm A')
+                                : '';
+                            return `${fecha} ${hora}`.trim();
                         }
                     },
                     { data: 'descripcion', autoWidth: true },
@@ -651,24 +709,32 @@
             $(document).on('click', '.btn-comprobantes', function () {
                 const idTransaccion = $(this).data('id');
                 const $contenido = $('#comprobantesContenido');
+                $('#comprobantesAcciones').addClass('d-none').data('id-transaccion', idTransaccion);
+                $('#tabComprobantesCargarLink').addClass('d-none');
+                $('#tabComprobantesCargados').tab('show');
+                limpiarArchivosDropzone();
 
                 $contenido.html('<div class="col-12 text-center text-muted py-4"><i class="fas fa-spinner fa-spin fa-2x"></i><p class="mt-2 mb-0">Consultando comprobantes...</p></div>');
                 $('#comprobantesModal').modal('show');
 
                 $.get('@Url.Action("ComprobantesTransaccion")', { idTransaccion: idTransaccion })
                     .done(function (response) {
-                        if (!response.success || !response.comprobantes || !response.comprobantes.length) {
+                        const comprobantes = response.comprobantes || [];
+                        if (!response.success || !comprobantes.length) {
                             $contenido.html('<div class="col-12 text-center text-muted py-5"><i class="fas fa-file-image fa-3x mb-3"></i><p class="mb-0">No hay comprobantes asociados a esta transacción.</p></div>');
-                            return;
+                        } else {
+                            $contenido.empty();
                         }
 
-                        $contenido.empty();
-                        response.comprobantes.forEach(function (comprobante) {
+                        comprobantes.forEach(function (comprobante) {
                             const nombre = $('<div>').text(comprobante.nombre || 'Comprobante').html();
                             const esImagen = (comprobante.mimeType || '').toLowerCase().startsWith('image/');
                             const vista = esImagen
                                 ? `<img src="${comprobante.url}" class="card-img-top" style="height: 180px; object-fit: contain;" alt="${nombre}">`
                                 : `<div class="text-center py-5 text-primary"><i class="fas fa-file fa-4x"></i><div class="mt-2">Abrir archivo</div></div>`;
+                            const eliminar = response.puedeEditar
+                                ? `<button type="button" class="btn btn-outline-danger btn-sm btn-eliminar-comprobante" data-id="${comprobante.id}"><i class="fas fa-times"></i></button>`
+                                : '';
                             $contenido.append(`
                                 <div class="col-12 col-md-6 col-lg-4 mb-3">
                                     <div class="card h-100 shadow-sm">
@@ -676,15 +742,73 @@
                                             ${vista}
                                         </a>
                                         <div class="card-body py-2 text-center">
-                                            <small class="text-muted text-break">${nombre}</small>
+                                            <div class="d-flex align-items-center justify-content-between">
+                                                <small class="text-muted text-break mr-2">${nombre}</small>
+                                                ${eliminar}
+                                            </div>
                                         </div>
                                     </div>
                                 </div>`);
                         });
+                        if (response.puedeEditar) {
+                            $('#comprobantesAcciones').removeClass('d-none');
+                            $('#tabComprobantesCargarLink').removeClass('d-none');
+                        }
                     })
                     .fail(function () {
                         $contenido.html('<div class="col-12 text-center text-danger py-5"><i class="fas fa-exclamation-triangle fa-3x mb-3"></i><p class="mb-0">No se pudieron consultar los comprobantes.</p></div>');
                     });
+            });
+
+            $(document).on('click', '.btn-cerrar-comprobantes', function () {
+                $('#comprobantesModal').modal('hide');
+            });
+
+            $('#btnSubirComprobantes').on('click', function () {
+                const idTransaccion = $('#comprobantesAcciones').data('id-transaccion');
+                if (!idTransaccion || !comprobantesModalDropzone.getQueuedFiles().length) {
+                    Swal.fire('Advertencia', 'Seleccione al menos un comprobante.', 'warning');
+                    return;
+                }
+                $(this).prop('disabled', true);
+                comprobantesModalDropzone.options.params = { idTransaccion: idTransaccion };
+                comprobantesModalDropzone.processQueue();
+            });
+
+            comprobantesModalDropzone.on('queuecomplete', function () {
+                const idTransaccion = $('#comprobantesAcciones').data('id-transaccion');
+                $('#btnSubirComprobantes').prop('disabled', false);
+                setTimeout(function () {
+                    comprobantesModalDropzone.files.slice().forEach(function (file) {
+                        eliminarArchivoDropzoneSeguro(file);
+                    });
+                    $('.btn-comprobantes[data-id="' + idTransaccion + '"]').trigger('click');
+                    table.ajax.reload(null, false);
+                    Swal.fire('Comprobantes guardados', 'Los archivos se asociaron correctamente.', 'success');
+                }, 0);
+            });
+
+            comprobantesModalDropzone.on('error', function (file, message) {
+                const texto = typeof message === 'string' ? message : (message.message || 'No se pudo cargar el comprobante.');
+                Swal.fire('Error', texto, 'error');
+                setTimeout(function () {
+                    eliminarArchivoDropzoneSeguro(file);
+                }, 0);
+            });
+
+            $(document).on('click', '.btn-eliminar-comprobante', function () {
+                const id = $(this).data('id');
+                const idTransaccion = $('#comprobantesAcciones').data('id-transaccion');
+                Swal.fire({ title: '¿Eliminar comprobante?', text: 'Esta acción no se puede deshacer.', icon: 'warning', showCancelButton: true, confirmButtonText: 'Sí, eliminar', cancelButtonText: 'Cancelar' }).then(function (result) {
+                    if (!result.isConfirmed) return;
+                    $.post('@Url.Action("EliminarComprobanteTransaccion")', { id: id }).done(function (response) {
+                        if (!response.success) { Swal.fire('Error', response.message, 'error'); return; }
+                        $('.btn-comprobantes[data-id="' + idTransaccion + '"]').trigger('click');
+                        table.ajax.reload(null, false);
+                    }).fail(function (xhr) {
+                        Swal.fire('Error', xhr.responseJSON?.message || 'No se pudo eliminar el comprobante.', 'error');
+                    });
+                });
             });
 
             const AnularTransaccion = (id) => {

@@ -562,7 +562,36 @@ namespace taurus_cm.Areas.Caja.Controllers
             if (idTransaccion <= 0 || Request.Form.Files.Count == 0)
                 return BadRequest(new { success = false, message = "Debe seleccionar al menos un comprobante." });
 
+            if (!await PuedeModificarComprobantesAsync(idTransaccion))
+                return BadRequest(new { success = false, message = "Los comprobantes solo pueden modificarse el día de apertura de la caja." });
+
             await GuardarComprobantesAsync(idTransaccion, Request.Form.Files);
+            return Ok(new { success = true });
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> EliminarComprobanteTransaccion(int id)
+        {
+            var comprobante = await _context.TransaccionComprobante
+                .FirstOrDefaultAsync(x => x.Id == id && x.Activo);
+
+            if (comprobante == null)
+                return NotFound(new { success = false, message = "El comprobante no existe." });
+
+            if (!await PuedeModificarComprobantesAsync(comprobante.IdTransaccion))
+                return BadRequest(new { success = false, message = "Los comprobantes solo pueden modificarse el día de apertura de la caja." });
+
+            var rootPath = _configuration["AppSettings:ComprobantesTransacciones:RootPath"];
+            var nombre = Path.GetFileName(comprobante.RutaArchivo);
+            var rutaFisica = string.IsNullOrWhiteSpace(rootPath)
+                ? null
+                : Path.Combine(rootPath, comprobante.IdTransaccion.ToString(), nombre);
+            if (!string.IsNullOrWhiteSpace(rutaFisica) && System.IO.File.Exists(rutaFisica))
+                System.IO.File.Delete(rutaFisica);
+
+            _context.TransaccionComprobante.Remove(comprobante);
+            await _context.SaveChangesAsync();
+
             return Ok(new { success = true });
         }
 
@@ -610,6 +639,8 @@ namespace taurus_cm.Areas.Caja.Controllers
             if (idTransaccion <= 0)
                 return BadRequest(new { success = false, message = "Transacción no válida." });
 
+            var puedeEditar = await PuedeModificarComprobantesAsync(idTransaccion);
+
             var comprobantes = await _context.TransaccionComprobante
                 .AsNoTracking()
                 .Where(x => x.IdTransaccion == idTransaccion && x.Activo)
@@ -625,6 +656,7 @@ namespace taurus_cm.Areas.Caja.Controllers
             return Ok(new
             {
                 success = true,
+                puedeEditar,
                 comprobantes = comprobantes.Select(x => new
                 {
                     x.id,
@@ -633,6 +665,16 @@ namespace taurus_cm.Areas.Caja.Controllers
                     url = Url.Action(nameof(ComprobanteTransaccionArchivo), new { id = x.id })
                 })
             });
+        }
+
+        private async Task<bool> PuedeModificarComprobantesAsync(int idTransaccion)
+        {
+            var fechaApertura = await _context.TransaccionesCaja
+                .Where(x => x.Id == idTransaccion)
+                .Select(x => x.IdCajaNavigation.FechaApertura)
+                .FirstOrDefaultAsync();
+
+            return fechaApertura.HasValue && fechaApertura.Value.Date == DateTime.Today;
         }
 
         [HttpGet]
