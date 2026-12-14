@@ -19,7 +19,7 @@ El frontend combina Razor con recursos estáticos de Bootstrap, jQuery, DataTabl
 1. Ubica el área y la acción en `taurus_cm/Areas/<Área>/Controllers/`. Abre la vista correspondiente en `Views/<Controlador>/` y localiza sus parciales, formularios o llamadas AJAX.
 2. Sigue la acción hasta la clase `DataAccess`, el repositorio o el servicio que utiliza. Identifica dónde se validan permisos, dónde vive la regla de negocio y cómo se persisten los cambios.
 3. Si la operación llega a SQL Server, identifica el esquema y el objeto, sus parámetros y la forma del resultado. Busca el script y revisa los demás consumidores del mismo objeto antes de cambiar su contrato.
-4. Si la definición de una vista o un procedimiento almacenado no está en el repositorio, consúltala en la base de desarrollo con acceso de solo lectura. Si careces de acceso a esa base o de permisos para ver la definición, pide al usuario el script vigente.
+4. Cuando el MCP `sacpro_sql` esté disponible, úsalo con el perfil de solo lectura de la base de desarrollo para inspeccionar objetos de SQL Server. Usa `get_object` para consultar metadatos y definiciones, y `run_query` para consultas `SELECT` puntuales. Si la definición de una vista o un procedimiento almacenado no está en el repositorio, consúltala en la base de desarrollo. Si el MCP no está disponible, usa otra conexión de solo lectura si ya tienes acceso. Si careces de acceso a esa base o de permisos para ver la definición, pide al usuario el script vigente. La configuración del MCP está en el [README](README.md#sql-server-desde-codex).
 
 | Flujo | Puntos de referencia |
 | --- | --- |

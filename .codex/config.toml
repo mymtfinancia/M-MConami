@@ -1,0 +1,9 @@
+[mcp_servers.sacpro_sql]
+command = "dotnet"
+args = ["dnx", "Alyio.McpMssql@1.8.0", "--yes"]
+env_vars = ["MCPMSSQL_CONNECTION_STRING"]
+enabled_tools = ["list_profiles", "get_object", "run_query"]
+startup_timeout_sec = 120
+
+[mcp_servers.sacpro_sql.env]
+MCPMSSQL_ALLOW_WRITE = "false"
