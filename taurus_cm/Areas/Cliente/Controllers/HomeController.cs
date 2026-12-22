@@ -904,9 +904,19 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 return BadRequest(new { success = false, message = "Verifique la cédula del cliente y, cuando corresponda, la del cónyuge." });
             }
 
+            var edad = EdadCedulaNicaraguense.Calcular(request.Cliente.Cedula, EdadCedulaNicaraguense.Hoy);
+            if (edad is null)
+                return BadRequest(new { success = false, message = "La fecha de nacimiento de la cédula del cliente no es válida." });
+
+            if (NombreCompletoExcedeLongitud(request.Cliente.Nombres, request.Cliente.SegundoNombre)
+                || NombreCompletoExcedeLongitud(request.Cliente.Apellidos, request.Cliente.SegundoApellido))
+            {
+                return BadRequest(new { success = false, message = "Los nombres juntos y los apellidos juntos admiten hasta 100 caracteres cada uno." });
+            }
+
             try
             {
-                var resultado = await _clienteGuardado.GuardarAsync(request, operacion, _userLoggedId, cancellationToken);
+                var resultado = await _clienteGuardado.GuardarAsync(request, operacion, _userLoggedId, edad.Value, cancellationToken);
                 return StatusCode(resultado.Codigo, new
                 {
                     success = resultado.Codigo == StatusCodes.Status200OK,
@@ -922,6 +932,12 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 return StatusCode(StatusCodes.Status500InternalServerError,
                     new { success = false, message = "No se pudo confirmar el guardado. Vuelva a intentar desde esta pantalla." });
             }
+        }
+
+        private static bool NombreCompletoExcedeLongitud(string primero, string? segundo)
+        {
+            var longitudSegundo = segundo?.Trim().Length ?? 0;
+            return longitudSegundo > 0 && primero.Trim().Length + 1 + longitudSegundo > 100;
         }
 
         private static bool EsCedulaClienteValida(string? cedula)

@@ -12,6 +12,7 @@ namespace taurus_cm.DataAccess.Cliente
             GuardarClienteRequest request,
             OperacionGuardadoCliente operacion,
             Guid usuarioId,
+            int edad,
             CancellationToken cancellationToken)
         {
             var datos = JsonSerializer.Serialize(new
@@ -27,6 +28,7 @@ namespace taurus_cm.DataAccess.Cliente
             var parametros = new DynamicParameters();
             parametros.Add("@Datos", datos, DbType.String, size: -1);
             parametros.Add("@UsuarioId", usuarioId, DbType.Guid);
+            parametros.Add("@Edad", edad, DbType.Int32);
             var comando = new CommandDefinition(
                 "Cliente.GuardarFichaYSolicitud",
                 parametros,

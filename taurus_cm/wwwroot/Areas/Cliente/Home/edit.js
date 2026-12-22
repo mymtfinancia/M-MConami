@@ -81,6 +81,10 @@ $(document).ready(function () {
      *****************************************************************/
     $('.profesion, .tipo-negocio, .profesion-oficio').select2();
     $(".cedula-cliente, .cedula-fiador, .cedula-conyugue").inputmask({ "mask": "999-999999-9999A" });
+    const campoCedula = $('.cedula-cliente');
+    const actualizarEdad = () => $('.edad-cliente').val(calcularEdadCliente(campoCedula.val()) ?? '');
+    campoCedula.on('input change', actualizarEdad);
+    actualizarEdad();
     $(".fecha-solicitud").inputmask({ "mask": "99/99/9999" });
     $(".telefono, .celular").inputmask({ "mask": "9999-9999" });
     autosize($('.direccion-negocio, .direccion-domiciliar, .observaciones, .direccion-fiador, .observaciones-credito, .barrio-comarca'));
@@ -400,12 +404,25 @@ $(document).ready(function () {
             toastr.warning("ALERTA: Debe ingresar una cédula válida!");
             return;
         }
+        if (calcularEdadCliente(valorCedula) === null) {
+            toastr.warning('La fecha de nacimiento de la cédula del cliente no es válida.');
+            return;
+        }
         if (cedulaConyugueAplica() && !cedulaEsValida($('.cedula-conyugue').val())) {
             toastr.warning("ALERTA: Debe ingresar una cédula válida para el conyugue!");
             return;
         }
         const modelo = crearObjetoNuevoCliente();
-        const urlUbicacion = modelo.cliente.UrlUbicacion;
+        const { Nombres, SegundoNombre, Apellidos, SegundoApellido, UrlUbicacion: urlUbicacion } = modelo.cliente;
+        if (!Nombres || !Apellidos) {
+            toastr.warning('El primer nombre y el primer apellido son obligatorios.');
+            return;
+        }
+        if ([Nombres, SegundoNombre].filter(Boolean).join(' ').length > 100
+            || [Apellidos, SegundoApellido].filter(Boolean).join(' ').length > 100) {
+            toastr.warning('Los nombres juntos y los apellidos juntos admiten hasta 100 caracteres cada uno.');
+            return;
+        }
         if (urlUbicacion && !/^https?:\/\/[^\s]+$/i.test(urlUbicacion)) {
             toastr.warning('La URL de ubicación no es válida. Use una dirección que inicie con http:// o https://.');
             return;
@@ -653,8 +670,10 @@ function crearObjetoNuevoCliente() {
     cedula = cedula.replaceAll('_', '');
 
     cliente.Id = document.querySelector('#form-datos-generales').attributes['data-id'].value;
-    cliente.Nombres = document.querySelector('#form-datos-generales .nombres').value.toUpperCase();
-    cliente.Apellidos = document.querySelector('#form-datos-generales .apellidos').value.toUpperCase();
+    cliente.Nombres = document.querySelector('#form-datos-generales .nombres').value.trim().toUpperCase();
+    cliente.SegundoNombre = document.querySelector('#form-datos-generales .segundo-nombre').value.trim().toUpperCase() || null;
+    cliente.Apellidos = document.querySelector('#form-datos-generales .apellidos').value.trim().toUpperCase();
+    cliente.SegundoApellido = document.querySelector('#form-datos-generales .segundo-apellido').value.trim().toUpperCase() || null;
     cliente.Cedula = cedula;
     cliente.IdEstadoCivil = valorNumericoFormulario(document.querySelector('#form-datos-generales .estado-civil').value);
     cliente.TelefonoCasa = document.querySelector('#form-datos-generales .telefono').value;
@@ -828,6 +847,39 @@ obtenerGeolocalizacion()
     .catch((error) => {
         console.error("Error al obtener la geolocalización: " + error.message);
     });
+
+const formatoFechaNicaragua = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Managua', year: 'numeric', month: '2-digit', day: '2-digit'
+});
+
+function calcularEdadCliente(cedula, fechaActual = new Date()) {
+    const fecha = /^[0-9]{3}-([0-9]{2})([0-9]{2})([0-9]{2})-[0-9]{4}[a-y]$/i.exec(cedula);
+    if (!fecha || !cedulaEsValida(cedula)) {
+        return null;
+    }
+
+    const [, dia, mes, anioCorto] = fecha.map(Number);
+    const partes = formatoFechaNicaragua.formatToParts(fechaActual);
+    const anioActual = Number(partes.find(parte => parte.type === 'year').value);
+    const mesActual = Number(partes.find(parte => parte.type === 'month').value);
+    const diaActual = Number(partes.find(parte => parte.type === 'day').value);
+    const antesDelCumpleanios = mesActual < mes || (mesActual === mes && diaActual < dia);
+    const anioInicial = Math.floor(anioActual / 100) * 100 + anioCorto;
+
+    // El patrón gregoriano de años bisiestos se repite cada 400 años.
+    for (let anio = anioInicial; anio > 0 && anio >= anioInicial - 400; anio -= 100) {
+        if (anio > anioActual || (anio === anioActual && antesDelCumpleanios)) {
+            continue;
+        }
+        const nacimiento = new Date(0);
+        nacimiento.setUTCFullYear(anio, mes - 1, dia);
+        if (nacimiento.getUTCMonth() === mes - 1 && nacimiento.getUTCDate() === dia) {
+            return anioActual - anio - Number(antesDelCumpleanios);
+        }
+    }
+
+    return null;
+}
 
 function cedulaEsValida(cedula) {
 

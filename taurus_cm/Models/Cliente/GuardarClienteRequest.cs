@@ -45,9 +45,17 @@ namespace taurus_cm.Models.Cliente
         [StringLength(100)]
         public string Nombres { get; init; } = null!;
 
+        [StringLength(100)]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? SegundoNombre { get; init; }
+
         [Required]
         [StringLength(100)]
         public string Apellidos { get; init; } = null!;
+
+        [StringLength(100)]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? SegundoApellido { get; init; }
 
         [Required]
         [StringLength(50)]

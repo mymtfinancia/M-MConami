@@ -7,6 +7,7 @@ Cada entrada enlaza al registro de una tarea. Las entradas se agrupan por el ár
 | Tarea | Descripción |
 | --- | --- |
 | [Guardado SQL de ficha y solicitud](cliente/guardado-sql-ficha-y-solicitud.md) | Registra la migración y las pruebas confirmadas, con un protocolo de latencia, reintentos, concurrencia y reversión. |
+| [Nombres y edad en la ficha del cliente](cliente/nombres-y-edad-en-ficha.md) | Documenta los campos, el orden de aplicación del SQL y la verificación de la ficha, el contrato y los reportes en desarrollo. |
 
 ## General
 

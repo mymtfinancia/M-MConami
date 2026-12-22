@@ -6,6 +6,8 @@
     ViewData["Title"] = "Cliente";
     decimal totalSaldoCliente = 0;
     string pageAction = this.ViewBag.PageAction + "";
+    bool datosIdentidadBloqueados = pageAction.Equals("represtamo", StringComparison.OrdinalIgnoreCase)
+        || pageAction.Equals("reestructuracion", StringComparison.OrdinalIgnoreCase);
     List<Cartera> credActuales = this.ViewBag.CreditosActivos;
     SecurityFilterModel securityModel = ViewData["ModeloAcceSistema"] as SecurityFilterModel;
 
@@ -129,23 +131,35 @@
                     <form id="form-datos-generales" data-id="@Model.DatosGeneralesCliente.Id" data-guid="@Model.DatosGeneralesCliente.GuidId" autocomplete="off">
                         <div class="form-row">
                             <div class="form-group col-md-3">
-                                <label class="form-label">Nombres</label>
-                                <input type="text" class="form-control nombres required-field"
-                                @((pageAction.ToLower().Equals("represtamo") || pageAction.ToLower().Equals("reestructuracion")) ? "disabled" : "")
-                                       maxlength="100" value="@Model.DatosGeneralesCliente.Nombres">
+                                <label class="form-label" for="primer-nombre-cliente">Primer nombre</label>
+                                <input type="text" id="primer-nombre-cliente" class="form-control nombres required-field"
+                                       required disabled="@datosIdentidadBloqueados" maxlength="100" value="@Model.DatosGeneralesCliente.Nombres">
                             </div>
                             <div class="form-group col-md-3">
-                                <label class="form-label">Apellidos</label>
-                                <input type="text" class="form-control apellidos required-field"
-                                @((pageAction.ToLower().Equals("represtamo") || pageAction.ToLower().Equals("reestructuracion")) ? "disabled" : "")
-                                       maxlength="100" value="@Model.DatosGeneralesCliente.Apellidos">
+                                <label class="form-label" for="segundo-nombre-cliente">Segundo nombre</label>
+                                <input type="text" id="segundo-nombre-cliente" class="form-control segundo-nombre"
+                                       disabled="@datosIdentidadBloqueados" maxlength="100" value="@Model.DatosGeneralesCliente.SegundoNombre">
                             </div>
-
                             <div class="form-group col-md-3">
-                                <label class="form-label">Cédula</label>
-                                <input type="text" class="form-control cedula-cliente required-field"
-                                @((pageAction.ToLower().Equals("represtamo") || pageAction.ToLower().Equals("reestructuracion")) ? "disabled" : "")
-                                       value="@Model.DatosGeneralesCliente.Cedula">
+                                <label class="form-label" for="primer-apellido-cliente">Primer apellido</label>
+                                <input type="text" id="primer-apellido-cliente" class="form-control apellidos required-field"
+                                       required disabled="@datosIdentidadBloqueados" maxlength="100" value="@Model.DatosGeneralesCliente.Apellidos">
+                            </div>
+                            <div class="form-group col-md-3">
+                                <label class="form-label" for="segundo-apellido-cliente">Segundo apellido</label>
+                                <input type="text" id="segundo-apellido-cliente" class="form-control segundo-apellido"
+                                       disabled="@datosIdentidadBloqueados" maxlength="100" value="@Model.DatosGeneralesCliente.SegundoApellido">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group col-md-3">
+                                <label class="form-label" for="cedula-cliente">Cédula</label>
+                                <input type="text" id="cedula-cliente" class="form-control cedula-cliente required-field"
+                                       disabled="@datosIdentidadBloqueados" value="@Model.DatosGeneralesCliente.Cedula">
+                            </div>
+                            <div class="form-group col-md-2">
+                                <label class="form-label" for="edad-cliente">Edad</label>
+                                <input type="number" id="edad-cliente" class="form-control edad-cliente" readonly>
                             </div>
                             <div class="form-group col-md-3">
                                 <label class="form-label">Estado civil</label>

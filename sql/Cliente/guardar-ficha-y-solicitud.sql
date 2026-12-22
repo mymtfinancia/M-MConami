@@ -1,4 +1,5 @@
--- Aplicar en la base del dominio antes de desplegar la aplicación. Requiere OPENJSON (compatibilidad 130+).
+-- Aplicar después de agregar-segundos-nombres-y-edad.sql y nombres-completos-en-consultas.sql.
+-- Requiere OPENJSON (compatibilidad 130+).
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
@@ -32,7 +33,8 @@ GO
 
 CREATE OR ALTER PROCEDURE Cliente.GuardarFichaYSolicitud
     @Datos nvarchar(max),
-    @UsuarioId uniqueidentifier
+    @UsuarioId uniqueidentifier,
+    @Edad int = NULL
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -57,6 +59,8 @@ BEGIN
         Id int,
         Nombres varchar(100),
         Apellidos varchar(100),
+        SegundoNombre varchar(100),
+        SegundoApellido varchar(100),
         Cedula varchar(50),
         IdEstadoCivil int,
         TelefonoCasa varchar(16),
@@ -119,7 +123,8 @@ BEGIN
 
         INSERT INTO @Cliente
         SELECT
-            Id, Nombres, Apellidos, Cedula, IdEstadoCivil, TelefonoCasa, Celular, IdCompaniaCelular,
+            Id, TRIM(Nombres), TRIM(Apellidos), NULLIF(TRIM(SegundoNombre), ''), NULLIF(TRIM(SegundoApellido), ''),
+            Cedula, IdEstadoCivil, TelefonoCasa, Celular, IdCompaniaCelular,
             IdProfesionOficio, IdTipoCasa, TiempoResidir, RequiereFiador, DireccionDomicilio,
             IdMunicipio, IdPromotor, BarrioComarca, IdNacionalidad, IdDepartamento, ExperienciaCredito,
             IdGenero, NumeroDependientes, UrlUbicacion
@@ -129,6 +134,8 @@ BEGIN
             Id int,
             Nombres varchar(100),
             Apellidos varchar(100),
+            SegundoNombre varchar(100),
+            SegundoApellido varchar(100),
             Cedula varchar(50),
             IdEstadoCivil int,
             TelefonoCasa varchar(16),
@@ -149,6 +156,17 @@ BEGIN
             NumeroDependientes int,
             UrlUbicacion varchar(450)
         );
+
+        IF EXISTS (SELECT 1 FROM @Cliente WHERE NULLIF(Nombres, '') IS NULL OR NULLIF(Apellidos, '') IS NULL)
+            THROW 51000, N'El primer nombre y el primer apellido son obligatorios.', 1;
+
+        IF EXISTS
+        (
+            SELECT 1 FROM @Cliente
+            WHERE DATALENGTH(Nombres + ISNULL(' ' + SegundoNombre, '')) > 100
+               OR DATALENGTH(Apellidos + ISNULL(' ' + SegundoApellido, '')) > 100
+        )
+            THROW 51000, N'Los nombres juntos y los apellidos juntos admiten hasta 100 caracteres cada uno.', 1;
 
         SELECT @IdCliente = Id, @IdPromotor = IdPromotor, @Cedula = Cedula FROM @Cliente;
         SELECT @ConyugueJson = JSON_QUERY(@ClienteJson, '$.Conyugue');
@@ -327,14 +345,15 @@ BEGIN
         BEGIN
             INSERT INTO Cliente.DatosGeneralesCliente
             (
-                GuidId, Nombres, Apellidos, Cedula, IdEstadoCivil, TelefonoCasa, Celular,
+                GuidId, Nombres, Apellidos, SegundoNombre, SegundoApellido, Edad, Cedula, IdEstadoCivil, TelefonoCasa, Celular,
                 IdCompaniaCelular, IdProfesionOficio, IdTipoCasa, TiempoResidir, RequiereFiador,
                 DireccionDomicilio, IdMunicipio, BarrioComarca, IdNacionalidad, IdDepartamento,
                 ExperienciaCredito, IdGenero, NumeroDependientes, UrlUbicacion, IdPromotor, IdSucursal,
                 IdEstado, IdCreadoPor, CreadoEn, IdModificadoPor, ModificadoEn
             )
             SELECT
-                NEWID(), datos.Nombres, datos.Apellidos, datos.Cedula, datos.IdEstadoCivil,
+                NEWID(), datos.Nombres, datos.Apellidos, datos.SegundoNombre, datos.SegundoApellido, @Edad,
+                datos.Cedula, datos.IdEstadoCivil,
                 NULLIF(datos.TelefonoCasa, ''), datos.Celular, datos.IdCompaniaCelular, datos.IdProfesionOficio,
                 datos.IdTipoCasa, NULLIF(datos.TiempoResidir, ''), datos.RequiereFiador, datos.DireccionDomicilio,
                 datos.IdMunicipio, NULLIF(datos.BarrioComarca, ''), datos.IdNacionalidad, datos.IdDepartamento,
@@ -348,6 +367,9 @@ BEGIN
             UPDATE destino
             SET Nombres = datos.Nombres,
                 Apellidos = datos.Apellidos,
+                SegundoNombre = CASE WHEN @Edad IS NULL THEN destino.SegundoNombre ELSE datos.SegundoNombre END,
+                SegundoApellido = CASE WHEN @Edad IS NULL THEN destino.SegundoApellido ELSE datos.SegundoApellido END,
+                Edad = CASE WHEN @Edad IS NULL AND datos.Cedula = destino.Cedula THEN destino.Edad ELSE @Edad END,
                 Cedula = datos.Cedula,
                 IdEstadoCivil = datos.IdEstadoCivil,
                 TelefonoCasa = NULLIF(datos.TelefonoCasa, ''),
