@@ -2,6 +2,15 @@
 
 Estas reglas aplican a todo el repositorio. Antes de editar un módulo, revisa si su carpeta contiene instrucciones adicionales. SACPRO gestiona cartera de créditos e incluye módulos de clientes, cobranza, caja, reportes y recursos humanos.
 
+## 0. Analiza y obtén aprobación antes de codificar
+
+Esta regla aplica a toda nueva tarea de desarrollo en SACPRO, independientemente del módulo o del tamaño del cambio.
+
+1. Analiza la solicitud y revisa el flujo actual. Define el objetivo y el alcance, e identifica los componentes, las dependencias y los comportamientos que podrían verse afectados.
+2. Si hay dudas que puedan cambiar el alcance o la solución, formula preguntas concretas al usuario y acláralas antes de cerrar la propuesta.
+3. Presenta al usuario la solución propuesta y un plan de implementación que detalle los cambios previstos, su orden y cómo verificarás el resultado.
+4. Espera la aprobación explícita del usuario sobre el plan antes de escribir o modificar código. Puedes revisar el repositorio y realizar consultas de solo lectura durante el análisis.
+
 ## 1. Identifica el proyecto y la tecnología
 
 | Ruta | Responsabilidad y tecnologías |
@@ -66,3 +75,11 @@ Para probar la web, usa `dotnet run --project .\taurus_cm\taurus_cm.csproj` con 
 Para cambios de autorización, prueba un caso permitido y otro denegado. Cuando la operación tenga un alcance sobre los datos, incluye un intento sobre un registro fuera del alcance del usuario y verifica que su acceso se deniega. Si alguno de estos casos puede escribir en la base, pide al usuario que lo ejecute manualmente.
 
 Revisa el diff y resume los cambios, las verificaciones ejecutadas y cualquier comprobación pendiente con su motivo. Si entregas un ajuste SQL, indica los scripts y el orden de aplicación cuando exista una dependencia.
+
+## 7. Documenta e indexa cada tarea
+
+Esta regla aplica a todas las tareas realizadas en el repositorio, incluidos los cambios de código, SQL, configuración y documentación. Antes de dar por terminada una tarea, registra el trabajo y actualiza el [índice de documentación](docs/README.md).
+
+1. Guarda la documentación de cada tarea en `docs/<area>/<nombre-de-la-tarea>.md`. Usa nombres en minúsculas, sin tildes y con guiones. Reutiliza la carpeta del área si ya existe y créala cuando sea necesario. Para cambios transversales o de alcance general, usa `docs/general/`.
+2. Registra el objetivo, el alcance, los cambios realizados, las decisiones relevantes y las verificaciones ejecutadas. Si queda una comprobación pendiente, indica qué falta y por qué. Enlaza los archivos o scripts relevantes mediante rutas relativas.
+3. Agrega al índice central una entrada por cada documento de tarea nuevo, bajo su área, con un título enlazado a la ruta relativa y una descripción breve. Si actualizas un documento existente, mantén su entrada al día y corrige el enlace si cambia la ubicación.
