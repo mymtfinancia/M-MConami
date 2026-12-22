@@ -3,6 +3,8 @@ let clienteExiste = false;
 let saldoActual = 0;
 let idCdrConsultada = 0;
 let geoLocationCredit = null;
+let guardandoCliente = false;
+let solicitudNotificada = false;
 
 const processInfo = {
     ProcessId: 1,
@@ -367,27 +369,12 @@ $(document).ready(function () {
     });
     $('.btn-guardar-edit').click(function () {
 
-        /*******************************************
-         * Send Request
-         *******************************************/
+        if (guardandoCliente) {
+            return;
+        }
+
+        const botonGuardar = this;
         const valorCedula = $('.cedula-cliente').val();
-        let urlValue = "";        
-        const geoData = {
-            Latitud: "",
-            Longitud: "",
-            IdProcesoSistema: "",
-            IdReferencia: "",
-            IdReferenciaEstado: ""
-        }
-
-        if (geoLocationCredit != undefined && geoLocationCredit != null) {
-            geoData.Latitud = geoLocationCredit.latitude;
-            geoData.Longitud = geoLocationCredit.longitude;
-            geoData.IdProcesoSistema = 2; //Cliente nuevo - Cliente - Home - Edit
-            geoData.IdReferencia = processInfo.Id;
-            geoData.IdReferenciaEstado = null;
-        }
-
         //Inicio Validaciones.
         actualizarCedulaConyugueRequerida();
 
@@ -417,84 +404,74 @@ $(document).ready(function () {
             toastr.warning("ALERTA: Debe ingresar una cédula válida para el conyugue!");
             return;
         }
-        //FIn Validaciones.
+        const modelo = crearObjetoNuevoCliente();
+        const urlUbicacion = modelo.cliente.UrlUbicacion;
+        if (urlUbicacion && !/^https?:\/\/[^\s]+$/i.test(urlUbicacion)) {
+            toastr.warning('La URL de ubicación no es válida. Use una dirección que inicie con http:// o https://.');
+            return;
+        }
 
+        const esClienteNuevo = modelo.cliente.Id === "0";
+        const urlGuardar = esClienteNuevo
+            ? botonGuardar.dataset.urlCrearCliente
+            : modelo.credito && modelo.credito.Id === "0"
+                ? botonGuardar.dataset.urlCrearSolicitud
+                : botonGuardar.dataset.urlActualizar;
+
+        guardandoCliente = true;
         $('.btn-save-indicator').show();
         $('.btn-guardar-edit, .btn-regresar').hide();
 
-        
-        setTimeout(function () {
-
-            const modelo = crearObjetoNuevoCliente();
-            const urlUbicacion = (modelo.cliente.UrlUbicacion || '').trim();
-            if (urlUbicacion && !/^https?:\/\/[^\s]+$/i.test(urlUbicacion)) {
-                toastr.warning('La URL de ubicación no es válida. Use una dirección que inicie con http:// o https://.');
-                $('.btn-save-indicator').hide();
-                $('.btn-guardar-edit, .btn-regresar').show();
+        $.ajax({
+            url: urlGuardar,
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            headers: {
+                RequestVerificationToken: $(botonGuardar).siblings('input[name="__RequestVerificationToken"]').val()
+            },
+            data: JSON.stringify({
+                solicitudGuardado: botonGuardar.dataset.solicitudGuardado,
+                cliente: modelo.cliente,
+                credito: modelo.credito,
+                accion: pageAction,
+                geoData: esClienteNuevo && geoLocationCredit
+                    ? { Latitud: geoLocationCredit.latitude, Longitud: geoLocationCredit.longitude }
+                    : null
+            })
+        }).done(function (response) {
+            if (!response.success) {
+                mostrarErrorGuardado(response.message);
                 return;
             }
 
-            if (modelo.cliente.Id > 0 && $('#form-solicitud-credito').attr('data-guid') == '00000000-0000-0000-0000-000000000000') {
-                if (pageAction == "u_ficha")
-                    urlValue = "/Cliente/Home/ActualizarCliente";
-                else
-                    urlValue = "/Cliente/Home/CrearSolicitud";
-            }
-            else {
-                if (modelo.cliente.Id == 0 && modelo.credito.Id == 0) {
-                    urlValue = "/Cliente/Home/CrearCliente";
-                }
-                if (modelo.cliente.Id > 0 && modelo.credito.Id > 0) {
-                    urlValue = "/Cliente/Home/ActualizarCliente";
-                }
-                if (modelo.cliente.Id > 0 && modelo.credito.Id == 0) {
-                    urlValue = "/Cliente/Home/CrearSolicitud";
-                }
+            toastr.success("Registro guardado correctamente");
+            if (response.idSolicitud > 0 && !solicitudNotificada && perfilEmpresa.smsHabilitado && perfilEmpresa.smsNuevaSolicitud) {
+                solicitudNotificada = true;
+                const nombreCliente = modelo.cliente.Nombres + " " + modelo.cliente.Apellidos;
+                const mensaje = `Se ha ingresado una nueva solicitud de credito por ${modelo.credito.MontoSolicitado}. Cliente: ${nombreCliente}. Cedula: ${modelo.cliente.Cedula}`;
+                sendWhatsAppMessage(perfilEmpresa.celSmsNuevaSol, mensaje, function (resultado) { console.log(resultado); });
             }
 
-            const xhr = $.ajax({
-                url: urlValue,
-                type: "POST",
-                data: {
-                    "cliente": modelo.cliente,
-                    "credito": modelo.credito,
-                    "accion": pageAction,
-                    "geoData": geoData
+            setTimeout(function () {
+                if (response.idSolicitud > 0) {
+                    const parametros = new URLSearchParams({ Id: response.id, idSolicitud: response.idSolicitud, pageAction });
+                    location.href = botonGuardar.dataset.urlEditar + "?" + parametros.toString();
+                } else {
+                    location.reload();
                 }
-            });
-            xhr.done(function (response) {
-                if (response.success) {
-                    toastr.success("Registro guardado correctamente");
-
-                    if (response.idSolicitud > 0) {
-
-                        const nombreCliente = modelo.cliente.Nombres + " " + modelo.cliente.Apellidos;
-                        const mensaje = `Se ha ingresado una nueva solicitud de credito por ${modelo.credito.MontoSolicitado}. Cliente: ${nombreCliente}. Cedula: ${modelo.cliente.Cedula}`;
-                        if (perfilEmpresa.smsHabilitado && perfilEmpresa.smsNuevaSolicitud) {
-                            //sendTextMessage(perfilEmpresa.celSmsNuevaSol, mensaje, function (response) { console.log(response); });
-                            sendWhatsAppMessage(perfilEmpresa.celSmsNuevaSol, mensaje, function (response) { console.log(response); });
-                        }
-                    }
-
-                    setTimeout(function () {
-                        if (response.idSolicitud > 0) {
-                            location.href = "/Cliente/Home/Edit?Id=" + response.id + "&idSolicitud=" + response.idSolicitud + "&pageAction=" + pageAction;
-                        }
-                        else {
-                            location.reload();
-                        }
-                    }, 1300);
-                }
-                else {
-                    toastr.error("ERROR: " + response.message);
-                    $('.btn-save-indicator').hide();
-                    $('.btn-guardar-edit, .btn-regresar').show();
-                }
-            });
-            xhr.fail(function (data, textStatus) { });
-            xhr.always(function () { });
-        }, 2000);
+            }, 1300);
+        }).fail(function (xhr) {
+            mostrarErrorGuardado(xhr.responseJSON?.message || "No se pudo confirmar el guardado. Vuelva a intentar desde esta pantalla.");
+        });
     });
+
+    function mostrarErrorGuardado(mensaje) {
+        toastr.error(mensaje);
+        guardandoCliente = false;
+        $('.btn-save-indicator').hide();
+        $('.btn-guardar-edit, .btn-regresar').show();
+    }
+
     $('.btn-regresar').click(function () {
         history.back();
     });
@@ -567,21 +544,22 @@ $(document).ready(function () {
                     totalSaldoActual += val.saldoDeuda;
                     totalMontoVencido += val.montoVencido;
                     totalDiasMora += val.antiguedadMoraEnDias;
-                    let fechaDesembolso = new Date(val.fechaDesembolso).toLocaleDateString('es-US');
+                    const fechaIso = String(val.fechaDesembolso ?? '').match(/^([0-9]{4})-([0-9]{2})-([0-9]{2})/);
+                    const fechaDesembolso = fechaIso ? `${fechaIso[3]}/${fechaIso[2]}/${fechaIso[1]}` : '';
 
                     let rowResponse = `<tr>
                             <td><span class="cdr-enditad">${val.entidad}</span></td>
                             <th><span class="cdr-departamento">${val.departamento}</span></th>
                             <td><span class="cdr-tipocredito">${val.tipoCredito}</span></td>
                             <td><span class="cdr-fechadesembolso">${fechaDesembolso}</span></td>
-                            <td><span class="cdr-montoautorizado">${formatNumer(val.montoAutorizado)}</span></td>
-                            <td><span class="cdr-plazomeses">${val.plazoMeses}</span></td>
+                            <td><span class="cdr-montoautorizado">${formatNumer(val.montoAutorizado) ?? ''}</span></td>
+                            <td><span class="cdr-plazomeses">${val.plazoMeses ?? ''}</span></td>
                             <td><span class="cdr-formapago">${val.formaDePago}</span></td>
-                            <td><span class="cdr-saldo">${formatNumer(val.saldoDeuda)}</span></td>
+                            <td><span class="cdr-saldo">${formatNumer(val.saldoDeuda) ?? ''}</span></td>
                             <td><span class="cdr-estado">${val.estadoOP}</span></td>
                             <td><span class="cdr-tipoobligacion">${val.tipoObligacion}</span></td>
-                            <td><span class="cdr-montovencido">${formatNumer(val.montoVencido)}</span></td>
-                            <td><span class="cdr-diasmora">${val.antiguedadMoraEnDias}</span></td>
+                            <td><span class="cdr-montovencido">${formatNumer(val.montoVencido) ?? ''}</span></td>
+                            <td><span class="cdr-diasmora">${val.antiguedadMoraEnDias ?? ''}</span></td>
                         </tr>`;
                     $('.tabla-cdr tbody').append(rowResponse);
 
@@ -668,44 +646,8 @@ function actualizarCedulaConyugueRequerida() {
 
 function crearObjetoNuevoCliente() {
 
-    const model = {
-        cliente: {},
-        credito: {}
-    }
-
-    const cliente = {
-        Id: '',
-        Nombres: '',
-        Apellidos: '',
-        Cedula: '',
-        IdEstadoCivil: '',
-        TelefonoCasa: '',
-        Celular: '',
-        IdCompaniaCelular: '',
-        IdProfesionOficio: '',
-        IdTipoCasa: '',
-        TiempoResidir: '',
-        RequiereFiador: '',
-        DireccionDomicilio: '',
-        IdEstado: '',
-        IdCreadoPor: '',
-        CreadoEn: '',
-        IdModificadoPor: '',
-        ModificadoEn: '',
-        IdMunicipio: '',
-        IdPromotor: '',
-        IdSucursal: '',
-        UrlUbicacion: '',
-        DatosConyugue: []
-    }
-    const credito = {
-        Id: '',
-        DatosDelFiador: [],
-        DatosDelNegocio: [],
-        Garantias: [],
-        ConsultaCrediticia: [],
-        ReferenciasPersonales: []
-    }
+    const cliente = {};
+    let credito = null;
 
     let cedula = document.querySelector('#form-datos-generales .cedula-cliente').value;
     cedula = cedula.replaceAll('_', '');
@@ -714,114 +656,94 @@ function crearObjetoNuevoCliente() {
     cliente.Nombres = document.querySelector('#form-datos-generales .nombres').value.toUpperCase();
     cliente.Apellidos = document.querySelector('#form-datos-generales .apellidos').value.toUpperCase();
     cliente.Cedula = cedula;
-    cliente.IdEstadoCivil = document.querySelector('#form-datos-generales .estado-civil').value;
+    cliente.IdEstadoCivil = valorNumericoFormulario(document.querySelector('#form-datos-generales .estado-civil').value);
     cliente.TelefonoCasa = document.querySelector('#form-datos-generales .telefono').value;
     cliente.Celular = document.querySelector('#form-datos-generales .celular').value;
-    cliente.IdCompaniaCelular = document.querySelector('#form-datos-generales .compania-celular').value;
-    cliente.IdProfesionOficio = document.querySelector('#form-datos-generales .profesion-oficio').value;
-    cliente.IdTipoCasa = document.querySelector('#form-datos-generales .tipo-casa').value;
+    cliente.IdCompaniaCelular = valorNumericoFormulario(document.querySelector('#form-datos-generales .compania-celular').value);
+    cliente.IdProfesionOficio = valorNumericoFormulario(document.querySelector('#form-datos-generales .profesion-oficio').value);
+    cliente.IdTipoCasa = valorNumericoFormulario(document.querySelector('#form-datos-generales .tipo-casa').value);
     cliente.TiempoResidir = document.querySelector('#form-datos-generales .tiempo-residir').value;
     cliente.RequiereFiador = (document.querySelector('#form-datos-generales .requiere-fiador').value == "1" ? true : false);
     cliente.DireccionDomicilio = document.querySelector('#form-datos-generales .direccion-domiciliar').value.toUpperCase();
     cliente.BarrioComarca = document.querySelector('#form-datos-generales .barrio-comarca').value.toUpperCase();
-    cliente.IdEstado = '1';
-    cliente.IdMunicipio = document.querySelector('#form-datos-generales .municipio-cliente').value;
-    cliente.IdPromotor = document.querySelector('.promotores').value;
+    cliente.IdMunicipio = valorNumericoFormulario(document.querySelector('#form-datos-generales .municipio-cliente').value);
+    cliente.IdPromotor = valorNumericoFormulario(document.querySelector('.promotores').value);
     cliente.UrlUbicacion = (document.querySelector('.url-ubicacion')?.value || '')
         .replace(/[\r\n\t]+/g, '')
         .trim();
     //Nuevos campos agregados
-    cliente.IdNacionalidad = document.querySelector('.nacionalidad').value;
-    cliente.IdGenero = document.querySelector('.sexo').value;
-    cliente.IdDepartamento = document.querySelector('.departamento-cliente').value;
-    cliente.NumeroDependientes = document.querySelector('.numero-dependientes').value;
+    cliente.IdNacionalidad = valorNumericoFormulario(document.querySelector('.nacionalidad').value);
+    cliente.IdGenero = valorNumericoFormulario(document.querySelector('.sexo').value);
+    cliente.IdDepartamento = valorNumericoFormulario(document.querySelector('.departamento-cliente').value);
+    cliente.NumeroDependientes = valorNumericoFormulario(document.querySelector('.numero-dependientes').value);
     cliente.ExperienciaCredito = document.querySelector('.experiencia-crediticia').value;
     //Modelo para los datos del conyugue
-    cliente.DatosConyugue.push({
-        Id: document.querySelector('#form-datos-conyugue').attributes['data-id'].value,
-        IdCliente: cliente.Id,
+    cliente.Conyugue = {
         Nombres: document.querySelector('.nombres-conyugue').value.trim().toUpperCase(),
         Apellidos: document.querySelector('.apellidos-conyugue').value.trim().toUpperCase(),
         Cedula: document.querySelector('.cedula-conyugue').value.replaceAll('_', ''),
         LugarTrabajo: document.querySelector('.lugar-trabajo-conyugue').value.trim().toUpperCase(),
-        IngresosMensuales: document.querySelector('.ingresos-conyugue').value.replaceAll(',', '').trim(),
+        IngresosMensuales: valorNumericoFormulario(document.querySelector('.ingresos-conyugue').value),
         Puesto: document.querySelector('.puesto-conyugue').value.trim().toUpperCase(),
         Celular: document.querySelector('.celular-conyugue').value.trim(),
-    });
+    };
 
     /************************************
         Informacion del credito 
     ************************************/
     if (document.querySelector('.monto-solicitado') != null) {
         let cedulaFiador = document.querySelector('.cedula-fiador').value;
-        let fechaSolicitud = document.querySelector('.fecha-solicitud').value;
-
-        if (fechaSolicitud.split('/').length == 3) {
-            let fechaSplit = fechaSolicitud.split('/');
-            fechaSolicitud = fechaSplit[2] + '/' + fechaSplit[1] + '/' + fechaSplit[0];
-        }
-
         cedulaFiador = cedulaFiador.replaceAll('_', '');
+        credito = { Garantias: [], ConsultaCrediticia: [], ReferenciasPersonales: [] };
 
         credito.Id = document.querySelector('#form-solicitud-credito').attributes['data-id'].value;
-        credito.FechaSolicitud = fechaSolicitud;
-        credito.IdPromotor = document.querySelector('.promotores').value;
+        credito.FechaSolicitud = fechaIsoFormulario(document.querySelector('.fecha-solicitud').value);
         //
-        credito.MontoSolicitado = document.querySelector('.monto-solicitado').value;
-        credito.PlazoMeses = document.querySelector('.plazo-meses').value;
-        credito.DiasCredito = document.querySelector('.dias-credito').value;
-        credito.TasaMensual = document.querySelector('.tasa-mensual').value;
-        credito.MontoDeSeguro = document.querySelector('.monto-seguro').value;
-        credito.IdFormaPago = document.querySelector('.forma-pago').value;
-        credito.CuotaCalculada = document.querySelector('.cuota-calculada').value;
-        credito.NumeroCuotas = document.querySelector('.numero-cuotas').value;
+        credito.MontoSolicitado = valorNumericoFormulario(document.querySelector('.monto-solicitado').value);
+        credito.PlazoMeses = valorNumericoFormulario(document.querySelector('.plazo-meses').value);
+        credito.DiasCredito = valorNumericoFormulario(document.querySelector('.dias-credito').value);
+        credito.TasaMensual = valorNumericoFormulario(document.querySelector('.tasa-mensual').value);
+        credito.MontoDeSeguro = valorNumericoFormulario(document.querySelector('.monto-seguro').value);
+        credito.IdFormaPago = valorNumericoFormulario(document.querySelector('.forma-pago').value);
+        credito.CuotaCalculada = valorNumericoFormulario(document.querySelector('.cuota-calculada').value);
+        credito.NumeroCuotas = valorNumericoFormulario(document.querySelector('.numero-cuotas').value);
         credito.Observaciones = document.querySelector('.observaciones-credito').value.toUpperCase();
-        credito.FecPrimeraCuotaSolicitada = '';
-        credito.ComentarioAprobador = '';
-        credito.FecPrimeraCuotaSolicitada = $('.fec-prim-cuota').val().ToServerStringDate();
-        //
-        credito.IdCliente = cliente.Id;
-        credito.IdEstado = "1";
-        credito.CodCredito = "";
-        credito.IdConsultaCdr = idCdrConsultada;
-        credito.DatosDelFiador.push({
-            Id: document.querySelector('#form-datos-fiador').attributes['data-id'].value,
-            IdSolicitudCredito: credito.Id,
+        credito.FecPrimeraCuotaSolicitada = fechaIsoFormulario($('.fec-prim-cuota').val());
+        credito.IdConsultaCdr = valorNumericoFormulario(idCdrConsultada);
+        credito.Fiador = {
             Nombres: document.querySelector('.nombres-fiador').value.toUpperCase(),
             Apellidos: document.querySelector('.apellidos-fiador').value.toUpperCase(),
             Cedula: cedulaFiador,
             LugarTrabajo: document.querySelector('.lugar-trabajo-fiador').value.toUpperCase(),
-            IngresosMensuales: document.querySelector('.ingresos-fiador').value,
+            IngresosMensuales: valorNumericoFormulario(document.querySelector('.ingresos-fiador').value),
             Puesto: document.querySelector('.puesto-fiador').value.toUpperCase(),
             DireccionDomiciliar: document.querySelector('.direccion-fiador').value.toUpperCase(),
-            IdEstadoCivil: document.querySelector('.estado-civil-fiador').value,
-            IdMunicipio: document.querySelector('.municipio-fiador').value,
-            IdDepartamento: document.querySelector('.departamento-fiador').value,
+            IdEstadoCivil: valorNumericoFormulario(document.querySelector('.estado-civil-fiador').value),
+            IdMunicipio: valorNumericoFormulario(document.querySelector('.municipio-fiador').value),
+            IdDepartamento: valorNumericoFormulario(document.querySelector('.departamento-fiador').value),
             Celular: document.querySelector('.celular-fiador').value,
-        });
-        credito.DatosDelNegocio.push({
-            Id: document.querySelector('#form-datos-negocio').attributes['data-id'].value,
-            IdSolicitudCredito: credito.Id,
-            IdTipoNegocio: document.querySelector('.tipo-negocio').value,
+        };
+        credito.Negocio = {
+            IdTipoNegocio: valorNumericoFormulario(document.querySelector('.tipo-negocio').value),
             Antiguedad: document.querySelector('.antiguedad-negocio').value,
-            IdActividadEconomica: document.querySelector('.actividad-economica').value,
+            IdActividadEconomica: valorNumericoFormulario(document.querySelector('.actividad-economica').value),
             DireccionNegocio: document.querySelector('.direccion-negocio').value.toUpperCase()
-        });
+        };
 
         $('.tabla-cdr tbody tr').each(function () {
             credito.ConsultaCrediticia.push({
                 Entidad: $(this).find('span.cdr-enditad').text(),
                 Departamento: $(this).find('span.cdr-departamento').text(),
                 TipoDeCredito: $(this).find('span.cdr-tipocredito').text(),
-                FechaDesembolso: $(this).find('span.cdr-fechadesembolso').text().ToServerStringDate(),
-                MontoAprobado: $(this).find('span.cdr-montoautorizado').text(),
-                PlazoEnMeses: $(this).find('span.cdr-plazomeses').text(),
+                FechaDesembolso: fechaIsoFormulario($(this).find('span.cdr-fechadesembolso').text()),
+                MontoAprobado: valorNumericoFormulario($(this).find('span.cdr-montoautorizado').text()),
+                PlazoEnMeses: valorNumericoFormulario($(this).find('span.cdr-plazomeses').text()),
                 FormaDePago: $(this).find('span.cdr-formapago').text(),
-                SaldoActual: $(this).find('span.cdr-saldo').text(),
+                SaldoActual: valorNumericoFormulario($(this).find('span.cdr-saldo').text()),
                 EstadoDelCredito: $(this).find('span.cdr-estado').text(),
                 TipoDeObligacion: $(this).find('span.cdr-tipoobligacion').text(),
-                MontoVencido: $(this).find('span.cdr-montovencido').text(),
-                DiasMora: $(this).find('span.cdr-diasmora').text()
+                MontoVencido: valorNumericoFormulario($(this).find('span.cdr-montovencido').text()),
+                DiasMora: valorNumericoFormulario($(this).find('span.cdr-diasmora').text())
             });
         });
 
@@ -841,15 +763,13 @@ function crearObjetoNuevoCliente() {
             marca = marca == undefined ? "" : marca;
             if ((descripcion + marca).length > 0) {
                 credito.Garantias.push({
-                    Id: 0,
-                    IdCredito: processInfo.CreditoId,
                     Descripcion: descripcion.toUpperCase(),
                     Marca: marca.toUpperCase(),
                     Modelo: modelo.toUpperCase(),
                     Serie: serie.toUpperCase(),
                     Color: color.toUpperCase(),
-                    ValorCliente: valorCliente.replaceAll(',', ''),
-                    ValorInstitucion: valorInstitucion.replaceAll(',', '')
+                    ValorCliente: valorNumericoFormulario(valorCliente),
+                    ValorInstitucion: valorNumericoFormulario(valorInstitucion)
                 });
             }
         })
@@ -870,9 +790,20 @@ function crearObjetoNuevoCliente() {
 
     }
 
-    model.cliente = cliente;
-    model.credito = credito;
-    return model;
+    return { cliente, credito };
+}
+
+function valorNumericoFormulario(valor) {
+    return String(valor ?? '').replaceAll(',', '').trim() || null;
+}
+
+function fechaIsoFormulario(valor) {
+    if (!valor) {
+        return null;
+    }
+
+    const [dia, mes, anio] = valor.split('/');
+    return anio ? `${anio}-${mes.padStart(2, '0')}-${dia.padStart(2, '0')}` : valor;
 }
 function refreshImageSection(guidCredito, guidCliente) {
     const xhr = $.ajax({

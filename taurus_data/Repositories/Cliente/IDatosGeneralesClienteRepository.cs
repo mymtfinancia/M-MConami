@@ -6,8 +6,6 @@ namespace taurus_data.Interfaces
 {
     public interface IDatosGeneralesClienteRepository : IRepository<DatosGeneralesCliente>
     {
-        Task CrearDatosGeneralesCliente(DatosGeneralesCliente cliente, SolicitudCredito credito);
-        Task ActualizarDatosCliente(DatosGeneralesCliente cliente, SolicitudCredito credito);
 
         Task<InformacionClienteV> ObtenerInfoCliente(int id);
         Task<IEnumerable<SolicitudCreditoV>> ObtenerCreditosPorCliente(int id);

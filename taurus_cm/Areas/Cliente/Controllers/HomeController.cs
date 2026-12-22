@@ -6,7 +6,9 @@ using OfficeOpenXml.Table;
 using System.Linq;
 using System.Text.Json;
 using taurus_cm.Areas.Core.Controllers;
+using taurus_cm.DataAccess.Cliente;
 using taurus_cm.Helpers;
+using taurus_cm.Models.Cliente;
 using taurus_data.Models.ViewModels;
 using taurus_cm.Utils;
 using taurus_data.Constants;
@@ -19,6 +21,7 @@ using Wangkanai.Extensions;
 using Microsoft.EntityFrameworkCore.Diagnostics.Internal;
 using taurus_cm.Areas.RecursosHumanos.Controllers;
 using Telerik.Reporting;
+using ModeloCliente = taurus_data.Models.Cliente.ModeloCliente;
 
 namespace taurus_cm.Areas.Cliente.Controllers
 {
@@ -30,14 +33,17 @@ namespace taurus_cm.Areas.Cliente.Controllers
         private readonly IUnitOfWork _unitOfWork;
         private readonly credit_managerContext _context;
         private readonly IApplicationUser _aplication;
+        private readonly ClienteGuardadoDataAccess _clienteGuardado;
 
         public HomeController(ILogger<HomeController> logger, IUnitOfWork unitOfWork, IHttpContextAccessor accessor,
-            IConfiguration configuration, credit_managerContext context,IApplicationUser applicationUser) : base(accessor, configuration)
+            IConfiguration configuration, credit_managerContext context, IApplicationUser applicationUser,
+            ClienteGuardadoDataAccess clienteGuardado) : base(accessor, configuration)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _context = context;
             _aplication = applicationUser;
+            _clienteGuardado = clienteGuardado;
         }
 
         public async Task<IActionResult> AppHome()
@@ -859,126 +865,77 @@ namespace taurus_cm.Areas.Cliente.Controllers
 
         #region CRUD
 
-        /// <summary>
-        /// Actualiza la informacion de una solicitus de credito y la informacion del cliente.
-        /// </summary>
-        /// <param name="cliente"></param>
-        /// <param name="credito"></param>
-        /// <returns></returns>
         [HttpPost]
-        public async Task<IActionResult> ActualizarCliente(DatosGeneralesCliente cliente, SolicitudCredito credito)
+        [ValidateAntiForgeryToken]
+        public Task<IActionResult> ActualizarCliente([FromBody] GuardarClienteRequest? request, CancellationToken cancellationToken)
         {
-            try
-            {
-                cliente.UrlUbicacion = NormalizarUrlUbicacion(cliente.UrlUbicacion);
-                if (!EsUrlUbicacionValida(cliente.UrlUbicacion))
-                    return Json(new { Success = false, Message = "La URL de ubicación no es válida. Use una dirección que inicie con http:// o https://." });
-
-                await _unitOfWork.DatosGeneralesCliente.ActualizarDatosCliente(cliente, credito);
-                _unitOfWork.Dispose();
-
-                return Json(new { Success = true });
-            }
-            catch (Exception ex)
-            {
-                return Json(new { Success = false, Message = ex.Message });
-            }
+            return GuardarClienteAsync(request, OperacionGuardadoCliente.ActualizarCliente, cancellationToken);
         }
 
-        /// <summary>
-        /// Crea una nueva solicitud de credito para un cliente nuevo.
-        /// </summary>
-        /// <param name="cliente">Objeto cliente</param>
-        /// <param name="credito">Objeto credito</param>
-        /// <param name="geoData">Objeto con datos de geolocalizacion</param>
-        /// <returns></returns>
         [HttpPost]
-        public async Task<IActionResult> CrearCliente(DatosGeneralesCliente cliente, SolicitudCredito credito, string accion, GeoData geoData)
+        [ValidateAntiForgeryToken]
+        public Task<IActionResult> CrearCliente([FromBody] GuardarClienteRequest? request, CancellationToken cancellationToken)
         {
+            return GuardarClienteAsync(request, OperacionGuardadoCliente.CrearCliente, cancellationToken);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public Task<IActionResult> CrearSolicitud([FromBody] GuardarClienteRequest? request, CancellationToken cancellationToken)
+        {
+            return GuardarClienteAsync(request, OperacionGuardadoCliente.CrearSolicitud, cancellationToken);
+        }
+
+        private async Task<IActionResult> GuardarClienteAsync(
+            GuardarClienteRequest? request,
+            OperacionGuardadoCliente operacion,
+            CancellationToken cancellationToken)
+        {
+            if (!ModelState.IsValid || request?.Cliente == null || request.SolicitudGuardado == Guid.Empty)
+                return BadRequest(new { success = false, message = "Verifique los campos obligatorios, los formatos y las longitudes del formulario." });
+
+            request.Cliente.UrlUbicacion = NormalizarUrlUbicacion(request.Cliente.UrlUbicacion);
+            if (!EsUrlUbicacionValida(request.Cliente.UrlUbicacion))
+                return BadRequest(new { success = false, message = "La URL de ubicación no es válida. Use una dirección que inicie con http:// o https://." });
+
+            if (!EsCedulaClienteValida(request.Cliente.Cedula)
+                || (request.Cliente.IdEstadoCivil is 1 or 3 && !EsCedulaClienteValida(request.Cliente.Conyugue?.Cedula)))
+            {
+                return BadRequest(new { success = false, message = "Verifique la cédula del cliente y, cuando corresponda, la del cónyuge." });
+            }
+
             try
             {
-                cliente.UrlUbicacion = NormalizarUrlUbicacion(cliente.UrlUbicacion);
-                if (!EsUrlUbicacionValida(cliente.UrlUbicacion))
-                    return Json(new { Success = false, Message = "La URL de ubicación no es válida. Use una dirección que inicie con http:// o https://." });
-
-                //Validar que el cliente con la cedula no exista.
-                DatosGeneralesCliente clienteActual = await _unitOfWork.DatosGeneralesCliente.ObtenerClientePorCedula(cliente.Cedula);
-                if (clienteActual != null && clienteActual.Id > 0)
+                var resultado = await _clienteGuardado.GuardarAsync(request, operacion, _userLoggedId, cancellationToken);
+                return StatusCode(resultado.Codigo, new
                 {
-                    return Json(new { Success = false, Message = "El cliente nuevo que intenta agregar ya existe!" });
-                }
-
-                await _unitOfWork.DatosGeneralesCliente.CrearDatosGeneralesCliente(cliente, credito);
-                var result = await _context.Database.ExecuteSqlRawAsync("EXEC Credito.PostCreateCredito @IdCredito", new Microsoft.Data.SqlClient.SqlParameter
-                {
-                    ParameterName = "IdCredito",
-                    Value = credito.Id,
-                    SqlDbType = System.Data.SqlDbType.Int
+                    success = resultado.Codigo == StatusCodes.Status200OK,
+                    message = resultado.Message,
+                    id = resultado.Id,
+                    idSolicitud = resultado.IdSolicitud,
+                    reintento = resultado.Reintento
                 });
-
-                try
-                {
-                    //Crear los datos de geolocalizacion.
-                    if (!string.IsNullOrEmpty(geoData.Latitud))
-                    {
-                        geoData.IdReferencia = cliente.Id;
-                        await _unitOfWork.GeoData.Create(geoData);
-                        await _unitOfWork.SaveChangesAsync();
-                    }
-                }
-                catch (Exception)
-                {
-                }
-
-                _unitOfWork.Dispose();
-                return Json(new { Success = true, Id = cliente.Id, IdSolicitud = credito.Id });
             }
-            catch (Exception ex)
+            catch (SqlException ex)
             {
-                return Json(new { Success = false, Message = ex.Message });
+                _logger.LogError("Error SQL {Numero} en la operación de guardado de cliente {Operacion}.", ex.Number, operacion);
+                return StatusCode(StatusCodes.Status500InternalServerError,
+                    new { success = false, message = "No se pudo confirmar el guardado. Vuelva a intentar desde esta pantalla." });
             }
         }
 
-        /// <summary>
-        /// Crea una nueva solicitud de credito para un cliente existente.
-        /// </summary>
-        /// <param name="cliente"></param>
-        /// <param name="credito"></param>
-        /// <param name="accion"></param>
-        /// <returns></returns>
-        [HttpPost]
-        public async Task<IActionResult> CrearSolicitud(DatosGeneralesCliente cliente, SolicitudCredito credito, string accion, GeoData geoData)
+        private static bool EsCedulaClienteValida(string? cedula)
         {
-            try
-            {
-                cliente.UrlUbicacion = NormalizarUrlUbicacion(cliente.UrlUbicacion);
-                if (!EsUrlUbicacionValida(cliente.UrlUbicacion))
-                    return Json(new { Success = false, Message = "La URL de ubicación no es válida. Use una dirección que inicie con http:// o https://." });
+            if (cedula == null || !System.Text.RegularExpressions.Regex.IsMatch(cedula, @"\A[0-9]{3}-[0-9]{6}-[0-9]{4}[A-Ya-y]\z"))
+                return false;
 
-                accion = accion + "";
-                if ((accion.ToLower().Equals("represtamo") || accion.ToLower().Equals("reestructuracion")) && cliente.Id > 0)
-                {
-                    credito.TipoCredito = accion.ToUpper();
-                }
-
-                await _unitOfWork.DatosGeneralesCliente.CrearDatosGeneralesCliente(cliente, credito);
-                var result = await _context.Database.ExecuteSqlRawAsync("EXEC Credito.PostCreateCredito @IdCredito", new Microsoft.Data.SqlClient.SqlParameter
-                {
-                    ParameterName = "IdCredito",
-                    Value = credito.Id,
-                    SqlDbType = System.Data.SqlDbType.Int
-                });
-
-                _unitOfWork.Dispose();
-                return Json(new { Success = true, Id = cliente.Id, IdSolicitud = credito.Id });
-            }
-            catch (Exception ex)
-            {
-                return Json(new { Success = false, Message = ex.Message });
-            }
+            const string letras = "ABCDEFGHJKLMNPQRSTUVWXY";
+            var digitos = cedula[..^1].Replace("-", string.Empty);
+            return long.TryParse(digitos, out var numero)
+                && letras[(int)(numero % letras.Length)] == char.ToUpperInvariant(cedula[^1]);
         }
 
-        private static bool EsUrlUbicacionValida(string url)
+        private static bool EsUrlUbicacionValida(string? url)
         {
             if (string.IsNullOrWhiteSpace(url))
                 return true;
@@ -988,7 +945,7 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 && !string.IsNullOrWhiteSpace(uri.Host);
         }
 
-        private static string NormalizarUrlUbicacion(string url)
+        private static string? NormalizarUrlUbicacion(string? url)
         {
             if (string.IsNullOrWhiteSpace(url))
                 return null;

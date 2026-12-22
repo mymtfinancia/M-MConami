@@ -11,6 +11,7 @@ using System.IO.Compression;
 using System.Text;
 using System.Text.Json.Serialization;
 using taurus_cm.Data;
+using taurus_cm.DataAccess.Cliente;
 using taurus_cm.Services.RecursosHumanos;
 using taurus_cm.Utils.Injections;
 using taurus_cm.Utils.Services;
@@ -135,6 +136,7 @@ builder.Host.UseSerilog(((ctx, lc) => lc
 //Dependencias personalizadas
 builder.Services.AddScoped<IApplicationUser, ApplicationUser>();
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddScoped<ClienteGuardadoDataAccess>();
 builder.Services.AddScoped<IReportsRepository, ReportsRepository>();
 builder.Services.AddTransient<IEmailSender, EmailSender>();
 
