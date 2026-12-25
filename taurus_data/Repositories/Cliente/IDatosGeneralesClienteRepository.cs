@@ -11,6 +11,7 @@ namespace taurus_data.Interfaces
         Task<IEnumerable<SolicitudCreditoV>> ObtenerCreditosPorCliente(int id);
         Task<ModeloCliente> ObtenerDatosCredito(int id, int idSoliitud);
         Task<ModeloCliente> ObtenerResumenCliente(int id);
+        Task RecalcularTotalesInformacionFinancieraAsync(int idSolicitud, CancellationToken cancellationToken);
         Task<SP_CalcularCuotaResult> CalcularCuota(int modalidad, decimal capital, decimal seguro, decimal interesMensual, decimal plazoMeses, decimal cuotaDigitada, int diasDeCredito);
         Task<IEnumerable<DatosGeneralesColaboradorV>> ObtenerColaboradores();
         Task<IEnumerable<InformacionClienteV>> ObtenerInfoClienteMultiple();

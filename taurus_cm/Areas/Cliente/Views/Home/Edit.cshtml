@@ -1,6 +1,7 @@
 ﻿@model ModeloCliente
 
 @addTagHelper Microsoft.AspNetCore.Mvc.TagHelpers.ScriptTagHelper, Microsoft.AspNetCore.Mvc.TagHelpers
+@addTagHelper Microsoft.AspNetCore.Mvc.TagHelpers.LinkTagHelper, Microsoft.AspNetCore.Mvc.TagHelpers
 
 @{
     ViewData["Title"] = "Cliente";
@@ -566,6 +567,10 @@
                     </div>
                 </div>
 
+                @await Html.PartialAsync("_InformacionFinanciera",
+                    ViewData["InformacionFinanciera"] as taurus_cm.Models.Cliente.InformacionFinancieraInput
+                    ?? new taurus_cm.Models.Cliente.InformacionFinancieraInput())
+
                 <div class="seccion-datos-credito">
                     <div class="card mb-4">
                         <h5 class="card-header text-info">
@@ -934,7 +939,7 @@
     <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css" />
     <link rel="stylesheet" href="~/assets/vendor/libs/sweetalert2/sweetalert2.css">
 
-    <link rel="stylesheet" href="~/Areas/Cliente/Home/home.css?v=2.0">
+    <link rel="stylesheet" href="~/Areas/Cliente/Home/home.css" asp-append-version="true">
 
     <style>
         input, 

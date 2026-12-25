@@ -412,6 +412,10 @@ $(document).ready(function () {
             toastr.warning("ALERTA: Debe ingresar una cédula válida para el conyugue!");
             return;
         }
+        const seccionFinanciera = document.getElementById('informacion-financiera');
+        if (seccionFinanciera && !validarInformacionFinanciera(seccionFinanciera)) {
+            return;
+        }
         const modelo = crearObjetoNuevoCliente();
         const { Nombres, SegundoNombre, Apellidos, SegundoApellido, UrlUbicacion: urlUbicacion } = modelo.cliente;
         if (!Nombres || !Apellidos) {
@@ -661,6 +665,194 @@ function actualizarCedulaConyugueRequerida() {
     }
 }
 
+function validarInformacionFinanciera(seccion) {
+    for (const campo of seccion.querySelectorAll('input')) {
+        if (!campo.reportValidity()) {
+            return false;
+        }
+    }
+
+    for (const fila of seccion.querySelectorAll('#fin-tabla-ventas tbody tr')) {
+        const producto = fila.querySelector('[data-fin-venta="Producto"]');
+        const tieneImportes = [...fila.querySelectorAll('input[type="number"]')].some(campo => campo.value !== '');
+        if (tieneImportes && !producto.value.trim()) {
+            toastr.warning('Ingrese el producto o servicio de la fila de ventas.');
+            producto.focus();
+            return false;
+        }
+    }
+
+    const otros = seccion.querySelector('[data-fin-datos="OtrosEgresos"]');
+    const descripcion = seccion.querySelector('[data-fin-datos="DescripcionOtrosEgresos"]');
+    if (Number(otros.value) > 0 && !descripcion.value.trim()) {
+        toastr.warning('Describa los otros egresos.');
+        descripcion.focus();
+        return false;
+    }
+
+    return true;
+}
+
+function obtenerCamposFinancieros(contenedor, atributo) {
+    return Object.fromEntries([...contenedor.querySelectorAll('[' + atributo + ']')]
+        .map(campo => [campo.getAttribute(atributo), campo.value.trim() || null]));
+}
+
+function obtenerInformacionFinanciera() {
+    const seccion = document.getElementById('informacion-financiera');
+    if (!seccion) {
+        return null;
+    }
+
+    const estacionalidad = obtenerCamposFinancieros(seccion, 'data-fin-estacionalidad');
+    for (const dia of seccion.querySelectorAll('[data-fin-dia]:checked')) {
+        estacionalidad[dia.dataset.finDia] = dia.value || null;
+    }
+
+    const ventas = [...seccion.querySelectorAll('#fin-tabla-ventas tbody tr')]
+        .map(fila => obtenerCamposFinancieros(fila, 'data-fin-venta'))
+        .filter(venta => venta.Producto);
+
+    return {
+        Datos: obtenerCamposFinancieros(seccion, 'data-fin-datos'),
+        Estacionalidad: estacionalidad,
+        Compras: obtenerCamposFinancieros(seccion, 'data-fin-compras'),
+        Ventas: ventas
+    };
+}
+
+// Trabajar en centavos enteros evita los errores de redondeo de Number.
+function centavosFinancieros(valor) {
+    const texto = valorNumericoFormulario(valor);
+    const partes = texto && /^([+-]?)(\d*)(?:\.(\d*))?(?:[eE]([+-]?\d+))?$/.exec(texto);
+    if (!partes || (!partes[2] && !partes[3])) {
+        return null;
+    }
+
+    const fraccion = partes[3] || '';
+    const desplazamiento = Number(partes[4] || 0) + 2 - fraccion.length;
+    if (!Number.isInteger(desplazamiento) || Math.abs(desplazamiento) > 100) {
+        return null;
+    }
+
+    let centavos = BigInt(partes[2] + fraccion);
+    if (desplazamiento >= 0) {
+        centavos *= 10n ** BigInt(desplazamiento);
+    } else {
+        const divisor = 10n ** BigInt(-desplazamiento);
+        centavos = (centavos + divisor / 2n) / divisor;
+    }
+
+    return partes[1] === '-' ? -centavos : centavos;
+}
+
+function formatearCentavosFinancieros(centavos) {
+    if (centavos === null) {
+        return '';
+    }
+
+    const absoluto = centavos < 0n ? -centavos : centavos;
+    return (centavos < 0n ? '-' : '') + (absoluto / 100n).toLocaleString('en-US')
+        + '.' + (absoluto % 100n).toString().padStart(2, '0');
+}
+
+function calcularTotalesFinancieros(informacion, valorCuota, modalidad, diasCredito) {
+    const datos = informacion.Datos;
+    const sumar = (valores, campos) => campos.reduce(
+        (total, campo) => total + (centavosFinancieros(valores[campo]) ?? 0n), 0n);
+
+    // Redondear las ventas de cada producto a dos decimales antes de sumarlas.
+    const ventas = informacion.Ventas.reduce((total, venta) => {
+        const cantidad = centavosFinancieros(venta.CantidadMensual) ?? 0n;
+        const precio = centavosFinancieros(venta.PrecioUnitario) ?? 0n;
+        return total + (cantidad * precio + 50n) / 100n;
+    }, 0n);
+    const compras = sumar(informacion.Compras, ['Contado', 'Credito', 'Consignacion']);
+    const activos = sumar(datos, [
+        'EfectivoCaja', 'CuentasAhorro', 'CuentasCobrar', 'Inventarios', 'BienesMuebles', 'EquiposTrabajo', 'VehiculosMaquinaria', 'Terrenos', 'Edificios', 'Ganado', 'OtrosActivos'
+    ]);
+    const pasivos = sumar(datos, [
+        'PrestamosBancos', 'PrestamosInstituciones', 'PrestamosFamiliares', 'AdeudosCasasComerciales', 'CuentasPagarProveedores', 'AnticiposClientes', 'PasivoLaboral', 'GastosAcumulados', 'OtrosPasivos'
+    ]);
+    const ingresos = ventas + sumar(datos, [
+        'AportesConyuge', 'AportesFamiliares', 'RemesasFamiliares', 'PensionJubilacion', 'IngresosOtrosNegocios', 'SueldosSalarios', 'IngresosAlquiler', 'RemesasMesada'
+    ]);
+    const egresos = compras + sumar(datos, [
+        'GastosFamiliares', 'ServiciosBasicos', 'CuotasPrestamosVigentes', 'PagoEmpleados', 'EgresosAlquiler', 'PagoImpuestos', 'PagoInssInatec', 'PagoInssInatecEmpleado', 'OtrosEgresos'
+    ]);
+
+    const dias = valorNumericoFormulario(diasCredito);
+    const factorDiario = dias && /^\d+$/.test(dias) && BigInt(dias) > 0n ? BigInt(dias) : null;
+    const factores = { '1': factorDiario, '2': 4n, '3': 2n, '7': 2n, '4': 1n };
+    const factor = factores[modalidad] ?? null;
+    const cuota = centavosFinancieros(valorCuota);
+    const proyectada = cuota === null || factor === null ? null : cuota * factor;
+    const resultado = ingresos - egresos;
+    const capital = activos - pasivos;
+
+    return {
+        VentasMensualesNegocio: ventas,
+        ComprasMensualesMercaderia: compras,
+        TotalActivos: activos,
+        TotalIngresos: ingresos,
+        TotalPasivos: pasivos,
+        TotalEgresos: egresos,
+        ResultadoIngresosEgresos: resultado,
+        CuotaProyectadaMensual: proyectada,
+        DisponibilidadResultadoReal: proyectada === null ? null : resultado - proyectada,
+        Capital: capital,
+        TotalPasivoCapital: pasivos + capital
+    };
+}
+
+function actualizarTotalesFinancieros() {
+    const informacion = obtenerInformacionFinanciera();
+    if (!informacion) {
+        return;
+    }
+
+    const totales = calcularTotalesFinancieros(
+        informacion,
+        document.querySelector('.cuota-calculada')?.value,
+        document.querySelector('.forma-pago')?.value,
+        document.querySelector('.dias-credito')?.value);
+
+    for (const campo of document.querySelectorAll('[data-fin-total]')) {
+        campo.value = formatearCentavosFinancieros(totales[campo.dataset.finTotal]);
+    }
+}
+
+$(function () {
+    $('#informacion-financiera').on('input change',
+        '[data-fin-datos], [data-fin-compras], [data-fin-venta]', actualizarTotalesFinancieros);
+    $('.forma-pago, .dias-credito, .cuota-calculada, .plazo-meses, .monto-seguro')
+        .on('input change', actualizarTotalesFinancieros);
+    actualizarTotalesFinancieros();
+
+    // Ambas presentaciones mantienen la clasificación del mismo día.
+    $('.fin-tabla-estacionalidad').on('change', '[data-fin-dia]', function () {
+        document.getElementById('fin-movil-' + this.dataset.finDia).value = this.value;
+    });
+
+    $('#fin-dias-movil').on('change', '[data-fin-dia-movil]', function () {
+        const grupo = document.getElementsByName('fin-dia-' + this.dataset.finDiaMovil);
+        for (const opcion of grupo) {
+            opcion.checked = opcion.value === this.value;
+        }
+    });
+
+    $('#fin-agregar-venta').on('click', function () {
+        const plantilla = document.getElementById('fin-plantilla-venta');
+        document.querySelector('#fin-tabla-ventas tbody').appendChild(plantilla.content.cloneNode(true));
+        $('#fin-tabla-ventas tbody tr:last [data-fin-venta="Producto"]').trigger('focus');
+    });
+
+    $('#fin-tabla-ventas').on('click', '.fin-eliminar-venta', function () {
+        $(this).closest('tr').remove();
+        actualizarTotalesFinancieros();
+    });
+});
+
 function crearObjetoNuevoCliente() {
 
     const cliente = {};
@@ -715,6 +907,7 @@ function crearObjetoNuevoCliente() {
         cedulaFiador = cedulaFiador.replaceAll('_', '');
         credito = { Garantias: [], ConsultaCrediticia: [], ReferenciasPersonales: [] };
 
+        credito.InformacionFinanciera = obtenerInformacionFinanciera();
         credito.Id = document.querySelector('#form-solicitud-credito').attributes['data-id'].value;
         credito.FechaSolicitud = fechaIsoFormulario(document.querySelector('.fecha-solicitud').value);
         //
@@ -959,6 +1152,7 @@ function calcularCuota(modeloCuota) {
 
             $('.tasa-mensual').removeClass("required-field");
             $('.cuota-calculada').removeClass("required-field");
+            actualizarTotalesFinancieros();
         }
     });
 }

@@ -288,7 +288,13 @@ namespace taurus_cm.Areas.Credit.Controllers
                 //Las tablas de cliente y credito siempre deben tener el mismo oficial de credito asignado.
                 cliente.IdPromotor = credito.IdPromotor;
 
-                await _context.SaveChangesAsync();
+                await using (var transaccion = await _context.Database.BeginTransactionAsync(HttpContext.RequestAborted))
+                {
+                    await _context.SaveChangesAsync(HttpContext.RequestAborted);
+                    await _unitOfWork.DatosGeneralesCliente.RecalcularTotalesInformacionFinancieraAsync(
+                        dCredito.Id, HttpContext.RequestAborted);
+                    await transaccion.CommitAsync(HttpContext.RequestAborted);
+                }
                 await _context.DisposeAsync();
 
                 return Json(new { Success = true, Message = "OK" });

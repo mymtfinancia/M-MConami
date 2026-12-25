@@ -1,4 +1,5 @@
 -- Aplicar después de agregar-segundos-nombres-y-edad.sql y nombres-completos-en-consultas.sql.
+-- Aplicar también informacion-financiera.sql antes de esta definición.
 -- Requiere OPENJSON (compatibilidad 130+).
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
@@ -691,6 +692,191 @@ BEGIN
             WHERE NULLIF(TRIM(datos.Nombres), N'') IS NOT NULL;
         END;
 
+        -- Guardar la captura financiera dentro de la transacción de la solicitud.
+        -- Los consumidores anteriores pueden omitir la sección.
+        DECLARE @FinanzasJson nvarchar(max) = JSON_QUERY(@CreditoJson, '$.InformacionFinanciera');
+        IF @IdSolicitud > 0 AND @FinanzasJson IS NOT NULL
+        BEGIN
+            IF EXISTS (SELECT 1 FROM Credito.InformacionFinanciera WHERE IdSolicitudCredito = @IdSolicitud)
+            BEGIN
+                UPDATE destino
+                SET EfectivoCaja = datos.EfectivoCaja,
+                    CuentasAhorro = datos.CuentasAhorro,
+                    CuentasCobrar = datos.CuentasCobrar,
+                    Inventarios = datos.Inventarios,
+                    BienesMuebles = datos.BienesMuebles,
+                    EquiposTrabajo = datos.EquiposTrabajo,
+                    VehiculosMaquinaria = datos.VehiculosMaquinaria,
+                    Terrenos = datos.Terrenos,
+                    Edificios = datos.Edificios,
+                    Ganado = datos.Ganado,
+                    OtrosActivos = datos.OtrosActivos,
+                    PrestamosBancos = datos.PrestamosBancos,
+                    PrestamosInstituciones = datos.PrestamosInstituciones,
+                    PrestamosFamiliares = datos.PrestamosFamiliares,
+                    AdeudosCasasComerciales = datos.AdeudosCasasComerciales,
+                    CuentasPagarProveedores = datos.CuentasPagarProveedores,
+                    AnticiposClientes = datos.AnticiposClientes,
+                    PasivoLaboral = datos.PasivoLaboral,
+                    GastosAcumulados = datos.GastosAcumulados,
+                    OtrosPasivos = datos.OtrosPasivos,
+                    AportesConyuge = datos.AportesConyuge,
+                    AportesFamiliares = datos.AportesFamiliares,
+                    RemesasFamiliares = datos.RemesasFamiliares,
+                    PensionJubilacion = datos.PensionJubilacion,
+                    IngresosOtrosNegocios = datos.IngresosOtrosNegocios,
+                    SueldosSalarios = datos.SueldosSalarios,
+                    IngresosAlquiler = datos.IngresosAlquiler,
+                    RemesasMesada = datos.RemesasMesada,
+                    GastosFamiliares = datos.GastosFamiliares,
+                    ServiciosBasicos = datos.ServiciosBasicos,
+                    CuotasPrestamosVigentes = datos.CuotasPrestamosVigentes,
+                    PagoEmpleados = datos.PagoEmpleados,
+                    EgresosAlquiler = datos.EgresosAlquiler,
+                    PagoImpuestos = datos.PagoImpuestos,
+                    PagoInssInatec = datos.PagoInssInatec,
+                    PagoInssInatecEmpleado = datos.PagoInssInatecEmpleado,
+                    OtrosEgresos = datos.OtrosEgresos,
+                    DescripcionOtrosEgresos = datos.DescripcionOtrosEgresos,
+                    IdModificadoPor = @UsuarioId, ModificadoEn = @Ahora
+                FROM Credito.InformacionFinanciera AS destino
+                CROSS JOIN OPENJSON(@FinanzasJson, '$.Datos')
+                WITH
+                (
+                    EfectivoCaja decimal(18, 2),
+                    CuentasAhorro decimal(18, 2),
+                    CuentasCobrar decimal(18, 2),
+                    Inventarios decimal(18, 2),
+                    BienesMuebles decimal(18, 2),
+                    EquiposTrabajo decimal(18, 2),
+                    VehiculosMaquinaria decimal(18, 2),
+                    Terrenos decimal(18, 2),
+                    Edificios decimal(18, 2),
+                    Ganado decimal(18, 2),
+                    OtrosActivos decimal(18, 2),
+                    PrestamosBancos decimal(18, 2),
+                    PrestamosInstituciones decimal(18, 2),
+                    PrestamosFamiliares decimal(18, 2),
+                    AdeudosCasasComerciales decimal(18, 2),
+                    CuentasPagarProveedores decimal(18, 2),
+                    AnticiposClientes decimal(18, 2),
+                    PasivoLaboral decimal(18, 2),
+                    GastosAcumulados decimal(18, 2),
+                    OtrosPasivos decimal(18, 2),
+                    AportesConyuge decimal(18, 2),
+                    AportesFamiliares decimal(18, 2),
+                    RemesasFamiliares decimal(18, 2),
+                    PensionJubilacion decimal(18, 2),
+                    IngresosOtrosNegocios decimal(18, 2),
+                    SueldosSalarios decimal(18, 2),
+                    IngresosAlquiler decimal(18, 2),
+                    RemesasMesada decimal(18, 2),
+                    GastosFamiliares decimal(18, 2),
+                    ServiciosBasicos decimal(18, 2),
+                    CuotasPrestamosVigentes decimal(18, 2),
+                    PagoEmpleados decimal(18, 2),
+                    EgresosAlquiler decimal(18, 2),
+                    PagoImpuestos decimal(18, 2),
+                    PagoInssInatec decimal(18, 2),
+                    PagoInssInatecEmpleado decimal(18, 2),
+                    OtrosEgresos decimal(18, 2),
+                    DescripcionOtrosEgresos nvarchar(300)
+                ) AS datos
+                WHERE destino.IdSolicitudCredito = @IdSolicitud;
+            END;
+            ELSE
+            BEGIN
+                INSERT INTO Credito.InformacionFinanciera
+                    (IdSolicitudCredito, EfectivoCaja, CuentasAhorro, CuentasCobrar, Inventarios, BienesMuebles, EquiposTrabajo, VehiculosMaquinaria, Terrenos, Edificios, Ganado, OtrosActivos, PrestamosBancos, PrestamosInstituciones, PrestamosFamiliares, AdeudosCasasComerciales, CuentasPagarProveedores, AnticiposClientes, PasivoLaboral, GastosAcumulados, OtrosPasivos, AportesConyuge, AportesFamiliares, RemesasFamiliares, PensionJubilacion, IngresosOtrosNegocios, SueldosSalarios, IngresosAlquiler, RemesasMesada, GastosFamiliares, ServiciosBasicos, CuotasPrestamosVigentes, PagoEmpleados, EgresosAlquiler, PagoImpuestos, PagoInssInatec, PagoInssInatecEmpleado, OtrosEgresos, DescripcionOtrosEgresos, IdCreadoPor, CreadoEn, IdModificadoPor, ModificadoEn)
+                SELECT @IdSolicitud, datos.EfectivoCaja, datos.CuentasAhorro, datos.CuentasCobrar, datos.Inventarios, datos.BienesMuebles, datos.EquiposTrabajo, datos.VehiculosMaquinaria, datos.Terrenos, datos.Edificios, datos.Ganado, datos.OtrosActivos, datos.PrestamosBancos, datos.PrestamosInstituciones, datos.PrestamosFamiliares, datos.AdeudosCasasComerciales, datos.CuentasPagarProveedores, datos.AnticiposClientes, datos.PasivoLaboral, datos.GastosAcumulados, datos.OtrosPasivos, datos.AportesConyuge, datos.AportesFamiliares, datos.RemesasFamiliares, datos.PensionJubilacion, datos.IngresosOtrosNegocios, datos.SueldosSalarios, datos.IngresosAlquiler, datos.RemesasMesada, datos.GastosFamiliares, datos.ServiciosBasicos, datos.CuotasPrestamosVigentes, datos.PagoEmpleados, datos.EgresosAlquiler, datos.PagoImpuestos, datos.PagoInssInatec, datos.PagoInssInatecEmpleado, datos.OtrosEgresos, datos.DescripcionOtrosEgresos, @UsuarioId, @Ahora, @UsuarioId, @Ahora
+                FROM OPENJSON(@FinanzasJson, '$.Datos')
+                WITH
+                (
+                    EfectivoCaja decimal(18, 2),
+                    CuentasAhorro decimal(18, 2),
+                    CuentasCobrar decimal(18, 2),
+                    Inventarios decimal(18, 2),
+                    BienesMuebles decimal(18, 2),
+                    EquiposTrabajo decimal(18, 2),
+                    VehiculosMaquinaria decimal(18, 2),
+                    Terrenos decimal(18, 2),
+                    Edificios decimal(18, 2),
+                    Ganado decimal(18, 2),
+                    OtrosActivos decimal(18, 2),
+                    PrestamosBancos decimal(18, 2),
+                    PrestamosInstituciones decimal(18, 2),
+                    PrestamosFamiliares decimal(18, 2),
+                    AdeudosCasasComerciales decimal(18, 2),
+                    CuentasPagarProveedores decimal(18, 2),
+                    AnticiposClientes decimal(18, 2),
+                    PasivoLaboral decimal(18, 2),
+                    GastosAcumulados decimal(18, 2),
+                    OtrosPasivos decimal(18, 2),
+                    AportesConyuge decimal(18, 2),
+                    AportesFamiliares decimal(18, 2),
+                    RemesasFamiliares decimal(18, 2),
+                    PensionJubilacion decimal(18, 2),
+                    IngresosOtrosNegocios decimal(18, 2),
+                    SueldosSalarios decimal(18, 2),
+                    IngresosAlquiler decimal(18, 2),
+                    RemesasMesada decimal(18, 2),
+                    GastosFamiliares decimal(18, 2),
+                    ServiciosBasicos decimal(18, 2),
+                    CuotasPrestamosVigentes decimal(18, 2),
+                    PagoEmpleados decimal(18, 2),
+                    EgresosAlquiler decimal(18, 2),
+                    PagoImpuestos decimal(18, 2),
+                    PagoInssInatec decimal(18, 2),
+                    PagoInssInatecEmpleado decimal(18, 2),
+                    OtrosEgresos decimal(18, 2),
+                    DescripcionOtrosEgresos nvarchar(300)
+                ) AS datos;
+            END;
+
+            DELETE FROM Credito.EstacionalidadVentas WHERE IdSolicitudCredito = @IdSolicitud;
+            INSERT INTO Credito.EstacionalidadVentas (IdSolicitudCredito, MontoNormal, MontoAlta, MontoBaja, Lunes, Martes, Miercoles, Jueves, Viernes, Sabado, Domingo)
+            SELECT @IdSolicitud, datos.MontoNormal, datos.MontoAlta, datos.MontoBaja, datos.Lunes, datos.Martes, datos.Miercoles, datos.Jueves, datos.Viernes, datos.Sabado, datos.Domingo
+            FROM OPENJSON(@FinanzasJson, '$.Estacionalidad')
+            WITH
+            (
+                    MontoNormal decimal(18, 2),
+                    MontoAlta decimal(18, 2),
+                    MontoBaja decimal(18, 2),
+                    Lunes tinyint,
+                    Martes tinyint,
+                    Miercoles tinyint,
+                    Jueves tinyint,
+                    Viernes tinyint,
+                    Sabado tinyint,
+                    Domingo tinyint
+            ) AS datos;
+
+            DELETE FROM Credito.FrecuenciaCompras WHERE IdSolicitudCredito = @IdSolicitud;
+            INSERT INTO Credito.FrecuenciaCompras (IdSolicitudCredito, Contado, Credito, Consignacion)
+            SELECT @IdSolicitud, datos.Contado, datos.Credito, datos.Consignacion
+            FROM OPENJSON(@FinanzasJson, '$.Compras')
+            WITH
+            (
+                    Contado decimal(18, 2),
+                    Credito decimal(18, 2),
+                    Consignacion decimal(18, 2)
+            ) AS datos;
+
+            DELETE FROM Credito.DetalleVentasMensuales WHERE IdSolicitudCredito = @IdSolicitud;
+            INSERT INTO Credito.DetalleVentasMensuales (IdSolicitudCredito, Orden, Producto, CantidadMensual, PrecioUnitario, CostoUnitario)
+            SELECT @IdSolicitud, CONVERT(int, fila.[key]), datos.Producto, datos.CantidadMensual, datos.PrecioUnitario, datos.CostoUnitario
+            FROM OPENJSON(@FinanzasJson, '$.Ventas') AS fila
+            CROSS APPLY OPENJSON(fila.[value])
+            WITH
+            (
+                    Producto nvarchar(200),
+                    CantidadMensual decimal(18, 2),
+                    PrecioUnitario decimal(18, 2),
+                    CostoUnitario decimal(18, 2)
+            ) AS datos;
+
+        END;
+
         IF @Operacion IN (1, 2)
             EXEC Credito.PostCreateCredito @IdCredito = @IdSolicitud;
         ELSE
@@ -711,6 +897,10 @@ BEGIN
             SELECT Latitud, Longitud, 2, @IdCliente, @Ahora, @UsuarioId
             FROM OPENJSON(@GeoJson) WITH (Latitud varchar(50), Longitud varchar(50));
         END;
+
+        -- La cuota y los demás datos ya están persistidos en esta misma transacción.
+        IF @IdSolicitud > 0
+            EXEC Credito.RecalcularTotalesInformacionFinanciera @IdSolicitudCredito = @IdSolicitud;
 
         -- La pantalla redirige y notifica una solicitud nueva solo si recibe su ID.
         SET @IdSolicitud = CASE WHEN @Operacion IN (1, 2) THEN @IdSolicitud ELSE 0 END;

@@ -1,0 +1,381 @@
+@model taurus_cm.Models.Cliente.InformacionFinancieraInput
+@using System.Globalization
+@{
+    string Importe(decimal? valor) => valor?.ToString("0.00", CultureInfo.InvariantCulture) ?? "";
+    var dias = new[] { "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo" };
+    var clavesDias = new[] { "Lunes", "Martes", "Miercoles", "Jueves", "Viernes", "Sabado", "Domingo" };
+    var seleccionDias = new[] { Model.Estacionalidad.Lunes, Model.Estacionalidad.Martes, Model.Estacionalidad.Miercoles, Model.Estacionalidad.Jueves, Model.Estacionalidad.Viernes, Model.Estacionalidad.Sabado, Model.Estacionalidad.Domingo };
+    var niveles = new[] { "Normal", "Alta", "Baja", "Cerrado", "Sin información" };
+    var montos = new[] { Model.Estacionalidad.MontoNormal, Model.Estacionalidad.MontoAlta, Model.Estacionalidad.MontoBaja };
+    var clavesMontos = new[] { "MontoNormal", "MontoAlta", "MontoBaja" };
+}
+<div class="card mb-4" id="informacion-financiera">
+    <h5 class="card-header text-info"><i class="fas fa-chart-line"></i> Información financiera</h5>
+    <div class="card-body">
+        <p class="text-muted">Deje en blanco los datos que desconoce. Registre 0 cuando el cliente declare un importe de cero.</p>
+        <h6 class="text-success">Estacionalidad de las ventas (diarias)</h6>
+        <div class="table-responsive">
+            <table class="table table-sm table-bordered fin-tabla-estacionalidad">
+                <thead><tr><th>Característica</th><th>Monto diario (C$)</th>
+                    @foreach (var dia in dias)
+                    {
+                        <th class="text-center">@dia</th>
+                    }
+                </tr></thead>
+                <tbody>
+                    @for (int i = 0; i < niveles.Length; i++)
+                    {
+                        <tr class="@(i >= montos.Length ? "fin-nivel-sin-monto" : "")">
+                            <th scope="row">@niveles[i]</th>
+                            <td>
+                                @if (i < montos.Length)
+                                {
+                                    <input class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01" inputmode="decimal"
+                                           aria-label="Monto diario @niveles[i]" data-fin-estacionalidad="@clavesMontos[i]" value="@Importe(montos[i])">
+                                }
+                            </td>
+                            @for (int j = 0; j < dias.Length; j++)
+                            {
+                                var sinInformacion = i == niveles.Length - 1;
+                                <td class="text-center align-middle fin-dia-celda">
+                                    <input type="radio" name="fin-dia-@clavesDias[j]" data-fin-dia="@clavesDias[j]" value="@(sinInformacion ? "" : (i + 1).ToString())"
+                                           aria-label="@dias[j]: @niveles[i]" checked="@(sinInformacion ? seleccionDias[j] == null : seleccionDias[j] == i + 1)">
+                                </td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="fin-dias-movil" id="fin-dias-movil">
+            <h6 class="mb-3">Característica de ventas por día</h6>
+            <div class="form-row">
+                @for (int j = 0; j < dias.Length; j++)
+                {
+                    <div class="form-group col-12 col-sm-6">
+                        <label for="fin-movil-@clavesDias[j]" class="form-label">@dias[j]</label>
+                        <select id="fin-movil-@clavesDias[j]" class="form-control" data-fin-dia-movil="@clavesDias[j]">
+                            @for (int i = 0; i < niveles.Length; i++)
+                            {
+                                var sinInformacion = i == niveles.Length - 1;
+                                <option value="@(sinInformacion ? "" : (i + 1).ToString())"
+                                        selected="@(sinInformacion ? seleccionDias[j] == null : seleccionDias[j] == i + 1)">@niveles[i]</option>
+                            }
+                        </select>
+                    </div>
+                }
+            </div>
+        </div>
+        <hr>
+        <h6 class="text-success">Ventas y costo de ventas mensual</h6>
+        <div class="table-responsive">
+            <table class="table table-sm table-bordered" id="fin-tabla-ventas">
+                <thead><tr><th>Producto o servicio</th><th>Cantidad mensual</th><th>Precio unitario (C$)</th><th>Costo unitario (C$)</th><th></th></tr></thead>
+                <tbody>
+                    @foreach (var venta in Model.Ventas)
+                    {
+                        @await Html.PartialAsync("_DetalleVentaFinanciera", venta)
+                    }
+                </tbody>
+            </table>
+        </div>
+        <template id="fin-plantilla-venta">
+            @await Html.PartialAsync("_DetalleVentaFinanciera", new taurus_cm.Models.Cliente.DetalleVentaMensualInput())
+        </template>
+        <button type="button" class="btn btn-outline-success btn-sm" id="fin-agregar-venta"><i class="fas fa-plus"></i> Agregar producto o servicio</button>
+        <hr>
+        <h6 class="text-success">Frecuencia de compras</h6>
+        <div class="table-responsive">
+            <table class="table table-sm table-bordered">
+                <thead><tr><th>Modalidad</th><th>Monto mensual (C$)</th></tr></thead>
+                <tbody>
+                    <tr>
+                        <th scope="row"><label for="fin-Contado">Contado</label></th>
+                        <td><input id="fin-Contado" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                                   inputmode="decimal" data-fin-compras="Contado" value="@Importe(Model.Compras.Contado)"></td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><label for="fin-Credito">Crédito</label></th>
+                        <td><input id="fin-Credito" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                                   inputmode="decimal" data-fin-compras="Credito" value="@Importe(Model.Compras.Credito)"></td>
+                    </tr>
+                    <tr>
+                        <th scope="row"><label for="fin-Consignacion">Consignación</label></th>
+                        <td><input id="fin-Consignacion" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                                   inputmode="decimal" data-fin-compras="Consignacion" value="@Importe(Model.Compras.Consignacion)"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <hr>
+        <h6 class="text-success">Información financiera del cliente</h6>
+        <p class="text-muted">Los activos y pasivos corresponden a la fecha de evaluación. Registre los ingresos y egresos mensuales en córdobas.</p>
+        <h6 class="mt-3">Activos</h6>
+        <div class="form-row">
+            <div class="form-group col-md-4">
+                <label for="fin-EfectivoCaja" class="form-label">Efectivo en caja (C$)</label>
+                <input id="fin-EfectivoCaja" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="EfectivoCaja" value="@Importe(Model.Datos.EfectivoCaja)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-CuentasAhorro" class="form-label">Cuentas de ahorro (C$)</label>
+                <input id="fin-CuentasAhorro" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="CuentasAhorro" value="@Importe(Model.Datos.CuentasAhorro)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-CuentasCobrar" class="form-label">Cuentas por cobrar (C$)</label>
+                <input id="fin-CuentasCobrar" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="CuentasCobrar" value="@Importe(Model.Datos.CuentasCobrar)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-Inventarios" class="form-label">Inventarios (C$)</label>
+                <input id="fin-Inventarios" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="Inventarios" value="@Importe(Model.Datos.Inventarios)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-BienesMuebles" class="form-label">Bienes muebles (C$)</label>
+                <input id="fin-BienesMuebles" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="BienesMuebles" value="@Importe(Model.Datos.BienesMuebles)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-EquiposTrabajo" class="form-label">Equipos de trabajo (C$)</label>
+                <input id="fin-EquiposTrabajo" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="EquiposTrabajo" value="@Importe(Model.Datos.EquiposTrabajo)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-VehiculosMaquinaria" class="form-label">Vehículos y maquinaria (C$)</label>
+                <input id="fin-VehiculosMaquinaria" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="VehiculosMaquinaria" value="@Importe(Model.Datos.VehiculosMaquinaria)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-Terrenos" class="form-label">Terrenos (C$)</label>
+                <input id="fin-Terrenos" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="Terrenos" value="@Importe(Model.Datos.Terrenos)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-Edificios" class="form-label">Edificios (C$)</label>
+                <input id="fin-Edificios" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="Edificios" value="@Importe(Model.Datos.Edificios)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-Ganado" class="form-label">Ganado mayor y menor (C$)</label>
+                <input id="fin-Ganado" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="Ganado" value="@Importe(Model.Datos.Ganado)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-OtrosActivos" class="form-label">Otros activos (C$)</label>
+                <input id="fin-OtrosActivos" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="OtrosActivos" value="@Importe(Model.Datos.OtrosActivos)">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group col-md-4">
+                <label class="form-label font-weight-bold" for="fin-total-TotalActivos">Total activos (C$)</label>
+                <input id="fin-total-TotalActivos" class="form-control fin-total-calculado font-weight-bold" type="text" readonly
+                       data-fin-total="TotalActivos" value="@Model.Resultados.TotalActivos">
+            </div>
+        </div>
+        <h6 class="mt-3">Pasivos</h6>
+        <div class="form-row">
+            <div class="form-group col-md-4">
+                <label for="fin-PrestamosBancos" class="form-label">Préstamos a bancos (C$)</label>
+                <input id="fin-PrestamosBancos" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="PrestamosBancos" value="@Importe(Model.Datos.PrestamosBancos)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-PrestamosInstituciones" class="form-label">Préstamos a instituciones financieras (C$)</label>
+                <input id="fin-PrestamosInstituciones" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="PrestamosInstituciones" value="@Importe(Model.Datos.PrestamosInstituciones)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-PrestamosFamiliares" class="form-label">Préstamos a prestamistas o familiares (C$)</label>
+                <input id="fin-PrestamosFamiliares" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="PrestamosFamiliares" value="@Importe(Model.Datos.PrestamosFamiliares)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-AdeudosCasasComerciales" class="form-label">Adeudos en casas comerciales (C$)</label>
+                <input id="fin-AdeudosCasasComerciales" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="AdeudosCasasComerciales" value="@Importe(Model.Datos.AdeudosCasasComerciales)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-CuentasPagarProveedores" class="form-label">Cuentas por pagar a proveedores (C$)</label>
+                <input id="fin-CuentasPagarProveedores" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="CuentasPagarProveedores" value="@Importe(Model.Datos.CuentasPagarProveedores)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-AnticiposClientes" class="form-label">Anticipos de clientes (C$)</label>
+                <input id="fin-AnticiposClientes" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="AnticiposClientes" value="@Importe(Model.Datos.AnticiposClientes)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-PasivoLaboral" class="form-label">Pasivo laboral (C$)</label>
+                <input id="fin-PasivoLaboral" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="PasivoLaboral" value="@Importe(Model.Datos.PasivoLaboral)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-GastosAcumulados" class="form-label">Gastos acumulados por pagar (C$)</label>
+                <input id="fin-GastosAcumulados" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="GastosAcumulados" value="@Importe(Model.Datos.GastosAcumulados)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-OtrosPasivos" class="form-label">Otros pasivos (C$)</label>
+                <input id="fin-OtrosPasivos" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="OtrosPasivos" value="@Importe(Model.Datos.OtrosPasivos)">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group col-md-4">
+                <label class="form-label font-weight-bold" for="fin-total-TotalPasivos">Total pasivos (C$)</label>
+                <input id="fin-total-TotalPasivos" class="form-control fin-total-calculado font-weight-bold" type="text" readonly
+                       data-fin-total="TotalPasivos" value="@Model.Resultados.TotalPasivos">
+            </div>
+            <div class="form-group col-md-4">
+                <label class="form-label font-weight-bold" for="fin-total-Capital">Capital (activos - pasivos) (C$)</label>
+                <input id="fin-total-Capital" class="form-control fin-total-calculado font-weight-bold" type="text" readonly
+                       data-fin-total="Capital" value="@Model.Resultados.Capital">
+            </div>
+            <div class="form-group col-md-4">
+                <label class="form-label font-weight-bold" for="fin-total-TotalPasivoCapital">Total pasivo + capital (C$)</label>
+                <input id="fin-total-TotalPasivoCapital" class="form-control fin-total-calculado font-weight-bold" type="text" readonly
+                       data-fin-total="TotalPasivoCapital" value="@Model.Resultados.TotalPasivoCapital">
+            </div>
+        </div>
+        <h6 class="mt-3">Ingresos mensuales</h6>
+        <div class="form-row">
+            <div class="form-group col-md-4">
+                <label class="form-label font-weight-bold" for="fin-total-VentasMensualesNegocio">Ventas de bienes o servicios del negocio (C$)</label>
+                <input id="fin-total-VentasMensualesNegocio" class="form-control fin-total-calculado font-weight-bold" type="text" readonly
+                       data-fin-total="VentasMensualesNegocio" value="@Model.Resultados.VentasMensualesNegocio">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-AportesConyuge" class="form-label">Aportes del cónyuge (C$)</label>
+                <input id="fin-AportesConyuge" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="AportesConyuge" value="@Importe(Model.Datos.AportesConyuge)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-AportesFamiliares" class="form-label">Aportes de hijos o familiares (C$)</label>
+                <input id="fin-AportesFamiliares" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="AportesFamiliares" value="@Importe(Model.Datos.AportesFamiliares)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-RemesasFamiliares" class="form-label">Remesas de hijos o familiares (C$)</label>
+                <input id="fin-RemesasFamiliares" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="RemesasFamiliares" value="@Importe(Model.Datos.RemesasFamiliares)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-PensionJubilacion" class="form-label">Pensión de jubilación (C$)</label>
+                <input id="fin-PensionJubilacion" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="PensionJubilacion" value="@Importe(Model.Datos.PensionJubilacion)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-IngresosOtrosNegocios" class="form-label">Ingresos de otros negocios (dividendos) (C$)</label>
+                <input id="fin-IngresosOtrosNegocios" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="IngresosOtrosNegocios" value="@Importe(Model.Datos.IngresosOtrosNegocios)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-SueldosSalarios" class="form-label">Sueldos y/o salarios del cliente (C$)</label>
+                <input id="fin-SueldosSalarios" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="SueldosSalarios" value="@Importe(Model.Datos.SueldosSalarios)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-IngresosAlquiler" class="form-label">Alquiler de vivienda, local o bienes (C$)</label>
+                <input id="fin-IngresosAlquiler" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="IngresosAlquiler" value="@Importe(Model.Datos.IngresosAlquiler)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-RemesasMesada" class="form-label">Remesas o mesada (C$)</label>
+                <input id="fin-RemesasMesada" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="RemesasMesada" value="@Importe(Model.Datos.RemesasMesada)">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group col-md-4">
+                <label class="form-label font-weight-bold" for="fin-total-TotalIngresos">Total de ingresos (C$)</label>
+                <input id="fin-total-TotalIngresos" class="form-control fin-total-calculado font-weight-bold" type="text" readonly
+                       data-fin-total="TotalIngresos" value="@Model.Resultados.TotalIngresos">
+            </div>
+        </div>
+        <h6 class="mt-3">Egresos mensuales</h6>
+        <div class="form-row">
+            <div class="form-group col-md-4">
+                <label class="form-label font-weight-bold" for="fin-total-ComprasMensualesMercaderia">Compras mensuales de mercadería (C$)</label>
+                <input id="fin-total-ComprasMensualesMercaderia" class="form-control fin-total-calculado font-weight-bold" type="text" readonly
+                       data-fin-total="ComprasMensualesMercaderia" value="@Model.Resultados.ComprasMensualesMercaderia">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-GastosFamiliares" class="form-label">Gastos familiares (alimentación, vestuario y salud) (C$)</label>
+                <input id="fin-GastosFamiliares" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="GastosFamiliares" value="@Importe(Model.Datos.GastosFamiliares)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-ServiciosBasicos" class="form-label">Servicios básicos (C$)</label>
+                <input id="fin-ServiciosBasicos" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="ServiciosBasicos" value="@Importe(Model.Datos.ServiciosBasicos)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-CuotasPrestamosVigentes" class="form-label">Cuotas de préstamos vigentes (negocio y hogar) (C$)</label>
+                <input id="fin-CuotasPrestamosVigentes" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="CuotasPrestamosVigentes" value="@Importe(Model.Datos.CuotasPrestamosVigentes)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-PagoEmpleados" class="form-label">Pago de empleados (C$)</label>
+                <input id="fin-PagoEmpleados" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="PagoEmpleados" value="@Importe(Model.Datos.PagoEmpleados)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-EgresosAlquiler" class="form-label">Alquiler de vivienda o local (C$)</label>
+                <input id="fin-EgresosAlquiler" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="EgresosAlquiler" value="@Importe(Model.Datos.EgresosAlquiler)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-PagoImpuestos" class="form-label">Pago de impuestos (C$)</label>
+                <input id="fin-PagoImpuestos" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="PagoImpuestos" value="@Importe(Model.Datos.PagoImpuestos)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-PagoInssInatec" class="form-label">Pago de INSS e INATEC (C$)</label>
+                <input id="fin-PagoInssInatec" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="PagoInssInatec" value="@Importe(Model.Datos.PagoInssInatec)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-PagoInssInatecEmpleado" class="form-label">Pago de INSS e INATEC como empleado (C$)</label>
+                <input id="fin-PagoInssInatecEmpleado" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="PagoInssInatecEmpleado" value="@Importe(Model.Datos.PagoInssInatecEmpleado)">
+            </div>
+            <div class="form-group col-md-4">
+                <label for="fin-OtrosEgresos" class="form-label">Otros egresos (C$)</label>
+                <input id="fin-OtrosEgresos" class="form-control" type="number" min="0" max="9999999999999999.99" step="0.01"
+                       inputmode="decimal" data-fin-datos="OtrosEgresos" value="@Importe(Model.Datos.OtrosEgresos)">
+            </div>
+            <div class="form-group col-md-8">
+                <label for="fin-descripcion" class="form-label">Descripción de otros egresos</label>
+                <input id="fin-descripcion" class="form-control" type="text" maxlength="300" data-fin-datos="DescripcionOtrosEgresos"
+                       value="@Model.Datos.DescripcionOtrosEgresos">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group col-md-4">
+                <label class="form-label font-weight-bold" for="fin-total-TotalEgresos">Total egresos (C$)</label>
+                <input id="fin-total-TotalEgresos" class="form-control fin-total-calculado font-weight-bold" type="text" readonly
+                       data-fin-total="TotalEgresos" value="@Model.Resultados.TotalEgresos">
+            </div>
+        </div>
+        <div class="form-row">
+            <div class="form-group col-md-4">
+                <label class="form-label font-weight-bold" for="fin-total-ResultadoIngresosEgresos">Resultado (ingresos - egresos) (C$)</label>
+                <input id="fin-total-ResultadoIngresosEgresos" class="form-control fin-total-calculado font-weight-bold" type="text" readonly
+                       data-fin-total="ResultadoIngresosEgresos" value="@Model.Resultados.ResultadoIngresosEgresos">
+            </div>
+            <div class="form-group col-md-4">
+                <label class="form-label font-weight-bold" for="fin-total-CuotaProyectadaMensual">Cuota proyectada del nuevo préstamo (mensual) (C$)</label>
+                <input id="fin-total-CuotaProyectadaMensual" class="form-control fin-total-calculado font-weight-bold" type="text" readonly
+                       data-fin-total="CuotaProyectadaMensual" value="@Model.Resultados.CuotaProyectadaMensual">
+            </div>
+            <div class="form-group col-md-4">
+                <label class="form-label font-weight-bold" for="fin-total-DisponibilidadResultadoReal">Disponibilidad / resultado real (C$)</label>
+                <input id="fin-total-DisponibilidadResultadoReal" class="form-control fin-total-calculado font-weight-bold" type="text" readonly
+                       data-fin-total="DisponibilidadResultadoReal" value="@Model.Resultados.DisponibilidadResultadoReal">
+            </div>
+        </div>
+    </div>
+</div>

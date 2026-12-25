@@ -9,3 +9,123 @@
         display: none !important;
     }
 }
+
+#informacion-financiera .fin-tabla-estacionalidad input[type="number"] {
+    min-width: 9rem;
+}
+
+#informacion-financiera #fin-tabla-ventas input {
+    min-width: 8rem;
+}
+
+#informacion-financiera #fin-tabla-ventas .fin-venta-producto input {
+    min-width: 12rem;
+}
+
+#informacion-financiera .fin-dias-movil,
+#informacion-financiera .fin-etiqueta-movil {
+    display: none;
+}
+
+#informacion-financiera .fin-total-calculado {
+    text-align: right;
+    background-color: #edf5ee;
+}
+
+@media (max-width: 991.98px) {
+    #informacion-financiera .fin-tabla-estacionalidad,
+    #informacion-financiera .fin-tabla-estacionalidad tbody,
+    #informacion-financiera #fin-tabla-ventas,
+    #informacion-financiera #fin-tabla-ventas tbody {
+        display: block;
+        border: 0;
+    }
+
+    #informacion-financiera .fin-tabla-estacionalidad thead,
+    #informacion-financiera .fin-tabla-estacionalidad .fin-dia-celda,
+    #informacion-financiera .fin-tabla-estacionalidad .fin-nivel-sin-monto,
+    #informacion-financiera #fin-tabla-ventas thead {
+        display: none;
+    }
+
+    #informacion-financiera .fin-tabla-estacionalidad tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        align-items: center;
+        gap: .75rem;
+        margin-bottom: .75rem;
+    }
+
+    #informacion-financiera .fin-tabla-estacionalidad th,
+    #informacion-financiera .fin-tabla-estacionalidad td {
+        padding: 0;
+        border: 0;
+    }
+
+    #informacion-financiera .fin-tabla-estacionalidad th::after {
+        content: " (C$/día)";
+        display: block;
+        font-weight: normal;
+        font-size: .875rem;
+    }
+
+    #informacion-financiera .fin-tabla-estacionalidad input[type="number"],
+    #informacion-financiera #fin-tabla-ventas input,
+    #informacion-financiera #fin-tabla-ventas .fin-venta-producto input {
+        width: 100%;
+        min-width: 0;
+    }
+
+    #informacion-financiera .fin-dias-movil {
+        display: block;
+    }
+
+    #informacion-financiera #fin-tabla-ventas tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .875rem;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        border: 1px solid #ddd;
+        border-radius: .375rem;
+    }
+
+    #informacion-financiera #fin-tabla-ventas td {
+        display: block;
+        min-width: 0;
+        padding: 0;
+        border: 0;
+    }
+
+    #informacion-financiera #fin-tabla-ventas td[data-etiqueta]::before {
+        content: attr(data-etiqueta);
+        display: block;
+        margin-bottom: .375rem;
+        font-weight: 500;
+    }
+
+    #informacion-financiera #fin-tabla-ventas .fin-venta-producto,
+    #informacion-financiera #fin-tabla-ventas .fin-venta-acciones {
+        grid-column: 1 / -1;
+    }
+
+    #informacion-financiera #fin-tabla-ventas .fin-venta-acciones {
+        text-align: right;
+    }
+
+    #informacion-financiera .fin-etiqueta-movil {
+        display: inline;
+    }
+}
+
+@media (max-width: 575.98px) {
+    #informacion-financiera #fin-tabla-ventas tr {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    #informacion-financiera .fin-dias-movil select,
+    #informacion-financiera input[data-fin-estacionalidad],
+    #informacion-financiera #fin-tabla-ventas input {
+        min-height: 2.75rem;
+    }
+}

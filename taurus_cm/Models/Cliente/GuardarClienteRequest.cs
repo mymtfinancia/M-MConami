@@ -147,6 +147,9 @@ namespace taurus_cm.Models.Cliente
 
         public int? IdConsultaCdr { get; init; }
 
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public InformacionFinancieraInput? InformacionFinanciera { get; init; }
+
         public FiadorInput Fiador { get; init; } = new();
         public NegocioInput Negocio { get; init; } = new();
         public IReadOnlyList<GarantiaInput> Garantias { get; init; } = [];

@@ -691,6 +691,17 @@ namespace taurus_cm.Areas.Cliente.Controllers
                 model.Departamentos = _context.Departamentos.OrderBy(a => a.Nombre).ToList();
             }
 
+            if (idSolicitud > 0 && !string.Equals(pageAction, "u_ficha", StringComparison.OrdinalIgnoreCase))
+            {
+                var informacionFinanciera = await _clienteGuardado.ObtenerInformacionFinancieraAsync(
+                    id, idSolicitud, _userLoggedId, (pageAction ?? string.Empty).Trim().ToLowerInvariant(),
+                    HttpContext.RequestAborted);
+                if (informacionFinanciera is null)
+                    return Forbid();
+
+                ViewData["InformacionFinanciera"] = informacionFinanciera;
+            }
+
             await _context.DisposeAsync();
 
             ViewBag.PageAction = pageAction;

@@ -54,6 +54,12 @@ namespace taurus_data.Repositories
             return modelo;
         }
 
+        public async Task RecalcularTotalesInformacionFinancieraAsync(int idSolicitud, CancellationToken cancellationToken)
+        {
+            await _dbContext.Database.ExecuteSqlInterpolatedAsync(
+                $"EXEC Credito.RecalcularTotalesInformacionFinanciera @IdSolicitudCredito = {idSolicitud}", cancellationToken);
+        }
+
         public async Task<SP_CalcularCuotaResult> CalcularCuota(int modalidad, decimal capital, decimal seguro, decimal interesMensual,
             decimal plazoMeses, decimal cuotaDigitada, int diasDeCredito)
         {
