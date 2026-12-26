@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using taurus_cm.Areas.Core.Controllers;
+using taurus_cm.DataAccess.Cliente;
+using taurus_cm.Models.Credit;
 using taurus_cm.Utils;
 using taurus_data.Constants;
 using taurus_data.Interfaces;
@@ -18,13 +20,16 @@ namespace taurus_cm.Areas.Credit.Controllers
         private readonly ILogger<HomeController> _logger;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IApplicationUser _applicationUser;
+        private readonly ClienteGuardadoDataAccess _clienteGuardado;
         public HomeController(ILogger<HomeController> logger, IUnitOfWork unitOfWork, credit_managerContext context,
-            IHttpContextAccessor accessor, IConfiguration configuration, IApplicationUser applicationUser) : base(accessor, configuration)
+            IHttpContextAccessor accessor, IConfiguration configuration, IApplicationUser applicationUser,
+            ClienteGuardadoDataAccess clienteGuardado) : base(accessor, configuration)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _context = context;
             _applicationUser = applicationUser;
+            _clienteGuardado = clienteGuardado;
         }
 
         public IActionResult Index()
@@ -92,14 +97,28 @@ namespace taurus_cm.Areas.Credit.Controllers
         /// <returns></returns>
         public async Task<IActionResult> VistaAprobacion(int idCliente, int idSolicitud)
         {
-            SolicitudCreditoV credito = _context.SolicitudCreditoV.Where(a => a.IdSolicitudCredito == idSolicitud).FirstOrDefault();
-            var colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
+            var credito = await _context.SolicitudCreditoV.AsNoTracking()
+                .FirstOrDefaultAsync(a => a.IdSolicitudCredito == idSolicitud && a.IdCliente == idCliente,
+                    HttpContext.RequestAborted);
 
             if (credito == null)
             {
                 _logger.LogError("No existe el credito", idSolicitud);
                 return BadRequest();
             }
+
+            var accionBandeja = credito.Devuelta == true ? "Devueltos" : "Pendientes";
+            if (credito.IdEstado != 1 || ObtenerModeloSeguridad()?.ListaMenu.Any(p =>
+                    p.Area == "Credit" && p.Controlador == "Bandejas" && p.Accion == accionBandeja) != true)
+                return Forbid();
+
+            var informacionFinanciera = await _clienteGuardado.ObtenerInformacionFinancieraAsync(
+                credito.IdCliente, credito.IdSolicitudCredito, _userLoggedId, string.Empty, HttpContext.RequestAborted);
+            if (informacionFinanciera is null)
+                return Forbid();
+
+            ViewBag.AnalisisFinanciero = new AnalisisFinancieroViewModel(informacionFinanciera);
+            var colaboradores = await _context.Procedures.ObtenerUsuariosAsync(this._userLoggedId);
 
             InformacionClienteV cliente = await _context.InformacionClienteV.Where(a => a.Id == idCliente).FirstOrDefaultAsync();
             string urlUbicacion = await _context.DatosGeneralesCliente

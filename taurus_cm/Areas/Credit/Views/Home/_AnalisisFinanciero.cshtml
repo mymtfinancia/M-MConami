@@ -1,0 +1,198 @@
+@using taurus_cm.Models.Credit
+@model AnalisisFinancieroViewModel
+@functions {
+    string Moneda(decimal? valor) => valor.HasValue ? $"C$ {valor.Value:N2}" : "N/D";
+    string Porcentaje(decimal? valor) => valor.HasValue ? $"{valor.Value:N2}%" : "N/D";
+    string Veces(decimal? valor) => valor.HasValue ? $"{valor.Value:N2} veces" : "N/D";
+    string Ancho(decimal? valor, decimal? maximo) => (maximo > 0 && valor >= 0
+        ? Math.Min(100, (valor.Value / maximo.Value) * 100).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)
+        : "0") + "%";
+}
+
+@if (!Model.TieneCaptura)
+{
+    <div class="alert alert-info mb-4">Esta solicitud no tiene información financiera capturada.</div>
+    return;
+}
+
+@if (Model.CapturaParcial)
+{
+    <div class="alert alert-warning">Evaluación parcial. Los resultados de la ficha utilizan cero para los importes sin capturar. N/D indica un dato o indicador no disponible.</div>
+}
+
+<div class="card mb-4">
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between">
+        <h5 class="mb-0 mr-2">1. Capacidad de pago mensual</h5>
+        <button type="button" class="btn btn-outline-info btn-sm" data-toggle="modal" data-target="#ayuda-capacidad-pago">
+            <i class="fas fa-question-circle mr-1" aria-hidden="true"></i> ¿Cómo interpretar esta sección?
+        </button>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            @foreach (var resumen in new[] { (Titulo: "Ficha financiera", Capacidad: Model.Ficha), (Titulo: "Resultado económico", Capacidad: Model.Economico) })
+            {
+                <div class="col-lg-6 mb-3">
+                    <div class="border rounded p-3 h-100">
+                        <h5 class="text-primary">@resumen.Titulo</h5>
+                        <div class="row text-center">
+                            <div class="col-sm-4 py-2"><div class="text-muted small">Excedente previo</div><h5 class="mb-0">@Moneda(resumen.Capacidad.Excedente)</h5></div>
+                            <div class="col-sm-4 py-2"><div class="text-muted small">Nueva cuota</div><h5 class="mb-0">@Moneda(resumen.Capacidad.CuotaNueva)</h5></div>
+                            <div class="col-sm-4 py-2"><div class="text-muted small">Disponibilidad posterior</div><h5 class="mb-0 @(resumen.Capacidad.Disponibilidad < 0 ? "text-danger" : "text-primary")">@Moneda(resumen.Capacidad.Disponibilidad)</h5></div>
+                        </div>
+                        <hr />
+                        <div class="d-flex justify-content-between"><span>Compromiso del excedente</span><strong>@Porcentaje(resumen.Capacidad.Compromiso)</strong></div>
+                        <div class="d-flex justify-content-between"><span>Cobertura estimada de deuda</span><strong>@Veces(resumen.Capacidad.Cobertura)</strong></div>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm table-bordered mb-2">
+                <thead class="thead-light"><tr><th>Concepto mensual</th><th class="text-right">Ficha financiera</th><th class="text-right">Resultado económico</th></tr></thead>
+                <tbody>
+                    <tr><td>Ingresos declarados</td><td class="text-right">@Moneda(Model.TotalIngresos)</td><td class="text-right">@Moneda(Model.TotalIngresos)</td></tr>
+                    <tr><td>Compras / costo de ventas</td><td class="text-right">@Moneda(Model.ComprasMensuales)</td><td class="text-right">@Moneda(Model.CostoVentas)</td></tr>
+                    <tr><td>Egresos totales</td><td class="text-right">@Moneda(Model.TotalEgresos)</td><td class="text-right">@Moneda(Model.EgresosEconomicos)</td></tr>
+                    <tr><td>Cuotas vigentes (incluidas en egresos)</td><td class="text-right" colspan="2">@Moneda(Model.CuotaVigente)</td></tr>
+                    <tr><td>Carga total de cuotas sobre ingresos brutos</td><td class="text-right" colspan="2">@Porcentaje(Model.CargaFinanciera)</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <details class="mb-3">
+            <summary>Desglose de ingresos y egresos declarados</summary>
+            <div class="row mt-2">
+                @foreach (var grupo in new[] { (Titulo: "Otros ingresos", Conceptos: Model.OtrosIngresos), (Titulo: "Otros egresos", Conceptos: Model.OtrosEgresos) })
+                {
+                    <div class="col-md-6"><h6>@grupo.Titulo</h6><table class="table table-sm"><tbody>
+                        @foreach (var concepto in grupo.Conceptos) { <tr><td>@concepto.Nombre</td><td class="text-right">@Moneda(concepto.Importe)</td></tr> }
+                    </tbody></table></div>
+                }
+            </div>
+        </details>
+        <p class="small text-muted mb-0">La ficha deduce compras adquiridas bajo todas las modalidades. El resultado económico sustituye las compras por el costo de ventas y conserva los demás egresos, incluidas cuotas vigentes. Ambos son estimaciones; revisar posibles costos directos duplicados y las obligaciones que vencen fuera de las cuotas ordinarias.</p>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between">
+        <h5 class="mb-0 mr-2">2. Rentabilidad del negocio</h5>
+        <button type="button" class="btn btn-outline-info btn-sm" data-toggle="modal" data-target="#ayuda-rentabilidad">
+            <i class="fas fa-question-circle mr-1" aria-hidden="true"></i> ¿Cómo interpretar esta sección?
+        </button>
+    </div>
+    <div class="card-body">
+        <div class="row mb-3">
+            @foreach (var indicador in new[] { ("Ventas mensuales", Moneda(Model.VentasMensuales)), ("Costo de ventas", Moneda(Model.CostoVentas)), ("Ganancia bruta", Moneda(Model.GananciaBruta)), ("Margen bruto", Porcentaje(Model.MargenBruto)), ("Concentración comercial", Porcentaje(Model.Concentracion)) })
+            {
+                <div class="col-lg col-sm-6 py-2"><div class="text-muted small">@indicador.Item1</div><h5>@indicador.Item2</h5></div>
+            }
+        </div>
+        @{ var maxVenta = new[] { Model.VentasMensuales, Model.CostoVentas, Model.GananciaBruta }.Max(); }
+        @foreach (var barra in new[] { ("Ventas", Model.VentasMensuales, "bg-primary"), ("Costo", Model.CostoVentas, "bg-warning"), ("Ganancia", Model.GananciaBruta, "bg-success") })
+        {
+            <div class="row align-items-center mb-2"><div class="col-sm-2">@barra.Item1</div><div class="col-sm-7"><div class="progress" style="height: 14px"><div class="progress-bar @barra.Item3" style="width:@Ancho(barra.Item2, maxVenta)"></div></div></div><div class="col-sm-3 text-sm-right">@Moneda(barra.Item2)</div></div>
+        }
+        <div class="table-responsive mt-3">
+            <table class="table table-sm table-striped">
+                <thead><tr><th>Producto</th><th class="text-right">Cantidad</th><th class="text-right">Precio unit.</th><th class="text-right">Costo unit.</th><th class="text-right">Ventas</th><th class="text-right">Costo</th><th class="text-right">Ganancia</th><th class="text-right">Margen</th></tr></thead>
+                <tbody>
+                @foreach (var venta in Model.Ventas)
+                {
+                    <tr><td>@venta.Producto</td><td class="text-right">@(venta.Cantidad?.ToString("N2") ?? "N/D")</td><td class="text-right">@Moneda(venta.Precio)</td><td class="text-right">@Moneda(venta.CostoUnitario)</td><td class="text-right">@Moneda(venta.Ventas)</td><td class="text-right">@Moneda(venta.Costo)</td><td class="text-right @(venta.Ganancia < 0 ? "text-danger" : "")">@Moneda(venta.Ganancia)</td><td class="text-right">@Porcentaje(venta.Margen)</td></tr>
+                }
+                @if (Model.Ventas.Count == 0) { <tr><td colspan="8" class="text-center text-muted">Sin detalle de productos.</td></tr> }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between">
+        <h5 class="mb-0 mr-2">3. Situación patrimonial</h5>
+        <button type="button" class="btn btn-outline-info btn-sm" data-toggle="modal" data-target="#ayuda-patrimonio">
+            <i class="fas fa-question-circle mr-1" aria-hidden="true"></i> ¿Cómo interpretar esta sección?
+        </button>
+    </div>
+    <div class="card-body">
+        <div class="row mb-3">
+            @foreach (var indicador in new[] { ("Activos", Moneda(Model.TotalActivos)), ("Pasivos", Moneda(Model.TotalPasivos)), ("Patrimonio neto", Moneda(Model.Patrimonio)), ("Disponibilidad inmediata", Moneda(Model.LiquidezInmediata)), ("Endeudamiento", Porcentaje(Model.Endeudamiento)), ("Autonomía", Porcentaje(Model.Autonomia)), ("Solvencia", Veces(Model.Solvencia)), ("Apalancamiento", Veces(Model.Apalancamiento)) })
+            {
+                <div class="col-lg-3 col-sm-6 py-2"><div class="text-muted small">@indicador.Item1</div><h5>@indicador.Item2</h5></div>
+            }
+        </div>
+        <div class="row">
+            @foreach (var grupo in new[] { (Titulo: "Activos", Conceptos: Model.Activos, Total: Model.TotalActivos, Color: "bg-info"), (Titulo: "Pasivos", Conceptos: Model.Pasivos, Total: Model.TotalPasivos, Color: "bg-warning") })
+            {
+                <div class="col-lg-6"><h6>@grupo.Titulo</h6><table class="table table-sm"><tbody>
+                    @foreach (var concepto in grupo.Conceptos)
+                    {
+                        <tr><td>@concepto.Nombre<div class="progress mt-1" style="height:6px"><div class="progress-bar @grupo.Color" style="width:@Ancho(concepto.Importe, grupo.Total)"></div></div></td><td class="text-right align-middle">@Moneda(concepto.Importe)</td></tr>
+                    }
+                </tbody></table></div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between">
+        <h5 class="mb-0 mr-2">4. Comportamiento comercial</h5>
+        <button type="button" class="btn btn-outline-info btn-sm" data-toggle="modal" data-target="#ayuda-comportamiento-comercial">
+            <i class="fas fa-question-circle mr-1" aria-hidden="true"></i> ¿Cómo interpretar esta sección?
+        </button>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-lg-6 mb-3">
+                <h6>Patrón habitual de ventas</h6>
+                @{ var maxDia = Model.Dias.Max(d => d.Importe); }
+                @foreach (var dia in Model.Dias)
+                {
+                    <div class="row mb-2 align-items-center"><div class="col-4">@dia.Nombre <small class="text-muted d-block">@dia.Nivel</small></div><div class="col-4"><div class="progress" style="height:12px"><div class="progress-bar bg-info" style="width:@Ancho(dia.Importe, maxDia)"></div></div></div><div class="col-4 text-right">@Moneda(dia.Importe)</div></div>
+                }
+                <hr />
+                <div class="d-flex justify-content-between"><span>Estimación semanal</span><strong>@Moneda(Model.VentasSemanales)</strong></div>
+                <div class="d-flex justify-content-between"><span>Estimación mensual (@AnalisisFinancieroViewModel.SemanasPorMes semanas)</span><strong>@Moneda(Model.VentasPatronMensual)</strong></div>
+                <div class="d-flex justify-content-between"><span>Ventas del detalle</span><strong>@Moneda(Model.VentasMensuales)</strong></div>
+                <div class="d-flex justify-content-between"><span>Diferencia (estimación − detalle)</span><strong>@Moneda(Model.DiferenciaVentas)</strong></div>
+            </div>
+            <div class="col-lg-6 mb-3">
+                <h6>Compras mensuales por modalidad</h6>
+                @foreach (var compra in Model.Compras)
+                {
+                    <div class="d-flex justify-content-between"><span>@compra.Nombre</span><strong>@Moneda(compra.Importe) (@Porcentaje(AnalisisFinancieroViewModel.Porcentaje(compra.Importe, Model.ComprasMensuales)))</strong></div>
+                    <div class="progress my-2" style="height:12px"><div class="progress-bar bg-primary" style="width:@Ancho(compra.Importe, Model.ComprasMensuales)"></div></div>
+                }
+                <hr />
+                <div class="d-flex justify-content-between"><span>Total compras</span><strong>@Moneda(Model.ComprasMensuales)</strong></div>
+                <div class="d-flex justify-content-between"><span>Diferencia compras − costo de ventas</span><strong>@Moneda(Model.DiferenciaCompras)</strong></div>
+                <div class="d-flex justify-content-between"><span>Ingresos complementarios / ingresos brutos</span><strong>@Porcentaje(Model.DependenciaOtrosIngresos)</strong></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between">
+        <h5 class="mb-0 mr-2">5. Alertas financieras</h5>
+        <button type="button" class="btn btn-outline-info btn-sm" data-toggle="modal" data-target="#ayuda-alertas-financieras">
+            <i class="fas fa-question-circle mr-1" aria-hidden="true"></i> ¿Cómo interpretar esta sección?
+        </button>
+    </div>
+    <div class="card-body">
+        @if (Model.Alertas.Count == 0)
+        {
+            <p class="mb-0">Sin alertas aritméticas o de captura identificadas.</p>
+        }
+        else
+        {
+            <ul class="mb-2">
+                @foreach (var alerta in Model.Alertas) { <li class="mb-2">@alerta</li> }
+            </ul>
+        }
+        <small class="text-muted">Las alertas requieren revisión del comité. Los umbrales de política crediticia están pendientes de definición.</small>
+    </div>
+</div>
+
+@await Html.PartialAsync("_AyudaAnalisisFinanciero")

@@ -1,0 +1,209 @@
+<div class="modal fade" id="ayuda-capacidad-pago" tabindex="-1" role="dialog" aria-labelledby="titulo-ayuda-capacidad-pago" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="titulo-ayuda-capacidad-pago">Cómo interpretar la capacidad de pago mensual</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <h6 class="text-primary">¿Qué se evalúa y para qué?</h6>
+                <p>Se estima cuánto dinero le queda al cliente cada mes después de cubrir los gastos del negocio y del hogar, y si ese dinero sería suficiente para pagar la cuota del crédito solicitado.</p>
+
+                <h6 class="text-primary">¿Cómo se calcula?</h6>
+                <ul>
+                    <li><strong>Ingresos mensuales.</strong> Ventas del negocio más otros ingresos declarados, como salarios, remesas o aportes familiares.</li>
+                    <li><strong>Egresos según la ficha financiera.</strong> Compras mensuales de mercadería (contado, crédito y consignación) más los demás gastos y las cuotas de préstamos vigentes.</li>
+                    <li><strong>Egresos según el resultado económico.</strong> Costo de los productos vendidos más los demás gastos y las cuotas vigentes. Así se considera lo que costó la mercadería vendida durante el mes.</li>
+                    <li><strong>Excedente previo</strong> = ingresos − egresos de cada método.</li>
+                    <li><strong>Nueva cuota mensual.</strong> SACPRO toma la cuota del crédito solicitado y la lleva a un mes. Una cuota diaria se multiplica por los días de crédito, una semanal por 4, una catorcenal o quincenal por 2 y una mensual por 1.</li>
+                    <li><strong>Disponibilidad posterior</strong> = excedente previo − nueva cuota mensual. Indica cuánto quedaría después de pagarla.</li>
+                    <li><strong>Compromiso del excedente</strong> = nueva cuota ÷ excedente previo × 100. Indica qué porcentaje del dinero disponible se destinaría al nuevo crédito. Requiere un excedente positivo.</li>
+                    <li><strong>Cobertura estimada de deuda</strong> = (excedente previo + cuotas vigentes) ÷ (cuotas vigentes + nueva cuota). Se suman de nuevo las cuotas vigentes al excedente porque ya fueron deducidas como gasto. Indica cuántas veces podría cubrir el cliente todas sus cuotas con los recursos disponibles antes de pagarlas.</li>
+                    <li><strong>Carga total de cuotas sobre ingresos brutos</strong> = (cuotas vigentes + nueva cuota) ÷ ingresos × 100. Muestra cuánto de los ingresos se destina a cuotas, considerando también los ingresos por ventas antes de sus costos.</li>
+                </ul>
+
+                <div class="bg-light rounded p-3 mb-3">
+                    <h6>Ejemplo práctico (cantidades ficticias)</h6>
+                    <p>Un cliente recibe C$20,000 al mes, compra mercadería por C$8,000, vende productos que le costaron C$7,000 y declara otros gastos por C$6,000, incluidos C$1,000 de cuotas vigentes. Solicita un crédito con una nueva cuota mensual de C$2,000.</p>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered mb-2">
+                            <thead class="thead-light"><tr><th>Indicador</th><th>Ficha financiera</th><th>Resultado económico</th></tr></thead>
+                            <tbody>
+                                <tr><td>Excedente previo</td><td>C$20,000 − C$14,000 = C$6,000</td><td>C$20,000 − C$13,000 = C$7,000</td></tr>
+                                <tr><td>Disponibilidad posterior</td><td>C$6,000 − C$2,000 = C$4,000</td><td>C$7,000 − C$2,000 = C$5,000</td></tr>
+                                <tr><td>Compromiso del excedente</td><td>C$2,000 ÷ C$6,000 × 100 = 33.33%</td><td>C$2,000 ÷ C$7,000 × 100 = 28.57%</td></tr>
+                                <tr><td>Cobertura de deuda</td><td>C$7,000 ÷ C$3,000 = 2.33 veces</td><td>C$8,000 ÷ C$3,000 = 2.67 veces</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="mb-0">La carga total de cuotas sobre ingresos es C$3,000 ÷ C$20,000 × 100 = 15% en ambos métodos.</p>
+                </div>
+
+                <h6 class="text-primary">¿Cómo interpretar los resultados?</h6>
+                <p>Una disponibilidad positiva indica que, según los datos declarados, quedaría dinero después de pagar la cuota. Si es negativa, faltaría dinero. Cuanto mayor sea el compromiso del excedente, menor será el margen para imprevistos. Una cobertura de 2 veces significa que hay recursos estimados para pagar dos veces el total de las cuotas.</p>
+                <p class="mb-0">Ambos métodos son estimaciones. Las compras a crédito pueden pagarse en otro período y los ingresos podrían cobrarse posteriormente. Revise los gastos faltantes, las cuotas vigentes y las obligaciones próximas a vencer. N/D indica un cálculo sin datos suficientes o con un valor base inválido.</p>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="ayuda-rentabilidad" tabindex="-1" role="dialog" aria-labelledby="titulo-ayuda-rentabilidad" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="titulo-ayuda-rentabilidad">Cómo interpretar la rentabilidad del negocio</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <h6 class="text-primary">¿Qué se evalúa y para qué?</h6>
+                <p>Se analiza si el negocio genera ganancia al vender sus productos o servicios y cuáles aportan más dinero para cubrir los gastos y obligaciones del cliente.</p>
+                <h6 class="text-primary">¿Cómo se calcula?</h6>
+                <ul>
+                    <li><strong>Ventas mensuales por producto</strong> = cantidad vendida al mes × precio de venta por unidad.</li>
+                    <li><strong>Costo de ventas por producto</strong> = cantidad vendida al mes × costo por unidad. Es lo que le costó al cliente comprar o producir lo que vendió.</li>
+                    <li><strong>Ganancia bruta</strong> = ventas − costo de ventas. El sistema suma las ventas y los costos de todos los productos para obtener los totales del negocio.</li>
+                    <li><strong>Margen bruto</strong> = ganancia bruta ÷ ventas × 100. Mide cuánto queda de cada C$100 vendidos después del costo directo.</li>
+                    <li><strong>Concentración comercial</strong> = ventas del producto que más dinero genera ÷ ventas totales × 100. Mide qué tanto depende el negocio de su producto principal.</li>
+                </ul>
+                <div class="bg-light rounded p-3 mb-3">
+                    <h6>Ejemplo práctico (cantidades ficticias)</h6>
+                    <p>Si vende 100 unidades a C$100 cada una y cada unidad le cuesta C$70, el negocio obtiene:</p>
+                    <ul class="mb-2">
+                        <li>Ventas = 100 × C$100 = C$10,000.</li>
+                        <li>Costo de ventas = 100 × C$70 = C$7,000.</li>
+                        <li>Ganancia bruta = C$10,000 − C$7,000 = C$3,000.</li>
+                        <li>Margen bruto = C$3,000 ÷ C$10,000 × 100 = 30%.</li>
+                    </ul>
+                    <p class="mb-0">Si ese producto representa C$10,000 de ventas totales de C$20,000, la concentración comercial es del 50%.</p>
+                </div>
+                <h6 class="text-primary">¿Cómo interpretar los resultados?</h6>
+                <p>Un margen del 30% significa que de cada C$100 vendidos quedan C$30 para pagar los demás gastos y obligaciones. Si los costos superan las ventas, existe una pérdida bruta. Una concentración elevada indica que las ventas dependen mucho de un solo producto.</p>
+                <p class="mb-0">Compare las barras de ventas, costo y ganancia y revise el detalle por producto. La ganancia bruta todavía debe cubrir gastos como alquiler, servicios, personal y otros compromisos. Para calcular el margen se necesitan ventas positivas y datos de costos suficientes.</p>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="ayuda-patrimonio" tabindex="-1" role="dialog" aria-labelledby="titulo-ayuda-patrimonio" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="titulo-ayuda-patrimonio">Cómo interpretar la situación patrimonial</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <h6 class="text-primary">¿Qué se evalúa y para qué?</h6>
+                <p>Se compara lo que el cliente posee con lo que debe. Esto permite conocer cuánto de sus bienes corresponde a recursos propios y cuánto está comprometido con terceros en el momento de la evaluación.</p>
+                <h6 class="text-primary">¿Cómo se calcula?</h6>
+                <ul>
+                    <li><strong>Activos.</strong> Suma del valor de efectivo, ahorros, mercadería, cuentas por cobrar, equipos, propiedades y otros bienes declarados.</li>
+                    <li><strong>Pasivos.</strong> Suma de las deudas y obligaciones pendientes, como préstamos, adeudos comerciales, cuentas por pagar a proveedores y otros compromisos.</li>
+                    <li><strong>Patrimonio neto</strong> = activos − pasivos. Es el valor que quedaría de los bienes después de descontar las obligaciones.</li>
+                    <li><strong>Disponibilidad inmediata</strong> = efectivo en caja + cuentas de ahorro. Son los recursos monetarios declarados de acceso inmediato.</li>
+                    <li><strong>Endeudamiento</strong> = pasivos ÷ activos × 100. Indica qué parte de los activos equivale a obligaciones con terceros.</li>
+                    <li><strong>Autonomía</strong> = patrimonio ÷ activos × 100. Indica qué parte del valor de los activos corresponde al patrimonio propio.</li>
+                    <li><strong>Solvencia general</strong> = activos ÷ pasivos. Indica cuántas veces el valor total de los bienes cubriría las obligaciones.</li>
+                    <li><strong>Apalancamiento</strong> = pasivos ÷ patrimonio positivo. Indica cuántos córdobas adeuda el cliente por cada córdoba de patrimonio propio.</li>
+                </ul>
+                <div class="bg-light rounded p-3 mb-3">
+                    <h6>Ejemplo práctico (cantidades ficticias)</h6>
+                    <p>Un cliente declara C$100,000 en activos, incluidos C$5,000 de efectivo y C$15,000 de ahorro, y C$40,000 en deudas.</p>
+                    <ul class="mb-0">
+                        <li>Patrimonio = C$100,000 − C$40,000 = C$60,000.</li>
+                        <li>Disponibilidad inmediata = C$5,000 + C$15,000 = C$20,000.</li>
+                        <li>Endeudamiento = C$40,000 ÷ C$100,000 × 100 = 40%.</li>
+                        <li>Autonomía = C$60,000 ÷ C$100,000 × 100 = 60%.</li>
+                        <li>Solvencia = C$100,000 ÷ C$40,000 = 2.5 veces.</li>
+                        <li>Apalancamiento = C$40,000 ÷ C$60,000 = 0.67 veces.</li>
+                    </ul>
+                </div>
+                <h6 class="text-primary">¿Cómo interpretar los resultados?</h6>
+                <p>En el ejemplo, el patrimonio representa el 60% de los bienes y existen C$2.50 en activos por cada C$1 de deuda. Un patrimonio negativo significa que las obligaciones superan el valor de los bienes declarados. Las barras muestran cuáles bienes o deudas tienen mayor participación.</p>
+                <p class="mb-0">Tener bienes o inventarios de alto valor no garantiza disponer de dinero para pagar una cuota puntual. Revise la disponibilidad inmediata y la capacidad de pago. Una obligación sin capturar es desconocida, y la solvencia con pasivos en cero o el apalancamiento con patrimonio cero o negativo se muestran como N/D.</p>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="ayuda-comportamiento-comercial" tabindex="-1" role="dialog" aria-labelledby="titulo-ayuda-comportamiento-comercial" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="titulo-ayuda-comportamiento-comercial">Cómo interpretar el comportamiento comercial</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <h6 class="text-primary">¿Qué se evalúa y para qué?</h6>
+                <p>Permite conocer cómo vende el cliente durante una semana habitual, cómo compra su mercadería y si las distintas cifras declaradas son coherentes entre sí.</p>
+                <h6 class="text-primary">¿Cómo se calcula?</h6>
+                <ul>
+                    <li><strong>Patrón habitual de ventas.</strong> Cada día tiene una clasificación (normal, alta, baja o cerrado) y se utiliza el importe correspondiente. Un día cerrado cuenta como C$0.</li>
+                    <li><strong>Estimación semanal</strong> = suma de las ventas estimadas de lunes a domingo. Si falta un día o su importe, la estimación no está disponible.</li>
+                    <li><strong>Estimación mensual</strong> = estimación semanal × 4, según la convención mensual de SACPRO.</li>
+                    <li><strong>Diferencia de ventas</strong> = estimación mensual del patrón semanal − ventas mensuales de los productos declarados.</li>
+                    <li><strong>Total de compras mensuales</strong> = compras al contado + a crédito + en consignación. A crédito se adquiere mercadería para pagar después. En consignación el pago depende del acuerdo con el proveedor.</li>
+                    <li><strong>Participación de cada modalidad</strong> = monto de esa modalidad ÷ total de compras × 100.</li>
+                    <li><strong>Diferencia de compras</strong> = compras mensuales − costo de ventas. Puede reflejar cambios de inventario.</li>
+                    <li><strong>Ingresos complementarios sobre ingresos brutos</strong> = otros ingresos declarados ÷ ingresos totales × 100. Indica la proporción de ingresos que viene de fuentes distintas a las ventas del negocio.</li>
+                </ul>
+                <div class="bg-light rounded p-3 mb-3">
+                    <h6>Ejemplo práctico (cantidades ficticias)</h6>
+                    <p>Un negocio estima C$1,000 diarios durante cinco días normales, C$2,000 un sábado alto y permanece cerrado el domingo.</p>
+                    <ul class="mb-2">
+                        <li>Ventas de la semana = 5 × C$1,000 + C$2,000 = C$7,000.</li>
+                        <li>Ventas estimadas del mes = C$7,000 × 4 = C$28,000.</li>
+                        <li>Si las ventas por producto son C$25,000, la diferencia es C$3,000.</li>
+                        <li>Si compra C$9,000 al contado y C$6,000 a crédito, sus compras suman C$15,000. El 60% es al contado y el 40% es a crédito.</li>
+                        <li>Con un costo de ventas de C$13,000, la diferencia entre compras y costo es C$2,000.</li>
+                    </ul>
+                    <p class="mb-0">Si además recibe C$5,000 de otros ingresos, estos representan C$5,000 ÷ (C$25,000 + C$5,000) × 100 = 16.67% de sus ingresos totales.</p>
+                </div>
+                <h6 class="text-primary">¿Cómo interpretar los resultados?</h6>
+                <p>Las barras ayudan a identificar los días de mayores ventas y la forma en que el negocio se abastece. Las diferencias de ventas pueden relacionarse con temporadas, días atípicos o errores de captura. Las de compras pueden originarse por acumulación o reducción de mercadería en inventario.</p>
+                <p class="mb-0">Revise las causas de diferencias con el gestor y el cliente. Las compras a crédito y en consignación pueden generar pagos en períodos distintos. La estacionalidad muestra una semana habitual y su proyección a cuatro semanas.</p>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button></div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="ayuda-alertas-financieras" tabindex="-1" role="dialog" aria-labelledby="titulo-ayuda-alertas-financieras" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="titulo-ayuda-alertas-financieras">Cómo interpretar las alertas financieras</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <h6 class="text-primary">¿Qué se evalúa y para qué?</h6>
+                <p>Las alertas reúnen situaciones detectadas por los cálculos y por la revisión de los datos capturados. Su objetivo es ayudar al comité a identificar cuáles cifras necesita confirmar o analizar antes de tomar una decisión.</p>
+                <h6 class="text-primary">¿Cuándo aparecen y qué debe revisarse?</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered mb-3">
+                        <thead class="thead-light"><tr><th>Alerta</th><th>Condición y significado</th></tr></thead>
+                        <tbody>
+                            <tr><td>Información parcial</td><td>Algún dato relevante está vacío o falta detalle de productos o de días. Algunos totales suman esos importes como cero. Confirme qué datos realmente equivalen a cero y cuáles faltan por investigar.</td></tr>
+                            <tr><td>Cuota proyectada no disponible</td><td>No hay un importe mensual positivo válido para el nuevo crédito. Revise las condiciones de la solicitud y la frecuencia de pago.</td></tr>
+                            <tr><td>Cuotas vigentes no informadas</td><td>No se conoce el importe de esas cuotas. Revise las obligaciones del negocio y hogar. La cobertura de deuda y la carga financiera quedan como N/D.</td></tr>
+                            <tr><td>Disponibilidad negativa</td><td>Excedente previo − nueva cuota &lt; 0 en alguna metodología. Indica que los recursos estimados no serían suficientes para cubrir todo el gasto declarado y la nueva cuota.</td></tr>
+                            <tr><td>Patrimonio negativo</td><td>Activos − pasivos &lt; 0. Las obligaciones superan los bienes declarados.</td></tr>
+                            <tr><td>Pérdida bruta</td><td>Ventas − costo de ventas &lt; 0, para el negocio completo o para algún producto. Revise precios, costos y cantidades.</td></tr>
+                            <tr><td>Diferencia de ventas</td><td>La estimación mensual del patrón semanal difiere de las ventas calculadas por producto. Revise la consistencia de ambos registros.</td></tr>
+                            <tr><td>Diferencia de compras</td><td>Las compras mensuales difieren del costo de ventas. Revise inventarios y condiciones de abastecimiento.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="bg-light rounded p-3 mb-3">
+                    <h6>Ejemplo práctico (cantidades ficticias)</h6>
+                    <p class="mb-0">Si un cliente dispone de C$3,000 al mes antes del nuevo crédito y la nueva cuota es de C$4,000, le faltarían C$1,000. El sistema mostraría una alerta de disponibilidad negativa.</p>
+                </div>
+                <h6 class="text-primary">¿Cómo utilizar las alertas?</h6>
+                <p class="mb-0">Revise cada alerta con los datos detallados de la sección correspondiente y consulte al gestor si requiere aclaraciones. Cualquier diferencia calculable de ventas o compras genera una alerta informativa. El comité aplica sus políticas crediticias y evalúa el caso completo antes de aprobar o rechazar la solicitud.</p>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-dismiss="modal">Cerrar</button></div>
+        </div>
+    </div>
+</div>
